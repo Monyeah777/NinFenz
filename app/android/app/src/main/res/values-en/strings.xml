@@ -481,6 +481,8 @@
     <string name="auth_grant_not_loaded_fix">Reopen the app so the local grant file is loaded</string>
     <string name="auth_denied">Capability not granted: %1$s</string>
     <string name="auth_denied_fix">Add the capability to the session grant</string>
+    <string name="plan_lock_line">Pack lock %1$s (this run is pinned to that set)</string>
+    <string name="plan_recall_failed">No module candidates: %1$s (this is not "no modules available")</string>
     <string name="delivery_slots">2 · Slot inputs</string>
     <string name="delivery_required_progress">Required filled %1$d/%2$d</string>
     <string name="delivery_slot_required">Required</string>

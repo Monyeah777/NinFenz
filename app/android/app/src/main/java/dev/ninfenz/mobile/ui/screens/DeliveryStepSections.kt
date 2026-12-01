@@ -30,6 +30,8 @@ internal fun DeliveryUiState.PlanStep(current: AuthorArtifacts) {
         onSelectStep = { selectStep(it) },
         onPickCandidate = { candidate -> scope.launch { applyCandidate(candidate) } },
         pendingReplace = pendingReplace,
+        lockDigest = packLockNote,
+        recallError = recallError,
         onDecideConflict = { takeNew ->
             pendingReplace?.let { pending ->
                 scope.launch {

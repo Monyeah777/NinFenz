@@ -11,6 +11,7 @@ import dev.ninfenz.mobile.model.ModuleRecallModel
 import dev.ninfenz.mobile.model.PlanModel
 import dev.ninfenz.mobile.ui.screens.DeliveryPlanSection
 import dev.ninfenz.mobile.ui.screens.DeliveryStepCardsSection
+import dev.ninfenz.mobile.core.CoreResponse
 import dev.ninfenz.mobile.model.ModuleCandidate
 import dev.ninfenz.mobile.model.PendingReplace
 import dev.ninfenz.mobile.ui.screens.ModuleCandidatePanel
@@ -174,5 +175,29 @@ class PlanViewComposeTest {
         )
         assertEquals(listOf("S02"), parsed?.conflicts)
         assertNull("没有 conflicts 字段就别当冲突", PendingReplace.parse(candidate, null))
+    }
+
+    @Test
+    fun recallFailureAndLockAreVisibleNotSilent() {
+        val pendingFree = plan()
+        compose.setContent {
+            NfTheme {
+                DeliveryPlanSection(
+                    plan = pendingFree,
+                    busy = false,
+                    constraintConflicts = emptyList(),
+                    onBrowsePlan = {},
+                    onCompile = {},
+                    recall = null,
+                    recallError = CoreResponse.failure(
+                        "NF-E-005", "核心不可用", "检查安装", 4
+                    ).error,
+                    lockDigest = "deadbeef"
+                )
+            }
+        }
+        compose.onNodeWithText("核心不可用", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("deadbeef", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("不是「没有可用模块」", substring = true).assertIsDisplayed()
     }
 }

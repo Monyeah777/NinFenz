@@ -477,6 +477,8 @@
     <string name="auth_grant_not_loaded_fix">重新进入应用以装载本地授权文件</string>
     <string name="auth_denied">未授权能力 %1$s</string>
     <string name="auth_denied_fix">在会话授权里加入该能力</string>
+    <string name="plan_lock_line">版本锁 %1$s（这批产物钉在这个 Pack 集合上）</string>
+    <string name="plan_recall_failed">没拿到模块候选：%1$s（不是「没有可用模块」）</string>
     <string name="delivery_slots">2 · 槽位输入</string>
     <string name="delivery_required_progress">必填已填 %1$d/%2$d</string>
     <string name="delivery_slot_required">必填</string>

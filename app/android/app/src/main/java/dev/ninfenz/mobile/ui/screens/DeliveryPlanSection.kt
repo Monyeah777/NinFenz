@@ -30,6 +30,8 @@ internal fun DeliveryPlanSection(
     onSelectStep: (String) -> Unit = {},
     onPickCandidate: (dev.ninfenz.mobile.model.ModuleCandidate) -> Unit = {},
     pendingReplace: dev.ninfenz.mobile.model.PendingReplace? = null,
+    lockDigest: String? = null,
+    recallError: dev.ninfenz.mobile.core.CoreError? = null,
     onDecideConflict: (Boolean) -> Unit = {},
     onDismissConflict: () -> Unit = {}
 ) {
@@ -56,6 +58,21 @@ internal fun DeliveryPlanSection(
     }
     recall?.let { r ->
         ModuleCandidatePanel(recall = r, onPick = onPickCandidate)
+    }
+    recallError?.let { err ->
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.plan_recall_failed, err.message),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(horizontal = NfSpacing.page)
+        )
+    }
+    lockDigest?.let { digest ->
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.plan_lock_line, digest),
+            style = NfType.meta,
+            modifier = Modifier.padding(horizontal = NfSpacing.page)
+        )
     }
     pendingReplace?.let { pending ->
         ReplaceConflictDialog(
