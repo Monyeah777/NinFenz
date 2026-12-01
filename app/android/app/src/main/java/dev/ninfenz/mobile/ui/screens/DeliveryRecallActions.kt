@@ -21,7 +21,10 @@ import dev.ninfenz.mobile.ui.safeCall
  */
 internal suspend fun DeliveryUiState.recallModules() {
     val current = plan ?: return
-    val need = project.title.ifBlank { current.pipelineId }
+    // 需求文本 = 项目标题 + 规范标题/章节/槽位名（只给标题时命中率极低，排序会退化成按 id）。
+    val need = dev.ninfenz.mobile.model.RecallQuery
+        .needText(project.title, artifacts?.specJson)
+        .ifBlank { current.pipelineId }
     val response = safeCall(
         "module-recall",
         PlanEdit.recallRequest(
