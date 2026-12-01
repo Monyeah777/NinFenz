@@ -71,17 +71,19 @@ internal suspend fun DeliveryUiState.applyCandidate(
             "plan-replace",
             PlanEdit.planReplaceRequest(raw, newPlan, decisions = decisions)
         )
-        val replacedObj = replaced.resultObject()
-        if (!replaced.ok) {
-            // 冲突是 exit 1 + 结构化 conflicts[]：弹裁决，不替用户选，也不把 id 从文案里抠。
-            val pending = dev.ninfenz.mobile.model.PendingReplace.parse(candidate, replacedObj)
-            if (pending != null) {
-                pendingReplace = pending
+        when (val outcome = dev.ninfenz.mobile.model.ReplaceFlow.classify(candidate, replaced)) {
+            is dev.ninfenz.mobile.model.ReplaceOutcome.NeedsDecision -> {
+                // 冲突是 exit 1 + 结构化 conflicts[]：弹裁决，不替用户选，也不把 id 从文案里抠。
+                pendingReplace = outcome.pending
                 return
             }
-            error = replaced.error
-            return
+            is dev.ninfenz.mobile.model.ReplaceOutcome.Failed -> {
+                error = outcome.error
+                return
+            }
+            is dev.ninfenz.mobile.model.ReplaceOutcome.Merged -> Unit
         }
+        val replacedObj = replaced.resultObject()
         val mergedObj = replacedObj
             ?: run {
                 error = dev.ninfenz.mobile.core.CoreResponse.failure(
