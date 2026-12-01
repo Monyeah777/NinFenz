@@ -1,0 +1,1 @@
+{"packs":[{"id":"dep-lib","tree":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","version":"1.2.0"},{"id":"root-pack","tree":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","version":"1.2"}],"root":"root-pack","schema":"nf-pack-set-lock/1","set_digest":"b7dab6eebb596d8810d444733c29f628711e17df61cc94349b813deba4a7e7bc"}

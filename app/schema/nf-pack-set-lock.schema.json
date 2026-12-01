@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-pack-set-lock.schema.json",
+  "title": "NF Pack 集合锁（nf-pack-set-lock/1）",
+  "description": "把一次装配依赖的 Pack 集合钉死：根 Pack + 递归解析出的依赖，各自 id/version/tree。集合按 id 升序、摘要只取三元组——所以「同契约的同一组 Pack」无论以什么顺序解析，set_digest 恒定。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "root", "packs", "set_digest"],
+  "properties": {
+    "schema": {
+      "const": "nf-pack-set-lock/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "tree"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          },
+          "tree": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "对按 id 升序的 [{id,version,tree}] 取 canonical 摘要；不含解析顺序/时间/路径"
+    }
+  }
+}

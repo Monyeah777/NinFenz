@@ -253,6 +253,8 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "plan-replace" => plan_replace::plan_replace(req),
         "edit-append" => crate::edit::edit_append(req),
         "edit-replay" => crate::edit::edit_replay(req),
+        "pack-resolve" => crate::packlock::pack_resolve(req),
+        "pack-lock-verify" => crate::packlock::pack_lock_verify(req),
         "macro-validate" => crate::macros::validate_op(req),
         "macro-plan" => crate::macros::plan_op(req),
         "source-add" => crate::source::add_op(req),

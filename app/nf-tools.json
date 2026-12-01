@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 103,
-  "documented_count": 87,
+  "count": 105,
+  "documented_count": 89,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 60,
+    "none": 62,
     "fs_write": 43,
     "unknown": 0
   },
@@ -1033,6 +1033,23 @@
       ]
     },
     {
+      "name": "pack-lock-verify",
+      "documented": true,
+      "request_fields": [
+        "lock",
+        "available"
+      ],
+      "request": "`lock`: nf-pack-set-lock/1, `available`?: [nf-pack/1]",
+      "result": "`nf-pack-lock-verify/1`（ok/checked/set_digest）",
+      "exit": "缺件/树不符/摘要被改 → NF-PCK-008 (1)；锁不过 schema → NF-E-002 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "pack-merge",
       "documented": true,
       "request_fields": [
@@ -1103,6 +1120,23 @@
       "request": "`release`, `pack_root?`, `trust_path?`",
       "result": "`nf-pack-release-verify/1`",
       "exit": "签名/树/回滚 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-resolve",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "available"
+      ],
+      "request": "`root`: nf-pack/1, `available`?: [nf-pack/1]",
+      "result": "`nf-pack-set-lock/1`（root/packs/set_digest）",
+      "exit": "依赖缺失/区间无解 → NF-PCK-005 (1)；同 id+version 双树 → NF-PCK-004 (3)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1767,5 +1801,5 @@
       ]
     }
   ],
-  "digest": "cbfa441636e97a2a0512317938df8b991ce975d61262985a2d17579da9d31cd1"
+  "digest": "c8e6c17e2c698f90a3634e65db92b02604c38b74c791ff5aa75435c465d778f2"
 }

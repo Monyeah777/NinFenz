@@ -55,6 +55,8 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `plan-replace` | `old`, `new`（均 plan/2）, `edited`?, `decisions`? | `nf-plan-replace/1`（合并计划 + adopted/kept/added/removed） | 非 plan/2 → NF-ASM-008 (1)；两边都改未裁决 → NF-ASM-014 (1)；decisions 非 bool → NF-E-003 (2) |
 | `edit-append` | `log`: [nf-edit/1], `edit`: nf-edit/1 | `nf-edit-log/1`（count/op_digest/log） | edit 不过 schema → NF-E-002 (3)；seq/prev 接不上 → NF-EDT-001 (1) |
 | `edit-replay` | `doc`: nf-sdir/1, `log`: [nf-edit/1] | `nf-edit-replay/1`（doc/doc_digest/applied/log_digest） | 链或 basis 不符 → NF-EDT-001 (1)；块不存在 → NF-EDT-002 (3)；patch 未实现 → NF-EDT-003 (3) |
+| `pack-resolve` | `root`: nf-pack/1, `available`?: [nf-pack/1] | `nf-pack-set-lock/1`（root/packs/set_digest） | 依赖缺失/区间无解 → NF-PCK-005 (1)；同 id+version 双树 → NF-PCK-004 (3) |
+| `pack-lock-verify` | `lock`: nf-pack-set-lock/1, `available`?: [nf-pack/1] | `nf-pack-lock-verify/1`（ok/checked/set_digest） | 缺件/树不符/摘要被改 → NF-PCK-008 (1)；锁不过 schema → NF-E-002 (3) |
 | `pack-diff` | `old_root`, `new_root`, `projects?: [nf-project/1]` | `nf-pack-update/1` | 清单不符 → 1 |
 | `pack-merge` | `update`, `base_root`, `new_root`, `overlay?`, `decisions?: {conflict_id: option}`, `out_dir` | `{applied: bool, conflicts:[...], result_tree: sha256}` | 冲突未裁决 → NF-PCK-006 (1)；摘要不符 → NF-PCK-004 (3) |
 | `pack-update` | `release`, `trust_path?`, `pack_root?` + `pack-merge` 入参 | 同 `pack-merge` | 未签名/树不符/回滚 → 1 |

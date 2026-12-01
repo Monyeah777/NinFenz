@@ -14,6 +14,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-module/1` | `modules/*.json` | 装配模块声明（id/version/kind/accepts/emits/template/constraints）；摘要由 pack item 与计划 module_ref 钉住 |
 | `nf-import/1` | `*.nfimport.json` | 导入识别结果（嗅探/结构抽取/映射建议） |
 | `nf-doc/1` | `*.nfdoc.json` | 结构化文档（meta/sources/blocks；再装配输入） |
+| `nf-pack-set-lock/1` | 版本锁（JSON） | 根 Pack + 递归依赖的 id/version/tree 集合；set_digest 只取三元组，顺序无关 |
 | `nf-edit/1` | 编辑日志（JSONL 一行一条） | 块级编辑归属（actor/target/basis/patch/approval）；prev 串链，重放逐条校验 |
 | `nf-run/1` | `<run_dir>/run.json` | 执行器状态机快照（status/steps/next/gate/stale；无时间戳，写盘与读取两侧自检） |
 | `nf-patch/1` | `*.nfpatch.json` | 语义补丁（blockId 的 replace/insert/delete/move/set-slot） |
@@ -245,6 +246,18 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   `delete` 同时清掉该块在 `provenance`/`accessibility`/`relations` 里的引用，避免留下悬空引用。
 - `approval.required=true` 时 `by` 不得为空——AI 不得自签（`NF-EDT-001`）。
 - 不做三态合并 UI；冲突裁决留给 `plan-replace` 的 `decisions`。
+
+### 5.17 版本锁（`nf-pack-set-lock/1`，D2）
+
+- `pack-resolve {root, available[]}`：从根 Pack 出发递归解析 `requires[]`（`{id,min,max}` 语义版本区间），
+  区间内取**最高**版本；依赖缺失或找不到满足区间的版本 → `NF-PCK-005` (1)；
+  同一 id+version 出现不同 tree → `NF-PCK-004` (3)（叠包/冲突不能静默取一个）。
+- 集合按 id 升序，`set_digest` 只对 `[{id,version,tree}]` 取 canonical 摘要——**同契约的同一组 Pack，
+  不管可用列表顺序、安装路径怎么变，摘要恒定**；这就是「可复现装配」的锚。
+- `pack-lock-verify {lock, available[]}`：逐条比对锁与现场 Pack；缺件、树不符、或 `set_digest` 与
+  `packs` 内容不一致（锁被改过）→ `NF-PCK-008` (1)，不做「尽量装配」。
+- 边界：本轮只做 resolve/verify 两个 op；`assemble` 尚未强制读锁（调用方在装配前调 `pack-lock-verify`），
+  接线列在 D2 的下一步。
 
 ## 6. 安全纪律（A0 冻结）
 

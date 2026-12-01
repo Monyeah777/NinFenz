@@ -874,6 +874,20 @@
         "NF-E-002"
       ],
       "violated": "approval 必填（required/by/at 三键）——缺了就无法判断「要不要人批、谁批的」"
+    },
+    "invalid/nf-pack-set-lock/inv-missing-set-digest.json": {
+      "schema": "nf-pack-set-lock",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "set_digest 必填（没有摘要就没法判断锁是否被改过）"
+    },
+    "invalid/nf-pack-set-lock/inv-version-pattern.json": {
+      "schema": "nf-pack-set-lock",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "pack version 必须 x.y.z（'1.2' 这类缩写会让版本比大小失准）"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
