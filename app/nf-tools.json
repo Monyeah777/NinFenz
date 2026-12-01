@@ -1,0 +1,1694 @@
+{
+  "schema": "nf-tools/1",
+  "abi": {
+    "name": "nf-app-core/1"
+  },
+  "source": {
+    "dispatch": "app/core/src/ops/mod.rs",
+    "doc": "app/docs/CLI.md §3"
+  },
+  "count": 99,
+  "documented_count": 83,
+  "undocumented": [
+    "ai-plan",
+    "ai-run-verify",
+    "build-journal",
+    "build-why",
+    "compose-render",
+    "compose-validate",
+    "contract-compile",
+    "contract-explain",
+    "contract-solve",
+    "fragment-validate",
+    "macro-plan",
+    "macro-validate",
+    "source-add",
+    "source-chain-build",
+    "source-chain-verify",
+    "source-verify"
+  ],
+  "side_effects": {
+    "none": 56,
+    "fs_write": 43,
+    "unknown": 0
+  },
+  "ops": [
+    {
+      "name": "ai-plan",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ai-run-verify",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assemble",
+      "documented": true,
+      "request_fields": [
+        "plan",
+        "spec",
+        "inputs",
+        "stage",
+        "block",
+        "base_markdown",
+        "out_dir"
+      ],
+      "request": "`plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`",
+      "result": "`{markdown: str, meta: nf-assemble-result/1}`（`out_dir` 时写 `result.md` + `result.meta.json`）",
+      "exit": "必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assemble-inspect",
+      "documented": true,
+      "request_fields": [
+        "run_dir"
+      ],
+      "request": "`run_dir`",
+      "result": "`nf-run-inspect/1`（只读摘要）",
+      "exit": "run.json 缺失 → NF-E-004 (2)；形状不对 → NF-E-002 (2)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assemble-resume",
+      "documented": true,
+      "request_fields": [
+        "run_dir",
+        "plan",
+        "confirm_gate",
+        "recompute"
+      ],
+      "request": "`run_dir`, `plan`?, `confirm_gate`?, `recompute`?",
+      "result": "`nf-run/1`",
+      "exit": "gate 未确认 → NF-ASM-009 (1)；计划变更下游过期 → NF-ASM-011 (1)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assemble-rollback",
+      "documented": true,
+      "request_fields": [
+        "run_dir",
+        "to"
+      ],
+      "request": "`run_dir`, `to`?",
+      "result": "`nf-run/1`（回滚后状态）",
+      "exit": "目标步不存在 → NF-E-003 (2)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assemble-run",
+      "documented": true,
+      "request_fields": [
+        "plan",
+        "mode",
+        "until",
+        "run_dir"
+      ],
+      "request": "`plan`: nf-assembly-plan/2, `mode`: dry_run/step/until/all, `until`?, `run_dir`（dry_run 可省）",
+      "result": "`nf-run/1`（run.json：status/steps/next/gate）",
+      "exit": "计划非 /2 → NF-ASM-008 (1)；非 dry_run 缺 run_dir → NF-E-003 (2)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "audit-append",
+      "documented": true,
+      "request_fields": [
+        "audit"
+      ],
+      "request": "`audit?,at,actor,action,subject_sha256` / `audit`",
+      "result": "`nf-audit/1` / `nf-audit-report/1`",
+      "exit": "断链 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "audit-verify",
+      "documented": true,
+      "request_fields": [
+        "audit"
+      ],
+      "request": "`audit?,at,actor,action,subject_sha256` / `audit`",
+      "result": "`nf-audit/1` / `nf-audit-report/1`",
+      "exit": "断链 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "block-incremental",
+      "documented": true,
+      "request_fields": [
+        "sdir",
+        "old_blocks"
+      ],
+      "request": "`sdir`, `old_blocks`",
+      "result": "`nf-block-plan/1` + recompute/reuse/stale",
+      "exit": "参数缺失 → 2",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "block-plan",
+      "documented": true,
+      "request_fields": [
+        "sdir"
+      ],
+      "request": "`sdir`",
+      "result": "`nf-block-plan/1`（块 hash + 渲染摘要 + output）",
+      "exit": "SDIR 非法 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "budget-check",
+      "documented": true,
+      "request_fields": [
+        "budget"
+      ],
+      "request": "`budget`",
+      "result": "`nf-budget/1`",
+      "exit": "超限 fail → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "build-incremental",
+      "documented": true,
+      "request_fields": [
+        "old_graph",
+        "new_graph",
+        "out_dir"
+      ],
+      "request": "`old_graph`, `new_graph`, `out_dir?`",
+      "result": "`nf-incremental-plan/1`",
+      "exit": "输入非法 → 2",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "build-journal",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "build-plan",
+      "documented": true,
+      "request_fields": [
+        "sdir",
+        "outputs",
+        "plan_sha",
+        "locale",
+        "font_hashes"
+      ],
+      "request": "`sdir`, `outputs:[{path,format,profile?}]`, `plan_sha?`, `locale?`, `font_hashes?`",
+      "result": "`nf-build-graph/1`",
+      "exit": "输出非法 → 1；不安全路径 → 3",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "build-run",
+      "documented": true,
+      "request_fields": [
+        "sdir",
+        "graph",
+        "outputs",
+        "out_dir"
+      ],
+      "request": "`sdir`, `graph?`, `outputs?`, `out_dir`",
+      "result": "`nf-build-result/1`",
+      "exit": "图/缓存不符 → 1/3；IO → 2",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "build-why",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "canonical",
+      "documented": true,
+      "request_fields": [
+        "value"
+      ],
+      "request": "`value`: 任意 JSON",
+      "result": "`{canonical: str, digest: sha256}`",
+      "exit": "float/NaN/非字符串键 → NF-E-006 (1)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ccos-build-task",
+      "documented": true,
+      "request_fields": [
+        "project",
+        "task_id",
+        "created_at",
+        "budget",
+        "variables"
+      ],
+      "request": "`project`, `task_id`（调用方生成，确定性）, `created_at`（显式）, `budget`, `variables?`",
+      "result": "`ccos-task/1`",
+      "exit": "项目未 validated → NF-CCOS-001 (1)；含密钥形状 → NF-CCOS-003 (3)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ccos-import-result",
+      "documented": true,
+      "request_fields": [
+        "task",
+        "result"
+      ],
+      "request": "`task`, `result`",
+      "result": "`{status, review:{state}, issues}`",
+      "exit": "digest 不符 → NF-CCOS-002 (1)；缺人审 → NF-CCOS-004 (warn)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "claim-add",
+      "documented": true,
+      "request_fields": [
+        "ledger",
+        "claim",
+        "evidence_dir"
+      ],
+      "request": "`ledger?`, `claim` / `ledger`, `evidence_dir?`",
+      "result": "`nf-claim-ledger/1` / `nf-claim-report/1`",
+      "exit": "evidence 不符 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "claim-verify",
+      "documented": true,
+      "request_fields": [
+        "ledger",
+        "claim",
+        "evidence_dir"
+      ],
+      "request": "`ledger?`, `claim` / `ledger`, `evidence_dir?`",
+      "result": "`nf-claim-ledger/1` / `nf-claim-report/1`",
+      "exit": "evidence 不符 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "compose-render",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "compose-run",
+      "documented": true,
+      "request_fields": [
+        "out_dir",
+        "jobs"
+      ],
+      "request": "`out_dir`, `jobs:[{id,sdir,outputs}]`",
+      "result": "`nf-compose-result/1`",
+      "exit": "单 job 失败隔离，不拖垮其他 job",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "compose-validate",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "contract-compile",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "contract-explain",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "contract-solve",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-create",
+      "documented": true,
+      "request_fields": [
+        "artifact_path",
+        "sdir",
+        "graph",
+        "created_at",
+        "private_key",
+        "profile"
+      ],
+      "request": "`artifact_path`, `sdir`, `graph`, `created_at`, `private_key`, `profile?`",
+      "result": "`nf-evidence/1`",
+      "exit": "摘要/签名失败 → 1/3",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-freeze",
+      "documented": true,
+      "request_fields": [
+        "package_path",
+        "trust_path",
+        "created_at",
+        "allow_rollback"
+      ],
+      "request": "`package_path`, `trust_path`, `created_at?`, `allow_rollback?`",
+      "result": "`nf-trust-store/1`",
+      "exit": "回滚/同版本换包 → 1（NF-EVD-004）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-keygen",
+      "documented": true,
+      "request_fields": [
+        "seed"
+      ],
+      "request": "`seed`",
+      "result": "`nf-evidence-key/1`",
+      "exit": "非法种子 → 3",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-pack",
+      "documented": true,
+      "request_fields": [
+        "artifact_path",
+        "evidence",
+        "out_path",
+        "version"
+      ],
+      "request": "`artifact_path`, `evidence`, `out_path`, `version?`",
+      "result": "`nf-evidence-package/1`",
+      "exit": "摘要不符 → 1；IO → 2",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-verify",
+      "documented": true,
+      "request_fields": [
+        "evidence",
+        "artifact_path"
+      ],
+      "request": "`evidence`, `artifact_path?`",
+      "result": "`nf-evidence-verify/1`",
+      "exit": "摘要/签名失败 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-verify-package",
+      "documented": true,
+      "request_fields": [
+        "package_path",
+        "trust_path"
+      ],
+      "request": "`package_path`, `trust_path?`",
+      "result": "`nf-evidence-verify/1`",
+      "exit": "包/摘要/签名/冻结失败 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "export",
+      "documented": true,
+      "request_fields": [
+        "markdown",
+        "result",
+        "plan_digest",
+        "spec_digest",
+        "project_id",
+        "title",
+        "format",
+        "out_dir",
+        "manifest"
+      ],
+      "request": "`markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**skill**（pdf=平台打印）, `out_dir`, `manifest?: bool`",
+      "result": "`nf-export-manifest/1`",
+      "exit": "越界 → NF-EXP-002 (3)；重名 → NF-EXP-003 (1)；pdf → NF-EXP-004 (4，平台打印)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "export-accessible",
+      "documented": true,
+      "request_fields": [
+        "sdir",
+        "formats",
+        "out_dir"
+      ],
+      "request": "`sdir`, `formats?`, `out_dir`",
+      "result": "`nf-build-result/1` + `accessibility`",
+      "exit": "缺 alt/表头/顺序 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "export-profile",
+      "documented": true,
+      "request_fields": [
+        "sdir",
+        "profile",
+        "formats",
+        "out_dir"
+      ],
+      "request": "`sdir`, `profile`, `formats?`, `out_dir`",
+      "result": "`nf-build-result/1` + `profile`",
+      "exit": "未知 profile → 1；路径/IO → 3/2",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "extension-apply",
+      "documented": true,
+      "request_fields": [
+        "dir"
+      ],
+      "request": "`dir` / `manifest,strict?`",
+      "result": "`nf-extension-list/1` / report",
+      "exit": "非法/未签名 strict → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "extension-list",
+      "documented": true,
+      "request_fields": [
+        "dir"
+      ],
+      "request": "`dir` / `manifest,strict?`",
+      "result": "`nf-extension-list/1` / report",
+      "exit": "非法/未签名 strict → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "extension-verify",
+      "documented": true,
+      "request_fields": [
+        "dir"
+      ],
+      "request": "`dir` / `manifest,strict?`",
+      "result": "`nf-extension-list/1` / report",
+      "exit": "非法/未签名 strict → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "fragment-validate",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "graph-compile",
+      "documented": true,
+      "request_fields": [
+        "graph",
+        "spec"
+      ],
+      "request": "`graph`（/1 或 /2）, `spec?`（用于 slots 推导）",
+      "result": "`nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance）",
+      "exit": "校验失败 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "graph-typecheck",
+      "documented": true,
+      "request_fields": [
+        "graph"
+      ],
+      "request": "`graph`",
+      "result": "`nf-validate-report/1`",
+      "exit": "类型/扇入错误 → 1（NF-GRF-008）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "graph-validate",
+      "documented": true,
+      "request_fields": [
+        "graph"
+      ],
+      "request": "`graph`: nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点）",
+      "result": "`nf-validate-report/1`（L0+L1）",
+      "exit": "失败 → 1（/2 结构错 NF-ASM-006/007）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "import",
+      "documented": true,
+      "request_fields": [
+        "file",
+        "source"
+      ],
+      "request": "`file`, `source:{kind,name,mime?,size?,sha256?}`",
+      "result": "`nf-import/1`",
+      "exit": "低置信 → NF-IMP-002 (warn, exit 0)；未实现格式/超限 → 3",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "import-sniff",
+      "documented": true,
+      "request_fields": [
+        "name",
+        "mime",
+        "file",
+        "bytes_path"
+      ],
+      "request": "`name`, `mime?`, `file?/bytes_path?`",
+      "result": "`{format, confidence, candidates:[{format,confidence}]}`",
+      "exit": "未知 → NF-IMP-001 (3)；未实现格式 → NF-IMP-004 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "layout-import",
+      "documented": true,
+      "request_fields": [
+        "source",
+        "created_at",
+        "pages",
+        "lang"
+      ],
+      "request": "`source:{name,mime,bytes_sha,size}`, `created_at`, `pages:[{number,width,height,words}]`, `lang?`",
+      "result": "`nf-sdir/1`（page/bbox/fidelity）",
+      "exit": "无词/摘要非法 → 1/3",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "license-verify",
+      "documented": true,
+      "request_fields": [
+        "code",
+        "app_major"
+      ],
+      "request": "`code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0）",
+      "result": "`nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`）",
+      "exit": "**恒 0**：valid=false 不是协议错误（无授权 ≠ 产物校验失败）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "macro-plan",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "macro-validate",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "map-suggest",
+      "documented": true,
+      "request_fields": [
+        "import",
+        "spec"
+      ],
+      "request": "`import`: nf-import/1, `spec?`: nf-md-spec/1",
+      "result": "`nf-import/1`（`suggested` 已填）",
+      "exit": "无候选 → NF-MAP-001 (warn)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "migrate-apply",
+      "documented": true,
+      "request_fields": [],
+      "request": "`from_schema,to_schema` / `plan,doc,created_at,confirm?`",
+      "result": "`nf-migration/1` / `nf-migration-result/1`",
+      "exit": "不可逆未确认 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "migrate-plan",
+      "documented": true,
+      "request_fields": [],
+      "request": "`from_schema,to_schema` / `plan,doc,created_at,confirm?`",
+      "result": "`nf-migration/1` / `nf-migration-result/1`",
+      "exit": "不可逆未确认 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "overlay-apply",
+      "documented": true,
+      "request_fields": [
+        "base_root",
+        "overlay",
+        "out_dir"
+      ],
+      "request": "`base_root`, `overlay`, `out_dir`",
+      "result": "`{tree: sha256, base: ref}`",
+      "exit": "base 不符 → NF-PCK-002 (1)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-diff",
+      "documented": true,
+      "request_fields": [
+        "old_root",
+        "new_root",
+        "projects"
+      ],
+      "request": "`old_root`, `new_root`, `projects?: [nf-project/1]`",
+      "result": "`nf-pack-update/1`",
+      "exit": "清单不符 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-hash",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`: dir",
+      "result": "`{items: [{path,kind,sha256,size}], hashes:{tree,count}}`",
+      "exit": "路径不安全 → NF-PCK-003 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-merge",
+      "documented": true,
+      "request_fields": [
+        "update",
+        "base_root",
+        "new_root",
+        "overlay",
+        "decisions",
+        "out_dir"
+      ],
+      "request": "`update`, `base_root`, `new_root`, `overlay?`, `decisions?: {conflict_id: option}`, `out_dir`",
+      "result": "`{applied: bool, conflicts:[...], result_tree: sha256}`",
+      "exit": "冲突未裁决 → NF-PCK-006 (1)；摘要不符 → NF-PCK-004 (3)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-release-create",
+      "documented": true,
+      "request_fields": [
+        "pack_root",
+        "release_version",
+        "created_at",
+        "private_key",
+        "channel"
+      ],
+      "request": "`pack_root`, `release_version`, `created_at`, `private_key`, `channel?`",
+      "result": "`nf-pack-release/1`",
+      "exit": "清单/树非法 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-release-freeze",
+      "documented": true,
+      "request_fields": [
+        "release",
+        "trust_path",
+        "created_at",
+        "allow_rollback"
+      ],
+      "request": "`release`, `trust_path`, `created_at?`, `allow_rollback?`",
+      "result": "`nf-trust-store/1`",
+      "exit": "回滚/同版本换树 → 1（NF-PCK-009）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-release-verify",
+      "documented": true,
+      "request_fields": [
+        "release",
+        "pack_root",
+        "trust_path"
+      ],
+      "request": "`release`, `pack_root?`, `trust_path?`",
+      "result": "`nf-pack-release-verify/1`",
+      "exit": "签名/树/回滚 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-update",
+      "documented": true,
+      "request_fields": [
+        "release",
+        "trust_path",
+        "pack_root"
+      ],
+      "request": "`release`, `trust_path?`, `pack_root?` + `pack-merge` 入参",
+      "result": "同 `pack-merge`",
+      "exit": "未签名/树不符/回滚 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "pack-verify",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`: dir",
+      "result": "`nf-validate-report/1`（target=manifest）",
+      "exit": "不符 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "plan-explain",
+      "documented": true,
+      "request_fields": [
+        "result"
+      ],
+      "request": "`result?` 或 solve 入参",
+      "result": "`nf-plan-explain/1`",
+      "exit": "同上",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "plan-solve",
+      "documented": true,
+      "request_fields": [
+        "slots",
+        "modules",
+        "budget",
+        "assets"
+      ],
+      "request": "`slots`, `modules:[{id,provides,requires?,cost?,conflicts?}]`, `budget?`, `assets?`",
+      "result": "`nf-plan-result/1`",
+      "exit": "不可满足 → satisfiable=false + unsat_core",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "portable-exit",
+      "documented": true,
+      "request_fields": [
+        "zip_path"
+      ],
+      "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
+      "result": "`nf-portable/1`",
+      "exit": "清单/冲突 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "portable-export",
+      "documented": true,
+      "request_fields": [
+        "zip_path"
+      ],
+      "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
+      "result": "`nf-portable/1`",
+      "exit": "清单/冲突 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "portable-import",
+      "documented": true,
+      "request_fields": [
+        "zip_path"
+      ],
+      "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
+      "result": "`nf-portable/1`",
+      "exit": "清单/冲突 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "preset-apply",
+      "documented": true,
+      "request_fields": [
+        "presets"
+      ],
+      "request": "`presets?` / `preset,prefs?`",
+      "result": "`nf-preset-list/1` / apply",
+      "exit": "预设非法 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "preset-list",
+      "documented": true,
+      "request_fields": [
+        "presets"
+      ],
+      "request": "`presets?` / `preset,prefs?`",
+      "result": "`nf-preset-list/1` / apply",
+      "exit": "预设非法 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "project-validate",
+      "documented": true,
+      "request_fields": [
+        "project"
+      ],
+      "request": "`project`",
+      "result": "`nf-validate-report/1`",
+      "exit": "引用失配/状态非法 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "prompt-compile",
+      "documented": true,
+      "request_fields": [
+        "spec",
+        "inputs",
+        "style",
+        "lang"
+      ],
+      "request": "`spec`: nf-md-spec/1, `inputs?`: {slot: str}, `style?`, `lang?`",
+      "result": "`nf-prompt-pack/1`",
+      "exit": "spec 非法/空 slots/素材含绝对路径或密钥/bundle 超限 → NF-AI-003 (1)；inputs 未知槽位 → NF-AI-004 (1)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "protocol-render",
+      "documented": true,
+      "request_fields": [
+        "pack",
+        "values"
+      ],
+      "request": "`pack`, `values`: {field_id: value}",
+      "result": "`{clauses:[{id, text}], warnings:[...]}`",
+      "exit": "缺必填 → NF-PRT-003 (1)；未知占位符 → NF-PRT-004 (1)；规则不满足 → NF-PRT-005 语义（1）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "protocol-validate",
+      "documented": true,
+      "request_fields": [
+        "pack"
+      ],
+      "request": "`pack`: nf-protocol-pack/1",
+      "result": "`nf-validate-report/1`",
+      "exit": "结构/引用 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "report-a11y",
+      "documented": true,
+      "request_fields": [
+        "sdir"
+      ],
+      "request": "`sdir`",
+      "result": "`nf-report/1`",
+      "exit": "blocker → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "report-fidelity",
+      "documented": true,
+      "request_fields": [
+        "sdir"
+      ],
+      "request": "`sdir`",
+      "result": "`nf-report/1`",
+      "exit": "blocker → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reuse-impact",
+      "documented": true,
+      "request_fields": [
+        "index",
+        "changed"
+      ],
+      "request": "`index`, `changed:[hash]`",
+      "result": "`nf-reuse-impact/1`",
+      "exit": "参数缺失 → 2",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reuse-index",
+      "documented": true,
+      "request_fields": [
+        "projects"
+      ],
+      "request": "`projects:[{id,sdir}]`",
+      "result": "`nf-reuse-index/1`",
+      "exit": "SDIR 非法 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "schema-induce",
+      "documented": true,
+      "request_fields": [
+        "docs",
+        "min_support",
+        "id",
+        "title"
+      ],
+      "request": "`docs:[sdir]`, `min_support?`, `id?`, `title?`",
+      "result": "`nf-md-spec/1`",
+      "exit": "归纳/校验失败 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sdir-diff",
+      "documented": true,
+      "request_fields": [
+        "from",
+        "to"
+      ],
+      "request": "`from`, `to`",
+      "result": "`nf-sdir-diff/1`",
+      "exit": "输入非法 → 2",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sdir-export",
+      "documented": true,
+      "request_fields": [
+        "sdir"
+      ],
+      "request": "`sdir`",
+      "result": "`nf-sdir/1` JSON",
+      "exit": "非法 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sdir-fuse",
+      "documented": true,
+      "request_fields": [
+        "sources"
+      ],
+      "request": "`sources:[sdir]`",
+      "result": "`nf-sdir-fusion/1`",
+      "exit": "多源差异未裁决 → 1（NF-SDIR-004）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sdir-import",
+      "documented": true,
+      "request_fields": [
+        "markdown",
+        "doc",
+        "docx_path",
+        "epub_path",
+        "source",
+        "created_at",
+        "title",
+        "lang"
+      ],
+      "request": "`markdown` / `doc` / `docx_path` / `epub_path`, `source:{name,mime,bytes_sha?}?`, `created_at`, `title?`, `lang?`",
+      "result": "`nf-sdir/1`",
+      "exit": "源/摘要不符 → 1；不支持格式 → 3",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sdir-load",
+      "documented": true,
+      "request_fields": [
+        "sdir"
+      ],
+      "request": "`sdir`",
+      "result": "`nf-sdir/1` JSON",
+      "exit": "非法 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sdir-merge",
+      "documented": true,
+      "request_fields": [
+        "base",
+        "ours",
+        "theirs"
+      ],
+      "request": "`base`, `ours`, `theirs`",
+      "result": "`nf-sdir-merge/1`",
+      "exit": "未裁决冲突 → 1（NF-SDIR-004）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sdir-repair",
+      "documented": true,
+      "request_fields": [
+        "sdir"
+      ],
+      "request": "`sdir`",
+      "result": "`nf-sdir-repair/1`",
+      "exit": "修复后仍非法 → 1（NF-SDIR-005）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sdir-validate",
+      "documented": true,
+      "request_fields": [
+        "sdir"
+      ],
+      "request": "`sdir`",
+      "result": "`nf-validate-report/1`",
+      "exit": "结构/关系/溯源/可访问性失败 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "source-add",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "source-chain-build",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "source-chain-verify",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "source-verify",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "spec-validate",
+      "documented": true,
+      "request_fields": [
+        "spec"
+      ],
+      "request": "`spec`: nf-md-spec/1",
+      "result": "`nf-validate-report/1`",
+      "exit": "失败 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "template-induce",
+      "documented": true,
+      "request_fields": [
+        "docs",
+        "min_support"
+      ],
+      "request": "`docs:[sdir]`, `min_support?`",
+      "result": "`nf-template-induction/1`",
+      "exit": "输入非法 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "template-migrate",
+      "documented": true,
+      "request_fields": [
+        "template",
+        "sdir"
+      ],
+      "request": "`template`, `sdir`",
+      "result": "`nf-template-migration/1`",
+      "exit": "迁移后校验失败 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "trust-root-add",
+      "documented": true,
+      "request_fields": [],
+      "request": "`trust,root,fingerprint?,old_id?`",
+      "result": "`nf-trust-root/1` / `nf-trust-report/1`",
+      "exit": "签名/吊销 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "trust-root-revoke",
+      "documented": true,
+      "request_fields": [],
+      "request": "`trust,root,fingerprint?,old_id?`",
+      "result": "`nf-trust-root/1` / `nf-trust-report/1`",
+      "exit": "签名/吊销 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "trust-root-rotate",
+      "documented": true,
+      "request_fields": [],
+      "request": "`trust,root,fingerprint?,old_id?`",
+      "result": "`nf-trust-root/1` / `nf-trust-report/1`",
+      "exit": "签名/吊销 → 1",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "trust-root-verify",
+      "documented": true,
+      "request_fields": [],
+      "request": "`trust,root,fingerprint?,old_id?`",
+      "result": "`nf-trust-root/1` / `nf-trust-report/1`",
+      "exit": "签名/吊销 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "validate",
+      "documented": true,
+      "request_fields": [
+        "markdown",
+        "spec",
+        "plan",
+        "level"
+      ],
+      "request": "`markdown`, `spec`, `plan`, `level`: L0/L1/L2",
+      "result": "`nf-validate-report/1`",
+      "exit": "fail → 1；L2 不可用 → NF-VAL-005 (4)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "zero-slice",
+      "documented": true,
+      "request_fields": [
+        "text",
+        "spec"
+      ],
+      "request": "`text`, `spec?`",
+      "result": "`{title, sections, mappings, exceptions, coverage}`（0–100 整数）",
+      "exit": "空内容 → 2；spec.slots[] 缺 id/name → 2",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    }
+  ],
+  "digest": "fb6440c786b36de1869ee9e2150e5886e9b4c96263305288238c4478b4d12420"
+}

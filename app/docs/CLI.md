@@ -39,13 +39,18 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `zero-slice` | `text`, `spec?` | `{title, sections, mappings, exceptions, coverage}`（0–100 整数） | 空内容 → 2；spec.slots[] 缺 id/name → 2 |
 | `protocol-validate` | `pack`: nf-protocol-pack/1 | `nf-validate-report/1` | 结构/引用 → 1 |
 | `protocol-render` | `pack`, `values`: {field_id: value} | `{clauses:[{id, text}], warnings:[...]}` | 缺必填 → NF-PRT-003 (1)；未知占位符 → NF-PRT-004 (1)；规则不满足 → NF-PRT-005 语义（1） |
-| `graph-validate` | `graph`: nf-pipeline-graph/1 | `nf-validate-report/1`（L0+L1） | 失败 → 1 |
-| `graph-compile` | `graph`, `spec?`（用于 slots 推导） | `nf-assembly-plan/1` | 校验失败 → 1 |
+| `graph-validate` | `graph`: nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点） | `nf-validate-report/1`（L0+L1） | 失败 → 1（/2 结构错 NF-ASM-006/007） |
+| `graph-compile` | `graph`（/1 或 /2）, `spec?`（用于 slots 推导） | `nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance） | 校验失败 → 1 |
 | `spec-validate` | `spec`: nf-md-spec/1 | `nf-validate-report/1` | 失败 → 1 |
+| `prompt-compile` | `spec`: nf-md-spec/1, `inputs?`: {slot: str}, `style?`, `lang?` | `nf-prompt-pack/1` | spec 非法/空 slots/素材含绝对路径或密钥/bundle 超限 → NF-AI-003 (1)；inputs 未知槽位 → NF-AI-004 (1) |
 | `license-verify` | `code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0） | `nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`） | **恒 0**：valid=false 不是协议错误（无授权 ≠ 产物校验失败） |
 | `assemble` | `plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?` | `{markdown: str, meta: nf-assemble-result/1}`（`out_dir` 时写 `result.md` + `result.meta.json`） | 必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1) |
 | `validate` | `markdown`, `spec`, `plan`, `level`: L0/L1/L2 | `nf-validate-report/1` | fail → 1；L2 不可用 → NF-VAL-005 (4) |
 | `export` | `markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**skill**（pdf=平台打印）, `out_dir`, `manifest?: bool` | `nf-export-manifest/1` | 越界 → NF-EXP-002 (3)；重名 → NF-EXP-003 (1)；pdf → NF-EXP-004 (4，平台打印) |
+| `assemble-run` | `plan`: nf-assembly-plan/2, `mode`: dry_run/step/until/all, `until`?, `run_dir`（dry_run 可省） | `nf-run/1`（run.json：status/steps/next/gate） | 计划非 /2 → NF-ASM-008 (1)；非 dry_run 缺 run_dir → NF-E-003 (2) |
+| `assemble-resume` | `run_dir`, `plan`?, `confirm_gate`?, `recompute`? | `nf-run/1` | gate 未确认 → NF-ASM-009 (1)；计划变更下游过期 → NF-ASM-011 (1) |
+| `assemble-rollback` | `run_dir`, `to`? | `nf-run/1`（回滚后状态） | 目标步不存在 → NF-E-003 (2) |
+| `assemble-inspect` | `run_dir` | `nf-run-inspect/1`（只读摘要） | run.json 缺失 → NF-E-004 (2)；形状不对 → NF-E-002 (2) |
 | `pack-diff` | `old_root`, `new_root`, `projects?: [nf-project/1]` | `nf-pack-update/1` | 清单不符 → 1 |
 | `pack-merge` | `update`, `base_root`, `new_root`, `overlay?`, `decisions?: {conflict_id: option}`, `out_dir` | `{applied: bool, conflicts:[...], result_tree: sha256}` | 冲突未裁决 → NF-PCK-006 (1)；摘要不符 → NF-PCK-004 (3) |
 | `pack-update` | `release`, `trust_path?`, `pack_root?` + `pack-merge` 入参 | 同 `pack-merge` | 未签名/树不符/回滚 → 1 |

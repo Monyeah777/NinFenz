@@ -137,6 +137,60 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 - `ccos-result/1` 导入：校验 task_digest 回钉 → artifacts 摘要 → evidence → 状态；`human_review.required` 恒 true（APP 人审确认）；密钥/预算/策略字段出现即拒（NF-CCOS-003）。
 - 传输：文件/zip 默认；QR/本地桥可选（OPEN）。
 
+### 5.12 0.4 执行器契约（graph/2 · plan/2）
+
+> 来源：整合执行包 §4（0.4 P0 契约摘要）。方案原文 `规划输入/NF-0.4-方案…md` 不在仓库，
+> 本节按摘要落成，**形状待作者确认**；骨架先钉死，细节改动走本文件修订。
+> 语义：AI 只产出图（`provenance.author=ai`），人审节点、插闸门、确认后执行。
+
+**graph/2（`nf-pipeline-graph/2`，schema 文件 `nf-pipeline-graph-v2.schema.json`）**
+
+- 在 v1 结构上增 `operation` 节点：必填 `op`（白名单 = `app/nf-tools.json` 的 `ops[].name`）+ `params` 对象；`op` 未登记 → `NF-ASM-007`，缺 `op` → `NF-ASM-006`。
+- `gate` 节点：`gate.prompt`（非空）+ `gate.block_on ∈ {always, fail}`；缺 `gate` 对象由核心判 `NF-ASM-006`，缺字段由 schema 判结构错（`NF-GRF-001`）。
+- 图的「Pro 判据」= 图里存在 `operation` 或 `gate` 节点，**不看 mode**；v1 图行为不变。
+- v2 允许没有 module 节点（至少 1 个 stage + 1 个可执行节点：module 或 operation）；权重可挂 stage/module/operation/gate。
+
+**plan/2（`nf-assembly-plan/2`，schema 文件 `nf-assembly-plan-v2.schema.json`）**
+
+- 每 step 显式 `executor ∈ {module, operation, gate}`；operation/gate step 可无 `module`。
+- step 增 `inputs_digest`（64 hex，`canonical(inputs+outputs+params)` 摘要）、`produces`（输出端口列表）、`effects[]`（`{kind: none|fs_write, target?}`，operation 的 kind 取工具清单 `side_effect`）、`gate`（gate step 必带）。
+- 顶层增 `provenance`：`graph_digest`（图 canonical 摘要）、`parent_digest`（首版为 `""`）、`revision`（≥0）、`author ∈ {ai, human}`。
+- 修订产新文件 `*.nfplan.rN.json`，**不覆盖**旧版（文件层规则，W3 执行器落实）。
+- 未登记 executor / 缺 provenance → `NF-ASM-008`。
+
+**错误码（本批新增，登记于 `app/schema/error_codes.json`）**
+
+| 码 | 触发 |
+|---|---|
+| `NF-ASM-006` | graph/2 结构不合法（operation 缺 op、gate 缺 prompt/block_on） |
+| `NF-ASM-007` | operation 的 op 不在工具清单白名单 |
+| `NF-ASM-008` | plan/2 结构不合法（executor 缺失/未登记、provenance 不全） |
+| `NF-ASM-009` | gate 未取得人显式确认（`confirm_gate` 不得由端壳自动置真） |
+| `NF-ASM-011` | 上游产物过期（stale），下游不得沿用 |
+
+**边界**：运行期（检查点目录/续跑/回滚/dry-run）属 plan/2 的消费侧，见 W3；本节只钉数据结构与错误语义。
+
+### 5.13 0.4 执行器（run/resume/rollback/inspect）
+
+- 只接受 `nf-assembly-plan/2`（v1 无 executor，不可执行）；非 /2 → `NF-ASM-008`。
+- 检查点目录：`run.json`（`nf-run/1`）、`plan.json`（计划原文，canonical）、`.journal`、每步 `Sxx/artifact.json`
+  （gate 步为 `Sxx/gate.json`）。**每执行完一步立即落检查点**——进程被杀后 resume 只依赖盘上状态。
+- `run.json` 字段：`run_id`（plan_digest 前 16 位）、`plan_digest`、`pipeline`、`mode`、`status`
+  （`stopped|awaiting_gate|completed`）、`steps[]`（id/node/executor/status/inputs_digest/artifact/artifact_digest）、
+  `next`、`gate`、`stale`。无时间戳、无绝对路径，键序固定（canonical）。
+- `.journal` **由状态派生**（不是追加日志）：回滚后重写即一致，杜绝「删了产物、日志还留着」的脏态。
+- `mode`：`dry_run`（零写盘、不建 run_dir）/`step`（跑一步）/`until`（跑到 `until` 步）/`all`（跑到 gate 或结束）。
+- gate 步不执行：`status=awaiting_gate`，`next` 指向 gate 步；`assemble-resume` 必须显式
+  `confirm_gate=true`（`NF-ASM-009`），确认后写 `Sxx/gate.json`（`{confirmed:true, by:"human"}`）。
+  端壳/脚本都不得自动置真。
+- 计划变更后 resume：逐 step 比对 `inputs_digest`，首个不等步及其下游标 stale 并报
+  `NF-ASM-011`；`recompute=true` 才删产物重算。
+- 回滚：`assemble-rollback {run_dir, to?}` 按步逆序删产物、重置状态与 journal；`to` 缺省 = 全部回滚。
+  验收口径：回滚后目录与该步检查点**逐字节一致**（测试 `ops_run::rollback_restores_checkpoint_bytes`）。
+- 上限：`app/schema/limits.json` 的 `run.max_steps`（当前 200）。
+- 边界（W3 内不做）：真实模块装配/导出仍由 `assemble`/`export` 承担；本执行器先钉**状态机与可复算工件**，
+  内容执行面在后续版本接入。
+
 ## 6. 安全纪律（A0 冻结）
 
 - 解析：zip slip / zip bomb / symlink / YAML bomb / XML entity / JSON depth / 大小上限——默认全拒并给 NF-SEC 错误码；负例进 `app/tests/test_security_negative.py`。
