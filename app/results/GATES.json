@@ -282,7 +282,7 @@
       "pass": 3
     }
   },
-  "head": "6ecb7e2541d19ee57e9c3fe1c6c85bf1f06387f0",
+  "head": "67e8692035d9dc20109329f44b04ab35479f19f9",
   "open_items": [
     {
       "id": "S3",
@@ -445,7 +445,7 @@
           "collected": null,
           "errors": null,
           "failed": null,
-          "passed": 301
+          "passed": 309
         }
       },
       "gate": "QA0",
