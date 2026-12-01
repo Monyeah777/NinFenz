@@ -109,3 +109,22 @@ def test_replay_with_empty_log_is_rejected(core, tmp_path: Path) -> None:
     res = run_cli("edit", "replay", "--doc", str(doc_path), "--log", str(log_path), "--json")
     assert res.returncode == 1
     assert res.json()["error"]["code"] == "NF-EDT-001"
+
+
+def test_replay_dry_run_verifies_without_writing(core, tmp_path: Path) -> None:
+    """dry-run 用来在 CI/评审里确认日志还能重放，而不动工作区里的文档。"""
+    doc = _doc()
+    doc_path = tmp_path / "doc.json"
+    doc_path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    before = doc_path.read_bytes()
+    log_path = tmp_path / "edits.jsonl"
+    edit_path = tmp_path / "edit.json"
+    basis = _digest(core, doc)
+    edit_path.write_text(json.dumps(_edit(basis, 0, "", "新正文"), ensure_ascii=False), encoding="utf-8")
+    assert run_cli("edit", "append", "--log", str(log_path), "--edit", str(edit_path), "--json").envelope()["exit"] == 0
+
+    res = run_cli("edit", "replay", "--doc", str(doc_path), "--log", str(log_path), "--dry-run", "--json")
+    env = res.envelope()
+    assert env["exit"] == 0, env
+    assert env["result"]["applied"], "dry-run 应给出会改哪些块"
+    assert doc_path.read_bytes() == before, "dry-run 不得改文档"

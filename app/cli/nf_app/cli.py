@@ -239,6 +239,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--doc", required=True, help="nf-sdir/1 文档")
     p.add_argument("--log", required=True, help="日志路径（JSONL）")
     p.add_argument("--out", help="重放结果落点（缺省覆盖 --doc）")
+    p.add_argument("--dry-run", action="store_true", help="只验不写：确认日志能重放，不改文档")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

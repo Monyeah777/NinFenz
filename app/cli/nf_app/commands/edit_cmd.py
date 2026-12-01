@@ -70,9 +70,20 @@ def cmd_replay(args) -> Outcome:
     if not rows:
         raise AppError("NF-EDT-001", message="日志为空，没有可重放的编辑", fix="先 nf edit append")
     result = core.call_ok("edit-replay", {"doc": doc, "log": rows})
+    applied = result.get("applied") or []
+    if getattr(args, "dry_run", False):
+        # 只验不写：用来在 CI/评审里确认这条日志还能重放，而不动工作区里的文档。
+        human = format_human(
+            "编辑可重放（dry-run，未写盘）",
+            [
+                ("条数", len(applied)),
+                ("结果 digest", str(result.get("doc_digest"))[:16] + "…"),
+                ("改动块", ", ".join(str(a.get("block")) for a in applied) or "（无）"),
+            ],
+        )
+        return Outcome(result=result, human=human)
     out = Path(args.out) if args.out else doc_path
     write_json_atomic(out, result.get("doc"))
-    applied = result.get("applied") or []
     human = format_human(
         "编辑已重放",
         [
