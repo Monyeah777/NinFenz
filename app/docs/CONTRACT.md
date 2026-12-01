@@ -246,7 +246,8 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   `insert` 必须能定归属——新块自动继承锚点块的 `source_id`/`input_hashes`，并补一条
   `accessibility`（`reading_order` 取现有最大值 +1）；锚点无溯源则 `NF-EDT-002`。
   `delete` 同时清掉该块在 `provenance`/`accessibility`/`relations` 里的引用，避免留下悬空引用。
-- `approval.required=true` 时 `by` 不得为空——AI 不得自签（`NF-EDT-001`）。
+- `target.doc` 必须等于 `basis.digest`：一条编辑只能基于**它改的那份文档**（`NF-EDT-001`）。
+- `approval.required=true` 时 `by` 不得为空；`actor.kind=ai` 时 `by` 也不能是操作者自己——AI 不得自签（`NF-EDT-001`）。
 - 不做三态合并 UI；冲突裁决留给 `plan-replace` 的 `decisions`。
 
 ### 5.17 版本锁（`nf-pack-set-lock/1`，D2）

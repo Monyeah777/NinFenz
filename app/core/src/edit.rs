@@ -82,6 +82,56 @@ fn rehash(block: &mut Value) -> Result<String, CoreError> {
     Ok(hash)
 }
 
+/// `target.doc` 与 `basis.digest` 必须指同一份文档：一条编辑不能"改 A 却声称基于 B"。
+fn check_target_matches_basis(entry: &Value) -> Result<(), CoreError> {
+    let doc = entry
+        .get("target")
+        .and_then(|t| t.get("doc"))
+        .and_then(|d| d.as_str())
+        .unwrap_or("");
+    let basis = entry
+        .get("basis")
+        .and_then(|b| b.get("digest"))
+        .and_then(|d| d.as_str())
+        .unwrap_or("");
+    if doc != basis {
+        return Err(edit_err(
+            "NF-EDT-001",
+            format!("target.doc 与 basis.digest 不一致（{doc} / {basis}）：一条编辑只能基于它改的那份文档"),
+        ));
+    }
+    Ok(())
+}
+
+/// AI 不得自签：需要批准时 `by` 不能为空，也不能等于操作者自己。
+fn check_no_self_sign(entry: &Value) -> Result<(), CoreError> {
+    let required = entry
+        .get("approval")
+        .and_then(|a| a.get("required"))
+        .and_then(|r| r.as_bool())
+        .unwrap_or(false);
+    if !required {
+        return Ok(());
+    }
+    let by = entry.get("approval").and_then(|a| a.get("by")).and_then(|b| b.as_str()).unwrap_or("");
+    if by.is_empty() {
+        return Err(edit_err("NF-EDT-001", "需要人工批准但 approval.by 为空"));
+    }
+    let actor_id = entry
+        .get("actor")
+        .and_then(|a| a.get("id"))
+        .and_then(|i| i.as_str())
+        .unwrap_or("");
+    let actor_kind = entry.get("actor").and_then(|a| a.get("kind")).and_then(|k| k.as_str()).unwrap_or("");
+    if actor_kind == "ai" && by == actor_id {
+        return Err(edit_err(
+            "NF-EDT-001",
+            format!("AI 不得自签：approval.by（{by}）不能是操作者自己"),
+        ));
+    }
+    Ok(())
+}
+
 fn find_block_id<'a>(v: &'a Value, id: &str) -> Option<&'a Value> {
     if v.get("id").and_then(|x| x.as_str()) == Some(id) {
         return Some(v);
@@ -402,6 +452,9 @@ pub fn edit_append(req: &Value) -> OpOutcome {
         ));
     }
 
+    check_target_matches_basis(entry)?;
+    check_no_self_sign(entry)?;
+
     let mut out = log.clone();
     out.push(entry.clone());
     Ok((
@@ -465,22 +518,8 @@ pub fn edit_replay(req: &Value) -> OpOutcome {
                 format!("第 {seq} 条的 basis 与当前文档摘要不一致（期望 {basis}，实际 {actual}）"),
             ));
         }
-        if entry
-            .get("approval")
-            .and_then(|a| a.get("required"))
-            .and_then(|r| r.as_bool())
-            .unwrap_or(false)
-            && entry
-                .get("approval")
-                .and_then(|a| a.get("by"))
-                .map(|b| b.is_null())
-                .unwrap_or(true)
-        {
-            return Err(edit_err(
-                "NF-EDT-001",
-                format!("第 {seq} 条需要人工批准但 approval.by 为空（AI 不得代签）"),
-            ));
-        }
+        check_target_matches_basis(entry)?;
+        check_no_self_sign(entry)?;
 
         let touched = apply_patch(&mut doc, entry)?;
         rehash_doc(&mut doc)?;

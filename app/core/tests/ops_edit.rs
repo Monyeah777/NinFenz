@@ -183,3 +183,31 @@ fn invalid_edit_record_is_schema_error() {
     run_err("edit-replay", &json!({"doc": d, "log": [e]}), 3, "NF-E-002");
     run_err("edit-replay", &json!({"doc": {"schema": "nf-doc/1"}, "log": []}), 2, "NF-E-003");
 }
+
+// --- 收紧：target.doc 必须等于 basis.digest；AI 不得自签 ---
+
+#[test]
+fn target_doc_must_equal_basis() {
+    let d = doc();
+    let base = digest_of(&d);
+    let mut e = entry(0, "", &base, "b0002", json!({"kind": "replace", "value": {"text": "x"}}));
+    e["target"]["doc"] = json!("f".repeat(64));
+    run_err("edit-append", &json!({"log": [], "edit": e.clone()}), 1, "NF-EDT-001");
+    run_err("edit-replay", &json!({"doc": d, "log": [e]}), 1, "NF-EDT-001");
+}
+
+#[test]
+fn ai_cannot_sign_its_own_approval() {
+    let d = doc();
+    let mut e = entry(0, "", &digest_of(&d), "b0002", json!({"kind": "replace", "value": {"text": "x"}}));
+    e["actor"] = json!({"kind": "ai", "id": "agent-1", "session": "s-1"});
+    e["approval"] = json!({"required": true, "by": "agent-1", "at": null});
+    run_err("edit-replay", &json!({"doc": d, "log": [e]}), 1, "NF-EDT-001");
+
+    // 人签则允许
+    let d2 = doc();
+    let mut ok = entry(0, "", &digest_of(&d2), "b0002", json!({"kind": "replace", "value": {"text": "x"}}));
+    ok["actor"] = json!({"kind": "ai", "id": "agent-1", "session": "s-1"});
+    ok["approval"] = json!({"required": true, "by": "author", "at": null});
+    run_ok("edit-replay", &json!({"doc": d2, "log": [ok]}));
+}
