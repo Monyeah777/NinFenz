@@ -3,9 +3,8 @@
 为什么单独建这条用例：召回、替换、执行器、装配、导出各自都有单测，但**没有任何一条测试
 把它们串起来**——单点绿、串起来断，是这类流水线最常见的失效方式。
 
-口径说明：随包 `pipeline/main.nfg.json` 目前仍是 `nf-pipeline-graph/1`（App 的作者面还在 v1），
-而执行器/替换需要 plan/2。所以这里**在内存里**把它升级成 v2（补 gate 块），不修改随包资产；
-随包是否升级到 v2 是产品决策，见 `NF-Plan/MORNING-2026-12-02.md` 的开放项。
+口径说明：随包 `pipeline/main.nfg.json` 自 creator-pack 1.2.0 起是 `nf-pipeline-graph/2`——
+执行器/召回/替换都以 plan/2 为一等输入，随包若停在 v1，新链路在默认产物上不可用。
 """
 
 from __future__ import annotations
@@ -28,12 +27,15 @@ def call_core(core_bin: Path, op: str, request: dict) -> dict:
     return env
 
 
-def v2_graph() -> dict:
+def pack_graph() -> dict:
+    """随包管线：自 1.2.0 起是 v2（执行器/替换以 plan/2 为一等输入）。"""
     g = json.loads((PACK / "pipeline" / "main.nfg.json").read_text(encoding="utf-8"))
-    g["schema"] = "nf-pipeline-graph/2"
+    assert g["schema"] == "nf-pipeline-graph/2", (
+        "随包图退回 v1 会让执行器链路在默认产物上不可用；升级见 creator_pack.py"
+    )
     for node in g["nodes"]:
         if node.get("kind") == "gate":
-            node.setdefault("gate", {"prompt": "确认交付前已自检？", "block_on": "always"})
+            assert node.get("gate"), "v2 的 gate 节点必须带 gate{prompt,block_on}"
     return g
 
 
@@ -46,7 +48,7 @@ def test_end_to_end_chain_is_reproducible(core, tmp_path) -> None:
     assert verify["ok"], verify
 
     # 2) v2 编译：每步有 executor / inputs_digest
-    graph = v2_graph()
+    graph = pack_graph()
     compiled = call_core(core, "graph-compile", {"graph": graph, "spec": spec, "ranker_version": "ranker-v0"})
     assert compiled["ok"], compiled
     plan = compiled["result"]

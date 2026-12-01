@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.data
 
 import dev.ninfenz.mobile.FakeCoreBridge
 import dev.ninfenz.mobile.core.CoreResponse
+import dev.ninfenz.mobile.model.GraphModel
 import dev.ninfenz.mobile.model.GraphNode
 import dev.ninfenz.mobile.model.MdSpec
 import dev.ninfenz.mobile.model.PipelineGraph
@@ -37,6 +38,7 @@ class AuthorArtifactStoreTest {
     }
 
     private fun graph() = PipelineGraph(
+        schema = GraphModel.SCHEMA,
         id = "graph", version = "1.0.0", title = "G", mode = "simple",
         nodes = listOf(GraphNode("N01", "stage", "S", emptyList(), listOf("out"), null, null, null)),
         edges = emptyList(), weights = emptyMap(), requiredStages = emptyList(), seed = null,

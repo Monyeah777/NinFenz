@@ -29,7 +29,7 @@ REPO = CLI_DIR.parents[1]
 DEFAULT_OUT = REPO / "app" / "android" / "app" / "src" / "main" / "assets" / "creator-pack"
 
 PACK_ID = "creator-pack"
-PACK_VERSION = "1.1.0"
+PACK_VERSION = "1.2.0"
 
 TONE = "# 语气规范（多规格共用）\n\n- 具体优先：先给事实，再给判断\n- 不喊口号，不用感叹号堆情绪\n- 每节开头一句话结论\n"
 
@@ -134,8 +134,9 @@ def pack_modules() -> list[dict]:
 
 
 def content_graph() -> dict:
+    # v2：执行器/召回/替换都以 plan/2 为一等输入；随包图若停在 v1，新链路在默认产物上不可用。
     return {
-        "schema": "nf-pipeline-graph/1",
+        "schema": "nf-pipeline-graph/2",
         "id": "content-assembly-pipeline",
         "version": "1.0.0",
         "title": "内容装配管线",
@@ -147,7 +148,9 @@ def content_graph() -> dict:
             {"id": "N03", "kind": "stage", "title": "装配", "ports": {"in": ["sections"], "out": ["draft"]}},
             {"id": "N04", "kind": "module", "title": "本地质检", "module_ref": {"id": "mod-gate", "version": "1.0.0"},
              "ports": {"in": ["draft"], "out": ["checked"]}},
-            {"id": "N05", "kind": "gate", "title": "交付门", "ports": {"in": ["checked"], "out": ["deliverable"]}},
+            {"id": "N05", "kind": "gate", "title": "交付门",
+             "gate": {"prompt": "确认交付前已自检（错别字/事实/来源）？", "block_on": "always"},
+             "ports": {"in": ["checked"], "out": ["deliverable"]}},
         ],
         "edges": [
             {"id": "E01", "from": "N01", "to": "N02", "from_port": "text", "to_port": "text", "type": "data"},

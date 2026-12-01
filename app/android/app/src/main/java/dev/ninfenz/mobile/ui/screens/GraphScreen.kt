@@ -51,6 +51,8 @@ import java.io.File
 
 private fun emptyGraph(title: String): PipelineGraph {
     return PipelineGraph(
+        // 新图默认 v2：执行器/召回/替换都在 v2；打开 v1 老图时会保留它自己的版本。
+        schema = dev.ninfenz.mobile.model.GraphModel.SCHEMA_V2,
         id = "draft-graph",
         version = "0.1.0",
         title = title,

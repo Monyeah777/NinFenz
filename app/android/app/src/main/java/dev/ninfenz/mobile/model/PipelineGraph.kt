@@ -17,7 +17,12 @@ data class GraphNode(
     val portsOut: List<String>,
     val moduleId: String?,
     val moduleVersion: String?,
-    val moduleDigest: String?
+    val moduleDigest: String?,
+    /** v2：gate 节点的确认提示（v1 图没有）。 */
+    val gatePrompt: String? = null,
+    val gateBlockOn: String? = null,
+    /** v2：operation 节点要调的 op（v1 没有）。 */
+    val op: String? = null
 )
 
 data class GraphEdge(
@@ -30,6 +35,7 @@ data class GraphEdge(
 )
 
 data class PipelineGraph(
+    val schema: String,
     val id: String,
     val version: String,
     val title: String,
@@ -52,6 +58,7 @@ data class FormIssue(
 
 object GraphModel {
     const val SCHEMA = "nf-pipeline-graph/1"
+    const val SCHEMA_V2 = "nf-pipeline-graph/2"
     val NODE_ID = Regex("^N[0-9]{2,3}$")
     val EDGE_ID = Regex("^E[0-9]{2,3}$")
     val WEIGHT_RANGE = 0..100
@@ -59,13 +66,22 @@ object GraphModel {
     fun parse(text: String): PipelineGraph = parse(J.parseObject(text, SCHEMA))
 
     fun parse(o: JsonObject): PipelineGraph {
-        J.schema(o, SCHEMA)
+        // 双版本：作者面既能打开随包 v1 图，也能打开 v2 图（执行器/召回/替换都在 v2）。
+        val schema = J.optString(o, "schema")
+            ?: throw ModelException("NF-E-001", "/schema", "缺 schema", "按 app/schema 补齐版本字段")
+        if (schema != SCHEMA && schema != SCHEMA_V2) {
+            throw ModelException(
+                "NF-E-001", "/schema", "期望 " + SCHEMA + " 或 " + SCHEMA_V2 + "，实际 " + schema,
+                "升级 APP 或改用受支持的图版本（未知版本 fail-closed）"
+            )
+        }
         val nodes = J.array(o, "nodes", "").mapIndexed { i, el ->
             val n = el as? JsonObject
                 ?: throw ModelException("NF-E-002", "/nodes/" + i, "节点应为对象", "按 schema 修正")
             val p = "/nodes/" + i
             val ports = J.optChild(n, "ports")
             val moduleRef = J.optChild(n, "module_ref")
+            val gate = J.optChild(n, "gate")
             GraphNode(
                 id = J.string(n, "id", p),
                 kind = J.string(n, "kind", p),
@@ -74,7 +90,10 @@ object GraphModel {
                 portsOut = ports?.let { J.optStringList(it, "out") } ?: emptyList(),
                 moduleId = moduleRef?.let { J.optString(it, "id") },
                 moduleVersion = moduleRef?.let { J.optString(it, "version") },
-                moduleDigest = moduleRef?.let { J.optString(it, "digest") }
+                moduleDigest = moduleRef?.let { J.optString(it, "digest") },
+                gatePrompt = gate?.let { J.optString(it, "prompt") },
+                gateBlockOn = gate?.let { J.optString(it, "block_on") },
+                op = J.optString(n, "op")
             )
         }
         val edges = J.array(o, "edges", "").mapIndexed { i, el ->
@@ -101,6 +120,7 @@ object GraphModel {
         }
         val settings = J.child(o, "settings", "")
         return PipelineGraph(
+            schema = schema,
             id = J.string(o, "id", ""),
             version = J.string(o, "version", ""),
             title = J.optString(o, "title") ?: J.string(o, "id", ""),
@@ -116,7 +136,7 @@ object GraphModel {
 
     /** 回写 nf-pipeline-graph/1（供核心 graph-validate / graph-compile 使用；不含 digest 字段）。 */
     fun toJson(g: PipelineGraph): JsonObject = buildJsonObject {
-        put("schema", SCHEMA)
+        put("schema", g.schema)
         put("id", g.id)
         put("version", g.version)
         put("title", g.title)
@@ -131,6 +151,13 @@ object GraphModel {
                         put("id", n.moduleId)
                         if (n.moduleVersion != null) put("version", n.moduleVersion)
                         if (n.moduleDigest != null) put("digest", n.moduleDigest)
+                    })
+                }
+                if (n.op != null) put("op", n.op)
+                if (n.gatePrompt != null) {
+                    put("gate", buildJsonObject {
+                        put("prompt", n.gatePrompt)
+                        put("block_on", n.gateBlockOn ?: "always")
                     })
                 }
                 put("ports", buildJsonObject {
