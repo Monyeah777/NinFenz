@@ -91,7 +91,10 @@ class McpHandlerWriteFreedomTest(unittest.TestCase):
     """结构面：处理器的直接调用闭包里没有写 sink（新加一个会写仓库的工具即红）。"""
 
     def test_handlers_have_no_write_sinks(self):
-        src = (ROOT / "desktop" / "src" / "core" / "mcp_runtime.py").read_text(encoding="utf-8")
+        # 处理器表在 2026-11-28 的 C-005 拆分中迁到 `_mcp/_tools.py`（与 `_tool_*` 同件）；
+        # 本判据跟着真源走——否则读旧件会恒报「找不到 TOOL_HANDLERS」，判据空转。
+        src = (ROOT / "desktop" / "src" / "core" / "_mcp" / "_tools.py").read_text(
+            encoding="utf-8")
         self.assertEqual([], _handler_sinks(src),
                          "MCP 处理器里出现写 sink（工具面必须只读）：%s" % _handler_sinks(src))
 

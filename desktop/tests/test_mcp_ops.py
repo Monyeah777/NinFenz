@@ -1,0 +1,166 @@
+"""MCP ops 工具面单测（2026-11-29）：`nf serve --ops` 只加面，不放宽既有只读面。
+
+覆盖：
+- 发布面不变：`TOOL_DEFS` 仍是 12 只读工具，ops 名不混进去（protocol/mcp_package.json
+  的 tools_hash 与 red_lines 因此不受影响）；
+- ops 面：tools/list 多出 4 个工具、tools/call 走 ops 处理器；
+- 写工具：无 consent 被网关拒；受护真源面落点被拒；正常落点写出后可自检、再清理；
+- 参数面：自由文本不受路径词法误伤，绝对路径仍被拒。
+
+运行：cd desktop && python -m unittest tests.test_mcp_ops -v
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from core import mcp_ingress as ing  # noqa: E402
+from core import mcp_ops  # noqa: E402
+from core._mcp._tool_defs import TOOL_DEFS  # noqa: E402
+from core.mcp_runtime import INVALID_PARAMS, McpRuntime  # noqa: E402
+
+OPS_NAMES = {"nf_status", "nf_verify", "nf_assemble_plan", "nf_assemble_build", "nf_op"}
+
+
+def _runtime(consent: bool = False) -> mcp_ops.OpsRuntime:
+    policy = {"require_consent_for_effects": True}
+    gate = ing.Ingress(policy, side_effects=dict(mcp_ops.SIDE_EFFECTS))
+    return mcp_ops.OpsRuntime({}, schema_check=None, ingress=gate)
+
+
+def _call(rt, name: str, args: dict, meta: dict | None = None) -> dict:
+    params = {"name": name, "arguments": args}
+    if meta:
+        params["_meta"] = meta
+    msg = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params}
+    return rt.handle(msg)
+
+
+def _tools(rt) -> list:
+    msg = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+    return [t["name"] for t in rt.handle(msg)["result"]["tools"]]
+
+
+class TestPublishedSurfaceUnchanged(unittest.TestCase):
+    def test_published_tools_have_no_ops_names(self):
+        names = {t["name"] for t in TOOL_DEFS}
+        self.assertEqual(len(TOOL_DEFS), 12)
+        self.assertFalse(names & OPS_NAMES)
+
+    def test_default_runtime_rejects_ops_tool(self):
+        rt = McpRuntime({}, schema_check=None, ingress=None)
+        got = _call(rt, "nf_status", {})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+        self.assertIn("未知工具", got["error"]["message"])
+
+
+class TestOpsSurface(unittest.TestCase):
+    def test_ops_tools_listed(self):
+        names = set(_tools(_runtime()))
+        self.assertTrue(OPS_NAMES <= names)
+        self.assertEqual(len(names), 17)  # 12 只读 + 5 ops
+
+    def test_status_shape(self):
+        got = _call(_runtime(), "nf_status", {})
+        body = got["result"]["structuredContent"]
+        self.assertIsInstance(body["version"], str)
+        self.assertIn("verdict", body["conformance"])
+        self.assertEqual(body["mcp"]["ops_tools"], 5)
+
+    def test_verify_subset(self):
+        got = _call(_runtime(), "nf_verify", {"only": "1"})
+        body = got["result"]["structuredContent"]
+        self.assertTrue(body["ok"])
+        self.assertEqual(body["ran"], 1)
+        self.assertEqual(body["checks"][0]["check"], 1)
+        # 未迁入的 check 必须如实报在场（12 = desktop unittest，仍在 verify.sh 里）
+        self.assertFalse(body["complete"])
+        self.assertIn(12, body["pending"])
+
+    def test_verify_unknown_check(self):
+        got = _call(_runtime(), "nf_verify", {"only": "999"})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+        self.assertIn("未知 check", got["error"]["message"])
+
+    def test_assemble_plan(self):
+        got = _call(_runtime(), "nf_assemble_plan",
+                    {"requirement": "帮我组装一个西幻生存世界的完整版"})
+        body = got["result"]["structuredContent"]
+        self.assertTrue(body["matched"])
+        self.assertEqual(body["package"], "西幻生存领域包")
+
+
+class TestWriteToolGates(unittest.TestCase):
+    DEST = "out/_test_mcp_ops"
+
+    def tearDown(self):
+        shutil.rmtree(mcp_ops._repo_root() / self.DEST, ignore_errors=True)
+
+    def test_consent_required(self):
+        got = _call(_runtime(), "nf_assemble_build",
+                    {"requirement": "西幻生存世界", "dest": self.DEST})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+        self.assertIn("consent", got["error"]["message"])
+
+    def test_protected_dest_refused(self):
+        got = _call(_runtime(), "nf_assemble_build",
+                    {"requirement": "西幻生存世界", "dest": "04_模块库"},
+                    meta={"consent": True})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+        self.assertIn("真源面", got["error"]["message"])
+
+    def test_absolute_dest_refused(self):
+        got = _call(_runtime(), "nf_assemble_build",
+                    {"requirement": "西幻生存世界", "dest": "C:/tmp/x"},
+                    meta={"consent": True})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+
+    def test_build_writes_and_selfchecks(self):
+        got = _call(_runtime(), "nf_assemble_build",
+                    {"requirement": "帮我组装一个西幻生存世界的完整版", "dest": self.DEST},
+                    meta={"consent": True})
+        body = got["result"]["structuredContent"]
+        self.assertTrue(body["ok"], body.get("issues"))
+        self.assertTrue(body["path"].endswith(".md"))
+        written = mcp_ops._repo_root() / body["path"]
+        self.assertTrue(written.is_file())
+        self.assertGreater(body["bytes"], 1000)
+        self.assertEqual(json.loads(json.dumps(body))["segments"], 8)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+class TestNfOp(unittest.TestCase):
+    """`nf_op`：只放行工具清单里 side_effect=none 的 op（清单即白名单）。"""
+
+    def test_write_op_rejected(self):
+        got = _call(_runtime(), "nf_op", {"op": "assemble-run", "payload": {}})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+        self.assertIn("只读", got["error"]["message"])
+
+    def test_unknown_op_rejected(self):
+        got = _call(_runtime(), "nf_op", {"op": "bogus-op", "payload": {}})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+        self.assertIn("不在工具清单", got["error"]["message"])
+
+    def test_payload_must_be_object(self):
+        got = _call(_runtime(), "nf_op", {"op": "canonical", "payload": []})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+
+    def test_readonly_op_roundtrip(self):
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建（cd app/core && cargo build --release）")
+        got = _call(_runtime(), "nf_op",
+                    {"op": "canonical", "payload": {"value": {"b": 2, "a": 1}}})
+        body = got["result"]["structuredContent"]
+        self.assertTrue(body["ok"], body)
+        self.assertEqual(body["exit"], 0)
+        self.assertEqual(body["result"]["canonical"], '{"a":1,"b":2}')
+        self.assertEqual(len(body["result"]["digest"]), 64)
