@@ -183,4 +183,61 @@ class DeliveryReplaceTest {
         assertTrue("锁失败不得调用 assemble：${fake.calls.map { it.first }}", fake.calls.none { it.first == "assemble" })
         assertEquals("NF-PCK-008", st.error?.code)
     }
+
+    @Test
+    fun successfulAssembleGoesThroughLockAndStoresMarkdown() {
+        val assembled = buildJsonObject {
+            put("markdown", "## 结论\n\n正文\n")
+            put("meta", buildJsonObject {
+                put("schema", "nf-assemble-result/1")
+                put("plan_digest", "c".repeat(64))
+                put("spec_digest", "d".repeat(64))
+                put("markdown_digest", "e".repeat(64))
+                put("slots", buildJsonArray { })
+                put("missing", buildJsonArray { })
+            })
+        }
+        val report = buildJsonObject {
+            put("schema", "nf-validate-report/1")
+            put("level", "L1")
+            put("verdict", "pass")
+            put("target", buildJsonObject { put("kind", "markdown") })
+            put("issues", buildJsonArray { })
+            put("summary", buildJsonObject { put("error", 0); put("warn", 0); put("info", 0) })
+        }
+        val fake = FakeCoreBridge()
+            .enqueue(CoreResponse.ok(registry()))
+            .enqueue(CoreResponse.ok(buildJsonObject {          // pack-resolve
+                put("schema", "nf-pack-set-lock/1")
+                put("root", "creator-pack")
+                put("packs", buildJsonArray { })
+                put("set_digest", "f".repeat(64))
+            }))
+            .enqueue(CoreResponse.ok(assembled))                // assemble
+            .enqueue(CoreResponse.ok(assembled))                // assemble（复算）
+            .enqueue(CoreResponse.ok(report))                   // validate
+            .enqueue(CoreResponse.ok(report))                   // validate（复算）
+        val st = seeded(fake)
+        val arts = st.artifacts!!
+
+        runBlocking { st.runAssemble(st.rawPlan!!, arts) }
+
+        assertEquals("markdown 必须写回状态", "## 结论\n\n正文\n", st.markdown)
+        val ops = fake.calls.map { it.first }
+        assertTrue("必须先立锁再装配：$ops", ops.indexOf("pack-resolve") < ops.indexOf("assemble"))
+        assertTrue("装配应发生", ops.contains("assemble"))
+    }
+
+    @Test
+    fun recallFailureSurfacesAsErrorNotEmptyList() {
+        val fake = FakeCoreBridge()
+            .enqueue(CoreResponse.ok(registry()))
+            .enqueue(CoreResponse.failure("NF-E-005", "核心缺席", "装核心", 4))
+        val st = seeded(fake)
+
+        runBlocking { st.recallModules() }
+
+        assertNull("失败时不该假装有候选", st.moduleRecall)
+        assertEquals("NF-E-005", st.recallError?.code)
+    }
 }
