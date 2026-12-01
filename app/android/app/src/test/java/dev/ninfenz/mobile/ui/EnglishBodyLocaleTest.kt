@@ -85,7 +85,7 @@ class EnglishBodyLocaleTest {
                 id = "p", title = "P", packId = "demo-pack", packVersion = "1.0.0", packTree = hex,
                 protocolId = "proto", protocolVersion = "1.0.0", protocolDigest = hex,
                 graphId = "graph", graphVersion = "1.0.0", graphDigest = hex, graphSha256 = hex,
-                specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex
+                specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex, specPath = "pack/spec/main.nfspec.json"
             )).toString()
         )
         compose.setContent { NfTheme { AuthorScreen(project = project, pack = null, onBack = {}, onAssembly = {}) } }
@@ -100,7 +100,7 @@ class EnglishBodyLocaleTest {
                 id = "p", title = "P", packId = "demo-pack", packVersion = "1.0.0", packTree = hex,
                 protocolId = "proto", protocolVersion = "1.0.0", protocolDigest = hex,
                 graphId = "graph", graphVersion = "1.0.0", graphDigest = hex, graphSha256 = hex,
-                specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex
+                specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex, specPath = "pack/spec/main.nfspec.json"
             )).toString()
         )
         compose.setContent { NfTheme { DeliveryScreen(project = project, pack = null, onBack = {}) } }
@@ -154,7 +154,7 @@ class EnglishBodyLocaleTest {
         var loaded = false
         compose.setContent {
             NfTheme {
-                NewProjectScreen(packs = emptyList(), creating = false, error = null, onBack = {}, onLoadSample = { loaded = true }, onCreate = { _, _ -> })
+                NewProjectScreen(packs = emptyList(), creating = false, error = null, onBack = {}, onLoadSample = { loaded = true }, onCreate = { _, _, _ -> })
             }
         }
         compose.onNodeWithText("New project").assertIsDisplayed()

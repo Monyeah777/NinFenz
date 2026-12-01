@@ -15,7 +15,7 @@ class ProjectFilterTest {
             id = id, title = id, packId = "demo-pack", packVersion = "1.0.0", packTree = hex,
             protocolId = "proto", protocolVersion = "1.0.0", protocolDigest = hex,
             graphId = "graph", graphVersion = "1.0.0", graphDigest = hex, graphSha256 = hex,
-            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex
+            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex, specPath = "pack/spec/main.nfspec.json"
         )).toString().replace("\"status\":\"draft\"", "\"status\":\"" + status.wire + "\"")
         return ProjectEntry(ProjectModel.parse(doc), File(id + ".nfproject.json"))
     }

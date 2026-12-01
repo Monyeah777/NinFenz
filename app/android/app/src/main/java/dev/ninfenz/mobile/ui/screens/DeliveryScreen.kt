@@ -107,6 +107,7 @@ fun DeliveryScreen(project: Project, pack: PackEntry?, onBack: () -> Unit, onOpe
     s.BulkDialog()
     s.EditingPreviewDialog()
     s.SlotImportTargetDialog()
+    s.BatchPasteDialog()
     s.BatchChunksDialog()
     s.FullPreviewDialog()
 }

@@ -30,6 +30,7 @@ internal data class ExportButtonArgs(
     val docxHeader: String? = null,
     val docxFooter: String? = null,
     val onDone: (File?, String?, dev.ninfenz.mobile.data.ReproChecker.Report?) -> Unit,
+    val planJson: kotlinx.serialization.json.JsonObject? = null,
 )
 
 @Composable
@@ -43,7 +44,7 @@ internal fun ExportButton(args: ExportButtonArgs) = with(args) {
             scope.launch {
                 try {
                     runDeliveryExport(RunDeliveryExportArgs(format, md, project, context, setError, onDone,
-                        docxStyles, docxSectPr, docxTheme, docxNumbering, docxHeader, docxFooter))
+                        docxStyles, docxSectPr, docxTheme, docxNumbering, docxHeader, docxFooter, planJson))
                 } finally {
                     setBusy(false)
                 }

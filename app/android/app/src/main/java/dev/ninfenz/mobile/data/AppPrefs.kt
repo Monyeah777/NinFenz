@@ -24,6 +24,11 @@ class AppPrefs(context: Context) {
         get() = sp.getBoolean("sample_seeded", false)
         set(value) = sp.edit { putBoolean("sample_seeded", value) }
 
+    /** Free 档提示词包试用次数（Pro 不受限；与 FeaturePolicy 的 prompt.compile 规则配套）。 */
+    var promptCompileUses: Int
+        get() = sp.getInt("prompt_compile_uses", 0)
+        set(value) = sp.edit { putInt("prompt_compile_uses", value) }
+
     var themeMode: ThemeMode
         get() = runCatching { ThemeMode.valueOf(sp.getString("theme_mode", "SYSTEM") ?: "SYSTEM") }
             .getOrDefault(ThemeMode.SYSTEM)

@@ -140,13 +140,13 @@ internal class LibraryHomeState(
     val context: android.content.Context,
     val clipboard: androidx.compose.ui.platform.ClipboardManager,
     val snackbarScope: kotlinx.coroutines.CoroutineScope,
-    var packs: List<PackEntry>,
-    var projects: List<ProjectEntry>,
-    var errors: List<String>,
-    var seedState: SeedResult?,
-    var seeding: Boolean,
-    var archived: List<File>,
-    var refreshing: Boolean,
+    initialPacks: List<PackEntry>,
+    initialProjects: List<ProjectEntry>,
+    initialErrors: List<String>,
+    initialSeedState: SeedResult?,
+    initialSeeding: Boolean,
+    initialArchived: List<File>,
+    initialRefreshing: Boolean,
     var onSeed: () -> Unit,
     var onImport: () -> Unit,
     var onQuickPaste: () -> Unit,
@@ -176,6 +176,23 @@ internal class LibraryHomeState(
     val viewStore = viewFilesDir?.let { LibraryViewStore(it) }
 
     val savedView = viewStore?.load()
+
+    /**
+     * 可观察的库面数据：库页是 remember 出来的长生命周期对象，字段必须是 Compose State，
+     * 否则冷启动刷新完成后（或 seed 后）列表/徽标不会重组，表现为「明明有数据却显示 0 个项目」。
+     */
+    var packs: List<PackEntry> by mutableStateOf(initialPacks)
+    var projects: List<ProjectEntry> by mutableStateOf(initialProjects)
+    var errors: List<String> by mutableStateOf(initialErrors)
+    var seedState: SeedResult? by mutableStateOf(initialSeedState)
+    var seeding: Boolean by mutableStateOf(initialSeeding)
+    var archived: List<File> by mutableStateOf(initialArchived)
+    var refreshing: Boolean by mutableStateOf(initialRefreshing)
+
+    /** seed 完成事件 → 库面 Snackbar；由 NfShellHost 写入，展示后由本页回调清空。 */
+    var seedNotice: dev.ninfenz.mobile.ui.SeedNotice? by mutableStateOf(null)
+
+    var onSeedNoticeShown: () -> Unit = {}
 
     var pendingDeleteArchive by mutableStateOf<File?>(null)
 

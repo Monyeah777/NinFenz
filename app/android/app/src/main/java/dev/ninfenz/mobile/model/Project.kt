@@ -25,7 +25,8 @@ data class ProjectRefs(
     val protocolDigest: String,
     val graphDigest: String,
     val specDigest: String,
-    val assemblyDigest: String?
+    val assemblyDigest: String?,
+    val specPath: String? = null
 )
 
 data class ProjectReview(
@@ -89,6 +90,7 @@ object ProjectModel {
                 protocolDigest = J.optString(protocol, "digest") ?: "",
                 graphDigest = J.optString(graph, "digest") ?: "",
                 specDigest = J.optString(spec, "digest") ?: "",
+                specPath = J.optString(spec, "path"),
                 assemblyDigest = assembly?.let { J.optString(it, "digest") }
             ),
             status = status,

@@ -12,7 +12,7 @@ internal fun DeliveryUiState.StepContent() {
     val current = artifacts ?: return
     if (activeStep == 0) PlanStep(current)
     if (activeStep == 1) SlotsStep()
-    if (audit && activeStep == 2) AssembleStep(current)
+    if (activeStep == 2) AssembleStep(current)
     if (activeStep == 3) ExportStep(current)
 }
 
@@ -43,6 +43,10 @@ internal fun DeliveryUiState.SlotsStep() {
             batchUndo = batchUndo,
             hasVariants = extensionVariants.isNotEmpty(),
             hasTransforms = extensionTransforms.isNotEmpty(),
+            promptPackBusy = promptPackBusy,
+            promptPackNote = promptPackNote,
+            onCompilePrompt = { openPromptPack() },
+            onPasteResults = { showBatchPaste = true },
             onShowConstraintLens = { showConstraintLens = true },
             onBatchImport = { launchBatchPicker(arrayOf("*/*")) },
             onShowPresets = { showPresets = true },
@@ -59,6 +63,18 @@ internal fun DeliveryUiState.SlotsStep() {
             onFillTemplate = { fillTemplateSlots() }
         )
     )
+    if (showPromptPack) {
+        promptPack?.let { pack ->
+            PromptPackDialog(
+                pack = pack,
+                onDismiss = { showPromptPack = false },
+                onCopied = {
+                    promptPackNote = context.getString(dev.ninfenz.mobile.R.string.prompt_pack_copied)
+                    showPromptPack = false
+                }
+            )
+        }
+    }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -66,6 +82,7 @@ internal fun DeliveryUiState.SlotsStep() {
 internal fun DeliveryUiState.AssembleStep(current: AuthorArtifacts) {
     DeliveryAssembleSection(
         DeliveryAssembleArgs(
+            audit = audit,
             needsRevalidate = needsRevalidate,
             busy = busy,
             canAssemble = !busy && rawPlan != null && missingRequired.isEmpty() && oversizedSlots.isEmpty() && constraintViolations.isEmpty(),
@@ -107,7 +124,7 @@ internal fun DeliveryUiState.ExportStep(current: AuthorArtifacts) {
 internal fun DeliveryUiState.ExportSectionStep(current: AuthorArtifacts) {
     DeliveryExportSection(
         DeliveryExportArgs(
-            project = project, markdown = markdown,
+            project = project, planJson = rawPlan, markdown = markdown,
             exportMarkdown = exportMarkdown, report = report,
             exportedFile = exportedFile, busy = busy,
             contractUnsatisfiable = contractUnsatisfiable, exportBlocked = exportBlocked,

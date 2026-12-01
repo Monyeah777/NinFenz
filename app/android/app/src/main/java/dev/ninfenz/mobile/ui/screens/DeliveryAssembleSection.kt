@@ -26,6 +26,7 @@ import dev.ninfenz.mobile.ui.design.NfType
 import java.io.File
 
 internal class DeliveryAssembleArgs(
+    val audit: Boolean,
     val needsRevalidate: Boolean,
     val busy: Boolean,
     val canAssemble: Boolean,
@@ -63,9 +64,11 @@ internal fun DeliveryAssembleSection(a: DeliveryAssembleArgs) {
     }
     NfSectionHeader(stringResource(dev.ninfenz.mobile.R.string.delivery_assemble_validate))
     DeliveryAssembleButtons(a)
-    a.report?.let { r -> DeliveryReportBlock(r, a.markdown, a.validateRepro, a.onShareFix) }
-    if (a.report?.verdict == "pass" && a.markdown != null) DeliveryContractBlock(a)
-    if (a.markdown != null && a.exportMarkdown == null) DeliveryExportBlockedRow(a.onGoValidate)
+    if (a.audit) {
+        a.report?.let { r -> DeliveryReportBlock(r, a.markdown, a.validateRepro, a.onShareFix) }
+        if (a.report?.verdict == "pass" && a.markdown != null) DeliveryContractBlock(a)
+        if (a.markdown != null && a.exportMarkdown == null) DeliveryExportBlockedRow(a.onGoValidate)
+    }
 }
 
 @Composable
@@ -104,11 +107,13 @@ internal fun DeliveryAssembleButtons(a: DeliveryAssembleArgs) {
                 modifier = Modifier.padding(horizontal = NfSpacing.page)
             )
         }
-        Button(
-            enabled = a.canValidate,
-            modifier = Modifier.bringIntoViewRequester(a.validateRequester),
-            onClick = a.onValidate
-        ) { Text(if (a.busy) stringResource(dev.ninfenz.mobile.R.string.delivery_validating) else stringResource(dev.ninfenz.mobile.R.string.delivery_validate)) }
+        if (a.audit) {
+            Button(
+                enabled = a.canValidate,
+                modifier = Modifier.bringIntoViewRequester(a.validateRequester),
+                onClick = a.onValidate
+            ) { Text(if (a.busy) stringResource(dev.ninfenz.mobile.R.string.delivery_validating) else stringResource(dev.ninfenz.mobile.R.string.delivery_validate)) }
+        }
     }
 }
 

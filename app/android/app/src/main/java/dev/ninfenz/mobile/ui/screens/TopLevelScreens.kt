@@ -61,6 +61,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -94,6 +98,7 @@ import dev.ninfenz.mobile.data.ProjectEntry
 import dev.ninfenz.mobile.data.RecentProjectStore
 import dev.ninfenz.mobile.data.SeedResult
 import dev.ninfenz.mobile.data.LanguageMode
+import dev.ninfenz.mobile.ui.SeedNotice
 import dev.ninfenz.mobile.data.ExtensionStore
 import dev.ninfenz.mobile.data.LibraryMetaStore
 import dev.ninfenz.mobile.data.SavedViewStore
@@ -138,6 +143,8 @@ fun LibraryHomeScreen(
     errors: List<String>,
     seedState: SeedResult?,
     seeding: Boolean,
+    seedNotice: SeedNotice? = null,
+    onSeedNoticeShown: () -> Unit = {},
     onSeed: () -> Unit,
     onImport: () -> Unit,
     onQuickPaste: () -> Unit = {},
@@ -172,8 +179,9 @@ fun LibraryHomeScreen(
     val s = remember {
         LibraryHomeState(
             context = context, clipboard = clipboard, snackbarScope = snackbarScope,
-            packs = packs, projects = projects, errors = errors, seedState = seedState, seeding = seeding,
-            archived = archived, refreshing = refreshing,
+            initialPacks = packs, initialProjects = projects, initialErrors = errors,
+            initialSeedState = seedState, initialSeeding = seeding,
+            initialArchived = archived, initialRefreshing = refreshing,
             onSeed = onSeed, onImport = onImport, onQuickPaste = onQuickPaste, onDailyText = onDailyText,
             onNewProject = onNewProject, onOpenPack = onOpenPack, onOpenProject = onOpenProject,
             onOpenFlow = onOpenFlow, onSearch = onSearch, onPackCenter = onPackCenter,
@@ -187,6 +195,8 @@ fun LibraryHomeScreen(
     s.errors = errors
     s.seedState = seedState
     s.seeding = seeding
+    s.seedNotice = seedNotice
+    s.onSeedNoticeShown = onSeedNoticeShown
     s.archived = archived
     s.refreshing = refreshing
     s.onSeed = onSeed
@@ -234,9 +244,33 @@ fun LibraryHomeScreen(
             else -> listOf("" to s.filteredProjects)
         }
     }
+    // seed 结果反馈：成功提示件数；失败给消息 + 重试（Onboarding 的 SeedStatus 行为不变）。
+    val snackbarHostState = remember { SnackbarHostState() }
+    val seedRetryLabel = stringResource(dev.ninfenz.mobile.R.string.library_seed_retry)
+    LaunchedEffect(s.seedNotice) {
+        val notice = s.seedNotice ?: return@LaunchedEffect
+        val message = when (val result = notice.result) {
+            is SeedResult.Installed -> context.getString(dev.ninfenz.mobile.R.string.library_seed_loaded_snackbar, result.files)
+            is SeedResult.AlreadyPresent -> context.getString(dev.ninfenz.mobile.R.string.library_seed_exists, result.id, result.version)
+            is SeedResult.Failed -> result.message
+        }
+        val isFailure = notice.result is SeedResult.Failed
+        val outcome = snackbarHostState.showSnackbar(
+            message = message,
+            actionLabel = if (isFailure) seedRetryLabel else null,
+            withDismissAction = !isFailure,
+            duration = if (isFailure) SnackbarDuration.Long else SnackbarDuration.Short
+        )
+        s.onSeedNoticeShown()
+        if (outcome == SnackbarResult.ActionPerformed) s.onSeed()
+    }
     Box(modifier = Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.TopCenter) {
         LibraryHomeColumn(s)
         LibraryHomeUndoBar(s, Modifier.align(Alignment.BottomCenter))
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = NfSpacing.page).padding(bottom = 96.dp)
+        )
     }
     LibraryHomeSaveViewDialog(s)
     LibraryHomeDeleteArchiveDialog(s)

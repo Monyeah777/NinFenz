@@ -29,6 +29,8 @@ private fun NfLibraryDestination(host: NfShellHost) {
         errors = host.packs.errors + host.projectErrors,
         seedState = host.seedState,
         seeding = host.seeding,
+        seedNotice = host.seedNotice,
+        onSeedNoticeShown = { host.seedNotice = null },
         onSeed = host::runSeed,
         onImport = {
             host.quickPasteImport = false

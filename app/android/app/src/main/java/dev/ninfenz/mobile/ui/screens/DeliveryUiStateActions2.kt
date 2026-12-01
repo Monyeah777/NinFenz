@@ -29,6 +29,9 @@ internal fun DeliveryUiState.exportPayload(md: String, dir: File, format: String
     put("manifest", true)
     put("title", project.title)
     put("project_id", project.id)
+    // 交付清单的可复验摘要：plan/spec 由核心算规范摘要，避免空哈希（e3b0c4…）写进产物。
+    rawPlan?.let { put("plan", it) }
+    artifacts?.specJson?.let { put("spec", it) }
     if (format == "docx") {
         docxStyles?.let { put("docx_styles", it) }
         docxSectPr?.let { put("docx_sect_pr", it) }

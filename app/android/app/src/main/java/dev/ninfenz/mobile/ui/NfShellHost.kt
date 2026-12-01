@@ -15,6 +15,7 @@ import dev.ninfenz.mobile.data.LanguageMode
 import dev.ninfenz.mobile.data.LibraryStore
 import dev.ninfenz.mobile.data.PackEntry
 import dev.ninfenz.mobile.data.PackSnapshot
+import dev.ninfenz.mobile.data.PackSpecCatalog
 import dev.ninfenz.mobile.data.PackStore
 import dev.ninfenz.mobile.data.ProjectArchiver
 import dev.ninfenz.mobile.data.ProjectCreator
@@ -81,6 +82,10 @@ internal class NfShellHost(
     var projectErrors by mutableStateOf<List<String>>(emptyList())
     var seedState by mutableStateOf<SeedResult?>(null)
     var seeding by mutableStateOf(false)
+
+    /** 库面 Snackbar 事件：每次 seed 结束写一条；库页展示后回写 null，Onboarding 仍只读 seedState。 */
+    var seedNotice by mutableStateOf<SeedNotice?>(null)
+    private var seedSequence = 0
     var refreshing by mutableStateOf(false)
     var sharedPrefill by mutableStateOf<SharePayload?>(null)
     var quickPasteImport by mutableStateOf(false)
@@ -108,30 +113,55 @@ internal class NfShellHost(
     }
 
     fun refresh() {
+        if (refreshing) return
         refreshing = true
         scope.launch {
-            val packSnapshot = withContext(Dispatchers.IO) { packStore.scan() }
-            val projectSnapshot = withContext(Dispatchers.IO) { library.loadProjects() }
-            val size = withContext(Dispatchers.IO) { dirSize(context.filesDir) }
-            val diag = runCatching { withContext(Dispatchers.IO) { Core.diagnostics() } }.orNullLogged("NfMobileApp")
-            packs = packSnapshot
-            projects = projectSnapshot.projects
-            RecentProjectShortcuts.publish(context, ProjectSorter.sort(projectSnapshot.projects, ProjectSort.RECENT), MainActivity::class.java)
-            archivedProjects = withContext(Dispatchers.IO) { ProjectArchiver.list(context.filesDir) }
-            projectErrors = projectSnapshot.errors
-            storageText = humanSize(size)
-            nativeReady = diag?.nativeReady == true
-            abi = diag?.abiVersion
-            refreshing = false
+            // 冷启动时 Pack 索引/项目库可能还没就绪：失败重试一次，仍失败就把原因暴露到
+            // projectErrors，而不是静默留空。（「首屏 0 个项目」的根因是库页状态不可观察，
+            // 已在 LibraryHomeState 用 Compose State 修复，不靠这里重试掩盖。）
+            try {
+                loadSnapshot()
+            } catch (t: Throwable) {
+                kotlinx.coroutines.delay(500)
+                runCatching { loadSnapshot() }.onFailure { again ->
+                    projectErrors = listOf(
+                        again.message ?: again.javaClass.simpleName
+                    )
+                }
+            } finally {
+                refreshing = false
+            }
         }
+    }
+
+    private suspend fun loadSnapshot() {
+        val packSnapshot = withContext(Dispatchers.IO) { packStore.scan() }
+        val projectSnapshot = withContext(Dispatchers.IO) { library.loadProjects() }
+        val size = withContext(Dispatchers.IO) { dirSize(context.filesDir) }
+        val diag = runCatching { withContext(Dispatchers.IO) { Core.diagnostics() } }.orNullLogged("NfMobileApp")
+        packs = packSnapshot
+        projects = projectSnapshot.projects
+        RecentProjectShortcuts.publish(context, ProjectSorter.sort(projectSnapshot.projects, ProjectSort.RECENT), MainActivity::class.java)
+        archivedProjects = withContext(Dispatchers.IO) { ProjectArchiver.list(context.filesDir) }
+        projectErrors = projectSnapshot.errors
+        storageText = humanSize(size)
+        nativeReady = diag?.nativeReady == true
+        abi = diag?.abiVersion
     }
 
     fun runSeed() {
         if (seeding) return
         seeding = true
         scope.launch {
-            seedState = seeder.seed()
-            seeding = false
+            try {
+                val result = seeder.seed()
+                seedState = result
+                seedSequence += 1
+                seedNotice = SeedNotice(seedSequence, result)
+            } finally {
+                // 协程被取消/异常时也必须复位，否则 CTA 会永久静默无响应。
+                seeding = false
+            }
             refresh()
         }
     }
@@ -154,21 +184,38 @@ internal class NfShellHost(
         }
     }
 
-    fun createProject(pack: PackEntry, title: String) {
+    fun createProject(pack: PackEntry, title: String, specRel: String = PackSpecCatalog.MAIN) {
+        createProjects(pack, title, listOf(specRel))
+    }
+
+    /**
+     * 一次创建 1..N 个项目（同一 Pack 内多份 spec 各建一个项目）。
+     * 多项目时标题追加 spec 名，便于批装配与导出时区分；任一失败即停下并回显错误。
+     */
+    fun createProjects(pack: PackEntry, title: String, specRels: List<String>) {
         if (creatingProject) return
+        if (specRels.isEmpty()) return
         creatingProject = true
         createError = null
         scope.launch {
-            when (val result = projectCreator.create(pack, title)) {
-                is CreateProjectResult.Success -> {
-                    refresh()
-                    open(Detail.Project(result.project.id))
-                }
-                is CreateProjectResult.Failure -> {
-                    createError = context.getString(dev.ninfenz.mobile.R.string.error_with_fix, result.code, result.message, result.fix)
+            val catalog = PackSpecCatalog.specs(pack.dir).associateBy { it.relPath }
+            var firstProjectId: String? = null
+            for (rel in specRels) {
+                val suffix = if (specRels.size > 1) " · " + (catalog[rel]?.title ?: rel) else ""
+                when (val result = projectCreator.create(pack, title + suffix, null, rel)) {
+                    is CreateProjectResult.Success -> {
+                        if (firstProjectId == null) firstProjectId = result.project.id
+                        refresh()
+                    }
+                    is CreateProjectResult.Failure -> {
+                        createError = context.getString(dev.ninfenz.mobile.R.string.error_with_fix, result.code, result.message, result.fix)
+                        creatingProject = false
+                        return@launch
+                    }
                 }
             }
             creatingProject = false
+            firstProjectId?.let { open(Detail.Project(it)) }
         }
     }
 
@@ -226,6 +273,12 @@ internal class NfShellHost(
         android.widget.Toast.makeText(context, message, length).show()
     }
 }
+
+/**
+ * 一次 seed 完成事件（库面 Snackbar 用）：sequence 单调递增，
+ * 保证同样的失败结果在「重试」后仍能再次触发提示。
+ */
+data class SeedNotice(val sequence: Int, val result: SeedResult)
 
 private fun dirSize(dir: File): Long {
     if (!dir.exists()) return 0L

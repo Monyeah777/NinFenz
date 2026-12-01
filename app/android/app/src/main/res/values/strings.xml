@@ -99,7 +99,7 @@
     <string name="onboarding_step0_title">把内容写进协议</string>
     <string name="onboarding_step0_body">NF 把导入的内容套进协议、管线与规格，再装配、校验、导出。全部在本机完成，不需要网络。</string>
     <string name="onboarding_step1_title">先给你一份示例</string>
-    <string name="onboarding_step1_body">内置示例 Pack：8 个条目，含协议、管线、规格与素材。载入后即可在「库」里看到它。</string>
+    <string name="onboarding_step1_body">内置产线包：含协议、管线、多份交付规格与素材样例。载入后即可在「库」里看到它。</string>
     <string name="onboarding_step2_title">从一次导入开始</string>
     <string name="onboarding_step2_body">进入「库」后点右下角「导入」，从文件管理器、分享或剪贴板带内容进来。</string>
 
@@ -108,6 +108,8 @@
     <string name="new_project_no_pack_body">先载入内置示例 Pack，或从文件管理器导入一个 Pack。</string>
     <string name="new_project_load_sample">载入示例 Pack</string>
     <string name="new_project_select_pack">选择 Pack</string>
+    <string name="new_project_select_spec">选择规格（可多选）</string>
+    <string name="new_project_spec_multi_hint">勾选 2–3 份规格 = 一次建多个平台项目（同一稿素材，分别成稿）</string>
     <string name="new_project_field_title">项目标题</string>
     <string name="new_project_field_hint">留空则使用「未命名项目」</string>
     <string name="new_project_create">创建项目</string>
@@ -119,6 +121,17 @@
     <string name="library_quick_paste">粘贴开始</string>
     <string name="library_seed_ready">示例已载入：%1$s · %2$s</string>
     <string name="library_seed_exists">示例已存在：%1$s · %2$s</string>
+    <string name="library_seed_loaded_snackbar">已载入示例 Pack：%1$d 件</string>
+    <string name="library_seed_retry">重试</string>
+    <string name="seed_failed_message">示例 Pack 载入失败：%1$s</string>
+    <string name="seed_failed_fix">重试；若仍失败，检查 APK assets 是否完整（app/android/app/src/main/assets/sample-pack）</string>
+    <string name="seed_error_stage_cleanup">无法清理临时目录：%1$s</string>
+    <string name="seed_error_stage_dir">无法创建临时目录</string>
+    <string name="seed_error_manifest_invalid">nf-pack.json 无法解析：%1$s</string>
+    <string name="seed_error_manifest_id">manifest 缺 id</string>
+    <string name="seed_error_manifest_version">manifest 缺 version</string>
+    <string name="seed_error_asset_missing">APK assets 缺少文件：%1$s</string>
+    <string name="seed_error_item_path">manifest 含非法文件路径：%1$s</string>
     <string name="library_empty_title">还没有内容</string>
     <string name="library_empty_body">载入内置示例 Pack，或从文件管理器/分享导入第一份内容。</string>
     <string name="library_action_load_sample">载入示例 Pack</string>
@@ -432,6 +445,10 @@
     <string name="delivery_load_error">读取项目内容失败：%1$s</string>
     <string name="delivery_load_fix">重装绑定的 Pack</string>
     <string name="delivery_plan">1 · 装配计划</string>
+    <string name="delivery_step_plan">1 · 计划</string>
+    <string name="delivery_step_slots">2 · 槽位</string>
+    <string name="delivery_step_assemble">3 · 装配</string>
+    <string name="delivery_step_export">4 · 导出</string>
     <string name="delivery_compile">编译 graph-compile</string>
     <string name="delivery_compiling">编译中…</string>
     <string name="delivery_plan_summary">plan：steps %1$d · slots %2$d</string>
@@ -806,6 +823,23 @@
     <string name="delivery_slot_import_fail_fix">检查文件编码/权限</string>
     <string name="delivery_slot_batch_import">批量导入</string>
     <string name="delivery_slot_batch_hint">按 --- 或空行分段，可一次填多个槽位</string>
+    <string name="prompt_pack_action">生成提示词包</string>
+    <string name="prompt_pack_title">提示词包</string>
+    <string name="prompt_pack_meta">%1$d 个槽位任务 · 跳过 %2$d · %3$d 字</string>
+    <string name="prompt_pack_ready">已生成 %1$d 条提示词任务</string>
+    <string name="prompt_pack_copy">复制全部</string>
+    <string name="prompt_pack_copied">已复制提示词包</string>
+    <string name="prompt_pack_share">分享</string>
+    <string name="prompt_pack_share_subject">NF 提示词包</string>
+    <string name="prompt_pack_hint">把整段交给任意 AI；它按 --- 分段返回后，回到本页点「批量导入」即可逐段回填槽位。</string>
+    <string name="prompt_pack_need_spec">先编译计划并绑定规范，再生成提示词包</string>
+    <string name="prompt_pack_trial_exhausted">免费试用 %1$d 次已用完；设置 → Pro 授权 后可无限生成</string>
+    <string name="prompt_pack_failed">生成失败：%1$s。%2$s</string>
+    <string name="prompt_pack_paste_action">粘贴回填</string>
+    <string name="prompt_pack_paste_title">粘贴 AI 返回</string>
+    <string name="prompt_pack_paste_hint">直接粘贴正文：按 --- 或空行分段，按顺序对应槽位，先预览再确认。</string>
+    <string name="prompt_pack_paste_placeholder">粘贴 AI 产出的正文…</string>
+    <string name="prompt_pack_paste_parse">分段预览</string>
     <plurals name="delivery_slot_batch_title">
         <item quantity="one">批量导入 · %1$d 块 · %2$d 槽位</item>
         <item quantity="other">批量导入 · %1$d 块 · %2$d 槽位</item>

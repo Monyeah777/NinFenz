@@ -1,0 +1,67 @@
+{
+  "compat": {
+    "min_app_version": "0.1.0",
+    "schema_version": 1
+  },
+  "description": "同一份素材 → 长文 / 图文卡片 / 问答；protocol + pipeline + 三份 md-spec + 语气与素材样例。",
+  "hashes": {
+    "count": 8,
+    "tree": "2b6973ad2ab7e1cc5e08837167c3ad39894c6e2813678992438d503df7fc0cdd"
+  },
+  "id": "creator-pack",
+  "items": [
+    {
+      "kind": "assets",
+      "path": "assets/glossary.json",
+      "sha256": "63babf25eb411add56f55150a7f4fc9bb33ea1bf54e23a34ebf83f2a9e94bc1b",
+      "size": 210
+    },
+    {
+      "kind": "assets",
+      "path": "assets/tone.md",
+      "sha256": "aeee02102b4ff0023900ac8e746885e9951f75af8a73b2da5c3560c443a611e6",
+      "size": 159
+    },
+    {
+      "kind": "docs",
+      "path": "docs/source-sample.md",
+      "sha256": "5595edc537b3f2992adbc34f2a4497b175ab3deb34b316ffacb13c1f25d99136",
+      "size": 502
+    },
+    {
+      "kind": "pipeline",
+      "path": "pipeline/main.nfg.json",
+      "sha256": "a1919c5ddb8e84176d435093f575462a4bd7b4921836386555988c5aa347873f",
+      "size": 1232
+    },
+    {
+      "kind": "protocol",
+      "path": "protocol/nf-protocol-pack.json",
+      "sha256": "4ce96ba481533bae0d4b666b667352f67354d42d96ef07a751ccb961cb2cb478",
+      "size": 1884
+    },
+    {
+      "kind": "md-spec",
+      "path": "spec/cards.nfspec.json",
+      "sha256": "4864d1cad0ec85a0c887cb44174788f29a0f85758d61270ca3ecede000113a5d",
+      "size": 1686
+    },
+    {
+      "kind": "md-spec",
+      "path": "spec/main.nfspec.json",
+      "sha256": "0581dbfb5697e234909e6f7f65cc7acc20d765217469a05b33ed72b75ea4d87c",
+      "size": 2042
+    },
+    {
+      "kind": "md-spec",
+      "path": "spec/qa.nfspec.json",
+      "sha256": "987826a1bf78af3b658824a26436f8ae7395cfb06f2b76c97edaf3079740b618",
+      "size": 1561
+    }
+  ],
+  "kind": "base",
+  "requires": [],
+  "schema": "nf-pack/1",
+  "title": "内容交付产线包",
+  "version": "1.0.0"
+}

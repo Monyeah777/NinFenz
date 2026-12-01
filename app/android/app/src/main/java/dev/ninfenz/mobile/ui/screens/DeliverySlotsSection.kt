@@ -1,5 +1,7 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +45,10 @@ internal class DeliverySlotsArgs(
     val batchUndo: Map<String, String>?,
     val hasVariants: Boolean,
     val hasTransforms: Boolean,
+    val promptPackBusy: Boolean,
+    val promptPackNote: String?,
+    val onCompilePrompt: () -> Unit,
+    val onPasteResults: () -> Unit,
     val onShowConstraintLens: () -> Unit,
     val onBatchImport: () -> Unit,
     val onShowPresets: () -> Unit,
@@ -95,19 +101,26 @@ internal fun DeliverySlotsSection(a: DeliverySlotsArgs) {
 
 @Composable
 internal fun SlotsToolbar(a: DeliverySlotsArgs) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = NfSpacing.page),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    // 提示与动作分两行：动作数会随扩展/变体增长（约束/提示词包/批量/预设/变体/转换），
+    // 单行 SpaceBetween 会把提示文本挤成逐字换行（真机/模拟器实测）。
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NfSpacing.page)) {
         Text(
             stringResource(dev.ninfenz.mobile.R.string.delivery_slot_batch_hint),
             style = NfType.meta,
-            modifier = Modifier.weight(1f)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Row {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+        ) {
             TextButton(onClick = a.onShowConstraintLens) {
                 Text(stringResource(dev.ninfenz.mobile.R.string.delivery_constraint_panel))
+            }
+            TextButton(enabled = !a.promptPackBusy, onClick = a.onCompilePrompt) {
+                Text(stringResource(dev.ninfenz.mobile.R.string.prompt_pack_action))
+            }
+            TextButton(onClick = a.onPasteResults) {
+                Text(stringResource(dev.ninfenz.mobile.R.string.prompt_pack_paste_action))
             }
             TextButton(onClick = a.onBatchImport) {
                 Text(stringResource(dev.ninfenz.mobile.R.string.delivery_slot_batch_import))
@@ -126,6 +139,9 @@ internal fun SlotsToolbar(a: DeliverySlotsArgs) {
                 }
             }
         }
+    }
+    a.promptPackNote?.let {
+        Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = NfSpacing.page))
     }
     a.batchNote?.let {
         Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = NfSpacing.page))

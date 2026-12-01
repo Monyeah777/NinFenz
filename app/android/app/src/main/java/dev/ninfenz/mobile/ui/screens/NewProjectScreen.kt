@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.PackEntry
+import dev.ninfenz.mobile.data.PackSpec
+import dev.ninfenz.mobile.data.PackSpecCatalog
 import dev.ninfenz.mobile.ui.components.NfCard
 import dev.ninfenz.mobile.ui.components.NfEmptyState
 import dev.ninfenz.mobile.ui.components.NfSectionHeader
@@ -44,12 +47,23 @@ fun NewProjectScreen(
     error: String?,
     onBack: () -> Unit,
     onLoadSample: () -> Unit,
-    onCreate: (PackEntry, String) -> Unit
+    onCreate: (PackEntry, String, List<String>) -> Unit
 ) {
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = packs.firstOrNull { selectedKey == it.id + "@" + it.version } ?: packs.firstOrNull()
     var title by rememberSaveable { mutableStateOf("") }
     var packQuery by rememberSaveable { mutableStateOf("") }
+    // 同一 Pack 内的多份 spec 可多选，一次建多个交付形态的项目。
+    val specs: List<PackSpec> = selected?.let {
+        androidx.compose.runtime.remember(it.id, it.version) { PackSpecCatalog.specs(it.dir) }
+    }.orEmpty()
+    var selectedSpecRels by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(listOf(PackSpecCatalog.MAIN))
+    }
+    androidx.compose.runtime.LaunchedEffect(selected?.id, selected?.version) {
+        val rels = PackSpecCatalog.specs(selected?.dir ?: return@LaunchedEffect).map { it.relPath }
+        selectedSpecRels = if (rels.contains(PackSpecCatalog.MAIN)) listOf(PackSpecCatalog.MAIN) else rels.take(1)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         NfTopAppBar(title = stringResource(dev.ninfenz.mobile.R.string.new_project_title), onBack = onBack)
@@ -79,6 +93,15 @@ fun NewProjectScreen(
                     error = error,
                     creating = creating,
                     selected = selected,
+                    specs = specs,
+                    selectedSpecRels = selectedSpecRels,
+                    onToggleSpec = { rel ->
+                        selectedSpecRels = if (selectedSpecRels.contains(rel)) {
+                            (selectedSpecRels - rel).ifEmpty { listOf(rel) }
+                        } else {
+                            selectedSpecRels + rel
+                        }
+                    },
                     onCreate = onCreate,
                     onBack = onBack
                 )
@@ -129,7 +152,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.newProjectFormSection
     error: String?,
     creating: Boolean,
     selected: PackEntry?,
-    onCreate: (PackEntry, String) -> Unit,
+    specs: List<PackSpec>,
+    selectedSpecRels: List<String>,
+    onToggleSpec: (String) -> Unit,
+    onCreate: (PackEntry, String, List<String>) -> Unit,
     onBack: () -> Unit
 ) {
     item {
@@ -141,6 +167,28 @@ private fun androidx.compose.foundation.lazy.LazyListScope.newProjectFormSection
             modifier = Modifier.fillMaxWidth(),
             supportingText = { Text(stringResource(dev.ninfenz.mobile.R.string.new_project_field_hint)) }
         )
+    }
+    if (specs.size > 1) {
+        item { NfSectionHeader(stringResource(dev.ninfenz.mobile.R.string.new_project_select_spec)) }
+        item {
+            Text(
+                stringResource(dev.ninfenz.mobile.R.string.new_project_spec_multi_hint),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        items(specs.size) { index ->
+            val spec = specs[index]
+            NfCard(onClick = { onToggleSpec(spec.relPath) }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    Checkbox(checked = selectedSpecRels.contains(spec.relPath), onCheckedChange = { onToggleSpec(spec.relPath) })
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(spec.title, style = NfType.itemTitle)
+                        Text(spec.relPath + " · " + spec.version, style = NfType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
     }
     if (error != null) {
         item {
@@ -160,7 +208,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.newProjectFormSection
         val unnamedTitle = stringResource(dev.ninfenz.mobile.R.string.unnamed_project)
         Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s), verticalAlignment = Alignment.CenterVertically) {
             Button(
-                onClick = { selected?.let { onCreate(it, title.ifBlank { unnamedTitle }) } },
+                onClick = {
+                    selected?.let {
+                        val rels = if (specs.isEmpty()) listOf(PackSpecCatalog.MAIN) else selectedSpecRels
+                        onCreate(it, title.ifBlank { unnamedTitle }, rels)
+                    }
+                },
                 enabled = selected != null && !creating
             ) {
                 if (creating) {

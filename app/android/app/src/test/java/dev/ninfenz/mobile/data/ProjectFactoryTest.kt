@@ -28,7 +28,7 @@ class ProjectFactoryTest {
         specId = "demo-spec",
         specVersion = "1.0.0",
         specDigest = hex,
-        specSha256 = hex
+        specSha256 = hex, specPath = "pack/spec/main.nfspec.json"
     ))
 
     @Test

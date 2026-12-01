@@ -137,7 +137,7 @@ private fun NfNewProjectDetail(host: NfShellHost) {
             host.select(TopDestination.LIBRARY)
             host.runSeed()
         },
-        onCreate = { pack, title -> host.createProject(pack, title) }
+        onCreate = { pack, title, specRels -> host.createProjects(pack, title, specRels) }
     )
 }
 

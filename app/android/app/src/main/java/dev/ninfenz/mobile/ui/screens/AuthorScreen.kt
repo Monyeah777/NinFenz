@@ -160,7 +160,7 @@ fun AuthorScreen(project: Project, pack: PackEntry?, onBack: () -> Unit, onOpenP
         loading = true
         loadError = null
         try {
-            artifacts = withContext(Dispatchers.IO) { AuthorArtifactsLoader.load(pack, specOverride) }
+            artifacts = withContext(Dispatchers.IO) { AuthorArtifactsLoader.load(pack, specOverride, project.refs.specPath) }
         } catch (t: Throwable) {
             loadError = t.message ?: t.javaClass.simpleName
         }

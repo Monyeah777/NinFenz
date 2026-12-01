@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -138,4 +139,46 @@ internal fun DeliveryUiState.FullPreviewDialog() {
             }
         }
     }
+}
+
+
+/** 把 AI 返回的正文直接粘回来：按 --- / 空行分段，复用批量导入的映射与确认对话框。 */
+@Composable
+internal fun DeliveryUiState.BatchPasteDialog() {
+    if (!showBatchPaste) return
+    AlertDialog(
+        onDismissRequest = { showBatchPaste = false },
+        title = { Text(stringResource(dev.ninfenz.mobile.R.string.prompt_pack_paste_title)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(dev.ninfenz.mobile.R.string.prompt_pack_paste_hint),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = batchPasteText,
+                    onValueChange = { batchPasteText = it },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp, max = 300.dp),
+                    placeholder = { Text(stringResource(dev.ninfenz.mobile.R.string.prompt_pack_paste_placeholder)) }
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = batchPasteText.isNotBlank(), onClick = {
+                val chunks = dev.ninfenz.mobile.model.SlotBatchImporter.chunks(batchPasteText, "clipboard")
+                if (chunks.isEmpty()) {
+                    batchNote = context.getString(dev.ninfenz.mobile.R.string.delivery_slot_batch_empty)
+                } else {
+                    batchSource = "clipboard"
+                    batchChunks = chunks
+                    batchPasteText = ""
+                    showBatchPaste = false
+                }
+            }) { Text(stringResource(dev.ninfenz.mobile.R.string.prompt_pack_paste_parse)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { showBatchPaste = false }) { Text(stringResource(android.R.string.cancel)) }
+        }
+    )
 }

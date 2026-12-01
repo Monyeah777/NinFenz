@@ -23,6 +23,7 @@ internal data class RunDeliveryExportArgs(
     val docxNumbering: String?,
     val docxHeader: String?,
     val docxFooter: String?,
+    val planJson: JsonObject? = null,
 )
 
 internal suspend fun runDeliveryExport(args: RunDeliveryExportArgs) {
@@ -47,6 +48,9 @@ private fun exportPayload(args: RunDeliveryExportArgs, dir: File): JsonObject = 
     put("manifest", true)
     put("title", args.project.title)
     put("project_id", args.project.id)
+    // 交付清单要带可复验摘要：核心从 plan 对象算 plan_digest；spec 摘要取项目引用（保存时已算）。
+    args.planJson?.let { put("plan", it) }
+    args.project.refs.specDigest.takeIf { it.length == 64 }?.let { put("spec_digest", it) }
     addDocxFields(this, args)
 }
 

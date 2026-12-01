@@ -80,9 +80,9 @@ internal fun ExportAllBlock(a: DeliveryExportArgs) {
 internal fun ExportDocsRow(a: DeliveryExportArgs) {
     val context = androidx.compose.ui.platform.LocalContext.current
     FlowRow(modifier = Modifier.padding(horizontal = NfSpacing.page), horizontalArrangement = Arrangement.spacedBy(NfSpacing.s), verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
-        ExportButton(ExportButtonArgs("md", "text/markdown", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, onDone = { file, manifest, report -> a.onExportDone("md", file, manifest, report) }))
-        ExportButton(ExportButtonArgs("zip", "application/zip", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, onDone = { file, manifest, report -> a.onExportDone("zip", file, manifest, report) }))
-        ExportButton(ExportButtonArgs("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, docxStyles = a.docxStyles, docxSectPr = a.docxSectPr, docxTheme = a.docxTheme, docxNumbering = a.docxNumbering, docxHeader = a.docxHeader, docxFooter = a.docxFooter, onDone = { file, manifest, report -> a.onExportDone("docx", file, manifest, report) }))
+        ExportButton(ExportButtonArgs("md", "text/markdown", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, planJson = a.planJson, onDone = { file, manifest, report -> a.onExportDone("md", file, manifest, report) }))
+        ExportButton(ExportButtonArgs("zip", "application/zip", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, planJson = a.planJson, onDone = { file, manifest, report -> a.onExportDone("zip", file, manifest, report) }))
+        ExportButton(ExportButtonArgs("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, docxStyles = a.docxStyles, docxSectPr = a.docxSectPr, docxTheme = a.docxTheme, docxNumbering = a.docxNumbering, docxHeader = a.docxHeader, docxFooter = a.docxFooter, planJson = a.planJson, onDone = { file, manifest, report -> a.onExportDone("docx", file, manifest, report) }))
     }
 }
 
@@ -91,8 +91,8 @@ internal fun ExportDataRow(a: DeliveryExportArgs) {
     val context = androidx.compose.ui.platform.LocalContext.current
     Text(stringResource(dev.ninfenz.mobile.R.string.delivery_export_group_data), style = NfType.label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = NfSpacing.page, end = NfSpacing.page, top = NfSpacing.s))
     FlowRow(modifier = Modifier.padding(horizontal = NfSpacing.page), horizontalArrangement = Arrangement.spacedBy(NfSpacing.s), verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
-        ExportButton(ExportButtonArgs("json", "application/json", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, onDone = { file, manifest, report -> a.onExportDone("json", file, manifest, report) }))
-        ExportButton(ExportButtonArgs("skill", "application/zip", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, onDone = { file, manifest, report -> a.onExportDone("skill", file, manifest, report) }))
+        ExportButton(ExportButtonArgs("json", "application/json", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, planJson = a.planJson, onDone = { file, manifest, report -> a.onExportDone("json", file, manifest, report) }))
+        ExportButton(ExportButtonArgs("skill", "application/zip", a.exportMarkdown, a.project, context, a.scope, { a.onBusy(it) }, { a.onError(it) }, a.exportBlocked, planJson = a.planJson, onDone = { file, manifest, report -> a.onExportDone("skill", file, manifest, report) }))
     }
 }
 
