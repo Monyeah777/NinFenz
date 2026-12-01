@@ -44,6 +44,10 @@ class SampleSeederTest {
 
     private fun seeder() = SampleSeeder(context, filesDir, prefs)
 
+    /** 版本随 assets 清单走：写死版本号会让每次 pack 升版都误红（这里就是被 1.1.0 撞出来的）。 */
+    private fun expectedVersion(): String =
+        assetManifest()["version"]!!.jsonPrimitive.content
+
     private fun assetManifest() = Json.parseToJsonElement(
         context.assets.open("creator-pack/nf-pack.json").use { it.readBytes().toString(Charsets.UTF_8) }
     ).jsonObject
@@ -55,7 +59,7 @@ class SampleSeederTest {
         assertTrue("首次 seed 应成功，实际：" + result, result is SeedResult.Installed)
         result as SeedResult.Installed
         assertEquals("creator-pack", result.id)
-        assertEquals("1.0.0", result.version)
+        assertEquals(expectedVersion(), result.version)
 
         val installed = File(File(File(filesDir, "library/packs"), result.id), result.version)
         val installedManifest = File(installed, "nf-pack.json")
@@ -117,7 +121,7 @@ class SampleSeederTest {
         assertTrue("list() 不可用时仍应按 manifest 清单装好，实际：" + result, result is SeedResult.Installed)
         result as SeedResult.Installed
         assertEquals("creator-pack", result.id)
-        assertEquals("1.0.0", result.version)
+        assertEquals(expectedVersion(), result.version)
         val installed = File(File(File(filesDir, "library/packs"), result.id), result.version)
         assertTrue("安装目录缺少 nf-pack.json：" + installed, File(installed, "nf-pack.json").isFile)
         assertEquals(result.files, installed.walkTopDown().count { it.isFile })
@@ -133,7 +137,7 @@ class SampleSeederTest {
 
         val result = seeder().seed()
         assertTrue("残留 staging 不应阻断 seed，实际：" + result, result is SeedResult.Installed)
-        val installed = File(File(File(filesDir, "library/packs"), "creator-pack"), "1.0.0")
+        val installed = File(File(File(filesDir, "library/packs"), "creator-pack"), expectedVersion())
         assertNotNull(File(installed, "nf-pack.json").takeIf { it.isFile })
         assertFalse("残留 staging 应被清理", leftover.exists())
     }
