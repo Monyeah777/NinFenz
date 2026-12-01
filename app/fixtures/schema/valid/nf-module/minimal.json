@@ -1,0 +1,22 @@
+{
+  "accepts": {
+    "assets": [
+      "report"
+    ],
+    "pipelines": [
+      "*"
+    ]
+  },
+  "emits": {
+    "blocks": [
+      "section",
+      "paragraph"
+    ]
+  },
+  "id": "mod-brief",
+  "kind": "section",
+  "schema": "nf-module/1",
+  "template": "# {{SLT-01}}\n\n{{SLT-02}}\n",
+  "title": "简报体",
+  "version": "1.0.0"
+}

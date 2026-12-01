@@ -6,7 +6,8 @@
 
 | 文件 | schema | 说明 |
 |---|---|---|
-| `nf-pack.schema.json` | `nf-pack/1` | Pack 清单（items/tree/requires/compat） |
+| `nf-pack.schema.json` | `nf-pack/1` | Pack 清单（items/tree/requires/compat；item.kind 含 module） |
+| `nf-module.schema.json` | `nf-module/1` | 装配模块声明（kind/accepts/emits/template/constraints；摘要由 pack/计划钉） |
 | `nf-import.schema.json` | `nf-import/1` | 导入识别（source/detected/structure/suggested/warnings） |
 | `nf-protocol-pack.schema.json` | `nf-protocol-pack/1` | 协议包（clauses/fields/rules/examples/compat/migrations） |
 | `nf-pipeline-graph.schema.json` | `nf-pipeline-graph/1` | 作者管线图（nodes/edges/weights/params/settings） |

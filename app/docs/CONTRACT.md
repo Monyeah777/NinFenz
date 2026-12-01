@@ -10,7 +10,8 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 
 | 名称 | 文件 | 用途 |
 |---|---|---|
-| `nf-pack/1` | `nf-pack.json` | Pack 清单（id/version/items/hashes/requires） |
+| `nf-pack/1` | `nf-pack.json` | Pack 清单（id/version/items/hashes/requires；item.kind 含 `module`） |
+| `nf-module/1` | `modules/*.json` | 装配模块声明（id/version/kind/accepts/emits/template/constraints）；摘要由 pack item 与计划 module_ref 钉住 |
 | `nf-import/1` | `*.nfimport.json` | 导入识别结果（嗅探/结构抽取/映射建议） |
 | `nf-doc/1` | `*.nfdoc.json` | 结构化文档（meta/sources/blocks；再装配输入） |
 | `nf-patch/1` | `*.nfpatch.json` | 语义补丁（blockId 的 replace/insert/delete/move/set-slot） |

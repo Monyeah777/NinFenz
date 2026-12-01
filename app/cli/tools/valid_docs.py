@@ -21,6 +21,27 @@ def valid_docs() -> dict[str, list[dict]]:
         "compat": {"min_app_version": "1.0.0", "schema_version": 1},
         "x-created_at": "2026-11-15T00:00:00Z",
     }
+    module = {
+        "schema": "nf-module/1",
+        "id": "mod-brief",
+        "version": "1.0.0",
+        "title": "简报体",
+        "kind": "section",
+        "accepts": {"pipelines": ["*"], "assets": ["report"]},
+        "emits": {"blocks": ["section", "paragraph"]},
+        "template": "# {{SLT-01}}\n\n{{SLT-02}}\n",
+    }
+    module_full = {
+        "schema": "nf-module/1",
+        "id": "mod-data-table",
+        "version": "2.1.0",
+        "title": "数据表",
+        "kind": "data",
+        "accepts": {"pipelines": ["P00", "P123"], "assets": ["dataset", "report"]},
+        "emits": {"blocks": ["table", "paragraph"]},
+        "template": "| 指标 | 值 |\n|---|---|\n| {{SLT-01}} | {{SLT-02}} |\n",
+        "constraints": ["列数 2–6", "首行必须为表头"],
+    }
     import_doc = {
         "schema": "nf-import/1",
         "source": {"kind": "file", "name": "clip.md", "mime": "text/markdown", "size": 42, "sha256": d("c")},
@@ -350,6 +371,7 @@ def valid_docs() -> dict[str, list[dict]]:
     }
     return {
         "nf-pack": [pack],
+        "nf-module": [module, module_full],
         "nf-import": [import_doc],
         "nf-protocol-pack": [protocol],
         "nf-pipeline-graph": [graph],

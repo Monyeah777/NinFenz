@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/schema/nf-module/1",
+  "title": "nf-module/1 · 装配模块声明",
+  "description": "模块是装配的一等公民：声明它接受哪些管线/资产、产出哪些块、用什么模板与约束。模块的字节摘要由 nf-pack 的 item.sha256 与计划里的 module_ref.digest 钉住，本文件不重复承载（避免自指）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "title", "kind", "accepts", "emits", "template"],
+  "properties": {
+    "schema": { "const": "nf-module/1" },
+    "id": {
+      "type": "string",
+      "pattern": "^mod-[a-z0-9][a-z0-9-]{1,62}$",
+      "description": "模块 id：mod- 前缀 + 小写字母数字与连字符"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "语义化版本（不含预发布后缀；预发布在 pack 层表达）"
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "kind": {
+      "enum": ["section", "paragraph", "code", "data", "media"],
+      "description": "模块产出的主粒度"
+    },
+    "accepts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pipelines", "assets"],
+      "properties": {
+        "pipelines": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "可挂载的管线；\"*\" 表示任意"
+        },
+        "assets": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "可接受的资产类型；\"*\" 表示任意"
+        }
+      },
+      "description": "正交兼容性声明：装配前静态检查，不通过即 NF-ASM-012"
+    },
+    "emits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blocks"],
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["section", "slot", "paragraph", "list", "table", "code", "quote"] }
+        }
+      }
+    },
+    "template": {
+      "type": "string",
+      "description": "模板正文（Markdown；槽位用 {{SLT-xx}} 占位，允许为空串）"
+    },
+    "constraints": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "自然语言约束（如「字数 300–800」）；机检约束在 spec 的 slots 里"
+    }
+  }
+}

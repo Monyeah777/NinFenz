@@ -1,0 +1,21 @@
+{
+  "accepts": {
+    "assets": [
+      "*"
+    ],
+    "pipelines": [
+      "*"
+    ]
+  },
+  "emits": {
+    "blocks": [
+      "figure"
+    ]
+  },
+  "id": "mod-bad2",
+  "kind": "section",
+  "schema": "nf-module/1",
+  "template": "",
+  "title": "未知块",
+  "version": "1.0.0"
+}

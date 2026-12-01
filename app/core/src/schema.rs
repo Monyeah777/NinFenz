@@ -10,6 +10,7 @@ use std::sync::OnceLock;
 
 pub const SCHEMA_NAMES: &[&str] = &[
     "nf-pack",
+    "nf-module",
     "nf-import",
     "nf-doc",
     "nf-md-spec",
@@ -71,6 +72,7 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     S.get_or_init(|| {
         embed_schemas!(
             "nf-pack" => "../../schema/nf-pack.schema.json",
+            "nf-module" => "../../schema/nf-module.schema.json",
             "nf-import" => "../../schema/nf-import.schema.json",
             "nf-doc" => "../../schema/nf-doc.schema.json",
             "nf-md-spec" => "../../schema/nf-md-spec.schema.json",
