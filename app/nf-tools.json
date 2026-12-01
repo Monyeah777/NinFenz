@@ -91,7 +91,7 @@
       ],
       "request": "`run_dir`",
       "result": "`nf-run-inspect/1`（只读摘要）",
-      "exit": "run.json 缺失 → NF-E-004 (2)；形状不对 → NF-E-002 (2)",
+      "exit": "run.json 缺失 → NF-E-004 (2)；schema 自检不过（含版本不符） → NF-E-002 (3)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -110,7 +110,7 @@
       ],
       "request": "`run_dir`, `plan`?, `confirm_gate`?, `recompute`?",
       "result": "`nf-run/1`",
-      "exit": "gate 未确认 → NF-ASM-009 (1)；计划变更下游过期 → NF-ASM-011 (1)",
+      "exit": "gate 未确认 → NF-ASM-009 (1)；计划变更下游过期 → NF-ASM-011 (1)；run.json 不合 schema → NF-E-002 (3)",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -145,8 +145,8 @@
         "run_dir"
       ],
       "request": "`plan`: nf-assembly-plan/2, `mode`: dry_run/step/until/all, `until`?, `run_dir`（dry_run 可省）",
-      "result": "`nf-run/1`（run.json：status/steps/next/gate）",
-      "exit": "计划非 /2 → NF-ASM-008 (1)；非 dry_run 缺 run_dir → NF-E-003 (2)",
+      "result": "`nf-run/1`（run.json：status/steps/next/gate，过 `nf-run-state` schema）",
+      "exit": "计划非 /2 / 形状不合规 → NF-ASM-008 (1)；粒度未实现 → NF-ASM-013 (3)；非 dry_run 缺 run_dir → NF-E-003 (2)",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -733,11 +733,12 @@
       "documented": true,
       "request_fields": [
         "graph",
-        "spec"
+        "spec",
+        "granularity"
       ],
-      "request": "`graph`（/1 或 /2）, `spec?`（用于 slots 推导）",
-      "result": "`nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance）",
-      "exit": "校验失败 → 1",
+      "request": "`graph`（/1 或 /2）, `spec?`（用于 slots 推导）, `granularity?`（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`）",
+      "result": "`nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity）",
+      "exit": "校验失败 → 1；未知粒度键/非布尔 → 2（NF-E-003）",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1690,5 +1691,5 @@
       ]
     }
   ],
-  "digest": "fb6440c786b36de1869ee9e2150e5886e9b4c96263305288238c4478b4d12420"
+  "digest": "db5c1d16072413e7da128ca0934398ac7670a1c08b8dcb039a79d41421390a49"
 }
