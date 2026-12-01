@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-run-state.schema.json",
+  "title": "NF 执行器状态（nf-run/1）",
+  "description": "assemble-run / assemble-resume / assemble-rollback 落盘到 <run_dir>/run.json 的状态机快照；四个 op 在写盘与读取两侧按本 schema 校验。状态是输入的确定性函数：无时间戳、无绝对路径、无随机——因此字段集合里刻意不含 timing；若后续版本要记录时间，必须升版为 nf-run-state/2，并在实例里声明 x-digest-exclude 把该字段剔除出摘要。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "plan_digest",
+    "pipeline",
+    "mode",
+    "status",
+    "steps",
+    "next",
+    "gate",
+    "stale"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run/1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "plan_digest 前 16 位（人读短 id），不是独立随机源"
+    },
+    "plan_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "description": "镜像计划的 pipeline 三元组（来自 plan/2，执行器不改写）",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "mode": {
+      "enum": [
+        "dry_run",
+        "step",
+        "until",
+        "all"
+      ]
+    },
+    "status": {
+      "enum": [
+        "stopped",
+        "awaiting_gate",
+        "completed"
+      ],
+      "description": "stopped=还有 pending 步；awaiting_gate=停在 gate 步等人工确认；completed=全部步完成"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^S[0-9]{2}$",
+      "description": "下一个待处理步；completed 时为 null"
+    },
+    "gate": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/gate"
+        }
+      ]
+    },
+    "stale": {
+      "type": "array",
+      "description": "计划变更后过期的步（首个 inputs_digest 变化的步及其下游），recompute 后被清空",
+      "items": {
+        "type": "string",
+        "pattern": "^S[0-9]{2}$"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "node",
+        "executor",
+        "status",
+        "inputs_digest",
+        "artifact",
+        "artifact_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^S[0-9]{2}$"
+        },
+        "node": {
+          "type": "string",
+          "pattern": "^N[0-9]{2,3}$",
+          "description": "镜像计划的 step.node（管线图节点 id）"
+        },
+        "executor": {
+          "enum": [
+            "module",
+            "operation",
+            "gate"
+          ],
+          "description": "镜像计划的 step.executor；gate 步由人工确认代替执行"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "done"
+          ]
+        },
+        "inputs_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "artifact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "相对 run_dir 的产物路径（Sxx/artifact.json 或 Sxx/gate.json）；未完成时为 null"
+        },
+        "artifact_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/digest"
+            }
+          ]
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "prompt",
+        "block_on"
+      ],
+      "properties": {
+        "step": {
+          "type": "string",
+          "pattern": "^S[0-9]{2}$"
+        },
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "block_on": {
+          "enum": [
+            "always",
+            "fail",
+            null
+          ]
+        }
+      }
+    }
+  }
+}

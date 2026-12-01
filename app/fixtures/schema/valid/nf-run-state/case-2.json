@@ -1,0 +1,39 @@
+{
+  "schema": "nf-run/1",
+  "run_id": "f74efabef12ea619",
+  "plan_digest": "f74efabef12ea619e30b79bddef89cffa9dda494761681ca862cff2871a85980",
+  "pipeline": {
+    "id": "demo-gate",
+    "version": "2.0.0",
+    "digest": "a88a7902cb4ef697ba0b6759c50e8c10297ff58f942243de19b984841bfe1f73"
+  },
+  "mode": "until",
+  "status": "awaiting_gate",
+  "steps": [
+    {
+      "id": "S01",
+      "node": "N02",
+      "executor": "module",
+      "status": "done",
+      "inputs_digest": "349c41201b62db851192665c504b350ff98c6b45fb62a8a2161f78b6534d8de9",
+      "artifact": "S01/artifact.json",
+      "artifact_digest": "98a3ab7c340e8a033e7b37b6ef9428751581760af67bbab2b9e05d4964a8874a"
+    },
+    {
+      "id": "S02",
+      "node": "N03",
+      "executor": "gate",
+      "status": "pending",
+      "inputs_digest": "48449a14a4ff7d79bb7a1b6f3d488eba397c36ef25634c111b49baf362511afc",
+      "artifact": null,
+      "artifact_digest": null
+    }
+  ],
+  "next": "S02",
+  "gate": {
+    "step": "S02",
+    "prompt": "确认提示词可用？",
+    "block_on": "always"
+  },
+  "stale": []
+}

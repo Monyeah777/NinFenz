@@ -1,0 +1,36 @@
+{
+  "schema": "nf-run/1",
+  "run_id": "7f2253d7e228b22a",
+  "plan_digest": "7f2253d7e228b22a08bda1f09c516f6fead81df6536eb02fa991a34bb38d9be8",
+  "pipeline": {
+    "id": "demo",
+    "version": "2.0.0",
+    "digest": "8722616204217eddb39e7df969e0698aed8e599ba62ed2de1ce49b03ade0fede"
+  },
+  "mode": "all",
+  "status": "stopped",
+  "steps": [
+    {
+      "id": "S01",
+      "node": "N02",
+      "executor": "module",
+      "status": "done",
+      "inputs_digest": "96061e92f58e4bdcdee73df36183fe3ac64747c81c26f6c83aada8d2aabb1864",
+      "artifact": "S01/artifact.json",
+      "artifact_digest": "eb624dbe56eb6620ae62080c10a273cab73ae8eca98ab17b731446a31c79393a"
+    },
+    {
+      "id": "S02",
+      "node": "N03",
+      "executor": "operation",
+      "status": "pending",
+      "inputs_digest": "f369cb89fc627e668987007d121ed1eacdc01db9e28f8bb26f358b7d8c4f08ac",
+      "artifact": null,
+      "artifact_digest": null
+    }
+  ],
+  "next": "S02",
+  "gate": null,
+  "stale": [],
+  "updated_at": "2026-12-01T00:00:00Z"
+}

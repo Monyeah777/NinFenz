@@ -36,9 +36,53 @@ fn read_json(path: &Path, what: &str) -> Result<Value, CoreError> {
     let v: Value = crate::canonical::parse_json_bytes(&bytes).map_err(|e| {
         CoreError::new("NF-E-002")
             .with_message(format!("{what} 不是合法 JSON：{}", e.message))
-            .with_exit(2)
+            .with_exit(3)
     })?;
     Ok(v)
+}
+
+fn asm_shape(msg: impl Into<String>) -> CoreError {
+    CoreError::new("NF-ASM-008").with_message(msg).with_exit(1)
+}
+
+fn is_digest(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// `S01` / `N02` 这类固定前缀 + 定长数字的 id（不走正则，避免每次装配编译一次）。
+fn id_like(v: Option<&Value>, prefix: u8, min: usize, max: usize) -> bool {
+    match v.and_then(|x| x.as_str()) {
+        Some(s) => {
+            let b = s.as_bytes();
+            b.len() >= 2
+                && b[0] == prefix
+                && (min..=max).contains(&(b.len() - 1))
+                && b[1..].iter().all(|c| c.is_ascii_digit())
+        }
+        None => false,
+    }
+}
+
+fn semver_like(v: Option<&Value>) -> bool {
+    let Some(s) = v.and_then(|x| x.as_str()) else { return false };
+    let parts: Vec<&str> = s.split('.').collect();
+    parts.len() == 3
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit()))
+}
+
+/// `^[a-z][a-z0-9-]{1,63}$`（管线 id 不走 S/N + 数字那套编号）。
+fn pipe_id_like(v: Option<&Value>) -> bool {
+    match v.and_then(|x| x.as_str()) {
+        Some(s) => {
+            let b = s.as_bytes();
+            (2..=64).contains(&b.len())
+                && b[0].is_ascii_lowercase()
+                && b.iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-')
+        }
+        None => false,
+    }
 }
 
 /// 原子写：先写 `.tmp` 再 rename（同目录内 rename 在各平台都是替换语义）。
@@ -52,6 +96,72 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), CoreError> {
 
 fn write_json(path: &Path, value: &Value) -> Result<(), CoreError> {
     write_atomic(path, &crate::canonical::canonical_bytes(value)?)
+}
+
+/// 状态自检：`run.json` 是执行器的对外状态契约（`app/schema/nf-run-state.schema.json`）。
+/// 写盘前与读盘后都过一遍——否则「手改 run.json 把 status 写成 done」这类故障
+/// 会一路滑到产物侧才暴露。
+fn check_state(state: &Value, what: &str) -> Result<(), CoreError> {
+    let issues = crate::schema::validate("nf-run-state", state);
+    if issues.is_empty() {
+        return Ok(());
+    }
+    Err(CoreError::new("NF-E-002")
+        .with_message(format!(
+            "{what} 未通过 nf-run-state/1 schema 自检: {}",
+            crate::schema::first_issue_text(&issues)
+        ))
+        .with_exit(3))
+}
+
+/// 计划形状：执行器只消费 plan/2 的 pipeline 与 steps，形状不合规必须在**入口**拒
+/// （`NF-ASM-008`），不能让非法计划先流进 `run.json` 再被状态 schema 拒——两种错的
+/// 修法完全不同，错误码不能混。
+fn check_plan_shape(plan: &Value) -> Result<(), CoreError> {
+    let pipe = plan
+        .get("pipeline")
+        .ok_or_else(|| asm_shape("计划缺 pipeline（执行器需要 id/version/digest 三元组）"))?;
+    if !pipe_id_like(pipe.get("id")) {
+        return Err(asm_shape("计划 pipeline.id 非法（须 ^[a-z][a-z0-9-]{1,63}$）"));
+    }
+    if !semver_like(pipe.get("version")) {
+        return Err(asm_shape("计划 pipeline.version 非法（须 x.y.z）"));
+    }
+    if !pipe.get("digest").and_then(|v| v.as_str()).map(is_digest).unwrap_or(false) {
+        return Err(asm_shape("计划 pipeline.digest 非法（须 64 位小写十六进制）"));
+    }
+    Ok(())
+}
+
+/// 单步形状 + 输入摘要可算（`inputs_digest` 必须真能落到 64 位十六进制，
+/// 否则状态 schema 过不去、报出来的错却是「状态坏了」，指错了地方）。
+fn check_step_shape(step: &Value) -> Result<(), CoreError> {
+    let id = step.get("id").and_then(|v| v.as_str()).unwrap_or("");
+    if !id_like(step.get("id"), b'S', 2, 2) {
+        return Err(asm_shape(format!("step.id 必是 S 加两位数字（收到 {id:?}）")));
+    }
+    if !id_like(step.get("node"), b'N', 2, 3) {
+        return Err(asm_shape(format!("step {id} 的 node 非法（须 N02–N999）")));
+    }
+    let executor = step.get("executor").and_then(|v| v.as_str()).unwrap_or("");
+    if !["module", "operation", "gate"].contains(&executor) {
+        return Err(asm_shape(format!(
+            "step {id} 的 executor 缺失或未登记（收到 {executor:?}）"
+        )));
+    }
+    if let Some(d) = step.get("inputs_digest").and_then(|v| v.as_str()) {
+        if !d.is_empty() && !is_digest(d) {
+            return Err(asm_shape(format!("step {id} 的 inputs_digest 非法（须 64 位十六进制）")));
+        }
+    } else {
+        // 摘要算不出来（params 含浮点等）→ 由 canonical 面报 NF-E-006，不在这里吞掉。
+        digest_value(&json!({
+            "inputs": step.get("inputs").cloned().unwrap_or(json!([])),
+            "outputs": step.get("outputs").cloned().unwrap_or(json!([])),
+            "params": step.get("params").cloned().unwrap_or(json!({})),
+        }))?;
+    }
+    Ok(())
 }
 
 fn plan_steps(plan: &Value) -> Result<Vec<Value>, CoreError> {
@@ -70,6 +180,25 @@ fn plan_steps(plan: &Value) -> Result<Vec<Value>, CoreError> {
         return Err(CoreError::new("NF-ASM-008")
             .with_message("计划没有 step，无法执行")
             .with_exit(1));
+    }
+    check_plan_shape(plan)?;
+    let max = crate::limits::limits().run_max_steps as usize;
+    if steps.len() > max {
+        return Err(asm_shape(format!(
+            "计划有 {} 步，超过 limits.run.max_steps={max}",
+            steps.len()
+        )));
+    }
+    for step in &steps {
+        check_step_shape(step)?;
+    }
+    // 步 id 是产物目录名（Sxx/artifact.json）：重名会让回滚删错目录、resume 认错步。
+    let mut seen = std::collections::BTreeSet::new();
+    for step in &steps {
+        let id = step_id(step);
+        if !seen.insert(id.clone()) {
+            return Err(asm_shape(format!("step id 重复：{id}（产物目录会互相覆盖）")));
+        }
     }
     // 粒度开关：本版只实现 module 级；paragraph/slot 置 true 必须 fail-closed，
     // 不许静默忽略（否则用户以为切了深度，产物却没变）。
@@ -190,6 +319,7 @@ fn journal_text(state: &Value) -> String {
 }
 
 fn persist(state: &Value, run_dir: &Path) -> Result<(), CoreError> {
+    check_state(state, "run.json")?;
     write_json(&run_dir.join("run.json"), state)?;
     write_atomic(&run_dir.join(".journal"), journal_text(state).as_bytes())?;
     Ok(())
@@ -283,13 +413,19 @@ fn advance(
             });
             return Ok(());
         }
-        let dir = run_dir.ok_or_else(|| usage("assemble-run 需要 run_dir（dry_run 除外）"))?;
+        // dry_run 零写盘：不要求 run_dir（契约口径「dry_run 可省」），给一个不会被写的占位路径。
+        let dir = match run_dir {
+            Some(d) => d,
+            None if dry => Path::new("."),
+            None => return Err(usage("assemble-run 需要 run_dir（dry_run 除外）")),
+        };
         execute_step(state, idx, &plan_digest, dir, dry)?;
         state["gate"] = Value::Null;
         // 每步落检查点：进程被杀后 resume 只依赖 run.json 已记录的状态（不靠内存）。
+        // next 不依赖落盘，dry_run 也照样推进——否则 dry_run 返回的状态里 next 会指向已完成的步。
+        let rows = state_steps(state);
+        state["next"] = next_pending(&rows);
         if !dry {
-            let rows = state_steps(state);
-            state["next"] = next_pending(&rows);
             persist(state, dir)?;
         }
         let reached_until = until.map(|u| u == step_id(&step)).unwrap_or(false);
@@ -333,7 +469,7 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
         None => None,
     };
     let run_dir = if dry {
-        // dry_run 零写盘：给一个不落盘的占位目录，execute_step 只在 dry=false 时写。
+        // dry_run 零写盘：run_dir 可省，给了也不创建（占位目录只在 advance 里当占位路径）。
         run_dir
     } else {
         match run_dir {
@@ -356,6 +492,9 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
         if let Some(d) = &run_dir {
             persist(&state, d)?;
         }
+    } else {
+        // dry_run 不落盘，但产出的状态同样是对外契约：内存态也过一遍。
+        check_state(&state, "dry_run 状态")?;
     }
     Ok((0, state))
 }
@@ -365,8 +504,9 @@ fn load_run(run_dir: &Path) -> Result<Value, CoreError> {
     if state.get("schema").and_then(|v| v.as_str()) != Some(RUN_SCHEMA) {
         return Err(CoreError::new("NF-E-002")
             .with_message("run.json 不是 nf-run/1")
-            .with_exit(2));
+            .with_exit(3));
     }
+    check_state(&state, "run.json")?;
     Ok(state)
 }
 

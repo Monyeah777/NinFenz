@@ -346,6 +346,68 @@ def valid_docs() -> dict[str, list[dict]]:
         "tree": d("64"),
         "files": [{"path": "docs/a.md", "sha256": d("65")}],
     }
+    run_state = {
+        "schema": "nf-run/1",
+        "run_id": d("71")[:16],
+        "plan_digest": d("71"),
+        "pipeline": {"id": "demo", "version": "2.0.0", "digest": d("72")},
+        "mode": "all",
+        "status": "stopped",
+        "steps": [
+            {
+                "id": "S01",
+                "node": "N02",
+                "executor": "module",
+                "status": "done",
+                "inputs_digest": d("73"),
+                "artifact": "S01/artifact.json",
+                "artifact_digest": d("74"),
+            },
+            {
+                "id": "S02",
+                "node": "N03",
+                "executor": "operation",
+                "status": "pending",
+                "inputs_digest": d("75"),
+                "artifact": None,
+                "artifact_digest": None,
+            },
+        ],
+        "next": "S02",
+        "gate": None,
+        "stale": [],
+    }
+    run_state_gate = {
+        "schema": "nf-run/1",
+        "run_id": d("76")[:16],
+        "plan_digest": d("76"),
+        "pipeline": {"id": "demo-gate", "version": "2.0.0", "digest": d("77")},
+        "mode": "until",
+        "status": "awaiting_gate",
+        "steps": [
+            {
+                "id": "S01",
+                "node": "N02",
+                "executor": "module",
+                "status": "done",
+                "inputs_digest": d("78"),
+                "artifact": "S01/artifact.json",
+                "artifact_digest": d("79"),
+            },
+            {
+                "id": "S02",
+                "node": "N03",
+                "executor": "gate",
+                "status": "pending",
+                "inputs_digest": d("80"),
+                "artifact": None,
+                "artifact_digest": None,
+            },
+        ],
+        "next": "S02",
+        "gate": {"step": "S02", "prompt": "确认提示词可用？", "block_on": "always"},
+        "stale": [],
+    }
     prompt_pack = {
         "schema": "nf-prompt-pack/1",
         "spec_digest": d("70"),
@@ -388,4 +450,5 @@ def valid_docs() -> dict[str, list[dict]]:
         "nf-export-manifest": [export_manifest],
         "nf-backup": [backup],
         "nf-prompt-pack": [prompt_pack],
+        "nf-run-state": [run_state, run_state_gate],
     }

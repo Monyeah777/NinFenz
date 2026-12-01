@@ -832,6 +832,27 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-run-state/inv-unknown-status.json": {
+      "schema": "nf-run-state",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "status 只认 stopped|awaiting_gate|completed（done 是 step 的状态，不是 run 的状态）"
+    },
+    "invalid/nf-run-state/inv-step-missing-executor.json": {
+      "schema": "nf-run-state",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "steps[] required executor（状态里每一步都必须能指回执行面）"
+    },
+    "invalid/nf-run-state/inv-timestamp-field.json": {
+      "schema": "nf-run-state",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "状态是输入的确定性函数：顶层不接受时间戳（additionalProperties=false）；要记时间须升版 nf-run-state/2 并声明 x-digest-exclude"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

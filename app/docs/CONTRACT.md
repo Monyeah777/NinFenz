@@ -14,6 +14,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-module/1` | `modules/*.json` | 装配模块声明（id/version/kind/accepts/emits/template/constraints）；摘要由 pack item 与计划 module_ref 钉住 |
 | `nf-import/1` | `*.nfimport.json` | 导入识别结果（嗅探/结构抽取/映射建议） |
 | `nf-doc/1` | `*.nfdoc.json` | 结构化文档（meta/sources/blocks；再装配输入） |
+| `nf-run/1` | `<run_dir>/run.json` | 执行器状态机快照（status/steps/next/gate/stale；无时间戳，写盘与读取两侧自检） |
 | `nf-patch/1` | `*.nfpatch.json` | 语义补丁（blockId 的 replace/insert/delete/move/set-slot） |
 | `nf-protocol-pack/1` | `protocol/nf-protocol-pack.json` | 协议包（条款/字段/规则/示例/兼容/迁移） |
 | `nf-pipeline-graph/1` | `*.nfg.json` | 作者管线图（节点/边/权重/参数/绑定） |
@@ -175,13 +176,20 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 
 - 只接受 `nf-assembly-plan/2`（v1 无 executor，不可执行）；非 /2 → `NF-ASM-008`。
 - `granularity{module,paragraph,slot}`：module 默认 true；paragraph/slot 为预留层，置 true 时执行器 fail-closed（`NF-ASM-013`，exit 3），不静默忽略。
-- 检查点目录：`run.json`（`nf-run/1`）、`plan.json`（计划原文，canonical）、`.journal`、每步 `Sxx/artifact.json`
-  （gate 步为 `Sxx/gate.json`）。**每执行完一步立即落检查点**——进程被杀后 resume 只依赖盘上状态。
+- 检查点目录：`run.json`（`nf-run/1`，schema 文件 `app/schema/nf-run-state.schema.json`）、`plan.json`（计划原文，
+  canonical）、`.journal`、每步 `Sxx/artifact.json`（gate 步为 `Sxx/gate.json`）。**每执行完一步立即落检查点**——
+  进程被杀后 resume 只依赖盘上状态。
+- 状态自检：四个 op 在**写盘前**与**读盘后**都按 `nf-run-state` 校验；不过 → `NF-E-002` (3)。手工改坏 `run.json`
+  （改 `status`、删 `executor`）在 inspect/resume 就会被拒，不会滑到产物面。
+- 计划形状：`pipeline{id,version,digest}` 与每步 `id/node/executor` 在**入口**校验，不合规 → `NF-ASM-008` (1)；
+  非法计划不进入状态文件（两种错的修法不同，错误码不混）。
 - `run.json` 字段：`run_id`（plan_digest 前 16 位）、`plan_digest`、`pipeline`、`mode`、`status`
-  （`stopped|awaiting_gate|completed`）、`steps[]`（id/node/executor/status/inputs_digest/artifact/artifact_digest）、
-  `next`、`gate`、`stale`。无时间戳、无绝对路径，键序固定（canonical）。
+  （`stopped|awaiting_gate|completed`）、`steps[]`（id/node/executor/status/inputs_digest/artifact/artifact_digest；
+  step `status` 只有 `pending|done`）、`next`、`gate`、`stale`。无时间戳、无绝对路径，键序固定（canonical）。
+  要记时间必须升版 `nf-run-state/2` 并在实例里声明 `x-digest-exclude`，不许在原地加字段。
 - `.journal` **由状态派生**（不是追加日志）：回滚后重写即一致，杜绝「删了产物、日志还留着」的脏态。
-- `mode`：`dry_run`（零写盘、不建 run_dir）/`step`（跑一步）/`until`（跑到 `until` 步）/`all`（跑到 gate 或结束）。
+- `mode`：`dry_run`（零写盘、不建 run_dir，`run_dir` 可省；但仍按状态 schema 自检内存态）/`step`（跑一步）/
+  `until`（跑到 `until` 步）/`all`（跑到 gate 或结束）。
 - gate 步不执行：`status=awaiting_gate`，`next` 指向 gate 步；`assemble-resume` 必须显式
   `confirm_gate=true`（`NF-ASM-009`），确认后写 `Sxx/gate.json`（`{confirmed:true, by:"human"}`）。
   端壳/脚本都不得自动置真。

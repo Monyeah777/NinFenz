@@ -10,6 +10,7 @@
 mod common;
 
 use common::*;
+use nf_app_core::schema;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -249,4 +250,90 @@ fn assemble_run_accepts_module_only_granularity() {
     p["granularity"] = json!({"module": true, "paragraph": false, "slot": false});
     let dir = tmpdir("gr_module_only");
     run_ok("assemble-run", &json!({"plan": p, "mode": "dry_run", "run_dir": pstr(&dir)}));
+}
+
+// --- B3：run.json 是正式契约（app/schema/nf-run-state.schema.json） ---
+
+#[test]
+fn run_json_matches_run_state_schema() {
+    let dir = tmpdir("run_schema");
+    run_ok("assemble-run", &json!({"plan": plan(false), "mode": "all",
+                                   "run_dir": pstr(&dir)}));
+    let state: Value = serde_json::from_slice(&std::fs::read(dir.join("run.json")).unwrap())
+        .expect("run.json 是 JSON");
+    let issues = schema::validate("nf-run-state", &state);
+    assert!(issues.is_empty(), "run.json 应过 nf-run-state：{issues:?}");
+    assert_eq!(state["status"], "completed");
+
+    // gate 停在中间的状态同样必须合法（awaiting_gate 是正式枚举值，不是特例）。
+    let gate_dir = tmpdir("run_schema_gate");
+    run_ok("assemble-run", &json!({"plan": plan(true), "mode": "all",
+                                   "run_dir": pstr(&gate_dir)}));
+    let gate_state: Value =
+        serde_json::from_slice(&std::fs::read(gate_dir.join("run.json")).unwrap()).unwrap();
+    assert_eq!(gate_state["status"], "awaiting_gate");
+    let issues = schema::validate("nf-run-state", &gate_state);
+    assert!(issues.is_empty(), "gate 状态应过 nf-run-state：{issues:?}");
+}
+
+#[test]
+fn corrupt_run_json_is_rejected_on_read() {
+    let dir = tmpdir("run_corrupt");
+    run_ok("assemble-run", &json!({"plan": plan(false), "mode": "all",
+                                   "run_dir": pstr(&dir)}));
+    let path = dir.join("run.json");
+    let mut state: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    // 手改成「不存在的 status」：既不是 stopped/awaiting_gate/completed。
+    state["status"] = json!("done");
+    std::fs::write(&path, serde_json::to_vec(&state).unwrap()).unwrap();
+
+    let env = dispatch("assemble-inspect", &json!({"run_dir": pstr(&dir)}));
+    assert_eq!(env.exit, 3, "{env:?}");
+    assert_eq!(env.error.as_ref().unwrap()["code"], "NF-E-002");
+
+    let env = dispatch("assemble-resume", &json!({"run_dir": pstr(&dir)}));
+    assert_eq!(env.exit, 3, "{env:?}");
+    assert_eq!(env.error.unwrap()["code"], "NF-E-002");
+}
+
+#[test]
+fn run_json_is_byte_identical_across_dirs() {
+    let a = tmpdir("run_det_a");
+    let b = tmpdir("run_det_b");
+    run_ok("assemble-run", &json!({"plan": plan(true), "mode": "all",
+                                   "run_dir": pstr(&a)}));
+    run_ok("assemble-run", &json!({"plan": plan(true), "mode": "all",
+                                   "run_dir": pstr(&b)}));
+    assert_eq!(
+        std::fs::read(a.join("run.json")).unwrap(),
+        std::fs::read(b.join("run.json")).unwrap(),
+        "同输入两次运行的 run.json 必须逐字节一致（无时间戳/无绝对路径）"
+    );
+}
+
+#[test]
+fn dry_run_needs_no_run_dir() {
+    // 契约写的是「dry_run 可省 run_dir」：省了也要真跑完，而不是报用法错误。
+    let r = run_ok("assemble-run", &json!({"plan": plan(false), "mode": "dry_run"}));
+    assert_eq!(r["status"], "completed");
+    assert_eq!(r["mode"], "dry_run");
+    assert_eq!(r["steps"][1]["status"], "done");
+}
+
+#[test]
+fn plan_shape_violations_are_nf_asm_008() {
+    let mut no_pipeline = plan(false);
+    no_pipeline.as_object_mut().unwrap().remove("pipeline");
+    run_err("assemble-run", &json!({"plan": no_pipeline, "mode": "dry_run"}),
+            1, "NF-ASM-008");
+
+    let mut no_executor = plan(false);
+    no_executor["steps"][1].as_object_mut().unwrap().remove("executor");
+    run_err("assemble-run", &json!({"plan": no_executor, "mode": "dry_run"}),
+            1, "NF-ASM-008");
+
+    let mut bad_id = plan(false);
+    bad_id["steps"][0]["id"] = json!("step-1");
+    run_err("assemble-run", &json!({"plan": bad_id, "mode": "dry_run"}),
+            1, "NF-ASM-008");
 }
