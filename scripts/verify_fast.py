@@ -135,7 +135,11 @@ def _render_plan(plan_doc: dict, changed: list, note: str, faces_seen: int,
         lines.append("  [让位] 慢车道（不在本档跑，全量档/--all 覆盖）：%s"
                      % (names if len(names) <= 300 else names[:300] + " …"))
     if not passed:
-        lines.append("  [i] 本变更集按读面无待跑模块（不等于门禁通过——全量档仍须跑）")
+        if faces_seen == 0:
+            # 读面数据缺席 ≠ 没有模块要跑：前者是「判断不了」，后者是「判断过了，确实不用跑」。
+            lines.append("  [i] 读面数据缺席：本档**无法做增量判断**（不是「没有模块要跑」）——全量档仍须跑")
+        else:
+            lines.append("  [i] 本变更集按读面无待跑模块（不等于门禁通过——全量档仍须跑）")
     return lines
 
 
