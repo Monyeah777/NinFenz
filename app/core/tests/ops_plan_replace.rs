@@ -76,13 +76,17 @@ fn unedited_downstream_follows_new_plan() {
 
 #[test]
 fn both_sides_changed_requires_decision() {
-    let env = run_err("plan-replace", &json!({
+    // 冲突必须以结构化形式回给调用方（exit 1 + conflicts[]），不能只给一句错误文案。
+    let env = dispatch("plan-replace", &json!({
         "old": base_plan(),
         "new": replaced_plan(),
         "edited": ["S02"]
-    }), 1, "NF-ASM-014");
-    let msg = env.error.unwrap()["message"].as_str().unwrap().to_string();
-    assert!(msg.contains("S02"), "{msg}");
+    }));
+    assert_eq!(env.exit, 1);
+    let result = env.result.expect("冲突要带结构");
+    assert_eq!(result["schema"], "nf-plan-replace-conflict/1");
+    assert_eq!(result["conflicts"], json!(["S02"]));
+    assert_eq!(result["plan"]["steps"][1]["inputs"][0], "outline", "预览里先保留人工那份");
 }
 
 #[test]

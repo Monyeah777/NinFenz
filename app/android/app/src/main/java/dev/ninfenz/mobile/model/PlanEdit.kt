@@ -107,3 +107,21 @@ object PlanEdit {
     fun firstModuleNode(plan: AssemblyPlan): String? =
         plan.steps.firstOrNull { it.executor == "module" }?.node
 }
+
+/** 替换冲突：整条候选 + 需要人裁决的步骤 id（来自 `nf-plan-replace-conflict/1`）。 */
+data class PendingReplace(
+    val candidate: ModuleCandidate,
+    val conflicts: List<String>
+) {
+    val candidateTitle: String get() = candidate.title.ifBlank { candidate.id }
+
+    companion object {
+        /** 只认结构化字段；缺 conflicts 或空数组一律当「不是冲突」，不猜。 */
+        fun parse(candidate: ModuleCandidate, result: JsonObject?): PendingReplace? {
+            val raw = result?.get("conflicts") as? JsonArray ?: return null
+            val ids = raw.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+            if (ids.isEmpty()) return null
+            return PendingReplace(candidate, ids)
+        }
+    }
+}

@@ -40,7 +40,10 @@ internal suspend fun DeliveryUiState.recallModules() {
     }
 }
 
-internal suspend fun DeliveryUiState.applyCandidate(candidate: ModuleCandidate) {
+internal suspend fun DeliveryUiState.applyCandidate(
+    candidate: ModuleCandidate,
+    decisions: Map<String, Boolean> = emptyMap()
+) {
     val art = artifacts ?: return
     val current = plan ?: return
     val raw = rawPlan ?: return
@@ -61,17 +64,36 @@ internal suspend fun DeliveryUiState.applyCandidate(candidate: ModuleCandidate) 
             error = compiled.error
             return
         }
-        val replaced = safeCall("plan-replace", PlanEdit.planReplaceRequest(raw, newPlan))
-        val mergedObj = replaced.resultObject()
-        if (!replaced.ok || mergedObj == null) {
-            // NF-ASM-014：有步两边都改过，需要人裁决。UI 不替用户选。
+        val replaced = safeCall(
+            "plan-replace",
+            PlanEdit.planReplaceRequest(raw, newPlan, decisions = decisions)
+        )
+        val replacedObj = replaced.resultObject()
+        if (!replaced.ok) {
+            // 冲突是 exit 1 + 结构化 conflicts[]：弹裁决，不替用户选，也不把 id 从文案里抠。
+            val pending = dev.ninfenz.mobile.model.PendingReplace.parse(candidate, replacedObj)
+            if (pending != null) {
+                pendingReplace = pending
+                return
+            }
             error = replaced.error
             return
         }
+        val mergedObj = replacedObj
+            ?: run {
+                error = dev.ninfenz.mobile.core.CoreResponse.failure(
+                    "NF-E-002",
+                    context.getString(R.string.delivery_module_replace_failed, "empty-result"),
+                    context.getString(R.string.delivery_module_replace_failed_fix),
+                    1
+                ).error
+                return
+            }
         val merged = PlanModel.parse(mergedObj)
         plan = merged
         rawPlan = mergedObj
         draftStore.save(project.id, inputs, mergedObj)
+        pendingReplace = null
         draftNote = context.getString(R.string.delivery_module_replaced, candidate.title.ifBlank { candidate.id })
         // 替换后重算下游由执行器 stale 机制负责：这里先让旧的装配结果失效。
         markdown = null

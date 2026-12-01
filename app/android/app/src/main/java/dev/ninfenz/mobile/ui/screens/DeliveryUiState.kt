@@ -68,6 +68,8 @@ internal class DeliveryUiState(
     var recallError by mutableStateOf<dev.ninfenz.mobile.core.CoreError?>(null)
     /** C3：当前选中的步骤（替换目标）；null = 用第一个 module 步。 */
     var selectedStep by mutableStateOf<String?>(null)
+    /** C3：替换冲突（两边的步都被改过）待人工裁决；null = 没有待裁决项。 */
+    var pendingReplace by mutableStateOf<dev.ninfenz.mobile.model.PendingReplace?>(null)
     var inputs by mutableStateOf<Map<String, String>>(emptyMap())
     var templateReference = run {
 dev.ninfenz.mobile.data.ProjectPaths.templateMd(context.filesDir, project.id)

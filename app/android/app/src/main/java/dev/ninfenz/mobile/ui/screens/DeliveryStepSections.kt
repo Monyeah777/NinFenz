@@ -28,7 +28,19 @@ internal fun DeliveryUiState.PlanStep(current: AuthorArtifacts) {
         recall = moduleRecall,
         selectedStep = selectedStep,
         onSelectStep = { selectStep(it) },
-        onPickCandidate = { candidate -> scope.launch { applyCandidate(candidate) } }
+        onPickCandidate = { candidate -> scope.launch { applyCandidate(candidate) } },
+        pendingReplace = pendingReplace,
+        onDecideConflict = { takeNew ->
+            pendingReplace?.let { pending ->
+                scope.launch {
+                    applyCandidate(
+                        pending.candidate,
+                        decisions = pending.conflicts.associateWith { takeNew }
+                    )
+                }
+            }
+        },
+        onDismissConflict = { pendingReplace = null }
     )
 }
 

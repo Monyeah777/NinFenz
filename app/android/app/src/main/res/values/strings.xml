@@ -466,6 +466,10 @@
     <string name="delivery_module_replaced">已把 %1$s 换进来；下次装配会重算下游</string>
     <string name="delivery_module_replace_failed">换模块失败：%1$s</string>
     <string name="delivery_module_replace_failed_fix">先重新编译计划，再确认随包里有该模块</string>
+    <string name="replace_conflict_title">这些步两边都改过</string>
+    <string name="replace_conflict_body">换成「%1$s」会重编译这些步：%2$s。它们也有你手改过的内容，选哪边？</string>
+    <string name="replace_conflict_take_new">采用重编译结果</string>
+    <string name="replace_conflict_keep_mine">保留我的改动</string>
     <string name="delivery_slots">2 · 槽位输入</string>
     <string name="delivery_required_progress">必填已填 %1$d/%2$d</string>
     <string name="delivery_slot_required">必填</string>

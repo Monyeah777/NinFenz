@@ -118,7 +118,8 @@ def test_plan_replace_rejects_unresolved_conflicts(core):
                                  "edited": ["S02"]})
     env = json.loads(out.decode("utf-8"))
     assert code == 1 and env["exit"] == 1, env
-    assert env["error"]["code"] == "NF-ASM-014"
+    assert env["result"]["schema"] == "nf-plan-replace-conflict/1"
+    assert env["result"]["conflicts"] == ["S02"]
 
     code, out, _ = run_core_raw(core, "plan-replace",
                                 {"old": plan(["a1"]), "new": plan(["a1-v2"]),

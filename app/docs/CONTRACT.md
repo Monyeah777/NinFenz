@@ -224,8 +224,9 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 
 - 输入：`old`（用户手上那份 plan/2）、`new`（替换模块后重新编译的 plan/2）、`edited[]`（人改过的步 id）、
   `decisions{step: bool}`（`true`=采用重编译结果、`false`=保留人工改动）。
-- 三条规则：**下层未改 → 跟随**；**人改过且重编译没动它 → 保留**；**两边都改 → 不静默取一边**，
-  报 `NF-ASM-014` (1)，由 `decisions` 裁决后才出结果。
+- 三条规则：**下层未改 → 跟随**；**人改过且重编译没动它 → 保留**；**两边都改 → 不静默取一边**：
+  返回 exit 1 + `nf-plan-replace-conflict/1`（`conflicts[]` 是步骤 id 列表、`plan` 是保留人工改动的预览），
+  调用方拿结构去问人，再用 `decisions{step: bool}` 重调；不从错误文案里抠 id。
 - 输出 `nf-plan-replace/1`：合并后的 plan（重算 digest、过 plan/2 自检）+ 台账
   `adopted/kept/added/removed/resolved` + 前后摘要。
 - 与执行器联动：`step.inputs_digest` 覆盖 `inputs/outputs/params/**executor/module**`——换模块必须让该步及其下游变

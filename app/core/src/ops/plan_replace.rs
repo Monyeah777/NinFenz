@@ -73,6 +73,13 @@ fn parse_decisions(req: &Value) -> Result<BTreeMap<String, bool>, CoreError> {
     Ok(out)
 }
 
+/// 冲突时的预览：骨架用重编译结果，被保留的人工步替换回去。只用于展示，不作为正式产物。
+fn merged_plan_preview(new: &Value, steps: Vec<Value>) -> Value {
+    let mut p = new.clone();
+    p["steps"] = Value::Array(steps);
+    p
+}
+
 pub fn plan_replace(req: &Value) -> OpOutcome {
     let old = req_value(req, "old")?;
     let new = req_value(req, "new")?;
@@ -139,13 +146,20 @@ pub fn plan_replace(req: &Value) -> OpOutcome {
     }
 
     if !conflicts.is_empty() {
-        return Err(CoreError::new("NF-ASM-014")
-            .with_message(format!(
-                "{} 步两边都改过，需人工裁决：{}（decisions 里 true=采用重编译结果，false=保留人工改动）",
-                conflicts.len(),
-                conflicts.join(",")
-            ))
-            .with_exit(1));
+        // 冲突不放 error 里、放进 result：调用方要能**结构化**拿到是哪几步，
+        // 从错误消息里抠 step id 是脆的（消息一改就崩）。
+        return Ok((
+            1,
+            json!({
+                "schema": "nf-plan-replace-conflict/1",
+                "conflicts": conflicts,
+                "message": format!(
+                    "{} 步两边都改过，需人工裁决（decisions 里 true=采用重编译结果，false=保留人工改动）",
+                    conflicts.len()
+                ),
+                "plan": merged_plan_preview(new, merged_steps),
+            }),
+        ));
     }
 
     let removed: Vec<String> = old_steps

@@ -1238,7 +1238,7 @@
       ],
       "request": "`old`, `new`（均 plan/2）, `edited`?, `decisions`?",
       "result": "`nf-plan-replace/1`（合并计划 + adopted/kept/added/removed）",
-      "exit": "非 plan/2 → NF-ASM-008 (1)；两边都改未裁决 → NF-ASM-014 (1)；decisions 非 bool → NF-E-003 (2)",
+      "exit": "非 plan/2 → NF-ASM-008 (1)；两边都改未裁决 → exit 1 + `nf-plan-replace-conflict/1`（conflicts[]）；decisions 非 bool → NF-E-003 (2)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1834,5 +1834,5 @@
       ]
     }
   ],
-  "digest": "83c2f99056f773b05dcd2906221a24e2b6b2f4cbcbc31aab6f37ec32135b03fe"
+  "digest": "b1f3da503214beb0eb68e748afdfd88472d37ef63860b6206255369a5f6b647d"
 }

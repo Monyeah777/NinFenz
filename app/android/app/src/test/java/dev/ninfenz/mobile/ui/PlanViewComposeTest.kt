@@ -11,9 +11,13 @@ import dev.ninfenz.mobile.model.ModuleRecallModel
 import dev.ninfenz.mobile.model.PlanModel
 import dev.ninfenz.mobile.ui.screens.DeliveryPlanSection
 import dev.ninfenz.mobile.ui.screens.DeliveryStepCardsSection
+import dev.ninfenz.mobile.model.ModuleCandidate
+import dev.ninfenz.mobile.model.PendingReplace
 import dev.ninfenz.mobile.ui.screens.ModuleCandidatePanel
+import dev.ninfenz.mobile.ui.screens.ReplaceConflictDialog
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -137,5 +141,38 @@ class PlanViewComposeTest {
         compose.onNodeWithText("简报体").assertIsDisplayed()
         compose.onNodeWithTag("module-candidate-mod-brief").performClick()
         assertEquals("mod-brief", picked)
+    }
+
+    @Test
+    fun conflictDialogOffersBothSidesAndReportsChoice() {
+        var decided: Boolean? = null
+        val candidate = ModuleCandidate(
+            id = "mod-qa", version = "1.0.0", title = "问答体", kind = "section",
+            score = 450, reason = "命中 2 个词", hitTerms = listOf("问答"), signals = listOf("context")
+        )
+        val pending = PendingReplace(candidate = candidate, conflicts = listOf("S02", "S03"))
+        compose.setContent {
+            NfTheme { ReplaceConflictDialog(pending = pending, onDecide = { decided = it }, onDismiss = {}) }
+        }
+        compose.onNodeWithText("问答体", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("S02", substring = true).assertIsDisplayed()
+        compose.onNodeWithTag("replace-keep-mine").performClick()
+        assertEquals(false, decided)
+    }
+
+    @Test
+    fun pendingReplaceParsesOnlyStructuredConflicts() {
+        val candidate = ModuleCandidate(
+            id = "mod-qa", version = "1.0.0", title = "问答体", kind = "section",
+            score = 0, reason = "", hitTerms = emptyList(), signals = emptyList()
+        )
+        val parsed = PendingReplace.parse(
+            candidate,
+            dev.ninfenz.mobile.core.J.parseObject(
+                """{"schema":"nf-plan-replace-conflict/1","conflicts":["S02"]}""", "conflict"
+            )
+        )
+        assertEquals(listOf("S02"), parsed?.conflicts)
+        assertNull("没有 conflicts 字段就别当冲突", PendingReplace.parse(candidate, null))
     }
 }

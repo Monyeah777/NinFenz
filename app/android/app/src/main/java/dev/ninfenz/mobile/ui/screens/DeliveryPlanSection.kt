@@ -28,7 +28,10 @@ internal fun DeliveryPlanSection(
     recall: dev.ninfenz.mobile.model.ModuleRecall? = null,
     selectedStep: String? = null,
     onSelectStep: (String) -> Unit = {},
-    onPickCandidate: (dev.ninfenz.mobile.model.ModuleCandidate) -> Unit = {}
+    onPickCandidate: (dev.ninfenz.mobile.model.ModuleCandidate) -> Unit = {},
+    pendingReplace: dev.ninfenz.mobile.model.PendingReplace? = null,
+    onDecideConflict: (Boolean) -> Unit = {},
+    onDismissConflict: () -> Unit = {}
 ) {
     NfSectionHeader(
         stringResource(dev.ninfenz.mobile.R.string.delivery_plan),
@@ -53,6 +56,13 @@ internal fun DeliveryPlanSection(
     }
     recall?.let { r ->
         ModuleCandidatePanel(recall = r, onPick = onPickCandidate)
+    }
+    pendingReplace?.let { pending ->
+        ReplaceConflictDialog(
+            pending = pending,
+            onDecide = onDecideConflict,
+            onDismiss = onDismissConflict
+        )
     }
     if (constraintConflicts.isNotEmpty()) {
         NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {

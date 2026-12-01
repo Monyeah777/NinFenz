@@ -470,6 +470,10 @@
     <string name="delivery_module_replaced">Switched to %1$s; the next assemble recomputes downstream</string>
     <string name="delivery_module_replace_failed">Module switch failed: %1$s</string>
     <string name="delivery_module_replace_failed_fix">Recompile the plan first, then confirm the pack ships that module</string>
+    <string name="replace_conflict_title">Both sides changed these steps</string>
+    <string name="replace_conflict_body">Switching to "%1$s" recompiles: %2$s. You also edited them by hand — which side wins?</string>
+    <string name="replace_conflict_take_new">Take recompiled</string>
+    <string name="replace_conflict_keep_mine">Keep mine</string>
     <string name="delivery_slots">2 · Slot inputs</string>
     <string name="delivery_required_progress">Required filled %1$d/%2$d</string>
     <string name="delivery_slot_required">Required</string>

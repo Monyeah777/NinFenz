@@ -52,7 +52,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `assemble-rollback` | `run_dir`, `to`? | `nf-run/1`（回滚后状态） | 目标步不存在 → NF-E-003 (2) |
 | `assemble-inspect` | `run_dir` | `nf-run-inspect/1`（只读摘要） | run.json 缺失 → NF-E-004 (2)；schema 自检不过（含版本不符） → NF-E-002 (3) |
 | `module-recall` | `need`, `pipeline`, `assets`?, `modules`? 或 `pack_root`?, `history`?, `limit`?（默认 20，上限 20） | `nf-module-recall/1`（candidates[] 带 score/signals/reason + rejected[]） | 缺 need/pipeline 或 limit 越界 → NF-E-003 (2)；模块不过 nf-module → NF-E-002 (3) |
-| `plan-replace` | `old`, `new`（均 plan/2）, `edited`?, `decisions`? | `nf-plan-replace/1`（合并计划 + adopted/kept/added/removed） | 非 plan/2 → NF-ASM-008 (1)；两边都改未裁决 → NF-ASM-014 (1)；decisions 非 bool → NF-E-003 (2) |
+| `plan-replace` | `old`, `new`（均 plan/2）, `edited`?, `decisions`? | `nf-plan-replace/1`（合并计划 + adopted/kept/added/removed） | 非 plan/2 → NF-ASM-008 (1)；两边都改未裁决 → exit 1 + `nf-plan-replace-conflict/1`（conflicts[]）；decisions 非 bool → NF-E-003 (2) |
 | `edit-append` | `log`: [nf-edit/1], `edit`: nf-edit/1 | `nf-edit-log/1`（count/op_digest/log） | edit 不过 schema → NF-E-002 (3)；seq/prev 接不上 → NF-EDT-001 (1) |
 | `edit-replay` | `doc`: nf-sdir/1, `log`: [nf-edit/1] | `nf-edit-replay/1`（doc/doc_digest/applied/log_digest） | 链或 basis 不符 → NF-EDT-001 (1)；块不存在 → NF-EDT-002 (3)；patch 未实现 → NF-EDT-003 (3) |
 | `pack-resolve` | `root`: nf-pack/1, `available`?: [nf-pack/1] | `nf-pack-set-lock/1`（root/packs/set_digest） | 依赖缺失/区间无解 → NF-PCK-005 (1)；同 id+version 双树 → NF-PCK-004 (3) |
