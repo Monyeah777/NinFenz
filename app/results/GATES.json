@@ -25,7 +25,7 @@
       "owner": null,
       "probes": {
         "hits": [],
-        "scanned_files": 124,
+        "scanned_files": 127,
         "void_hits": 0
       },
       "status": "covered",
@@ -282,7 +282,7 @@
       "pass": 3
     }
   },
-  "head": "53c7400757f83d5c5ca20708ed911b14b4e2168d",
+  "head": "edb9dc37b0975889d696ef97e9851e78cd255eb5",
   "open_items": [
     {
       "id": "S3",
@@ -321,13 +321,13 @@
         "app/schema/nf-budget.schema.json",
         "app/schema/nf-build-graph.schema.json",
         "app/schema/nf-build.schema.json",
+        "app/schema/nf-capability-grant.schema.json",
         "app/schema/nf-claim-ledger.schema.json",
         "app/schema/nf-composition.schema.json",
         "app/schema/nf-contract-ir.schema.json",
         "app/schema/nf-contract-result.schema.json",
         "app/schema/nf-doc.schema.json",
-        "app/schema/nf-evidence.schema.json",
-        "app/schema/nf-export-manifest.schema.json"
+        "app/schema/nf-edit.schema.json"
       ],
       "gate": "QA0",
       "kind": "glob_json",
@@ -356,11 +356,11 @@
         "app/schema/nf-budget.schema.json",
         "app/schema/nf-build-graph.schema.json",
         "app/schema/nf-build.schema.json",
+        "app/schema/nf-capability-grant.schema.json",
         "app/schema/nf-claim-ledger.schema.json",
         "app/schema/nf-composition.schema.json",
         "app/schema/nf-contract-ir.schema.json",
-        "app/schema/nf-contract-result.schema.json",
-        "app/schema/nf-doc.schema.json"
+        "app/schema/nf-contract-result.schema.json"
       ],
       "gate": "QA0",
       "kind": "glob_json",
@@ -445,7 +445,7 @@
           "collected": null,
           "errors": null,
           "failed": null,
-          "passed": 312
+          "passed": 330
         }
       },
       "gate": "QA0",
