@@ -28,6 +28,16 @@ pub fn assemble(req: &Value) -> OpOutcome {
             ));
         }
     }
+    // D2：带了版本锁就必须先过锁再装配——锁不符时「尽量装配」等于把版本钉死这件事作废。
+    if let Some(lock) = req.get("lock") {
+        if !lock.is_null() {
+            let available = req.get("available").cloned().unwrap_or(serde_json::json!([]));
+            crate::packlock::pack_lock_verify(&serde_json::json!({
+                "lock": lock,
+                "available": available,
+            }))?;
+        }
+    }
     let stage = opt_str(req, "stage")?;
     let block = opt_str(req, "block")?;
     if let Some(st) = stage {

@@ -257,8 +257,8 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   不管可用列表顺序、安装路径怎么变，摘要恒定**；这就是「可复现装配」的锚。
 - `pack-lock-verify {lock, available[]}`：逐条比对锁与现场 Pack；缺件、树不符、或 `set_digest` 与
   `packs` 内容不一致（锁被改过）→ `NF-PCK-008` (1)，不做「尽量装配」。
-- 边界：本轮只做 resolve/verify 两个 op；`assemble` 尚未强制读锁（调用方在装配前调 `pack-lock-verify`），
-  接线列在 D2 的下一步。
+- `assemble` 带 `lock`（+ `available[]`）时**先过锁再装配**：锁不符即 `NF-PCK-008`，不做「尽量装配」；
+  不带 `lock` 时行为不变（兼容旧调用）。
 
 ### 5.18 会话能力授权（`nf-capability-grant/1`，D3）
 

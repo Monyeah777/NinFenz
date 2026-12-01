@@ -146,3 +146,27 @@ fn tampered_lock_is_rejected() {
     broken.as_object_mut().unwrap().remove("root");
     run_err("pack-lock-verify", &json!({"lock": broken, "available": []}), 3, "NF-E-002");
 }
+
+// --- D2 接线：assemble 带锁时必须先过锁 ---
+
+#[test]
+fn assemble_refuses_when_lock_does_not_match() {
+    let spec = nf_app_core::fixtures::spec();
+    let plan = run_ok("graph-compile", &json!({"graph": nf_app_core::fixtures::graph(), "spec": spec.clone()}));
+    let lock = run_ok("pack-resolve", &json!({"root": root(json!([])), "available": []}));
+
+    // 现场 Pack 的 tree 与锁不一致 → 装配前就拒
+    run_err("assemble", &json!({
+        "plan": plan.clone(), "spec": spec.clone(), "inputs": {"SLT-01": "测试正文一句", "SLT-03": "补充一句"},
+        "lock": lock,
+        "available": [manifest("root-pack", "1.0.0", &t('z'), json!([]))]
+    }), 1, "NF-PCK-008");
+
+    // 锁对得上 → 正常装配（同一份请求只是 available 换掉）
+    let out = run_ok("assemble", &json!({
+        "plan": plan, "spec": spec, "inputs": {"SLT-01": "测试正文一句", "SLT-03": "补充一句"},
+        "lock": lock,
+        "available": [manifest("root-pack", "1.0.0", &t('a'), json!([]))]
+    }));
+    assert!(out["markdown"].is_string());
+}

@@ -71,11 +71,13 @@
         "stage",
         "block",
         "base_markdown",
-        "out_dir"
+        "out_dir",
+        "lock",
+        "available"
       ],
-      "request": "`plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`",
+      "request": "`plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`, `lock?` + `available?`（带锁则先过锁）",
       "result": "`{markdown: str, meta: nf-assemble-result/1}`（`out_dir` 时写 `result.md` + `result.meta.json`）",
-      "exit": "必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1)",
+      "exit": "必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1)；锁不符 → NF-PCK-008 (1)",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -1832,5 +1834,5 @@
       ]
     }
   ],
-  "digest": "75b6beff353e2305e0d035b3cbaf49a33e9def079a3a6ec5183362fd32b04905"
+  "digest": "83c2f99056f773b05dcd2906221a24e2b6b2f4cbcbc31aab6f37ec32135b03fe"
 }
