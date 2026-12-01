@@ -45,6 +45,7 @@ internal fun DeliveryPlanSection(
             style = NfType.meta,
             modifier = Modifier.padding(horizontal = NfSpacing.page)
         )
+        DeliveryStepCardsSection(plan = p)
     }
     if (constraintConflicts.isNotEmpty()) {
         NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {

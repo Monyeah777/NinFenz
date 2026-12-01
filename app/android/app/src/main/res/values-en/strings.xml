@@ -456,6 +456,17 @@
     <string name="delivery_compile">Compile graph-compile</string>
     <string name="delivery_compiling">Compiling…</string>
     <string name="delivery_plan_summary">plan: steps %1$d · slots %2$d</string>
+    <string name="plan_steps_title">Steps</string>
+    <string name="plan_steps_gate_hint">Needs human confirmation: %1$s</string>
+    <string name="plan_steps_digest">digest %1$s</string>
+    <string name="plan_steps_digest_derived">digest computed at run time</string>
+    <string name="plan_steps_deep_granularity">This plan requests paragraph/slot depth; this version rejects it (NF-ASM-013)</string>
+    <string name="plan_steps_empty">This plan has no steps</string>
+    <string name="module_candidates_title">Module candidates</string>
+    <string name="module_candidate_line">%1$d pts · %2$s</string>
+    <string name="module_candidates_empty">No usable candidates</string>
+    <string name="module_candidates_missing">No history signals (%1$s); ranked by requirement match only</string>
+    <string name="module_candidates_rejected">Excluded %1$d incompatible modules</string>
     <string name="delivery_slots">2 · Slot inputs</string>
     <string name="delivery_required_progress">Required filled %1$d/%2$d</string>
     <string name="delivery_slot_required">Required</string>

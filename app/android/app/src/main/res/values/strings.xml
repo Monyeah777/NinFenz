@@ -452,6 +452,17 @@
     <string name="delivery_compile">编译 graph-compile</string>
     <string name="delivery_compiling">编译中…</string>
     <string name="delivery_plan_summary">plan：steps %1$d · slots %2$d</string>
+    <string name="plan_steps_title">步骤</string>
+    <string name="plan_steps_gate_hint">需人工确认：%1$s</string>
+    <string name="plan_steps_digest">摘要 %1$s</string>
+    <string name="plan_steps_digest_derived">执行器会现算摘要</string>
+    <string name="plan_steps_deep_granularity">计划开了段落/槽位深度，本版执行器会拒绝（NF-ASM-013）</string>
+    <string name="plan_steps_empty">计划里没有步骤</string>
+    <string name="module_candidates_title">模块候选</string>
+    <string name="module_candidate_line">%1$d 分 · %2$s</string>
+    <string name="module_candidates_empty">没有可用候选</string>
+    <string name="module_candidates_missing">暂无历史信号（%1$s），只按需求命中排序</string>
+    <string name="module_candidates_rejected">已排除 %1$d 个不兼容模块</string>
     <string name="delivery_slots">2 · 槽位输入</string>
     <string name="delivery_required_progress">必填已填 %1$d/%2$d</string>
     <string name="delivery_slot_required">必填</string>
