@@ -274,3 +274,25 @@ fn assemble_deterministic() {
     let two = canon(&run_ok("assemble", &req));
     assert_eq!(one, two);
 }
+/// 执行器产出的是 plan/2：装配必须同样能吃它（此前写死 v1，整条链路在这里断掉）。
+#[test]
+fn assemble_accepts_plan_v2() {
+    let mut graph = fixtures::graph();
+    graph["schema"] = json!("nf-pipeline-graph/2");
+    for node in graph["nodes"].as_array_mut().unwrap() {
+        if node["kind"] == "gate" {
+            node["gate"] = json!({"prompt": "确认可交付？", "block_on": "always"});
+        }
+    }
+    let plan = run_ok(
+        "graph-compile",
+        &json!({"graph": graph, "spec": fixtures::spec(), "ranker_version": "ranker-v0"}),
+    );
+    assert_eq!(plan["schema"], "nf-assembly-plan/2");
+    let r = run_ok(
+        "assemble",
+        &json!({"plan": plan, "spec": fixtures::spec(), "inputs": inputs_full()}),
+    );
+    assert!(r["markdown"].as_str().unwrap().contains("法师"));
+    assert_eq!(r["meta"]["plan_digest"], plan["digest"]);
+}

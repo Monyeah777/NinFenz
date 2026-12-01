@@ -13,7 +13,9 @@ pub(crate) fn plan_report(plan: &Value, code: &str, path: &str, message: &str) -
 }
 
 pub(crate) fn check_plan(plan: &Value) -> Option<Value> {
-    let issues = schema_validate("nf-assembly-plan", plan);
+    // plan/1 与 plan/2 都要能装配：执行器产出的是 /2，写死 v1 会把整条链路掐断
+    //（auto 选件按 schema 字段分派，见 schema::validate_auto）。
+    let issues = crate::schema::validate_auto("nf-assembly-plan", plan);
     if !issues.is_empty() {
         let refid = plan
             .get("pipeline")
