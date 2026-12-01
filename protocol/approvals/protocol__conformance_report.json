@@ -1,7 +1,7 @@
 {
   "approved_at": "2026-12-01",
   "approved_by": "Monyeah777",
-  "note": "0.4 B1：nf-module/1 与 pack item.kind=module、NF-ASM-012、夹具与 schema 计数基线 53→54",
+  "note": "B2：plan/2 granularity 与 NF-ASM-013、夹具/文档",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
   "subject_digest": "a9d69006aa1d2ada3401fe0685960a5ff21226a2cfedb889a9bc0298d30eb976"
