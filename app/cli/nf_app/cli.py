@@ -17,6 +17,7 @@ from .commands import (
     author_cmd,
     cap_cmd,
     ccos_cmd,
+    edit_cmd,
     flow_cmd,
     import_cmd,
     pack_cmd,
@@ -226,6 +227,18 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(cap_sub, "check", "判定一个会话能否使用某能力（未授权 exit 1）", cap_cmd.cmd_check)
     p.add_argument("--grant", required=True, help="nf-capability-grant/1 文件")
     p.add_argument("--capability", required=True, help="能力名（cap list 里列出的）")
+
+    # ---------------------------------------------------------------- edit
+    edit = sub.add_parser("edit", help="块级编辑：追加日志 / 重放（nf-edit/1，链与 basis 由核心校验）")
+    _add_json_flag(edit)
+    edit_sub = edit.add_subparsers(dest="edit_cmd", required=True, parser_class=NfParser)
+    p = leaf(edit_sub, "append", "追加一条编辑到 JSONL 日志（seq/prev 由核心校验）", edit_cmd.cmd_append)
+    p.add_argument("--log", required=True, help="日志路径（JSONL，不存在则新建）")
+    p.add_argument("--edit", required=True, help="一条 nf-edit/1 的 JSON 文件")
+    p = leaf(edit_sub, "replay", "按日志重放到文档（缺省写回 --doc）", edit_cmd.cmd_replay)
+    p.add_argument("--doc", required=True, help="nf-sdir/1 文档")
+    p.add_argument("--log", required=True, help="日志路径（JSONL）")
+    p.add_argument("--out", help="重放结果落点（缺省覆盖 --doc）")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)
