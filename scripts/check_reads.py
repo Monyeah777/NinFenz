@@ -146,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true", help="与提交态比对（漂移 exit 1）")
     ap.add_argument("--affected", nargs="+", metavar="PATH", help="给定改动路径，列出受影响 check")
     ap.add_argument("--explain", type=int, metavar="N", help="打印某条 check 的读面")
+    ap.add_argument("--command", nargs="+", metavar="PATH",
+                    help="把受影响 check 渲染成 verify.sh 的子集命令（需 --only-check 已落地，否则只作提示）")
     args = ap.parse_args(argv)
 
     doc = derive()
@@ -174,6 +176,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.affected:
         hits = affected(doc, args.affected)
         print("受影响 check：" + (", ".join(str(h) for h in hits) if hits else "（无）"))
+        return 0
+    if args.command:
+        hits = affected(doc, args.command)
+        if not hits:
+            print("没有受影响的 check（改动只落在没人读的路径上）")
+            return 0
+        print("bash verify.sh --only-check " + ",".join(str(h) for h in hits))
+        print(
+            "# 注：--only-check 需要作者批准（verify.sh 被 conformance/审计/批准记录三重锁）；"
+            "未落地时这条只是「该看哪些 check」的提示，门禁仍用全量档。",
+            file=sys.stderr,
+        )
         return 0
     print(render(doc), end="")
     return 0

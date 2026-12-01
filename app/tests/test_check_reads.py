@@ -72,3 +72,13 @@ def test_affected_matches_directories_as_prefixes() -> None:
     key, read = dir_reads[0]
     probe = read.rstrip("/") + "/__probe__.md"
     assert int(key) in MOD.affected(doc, [probe])
+
+
+def test_command_rendering_matches_affected(capsys) -> None:
+    """`--command` 只是把同一份结果渲染成命令行；判定仍走 affected（同一函数）。"""
+    doc = _doc()
+    assert MOD.main(["--command", "03_管线库/P00_通用文档生成管线.md"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("bash verify.sh --only-check "), out
+    rendered = [int(x) for x in out.strip().split()[-1].split(",")]
+    assert rendered == MOD.affected(doc, ["03_管线库/P00_通用文档生成管线.md"])
