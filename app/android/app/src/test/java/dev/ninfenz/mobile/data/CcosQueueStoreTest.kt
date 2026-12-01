@@ -30,4 +30,15 @@ class CcosQueueStoreTest {
         repeat(55) { store.add(task("t$it")) }
         assertEquals(50, store.load().size)
     }
+
+    @Test
+    fun idsStayUniqueWhenAddedInTheSameMillisecond() {
+        val dir = Files.createTempDirectory("nf-ccos-queue-ids").toFile()
+        val store = CcosQueueStore(dir)
+        repeat(5) { store.add(task("t$it")) }
+        val ids = store.load().map { it.id }
+        assertEquals("同一毫秒内连续 add 不能撞 id", ids.size, ids.toSet().size)
+        store.remove(ids.first())
+        assertEquals(4, store.load().size)
+    }
 }

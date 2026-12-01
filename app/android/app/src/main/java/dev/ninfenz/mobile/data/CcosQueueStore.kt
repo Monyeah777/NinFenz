@@ -33,10 +33,19 @@ class CcosQueueStore(private val filesDir: File) {
     }
 
     fun add(task: JsonObject): List<Item> {
+        val current = load()
         val encoded = task.toString()
-        if (load().any { it.task.toString() == encoded }) return load()
-        val item = Item("q" + System.currentTimeMillis().toString(36), System.currentTimeMillis(), task)
-        val next = (listOf(item) + load()).take(50)
+        if (current.any { it.task.toString() == encoded }) return current
+        // id 必须唯一：只拿毫秒时间戳，连续两次 add 会撞成同一个 id，remove 一次删两条。
+        val base = System.currentTimeMillis().toString(36)
+        var candidate = base
+        var n = 0
+        while (current.any { it.id == "q" + candidate }) {
+            n += 1
+            candidate = base + "-" + n.toString(36)
+        }
+        val item = Item("q" + candidate, System.currentTimeMillis(), task)
+        val next = (listOf(item) + current).take(50)
         write(next)
         return next
     }
