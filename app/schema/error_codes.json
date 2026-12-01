@@ -283,6 +283,13 @@
       "fix": "把 granularity.paragraph/slot 置 false，或等待支持该层级的版本"
     },
     {
+      "code": "NF-ASM-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "替换冲突需人工裁决（该步被人工改过，重编译结果又变了）",
+      "fix": "对冲突步给 decisions=true 采用重编译结果，或 false 保留人工改动"
+    },
+    {
       "code": "NF-VAL-001",
       "severity": "error",
       "exit": 1,

@@ -52,6 +52,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `assemble-rollback` | `run_dir`, `to`? | `nf-run/1`（回滚后状态） | 目标步不存在 → NF-E-003 (2) |
 | `assemble-inspect` | `run_dir` | `nf-run-inspect/1`（只读摘要） | run.json 缺失 → NF-E-004 (2)；schema 自检不过（含版本不符） → NF-E-002 (3) |
 | `module-recall` | `need`, `pipeline`, `assets`?, `modules`? 或 `pack_root`?, `history`?, `limit`?（默认 20，上限 20） | `nf-module-recall/1`（candidates[] 带 score/signals/reason + rejected[]） | 缺 need/pipeline 或 limit 越界 → NF-E-003 (2)；模块不过 nf-module → NF-E-002 (3) |
+| `plan-replace` | `old`, `new`（均 plan/2）, `edited`?, `decisions`? | `nf-plan-replace/1`（合并计划 + adopted/kept/added/removed） | 非 plan/2 → NF-ASM-008 (1)；两边都改未裁决 → NF-ASM-014 (1)；decisions 非 bool → NF-E-003 (2) |
 | `pack-diff` | `old_root`, `new_root`, `projects?: [nf-project/1]` | `nf-pack-update/1` | 清单不符 → 1 |
 | `pack-merge` | `update`, `base_root`, `new_root`, `overlay?`, `decisions?: {conflict_id: option}`, `out_dir` | `{applied: bool, conflicts:[...], result_tree: sha256}` | 冲突未裁决 → NF-PCK-006 (1)；摘要不符 → NF-PCK-004 (3) |
 | `pack-update` | `release`, `trust_path?`, `pack_root?` + `pack-merge` 入参 | 同 `pack-merge` | 未签名/树不符/回滚 → 1 |

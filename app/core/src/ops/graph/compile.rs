@@ -270,8 +270,16 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
             } else {
                 json!([{"kind": "none"}])
             };
+            // 摘要必须覆盖「这一步由谁产出」：只算 inputs/outputs/params 时，
+            // 换模块（同样输入、同样参数）会算出同一个摘要，resume 就看不到变化、沿用旧产物。
             let inputs_digest = digest_with_excludes(
-                &json!({"inputs": inputs, "outputs": outputs, "params": node.get("params").cloned().unwrap_or(json!({}))}),
+                &json!({
+                    "inputs": inputs,
+                    "outputs": outputs,
+                    "params": node.get("params").cloned().unwrap_or(json!({})),
+                    "executor": executor,
+                    "module": if kind == "module" { Value::String(module_id.clone()) } else { Value::Null },
+                }),
                 &[],
             )?;
             let mut step = json!({

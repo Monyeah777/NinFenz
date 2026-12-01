@@ -217,6 +217,19 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 - 计划侧：`graph-compile` 接受 `ranker_version`（`^ranker-v[0-9]+$`，仅 v2），写进
   `plan.settings.ranker_version` 并纳入计划摘要；同一 ranker 版本才能复算出同一份候选顺序。
 
+### 5.15 替换与三方合并（`plan-replace`，C3 后端切片）
+
+- 输入：`old`（用户手上那份 plan/2）、`new`（替换模块后重新编译的 plan/2）、`edited[]`（人改过的步 id）、
+  `decisions{step: bool}`（`true`=采用重编译结果、`false`=保留人工改动）。
+- 三条规则：**下层未改 → 跟随**；**人改过且重编译没动它 → 保留**；**两边都改 → 不静默取一边**，
+  报 `NF-ASM-014` (1)，由 `decisions` 裁决后才出结果。
+- 输出 `nf-plan-replace/1`：合并后的 plan（重算 digest、过 plan/2 自检）+ 台账
+  `adopted/kept/added/removed/resolved` + 前后摘要。
+- 与执行器联动：`step.inputs_digest` 覆盖 `inputs/outputs/params/**executor/module**`——换模块必须让该步及其下游变
+  stale（`NF-ASM-011`），否则「换了模块但产物没变」会被静默放过。`assemble-resume` 的 `recompute=true` 只从首个
+  stale 步往下跑，上游产物逐字节不变。
+- 边界：合并只管计划结构与步归属，不管内容执行；`nf-edit/1` 的块级归属在阶段 D。
+
 ## 6. 安全纪律（A0 冻结）
 
 - 解析：zip slip / zip bomb / symlink / YAML bomb / XML entity / JSON depth / 大小上限——默认全拒并给 NF-SEC 错误码；负例进 `app/tests/test_security_negative.py`。

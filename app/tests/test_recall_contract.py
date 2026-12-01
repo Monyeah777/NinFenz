@@ -90,3 +90,40 @@ def test_recall_over_shipped_creator_pack(core, repo):
     assert result["considered"] >= 8, result["considered"]
     brief = next(c for c in result["candidates"] if c["id"] == "mod-brief")
     assert brief["reason"] and brief["score"] > 0
+
+
+def test_plan_replace_rejects_unresolved_conflicts(core):
+    """两边都改 → NF-ASM-014 exit 1（不静默取一边），裁决后才出合并计划。"""
+    def step(sid, module, inputs, outputs):
+        return {"id": sid, "node": "N" + sid[1:], "stage": "N01", "executor": "module",
+                "module": module, "weight": 10, "inputs": inputs, "outputs": outputs}
+
+    def plan(second_inputs):
+        return {"schema": "nf-assembly-plan/2",
+                "pipeline": {"id": "demo", "version": "2.0.0", "digest": "a" * 64},
+                "steps": [step("S01", "mod-a", ["text"], ["a1"]),
+                          step("S02", "mod-b", second_inputs, ["a2"])],
+                "modules": [{"id": "mod-a", "version": "1.0.0"}],
+                "assets": [], "slots": [],
+                "output": {"form": "md", "path": "result.md"},
+                "fallback": {"on_failure": "abort", "max_retries": 0},
+                "settings": {"seed": 42},
+                "granularity": {"module": True, "paragraph": False, "slot": False},
+                "provenance": {"graph_digest": "b" * 64, "parent_digest": "",
+                               "revision": 0, "author": "ai"},
+                "digest": "c" * 64}
+
+    code, out, _ = run_core_raw(core, "plan-replace",
+                                {"old": plan(["a1"]), "new": plan(["a1-v2"]),
+                                 "edited": ["S02"]})
+    env = json.loads(out.decode("utf-8"))
+    assert code == 1 and env["exit"] == 1, env
+    assert env["error"]["code"] == "NF-ASM-014"
+
+    code, out, _ = run_core_raw(core, "plan-replace",
+                                {"old": plan(["a1"]), "new": plan(["a1-v2"]),
+                                 "edited": ["S02"], "decisions": {"S02": True}})
+    env = json.loads(out.decode("utf-8"))
+    assert code == 0, env
+    assert env["result"]["plan"]["steps"][1]["inputs"] == ["a1-v2"]
+    assert env["result"]["resolved"] == [{"step": "S02", "decision": "new"}]

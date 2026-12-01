@@ -159,6 +159,8 @@ fn check_step_shape(step: &Value) -> Result<(), CoreError> {
             "inputs": step.get("inputs").cloned().unwrap_or(json!([])),
             "outputs": step.get("outputs").cloned().unwrap_or(json!([])),
             "params": step.get("params").cloned().unwrap_or(json!({})),
+            "executor": step.get("executor").cloned().unwrap_or(Value::Null),
+            "module": step.get("module").cloned().unwrap_or(Value::Null),
         }))?;
     }
     Ok(())
@@ -226,10 +228,13 @@ fn step_inputs_digest(step: &Value) -> String {
             return d.to_string();
         }
     }
+    // 与 graph-compile 同口径：executor + module 也进摘要（换模块必须让下游变 stale）。
     let base = json!({
         "inputs": step.get("inputs").cloned().unwrap_or(json!([])),
         "outputs": step.get("outputs").cloned().unwrap_or(json!([])),
         "params": step.get("params").cloned().unwrap_or(json!({})),
+        "executor": step.get("executor").cloned().unwrap_or(Value::Null),
+        "module": step.get("module").cloned().unwrap_or(Value::Null),
     });
     digest_value(&base).unwrap_or_default()
 }

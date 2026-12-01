@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 100,
-  "documented_count": 84,
+  "count": 101,
+  "documented_count": 85,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 57,
+    "none": 58,
     "fs_write": 43,
     "unknown": 0
   },
@@ -1127,6 +1127,25 @@
       ]
     },
     {
+      "name": "plan-replace",
+      "documented": true,
+      "request_fields": [
+        "old",
+        "new",
+        "edited",
+        "decisions"
+      ],
+      "request": "`old`, `new`（均 plan/2）, `edited`?, `decisions`?",
+      "result": "`nf-plan-replace/1`（合并计划 + adopted/kept/added/removed）",
+      "exit": "非 plan/2 → NF-ASM-008 (1)；两边都改未裁决 → NF-ASM-014 (1)；decisions 非 bool → NF-E-003 (2)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "plan-solve",
       "documented": true,
       "request_fields": [
@@ -1714,5 +1733,5 @@
       ]
     }
   ],
-  "digest": "1b46e8318dc0196daeda85160f58431250c263f398dfb5824fbb9b71bb19cc39"
+  "digest": "87f0992282934b974c894af25b8b2f96e443f65a547618e5db4b6da34499938a"
 }
