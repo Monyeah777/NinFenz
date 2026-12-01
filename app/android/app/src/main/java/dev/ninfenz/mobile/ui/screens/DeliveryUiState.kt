@@ -70,6 +70,9 @@ internal class DeliveryUiState(
     var selectedStep by mutableStateOf<String?>(null)
     /** C3：替换冲突（两边的步都被改过）待人工裁决；null = 没有待裁决项。 */
     var pendingReplace by mutableStateOf<dev.ninfenz.mobile.model.PendingReplace?>(null)
+    /** D2：本次装配的 Pack 集合锁（装配前现算；null = 还没算或算失败）。 */
+    var packLock by mutableStateOf<JsonObject?>(null)
+    var packLockNote by mutableStateOf<String?>(null)
     var inputs by mutableStateOf<Map<String, String>>(emptyMap())
     var templateReference = run {
 dev.ninfenz.mobile.data.ProjectPaths.templateMd(context.filesDir, project.id)

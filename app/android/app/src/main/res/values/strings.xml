@@ -470,6 +470,7 @@
     <string name="replace_conflict_body">换成「%1$s」会重编译这些步：%2$s。它们也有你手改过的内容，选哪边？</string>
     <string name="replace_conflict_take_new">采用重编译结果</string>
     <string name="replace_conflict_keep_mine">保留我的改动</string>
+    <string name="pack_lock_no_manifest">找不到 Pack 清单，装配被拒绝（无法钉住版本）</string>
     <string name="delivery_slots">2 · 槽位输入</string>
     <string name="delivery_required_progress">必填已填 %1$d/%2$d</string>
     <string name="delivery_slot_required">必填</string>

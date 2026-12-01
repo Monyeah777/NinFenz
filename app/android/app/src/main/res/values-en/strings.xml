@@ -474,6 +474,7 @@
     <string name="replace_conflict_body">Switching to "%1$s" recompiles: %2$s. You also edited them by hand — which side wins?</string>
     <string name="replace_conflict_take_new">Take recompiled</string>
     <string name="replace_conflict_keep_mine">Keep mine</string>
+    <string name="pack_lock_no_manifest">Pack manifest missing; assembly refused (cannot pin versions)</string>
     <string name="delivery_slots">2 · Slot inputs</string>
     <string name="delivery_required_progress">Required filled %1$d/%2$d</string>
     <string name="delivery_slot_required">Required</string>
