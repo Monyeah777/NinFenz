@@ -13,7 +13,17 @@ import sys
 
 from . import __version__
 from .canonical import canonical_text
-from .commands import author_cmd, ccos_cmd, flow_cmd, import_cmd, pack_cmd, project_cmd, selftest_cmd, share_cmd
+from .commands import (
+    author_cmd,
+    cap_cmd,
+    ccos_cmd,
+    flow_cmd,
+    import_cmd,
+    pack_cmd,
+    project_cmd,
+    selftest_cmd,
+    share_cmd,
+)
 from .commands.common import STATE_ORDER, json_pretty
 from .errors import AppError, ok_envelope
 from .io_utils import configure_stdio
@@ -207,6 +217,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--project")
     p.add_argument("--task", help="给定时校验 task_digest 回钉")
     p.add_argument("--force", action="store_true", help="已审过再改判")
+
+    # ---------------------------------------------------------------- cap
+    cap = sub.add_parser("cap", help="能力注册表与会话授权判定（D3）；不含隐式默认授权")
+    _add_json_flag(cap)
+    cap_sub = cap.add_subparsers(dest="cap_cmd", required=True, parser_class=NfParser)
+    leaf(cap_sub, "list", "列出注册表（op → 能力）与版本/摘要", cap_cmd.cmd_list)
+    p = leaf(cap_sub, "check", "判定一个会话能否使用某能力（未授权 exit 1）", cap_cmd.cmd_check)
+    p.add_argument("--grant", required=True, help="nf-capability-grant/1 文件")
+    p.add_argument("--capability", required=True, help="能力名（cap list 里列出的）")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)
