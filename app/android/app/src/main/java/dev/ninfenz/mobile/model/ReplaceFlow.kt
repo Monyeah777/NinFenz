@@ -20,7 +20,10 @@ object ReplaceFlow {
     fun classify(candidate: ModuleCandidate, response: CoreResponse): ReplaceOutcome {
         val obj = response.resultObject()
         if (response.ok) {
-            return if (obj != null) ReplaceOutcome.Merged(obj) else ReplaceOutcome.Failed(response.error)
+            // 核心的 result 是 {schema, digest_…, plan}：计划在 `plan` 字段里。
+            // 直接把外壳当计划会解析失败，而失败又被 catch 成一句错误——替换永远不生效。
+            val plan = (obj?.get("plan") as? kotlinx.serialization.json.JsonObject) ?: obj
+            return if (plan != null) ReplaceOutcome.Merged(plan) else ReplaceOutcome.Failed(response.error)
         }
         // exit 1 + nf-plan-replace-conflict/1：两边都改过，必须问人；其余一律当失败。
         val pending = PendingReplace.parse(candidate, obj)

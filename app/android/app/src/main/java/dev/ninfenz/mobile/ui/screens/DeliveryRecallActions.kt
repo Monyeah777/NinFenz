@@ -71,7 +71,7 @@ internal suspend fun DeliveryUiState.applyCandidate(
             "plan-replace",
             PlanEdit.planReplaceRequest(raw, newPlan, decisions = decisions)
         )
-        when (val outcome = dev.ninfenz.mobile.model.ReplaceFlow.classify(candidate, replaced)) {
+        val mergedObj = when (val outcome = dev.ninfenz.mobile.model.ReplaceFlow.classify(candidate, replaced)) {
             is dev.ninfenz.mobile.model.ReplaceOutcome.NeedsDecision -> {
                 // 冲突是 exit 1 + 结构化 conflicts[]：弹裁决，不替用户选，也不把 id 从文案里抠。
                 pendingReplace = outcome.pending
@@ -81,19 +81,9 @@ internal suspend fun DeliveryUiState.applyCandidate(
                 error = outcome.error
                 return
             }
-            is dev.ninfenz.mobile.model.ReplaceOutcome.Merged -> Unit
+            // 合并后的**计划本身**（核心 result 的 `plan` 字段），不是外层结果对象。
+            is dev.ninfenz.mobile.model.ReplaceOutcome.Merged -> outcome.plan
         }
-        val replacedObj = replaced.resultObject()
-        val mergedObj = replacedObj
-            ?: run {
-                error = dev.ninfenz.mobile.core.CoreResponse.failure(
-                    "NF-E-002",
-                    context.getString(R.string.delivery_module_replace_failed, "empty-result"),
-                    context.getString(R.string.delivery_module_replace_failed_fix),
-                    1
-                ).error
-                return
-            }
         val merged = PlanModel.parse(mergedObj)
         plan = merged
         rawPlan = mergedObj
