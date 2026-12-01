@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""`nf-tools.json` 单一工具清单：把 op 面从「三处各自描述」收敛成一份可复算的清单。
+
+为什么（2026-11-29，整合执行包 W1 路线乙）：0.3.7 A 收口缺 `nf-tools.json`——CLI 文档一份表、
+`dispatch` 一份 match、MCP/安卓/JNA 各接一份，谁新增 op 都可能漏改一处。本脚本把
+`app/core/src/ops/mod.rs` 的 `dispatch` 作为**唯一权威**（代码里真有的 op），
+`app/docs/CLI.md` §3 作为**文档面**交叉核对，产出 `app/nf-tools.json`：
+
+    python scripts/nf_tools.py --write   # 生成/更新
+    python scripts/nf_tools.py --check   # 与现盘逐字节比对（漂移即 exit 1）
+
+纪律：
+- 生成物确定性：op 按名字排序、无时间戳、LF 行尾；同输入两次生成逐字节一致。
+- 不伪造契约：文档没写请求字段的 op 标 `documented=false`、`request_fields=[]`，
+  并把名字列进 `undocumented`（当前欠账如实上报，不补想象值）。
+- 副作用只认显式集：`READ_OPS`（纯计算/校验）与 `WRITE_OPS`（落盘/生成件）之外的
+  op 一律 `unknown`——宁可少放行，不把写 op 误标成只读。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DISPATCH = "app/core/src/ops/mod.rs"
+CLI_DOC = "app/docs/CLI.md"
+OUT_REL = "app/nf-tools.json"
+SCHEMA = "nf-tools/1"
+ABI = "nf-app-core/1"
+ENDS = ["cli", "android", "desktop-jna"]
+
+#: 纯计算 / 校验 / 只读渲染：无落盘、无网络、无子进程。
+READ_OPS = frozenset({
+    "ai-plan", "ai-run-verify",
+    "audit-verify", "block-plan", "budget-check", "build-plan", "build-why",
+    "canonical", "claim-verify", "compose-validate", "contract-compile",
+    "contract-explain", "contract-solve",
+    "evidence-verify", "evidence-verify-package",
+    "extension-list", "extension-verify", "fragment-validate",
+    "graph-compile", "graph-typecheck", "graph-validate",
+    "import-sniff", "license-verify", "macro-plan", "macro-validate",
+    "map-suggest", "migrate-plan", "pack-diff", "pack-hash", "pack-release-verify",
+    "pack-verify", "plan-explain", "plan-solve", "portable-exit", "preset-list",
+    "project-validate",
+    "prompt-compile", "protocol-render", "protocol-validate",
+    "report-a11y", "report-fidelity", "reuse-impact", "reuse-index",
+    "schema-induce", "sdir-diff", "sdir-validate", "export-accessible", "compose-render",
+    "source-chain-verify", "source-verify", "spec-validate",
+    "template-induce", "trust-root-verify", "validate", "zero-slice",
+    "assemble-inspect",
+})
+
+#: 落盘 / 生成件 / 改状态：调用即可能写文件（含 out_dir、append、apply、import 一族）。
+WRITE_OPS = frozenset({
+    "assemble", "assemble-run", "assemble-resume", "assemble-rollback", "audit-append", "block-incremental", "build-incremental", "build-journal",
+    "build-run", "ccos-build-task", "ccos-import-result", "claim-add",
+    "compose-run", "evidence-create", "evidence-freeze",
+    "evidence-keygen", "evidence-pack", "export",
+    "extension-apply", "import", "layout-import", "migrate-apply",
+    "overlay-apply", "pack-merge", "pack-release-create", "pack-release-freeze",
+    "pack-update", "portable-export", "portable-import", "preset-apply", "export-profile",
+    "sdir-export", "sdir-fuse", "sdir-import", "sdir-load", "sdir-merge",
+    "sdir-repair", "source-add", "source-chain-build", "template-migrate",
+    "trust-root-add", "trust-root-revoke", "trust-root-rotate",
+})
+
+SIDE_EFFECTS = ("none", "fs_write", "unknown")
+GUIDE = "修复指引："
+
+
+def _rel(root: Path, rel: str) -> Path:
+    return root / rel
+
+
+def parse_dispatch(root: Path) -> list[str]:
+    """从 `dispatch` 的 match arm 取 op 名（代码面权威）。"""
+    src = _rel(root, DISPATCH).read_text(encoding="utf-8")
+    names = re.findall(r'^\s*"([a-z0-9-]+)"\s*=>', src, re.M)
+    return sorted(set(names))
+
+
+def _expand_cell(text: str) -> list[str]:
+    """展开 `` `a` / `b` `` 与 `` `trust-root-add/rotate/verify` `` 两种写法。"""
+    out: list[str] = []
+    for span in re.findall(r"`([^`]+)`", text):
+        parts = [p.strip() for p in span.split("/")]
+        first = parts[0]
+        prefix = first[: first.rfind("-") + 1] if "-" in first else ""
+        for i, part in enumerate(parts):
+            if not part:
+                continue
+            if i and ("-" not in part) and prefix:
+                part = prefix + part
+            if re.fullmatch(r"[a-z0-9-]+", part):
+                out.append(part)
+    return out
+
+
+def parse_doc(root: Path) -> dict[str, dict]:
+    """解析 CLI.md §3 的 op 表 → {op: {request, result, exit}}（文档面，可能不全）。"""
+    txt = _rel(root, CLI_DOC).read_text(encoding="utf-8")
+    m = re.search(r"^## 3\. Op 表.*?$(.*?)(?=^## )", txt, re.S | re.M)
+    if not m:
+        return {}
+    found: dict[str, dict] = {}
+    for line in m.group(1).splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or "`" not in cells[0]:
+            continue
+        names = _expand_cell(cells[0])
+        if not names:
+            continue
+        for name in names:
+            found.setdefault(name, {"request": cells[1] if len(cells) > 1 else "",
+                                    "result": cells[2] if len(cells) > 2 else "",
+                                    "exit": cells[3] if len(cells) > 3 else ""})
+    return found
+
+
+def parse_fields(request_cell: str) -> list[str]:
+    """从请求字段说明里取字段名（`name` / `name?` / `a?/b?`）。"""
+    names: list[str] = []
+    for span in re.findall(r"`([^`]+)`", request_cell):
+        head = span.split(":", 1)[0]
+        for part in head.split("/"):
+            part = part.strip().rstrip("?").strip()
+            if re.fullmatch(r"[a-z_][a-z0-9_]*", part) and part not in names:
+                names.append(part)
+    return names
+
+
+def classify(name: str) -> str:
+    if name in READ_OPS:
+        return "none"
+    if name in WRITE_OPS:
+        return "fs_write"
+    return "unknown"
+
+
+def build(root: Path) -> dict:
+    ops = parse_dispatch(root)
+    doc = parse_doc(root)
+    all_ops = READ_OPS | WRITE_OPS
+    extra = sorted(all_ops - set(ops))
+    rows = []
+    for name in ops:
+        d = doc.get(name)
+        rows.append({
+            "name": name,
+            "documented": bool(d),
+            "request_fields": parse_fields(d["request"]) if d else [],
+            "request": d["request"] if d else "",
+            "result": d["result"] if d else "",
+            "exit": d["exit"] if d else "",
+            "side_effect": classify(name),
+            "ends": list(ENDS),
+        })
+    payload = {
+        "schema": SCHEMA,
+        "abi": {"name": ABI},
+        "source": {"dispatch": DISPATCH, "doc": CLI_DOC + " §3"},
+        "count": len(rows),
+        "documented_count": sum(1 for r in rows if r["documented"]),
+        "undocumented": [r["name"] for r in rows if not r["documented"]],
+        "side_effects": {k: sum(1 for r in rows if r["side_effect"] == k)
+                         for k in SIDE_EFFECTS},
+        "ops": rows,
+    }
+    if extra:
+        payload["stale_annotations"] = extra
+    payload["digest"] = hashlib.sha256(
+        json.dumps(payload["ops"], ensure_ascii=False, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    return payload
+
+
+def render(payload: dict) -> str:
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+def write(root: Path) -> int:
+    payload = build(root)
+    out = _rel(root, OUT_REL)
+    out.write_text(render(payload), encoding="utf-8", newline="\n")
+    print("== nf-tools --write ==")
+    print("  产物：%s（op %d · 文档覆盖 %d · 未文档 %d）"
+          % (OUT_REL, payload["count"], payload["documented_count"],
+             len(payload["undocumented"])))
+    print("  副作用：%s" % payload["side_effects"])
+    if payload.get("stale_annotations"):
+        print("  ⚠ 注解里有代码中不存在的 op：%s" % ", ".join(payload["stale_annotations"]),
+              file=sys.stderr)
+        return 1
+    if payload["side_effects"]["unknown"]:
+        print("  ⚠ 未分类副作用的 op：%s（修复指引：在 scripts/nf_tools.py 的 READ_OPS/"
+              "WRITE_OPS 显式归类；不许默认只读）"
+              % ", ".join(r["name"] for r in payload["ops"] if r["side_effect"] == "unknown"),
+              file=sys.stderr)
+        return 1
+    return 0
+
+
+def check(root: Path) -> int:
+    payload = build(root)
+    out = _rel(root, OUT_REL)
+    if not out.is_file():
+        print("  ✗ 缺 %s（%s 先跑 --write）" % (OUT_REL, GUIDE), file=sys.stderr)
+        return 1
+    want = render(payload)
+    got = out.read_text(encoding="utf-8")
+    if got != want:
+        print("  ✗ %s 与生成结果不一致（%s 重新 --write 并复核 diff，勿手改清单）"
+              % (OUT_REL, GUIDE), file=sys.stderr)
+        return 1
+    print("== nf-tools --check == 一致（op %d · digest %s…）"
+          % (payload["count"], payload["digest"][:12]))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="nf-tools.json 生成/校验（单一工具清单）")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--write", action="store_true", help="生成/更新 app/nf-tools.json")
+    g.add_argument("--check", action="store_true", help="与现盘逐字节比对")
+    g.add_argument("--json", action="store_true", help="只打印清单 JSON（不落盘）")
+    args = ap.parse_args(argv)
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8")
+    if args.write:
+        return write(ROOT)
+    if args.check:
+        return check(ROOT)
+    print(render(build(ROOT)), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

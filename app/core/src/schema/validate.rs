@@ -27,6 +27,34 @@ pub fn validate(schema_name: &str, instance: &Value) -> Vec<SchemaIssue> {
     out
 }
 
+/// 按文档自述的 `schema` 版本选真源：`<name>/2` → `<name>-v2`。
+///
+/// 为什么不在 schema 里用 if/then：Rust 侧是手写关键字子集（无 if/then/allOf），
+/// Python 侧是真 jsonschema；两处若各写一套分支，判定会漂移。版本选件放在代码里，
+/// 两处共用同一份「版本 → 文件」映射（Python 侧见 app/cli/nf_app/schemas.py）。
+pub fn auto_name(name: &str, instance: &Value) -> Option<&'static str> {
+    let v2 = instance
+        .get("schema")
+        .and_then(|x| x.as_str())
+        .map(|s| s.ends_with("/2"))
+        .unwrap_or(false);
+    match (name, v2) {
+        ("nf-pipeline-graph", true) => Some("nf-pipeline-graph-v2"),
+        ("nf-pipeline-graph", false) => Some("nf-pipeline-graph"),
+        ("nf-assembly-plan", true) => Some("nf-assembly-plan-v2"),
+        ("nf-assembly-plan", false) => Some("nf-assembly-plan"),
+        _ => None,
+    }
+}
+
+/// 版本感知校验：已知双版本族按 `schema` 字段选件，其余原样走 `validate`。
+pub fn validate_auto(name: &str, instance: &Value) -> Vec<SchemaIssue> {
+    match auto_name(name, instance) {
+        Some(n) => validate(n, instance),
+        None => validate(name, instance),
+    }
+}
+
 pub fn validate_with_prefix(
     schema_name: &str,
     instance: &Value,

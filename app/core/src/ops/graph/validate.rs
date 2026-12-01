@@ -44,7 +44,10 @@ pub(crate) fn kind_of(nodes: &[Value], id: &str) -> Option<String> {
 /// graph-validate 的核心（graph-compile 复用）。
 pub fn validate_graph(graph: &Value) -> Report {
     let mut report = Report::new("L0", graph, "pipeline-graph", &ref_id(graph, "id"));
-    let schema_issues = validate("nf-pipeline-graph", graph);
+    let is_v2 = crate::schema::auto_name("nf-pipeline-graph", graph)
+        .map(|n| n.ends_with("-v2"))
+        .unwrap_or(false);
+    let schema_issues = crate::schema::validate_auto("nf-pipeline-graph", graph);
     report.extend_schema_issues("NF-GRF-001", &schema_issues);
     float_issue(&mut report, graph, "NF-GRF-001");
 
@@ -130,6 +133,47 @@ pub fn validate_graph(graph: &Value) -> Report {
                 "module 节点必须有 module_ref",
             );
         }
+        if is_v2 && kind == "operation" {
+            match n.get("op").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+                None => report.error(
+                    "NF-ASM-006",
+                    &format!("$.nodes[{i}].op"),
+                    "operation 节点必须声明 op",
+                ),
+                Some(op) => {
+                    if super::op_info(op).is_none() {
+                        report.error(
+                            "NF-ASM-007",
+                            &format!("$.nodes[{i}].op"),
+                            &format!("op 不在工具清单白名单：{op}（真源 app/nf-tools.json）"),
+                        );
+                    }
+                }
+            }
+        }
+        if is_v2 && kind == "gate" {
+            let gate = n.get("gate");
+            let prompt_ok = gate
+                .and_then(|g| g.get("prompt"))
+                .and_then(|v| v.as_str())
+                .map(|s| !s.is_empty())
+                .unwrap_or(false);
+            if !prompt_ok {
+                report.error(
+                    "NF-ASM-006",
+                    &format!("$.nodes[{i}].gate.prompt"),
+                    "gate 节点必须声明非空 prompt",
+                );
+            }
+            let block_on = gate.and_then(|g| g.get("block_on")).and_then(|v| v.as_str());
+            if !matches!(block_on, Some("always") | Some("fail")) {
+                report.error(
+                    "NF-ASM-006",
+                    &format!("$.nodes[{i}].gate.block_on"),
+                    "gate.block_on 必须是 always 或 fail",
+                );
+            }
+        }
         if kind == "asset" && n.get("asset_refs").is_none() {
             report.warn(
                 "NF-GRF-001",
@@ -159,6 +203,7 @@ pub fn validate_graph(graph: &Value) -> Report {
         for (id, _) in weights.iter() {
             match kind_of(&nodes, id) {
                 Some(k) if k == "stage" || k == "module" => {}
+                Some(k) if is_v2 && (k == "operation" || k == "gate") => {}
                 Some(k) => report.error(
                     "NF-GRF-007",
                     &format!("$.weights.{id}"),
@@ -187,8 +232,13 @@ pub fn validate_graph(graph: &Value) -> Report {
     if stages.is_empty() {
         report.error("NF-GRF-005", "$.nodes", "图必须至少有 1 个 stage 节点");
     }
-    if modules.is_empty() {
-        report.error("NF-GRF-005", "$.nodes", "图必须至少有 1 个 module 节点");
+    let operations: Vec<String> = nodes
+        .iter()
+        .filter(|n| n.get("kind").and_then(|v| v.as_str()) == Some("operation"))
+        .filter_map(|n| n.get("id").and_then(|v| v.as_str()).map(|s| s.to_string()))
+        .collect();
+    if modules.is_empty() && !(is_v2 && !operations.is_empty()) {
+        report.error("NF-GRF-005", "$.nodes", "图必须至少有 1 个 module 节点（v2 允许以 operation 代替）");
     }
     if let Some(req) = graph
         .get("settings")

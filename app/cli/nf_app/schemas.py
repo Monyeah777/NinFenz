@@ -37,6 +37,19 @@ def validator(stem: str) -> Draft202012Validator:
     return Draft202012Validator(load_schema(stem))
 
 
+#: 双版本族：`<stem>/2` 走 `<stem>-v2` 文件（与核心 `schema::auto_name` 同一张映射表：
+#: Rust 侧是手写关键字子集、Python 侧是真 jsonschema，版本选件必须由代码钉死，不能各写一套）。
+V2_FAMILIES = frozenset({"nf-pipeline-graph", "nf-assembly-plan"})
+
+
+def resolve_stem(stem: str, doc: Any) -> str:
+    """按文档自述的 schema 版本选真源；单版本族原样返回。"""
+    kind = doc.get("schema") if isinstance(doc, dict) else None
+    if isinstance(kind, str) and kind.endswith("/2") and stem in V2_FAMILIES:
+        return stem + "-v2"
+    return stem
+
+
 def _pointer(parts: Any) -> str:
     out = ""
     for part in parts:
@@ -50,7 +63,7 @@ def _pointer(parts: Any) -> str:
 def validate(stem: str, doc: Any) -> list[dict]:
     """返回按 path 排序的结构错误列表 [{path,message}]；空列表 = 通过。"""
     errors = []
-    for err in validator(stem).iter_errors(doc):
+    for err in validator(resolve_stem(stem, doc)).iter_errors(doc):
         errors.append({"path": _pointer(list(err.absolute_path)), "message": err.message})
     errors.sort(key=lambda e: (e["path"], e["message"]))
     return errors

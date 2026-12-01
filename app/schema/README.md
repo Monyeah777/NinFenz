@@ -10,8 +10,10 @@
 | `nf-import.schema.json` | `nf-import/1` | 导入识别（source/detected/structure/suggested/warnings） |
 | `nf-protocol-pack.schema.json` | `nf-protocol-pack/1` | 协议包（clauses/fields/rules/examples/compat/migrations） |
 | `nf-pipeline-graph.schema.json` | `nf-pipeline-graph/1` | 作者管线图（nodes/edges/weights/params/settings） |
+| `nf-pipeline-graph-v2.schema.json` | `nf-pipeline-graph/2` | 0.4 执行器图（增 operation/gate 节点；op 白名单由核心校验） |
 | `nf-md-spec.schema.json` | `nf-md-spec/1` | MD 规范（sections/slots/constraints/acceptance/references） |
 | `nf-assembly-plan.schema.json` | `nf-assembly-plan/1` | 装配计划（steps/modules/assets/weights/slots/output/fallback） |
+| `nf-assembly-plan-v2.schema.json` | `nf-assembly-plan/2` | 0.4 执行计划（executor/inputs_digest/produces/effects/gate + provenance） |
 | `nf-validate-report.schema.json` | `nf-validate-report/1` | 校验报告（L0/L1/L2 + issues + verdict） |
 | `nf-template.schema.json` | `nf-template/1` | 模板包（内嵌 protocol/spec 快照 + hashes） |
 | `nf-pack-update.schema.json` | `nf-pack-update/1` | Pack 更新（changes/impact/merge/conflicts） |
@@ -40,6 +42,7 @@
 | `nf-fidelity.schema.json` | `nf-fidelity/1` | 保真报告（mapped/unmapped/lost/score） |
 | `nf-macro.schema.json` | `nf-macro/1` | 语义宏（steps/actions/params/digest） |
 | `nf-ai-run.schema.json` | `nf-ai-run/1` | AI 运行记录（tasks/usage/status，无密钥） |
+| `nf-prompt-pack.schema.json` | `nf-prompt-pack/1` | 提示词包（tasks/bundle_markdown，spec 摘要锚定，无时间戳） |
 | `nf-style-template.schema.json` | `nf-style-template/1` | 样式模板（DOCX OOXML 片段/digest） |
 | `limits.json` | `nf-app-limits/1` | 解析/解包上限（实现必须读取，不得散落字面量） |
 | `error_codes.json` | `nf-app-error-codes/1` | 错误码登记（code/severity/exit/message/fix） |

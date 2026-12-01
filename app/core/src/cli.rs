@@ -67,6 +67,7 @@ pub fn help_text() -> &'static str {
           macro-validate macro-plan ai-plan ai-run-verify\n\
           evidence-create evidence-verify evidence-pack evidence-verify-package evidence-freeze evidence-keygen\n\
           plan-solve plan-explain reuse-index reuse-impact\n\
-          export-profile export-accessible\n\
+          export-profile export-accessible prompt-compile\n\
+          assemble-run assemble-resume assemble-rollback assemble-inspect\n\
      契约：app/docs/CLI.md；请求/响应见 §3；退出码 0/1/2/3/4。\n"
 }

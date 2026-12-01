@@ -48,6 +48,15 @@ fn resolve_digest(
             }
         }
     }
+    // 请求里带了源对象（plan/spec）时由核心算规范摘要：端壳不必自己算，
+    // 也不会再把空摘要（e3b0c4…）写进交付清单。
+    if let Some(obj) = req.get(kind) {
+        if obj.is_object() {
+            if let Ok(d) = crate::canonical::digest_value(obj) {
+                return d;
+            }
+        }
+    }
     crate::canonical::sha256_hex(b"")
 }
 

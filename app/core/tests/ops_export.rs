@@ -532,3 +532,46 @@ fn export_pdf_is_explicit_open_exit4() {
         "NF-EXP-004",
     );
 }
+
+#[test]
+fn export_manifest_derives_digests_from_plan_and_spec() {
+    let out = tmpdir("exp_digest_sources");
+    let plan = json!({
+        "schema": "nf-assembly-plan/1",
+        "pipeline": {"id": "pipeline-demo", "version": "1.0.0", "digest": nf_app_core::fixtures::hex64('a')},
+        "steps": [],
+        "slots": [],
+        "output": {"form": "md"}
+    });
+    let spec = json!({
+        "schema": "nf-md-spec/1",
+        "id": "spec-demo",
+        "title": "题目",
+        "version": "1.0.0",
+        "heading_level": 2,
+        "sections": [],
+        "slots": []
+    });
+    let r = run_ok(
+        "export",
+        &json!({
+            "markdown": "# 标题
+正文
+",
+            "format": "md",
+            "out_dir": pstr(&out),
+            "manifest": true,
+            "plan": plan,
+            "spec": spec
+        }),
+    );
+    assert_eq!(
+        r["source"]["plan_digest"],
+        nf_app_core::canonical::digest_value(&plan).unwrap()
+    );
+    assert_eq!(
+        r["source"]["spec_digest"],
+        nf_app_core::canonical::digest_value(&spec).unwrap()
+    );
+    assert_ne!(r["source"]["spec_digest"].as_str().unwrap(), nf_app_core::canonical::sha256_hex(b""));
+}

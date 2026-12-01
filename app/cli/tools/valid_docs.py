@@ -325,6 +325,29 @@ def valid_docs() -> dict[str, list[dict]]:
         "tree": d("64"),
         "files": [{"path": "docs/a.md", "sha256": d("65")}],
     }
+    prompt_pack = {
+        "schema": "nf-prompt-pack/1",
+        "spec_digest": d("70"),
+        "style": "冷峻克制",
+        "lang": "zh",
+        "tasks": [
+            {
+                "id": "T01",
+                "section_id": "SEC-01",
+                "slot_id": "SLT-01",
+                "title": "主题句",
+                "kind": "text",
+                "prompt": "你是 NF 离线内容 harness 的内容执行者；只输出本节正文 Markdown。",
+                "max_chars": 200,
+                "max_tokens": 100,
+                "acceptance": [
+                    {"id": "A-01", "description": "开篇必须有主题句", "severity": "error"}
+                ],
+                "skipped": False,
+            }
+        ],
+        "bundle_markdown": "## T01 · 主题句\n\n你是 NF 离线内容 harness 的内容执行者；只输出本节正文 Markdown。",
+    }
     return {
         "nf-pack": [pack],
         "nf-import": [import_doc],
@@ -342,4 +365,5 @@ def valid_docs() -> dict[str, list[dict]]:
         "nf-assemble-result": [assemble_meta],
         "nf-export-manifest": [export_manifest],
         "nf-backup": [backup],
+        "nf-prompt-pack": [prompt_pack],
     }

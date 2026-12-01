@@ -136,6 +136,9 @@ pub(crate) fn reachable_stage(graph: &Value, module_node: &str) -> Option<String
 
 pub fn graph_compile(req: &Value) -> OpOutcome {
     let graph = req_value(req, "graph")?;
+    let is_v2 = crate::schema::auto_name("nf-pipeline-graph", graph)
+        .map(|n| n.ends_with("-v2"))
+        .unwrap_or(false);
     let report = validate_graph(graph);
     if report.has_error() {
         return Ok((1, report.to_value()));
@@ -181,7 +184,13 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
             Some(n) => n,
             None => continue,
         };
-        if node.get("kind").and_then(|v| v.as_str()) != Some("module") {
+        let kind = node.get("kind").and_then(|v| v.as_str()).unwrap_or("");
+        let wanted = if is_v2 {
+            matches!(kind, "module" | "operation" | "gate")
+        } else {
+            kind == "module"
+        };
+        if !wanted {
             continue;
         }
         step_no += 1;
@@ -216,15 +225,59 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
             .and_then(|v| v.as_array())
             .cloned()
             .unwrap_or_default();
-        steps.push(json!({
-            "id": format!("S{:02}", step_no),
-            "node": id,
-            "stage": stage,
-            "module": module_id,
-            "weight": weight,
-            "inputs": inputs_map.get(id).cloned().unwrap_or_default(),
-            "outputs": outputs,
-        }));
+        let inputs = inputs_map.get(id).cloned().unwrap_or_default();
+        if is_v2 {
+            let executor = match kind {
+                "module" => "module",
+                "operation" => "operation",
+                _ => "gate",
+            };
+            let effects = if kind == "operation" {
+                let op = node.get("op").and_then(|v| v.as_str()).unwrap_or("");
+                match op_side_effect(op) {
+                    Some("none") => json!([{"kind": "none"}]),
+                    _ => json!([{"kind": "fs_write"}]),
+                }
+            } else {
+                json!([{"kind": "none"}])
+            };
+            let inputs_digest = digest_with_excludes(
+                &json!({"inputs": inputs, "outputs": outputs, "params": node.get("params").cloned().unwrap_or(json!({}))}),
+                &[],
+            )?;
+            let mut step = json!({
+                "id": format!("S{:02}", step_no),
+                "node": id,
+                "stage": stage,
+                "executor": executor,
+                "weight": weight,
+                "inputs": inputs,
+                "outputs": outputs,
+                "produces": outputs,
+                "inputs_digest": inputs_digest,
+                "effects": effects,
+            });
+            if kind == "module" {
+                step["module"] = Value::String(module_id);
+            }
+            if kind == "operation" {
+                step["params"] = node.get("params").cloned().unwrap_or(json!({}));
+            }
+            if kind == "gate" {
+                step["gate"] = node.get("gate").cloned().unwrap_or(json!({}));
+            }
+            steps.push(step);
+        } else {
+            steps.push(json!({
+                "id": format!("S{:02}", step_no),
+                "node": id,
+                "stage": stage,
+                "module": module_id,
+                "weight": weight,
+                "inputs": inputs,
+                "outputs": outputs,
+            }));
+        }
     }
 
     // modules：按 step 首次出现顺序去重
@@ -321,8 +374,9 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
     };
     let pipeline_id = graph.get("id").and_then(|v| v.as_str()).unwrap_or("");
     let version = graph.get("version").and_then(|v| v.as_str()).unwrap_or("0.0.0");
+    let plan_schema = if is_v2 { "nf-assembly-plan/2" } else { "nf-assembly-plan/1" };
     let mut plan = json!({
-        "schema": "nf-assembly-plan/1",
+        "schema": plan_schema,
         "pipeline": {"id": pipeline_id, "version": version, "digest": graph_digest},
         "steps": steps,
         "modules": modules,
@@ -332,9 +386,17 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
         "fallback": {"on_failure": "abort", "max_retries": 0},
         "settings": {"seed": seed},
     });
+    if is_v2 {
+        plan["provenance"] = json!({
+            "graph_digest": graph_digest,
+            "parent_digest": "",
+            "revision": 0,
+            "author": "ai",
+        });
+    }
     let digest = digest_with_excludes(&plan, &["digest".to_string()])?;
     plan["digest"] = Value::String(digest);
-    let issues = validate("nf-assembly-plan", &plan);
+    let issues = crate::schema::validate_auto("nf-assembly-plan", &plan);
     if !issues.is_empty() {
         return Err(CoreError::new("NF-E-002")
             .with_message(format!(

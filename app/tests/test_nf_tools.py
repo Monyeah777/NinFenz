@@ -1,0 +1,82 @@
+"""`app/nf-tools.json` 是生成物：必须由 dispatch（代码面）与 CLI.md §3（文档面）重建。
+
+为什么（整合执行包 W1 路线乙）：0.3.7 A 收口缺 `nf-tools.json`——op 面此前散落在 CLI 文档表、
+`dispatch` match、MCP/安卓/JNA 各自接入三处；谁新增 op 都可能漏改一处。本测试把「清单 == 代码」
+钉成判据：手改清单、漏登记 op、把写 op 标成只读，三种漂移都判红。
+
+纪律：改清单先改 `scripts/nf_tools.py`（或它读的两个真源），再 `--write` 重生成。
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+
+import nf_tools  # noqa: E402
+
+WRITE_WORDS = ("import", "export", "apply", "merge", "append", "write", "create",
+               "freeze", "repair", "fuse", "run", "keygen", "migrate", "add", "rotate",
+               "revoke", "journal", "incremental")
+
+#: 名字带写语义词、但实现确为只读的 op（逐条读过实现，不是放水）：
+#: - `ai-run-verify`：校验 AI 运行记录，不落盘；
+#: - `export-accessible`：只对 sdir 做无障碍校验并回报告（build_run_export.rs）；
+#: - `import-sniff`：识别格式，不导入；
+#: - `migrate-plan`：只产迁移计划，`migrate-apply` 才写。
+READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-sniff",
+                                  "migrate-plan"})
+
+
+def _payload() -> dict:
+    return nf_tools.build(ROOT)
+
+
+def test_manifest_covers_dispatch_exactly() -> None:
+    names = [o["name"] for o in _payload()["ops"]]
+    assert names == nf_tools.parse_dispatch(ROOT), "清单与 dispatch 的 op 集合不一致"
+
+
+def test_committed_file_is_regenerable() -> None:
+    want = nf_tools.render(_payload())
+    got = (ROOT / "app" / "nf-tools.json").read_text(encoding="utf-8")
+    assert got == want, "app/nf-tools.json 与生成结果不一致（请跑 python scripts/nf_tools.py --write）"
+
+
+def test_generation_is_deterministic() -> None:
+    assert nf_tools.render(_payload()) == nf_tools.render(_payload())
+
+
+def test_every_op_has_classified_side_effect() -> None:
+    payload = _payload()
+    assert payload["side_effects"]["unknown"] == 0, "有 op 未分类副作用（不许默认只读）"
+    for op in payload["ops"]:
+        assert op["side_effect"] in nf_tools.SIDE_EFFECTS
+
+
+def test_read_ops_do_not_carry_write_words() -> None:
+    bad = [o["name"] for o in _payload()["ops"]
+           if o["side_effect"] == "none" and o["name"] not in READ_NAME_EXCEPTIONS
+           and any(w in o["name"] for w in WRITE_WORDS)]
+    assert not bad, "只读 op 名里出现写语义词，可能误分类：%s" % bad
+
+
+def test_undocumented_ops_reported_not_invented() -> None:
+    payload = _payload()
+    doc = nf_tools.parse_doc(ROOT)
+    undocumented = [o["name"] for o in payload["ops"] if not o["documented"]]
+    assert undocumented == payload["undocumented"]
+    assert set(undocumented) == set(nf_tools.parse_dispatch(ROOT)) - set(doc)
+    for op in payload["ops"]:
+        if not op["documented"]:
+            assert op["request_fields"] == [], "未文档 op 不得凭空补请求字段"
+
+
+def test_digest_matches_ops() -> None:
+    payload = _payload()
+    assert payload["digest"] == json.loads(nf_tools.render(payload))["digest"]
+    assert len(payload["digest"]) == 64

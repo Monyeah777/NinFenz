@@ -37,6 +37,7 @@ pub mod report_ops;
 pub mod reuse;
 pub mod preset;
 pub mod portable;
+pub mod prompt;
 pub mod schema;
 pub mod solve;
 pub mod source;

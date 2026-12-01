@@ -234,6 +234,41 @@
       "fix": "检查 section id"
     },
     {
+      "code": "NF-ASM-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "graph/2 结构不合法（operation/gate 节点约束）",
+      "fix": "按报告 path 修图：operation 补 op+params，gate 补 prompt+block_on"
+    },
+    {
+      "code": "NF-ASM-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "operation 节点的 op 不在白名单",
+      "fix": "从 app/nf-tools.json 的 ops[].name 里选已登记 op"
+    },
+    {
+      "code": "NF-ASM-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "plan/2 结构不合法（executor 缺失/未登记或 provenance 不全）",
+      "fix": "每 step 显式 executor；plan 带 provenance（graph_digest/parent_digest/revision/author）"
+    },
+    {
+      "code": "NF-ASM-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "gate 未取得人显式确认",
+      "fix": "由人确认后置 confirm_gate=true；端壳不得自动置真"
+    },
+    {
+      "code": "NF-ASM-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "上游产物已过期（stale），下游不得沿用",
+      "fix": "三选一：重算该上游节点 / 保留并显式标注 / 回滚到上游检查点"
+    },
+    {
       "code": "NF-VAL-001",
       "severity": "error",
       "exit": 1,
@@ -742,6 +777,16 @@
       "code": "NF-AI-002", "severity": "error", "exit": 3,
       "message": "AI 记录出现密钥/token/authorization 字段",
       "fix": "删除密钥字段；密钥只属于 CCOS"
+    },
+    {
+      "code": "NF-AI-003", "severity": "error", "exit": 1,
+      "message": "提示词编译失败：spec 非法、槽位缺失、素材含绝对路径/密钥或 bundle 超限",
+      "fix": "请按报告 path 修正 spec/inputs；素材只放相对路径与普通文本，bundle 超限请缩小素材后重试"
+    },
+    {
+      "code": "NF-AI-004", "severity": "error", "exit": 1,
+      "message": "inputs 引用了 spec.slots 中不存在的槽位",
+      "fix": "请删除未知 inputs key，或先在 spec.slots 登记该槽位后重新编译"
     },
     {
       "code": "NF-STY-001", "severity": "error", "exit": 1,

@@ -22,6 +22,7 @@ pub struct Limits {
     pub import_max_headings: u64,
     pub import_max_code_blocks: u64,
     pub import_max_tables: u64,
+    pub run_max_steps: u64,
 }
 
 fn get_u64(v: &Value, path: &[&str]) -> u64 {
@@ -57,6 +58,7 @@ pub fn limits() -> &'static Limits {
             import_max_headings: get_u64(&v, &["import", "max_headings"]),
             import_max_code_blocks: get_u64(&v, &["import", "max_code_blocks"]),
             import_max_tables: get_u64(&v, &["import", "max_tables"]),
+            run_max_steps: get_u64(&v, &["run", "max_steps"]),
         }
     })
 }

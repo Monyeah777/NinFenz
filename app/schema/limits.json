@@ -36,5 +36,8 @@
   },
   "markdown": {
     "max_fence_lines": 100000
+  },
+  "run": {
+    "max_steps": 200
   }
 }

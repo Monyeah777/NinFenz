@@ -544,162 +544,268 @@
     "invalid/nf-prefs/inv-module.json": {
       "schema": "nf-prefs",
       "violated": "modules.contract 必须是 boolean",
-      "codes": ["NF-PREF-001"]
+      "codes": [
+        "NF-PREF-001"
+      ]
     },
     "invalid/nf-prefs/inv-font-scale.json": {
       "schema": "nf-prefs",
       "violated": "ui.font_scale_percent 必须在 80..200",
-      "codes": ["NF-PREF-002"]
+      "codes": [
+        "NF-PREF-002"
+      ]
     },
     "invalid/nf-workflow/inv-source.json": {
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user",
-      "codes": ["NF-PREF-001"]
+      "codes": [
+        "NF-PREF-001"
+      ]
     },
     "invalid/nf-workflow/inv-missing-modules.json": {
       "schema": "nf-workflow",
       "violated": "顶层 required 缺 modules",
-      "codes": ["NF-PREF-001"]
+      "codes": [
+        "NF-PREF-001"
+      ]
     },
     "invalid/nf-action-policy/inv-enum.json": {
       "schema": "nf-action-policy",
       "violated": "ai_result 只允许 draft/ask/auto",
-      "codes": ["NF-PREF-001"]
+      "codes": [
+        "NF-PREF-001"
+      ]
     },
     "invalid/nf-action-policy/inv-extra.json": {
       "schema": "nf-action-policy",
       "violated": "additionalProperties=false 拒绝 network",
-      "codes": ["NF-PREF-001"]
+      "codes": [
+        "NF-PREF-001"
+      ]
     },
     "invalid/nf-validation-policy/inv-mode.json": {
       "schema": "nf-validation-policy",
       "violated": "mode 只允许 off/on_demand/delivery/strict",
-      "codes": ["NF-PREF-001"]
+      "codes": [
+        "NF-PREF-001"
+      ]
     },
     "invalid/nf-validation-policy/inv-type.json": {
       "schema": "nf-validation-policy",
       "violated": "block_export 必须是 boolean",
-      "codes": ["NF-PREF-001"]
+      "codes": [
+        "NF-PREF-001"
+      ]
     },
     "invalid/nf-contract-ir/inv-version.json": {
       "schema": "nf-contract-ir",
       "violated": "contract_version 必须是 1",
-      "codes": ["NF-CON-001"]
+      "codes": [
+        "NF-CON-001"
+      ]
     },
     "invalid/nf-contract-ir/inv-type.json": {
       "schema": "nf-contract-ir",
       "violated": "slot.type 不在允许类型",
-      "codes": ["NF-CON-001"]
+      "codes": [
+        "NF-CON-001"
+      ]
     },
     "invalid/nf-contract-result/inv-sat.json": {
       "schema": "nf-contract-result",
       "violated": "satisfiable 必须是 boolean",
-      "codes": ["NF-CON-002"]
+      "codes": [
+        "NF-CON-002"
+      ]
     },
     "invalid/nf-contract-result/inv-issue.json": {
       "schema": "nf-contract-result",
       "violated": "issue 缺 code/message/fix",
-      "codes": ["NF-CON-002"]
+      "codes": [
+        "NF-CON-002"
+      ]
     },
     "invalid/nf-build/inv-status.json": {
       "schema": "nf-build",
       "violated": "node.status 不在 hit/run/failed/skipped",
-      "codes": ["NF-BLD-001"]
+      "codes": [
+        "NF-BLD-001"
+      ]
     },
     "invalid/nf-build/inv-verdict.json": {
       "schema": "nf-build",
       "violated": "verdict 只允许 verified/unverified",
-      "codes": ["NF-BLD-001"]
+      "codes": [
+        "NF-BLD-001"
+      ]
     },
     "invalid/nf-fragment/inv-kind.json": {
       "schema": "nf-fragment",
       "violated": "kind 不在 section/paragraph/table/code",
-      "codes": ["NF-CMP-001"]
+      "codes": [
+        "NF-CMP-001"
+      ]
     },
     "invalid/nf-fragment/inv-block.json": {
       "schema": "nf-fragment",
       "violated": "block.text 必须是 string",
-      "codes": ["NF-CMP-001"]
+      "codes": [
+        "NF-CMP-001"
+      ]
     },
     "invalid/nf-composition/inv-root.json": {
       "schema": "nf-composition",
       "violated": "roots minItems=1",
-      "codes": ["NF-CMP-001"]
+      "codes": [
+        "NF-CMP-001"
+      ]
     },
     "invalid/nf-composition/inv-digest.json": {
       "schema": "nf-composition",
       "violated": "digest 必须是 64 位十六进制",
-      "codes": ["NF-CMP-001"]
+      "codes": [
+        "NF-CMP-001"
+      ]
     },
     "invalid/nf-pack-lock/inv-version.json": {
       "schema": "nf-pack-lock",
       "violated": "version 必须是 x.y.z",
-      "codes": ["NF-PLG-001"]
+      "codes": [
+        "NF-PLG-001"
+      ]
     },
     "invalid/nf-pack-lock/inv-tree.json": {
       "schema": "nf-pack-lock",
       "violated": "tree 必须是 64 位十六进制",
-      "codes": ["NF-PLG-001"]
+      "codes": [
+        "NF-PLG-001"
+      ]
     },
     "invalid/nf-source/inv-status.json": {
       "schema": "nf-source",
       "violated": "status 不在 live/stale/dead/unverified",
-      "codes": ["NF-SRC-001"]
+      "codes": [
+        "NF-SRC-001"
+      ]
     },
     "invalid/nf-source/inv-excerpt.json": {
       "schema": "nf-source",
       "violated": "excerpt 不能为空",
-      "codes": ["NF-SRC-001"]
+      "codes": [
+        "NF-SRC-001"
+      ]
     },
     "invalid/nf-source-chain/inv-head.json": {
       "schema": "nf-source-chain",
       "violated": "head 必须是空或 64 位十六进制",
-      "codes": ["NF-SRC-001"]
+      "codes": [
+        "NF-SRC-001"
+      ]
     },
     "invalid/nf-source-chain/inv-prev.json": {
       "schema": "nf-source-chain",
       "violated": "prev 必须是空或 64 位十六进制",
-      "codes": ["NF-SRC-001"]
+      "codes": [
+        "NF-SRC-001"
+      ]
     },
     "invalid/nf-fidelity/inv-score.json": {
       "schema": "nf-fidelity",
       "violated": "score 必须在 0..100",
-      "codes": ["NF-FID-001"]
+      "codes": [
+        "NF-FID-001"
+      ]
     },
     "invalid/nf-fidelity/inv-mapped.json": {
       "schema": "nf-fidelity",
       "violated": "mapped 缺 code/tables",
-      "codes": ["NF-FID-001"]
+      "codes": [
+        "NF-FID-001"
+      ]
     },
     "invalid/nf-macro/inv-action.json": {
       "schema": "nf-macro",
       "violated": "action 不在 import/map/assemble/export/validate",
-      "codes": ["NF-MAC-001"]
+      "codes": [
+        "NF-MAC-001"
+      ]
     },
     "invalid/nf-macro/inv-step.json": {
       "schema": "nf-macro",
       "violated": "step.id 必须是 S + 两位/三位",
-      "codes": ["NF-MAC-001"]
+      "codes": [
+        "NF-MAC-001"
+      ]
     },
     "invalid/nf-ai-run/inv-status.json": {
       "schema": "nf-ai-run",
       "violated": "status 不在 queued/running/partial/done/failed/cancelled",
-      "codes": ["NF-AI-001"]
+      "codes": [
+        "NF-AI-001"
+      ]
     },
     "invalid/nf-ai-run/inv-secret.json": {
       "schema": "nf-ai-run",
       "violated": "additionalProperties=false 拒绝 api_key",
-      "codes": ["NF-AI-001"]
+      "codes": [
+        "NF-AI-001"
+      ]
     },
     "invalid/nf-style-template/inv-format.json": {
       "schema": "nf-style-template",
       "violated": "source_format 只允许 docx/pdf",
-      "codes": ["NF-STY-001"]
+      "codes": [
+        "NF-STY-001"
+      ]
     },
     "invalid/nf-style-template/inv-xml.json": {
       "schema": "nf-style-template",
       "violated": "styles_xml 不能为空",
-      "codes": ["NF-STY-001"]
+      "codes": [
+        "NF-STY-001"
+      ]
+    },
+    "invalid/nf-prompt-pack/inv-digest.json": {
+      "schema": "nf-prompt-pack",
+      "violated": "spec_digest 必须是 64 位小写十六进制",
+      "codes": [
+        "NF-AI-003"
+      ]
+    },
+    "invalid/nf-prompt-pack/inv-missing-prompt.json": {
+      "schema": "nf-prompt-pack",
+      "violated": "tasks[] 缺必填 prompt",
+      "codes": [
+        "NF-AI-003"
+      ]
+    },
+    "invalid/nf-pipeline-graph-v2/inv-kind-unknown.json": {
+      "schema": "nf-pipeline-graph-v2",
+      "codes": [
+        "NF-ASM-006"
+      ],
+      "violated": "node.kind 必须落在 v2 枚举（stage/module/asset/gate/merge/branch/operation）"
+    },
+    "invalid/nf-pipeline-graph-v2/inv-empty-nodes.json": {
+      "schema": "nf-pipeline-graph-v2",
+      "codes": [
+        "NF-ASM-006"
+      ],
+      "violated": "nodes 至少 1 个（minItems=1）"
+    },
+    "invalid/nf-assembly-plan-v2/inv-executor-unknown.json": {
+      "schema": "nf-assembly-plan-v2",
+      "codes": [
+        "NF-ASM-008"
+      ],
+      "violated": "step.executor 必须是 module/operation/gate 之一"
+    },
+    "invalid/nf-assembly-plan-v2/inv-missing-provenance.json": {
+      "schema": "nf-assembly-plan-v2",
+      "codes": [
+        "NF-ASM-008"
+      ],
+      "violated": "顶层 required 缺 provenance"
     }
   }
 }

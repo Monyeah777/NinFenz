@@ -24,6 +24,7 @@ def invalid_docs(valid: dict[str, list[dict]]) -> list[tuple[str, str, dict, lis
     assemble_meta = valid["nf-assemble-result"][0]
     export_manifest = valid["nf-export-manifest"][0]
     backup = valid["nf-backup"][0]
+    prompt_pack = valid["nf-prompt-pack"][0]
 
     def add(stem, name, doc, codes, violated):
         rows.append((stem, name, doc, codes, violated))
@@ -84,4 +85,7 @@ def invalid_docs(valid: dict[str, list[dict]]) -> list[tuple[str, str, dict, lis
 
     add("nf-backup", "inv-tree-short.json", mutate(backup, lambda x: x.__setitem__("tree", "abc")), ["NF-PCK-007"], "tree 必须 64hex（备份清单不可校验）")
     add("nf-backup", "inv-file-path-empty.json", mutate(backup, lambda x: x["files"][0].__setitem__("path", "")), ["NF-PCK-007"], "files[].path minLength 1")
+
+    add("nf-prompt-pack", "inv-digest.json", mutate(prompt_pack, lambda x: x.__setitem__("spec_digest", "not-a-sha256")), ["NF-AI-003"], "spec_digest 必须 64 位小写十六进制")
+    add("nf-prompt-pack", "inv-missing-prompt.json", mutate(prompt_pack, lambda x: x["tasks"][0].pop("prompt")), ["NF-AI-003"], "tasks[] required prompt")
     return rows

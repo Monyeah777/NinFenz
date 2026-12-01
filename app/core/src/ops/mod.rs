@@ -8,6 +8,7 @@ pub mod import_ops;
 pub mod license;
 pub mod pack;
 pub mod project;
+pub mod run;
 pub mod protocol;
 pub mod spec;
 pub mod update;
@@ -241,6 +242,11 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "compose-render" => crate::composition::compose_render_op(req),
         "ai-plan" => crate::ai::plan_op(req),
         "ai-run-verify" => crate::ai::verify_op(req),
+        "prompt-compile" => crate::prompt::compile_op(req),
+        "assemble-run" => run::assemble_run(req),
+        "assemble-resume" => run::assemble_resume(req),
+        "assemble-rollback" => run::assemble_rollback(req),
+        "assemble-inspect" => run::assemble_inspect(req),
         "macro-validate" => crate::macros::validate_op(req),
         "macro-plan" => crate::macros::plan_op(req),
         "source-add" => crate::source::add_op(req),

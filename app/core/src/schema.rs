@@ -51,6 +51,9 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-source-chain",
     "nf-macro",
     "nf-ai-run",
+    "nf-prompt-pack",
+    "nf-pipeline-graph-v2",
+    "nf-assembly-plan-v2",
 ];
 
 macro_rules! embed_schemas {
@@ -109,6 +112,9 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-source-chain" => "../../schema/nf-source-chain.schema.json",
             "nf-macro" => "../../schema/nf-macro.schema.json",
             "nf-ai-run" => "../../schema/nf-ai-run.schema.json",
+            "nf-prompt-pack" => "../../schema/nf-prompt-pack.schema.json",
+            "nf-pipeline-graph-v2" => "../../schema/nf-pipeline-graph-v2.schema.json",
+            "nf-assembly-plan-v2" => "../../schema/nf-assembly-plan-v2.schema.json",
         )
     })
 }
