@@ -78,4 +78,18 @@ class PipelineGraphV2Test {
             assertEquals("NF-E-001", e.code)
         }
     }
+
+    @Test
+    fun formIssuesRequireOpAndGatePrompt() {
+        val g = GraphModel.parse(v2())
+        assertTrue("完整 v2 图不该有本地表单问题", GraphModel.formIssues(g).none {
+            it.code == "NF-ASM-007" || it.code == "NF-ASM-006"
+        })
+
+        val noOp = GraphModel.parse(v2().replace("\"op\": \"prompt-compile\",", ""))
+        assertTrue(GraphModel.formIssues(noOp).any { it.code == "NF-ASM-007" })
+
+        val noGate = GraphModel.parse(v2().replace("\"gate\": {\"prompt\": \"确认可交付？\", \"block_on\": \"always\"},", ""))
+        assertTrue(GraphModel.formIssues(noGate).any { it.code == "NF-ASM-006" })
+    }
 }

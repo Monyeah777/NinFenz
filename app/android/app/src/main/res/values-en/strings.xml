@@ -483,6 +483,8 @@
     <string name="auth_denied_fix">Add the capability to the session grant</string>
     <string name="plan_lock_line">Pack lock %1$s (this run is pinned to that set)</string>
     <string name="plan_recall_failed">No module candidates: %1$s (this is not "no modules available")</string>
+    <string name="graph_node_op">op for this operation node (must be whitelisted by the core)</string>
+    <string name="graph_node_gate_prompt">Gate confirmation prompt</string>
     <string name="delivery_slots">2 · Slot inputs</string>
     <string name="delivery_required_progress">Required filled %1$d/%2$d</string>
     <string name="delivery_slot_required">Required</string>

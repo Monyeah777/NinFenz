@@ -479,6 +479,8 @@
     <string name="auth_denied_fix">在会话授权里加入该能力</string>
     <string name="plan_lock_line">版本锁 %1$s（这批产物钉在这个 Pack 集合上）</string>
     <string name="plan_recall_failed">没拿到模块候选：%1$s（不是「没有可用模块」）</string>
+    <string name="graph_node_op">operation 的 op（须在核心白名单内）</string>
+    <string name="graph_node_gate_prompt">gate 确认提示</string>
     <string name="delivery_slots">2 · 槽位输入</string>
     <string name="delivery_required_progress">必填已填 %1$d/%2$d</string>
     <string name="delivery_slot_required">必填</string>

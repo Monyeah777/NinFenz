@@ -79,6 +79,8 @@ fun GraphScreen(store: LibraryStore, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var nodeTitle by remember { mutableStateOf("") }
     var nodeKind by remember { mutableStateOf("stage") }
+    var nodeOp by remember { mutableStateOf("") }
+    var nodeGatePrompt by remember { mutableStateOf("") }
     var edgeFrom by remember { mutableStateOf("") }
     var edgeTo by remember { mutableStateOf("") }
     var edgeFromPort by remember { mutableStateOf("out") }
@@ -103,9 +105,11 @@ fun GraphScreen(store: LibraryStore, onBack: () -> Unit) {
 
         val g = graph
         if (g != null) {
-            GraphNodesCard(g, nodeTitle, nodeKind,
+            GraphNodesCard(g, nodeTitle, nodeKind, nodeOp, nodeGatePrompt,
                 onGraphChange = { graph = it }, onNodeTitleChange = { nodeTitle = it },
-                onNodeKindChange = { nodeKind = it }, onInvalidate = { report = null; planSummary = null })
+                onNodeKindChange = { nodeKind = it }, onNodeOpChange = { nodeOp = it },
+                onNodeGatePromptChange = { nodeGatePrompt = it },
+                onInvalidate = { report = null; planSummary = null })
             GraphEdgesCard(g, edgeFrom, edgeTo, edgeFromPort, edgeToPort,
                 onGraphChange = { graph = it }, onEdgeFromChange = { edgeFrom = it },
                 onEdgeToChange = { edgeTo = it }, onEdgeFromPortChange = { edgeFromPort = it },
@@ -182,9 +186,13 @@ private fun GraphNodesCard(
     g: PipelineGraph,
     nodeTitle: String,
     nodeKind: String,
+    nodeOp: String,
+    nodeGatePrompt: String,
     onGraphChange: (PipelineGraph) -> Unit,
     onNodeTitleChange: (String) -> Unit,
     onNodeKindChange: (String) -> Unit,
+    onNodeOpChange: (String) -> Unit,
+    onNodeGatePromptChange: (String) -> Unit,
     onInvalidate: () -> Unit
 ) {
     val context = LocalContext.current
@@ -193,7 +201,12 @@ private fun GraphNodesCard(
         for (node in g.nodes) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(node.id + " · " + node.kind + " · " + node.title, style = NfType.secondary)
+                    val suffix = when {
+                        node.op != null -> " · op=" + node.op
+                        node.gatePrompt != null -> " · gate"
+                        else -> ""
+                    }
+                    Text(node.id + " · " + node.kind + " · " + node.title + suffix, style = NfType.secondary)
                     Text(stringResource(dev.ninfenz.mobile.R.string.graph_ports, node.portsIn.joinToString(","), node.portsOut.joinToString(",")),
                         style = NfType.meta)
                 }
@@ -209,12 +222,30 @@ private fun GraphNodesCard(
             }
         }
         FormTextField(label = context.getString(dev.ninfenz.mobile.R.string.graph_new_node_title), value = nodeTitle, onValueChange = onNodeTitleChange)
+        if (nodeKind == "operation") {
+            FormTextField(
+                label = context.getString(dev.ninfenz.mobile.R.string.graph_node_op),
+                value = nodeOp,
+                onValueChange = onNodeOpChange
+            )
+        }
+        if (nodeKind == "gate") {
+            FormTextField(
+                label = context.getString(dev.ninfenz.mobile.R.string.graph_node_gate_prompt),
+                value = nodeGatePrompt,
+                onValueChange = onNodeGatePromptChange
+            )
+        }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { onNodeKindChange("stage") }) { Text(if (nodeKind == "stage") "[stage]" else "stage") }
             OutlinedButton(onClick = { onNodeKindChange("module") }) { Text(if (nodeKind == "module") "[module]" else "module") }
+            OutlinedButton(onClick = { onNodeKindChange("operation") }) { Text(if (nodeKind == "operation") "[operation]" else "operation") }
+            OutlinedButton(onClick = { onNodeKindChange("gate") }) { Text(if (nodeKind == "gate") "[gate]" else "gate") }
             Button(onClick = {
                 if (nodeTitle.isBlank()) return@Button
                 val id = GraphModel.nextNodeId(g)
+                if (nodeKind == "operation" && nodeOp.isBlank()) return@Button
+                if (nodeKind == "gate" && nodeGatePrompt.isBlank()) return@Button
                 val node = GraphNode(
                     id = id,
                     kind = nodeKind,
@@ -223,7 +254,10 @@ private fun GraphNodesCard(
                     portsOut = listOf("out"),
                     moduleId = if (nodeKind == "module") "module-" + id.lowercase() else null,
                     moduleVersion = if (nodeKind == "module") "0.0.0" else null,
-                    moduleDigest = null
+                    moduleDigest = null,
+                    gatePrompt = if (nodeKind == "gate") nodeGatePrompt else null,
+                    gateBlockOn = if (nodeKind == "gate") "always" else null,
+                    op = if (nodeKind == "operation") nodeOp.trim() else null
                 )
                 onGraphChange(GraphModel.withNode(g, node))
                 onNodeTitleChange("")

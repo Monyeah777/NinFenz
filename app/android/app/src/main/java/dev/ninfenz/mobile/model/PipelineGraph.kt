@@ -215,6 +215,12 @@ object GraphModel {
             if (n.kind == "module" && n.moduleId.isNullOrBlank()) {
                 issues.add(FormIssue("NF-GRF-001", "/nodes/" + n.id, "module 节点缺 module_ref", "补 module_ref.id"))
             }
+            if (n.kind == "operation" && n.op.isNullOrBlank()) {
+                issues.add(FormIssue("NF-ASM-007", "/nodes/" + n.id, "operation 节点缺 op", "补 op（须在核心工具白名单内）"))
+            }
+            if (n.kind == "gate" && n.gatePrompt.isNullOrBlank()) {
+                issues.add(FormIssue("NF-ASM-006", "/nodes/" + n.id, "gate 节点缺确认提示", "补 gate.prompt"))
+            }
         }
         for ((id, count) in nodeIds) {
             if (count > 1) issues.add(FormIssue("NF-GRF-002", "/nodes", "节点 id 重复：" + id, "改用唯一 id"))
