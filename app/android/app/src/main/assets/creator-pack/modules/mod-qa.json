@@ -1,0 +1,1 @@
+{"accepts":{"assets":["report","transcript","dataset"],"pipelines":["content-assembly-pipeline","*"]},"constraints":["答案直接，不复述问题"],"emits":{"blocks":["section","list"]},"id":"mod-qa","kind":"section","schema":"nf-module/1","template":"**问：{{SLT-01}}**\n\n答：{{SLT-02}}\n","title":"问答体","version":"1.0.0"}

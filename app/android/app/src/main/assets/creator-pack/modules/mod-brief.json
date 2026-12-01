@@ -1,0 +1,1 @@
+{"accepts":{"assets":["report"],"pipelines":["content-assembly-pipeline","*"]},"constraints":["结论在前三行","要点不超过 5 条"],"emits":{"blocks":["section","paragraph"]},"id":"mod-brief","kind":"section","schema":"nf-module/1","template":"## 结论\n\n{{SLT-01}}\n\n## 要点\n\n{{SLT-02}}\n","title":"简报体","version":"1.0.0"}

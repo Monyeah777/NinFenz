@@ -1,10 +1,10 @@
 {
   "schema": "nf-pack/1",
   "id": "creator-pack",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "base",
   "title": "内容交付产线包",
-  "description": "同一份素材 → 长文 / 图文卡片 / 问答；protocol + pipeline + 三份 md-spec + 语气与素材样例。",
+  "description": "同一份素材 → 长文 / 图文卡片 / 问答；protocol + pipeline + 三份 md-spec + 8 个装配模块 + 语气与素材样例。",
   "items": [
     {
       "path": "assets/glossary.json",
@@ -23,6 +23,54 @@
       "kind": "docs",
       "sha256": "5595edc537b3f2992adbc34f2a4497b175ab3deb34b316ffacb13c1f25d99136",
       "size": 502
+    },
+    {
+      "path": "modules/mod-brief.json",
+      "kind": "module",
+      "sha256": "bbba1ee507f67462981f5a5a2749266de827fd95c036f75622ff9c34edae64cf",
+      "size": 344
+    },
+    {
+      "path": "modules/mod-cards.json",
+      "kind": "module",
+      "sha256": "2e2cc88d3ce617069fa1415b106b96b95c89003e2fafeb9f746a84f7cdaff312",
+      "size": 301
+    },
+    {
+      "path": "modules/mod-checklist.json",
+      "kind": "module",
+      "sha256": "630dd98a2d43b9f1e79673c59f2b0a930e6661da6ba841062bbe0a5b640ea556",
+      "size": 312
+    },
+    {
+      "path": "modules/mod-gate.json",
+      "kind": "module",
+      "sha256": "9a8aea23aea31e0a2514a36da41e465d2a9f86c6a22ec60652aa829da12ecdd9",
+      "size": 306
+    },
+    {
+      "path": "modules/mod-longform.json",
+      "kind": "module",
+      "sha256": "87a612b2032ef75daea8c0ffd9b687cc86c2ece6e67eadd938b8af6c1589e0e1",
+      "size": 338
+    },
+    {
+      "path": "modules/mod-qa.json",
+      "kind": "module",
+      "sha256": "0c3b36d854112f2d72f2a1d195358f6af77132968e6d83ff39791e0d4506b96f",
+      "size": 337
+    },
+    {
+      "path": "modules/mod-slice.json",
+      "kind": "module",
+      "sha256": "60ce795619636ade2589ca61d8cd8011f3533a8aeb2d7477d801212293c36d8d",
+      "size": 329
+    },
+    {
+      "path": "modules/mod-table.json",
+      "kind": "module",
+      "sha256": "904b82d5a8db93ea04636c41c6be325a93f12b9fdb765edf7901b453daa76f91",
+      "size": 337
     },
     {
       "path": "pipeline/main.nfg.json",
@@ -56,8 +104,8 @@
     }
   ],
   "hashes": {
-    "tree": "d790b0a0104348094f5bd9503e40b071f0a0776c1b6d15d5606aea1e1c2759a9",
-    "count": 8
+    "tree": "fccbc640cc373d5285d8daa6ee011cd61e71bc4be0b83c0c0f3d89ecbf3cf428",
+    "count": 16
   },
   "requires": [],
   "compat": {
