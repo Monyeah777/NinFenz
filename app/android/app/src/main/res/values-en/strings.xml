@@ -475,6 +475,12 @@
     <string name="replace_conflict_take_new">Take recompiled</string>
     <string name="replace_conflict_keep_mine">Keep mine</string>
     <string name="pack_lock_no_manifest">Pack manifest missing; assembly refused (cannot pin versions)</string>
+    <string name="auth_registry_unavailable">Capability registry unavailable; write refused (fail-closed, %1$s)</string>
+    <string name="auth_registry_unavailable_fix">Check the native core and the capability registry; read-only ops are unaffected</string>
+    <string name="auth_grant_not_loaded">Session grant not loaded; write refused (%1$s)</string>
+    <string name="auth_grant_not_loaded_fix">Reopen the app so the local grant file is loaded</string>
+    <string name="auth_denied">Capability not granted: %1$s</string>
+    <string name="auth_denied_fix">Add the capability to the session grant</string>
     <string name="delivery_slots">2 · Slot inputs</string>
     <string name="delivery_required_progress">Required filled %1$d/%2$d</string>
     <string name="delivery_slot_required">Required</string>

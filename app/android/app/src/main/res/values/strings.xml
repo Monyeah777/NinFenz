@@ -471,6 +471,12 @@
     <string name="replace_conflict_take_new">采用重编译结果</string>
     <string name="replace_conflict_keep_mine">保留我的改动</string>
     <string name="pack_lock_no_manifest">找不到 Pack 清单，装配被拒绝（无法钉住版本）</string>
+    <string name="auth_registry_unavailable">能力注册表不可用，写操作按 fail-closed 拒绝（%1$s）</string>
+    <string name="auth_registry_unavailable_fix">检查原生库与能力注册表；只读操作不受影响</string>
+    <string name="auth_grant_not_loaded">会话授权未装载，写操作被拒（%1$s）</string>
+    <string name="auth_grant_not_loaded_fix">重新进入应用以装载本地授权文件</string>
+    <string name="auth_denied">未授权能力 %1$s</string>
+    <string name="auth_denied_fix">在会话授权里加入该能力</string>
     <string name="delivery_slots">2 · 槽位输入</string>
     <string name="delivery_required_progress">必填已填 %1$d/%2$d</string>
     <string name="delivery_slot_required">必填</string>

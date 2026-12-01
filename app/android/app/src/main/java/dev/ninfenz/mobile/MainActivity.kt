@@ -108,6 +108,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         installCrashHandler()
         dev.ninfenz.mobile.ui.installCoreCallContext(this)
+        // 能力闸：写 op 先过 cap-check；授权文件缺省时写 App 的最小授权（不含 trust）。
+        dev.ninfenz.mobile.ui.CapabilityGate.install(
+            dev.ninfenz.mobile.data.SessionGrantStore(filesDir)
+        )
         // Pro 离线授权：启动时本地验签恢复（不联网）；失败一律回 Free，不因授权问题阻断启动。
         runCatching { kotlinx.coroutines.runBlocking { EntitlementStore.restore(this@MainActivity) } }
         pendingShortcut = shortcutFrom(intent)
