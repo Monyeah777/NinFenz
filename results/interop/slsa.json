@@ -218,7 +218,7 @@
         "id": "https://ninfenz.dev/builder/verify-sh"
       },
       "metadata": {
-        "invocationId": "d95976d074ed2cf8",
+        "invocationId": "365580db71d1fc7e",
         "note": "本地门禁执行事实；**不构成 SLSA 等级声明**（无远程 builder）"
       }
     }
@@ -227,7 +227,7 @@
   "subject": [
     {
       "digest": {
-        "sha256": "f134f1230a0c46a9d913e2e8a835a441c6136813d9d24936d73735163350af7c"
+        "sha256": "87525cf98271d8804247b6faee35e1272977197e8fc23e02bf161c2d4aa6e5ab"
       },
       "name": "STRATEGY.md"
     },
@@ -359,7 +359,7 @@
     },
     {
       "digest": {
-        "sha256": "3d1dd49431fa4b9286c0586397c1246b5dd7caa81612c41dcc4e10aff1066c9b"
+        "sha256": "dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f"
       },
       "name": "protocol/code_metrics_baseline.json"
     },

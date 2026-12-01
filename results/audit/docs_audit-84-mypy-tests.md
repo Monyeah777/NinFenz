@@ -12,7 +12,7 @@ subjects:
   - desktop/tests/test_selfcontained_rebuild.py:c1804902ab453ca60333c35b712b9e9a8a14aed34664aafe3b5ff184ad18ef20
   - desktop/tests/test_rust_fastlane.py:61df59a08593288dac89154f50dcd385fec1bcc5352b067cf4fdd683736dc40b
   - desktop/tests/test_quant_domain_package.py:e11700ea8f52a9d2a3c39838923f9264a099aa0997ce5e6890a9a96e65bc1709
-  - desktop/tests/test_mcp_write_freedom.py:5afa888397a4acce5adbe92e0f06509decc48b98cc5e744eab080faa81834472
+  - desktop/tests/test_mcp_write_freedom.py:1d9b81ece139cb54946d3466e07600e16ac772f91136c4feb51647efd2c9c92d
   - desktop/tests/test_mcp_runtime.py:c0893a7c83e651f60042a9a10f388f1285bacc669b89656b2f340091bd89fdf0
   - desktop/tests/test_live_doc_counts.py:5559c486dcf34b148038202e1c1cb58107385444764ed7050fefb0ee1e53985d
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
@@ -34,6 +34,8 @@ subjects:
   - desktop/tests/test_terminal.py:6af9f46a04055e5629fe73d125805175efd21b828cd071ea96adb7f13fe96834
   - desktop/tests/test_nf_cli.py:18c407b6780205e50997d99ab9ea967e6ee066b2dca5d087e9eeea632d311804
 ---
+> 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-09）：合并后重算生成物

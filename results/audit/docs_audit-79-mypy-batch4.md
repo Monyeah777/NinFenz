@@ -9,8 +9,10 @@ subjects:
   - desktop/src/core/lsp.py:fc8e7c988159ba52f8325256f862f8958970878fa63c1df90b8386196e0c6598
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
   - desktop/src/core/asset_contract.py:5dfadad424924c5f33d5a240a1d18f5302baee2a7f0afb232e28f31237b08ed6
-  - protocol/code_metrics_baseline.json:3d1dd49431fa4b9286c0586397c1246b5dd7caa81612c41dcc4e10aff1066c9b
+  - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
 ---
+> 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-15）：APP MVP: code_metrics baseline refresh (app subtree 入仓)

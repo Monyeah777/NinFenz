@@ -16,7 +16,7 @@ subjects:
   - desktop/tests/test_meta_cockpit.py:0e16448d868bd8c886282e1a3d16d93e85f3751c5b174799a176a5084fffb05f
   - desktop/tests/test_cli_error_framing.py:788460878349a907eadc21c74a1a689c9cdfe81888f5490c5a935b34fc121c8a
   - desktop/tests/test_nf_cli.py:18c407b6780205e50997d99ab9ea967e6ee066b2dca5d087e9eeea632d311804
-  - scripts/nf.py:68050d08eae690dcd9a42f7876a65213ae2f4d5a5dc2e0ac34c4f735d4f19b67
+  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
   - tui/_surface.py:6a833d00bebd578632bb36256ff6684436f61c394c86797941cae2b156df05ee
   - protocol/check12_weights.json:92976bddeee81536e80646f8db395d1a9a0d73a6098bde4a03278c2b640341cf
   - protocol/coupling_baseline.json:f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26
@@ -25,6 +25,8 @@ subjects:
   - results/meta-cockpit-manifest.json:5024be8b3b190dd12ece19ff319cdf941e4503264c4cf71098dfb36883e3c9b3
 
 ---
+> 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-15）：NF-Final §19.1 补件：新增 core/layer_reports.py、results/{wiki-report,spec-report}.json、results/qa/{layers.json,README.md}、docs/qa/README.md、examples/{README,core-only,governance}/README.md、test_layer_reports.py；assertions/data_contracts/independence/code_metrics/check12 更新

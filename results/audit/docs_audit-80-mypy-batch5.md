@@ -13,8 +13,10 @@ subjects:
   - desktop/src/core/world_slots.py:86860344463cbd5351dd612e18e6c248bb2f3ae43e209c671d9fa3847e16233e
   - desktop/src/core/pipelinerun.py:51f31b2dd0e39c3bff07f130a86faebb3a26c511d2abf5128f81c7589a4162c1
   - desktop/src/core/mcp_runtime.py:5d3577b8a8eab709c7b44a756673efe466505d2f8a61153f80e3ac73492f31a2
-  - protocol/code_metrics_baseline.json:3d1dd49431fa4b9286c0586397c1246b5dd7caa81612c41dcc4e10aff1066c9b
+  - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
 ---
+> 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-15）：APP MVP: code_metrics baseline refresh (app subtree 入仓)

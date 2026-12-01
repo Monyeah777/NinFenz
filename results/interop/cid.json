@@ -2,9 +2,9 @@
   "codec": "raw (0x71)",
   "entries": [
     {
-      "cid": "bafyreihrgtysgcqmi2u5se7c5cudljcbyyjwqe6z2jetnvzxguldgufppq",
+      "cid": "bafyreiehkjoptatr3caeer5w7lxdlyjhff3rs7upyi7afpywdqwuvjxfvm",
       "path": "STRATEGY.md",
-      "sha256": "f134f1230a0c46a9d913e2e8a835a441c6136813d9d24936d73735163350af7c"
+      "sha256": "87525cf98271d8804247b6faee35e1272977197e8fc23e02bf161c2d4aa6e5ab"
     },
     {
       "cid": "bafyreigeci23s6aw3i4nhidb3bmchzqozrtxgopcnmtb3kws3kcvd35pka",
@@ -112,9 +112,9 @@
       "sha256": "a8a4b7ee3804511809886319f5ffaec52df1ca70a98451636b1de2e78d4d0221"
     },
     {
-      "cid": "bafyreib5dxkjimp2jojinqcymol4cjdllxl4vkawclcb3tcoccx7cbtmtm",
+      "cid": "bafyreig4rfx7iqc5bem26ie2bhmjtpkb7nbmjw6f3ynfaibhxktdwfoct4",
       "path": "protocol/code_metrics_baseline.json",
-      "sha256": "3d1dd49431fa4b9286c0586397c1246b5dd7caa81612c41dcc4e10aff1066c9b"
+      "sha256": "dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f"
     },
     {
       "cid": "bafyreihs4ubz4ajmg7ygsgls5bwbjpzw75qtuo5zewyhmifeznsyduf3ey",

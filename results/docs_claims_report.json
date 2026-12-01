@@ -4,7 +4,7 @@
       "doc": "README.md",
       "expected": 107,
       "kind": "pass_count",
-      "line": 127,
+      "line": 131,
       "ok": true,
       "value": 107
     },
@@ -12,7 +12,7 @@
       "doc": "README.md",
       "expected": "check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57",
       "kind": "check_label",
-      "line": 127,
+      "line": 131,
       "ok": true,
       "value": "check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57"
     },
@@ -20,7 +20,7 @@
       "doc": "README.en.md",
       "expected": 107,
       "kind": "pass_count",
-      "line": 134,
+      "line": 136,
       "ok": true,
       "value": 107
     },
@@ -28,7 +28,7 @@
       "doc": "README.en.md",
       "expected": "check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57",
       "kind": "check_label",
-      "line": 134,
+      "line": 136,
       "ok": true,
       "value": "check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57"
     },
