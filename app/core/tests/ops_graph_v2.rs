@@ -124,3 +124,40 @@ fn graph_compile_v1_unchanged() {
     assert!(plan.get("provenance").is_none(), "v1 计划不得凭空多出 provenance");
     assert!(plan["steps"].as_array().unwrap().iter().all(|s| s.get("executor").is_none()));
 }
+
+#[test]
+fn graph_compile_v2_default_granularity() {
+    let plan = run_ok("graph-compile", &json!({"graph": graph_v2()}));
+    let g = &plan["granularity"];
+    assert_eq!(g["module"], true, "module 层默认开");
+    assert_eq!(g["paragraph"], false, "paragraph 层默认关");
+    assert_eq!(g["slot"], false, "slot 层默认关");
+}
+
+#[test]
+fn graph_compile_v2_granularity_changes_digest() {
+    let a = run_ok("graph-compile", &json!({"graph": graph_v2()}));
+    let b = run_ok(
+        "graph-compile",
+        &json!({"graph": graph_v2(), "granularity": {"module": true, "paragraph": true, "slot": false}}),
+    );
+    assert_eq!(b["granularity"]["paragraph"], true);
+    assert_ne!(a["digest"], b["digest"], "粒度进 digest：两次计划摘要必须不同");
+}
+
+#[test]
+fn graph_compile_v2_granularity_unknown_key_rejected() {
+    run_err(
+        "graph-compile",
+        &json!({"graph": graph_v2(), "granularity": {"module": true, "sentence": true}}),
+        2,
+        "NF-E-003",
+    );
+}
+
+#[test]
+fn graph_compile_v1_has_no_granularity() {
+    let plan = run_ok("graph-compile", &json!({"graph": fixtures::graph()}));
+    assert_eq!(plan["schema"], "nf-assembly-plan/1");
+    assert!(plan.get("granularity").is_none(), "v1 计划不得凭空多出 granularity");
+}

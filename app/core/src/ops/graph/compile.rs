@@ -154,6 +154,27 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
         }
         Some(_) => return Err(crate::ops::usage("请求字段 spec 必须是 object")),
     };
+    // 粒度开关（plan/2）：只认 module/paragraph/slot 三个布尔键；
+    // 缺省 = {module:true, paragraph:false, slot:false}。未实现的层级由执行器 fail-closed（NF-ASM-013）。
+    let granularity = match req.get("granularity") {
+        None | Some(Value::Null) => json!({"module": true, "paragraph": false, "slot": false}),
+        Some(v @ Value::Object(map)) => {
+            for (key, val) in map {
+                if !["module", "paragraph", "slot"].contains(&key.as_str()) {
+                    return Err(crate::ops::usage(format!("granularity 未知键：{key}")));
+                }
+                if !val.is_boolean() {
+                    return Err(crate::ops::usage(format!("granularity.{key} 必须是布尔")));
+                }
+            }
+            json!({
+                "module": map.get("module").cloned().unwrap_or(Value::Bool(true)),
+                "paragraph": map.get("paragraph").cloned().unwrap_or(Value::Bool(false)),
+                "slot": map.get("slot").cloned().unwrap_or(Value::Bool(false)),
+            })
+        }
+        Some(_) => return Err(crate::ops::usage("granularity 必须是 object")),
+    };
     let nodes = nodes_array(graph);
     let edges = edges_array(graph);
     let node_set = node_ids(graph);
@@ -387,6 +408,7 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
         "settings": {"seed": seed},
     });
     if is_v2 {
+        plan["granularity"] = granularity.clone();
         plan["provenance"] = json!({
             "graph_digest": graph_digest,
             "parent_digest": "",

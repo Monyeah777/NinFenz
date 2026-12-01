@@ -174,6 +174,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 ### 5.13 0.4 执行器（run/resume/rollback/inspect）
 
 - 只接受 `nf-assembly-plan/2`（v1 无 executor，不可执行）；非 /2 → `NF-ASM-008`。
+- `granularity{module,paragraph,slot}`：module 默认 true；paragraph/slot 为预留层，置 true 时执行器 fail-closed（`NF-ASM-013`，exit 3），不静默忽略。
 - 检查点目录：`run.json`（`nf-run/1`）、`plan.json`（计划原文，canonical）、`.journal`、每步 `Sxx/artifact.json`
   （gate 步为 `Sxx/gate.json`）。**每执行完一步立即落检查点**——进程被杀后 resume 只依赖盘上状态。
 - `run.json` 字段：`run_id`（plan_digest 前 16 位）、`plan_digest`、`pipeline`、`mode`、`status`

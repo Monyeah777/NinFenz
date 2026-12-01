@@ -231,3 +231,22 @@ fn thirty_steps_resume_matches_fresh_run() {
     assert_eq!(artifacts(&interrupted), artifacts(&fresh),
                "中断后 resume 的每步产物必须与一次跑到底逐字节一致");
 }
+
+#[test]
+fn assemble_run_rejects_unimplemented_granularity() {
+    let mut p = plan(false);
+    p["granularity"] = json!({"module": true, "paragraph": true, "slot": false});
+    run_err("assemble-run", &json!({"plan": p, "mode": "dry_run"}), 3, "NF-ASM-013");
+
+    let mut p2 = plan(false);
+    p2["granularity"] = json!({"module": true, "paragraph": false, "slot": true});
+    run_err("assemble-run", &json!({"plan": p2, "mode": "dry_run"}), 3, "NF-ASM-013");
+}
+
+#[test]
+fn assemble_run_accepts_module_only_granularity() {
+    let mut p = plan(false);
+    p["granularity"] = json!({"module": true, "paragraph": false, "slot": false});
+    let dir = tmpdir("gr_module_only");
+    run_ok("assemble-run", &json!({"plan": p, "mode": "dry_run", "run_dir": pstr(&dir)}));
+}

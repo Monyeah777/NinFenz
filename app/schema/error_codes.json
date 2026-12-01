@@ -276,6 +276,13 @@
       "fix": "换一个 accepts 覆盖当前管线/资产的模块，或调整管线与资产类型后重试"
     },
     {
+      "code": "NF-ASM-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "粒度未实现（本版只支持 module 级装配）",
+      "fix": "把 granularity.paragraph/slot 置 false，或等待支持该层级的版本"
+    },
+    {
       "code": "NF-VAL-001",
       "severity": "error",
       "exit": 1,

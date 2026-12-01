@@ -71,11 +71,18 @@ fn plan_steps(plan: &Value) -> Result<Vec<Value>, CoreError> {
             .with_message("计划没有 step，无法执行")
             .with_exit(1));
     }
-    let limit = crate::limits::limits().run_max_steps;
-    if steps.len() as u64 > limit {
-        return Err(CoreError::new("NF-ASM-008")
-            .with_message(format!("step 数 {} 超过上限 {limit}", steps.len()))
-            .with_exit(1));
+    // 粒度开关：本版只实现 module 级；paragraph/slot 置 true 必须 fail-closed，
+    // 不许静默忽略（否则用户以为切了深度，产物却没变）。
+    if let Some(g) = plan.get("granularity") {
+        for level in ["paragraph", "slot"] {
+            if g.get(level).and_then(|v| v.as_bool()).unwrap_or(false) {
+                return Err(CoreError::new("NF-ASM-013")
+                    .with_message(format!(
+                        "粒度 {level} 尚未实现（本版只支持 module 级装配）；请置 false 或等待后续版本"
+                    ))
+                    .with_exit(3));
+            }
+        }
     }
     Ok(steps)
 }

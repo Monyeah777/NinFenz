@@ -40,7 +40,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `protocol-validate` | `pack`: nf-protocol-pack/1 | `nf-validate-report/1` | 结构/引用 → 1 |
 | `protocol-render` | `pack`, `values`: {field_id: value} | `{clauses:[{id, text}], warnings:[...]}` | 缺必填 → NF-PRT-003 (1)；未知占位符 → NF-PRT-004 (1)；规则不满足 → NF-PRT-005 语义（1） |
 | `graph-validate` | `graph`: nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点） | `nf-validate-report/1`（L0+L1） | 失败 → 1（/2 结构错 NF-ASM-006/007） |
-| `graph-compile` | `graph`（/1 或 /2）, `spec?`（用于 slots 推导） | `nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance） | 校验失败 → 1 |
+| `graph-compile` | `graph`（/1 或 /2）, `spec?`（用于 slots 推导）, `granularity?`（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`） | `nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity） | 校验失败 → 1；未知粒度键/非布尔 → 2（NF-E-003） |
 | `spec-validate` | `spec`: nf-md-spec/1 | `nf-validate-report/1` | 失败 → 1 |
 | `prompt-compile` | `spec`: nf-md-spec/1, `inputs?`: {slot: str}, `style?`, `lang?` | `nf-prompt-pack/1` | spec 非法/空 slots/素材含绝对路径或密钥/bundle 超限 → NF-AI-003 (1)；inputs 未知槽位 → NF-AI-004 (1) |
 | `license-verify` | `code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0） | `nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`） | **恒 0**：valid=false 不是协议错误（无授权 ≠ 产物校验失败） |

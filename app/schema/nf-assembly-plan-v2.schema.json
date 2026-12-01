@@ -164,6 +164,27 @@
     },
     "provenance": {
       "$ref": "#/$defs/provenance"
+    },
+    "granularity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "paragraph",
+        "slot"
+      ],
+      "description": "装配深度开关：module 默认 true；paragraph/slot 为预留层，置 true 时执行器必须 fail-closed（NF-ASM-013）",
+      "properties": {
+        "module": {
+          "type": "boolean"
+        },
+        "paragraph": {
+          "type": "boolean"
+        },
+        "slot": {
+          "type": "boolean"
+        }
+      }
     }
   },
   "$defs": {

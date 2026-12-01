@@ -105,6 +105,20 @@
       "schema": "nf-assembly-plan-v2",
       "violated": "step.executor 必须是 module/operation/gate 之一"
     },
+    "invalid/nf-assembly-plan-v2/inv-granularity-missing-slot.json": {
+      "codes": [
+        "NF-ASM-008"
+      ],
+      "schema": "nf-assembly-plan-v2",
+      "violated": "granularity 三个键必须齐（module/paragraph/slot）"
+    },
+    "invalid/nf-assembly-plan-v2/inv-granularity-non-bool.json": {
+      "codes": [
+        "NF-ASM-008"
+      ],
+      "schema": "nf-assembly-plan-v2",
+      "violated": "granularity 值必须是布尔"
+    },
     "invalid/nf-assembly-plan-v2/inv-missing-provenance.json": {
       "codes": [
         "NF-ASM-008"
