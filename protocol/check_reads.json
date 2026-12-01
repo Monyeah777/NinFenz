@@ -1,0 +1,496 @@
+{
+  "checks": {
+    "1": {
+      "always_run": false,
+      "reads": [
+        "03_管线库/P00_通用文档生成管线.md",
+        "03_管线库/P01_标准管线.md",
+        "03_管线库/P90_结构装配管线.md",
+        "04_模块库/世界类/M08_环境状态.md",
+        "04_模块库/事件类/M06_流程状态机.md",
+        "04_模块库/事件类/M12_模板检索库.md",
+        "04_模块库/事件类/M13_实体交互.md",
+        "04_模块库/事件类/M20_知识条目库.md",
+        "04_模块库/事件类/M22_事件编排.md",
+        "04_模块库/技术文档类/M90_结构装配.md",
+        "04_模块库/通用类/M00_数据槽总线.md",
+        "04_模块库/通用类/M10_节拍推进.md",
+        "04_模块库/通用类/M23_可见性边界.md",
+        "04_模块库/通用类/M24_规则组合.md",
+        "04_模块库/通用类/M50_调度器.md",
+        "04_模块库/通用类/M80_输出质检门.md",
+        "05_资产库/README.md",
+        "05_资产库/用户自定义"
+      ]
+    },
+    "10": {
+      "always_run": false,
+      "reads": [
+        "community/校园情感领域包/README.md",
+        "community/校园情感领域包/modules/M22_三冲动驱动.md",
+        "community/西幻生存领域包/assets/01_职业成长与基础属性_JOB.md",
+        "community/西幻生存领域包/assets/20_世界知识_WORLD_KNOWLEDGE.md"
+      ]
+    },
+    "11": {
+      "always_run": false,
+      "reads": [
+        "scripts/reconcile_assets.sh"
+      ]
+    },
+    "12": {
+      "always_run": false,
+      "reads": [
+        "desktop/src",
+        "desktop/tests",
+        "desktop/tests/__init__.py",
+        "scripts/verify_tests.py"
+      ]
+    },
+    "13": {
+      "always_run": false,
+      "reads": [
+        "desktop/src/core/registry.json"
+      ]
+    },
+    "14": {
+      "always_run": false,
+      "reads": [
+        "03_管线库/*.md",
+        "04_模块库/*/*.md",
+        "community/*",
+        "community/*/",
+        "community/*/modules/*.md",
+        "community/AI人力资源与招聘域包",
+        "community/AI保险域包",
+        "community/AI农业域包",
+        "community/AI制药与生物域包",
+        "community/AI制造业域包",
+        "community/AI医疗健康域包",
+        "community/AI政务与公共事务域包",
+        "community/AI教育域包",
+        "community/AI法律与合规域包",
+        "community/AI能源与电力域包",
+        "community/AI金融投研与风控域包",
+        "community/AI食品与餐饮域包",
+        "community/三维与世界模型域包",
+        "community/上下文工程与长上下文域包",
+        "community/世界书与设定库域包",
+        "community/个人助理与日常生活域包",
+        "community/交通与出行域包",
+        "community/产业与商业落地域包",
+        "community/代码与软件工程域包",
+        "community/代码大模型域包",
+        "community/代码审查与缺陷检测域包",
+        "community/代码生成与补全域包",
+        "community/企业培训与组织学习域包",
+        "community/传媒与新闻域包",
+        "community/信息抽取与结构化域包",
+        "community/具身智能与机器人域包",
+        "community/内容分发与社区运营域包",
+        "community/内容改写与风格迁移域包",
+        "community/分类与情感分析域包",
+        "community/参数高效微调域包",
+        "community/可观测性成本与可靠性域包",
+        "community/可解释性与审计域包",
+        "community/合成数据生成域包",
+        "community/合规与监管域包",
+        "community/向量库与检索管线域包",
+        "community/图像生成与编辑域包",
+        "community/图像生成与视觉创作域包",
+        "community/图像生成与视觉设计域包",
+        "community/多智能体协同域包",
+        "community/多模态大模型域包",
+        "community/多语翻译与本地化域包",
+        "community/多轮对话与角色扮演域包",
+        "community/大语言模型域包",
+        "community/安全与对齐域包",
+        "community/对话与客服域包",
+        "community/对齐与偏好优化域包",
+        "community/嵌入与检索表示域包",
+        "community/平台与基础设施域包",
+        "community/建筑与房地产域包",
+        "community/开源与开发者生态域包",
+        "community/强化学习与决策域包",
+        "community/推理优化与加速域包",
+        "community/推理服务与部署域包",
+        "community/推荐排序与广告域包",
+        "community/提示工程与指令设计域包",
+        "community/提示工程与提示模板域包",
+        "community/搜索与信息聚合域包",
+        "community/摘要与信息压缩域包",
+        "community/数字人与虚拟形象域包",
+        "community/数学与形式化推理域包",
+        "community/数据分析与决策支持域包",
+        "community/数据分析与表格理解域包",
+        "community/数据标注与标注质量域包",
+        "community/数据采集与清洗域包",
+        "community/文旅与酒店域包",
+        "community/文本生成与创作域包",
+        "community/文档解析与版面理解域包",
+        "community/智能体与工作流编排域包",
+        "community/智能体框架与工具调用域包",
+        "community/机器翻译与本地化域包",
+        "community/校园情感领域包",
+        "community/模型运营与成本域包",
+        "community/测试与用例生成域包",
+        "community/游戏与互动娱乐域包",
+        "community/版权与知识产权域包",
+        "community/物流与供应链域包",
+        "community/监督微调域包",
+        "community/知识管理与检索增强域包",
+        "community/知识问答与检索增强域包",
+        "community/科研与实验域包",
+        "community/端侧与边缘小模型域包",
+        "community/红队越狱与安全测试域包",
+        "community/组合包-受监管行业",
+        "community/组合包-数据管线",
+        "community/组合包-检索栈",
+        "community/组合包-轻混与保险",
+        "community/编辑校对与出版域包",
+        "community/西幻生存领域包",
+        "community/视觉模型域包",
+        "community/视频生成与剪辑域包",
+        "community/视频生成与理解域包",
+        "community/视频生成与自动剪辑域包",
+        "community/角色扮演与角色卡域包",
+        "community/记忆体与个性化域包",
+        "community/评测与基准域包",
+        "community/评测基准与排行榜域包",
+        "community/语音合成与配音域包",
+        "community/语音识别与合成域包",
+        "community/语音转写与会议记录域包",
+        "community/长文本与小说创作域包",
+        "community/隐私与数据治理域包",
+        "community/零售与电商域包",
+        "community/音频与音乐生成域包",
+        "community/音频音乐与语音域包",
+        "community/预测异常与风险域包",
+        "community/预训练与继续预训练域包",
+        "desktop/src/core/registry.json"
+      ]
+    },
+    "15": {
+      "always_run": false,
+      "reads": [
+        "community/*",
+        "community/*/",
+        "desktop/src/core/registry.json"
+      ]
+    },
+    "16": {
+      "always_run": false,
+      "reads": [
+        "04_模块库/世界类/M08_环境状态.md",
+        "04_模块库/事件类/M06_流程状态机.md",
+        "04_模块库/事件类/M12_模板检索库.md",
+        "04_模块库/事件类/M13_实体交互.md",
+        "04_模块库/事件类/M20_知识条目库.md",
+        "04_模块库/事件类/M22_事件编排.md",
+        "04_模块库/技术文档类/M90_结构装配.md",
+        "04_模块库/通用类/M00_数据槽总线.md",
+        "04_模块库/通用类/M10_节拍推进.md",
+        "04_模块库/通用类/M23_可见性边界.md",
+        "04_模块库/通用类/M24_规则组合.md",
+        "04_模块库/通用类/M50_调度器.md",
+        "04_模块库/通用类/M80_输出质检门.md",
+        "community/*/",
+        "community/*/modules/*.md",
+        "desktop/src",
+        "desktop/src/core/registry.json"
+      ]
+    },
+    "17": {
+      "always_run": false,
+      "reads": [
+        "desktop/tests"
+      ]
+    },
+    "18": {
+      "always_run": false,
+      "reads": [
+        "desktop/tests"
+      ]
+    },
+    "19": {
+      "always_run": false,
+      "reads": [
+        "desktop/tests"
+      ]
+    },
+    "2": {
+      "always_run": false,
+      "reads": [
+        "04_模块库/事件类/M22_事件编排.md",
+        "04_模块库/通用类/M10_节拍推进.md"
+      ]
+    },
+    "20": {
+      "always_run": false,
+      "reads": [
+        "04_模块库/*/*.md",
+        "community/*/modules/*.md"
+      ]
+    },
+    "21": {
+      "always_run": false,
+      "reads": [
+        "desktop/tests"
+      ]
+    },
+    "22": {
+      "always_run": false,
+      "reads": [
+        "desktop/tests"
+      ]
+    },
+    "23": {
+      "always_run": true,
+      "reads": []
+    },
+    "24": {
+      "always_run": true,
+      "reads": []
+    },
+    "25": {
+      "always_run": true,
+      "reads": []
+    },
+    "26": {
+      "always_run": true,
+      "reads": []
+    },
+    "27": {
+      "always_run": true,
+      "reads": []
+    },
+    "28": {
+      "always_run": false,
+      "reads": [
+        "protocol/schema"
+      ]
+    },
+    "29": {
+      "always_run": true,
+      "reads": []
+    },
+    "3": {
+      "always_run": true,
+      "reads": []
+    },
+    "30": {
+      "always_run": false,
+      "reads": [
+        "community/*/protocol.yaml",
+        "desktop/src/core/registry.json",
+        "protocol/EXTENSION.md",
+        "protocol/schema"
+      ]
+    },
+    "31": {
+      "always_run": true,
+      "reads": []
+    },
+    "32": {
+      "always_run": true,
+      "reads": []
+    },
+    "33": {
+      "always_run": false,
+      "reads": [
+        "protocol/score_baseline.json",
+        "results/interop/*.json"
+      ]
+    },
+    "34": {
+      "always_run": false,
+      "reads": [
+        "docs/agent/agent_组装指令包_v0.2.md",
+        "library/INDEX.md"
+      ]
+    },
+    "35": {
+      "always_run": false,
+      "reads": [
+        "desktop/tests/fixtures/fixes/fix_cases.json",
+        "desktop/tests/test_invalid_corpus.py"
+      ]
+    },
+    "36": {
+      "always_run": true,
+      "reads": []
+    },
+    "37": {
+      "always_run": false,
+      "reads": [
+        "scripts/check37_knowledge.py"
+      ]
+    },
+    "38": {
+      "always_run": false,
+      "reads": [
+        "scripts/fde_sample_run.py",
+        "scripts/geo_export.py",
+        "scripts/interop_thirdparty_kit.py"
+      ]
+    },
+    "39": {
+      "always_run": false,
+      "reads": [
+        "docs/quickstart.md",
+        "engine/dotnet/**/obj",
+        "engine/rust/.gitignore",
+        "engine/rust/target",
+        "scripts/nf",
+        "scripts/nf.py",
+        "scripts/quickstart_check.sh",
+        "tui/_surface.py"
+      ]
+    },
+    "4": {
+      "always_run": false,
+      "reads": [
+        "04_模块库/通用类/M23_可见性边界.md"
+      ]
+    },
+    "40": {
+      "always_run": true,
+      "reads": []
+    },
+    "41": {
+      "always_run": true,
+      "reads": []
+    },
+    "42": {
+      "always_run": true,
+      "reads": []
+    },
+    "43": {
+      "always_run": true,
+      "reads": []
+    },
+    "44": {
+      "always_run": false,
+      "reads": [
+        "spec/intents/sample-document.json"
+      ]
+    },
+    "45": {
+      "always_run": true,
+      "reads": []
+    },
+    "46": {
+      "always_run": true,
+      "reads": []
+    },
+    "47": {
+      "always_run": true,
+      "reads": []
+    },
+    "48": {
+      "always_run": true,
+      "reads": []
+    },
+    "49": {
+      "always_run": false,
+      "reads": [
+        "results/independence.json",
+        "scripts/check_independence.py"
+      ]
+    },
+    "5": {
+      "always_run": false,
+      "reads": [
+        "04_模块库/通用类/M80_输出质检门.md"
+      ]
+    },
+    "50": {
+      "always_run": true,
+      "reads": []
+    },
+    "51": {
+      "always_run": true,
+      "reads": []
+    },
+    "52": {
+      "always_run": true,
+      "reads": []
+    },
+    "53": {
+      "always_run": true,
+      "reads": []
+    },
+    "54": {
+      "always_run": false,
+      "reads": [
+        "results/cq/cq6_baseline.json",
+        "results/cq/cq6_scorecard.json"
+      ]
+    },
+    "55": {
+      "always_run": false,
+      "reads": [
+        "results/self_audit/S0-S15.json"
+      ]
+    },
+    "56": {
+      "always_run": false,
+      "reads": [
+        "results/crosscheck/report.json"
+      ]
+    },
+    "57": {
+      "always_run": false,
+      "reads": [
+        "community/校园情感领域包",
+        "community/西幻生存领域包",
+        "protocol/keywords.json",
+        "scripts/nf.py",
+        "scripts/verify_cache.py",
+        "scripts/verify_fast.py"
+      ]
+    },
+    "6": {
+      "always_run": false,
+      "reads": [
+        "05_资产库/README.md"
+      ]
+    },
+    "7": {
+      "always_run": false,
+      "reads": [
+        "community/校园情感领域包",
+        "community/校园情感领域包/README.md",
+        "community/校园情感领域包/assets",
+        "community/校园情感领域包/modules",
+        "community/校园情感领域包/pipelines/P02_校园情感流管线.md",
+        "community/西幻生存领域包",
+        "community/西幻生存领域包/README.md",
+        "community/西幻生存领域包/assets",
+        "community/西幻生存领域包/modules",
+        "community/西幻生存领域包/pipelines/P03_西幻生存流管线.md"
+      ]
+    },
+    "8": {
+      "always_run": true,
+      "reads": []
+    },
+    "9": {
+      "always_run": false,
+      "reads": [
+        "community/校园情感领域包/README.md",
+        "community/校园情感领域包/assets/ATTR_TEMPLATES.md",
+        "community/校园情感领域包/assets/EMOTION_WHEEL.md",
+        "community/校园情感领域包/assets/LOCATIONS.md",
+        "community/西幻生存领域包/README.md",
+        "community/西幻生存领域包/assets/01_职业成长与基础属性_JOB.md",
+        "community/西幻生存领域包/assets/20_世界知识_WORLD_KNOWLEDGE.md"
+      ]
+    }
+  },
+  "schema": "nf-check-reads/1",
+  "source": {
+    "file": "verify.sh",
+    "sha256": "8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1"
+  }
+}
