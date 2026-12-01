@@ -8,6 +8,7 @@ pub mod import_ops;
 pub mod license;
 pub mod pack;
 pub mod project;
+pub mod recall;
 pub mod run;
 pub mod protocol;
 pub mod spec;
@@ -247,6 +248,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "assemble-resume" => run::assemble_resume(req),
         "assemble-rollback" => run::assemble_rollback(req),
         "assemble-inspect" => run::assemble_inspect(req),
+        "module-recall" => recall::module_recall(req),
         "macro-validate" => crate::macros::validate_op(req),
         "macro-plan" => crate::macros::plan_op(req),
         "source-add" => crate::source::add_op(req),

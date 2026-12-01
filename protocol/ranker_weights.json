@@ -1,0 +1,11 @@
+{
+  "schema": "nf-ranker-weights/1",
+  "version": "ranker-v0",
+  "weights": {
+    "context": 450,
+    "freq": 250,
+    "success": 200,
+    "recency": 100
+  },
+  "note": "C2 排序 v0：线性加权，四项权重之和必须为 1000（核心 fail-closed 校验）。只有可解释信号，不引入 ML；同输入 + 同版本必然复算出同一排序。改权重必须同时升 version，否则历史计划不可复算。"
+}

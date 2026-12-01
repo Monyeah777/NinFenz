@@ -51,7 +51,7 @@ READ_OPS = frozenset({
     "schema-induce", "sdir-diff", "sdir-validate", "export-accessible", "compose-render",
     "source-chain-verify", "source-verify", "spec-validate",
     "template-induce", "trust-root-verify", "validate", "zero-slice",
-    "assemble-inspect",
+    "assemble-inspect", "module-recall",
 })
 
 #: 落盘 / 生成件 / 改状态：调用即可能写文件（含 out_dir、append、apply、import 一族）。

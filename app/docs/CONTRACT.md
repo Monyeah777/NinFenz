@@ -201,6 +201,22 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 - 边界（W3 内不做）：真实模块装配/导出仍由 `assemble`/`export` 承担；本执行器先钉**状态机与可复算工件**，
   内容执行面在后续版本接入。
 
+### 5.14 召回与排序 v0（`module-recall`，C1/C2）
+
+- 输入：`need`（需求文本）+ `pipeline` + `assets[]`；模块来源二选一——内联 `modules[]`（`nf-module/1`）
+  或 `pack_root` 下的 `modules/*.json`；`history[]` 可选（`{module, uses, wins, recent_rank?}`）。
+- 硬过滤：`accepts.pipelines`（`*` 通配）与 `accepts.assets`（`*` 通配）；不合者进 `rejected[]`
+  并给一行理由，**不静默丢弃**。
+- 排序信号只有四项，全部可解释：`context`（需求词元命中；ASCII 词 + 汉字二元组）、`freq`（同管线用过几次）、
+  `success`（成功占比）、`recency`（最近排序）。权重来自 `protocol/ranker_weights.json`（编译期内嵌，
+  和必须为 1000，否则 `NF-E-002` (3)），版本与摘要进结果。
+- 分数是 **0–1000 的整数**（定点，禁浮点——canonical 本来就禁浮点）；并列按模块 id 升序，输入顺序不影响结果。
+- **缺信号要报**：没有 `history` 时 `signals_missing` 列出 `freq/success/recency`，候选的 `signals` 只含
+  `context`。不拿 0 冒充「跑过但没成功」——这两件事在排序里必须能分开。
+- `limit` 默认 20、上限 20；越界 `NF-E-003` (2)。候选模块不过 `nf-module/1` → `NF-E-002` (3)（不跳过坏模块）。
+- 计划侧：`graph-compile` 接受 `ranker_version`（`^ranker-v[0-9]+$`，仅 v2），写进
+  `plan.settings.ranker_version` 并纳入计划摘要；同一 ranker 版本才能复算出同一份候选顺序。
+
 ## 6. 安全纪律（A0 冻结）
 
 - 解析：zip slip / zip bomb / symlink / YAML bomb / XML entity / JSON depth / 大小上限——默认全拒并给 NF-SEC 错误码；负例进 `app/tests/test_security_negative.py`。

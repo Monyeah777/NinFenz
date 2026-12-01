@@ -134,6 +134,14 @@ pub(crate) fn reachable_stage(graph: &Value, module_node: &str) -> Option<String
     None
 }
 
+/// `ranker-v0` 这类版本串：只认 ranker-v + 数字，避免把自由文本写进计划摘要。
+fn valid_ranker_version(v: &str) -> bool {
+    match v.strip_prefix("ranker-v") {
+        Some(rest) => !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()),
+        None => false,
+    }
+}
+
 pub fn graph_compile(req: &Value) -> OpOutcome {
     let graph = req_value(req, "graph")?;
     let is_v2 = crate::schema::auto_name("nf-pipeline-graph", graph)
@@ -408,6 +416,15 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
         "settings": {"seed": seed},
     });
     if is_v2 {
+        // C2：召回/排序版本随计划走——同一 ranker 版本才能复算出同一份候选顺序。
+        if let Some(rv) = crate::ops::opt_str(req, "ranker_version")? {
+            if !valid_ranker_version(rv) {
+                return Err(crate::ops::usage(format!(
+                    "ranker_version 非法：{rv}（须 ranker-v<数字>）"
+                )));
+            }
+            plan["settings"]["ranker_version"] = Value::String(rv.to_string());
+        }
         plan["granularity"] = granularity.clone();
         plan["provenance"] = json!({
             "graph_digest": graph_digest,

@@ -1,0 +1,3 @@
+type: feat
+note: C1/C2 召回与排序 v0：新增 core op `module-recall`——按 accepts.pipelines/assets 硬过滤（拒绝带一行理由，不静默丢），四项可解释信号（上下文词命中/同管线频次/成功率/近期）线性加权，分数为 0–1000 定点整数（禁浮点），并列按 id 升序；权重 `protocol/ranker_weights.json`（编译期内嵌，和必须 1000，版本与摘要进结果）；没有 history 就列 signals_missing，不用 0 冒充「跑过但没成功」；展示词按位置贪心取不重叠项（去掉「品简」这类跨词碎片）。C2 侧：`plan/2.settings.ranker_version`（^ranker-v[0-9]+$）由 graph-compile 写入并进摘要。随包补 8 个 nf-module 声明（creator-pack 1.0.0 → 1.1.0，items 8 → 16，含图里引用的 mod-slice/mod-gate，check 增「模块过 schema + 图引用不悬空」）。Rust 新增 10 条 recall + 2 条 graph 用例，Python 新增 4 条契约用例，夹具补 plan/2 正例 1 反例 1，nf-tools 重生成（op 100、副作用 none 57）
+surface: app/core

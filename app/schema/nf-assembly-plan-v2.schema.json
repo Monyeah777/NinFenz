@@ -156,6 +156,11 @@
       "properties": {
         "seed": {
           "type": "integer"
+        },
+        "ranker_version": {
+          "type": "string",
+          "pattern": "^ranker-v[0-9]+$",
+          "description": "产生本计划的召回/排序版本（C2）；固定版本才可复算候选顺序，缺省表示计划不是由召回产生的"
         }
       }
     },

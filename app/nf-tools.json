@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 99,
-  "documented_count": 83,
+  "count": 100,
+  "documented_count": 84,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 56,
+    "none": 57,
     "fs_write": 43,
     "unknown": 0
   },
@@ -734,11 +734,12 @@
       "request_fields": [
         "graph",
         "spec",
-        "granularity"
+        "granularity",
+        "ranker_version"
       ],
-      "request": "`graph`（/1 或 /2）, `spec?`（用于 slots 推导）, `granularity?`（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`）",
+      "request": "`graph`（/1 或 /2）, `spec?`（用于 slots 推导）, `granularity?`（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`）, `ranker_version?`（/2 专用：`ranker-v<数字>`，写进 settings 并入摘要）",
       "result": "`nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity）",
-      "exit": "校验失败 → 1；未知粒度键/非布尔 → 2（NF-E-003）",
+      "exit": "校验失败 → 1；未知粒度键/非布尔/ranker_version 非法 → 2（NF-E-003）",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -916,6 +917,28 @@
       "request": "`from_schema,to_schema` / `plan,doc,created_at,confirm?`",
       "result": "`nf-migration/1` / `nf-migration-result/1`",
       "exit": "不可逆未确认 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "module-recall",
+      "documented": true,
+      "request_fields": [
+        "need",
+        "pipeline",
+        "assets",
+        "modules",
+        "pack_root",
+        "history",
+        "limit"
+      ],
+      "request": "`need`, `pipeline`, `assets`?, `modules`? 或 `pack_root`?, `history`?, `limit`?（默认 20，上限 20）",
+      "result": "`nf-module-recall/1`（candidates[] 带 score/signals/reason + rejected[]）",
+      "exit": "缺 need/pipeline 或 limit 越界 → NF-E-003 (2)；模块不过 nf-module → NF-E-002 (3)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1691,5 +1714,5 @@
       ]
     }
   ],
-  "digest": "db5c1d16072413e7da128ca0934398ac7670a1c08b8dcb039a79d41421390a49"
+  "digest": "1b46e8318dc0196daeda85160f58431250c263f398dfb5824fbb9b71bb19cc39"
 }
