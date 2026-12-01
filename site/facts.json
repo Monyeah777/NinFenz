@@ -38,21 +38,27 @@
     "canonical_name": "NinFenz",
     "short_name": "NF",
     "zh_name": "宁封子",
-    "kind": "content contract layer（内容契约层）",
-    "definition_zh": "宁封子（NinFenz，简称 NF）是内容契约层（content contract layer）：用「协议 + 确定性门禁 + 可验证产物」把「AI 稳定产出长内容」变成可装载、可质检、可复现的工程；协议本体域中立、模型无关，叙事只是官方第一个域包。",
-    "definition_en": "NinFenz (NF) is a content contract layer: a protocol plus deterministic gates plus verifiable artifacts, so AI long-form output can be loaded, checked and reproduced. The protocol is domain-neutral and model-agnostic; narrative is only the first official domain pack.",
+    "kind": "content production base（内容生产底座）",
+    "definition_zh": "宁封子（NinFenz，简称 NF）是内容生产的底座：把「写长内容」从个体手艺变成可装载、可批量、可复用的规范装配——素材切片进槽位，模块与管线按契约装配成稿，产物多格式导出，质量门禁兜底。主业是规范组装生产，审计与回执只是兜底；协议与资产域中立、模型无关、不绑定任何外部平台。",
+    "definition_en": "NinFenz (NF) is the base layer for content production: it turns long-form writing from a personal craft into loadable, batchable, reusable spec-driven assembly (assets into slots, modules and pipelines assembling the draft, multi-format export, gates as a safety net). Production is the main job; audit and receipts are only the fallback. The protocol and assets are domain-neutral, model-agnostic, and bound to no external platform.",
     "is_not": [
       "模型 (a model)",
       "提示词模板集 (a prompt-template collection)",
       "厂商 SDK (a vendor SDK)",
-      "托管服务 (a hosted service)"
+      "托管服务 (a hosted service)",
+      "审计/合规工具 (an audit or compliance tool — audit is only the fallback)",
+      "某个平台的分发器 (a distributor for any single platform)"
     ],
     "aliases": [
       "NinFenz",
       "NF",
       "宁封子",
       "content contract layer",
-      "内容契约层"
+      "内容契约层",
+      "content production base",
+      "内容生产底座",
+      "content harness",
+      "离线内容运行时"
     ],
     "license": "MIT",
     "app_license": "PolyForm-Noncommercial-1.0.0 for app/android/** (noncommercial use free; commercial use needs permission); protocol and engine remain MIT",
@@ -145,10 +151,10 @@
     "mcp_registry": "https://registry.modelcontextprotocol.io/v0/servers?search=NinFenz"
   },
   "citation": {
-    "plain": "NinFenz（NF）— 内容契约层，Monyeah777，MIT，https://github.com/Monyeah777/NinFenz",
-    "apa": "Monyeah777. (2026). NinFenz (宁封子): a content contract layer [Computer software]. MIT. https://ninfenz.dev/",
-    "bibtex": "@software{ninfenz, title = {NinFenz (宁封子) - content contract layer}, author = {Monyeah777}, year = {2026}, url = {https://ninfenz.dev/}, license = {MIT}, note = {verify v2.35 · check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107}}",
-    "quote_verbatim_zh": "宁封子（NinFenz，简称 NF）是内容契约层（content contract layer）：用「协议 + 确定性门禁 + 可验证产物」把「AI 稳定产出长内容」变成可装载、可质检、可复现的工程。"
+    "plain": "NinFenz（NF）— 内容生产底座，Monyeah777，MIT，https://github.com/Monyeah777/NinFenz",
+    "apa": "Monyeah777. (2026). NinFenz (宁封子): a content production base [Computer software]. MIT. https://ninfenz.dev/",
+    "bibtex": "@software{ninfenz, title = {NinFenz (宁封子) - content production base}, author = {Monyeah777}, year = {2026}, url = {https://ninfenz.dev/}, license = {MIT}, note = {verify v2.35 · check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107}}",
+    "quote_verbatim_zh": "宁封子（NinFenz，简称 NF）是内容生产的底座：把「写长内容」从个体手艺变成可装载、可批量、可复用的规范装配；主业是规范组装生产，审计与回执只是兜底。"
   },
   "limits": {
     "gates_scope": "结构与可复现；不管文笔好坏",

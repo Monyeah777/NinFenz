@@ -62,7 +62,9 @@ Details: `tui/README.md`.
 
 > Protocol and engine: MIT · Android app: source-available under PolyForm Noncommercial 1.0.0 · please cite the source when deriving/referencing
 
-**In one sentence**: NF is a **content contract layer** — it defines the protocols, quality gates and asset standards for "AI reliably produces long-form content"; narrative is only the first official domain package, while the protocol itself is domain-neutral and model-agnostic.
+**In one sentence**: NF is the **base layer for content production** — it turns long-form writing from a personal craft into loadable, batchable, reusable spec-driven assembly (assets into slots, modules and pipelines assemble the draft, multi-format export, gates as a safety net). Production is the main job; audit and receipts are only the fallback. The protocol and assets are domain-neutral, model-agnostic and bound to no external platform.
+
+Layered view: **base layer (this repo: protocol / modules / pipelines / assets / gates) → execution-and-verdict plane → work surface**. Clients on the work surface (CLI / TUI / Android / MCP) only consume the base layer; they never rebuild it.
 
 **Aliases & keywords**: NF · NinFenz · 宁封子 · content contract layer · spec-driven content factory · long-form content generation · assembly-based content production · module/pipeline/asset · quality gate · domain pack · MCP.
 
@@ -115,7 +117,7 @@ AI assembly:
 
 ### FAQ
 
-- **What is NF?** A content contract layer: protocols + quality gates + asset standards that make "AI reliably produces long-form content" loadable, checkable and reproducible.
+- **What is NF?** A content production base: assets → slots → assembly → gates → multi-format output, turning long-form production into loadable, batchable, reusable assembly. Audit and receipts are the fallback, not the product.
 - **Is NF an MCP server?** Not necessarily — protocols and assets are plain text, so a clone or a raw link is enough; `nf serve` adds an MCP surface.
 - **Which models are supported?** Model-agnostic: any text-capable AI can assemble and load the protocols; nothing is bound to a vendor or a connection protocol.
 - **Does it need network access?** No. The repository is markdown source; `bash verify.sh` is local-only and runs offline.

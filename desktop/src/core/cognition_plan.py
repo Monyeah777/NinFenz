@@ -31,7 +31,7 @@ SLICES: tuple[dict[str, Any], ...] = (
      "q": "{topic} 到底是什么？它的边界在哪、同义词与反义词是什么",
      "terms_zh": ["{topic} 定义", "{topic} 是什么", "{topic} 边界"],
      "terms_en": ["{topic_en} definition", "{topic_en} what is"],
-     "ops": ["rg -n '{topic}' <repo>", "site:zhihu.com {topic}"],
+     "ops": ["rg -n '{topic}' <repo>", "site:example.com {topic}"],
      "methods": ["M1", "M3"], "evidence": ["一手定义来源（标准/论文/代码行号）"],
      "falsifier": "若两个一手来源对定义互相矛盾，则该片的定义不成立，须先裁决"},
     {"id": "S2", "title": "机制与数据流",

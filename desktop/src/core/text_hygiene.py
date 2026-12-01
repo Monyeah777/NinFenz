@@ -5,7 +5,9 @@
 ② 工作区行尾漂移（同一文件在 Windows 检出为 CRLF、Linux 为 LF）；
 ③ 标识面同形/隐形字符（UTS #39）——全角字母、零宽字符、NBSP 会让「看起来同名的两个键」
    在机器侧不相等（事件名已有 ASCII 蛇形词法纪律，模块 id / 资产键 / JSON 键尚无词法门）；
-④ Unicode 规范化形态（UAX #15）——NFD/NFC 两种写法在不同文件系统上所指不同。
+④ Unicode 规范化形态（UAX #15）——NFD/NFC 两种写法在不同文件系统上所指不同；
+⑤ 外部平台名混入产品面（2026-11-30 作者裁决：底座域中立、不绑定任何外部平台）——
+   产品命名 / 默认资产 / 对外文案里出现具体平台名即判红；第三方资料目录豁免。
 
 落点纪律（ADR-0002 门禁不注水）：不新增 check 序号，语义并入 check33「新面汇总」。
 本模块纯只读、纯 stdlib、确定性（同输入同输出）。
@@ -30,6 +32,14 @@ EXCLUDE_FILES = {"_cov_tmp.json"}
 #: 排除的二进制扩展（内容哨兵为主，这里只做快速跳过）
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".ico", ".gif", ".gz", ".zip", ".pdf",
               ".woff", ".woff2", ".ttf", ".so", ".dll", ".exe"}
+
+#: 外部平台名黑白名单（作者裁决 2026-11-30）：底座不绑定任何外部平台，
+#: 产品命名 / 默认资产 / 对外文案出现具体平台名即判红。用转义书写，避免本文件自命中。
+PLATFORM_NAMES = ("\u516c\u4f17\u53f7", "\u5c0f\u7ea2\u4e66", "\u77e5\u4e4e",
+                  "wechat", "xiaohongshu", "zhihu")
+#: 豁免面：第三方参考资料（外部文档原样收存，不代表产品口径）
+PLATFORM_EXEMPT_PREFIX = ("docs/reference/external/",
+                          "desktop/src/core/text_hygiene.py")
 
 #: 标识面允许的字符（额外允许 CJK 统一表意汉字：类内段 id 的既有形态）
 #: `$` / `@` = JSON Schema、JSON-LD 保留键前缀（`$schema` / `@context` / `@id`）；
@@ -245,6 +255,19 @@ def _crlf_patterns(root: str) -> List[str]:
     return patterns
 
 
+def platform_issue(rel: str, text: str) -> str:
+    """产品面出现外部平台名 → 判红（第三方资料目录豁免）。"""
+    if rel.startswith(PLATFORM_EXEMPT_PREFIX):
+        return ""
+    low = text.lower()
+    for name in PLATFORM_NAMES:
+        if name.lower() in low:
+            return ("%s 出现外部平台名「%s」（修复指引：底座域中立、不绑定任何外部平台——"
+                    "改用交付形态命名（长文 / 图文卡片 / 问答 之类）；第三方资料请收进 "
+                    "docs/reference/external/）" % (rel, name))
+    return ""
+
+
 def _crlf_declared(rel: str, patterns: List[str]) -> bool:
     return any(fnmatch.fnmatch(rel, pat) for pat in patterns)
 
@@ -273,6 +296,10 @@ def _scan_file(path: str, root: str, issues: List[str],
         issues.append("%s 不是合法 UTF-8：%s（修复指引：RFC 3629 只许 UTF-8——"
                       "重存为 UTF-8 无 BOM）" % (rel, exc))
         return
+    hit = platform_issue(rel, text)
+    if hit:
+        counters["platform"] = counters.get("platform", 0) + 1
+        issues.append(hit)
     if path.endswith(".json"):
         counters["json"] += 1
         _json_issues(rel, text, issues, counters)
