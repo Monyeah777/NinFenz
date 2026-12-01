@@ -4,7 +4,7 @@
 > 说明：一个“能力节点”是一个功能组，组内包含多个细粒度操作；“所有功能”指当前 APP 可达功能面，不等于发布/签名/上架完成。
 > 旧 8 屏中的独立 Protocol / Graph / Assembly 页已不再是主入口，其能力分别并入“创作台”和“交付台”，不重复计数。
 >
-> **v2 硬技术治理（2026-11-24）**：本图 92 节点仍是“当前可达功能面”；另建 112 节点覆盖基线（92 + 12 缺口 + 8 C9）与 24 项硬技术 / 10 条 Frontier Trials。新增 20 节点是治理目标，不代表已实现；0 项硬技术 proven。见 [硬技术治理包](governance/README.md)、[24 项阶梯](governance/HARD_TECH_LADDER.md)、[10 条 Trials](governance/FRONTIER_TRIALS.md)。
+> **v2 硬技术治理（2026-11-24）**：本图 92 节点仍是“当前可达功能面”；另建 112 节点覆盖基线（92 + 12 缺口 + 8 C9）与 24 项硬技术 / 10 条 Frontier Trials。新增 20 节点是治理目标，不代表已实现。24 项硬技术在**合成夹具语料**上有可复跑证据、按治理包口径记为 proven（不等于外部真实文档实测，口径见 [治理包](governance/README.md)）。见 [硬技术治理包](governance/README.md)、[24 项阶梯](governance/HARD_TECH_LADDER.md)、[10 条 Trials](governance/FRONTIER_TRIALS.md)。
 
 ## 1. 能力链总览
 

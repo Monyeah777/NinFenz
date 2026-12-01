@@ -16,6 +16,7 @@ MAP = ROOT / "results/app/FEATURE_CAPABILITY_MAP.md"
 OUT = ROOT / "results/app/governance"
 OUT.mkdir(parents=True, exist_ok=True)
 TODAY = "2026-11-24"
+LF = chr(10)  # 显式 LF：Windows 默认换行转换会让产物与提交态字节不一致
 
 NEW_NODES = {
     "C0-08": ("证据信封与 claim ledger", "C0"),
@@ -320,7 +321,7 @@ registry = {
     "trials": T,
     "summary": summary,
 }
-(OUT / "registry.json").write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+(OUT / "registry.json").write_text(json.dumps(registry, ensure_ascii=False, indent=2) + LF, encoding="utf-8", newline=LF)
 
 # HARD_TECH_LADDER.md
 lines = ["# NF 硬技术能力阶梯（24 项）", "",
@@ -338,7 +339,7 @@ for h in H:
     lines.append(f"- 下一步：{h['next']}")
     lines.append(f"- 映射节点：{', '.join(h['node_ids'])}；Trial：{', '.join(h['trial_ids'])}")
     lines.append("")
-(OUT / "HARD_TECH_LADDER.md").write_text("\n".join(lines), encoding="utf-8")
+(OUT / "HARD_TECH_LADDER.md").write_text(LF.join(lines), encoding="utf-8", newline=LF)
 
 # FRONTIER_TRIALS.md
 lines = ["# NF Frontier Trials（10 条硬挑战）", "",
@@ -349,13 +350,14 @@ for t in T:
 lines += ["", "## 语料", ""]
 for t in T:
     lines.append(f"- {t['id']}：{t['corpus']}")
-(OUT / "FRONTIER_TRIALS.md").write_text("\n".join(lines), encoding="utf-8")
+(OUT / "FRONTIER_TRIALS.md").write_text(LF.join(lines), encoding="utf-8", newline=LF)
 
 # SCORECARDS.md
 proven_n = sum(1 for h in H if h["current_stage"] == "proven")
 unrun_n = sum(1 for t in T if t["status"] == "planned")
 lines = ["# 硬技术记分卡", "",
-         f"> 当前 proven {proven_n}/24；未跑 Trials {unrun_n}/10。proven 只来自 trials/ 下可复算结果。", "",
+         f"> 当前 proven {proven_n}/24；Trials passed {10 - unrun_n}/10。proven 只来自 benchmarks/ 与 trials/ 下的可复算结果。", "",
+         "> 证据语料是脚本生成的合成夹具（bench_*.py / make_pdf.py / hardtech_bench.py），不等于外部真实文档实测。", "",
          "## 六层 × 四项", ""]
 for i in range(1, 7):
     lines.append(f"### H{i}")
@@ -373,7 +375,7 @@ lines += ["", "## 结论", "",
           "- 当前 prototype：" + "/".join(h["id"] for h in H if h["current_stage"] == "prototype"),
           "- 当前 not-started：" + "/".join(h["id"] for h in H if h["current_stage"] == "not-started"),
           f"- 未跑 Trials：{unrun_n}/10"]
-(OUT / "SCORECARDS.md").write_text("\n".join(lines), encoding="utf-8")
+(OUT / "SCORECARDS.md").write_text(LF.join(lines), encoding="utf-8", newline=LF)
 
 # GAP_BACKLOG.md
 p0 = [h for h in H if h.get("priority") == "P0"]
@@ -389,12 +391,13 @@ for h in p1:
     lines.append(f"| {h['id']} | {h['name']} | {h['next']} | {h['threshold']} |")
 lines += ["", f"- P0：{len(p0)} 项；P1：{len(p1)} 项；P2：{sum(1 for h in H if h.get('priority')=='P2')} 项。",
           "- 基本项（C0–C8 中未映射 H 的节点）只做回归，不计入硬技术力。"]
-(OUT / "GAP_BACKLOG.md").write_text("\n".join(lines), encoding="utf-8")
+(OUT / "GAP_BACKLOG.md").write_text(LF.join(lines), encoding="utf-8", newline=LF)
 
 # README
 readme = f"""# NF 硬技术治理包
 
-> 状态：{TODAY}；proven {sum(1 for h in H if h["current_stage"] == "proven")}/24；未跑 Trials {sum(1 for t in T if t["status"] == "planned")}/10。
+> 状态：{TODAY} 建台账；proven {sum(1 for h in H if h["current_stage"] == "proven")}/24、Trials passed {10 - sum(1 for t in T if t["status"] == "planned")}/10。
+> 证据语料：脚本生成的合成夹具（`bench_*.py` / `make_pdf.py` / `hardtech_bench.py`），**不等于外部真实文档实测**；`result_sha256` 绑定盘上提交态字节，重跑证据后必须跑 `rebind`。
 > 目标：用 24 个硬能力 + 10 条 Frontier Trials 证明“别人很难或做不到”的技术力；112 节点只做覆盖基线。
 
 ## 文件
@@ -426,7 +429,7 @@ python app/scripts/hardtech_governance.py coverage
 python -m pytest app/tests/test_hardtech_governance.py -q
 ~~~
 """
-(OUT / "README.md").write_text(readme, encoding="utf-8")
+(OUT / "README.md").write_text(readme, encoding="utf-8", newline=LF)
 
 print(json.dumps(summary, ensure_ascii=False, indent=2))
 print("baseline", len(baseline), "coverage", len(coverage), "H", len(H), "T", len(T))

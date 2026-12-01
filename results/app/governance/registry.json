@@ -1496,7 +1496,7 @@
         "kind": "benchmark",
         "benchmark": "H1.1",
         "result_path": "results/app/governance/benchmarks/H11.json",
-        "result_sha256": "ea70719882a697030ea5056130484dc52c149e7545355cb144f3fee8a4561e51",
+        "result_sha256": "a597f175274fcecc54d2b7b28ee9a797aa064e3d78d44e12c20bf7b72226e94a",
         "run_at": "2026-11-25T02:05:00+08:00",
         "n": 150,
         "summary": "30 份双栏 PDF ×5 页：阅读顺序 1.0；表格 F1 1.0；脚注 1.0；8.15s；0 OOM"
@@ -1533,7 +1533,7 @@
         "kind": "benchmark",
         "benchmark": "H1.2",
         "result_path": "results/app/governance/benchmarks/H12.json",
-        "result_sha256": "fc6ed65439346b1589a92ab8f7d4f074475d8b32dd201ead1bae77009442a35b",
+        "result_sha256": "620e6d9525dd32ae4d2cc2183c47eadfd8da8b3766d885f817cff83eafcea95d",
         "run_at": "2026-11-25T02:15:00+08:00",
         "n": 30,
         "summary": "30/30 账本 features 与真值一致；0 silent loss；page/bbox 100%"
@@ -1568,7 +1568,7 @@
       "evidence": {
         "trial_id": "T02",
         "result_path": "results/app/governance/trials/T02.json",
-        "result_sha256": "5d39ad5d44c4c6d76c44957654327c9d9e26bede946fb818c0ec1b1fb48ba73b",
+        "result_sha256": "9a4271e94412722eac28ac9a6c9b15f8c8e4e9012205a4342675d8b145460e20",
         "run_at": "2026-11-25T00:40:00+08:00",
         "n": 10,
         "summary": "10/10 三源融合：2 处差异全部标记冲突；0 静默覆盖；融合后 SDIR 校验通过"
@@ -1602,7 +1602,7 @@
       "evidence": {
         "trial_id": "T10",
         "result_path": "results/app/governance/trials/T10.json",
-        "result_sha256": "cf974278b812c64e1d56228c7fe6f60daab326c19344a3e757be277de5494921",
+        "result_sha256": "c6d3223dcd0025bfb8e748d0c7d92b47276c1cfeb4f470ede74d1b1caee052eb",
         "run_at": "2026-11-25T01:25:00+08:00",
         "n": 500,
         "summary": "500 页；25/50/75% 断点续传；full/resumed SDIR 同 sha；0 丢失；峰值 13.7MB；构建两次同 sha"
@@ -1639,7 +1639,7 @@
         "kind": "benchmark",
         "benchmark": "H2.1",
         "result_path": "results/app/governance/benchmarks/H21.json",
-        "result_sha256": "00ba85d860eb9492d350e132f0858a598ddc327adbfed5e6a7f7c6a59c751e31",
+        "result_sha256": "85ed760aefc66271d9f61937f870e4f311bd43893037d725e2ce4ac46f4f1049",
         "run_at": "2026-11-25T01:35:00+08:00",
         "n": 30,
         "summary": "30 份 md/docx/epub/pdf 全部入 IR；导出 md 再入 IR，往返 parity 1.0"
@@ -1673,7 +1673,7 @@
       "evidence": {
         "trial_id": "T03",
         "result_path": "results/app/governance/trials/T03.json",
-        "result_sha256": "f7be2c9989ce4e404f936bbec7d7c369d978584cb62490b6aca0d637afc56f9a",
+        "result_sha256": "6c7fc877c0c8d67837264253178fc7164f66f8b6d690bd685ea940170f502492",
         "run_at": "2026-11-25T00:30:00+08:00",
         "n": 20,
         "summary": "schema P 1.0 / R 1.0 / F1 1.0 / ECE 0；生成的 spec 通过 spec-validate"
@@ -1708,7 +1708,7 @@
         "kind": "benchmark",
         "benchmark": "H2.3",
         "result_path": "results/app/governance/benchmarks/H23.json",
-        "result_sha256": "a7025cbfbb489dac8e651a28961911b1b53d382db5e45ae864c0c3c802dba4d9",
+        "result_sha256": "df75aec9d42f1ed3b56c8674e1c624f66a53052f279d4f59578b4d4b14bbe7eb",
         "run_at": "2026-11-25T01:50:00+08:00",
         "n": 50,
         "summary": "50/50 坏文档修复成功；0 不可恢复；0 块丢失；repairs 带 before/after 可撤销"
@@ -1742,7 +1742,7 @@
       "evidence": {
         "trial_id": "T07",
         "result_path": "results/app/governance/trials/T07.json",
-        "result_sha256": "1ebf5d49abe5c1db5dd0cc7f3ca1b26c2114beca44ad303bfb9f5f0706b207e2",
+        "result_sha256": "8bf1def4535c5222e9fbd39938a4a9dc0bb78cc331edb90f3d69ed5b71efbd50",
         "run_at": "2026-11-24T23:10:00+08:00",
         "n": 100,
         "summary": "100 包可验；产物/证据/包/同版本冻结/回滚/缺件各 100/100 检出；离线通过"
@@ -1776,7 +1776,7 @@
       "evidence": {
         "trial_id": "T03",
         "result_path": "results/app/governance/trials/T03.json",
-        "result_sha256": "f7be2c9989ce4e404f936bbec7d7c369d978584cb62490b6aca0d637afc56f9a",
+        "result_sha256": "6c7fc877c0c8d67837264253178fc7164f66f8b6d690bd685ea940170f502492",
         "run_at": "2026-11-25T00:30:00+08:00",
         "n": 50,
         "summary": "50/50 合法图校验；50/50 端口类型错误检出；0 漏报"
@@ -1810,7 +1810,7 @@
       "evidence": {
         "trial_id": "T03",
         "result_path": "results/app/governance/trials/T03.json",
-        "result_sha256": "f7be2c9989ce4e404f936bbec7d7c369d978584cb62490b6aca0d637afc56f9a",
+        "result_sha256": "6c7fc877c0c8d67837264253178fc7164f66f8b6d690bd685ea940170f502492",
         "run_at": "2026-11-25T00:30:00+08:00",
         "n": 50,
         "summary": "40/40 合法 plan；10/10 unsat 解释；worst 144ms"
@@ -1844,7 +1844,7 @@
       "evidence": {
         "trial_id": "T04",
         "result_path": "results/app/governance/trials/T04.json",
-        "result_sha256": "a49d8232802f775c570aa2074128976289a9af4f72fdd512d6b98dab81a84f25",
+        "result_sha256": "a2cdb5aec6126b777811db2a68bdbe2a2a3f8f91eb9c8dbc459b208b9e5a84f9",
         "run_at": "2026-11-25T00:50:00+08:00",
         "n": 100,
         "summary": "100/100 最小重建集；0 stale；p95 70ms"
@@ -1878,7 +1878,7 @@
       "evidence": {
         "trial_id": "T09",
         "result_path": "results/app/governance/trials/T09.json",
-        "result_sha256": "626d4fb5ea09bfb47f6754bcc2fafdcf78131fd1bb4e8e946fc220705ca13b0c",
+        "result_sha256": "f45336f1ea7725cb20f5e1c43073b631d6d13be97216cfc4bd878135dcb39e7a",
         "run_at": "2026-11-25T00:10:00+08:00",
         "n": 20,
         "summary": "12/12 有效 job 隔离成功；4/4 坏 SDIR 与 4/4 非法格式被隔离并清理；重跑失败 job 成功"
@@ -1914,7 +1914,7 @@
       "evidence": {
         "trial_id": "T04",
         "result_path": "results/app/governance/trials/T04.json",
-        "result_sha256": "a49d8232802f775c570aa2074128976289a9af4f72fdd512d6b98dab81a84f25",
+        "result_sha256": "a2cdb5aec6126b777811db2a68bdbe2a2a3f8f91eb9c8dbc459b208b9e5a84f9",
         "run_at": "2026-11-25T00:50:00+08:00",
         "n": 100,
         "summary": "100/100 parity；100 次构建同 sha；缓存命中 100%；p95 70.27ms；0 stale"
@@ -1948,7 +1948,7 @@
       "evidence": {
         "trial_id": "T02",
         "result_path": "results/app/governance/trials/T02.json",
-        "result_sha256": "5d39ad5d44c4c6d76c44957654327c9d9e26bede946fb818c0ec1b1fb48ba73b",
+        "result_sha256": "9a4271e94412722eac28ac9a6c9b15f8c8e4e9012205a4342675d8b145460e20",
         "run_at": "2026-11-25T00:40:00+08:00",
         "n": 30,
         "summary": "30/30 合并有效；0 静默丢失；10/10 冲突精确；表格单元格 10/10"
@@ -1982,7 +1982,7 @@
       "evidence": {
         "trial_id": "T04",
         "result_path": "results/app/governance/trials/T04.json",
-        "result_sha256": "a49d8232802f775c570aa2074128976289a9af4f72fdd512d6b98dab81a84f25",
+        "result_sha256": "a2cdb5aec6126b777811db2a68bdbe2a2a3f8f91eb9c8dbc459b208b9e5a84f9",
         "run_at": "2026-11-25T00:50:00+08:00",
         "n": 100,
         "summary": "100/100 块级增量 parity；每次只重算 1 块；block p95 24.76ms；0 stale"
@@ -2018,7 +2018,7 @@
         "kind": "benchmark",
         "benchmark": "H4.4",
         "result_path": "results/app/governance/benchmarks/H44.json",
-        "result_sha256": "cd0109b799d68a858f4ef9db816c2927e1deb3e1ebd7cdcbc46c8cabcc5f9e33",
+        "result_sha256": "6ca058e2914f0baf50dfeeeb30652f5d56a1b1e93bdc4d7a472d8f2762d3f233",
         "run_at": "2026-11-25T01:06:00+08:00",
         "n": 50,
         "summary": "10 文档 × 5 Profile × 3 格式；semantic parity 1.0；EPUBCheck 0 error；DOCX/HTML 结构 50/50"
@@ -2054,7 +2054,7 @@
         "kind": "benchmark",
         "benchmark": "H5.1",
         "result_path": "results/app/governance/benchmarks/H51.json",
-        "result_sha256": "7c1ed79cf72f8e253b8090d43a38255885333a00d4eee0d31ac5d708b8ae2099",
+        "result_sha256": "cac490337310d4e0bac6162f41aec8b8fc7d4dfb3520b12864f590c1e3680915",
         "run_at": "2026-11-25T10:34:00+08:00",
         "n": 20,
         "summary": "20 文档：EPUBCheck 0；Open XML valid 20/20；veraPDF PDF/UA-1 PASS 20/20；WCAG 结构 blocker 0"
@@ -2089,7 +2089,7 @@
       "evidence": {
         "trial_id": "T07",
         "result_path": "results/app/governance/trials/T07.json",
-        "result_sha256": "1ebf5d49abe5c1db5dd0cc7f3ca1b26c2114beca44ad303bfb9f5f0706b207e2",
+        "result_sha256": "8bf1def4535c5222e9fbd39938a4a9dc0bb78cc331edb90f3d69ed5b71efbd50",
         "run_at": "2026-11-24T23:10:00+08:00",
         "n": 100,
         "summary": "100 包可验；产物/证据/包/同版本冻结/回滚/缺件各 100/100 检出；离线通过"
@@ -2125,7 +2125,7 @@
         "kind": "benchmark",
         "benchmark": "H5.3",
         "result_path": "results/app/governance/benchmarks/H53.json",
-        "result_sha256": "aeb4308de71d71d77a677bcf3052f213b7e2a1aa74dfd49b732a060ff77d2d35",
+        "result_sha256": "6999e8c70b43a36c40f069b39369260435eced4eafc8ca57e9ca940cc2caf3a7",
         "run_at": "2026-11-25T10:51:00+08:00",
         "n": 27,
         "summary": "DOCX/EPUB/PDF × 3 应用，27/27 首次打开；12 次文本抽取 0 缺字；0 修复提示"
@@ -2161,7 +2161,7 @@
       "evidence": {
         "trial_id": "T08",
         "result_path": "results/app/governance/trials/T08.json",
-        "result_sha256": "2c26ba5fddd4b115e2ec4436be26e540f481bb54367cda687a33f7835c5f1454",
+        "result_sha256": "ab1250a0b0dac669fda43e3144e90db8b2df5c53044e57e1e8a93db661c4ecf7",
         "run_at": "2026-11-24T23:25:00+08:00",
         "n": 20,
         "summary": "20/20 Pack 更新应用；发布可复现；未签名/篡改/回滚各 100% 拒绝；0 项目损坏"
@@ -2195,7 +2195,7 @@
       "evidence": {
         "trial_id": "T02",
         "result_path": "results/app/governance/trials/T02.json",
-        "result_sha256": "5d39ad5d44c4c6d76c44957654327c9d9e26bede946fb818c0ec1b1fb48ba73b",
+        "result_sha256": "9a4271e94412722eac28ac9a6c9b15f8c8e4e9012205a4342675d8b145460e20",
         "run_at": "2026-11-25T00:40:00+08:00",
         "n": 30,
         "summary": "30/30 合并有效；0 静默丢失；10/10 冲突精确；表格单元格 10/10"
@@ -2231,7 +2231,7 @@
       "evidence": {
         "trial_id": "T08",
         "result_path": "results/app/governance/trials/T08.json",
-        "result_sha256": "2c26ba5fddd4b115e2ec4436be26e540f481bb54367cda687a33f7835c5f1454",
+        "result_sha256": "ab1250a0b0dac669fda43e3144e90db8b2df5c53044e57e1e8a93db661c4ecf7",
         "run_at": "2026-11-24T23:25:00+08:00",
         "n": 20,
         "summary": "20/20 Pack 更新应用；发布可复现；未签名/篡改/回滚各 100% 拒绝；0 项目损坏"
@@ -2267,7 +2267,7 @@
       "evidence": {
         "trial_id": "T09",
         "result_path": "results/app/governance/trials/T09.json",
-        "result_sha256": "626d4fb5ea09bfb47f6754bcc2fafdcf78131fd1bb4e8e946fc220705ca13b0c",
+        "result_sha256": "f45336f1ea7725cb20f5e1c43073b631d6d13be97216cfc4bd878135dcb39e7a",
         "run_at": "2026-11-25T00:10:00+08:00",
         "n": 100,
         "summary": "100 项目复用 recall 100%；传播 10/10 组；0 stale；失败隔离"
@@ -2303,7 +2303,7 @@
       "evidence": {
         "trial_id": "T09",
         "result_path": "results/app/governance/trials/T09.json",
-        "result_sha256": "626d4fb5ea09bfb47f6754bcc2fafdcf78131fd1bb4e8e946fc220705ca13b0c",
+        "result_sha256": "f45336f1ea7725cb20f5e1c43073b631d6d13be97216cfc4bd878135dcb39e7a",
         "run_at": "2026-11-25T00:10:00+08:00",
         "n": 20,
         "summary": "模板 F1 1.0；N-2 迁移补 B 且 0 块丢失；迁移后 SDIR 校验通过"
@@ -2325,7 +2325,7 @@
       "corpus": "500 页多栏 PDF + 30 页真值子集",
       "status": "passed",
       "result_path": "results/app/governance/trials/T01.json",
-      "result_sha256": "6170f53899b05b8b4d58fb3de47bfb71b32136fc47240352ec991465aaffe669",
+      "result_sha256": "67466d4566588b2b5c53ab4b9a1c3be3ff988ba2d2991d802a424b2db69302b3",
       "run_at": "2026-11-25T10:59:00+08:00"
     },
     {
@@ -2340,7 +2340,7 @@
       "corpus": "两份修订 DOCX + 三版本组",
       "status": "passed",
       "result_path": "results/app/governance/trials/T02.json",
-      "result_sha256": "5d39ad5d44c4c6d76c44957654327c9d9e26bede946fb818c0ec1b1fb48ba73b",
+      "result_sha256": "9a4271e94412722eac28ac9a6c9b15f8c8e4e9012205a4342675d8b145460e20",
       "run_at": "2026-11-25T00:40:00+08:00"
     },
     {
@@ -2355,7 +2355,7 @@
       "corpus": "50 个规划任务（含 unsat）",
       "status": "passed",
       "result_path": "results/app/governance/trials/T03.json",
-      "result_sha256": "f7be2c9989ce4e404f936bbec7d7c369d978584cb62490b6aca0d637afc56f9a",
+      "result_sha256": "6c7fc877c0c8d67837264253178fc7164f66f8b6d690bd685ea940170f502492",
       "run_at": "2026-11-25T00:30:00+08:00"
     },
     {
@@ -2370,7 +2370,7 @@
       "corpus": "100 次块编辑",
       "status": "passed",
       "result_path": "results/app/governance/trials/T04.json",
-      "result_sha256": "a49d8232802f775c570aa2074128976289a9af4f72fdd512d6b98dab81a84f25",
+      "result_sha256": "a2cdb5aec6126b777811db2a68bdbe2a2a3f8f91eb9c8dbc459b208b9e5a84f9",
       "run_at": "2026-11-25T00:50:00+08:00"
     },
     {
@@ -2385,7 +2385,7 @@
       "corpus": "10 份文档 × 3 格式",
       "status": "passed",
       "result_path": "results/app/governance/trials/T05.json",
-      "result_sha256": "80893485042ef50756cae96a2a09f225ef2bd32901243ff53d4d33611fc78bb9",
+      "result_sha256": "61f783916df7f59d055cf047c0915fc354167c0eba75ed09a672282b042e1219",
       "run_at": "2026-11-25T11:14:00+08:00"
     },
     {
@@ -2399,7 +2399,7 @@
       "corpus": "20 份含表格/图/脚注/多语言文档",
       "status": "passed",
       "result_path": "results/app/governance/trials/T06.json",
-      "result_sha256": "24cdad11c55112124b5d2adb3bcb4b8c154ce42a05b507141909cf8463b17f0f",
+      "result_sha256": "035c237d8d404e98be223649da41cae3ec81ebd00ddee47bcf4bb89c0ed4bd9f",
       "run_at": "2026-11-25T10:54:00+08:00"
     },
     {
@@ -2414,7 +2414,7 @@
       "corpus": "100 包（正常/篡改/缺件/错摘要）",
       "status": "passed",
       "result_path": "results/app/governance/trials/T07.json",
-      "result_sha256": "1ebf5d49abe5c1db5dd0cc7f3ca1b26c2114beca44ad303bfb9f5f0706b207e2",
+      "result_sha256": "8bf1def4535c5222e9fbd39938a4a9dc0bb78cc331edb90f3d69ed5b71efbd50",
       "run_at": "2026-11-24T23:10:00+08:00"
     },
     {
@@ -2428,7 +2428,7 @@
       "corpus": "20 个 Pack 更新场景",
       "status": "passed",
       "result_path": "results/app/governance/trials/T08.json",
-      "result_sha256": "2c26ba5fddd4b115e2ec4436be26e540f481bb54367cda687a33f7835c5f1454",
+      "result_sha256": "ab1250a0b0dac669fda43e3144e90db8b2df5c53044e57e1e8a93db661c4ecf7",
       "run_at": "2026-11-24T23:25:00+08:00"
     },
     {
@@ -2443,7 +2443,7 @@
       "corpus": "100 项目 + 20 组模板",
       "status": "passed",
       "result_path": "results/app/governance/trials/T09.json",
-      "result_sha256": "626d4fb5ea09bfb47f6754bcc2fafdcf78131fd1bb4e8e946fc220705ca13b0c",
+      "result_sha256": "f45336f1ea7725cb20f5e1c43073b631d6d13be97216cfc4bd878135dcb39e7a",
       "run_at": "2026-11-25T00:10:00+08:00"
     },
     {
@@ -2457,7 +2457,7 @@
       "corpus": "500 页 PDF/DOCX/EPUB",
       "status": "passed",
       "result_path": "results/app/governance/trials/T10.json",
-      "result_sha256": "cf974278b812c64e1d56228c7fe6f60daab326c19344a3e757be277de5494921",
+      "result_sha256": "c6d3223dcd0025bfb8e748d0c7d92b47276c1cfeb4f470ede74d1b1caee052eb",
       "run_at": "2026-11-25T01:25:00+08:00"
     }
   ],
