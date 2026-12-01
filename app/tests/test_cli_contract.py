@@ -293,7 +293,7 @@ def test_author_spec_missing_slot(tmp_path: Path) -> None:
 def test_pack_rollback_missing_backup(tmp_path: Path) -> None:
     _assert_error(
         run_cli("--json", "pack", "rollback", "--backup", str(tmp_path / "bk"), "--target", str(tmp_path / "t")),
-        "NF-PCK-007",
+        "NF-PCK-010",
         2,
     )
 
@@ -332,7 +332,7 @@ def test_pack_rollback_target_mismatch(tmp_path: Path) -> None:
     _snapshot(target, backup)
     _assert_error(
         run_cli("--json", "pack", "rollback", "--backup", str(backup), "--target", str(tmp_path / "other")),
-        "NF-PCK-007",
+        "NF-PCK-010",
         2,
     )
 
@@ -348,7 +348,7 @@ def test_pack_rollback_corrupt_backup(tmp_path: Path) -> None:
     (backup / "files" / "x.md").write_bytes(b"tampered")
     _assert_error(
         run_cli("--json", "pack", "rollback", "--backup", str(backup), "--target", str(target)),
-        "NF-PCK-007",
+        "NF-PCK-010",
         2,
     )
 

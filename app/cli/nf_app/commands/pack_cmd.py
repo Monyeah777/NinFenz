@@ -4,7 +4,7 @@
 - apply：核心 pack-merge 应用；冲突未裁决 = NF-PCK-006（exit 1，不应用）。
 - 备份：apply --backup <dir> 先把 out_dir 现状快照到本地备份指针 nf-backup.json
   （时间戳/绝对路径只出现在本地备份指针，不进 canonical 产物）。
-- rollback：校验备份摘要 → 还原 → 复算 tree，不一致 NF-PCK-007（exit 2）。
+- rollback：校验备份摘要 → 还原 → 复算 tree，不一致 NF-PCK-010（exit 2；007 留给「备份清单/schema 非法」）。
 - base 只读：apply 前后用核心 pack-hash 复算 base tree，变了即 NF-PCK-004（exit 3）。
 """
 
@@ -114,14 +114,14 @@ def _snapshot(out_dir: Path, backup_dir: Path) -> dict:
 def _load_backup(backup_dir: Path) -> tuple[dict, Path]:
     path = Path(backup_dir) / "nf-backup.json"
     if not path.is_file():
-        raise AppError("NF-PCK-007", message=f"备份缺失: {path}", fix="从别的备份恢复，或重跑 apply --backup")
+        raise AppError("NF-PCK-010", message=f"备份缺失: {path}", fix="从别的备份恢复，或重跑 apply --backup")
     data = read_json(path)
     errors = schema_validate("nf-backup", data) if isinstance(data, dict) else [{"message": "不是对象", "path": "$"}]
     if errors:
-        raise AppError("NF-PCK-007", message=f"备份清单非法（nf-backup/1）: {errors[0]['message']}", fix="从备份手工恢复并登记")
+        raise AppError("NF-PCK-010", message=f"备份清单非法（nf-backup/1）: {errors[0]['message']}", fix="从备份手工恢复并登记")
     pointer = Path(backup_dir) / "nf-backup.target"
     if not pointer.is_file():
-        raise AppError("NF-PCK-007", message="备份缺少目标指针 nf-backup.target", fix="从备份手工恢复并登记")
+        raise AppError("NF-PCK-010", message="备份缺少目标指针 nf-backup.target", fix="从备份手工恢复并登记")
     recorded = Path(pointer.read_text(encoding="utf-8").strip())
     return data, recorded
 
@@ -183,23 +183,23 @@ def cmd_pack_rollback(args) -> Outcome:
     recorded = Path(str(recorded_raw)).resolve()
     if recorded != target:
         raise AppError(
-            "NF-PCK-007",
+            "NF-PCK-010",
             message=f"回滚目标与备份记录不一致: {target} != {recorded}",
             fix="用备份清单里的 target，或换正确的备份目录",
         )
     files_root = backup_dir / "files"
     for row in manifest["files"]:
-        source = safe_join(files_root, row["path"], code="NF-PCK-007")
+        source = safe_join(files_root, row["path"], code="NF-PCK-010")
         if not source.is_file():
-            raise AppError("NF-PCK-007", message=f"备份文件缺失: {row['path']}", fix="从别处恢复")
+            raise AppError("NF-PCK-010", message=f"备份文件缺失: {row['path']}", fix="从别处恢复")
         actual = sha256_hex(source.read_bytes())
         if actual != row["sha256"]:
-            raise AppError("NF-PCK-007", message=f"备份文件摘要不符: {row['path']}", fix="备份已损坏，勿用")
+            raise AppError("NF-PCK-010", message=f"备份文件摘要不符: {row['path']}", fix="备份已损坏，勿用")
     expected = {row["path"] for row in manifest["files"]}
     removed = 0
     for entry in sorted(target.rglob("*"), reverse=True) if target.is_dir() else []:
         if entry.is_symlink():
-            raise AppError("NF-PCK-007", message=f"目标目录含符号链接: {entry}", fix="清理后重试")
+            raise AppError("NF-PCK-010", message=f"目标目录含符号链接: {entry}", fix="清理后重试")
         if entry.is_file():
             rel = entry.relative_to(target).as_posix()
             if rel not in expected:
@@ -208,7 +208,7 @@ def cmd_pack_rollback(args) -> Outcome:
     restored = 0
     for row in manifest["files"]:
         source = files_root / row["path"]
-        destination = safe_join(target, row["path"], code="NF-PCK-007")
+        destination = safe_join(target, row["path"], code="NF-PCK-010")
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(source.read_bytes())
         restored += 1
@@ -219,7 +219,7 @@ def cmd_pack_rollback(args) -> Outcome:
             rows.append({"path": entry.relative_to(target).as_posix(), "sha256": sha256_hex(data), "size": len(data)})
     tree = tree_digest(rows)
     if tree != manifest["tree"]:
-        raise AppError("NF-PCK-007", message="回滚后 tree 与备份记录不符", fix="从备份手工恢复并登记")
+        raise AppError("NF-PCK-010", message="回滚后 tree 与备份记录不符", fix="从备份手工恢复并登记")
     human = format_human(
         "回滚完成",
         [("目标", str(target)), ("还原文件", restored), ("删除多余文件", removed), ("tree", tree)],

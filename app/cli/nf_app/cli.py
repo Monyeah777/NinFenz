@@ -175,7 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--overlay", help="nf-overlay/1")
     p.add_argument("--decisions", help="冲突裁决 JSON：{CFL-01: keep_mine|take_new|defer}")
     p.add_argument("--backup", help="应用前快照到该目录（本地备份指针）")
-    p = leaf(pack_sub, "rollback", "从本地备份回滚（摘要不符 → NF-PCK-007 exit 2）", pack_cmd.cmd_pack_rollback)
+    p = leaf(pack_sub, "rollback", "从本地备份回滚（摘要不符 → NF-PCK-010 exit 2）", pack_cmd.cmd_pack_rollback)
     p.add_argument("--backup", required=True, help="备份目录（含 nf-backup.json）")
     p.add_argument("--target", required=True, help="回滚目标目录（必须与备份记录一致）")
 
