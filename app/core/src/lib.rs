@@ -12,6 +12,7 @@ pub mod canonical;
 pub mod claim;
 pub mod compose;
 pub mod composition;
+pub mod edit;
 pub mod evidence;
 pub mod extension;
 pub mod docx;

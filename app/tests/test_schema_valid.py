@@ -38,7 +38,7 @@ def test_valid_fixture_passes_schema(stem: str, path: Path) -> None:
 
 def test_every_schema_has_valid_fixture() -> None:
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 55, stems  # 51 + graph/2 + plan/2（0.4 P0）+ nf-module（B1）+ nf-run-state（B3）
+    assert len(stems) == 56, stems  # 51 + graph/2 + plan/2（P0）+ nf-module（B1）+ nf-run-state（B3）+ nf-edit（D1）
     for stem in stems:
         docs = list((VALID_DIR / stem).glob("*.json"))
         assert docs, f"{stem} 缺正样例"

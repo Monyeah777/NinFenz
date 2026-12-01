@@ -860,6 +860,20 @@
         "NF-E-003"
       ],
       "violated": "settings.ranker_version 必须 ^ranker-v[0-9]+$（自由文本会让计划摘要不可复算）"
+    },
+    "invalid/nf-edit/inv-op-id-pattern.json": {
+      "schema": "nf-edit",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "op_id 必须 ^edit-[0-9]{4,8}$（大写/无序号会让日志无法排链）"
+    },
+    "invalid/nf-edit/inv-missing-approval.json": {
+      "schema": "nf-edit",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "approval 必填（required/by/at 三键）——缺了就无法判断「要不要人批、谁批的」"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

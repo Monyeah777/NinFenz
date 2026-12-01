@@ -283,6 +283,27 @@
       "fix": "把 granularity.paragraph/slot 置 false，或等待支持该层级的版本"
     },
     {
+      "code": "NF-EDT-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "编辑链断裂（prev 或 basis 与文档对不上）",
+      "fix": "按日志重放：先补齐缺失的编辑，或把文档回滚到 basis.digest 对应的版本"
+    },
+    {
+      "code": "NF-EDT-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "补丁目标块不存在",
+      "fix": "确认块 id 来自当前文档（块可能已被删除或移动）"
+    },
+    {
+      "code": "NF-EDT-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "补丁类型未实现（fail-closed）",
+      "fix": "改用已实现的 replace/insert/delete/move；set-slot 等槽位级编辑尚未开放"
+    },
+    {
       "code": "NF-ASM-014",
       "severity": "error",
       "exit": 1,

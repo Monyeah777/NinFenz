@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 101,
-  "documented_count": 85,
+  "count": 103,
+  "documented_count": 87,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 58,
+    "none": 60,
     "fs_write": 43,
     "unknown": 0
   },
@@ -489,6 +489,40 @@
       "request": "",
       "result": "",
       "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "edit-append",
+      "documented": true,
+      "request_fields": [
+        "log",
+        "edit"
+      ],
+      "request": "`log`: [nf-edit/1], `edit`: nf-edit/1",
+      "result": "`nf-edit-log/1`（count/op_digest/log）",
+      "exit": "edit 不过 schema → NF-E-002 (3)；seq/prev 接不上 → NF-EDT-001 (1)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "edit-replay",
+      "documented": true,
+      "request_fields": [
+        "doc",
+        "log"
+      ],
+      "request": "`doc`: nf-sdir/1, `log`: [nf-edit/1]",
+      "result": "`nf-edit-replay/1`（doc/doc_digest/applied/log_digest）",
+      "exit": "链或 basis 不符 → NF-EDT-001 (1)；块不存在 → NF-EDT-002 (3)；patch 未实现 → NF-EDT-003 (3)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1733,5 +1767,5 @@
       ]
     }
   ],
-  "digest": "87f0992282934b974c894af25b8b2f96e443f65a547618e5db4b6da34499938a"
+  "digest": "cbfa441636e97a2a0512317938df8b991ce975d61262985a2d17579da9d31cd1"
 }

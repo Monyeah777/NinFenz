@@ -251,6 +251,8 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "assemble-inspect" => run::assemble_inspect(req),
         "module-recall" => recall::module_recall(req),
         "plan-replace" => plan_replace::plan_replace(req),
+        "edit-append" => crate::edit::edit_append(req),
+        "edit-replay" => crate::edit::edit_replay(req),
         "macro-validate" => crate::macros::validate_op(req),
         "macro-plan" => crate::macros::plan_op(req),
         "source-add" => crate::source::add_op(req),

@@ -68,6 +68,6 @@ pub fn help_text() -> &'static str {
           evidence-create evidence-verify evidence-pack evidence-verify-package evidence-freeze evidence-keygen\n\
           plan-solve plan-explain reuse-index reuse-impact\n\
           export-profile export-accessible prompt-compile\n\
-          assemble-run assemble-resume assemble-rollback assemble-inspect\n          module-recall plan-replace\n\
+          assemble-run assemble-resume assemble-rollback assemble-inspect\n          module-recall plan-replace edit-append edit-replay\n\
      契约：app/docs/CLI.md；请求/响应见 §3；退出码 0/1/2/3/4。\n"
 }

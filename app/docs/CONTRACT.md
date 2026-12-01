@@ -14,6 +14,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-module/1` | `modules/*.json` | 装配模块声明（id/version/kind/accepts/emits/template/constraints）；摘要由 pack item 与计划 module_ref 钉住 |
 | `nf-import/1` | `*.nfimport.json` | 导入识别结果（嗅探/结构抽取/映射建议） |
 | `nf-doc/1` | `*.nfdoc.json` | 结构化文档（meta/sources/blocks；再装配输入） |
+| `nf-edit/1` | 编辑日志（JSONL 一行一条） | 块级编辑归属（actor/target/basis/patch/approval）；prev 串链，重放逐条校验 |
 | `nf-run/1` | `<run_dir>/run.json` | 执行器状态机快照（status/steps/next/gate/stale；无时间戳，写盘与读取两侧自检） |
 | `nf-patch/1` | `*.nfpatch.json` | 语义补丁（blockId 的 replace/insert/delete/move/set-slot） |
 | `nf-protocol-pack/1` | `protocol/nf-protocol-pack.json` | 协议包（条款/字段/规则/示例/兼容/迁移） |
@@ -229,6 +230,21 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   stale（`NF-ASM-011`），否则「换了模块但产物没变」会被静默放过。`assemble-resume` 的 `recompute=true` 只从首个
   stale 步往下跑，上游产物逐字节不变。
 - 边界：合并只管计划结构与步归属，不管内容执行；`nf-edit/1` 的块级归属在阶段 D。
+
+### 5.16 编辑归属（`nf-edit/1`，D1）
+
+- 一条编辑记录：`actor{kind,id,session}`、`target{doc,block,layer}`、`basis{digest,ops}`、`patch{kind,value}`、
+  `approval{required,by,at}`；`seq` 0 起，`prev` 串成链（`prev` = 上一条的 `entry_digest`）。
+- `edit-append {log, edit}`：校验 schema → `seq` 必须是追加位置 → `prev` 必须等于上一条摘要；不符即
+  `NF-EDT-001`。返回新日志与 `op_digest`（`prev` 与 `approval.at` 不入摘要）。
+- `edit-replay {doc, log}`：按 `seq` 排序后逐条校验**链**与 **basis**（`basis.digest` 必须等于当时的文档摘要），
+  再应用补丁、按 sdir 口径重算块 hash 与祖先 hash。任何一处对不上 → `NF-EDT-001`，不静默修补。
+- 补丁只作用于 `nf-sdir/1`：`replace`/`insert`/`delete`/`move`；`set-slot` 明确未实现（`NF-EDT-003`）。
+  `insert` 必须能定归属——新块自动继承锚点块的 `source_id`/`input_hashes`，并补一条
+  `accessibility`（`reading_order` 取现有最大值 +1）；锚点无溯源则 `NF-EDT-002`。
+  `delete` 同时清掉该块在 `provenance`/`accessibility`/`relations` 里的引用，避免留下悬空引用。
+- `approval.required=true` 时 `by` 不得为空——AI 不得自签（`NF-EDT-001`）。
+- 不做三态合并 UI；冲突裁决留给 `plan-replace` 的 `decisions`。
 
 ## 6. 安全纪律（A0 冻结）
 
