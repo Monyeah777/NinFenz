@@ -53,6 +53,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import atomic_write  # noqa: E402 - 落盘唯一入口（脚本面禁裸写）
+
+#: 静态读面推导（check 级影响闭包）；缺文件/导入失败时不影响快车道主流程。
+sys.path.insert(0, str(ROOT / "scripts"))
+try:
+    import check_reads as _check_reads  # noqa: E402
+except Exception:  # pragma: no cover - 脚本缺失时静默降级
+    _check_reads = None
 from core import gate_check as gcheck  # noqa: E402
 from core import gate_select as gselect  # noqa: E402
 
@@ -116,6 +123,17 @@ def _load_faces_from_file(path: str) -> dict:
     return got if isinstance(got, dict) else {}
 
 
+def _affected_checks(changed: list) -> list:
+    """按静态读面推导受影响 check 号；映射缺失/异常时返回空（不猜）。"""
+    if _check_reads is None:
+        return []
+    try:
+        doc = _check_reads.derive()
+        return _check_reads.affected(doc, changed)
+    except Exception:  # pragma: no cover - 推导失败不阻断快车道
+        return []
+
+
 def _render_plan(plan_doc: dict, changed: list, note: str, faces_seen: int,
                  faces_total: int) -> list:
     """人读行（verify.sh 口径；确定性：所有名单 sorted）。"""
@@ -130,6 +148,10 @@ def _render_plan(plan_doc: dict, changed: list, note: str, faces_seen: int,
            len(plan_doc["deferred"]), len(plan_doc["skipped"]),
            len(plan_doc["uncacheable"])),
     ]
+    checks = _affected_checks(changed)
+    if checks:
+        lines.append("  [i] 静态读面推导的受影响 check：%s（仅提示；子集运行需作者批准）"
+                     % ",".join(str(c) for c in checks))
     if plan_doc["deferred"]:
         names = ", ".join(sorted(str(d) for d in plan_doc["deferred"]))
         lines.append("  [让位] 慢车道（不在本档跑，全量档/--all 覆盖）：%s"
@@ -238,7 +260,8 @@ def main(argv=None) -> int:
                               "to_run": [m for m, _p in plan_doc["to_run"]],
                               "deferred": [str(d) for d in plan_doc["deferred"]],
                               "uncacheable": plan_doc["uncacheable"],
-                              "skipped": len(plan_doc["skipped"])},
+                              "skipped": len(plan_doc["skipped"]),
+                              "affected_checks": _affected_checks(changed)},
                              ensure_ascii=False, indent=2, sort_keys=True))
         else:
             print("\n".join(lines))

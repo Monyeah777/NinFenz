@@ -29,3 +29,13 @@ def test_missing_faces_data_is_not_reported_as_nothing_to_run(repo) -> None:
         return
     assert "无法做增量判断" in text, text[:800]
     assert "无待跑模块" not in text, "数据缺席时不能写成「没有模块要跑」"
+
+def test_plan_reports_affected_checks_as_hint(repo) -> None:
+    """快车道顺带给出「这次改动会碰到哪些 check」（静态读面推导，仅提示）。"""
+    text = _plan_only()
+    if "[i] 静态读面推导的受影响 check" not in text:
+        # 映射文件缺失时该行不出现；这条用例的前提不成立，不伪造结论
+        return
+    line = next(l for l in text.splitlines() if "静态读面推导的受影响 check" in l)
+    assert "仅提示" in line, line
+    assert "子集运行需作者批准" in line, line
