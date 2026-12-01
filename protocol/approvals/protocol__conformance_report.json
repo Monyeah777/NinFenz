@@ -1,7 +1,7 @@
 {
   "approved_at": "2026-12-01",
   "approved_by": "Monyeah777",
-  "note": "0.4.0-preview.1 收口后重算：计入新入库的 app/nf-tools.json 与契约文档；无契约语义变更",
+  "note": "0.4 B1：nf-module/1 与 pack item.kind=module、NF-ASM-012、夹具与 schema 计数基线 53→54",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
   "subject_digest": "a9d69006aa1d2ada3401fe0685960a5ff21226a2cfedb889a9bc0298d30eb976"

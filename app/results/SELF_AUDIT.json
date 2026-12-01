@@ -25,7 +25,7 @@
       "owner": null,
       "probes": {
         "hits": [],
-        "scanned_files": 58,
+        "scanned_files": 122,
         "void_hits": 0
       },
       "status": "covered",
@@ -238,7 +238,7 @@
       "title": "机制采用证据（M1–M42）"
     }
   ],
-  "head": "a148dbf7e63e2516b93d25f36827f198f9c5e728",
+  "head": "96007b6eb831cf4ff4292255194dd0343fa05d7c",
   "open_items": [
     {
       "id": "S3",
