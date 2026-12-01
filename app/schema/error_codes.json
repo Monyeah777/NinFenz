@@ -283,6 +283,13 @@
       "fix": "把 granularity.paragraph/slot 置 false，或等待支持该层级的版本"
     },
     {
+      "code": "NF-AUTH-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "未授权能力（会话没有该能力，或被显式收回）",
+      "fix": "在会话授权里加入该能力（denied 会压过 granted）；只读会话请换人执行"
+    },
+    {
       "code": "NF-EDT-001",
       "severity": "error",
       "exit": 1,

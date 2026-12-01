@@ -1,0 +1,159 @@
+//! D3：会话能力授权（最小面）。
+//!
+//! 契约（`app/docs/CONTRACT.md` §5.18）：
+//! - 能力注册表是 `protocol/capabilities.json`（op → 能力名）；**只有会落盘/改状态的 op 才发能力**，
+//!   读 op 不在表里，也不需要授权；
+//! - `nf-capability-grant/1` 显式列 `granted` / `denied`，默认拒绝，`denied` 压过 `granted`；
+//! - `cap-check {grant, capability}`：未授权 → `NF-AUTH-001` (1)，未知能力 → `NF-E-003` (2)；
+//!   决策里必须写清是「没授予」还是「被显式收回」，不合并成一句「拒绝」。
+
+use crate::canonical::digest_value;
+use crate::error::{CoreError, OpOutcome};
+use crate::ops::{req_value, req_str};
+use serde_json::{json, Value};
+use std::collections::BTreeSet;
+use std::sync::OnceLock;
+
+const CAPABILITIES_JSON: &str = include_str!("../../../protocol/capabilities.json");
+
+struct Registry {
+    version: String,
+    digest: String,
+    names: BTreeSet<String>,
+    by_op: std::collections::BTreeMap<String, String>,
+}
+
+fn registry() -> Result<&'static Registry, CoreError> {
+    static R: OnceLock<Result<Registry, CoreError>> = OnceLock::new();
+    R.get_or_init(|| {
+        let v: Value = crate::canonical::parse_json_bytes(CAPABILITIES_JSON.as_bytes())
+            .map_err(|e| {
+                CoreError::new("NF-E-002")
+                    .with_message(format!("capabilities.json 不是合法 JSON：{}", e.message))
+                    .with_exit(3)
+            })?;
+        let version = v.get("version").and_then(|x| x.as_str()).unwrap_or("").to_string();
+        if version.is_empty() {
+            return Err(CoreError::new("NF-E-002")
+                .with_message("capabilities.json 缺 version")
+                .with_exit(3));
+        }
+        let map = v.get("capabilities").cloned().unwrap_or(json!({}));
+        let mut by_op = std::collections::BTreeMap::new();
+        let mut names = BTreeSet::new();
+        for (op, cap) in map.as_object().into_iter().flatten() {
+            let cap = cap.as_str().unwrap_or("").to_string();
+            if cap.is_empty() {
+                return Err(CoreError::new("NF-E-002")
+                    .with_message(format!("capabilities.json 里 {op} 的能力名为空"))
+                    .with_exit(3));
+            }
+            names.insert(cap.clone());
+            by_op.insert(op.clone(), cap);
+        }
+        Ok(Registry {
+            version,
+            digest: digest_value(&v)?,
+            names,
+            by_op,
+        })
+    })
+    .as_ref()
+    .map_err(|e| e.clone())
+}
+
+fn is_read_capability(cap: &str) -> bool {
+    cap == "read"
+}
+
+/// 判定：先看 denied（显式收回），再看 granted（含 `*` 通配）。
+fn decide(grant: &Value, capability: &str) -> (bool, &'static str) {
+    let strings = |key: &str| -> BTreeSet<String> {
+        grant
+            .get(key)
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect())
+            .unwrap_or_default()
+    };
+    if grant.get("read_only").and_then(|v| v.as_bool()).unwrap_or(false) && !is_read_capability(capability) {
+        return (false, "read_only 会话不可执行写操作");
+    }
+    let granted = strings("granted");
+    let denied = strings("denied");
+    if denied.contains(capability) || denied.contains("*") {
+        return (false, "被显式收回（denied 优先于 granted）");
+    }
+    if is_read_capability(capability) {
+        return (true, "只读能力不需要授权");
+    }
+    if granted.contains(capability) {
+        return (true, "会话显式授予");
+    }
+    if granted.contains("*") {
+        return (true, "会话授予了通配能力");
+    }
+    (false, "会话未授予该能力（默认拒绝）")
+}
+
+pub fn capability_list(_req: &Value) -> OpOutcome {
+    let r = registry()?;
+    let names: Vec<Value> = r.names.iter().map(|n| Value::String(n.clone())).collect();
+    let ops: Vec<Value> = r
+        .by_op
+        .iter()
+        .map(|(op, cap)| json!({"op": op, "capability": cap}))
+        .collect();
+    Ok((
+        0,
+        json!({
+            "schema": "nf-capabilities/1",
+            "version": r.version,
+            "digest": r.digest,
+            "capabilities": names,
+            "ops": ops,
+        }),
+    ))
+}
+
+pub fn cap_check(req: &Value) -> OpOutcome {
+    let grant = req_value(req, "grant")?;
+    let capability = req_str(req, "capability")?;
+    let r = registry()?;
+    if capability != "read" && !r.names.contains(capability) {
+        return Err(crate::ops::usage(format!(
+            "未知能力：{capability}（在册能力：{}）",
+            r.names.iter().cloned().collect::<Vec<_>>().join(",")
+        )));
+    }
+    let issues = crate::schema::validate("nf-capability-grant", grant);
+    if !issues.is_empty() {
+        return Err(CoreError::new("NF-E-002")
+            .with_message(format!(
+                "授权记录未通过 nf-capability-grant/1 自检: {}",
+                crate::schema::first_issue_text(&issues)
+            ))
+            .with_exit(3));
+    }
+    let (allowed, reason) = decide(grant, capability);
+    if !allowed {
+        return Err(CoreError::new("NF-AUTH-001")
+            .with_message(format!(
+                "未授权能力 {capability}（会话 {}）：{reason}",
+                grant.get("session").and_then(|v| v.as_str()).unwrap_or("?")
+            ))
+            .with_exit(1));
+    }
+    Ok((
+        0,
+        json!({
+            "schema": "nf-cap-check/1",
+            "allowed": true,
+            "capability": capability,
+            "reason": reason,
+            "session": grant.get("session").cloned().unwrap_or(Value::Null),
+            "actor": grant.get("actor").cloned().unwrap_or(Value::Null),
+            "registry_version": r.version,
+            "registry_digest": r.digest,
+        }),
+    ))
+}

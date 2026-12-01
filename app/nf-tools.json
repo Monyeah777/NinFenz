@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 105,
-  "documented_count": 89,
+  "count": 107,
+  "documented_count": 91,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 62,
+    "none": 64,
     "fs_write": 43,
     "unknown": 0
   },
@@ -329,6 +329,37 @@
       "request": "`value`: 任意 JSON",
       "result": "`{canonical: str, digest: sha256}`",
       "exit": "float/NaN/非字符串键 → NF-E-006 (1)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "cap-check",
+      "documented": true,
+      "request_fields": [
+        "grant",
+        "capability"
+      ],
+      "request": "`grant`: nf-capability-grant/1, `capability`",
+      "result": "`nf-cap-check/1`（allowed/reason/session/actor）",
+      "exit": "未授权/被收回/只读会话 → NF-AUTH-001 (1)；未知能力 → NF-E-003 (2)；grant 不合 schema → NF-E-002 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "capability-list",
+      "documented": true,
+      "request_fields": [],
+      "request": "—",
+      "result": "`nf-capabilities/1`（version/digest/capabilities/ops）",
+      "exit": "注册表缺失/非法 → NF-E-002 (3)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1801,5 +1832,5 @@
       ]
     }
   ],
-  "digest": "c8e6c17e2c698f90a3634e65db92b02604c38b74c791ff5aa75435c465d778f2"
+  "digest": "75b6beff353e2305e0d035b3cbaf49a33e9def079a3a6ec5183362fd32b04905"
 }

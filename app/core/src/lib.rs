@@ -12,6 +12,7 @@ pub mod canonical;
 pub mod claim;
 pub mod compose;
 pub mod composition;
+pub mod capability;
 pub mod edit;
 pub mod packlock;
 pub mod evidence;

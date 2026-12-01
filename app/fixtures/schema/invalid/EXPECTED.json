@@ -888,6 +888,20 @@
         "NF-E-002"
       ],
       "violated": "pack version 必须 x.y.z（'1.2' 这类缩写会让版本比大小失准）"
+    },
+    "invalid/nf-capability-grant/inv-missing-actor.json": {
+      "schema": "nf-capability-grant",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "actor 必填（没有主体就没法归属「谁被授权」）"
+    },
+    "invalid/nf-capability-grant/inv-grant-pattern.json": {
+      "schema": "nf-capability-grant",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "granted/denied 只认小写能力名或 *（大小写和标点会让匹配悄悄失效）"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

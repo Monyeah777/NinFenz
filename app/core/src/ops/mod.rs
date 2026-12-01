@@ -255,6 +255,8 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "edit-replay" => crate::edit::edit_replay(req),
         "pack-resolve" => crate::packlock::pack_resolve(req),
         "pack-lock-verify" => crate::packlock::pack_lock_verify(req),
+        "capability-list" => crate::capability::capability_list(req),
+        "cap-check" => crate::capability::cap_check(req),
         "macro-validate" => crate::macros::validate_op(req),
         "macro-plan" => crate::macros::plan_op(req),
         "source-add" => crate::source::add_op(req),

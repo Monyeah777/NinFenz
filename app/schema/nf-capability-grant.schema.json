@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-capability-grant.schema.json",
+  "title": "NF 会话能力授权（nf-capability-grant/1）",
+  "description": "一个会话（人或 AI）被显式授予的能力清单。默认拒绝：没列进 granted 的能力一律不可用；denied 优先级高于 granted（显式收回）。没有「隐式全放行」的档位。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "session", "actor", "granted", "denied"],
+  "properties": {
+    "schema": {
+      "const": "nf-capability-grant/1"
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {
+          "enum": ["human", "ai"]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "granted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z][a-z0-9-]*|\\*)$"
+      },
+      "uniqueItems": true
+    },
+    "denied": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z][a-z0-9-]*|\\*)$"
+      },
+      "uniqueItems": true
+    },
+    "read_only": {
+      "type": "boolean",
+      "description": "只读会话：除读之外一律拒绝（等价于 granted 为空）"
+    }
+  }
+}

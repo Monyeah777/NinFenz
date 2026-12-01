@@ -14,6 +14,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-module/1` | `modules/*.json` | 装配模块声明（id/version/kind/accepts/emits/template/constraints）；摘要由 pack item 与计划 module_ref 钉住 |
 | `nf-import/1` | `*.nfimport.json` | 导入识别结果（嗅探/结构抽取/映射建议） |
 | `nf-doc/1` | `*.nfdoc.json` | 结构化文档（meta/sources/blocks；再装配输入） |
+| `nf-capability-grant/1` | 会话授权（JSON） | 显式 granted/denied + read_only；默认拒绝，denied 压过 granted |
 | `nf-pack-set-lock/1` | 版本锁（JSON） | 根 Pack + 递归依赖的 id/version/tree 集合；set_digest 只取三元组，顺序无关 |
 | `nf-edit/1` | 编辑日志（JSONL 一行一条） | 块级编辑归属（actor/target/basis/patch/approval）；prev 串链，重放逐条校验 |
 | `nf-run/1` | `<run_dir>/run.json` | 执行器状态机快照（status/steps/next/gate/stale；无时间戳，写盘与读取两侧自检） |
@@ -258,6 +259,19 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   `packs` 内容不一致（锁被改过）→ `NF-PCK-008` (1)，不做「尽量装配」。
 - 边界：本轮只做 resolve/verify 两个 op；`assemble` 尚未强制读锁（调用方在装配前调 `pack-lock-verify`），
   接线列在 D2 的下一步。
+
+### 5.18 会话能力授权（`nf-capability-grant/1`，D3）
+
+- 能力注册表 = `protocol/capabilities.json`（op → 能力名）。**只给会落盘/改状态的 op 发能力**；
+  读 op 不在表里，也不需要授权。`capability-list` 把注册表与版本/摘要一起吐出来，便于对账。
+- 会话授权 `nf-capability-grant/1`：`granted[]` / `denied[]`（支持 `*`）/ `read_only`（布尔）。
+  判定顺序固定：**read_only 先拦写** → **denied 压过 granted** → granted（含 `*`）→ 其余一律拒绝。
+- `cap-check {grant, capability}`：放行返回 `nf-cap-check/1`（含 reason / session / actor / 注册表版本与摘要）；
+  拒绝 → `NF-AUTH-001` (1)，消息里必须区分「未授予」与「被显式收回」——这两种错的处理方式不同。
+  未知能力 → `NF-E-003` (2)（拼错不该被当成「已授权」）。
+- 能力表与工具清单不许漂移：`app/tests/test_capabilities_map.py` 断言「每个 fs_write op 都有能力」且
+  「能力表里没有只读 op」。
+- 边界：MCP 面仍只读；`cap-check` 是判定原语，具体入口（MCP/CLI/App）的接线与授权持久化在下一步。
 
 ## 6. 安全纪律（A0 冻结）
 

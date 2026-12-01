@@ -8,6 +8,7 @@
 |---|---|---|
 | `nf-pack.schema.json` | `nf-pack/1` | Pack 清单（items/tree/requires/compat；item.kind 含 module） |
 | `nf-module.schema.json` | `nf-module/1` | 装配模块声明（kind/accepts/emits/template/constraints；摘要由 pack/计划钉） |
+| `nf-capability-grant.schema.json` | `nf-capability-grant/1` | 会话能力授权（granted/denied/read_only；默认拒绝） |
 | `nf-pack-set-lock.schema.json` | `nf-pack-set-lock/1` | 版本锁集合（root + 依赖 id/version/tree；set_digest 顺序无关） |
 | `nf-edit.schema.json` | `nf-edit/1` | 块级编辑归属（actor/target/basis/patch/approval；prev 串链，重放校验） |
 | `nf-run-state.schema.json` | `nf-run/1` | 执行器状态（mode/status/steps/next/gate/stale；无时间戳，写读两侧自检） |
