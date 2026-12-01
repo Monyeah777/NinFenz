@@ -1,67 +1,67 @@
 {
-  "compat": {
-    "min_app_version": "0.1.0",
-    "schema_version": 1
-  },
-  "description": "同一份素材 → 长文 / 图文卡片 / 问答；protocol + pipeline + 三份 md-spec + 语气与素材样例。",
-  "hashes": {
-    "count": 8,
-    "tree": "2b6973ad2ab7e1cc5e08837167c3ad39894c6e2813678992438d503df7fc0cdd"
-  },
+  "schema": "nf-pack/1",
   "id": "creator-pack",
+  "version": "1.0.0",
+  "kind": "base",
+  "title": "内容交付产线包",
+  "description": "同一份素材 → 长文 / 图文卡片 / 问答；protocol + pipeline + 三份 md-spec + 语气与素材样例。",
   "items": [
     {
-      "kind": "assets",
       "path": "assets/glossary.json",
-      "sha256": "63babf25eb411add56f55150a7f4fc9bb33ea1bf54e23a34ebf83f2a9e94bc1b",
-      "size": 210
-    },
-    {
       "kind": "assets",
-      "path": "assets/tone.md",
-      "sha256": "aeee02102b4ff0023900ac8e746885e9951f75af8a73b2da5c3560c443a611e6",
-      "size": 159
+      "sha256": "d340a806dd40f384dceb75c65b5282a89d18828d065a27e13ffdbafb29cd1ca9",
+      "size": 209
     },
     {
-      "kind": "docs",
+      "path": "assets/tone.md",
+      "kind": "assets",
+      "sha256": "14a8b5e74ebaec7d5b263fb3756e78bc13f212a060f7b8b5d331bdc7f85b4e81",
+      "size": 154
+    },
+    {
       "path": "docs/source-sample.md",
+      "kind": "docs",
       "sha256": "5595edc537b3f2992adbc34f2a4497b175ab3deb34b316ffacb13c1f25d99136",
       "size": 502
     },
     {
-      "kind": "pipeline",
       "path": "pipeline/main.nfg.json",
+      "kind": "pipeline",
       "sha256": "a1919c5ddb8e84176d435093f575462a4bd7b4921836386555988c5aa347873f",
       "size": 1232
     },
     {
-      "kind": "protocol",
       "path": "protocol/nf-protocol-pack.json",
-      "sha256": "4ce96ba481533bae0d4b666b667352f67354d42d96ef07a751ccb961cb2cb478",
-      "size": 1884
+      "kind": "protocol",
+      "sha256": "902008dd929b7204809e57ba59ee9f487643425cd807914858ea864c293b6cc1",
+      "size": 1872
     },
     {
-      "kind": "md-spec",
       "path": "spec/cards.nfspec.json",
-      "sha256": "4864d1cad0ec85a0c887cb44174788f29a0f85758d61270ca3ecede000113a5d",
+      "kind": "md-spec",
+      "sha256": "2c5f0aa66411d8624f91522300f432f83fa0e415b1cd2b9b8b078377d72e00fe",
       "size": 1686
     },
     {
-      "kind": "md-spec",
       "path": "spec/main.nfspec.json",
-      "sha256": "0581dbfb5697e234909e6f7f65cc7acc20d765217469a05b33ed72b75ea4d87c",
+      "kind": "md-spec",
+      "sha256": "8206ba11d4a6920a16edaa59df432100f202b7238e0c8551158a427a4588f93d",
       "size": 2042
     },
     {
-      "kind": "md-spec",
       "path": "spec/qa.nfspec.json",
-      "sha256": "987826a1bf78af3b658824a26436f8ae7395cfb06f2b76c97edaf3079740b618",
+      "kind": "md-spec",
+      "sha256": "7b1bfe2c0cc0edd19fec2187449b3044ca4fa9278ab0dcc255181d5ed347fc48",
       "size": 1561
     }
   ],
-  "kind": "base",
+  "hashes": {
+    "tree": "d790b0a0104348094f5bd9503e40b071f0a0776c1b6d15d5606aea1e1c2759a9",
+    "count": 8
+  },
   "requires": [],
-  "schema": "nf-pack/1",
-  "title": "内容交付产线包",
-  "version": "1.0.0"
+  "compat": {
+    "min_app_version": "0.1.0",
+    "schema_version": 1
+  }
 }
