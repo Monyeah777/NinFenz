@@ -24,7 +24,11 @@ internal fun DeliveryUiState.PlanStep(current: AuthorArtifacts) {
         busy = busy,
         constraintConflicts = constraintConflicts,
         onBrowsePlan = { showBrowsePlan = true },
-        onCompile = { scope.launch { compilePlan(current) } }
+        onCompile = { scope.launch { compilePlan(current) } },
+        recall = moduleRecall,
+        selectedStep = selectedStep,
+        onSelectStep = { selectStep(it) },
+        onPickCandidate = { candidate -> scope.launch { applyCandidate(candidate) } }
     )
 }
 

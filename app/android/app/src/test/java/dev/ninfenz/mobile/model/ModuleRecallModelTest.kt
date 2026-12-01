@@ -44,6 +44,7 @@ class ModuleRecallModelTest {
         assertEquals(2, recall.eligible)
         assertEquals(2, recall.candidates.size)
         assertEquals("mod-brief", recall.candidates[0].id)
+        assertEquals("1.0.0", recall.candidates[0].version)
         assertEquals(450, recall.candidates[0].score)
         assertTrue(recall.candidates[0].reason.contains("命中"))
         assertEquals(listOf("简报", "结论"), recall.candidates[0].hitTerms)

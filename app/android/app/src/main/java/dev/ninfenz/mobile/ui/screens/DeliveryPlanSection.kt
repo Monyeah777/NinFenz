@@ -24,7 +24,11 @@ internal fun DeliveryPlanSection(
     busy: Boolean,
     constraintConflicts: List<List<dev.ninfenz.mobile.model.ConstraintMUS.Rule>>,
     onBrowsePlan: () -> Unit,
-    onCompile: () -> Unit
+    onCompile: () -> Unit,
+    recall: dev.ninfenz.mobile.model.ModuleRecall? = null,
+    selectedStep: String? = null,
+    onSelectStep: (String) -> Unit = {},
+    onPickCandidate: (dev.ninfenz.mobile.model.ModuleCandidate) -> Unit = {}
 ) {
     NfSectionHeader(
         stringResource(dev.ninfenz.mobile.R.string.delivery_plan),
@@ -45,7 +49,10 @@ internal fun DeliveryPlanSection(
             style = NfType.meta,
             modifier = Modifier.padding(horizontal = NfSpacing.page)
         )
-        DeliveryStepCardsSection(plan = p)
+        DeliveryStepCardsSection(plan = p, onSelectStep = onSelectStep, selectedStep = selectedStep)
+    }
+    recall?.let { r ->
+        ModuleCandidatePanel(recall = r, onPick = onPickCandidate)
     }
     if (constraintConflicts.isNotEmpty()) {
         NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {

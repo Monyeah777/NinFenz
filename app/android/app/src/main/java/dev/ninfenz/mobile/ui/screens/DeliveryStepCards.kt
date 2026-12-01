@@ -30,7 +30,8 @@ import dev.ninfenz.mobile.ui.theme.NfSpacing
 @Composable
 internal fun DeliveryStepCardsSection(
     plan: AssemblyPlan,
-    onSelectStep: (String) -> Unit = {}
+    onSelectStep: (String) -> Unit = {},
+    selectedStep: String? = null
 ) {
     val cards = remember(plan) { PlanStepCards.of(plan) }
     NfSectionHeader(stringResource(R.string.plan_steps_title))
@@ -55,20 +56,24 @@ internal fun DeliveryStepCardsSection(
         modifier = Modifier.padding(horizontal = NfSpacing.page)
     ) {
         cards.forEach { card ->
-            StepCard(card, onSelectStep)
+            StepCard(card, onSelectStep, selected = card.id == selectedStep)
         }
     }
 }
 
 @Composable
-private fun StepCard(card: PlanStepCard, onSelect: (String) -> Unit) {
+private fun StepCard(card: PlanStepCard, onSelect: (String) -> Unit, selected: Boolean = false) {
     NfCard(
         modifier = Modifier
             .testTag("plan-step-" + card.id)
             .clickable { onSelect(card.id) }
     ) {
         Row {
-            Text(card.id, style = NfType.itemTitle)
+            Text(
+                card.id,
+                style = NfType.itemTitle,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            )
             Column(modifier = Modifier.padding(start = NfSpacing.s)) {
                 Text(card.label, style = NfType.itemTitle)
                 Text(

@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonObject
  */
 data class ModuleCandidate(
     val id: String,
+    val version: String,
     val title: String,
     val kind: String,
     val score: Int,
@@ -51,6 +52,7 @@ object ModuleRecallModel {
             val p = "/candidates/" + i
             ModuleCandidate(
                 id = J.string(c, "id", p),
+                version = J.optString(c, "version") ?: "",
                 title = J.optString(c, "title") ?: "",
                 kind = J.optString(c, "kind") ?: "",
                 score = J.int(c, "score", p),

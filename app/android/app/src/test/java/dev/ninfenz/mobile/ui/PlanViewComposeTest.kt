@@ -9,6 +9,7 @@ import dev.ninfenz.mobile.model.AssemblyPlan
 import dev.ninfenz.mobile.model.ModuleRecall
 import dev.ninfenz.mobile.model.ModuleRecallModel
 import dev.ninfenz.mobile.model.PlanModel
+import dev.ninfenz.mobile.ui.screens.DeliveryPlanSection
 import dev.ninfenz.mobile.ui.screens.DeliveryStepCardsSection
 import dev.ninfenz.mobile.ui.screens.ModuleCandidatePanel
 import dev.ninfenz.mobile.ui.theme.NfTheme
@@ -115,5 +116,26 @@ class PlanViewComposeTest {
         compose.onNodeWithText("freq,success,recency", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("module-candidate-mod-brief").performClick()
         assertTrue(pickedId == "mod-brief")
+    }
+
+    @Test
+    fun deliveryPlanSectionShowsCandidatesWhenRecallArrives() {
+        var picked = ""
+        compose.setContent {
+            NfTheme {
+                DeliveryPlanSection(
+                    plan = plan(),
+                    busy = false,
+                    constraintConflicts = emptyList(),
+                    onBrowsePlan = {},
+                    onCompile = {},
+                    recall = recall(),
+                    onPickCandidate = { picked = it.id }
+                )
+            }
+        }
+        compose.onNodeWithText("简报体").assertIsDisplayed()
+        compose.onNodeWithTag("module-candidate-mod-brief").performClick()
+        assertEquals("mod-brief", picked)
     }
 }

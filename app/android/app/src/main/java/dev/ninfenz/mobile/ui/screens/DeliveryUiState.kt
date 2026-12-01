@@ -63,6 +63,11 @@ internal class DeliveryUiState(
     var loading by mutableStateOf(true)
     var plan by mutableStateOf<AssemblyPlan?>(null)
     var rawPlan by mutableStateOf<JsonObject?>(null)
+    /** C3：模块候选（来自 core module-recall）；null = 还没召回，不是「没有候选」。 */
+    var moduleRecall by mutableStateOf<dev.ninfenz.mobile.model.ModuleRecall?>(null)
+    var recallError by mutableStateOf<dev.ninfenz.mobile.core.CoreError?>(null)
+    /** C3：当前选中的步骤（替换目标）；null = 用第一个 module 步。 */
+    var selectedStep by mutableStateOf<String?>(null)
     var inputs by mutableStateOf<Map<String, String>>(emptyMap())
     var templateReference = run {
 dev.ninfenz.mobile.data.ProjectPaths.templateMd(context.filesDir, project.id)

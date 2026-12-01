@@ -216,6 +216,8 @@ internal suspend fun DeliveryUiState.compilePlan(art: AuthorArtifacts) {
             manifestText = null
             batchChunks = emptyList()
             batchNote = null
+            // 编译成功后拉一次候选：面板有数据才有意义（召回失败单独挂 recallError，不污染 error）。
+            recallModules()
         } catch (t: Throwable) {
             error = CoreResponse.failure(
                 "NF-ASM-003",
