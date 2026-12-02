@@ -72,3 +72,26 @@ pub fn recipe_compile(req: &Value) -> OpOutcome {
     }
     crate::ops::graph::graph_compile(&creq)
 }
+
+/// 配方校验：schema + 可选引用 id 对齐；输出 nf-validate-report/1。
+pub fn recipe_validate(req: &Value) -> OpOutcome {
+    use crate::ops::{maybe_fail, ref_id, req_value};
+    let recipe = req_value(req, "recipe")?;
+    let mut report = crate::report::Report::new("L0", recipe, "recipe", &ref_id(recipe, "id"));
+    let issues = crate::schema::validate("nf-recipe", recipe);
+    report.extend_schema_issues("NF-E-002", &issues);
+    if !report.has_error() {
+        for (key, actual) in [
+            ("graph", req.get("graph")),
+            ("spec", req.get("spec")),
+        ] {
+            if let Some(actual) = actual.filter(|v| !v.is_null()) {
+                match check_ref(recipe, key, actual) {
+                    Ok(()) => {}
+                    Err(err) => report.error("NF-E-002", &format!("$.refs.{key}"), &err.message),
+                }
+            }
+        }
+    }
+    Ok((0, report.to_value()))
+}

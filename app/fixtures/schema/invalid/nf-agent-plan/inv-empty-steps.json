@@ -1,0 +1,23 @@
+{
+  "schema": "nf-agent-plan/1",
+  "id": "ap_empty-steps",
+  "goal": "把素材整理成报告",
+  "mode": "co_pilot",
+  "context": {
+    "draft_id": "d_demo-draft"
+  },
+  "steps": [],
+  "budget": {
+    "max_steps": 20,
+    "max_tokens": 60000,
+    "max_seconds": 300
+  },
+  "permissions": {
+    "profile": "co_pilot",
+    "scopes": [
+      "draft",
+      "library"
+    ]
+  },
+  "status": "planned"
+}

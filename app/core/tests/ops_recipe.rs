@@ -46,3 +46,22 @@ fn recipe_compile_rejects_mismatched_graph() {
         "NF-E-003",
     );
 }
+
+#[test]
+fn recipe_validate_passes_and_fails_on_ref_mismatch() {
+    let ok = run_ok(
+        "recipe-validate",
+        &json!({"recipe": recipe(), "graph": fixtures::graph(), "spec": fixtures::spec()}),
+    );
+    assert_eq!(ok["verdict"], "pass");
+
+    let mut g = fixtures::graph();
+    g["id"] = json!("other-graph");
+    let env = run_err(
+        "recipe-validate",
+        &json!({"recipe": recipe(), "graph": g, "spec": fixtures::spec()}),
+        1,
+        "NF-E-002",
+    );
+    assert_eq!(env.result.unwrap()["verdict"], "fail");
+}

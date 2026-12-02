@@ -46,6 +46,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `graph-validate` | `graph`: nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点） | `nf-validate-report/1`（L0+L1） | 失败 → 1（/2 结构错 NF-ASM-006/007） |
 | `graph-compile` | `graph`（/1 或 /2）, `spec?`（用于 slots 推导）, `granularity?`（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`）, `ranker_version?`（/2 专用：`ranker-v<数字>`，写进 settings 并入摘要） | `nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity） | 校验失败 → 1；未知粒度键/非布尔/ranker_version 非法 → 2（NF-E-003） |
 | `recipe-compile` | `recipe`: nf-recipe/1, `graph`: nf-pipeline-graph/1 或 /2, `spec?`: nf-md-spec/1 | `nf-assembly-plan/1` 或 /2（复用 graph-compile；overrides.weights 合并到 graph.weights） | 配方/引用不一致 → 1/2/3；图校验失败 → 1 |
+| `recipe-validate` | `recipe`: nf-recipe/1, `graph?`, `spec?`（可选引用对齐） | `nf-validate-report/1`（target=recipe） | 失败 → 1（NF-E-002） |
 | `spec-validate` | `spec`: nf-md-spec/1 | `nf-validate-report/1` | 失败 → 1 |
 | `prompt-compile` | `spec`: nf-md-spec/1, `inputs?`: {slot: str}, `style?`, `lang?` | `nf-prompt-pack/1` | spec 非法/空 slots/素材含绝对路径或密钥/bundle 超限 → NF-AI-003 (1)；inputs 未知槽位 → NF-AI-004 (1) |
 | `license-verify` | `code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0） | `nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`） | **恒 0**：valid=false 不是协议错误（无授权 ≠ 产物校验失败） |

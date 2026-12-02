@@ -188,6 +188,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "graph-validate" => maybe_fail(graph::graph_validate(req)),
         "graph-compile" => graph::graph_compile(req),
         "recipe-compile" => recipe::recipe_compile(req),
+        "recipe-validate" => maybe_fail(recipe::recipe_validate(req)),
         "graph-typecheck" => maybe_fail(graph::graph_typecheck(req)),
         "spec-validate" => maybe_fail(spec::spec_validate(req)),
         "license-verify" => license::license_verify(req),

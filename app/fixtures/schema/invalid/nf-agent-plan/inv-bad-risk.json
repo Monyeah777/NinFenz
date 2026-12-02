@@ -1,0 +1,46 @@
+{
+  "schema": "nf-agent-plan/1",
+  "id": "ap_bad-risk",
+  "goal": "把素材整理成报告",
+  "mode": "co_pilot",
+  "context": {
+    "draft_id": "d_demo-draft"
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "tool": "read_draft",
+      "args": {
+        "draft_id": "d_demo-draft"
+      },
+      "effect": "read",
+      "risk": "R9",
+      "reversible": true,
+      "status": "pending"
+    },
+    {
+      "id": "s2",
+      "tool": "suggest_text",
+      "args": {
+        "block_id": "b_02"
+      },
+      "effect": "network",
+      "risk": "R4",
+      "reversible": true,
+      "status": "pending"
+    }
+  ],
+  "budget": {
+    "max_steps": 20,
+    "max_tokens": 60000,
+    "max_seconds": 300
+  },
+  "permissions": {
+    "profile": "co_pilot",
+    "scopes": [
+      "draft",
+      "library"
+    ]
+  },
+  "status": "planned"
+}

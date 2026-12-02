@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 112,
-  "documented_count": 96,
+  "count": 113,
+  "documented_count": 97,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 69,
+    "none": 70,
     "fs_write": 43,
     "unknown": 0
   },
@@ -1489,6 +1489,24 @@
       ]
     },
     {
+      "name": "recipe-validate",
+      "documented": true,
+      "request_fields": [
+        "recipe",
+        "graph",
+        "spec"
+      ],
+      "request": "`recipe`: nf-recipe/1, `graph?`, `spec?`（可选引用对齐）",
+      "result": "`nf-validate-report/1`（target=recipe）",
+      "exit": "失败 → 1（NF-E-002）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "report-a11y",
       "documented": true,
       "request_fields": [
@@ -1926,5 +1944,5 @@
       ]
     }
   ],
-  "digest": "ee8b1aac75b1e9c4223016928f385488abb79d1c175aadf98dc22e6326625e76"
+  "digest": "b70378f1372849b3ee3e21d91f28ef7e084e7f19034abc94a945e4d0af950530"
 }

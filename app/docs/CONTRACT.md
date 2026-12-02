@@ -31,6 +31,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-draft/1` | `drafts/<id>/draft.json` | 草稿正文（块/slot_ref/版本/来源）；结构真源仍是 nf-md-spec |
 | `nf-recipe/1` | `recipes/*.nfrecipe.json` | 配方引用（Pack/Graph/Spec/Module/Asset）+ overrides + 输出预设 |
 | `nf-suggestion/1` | 建议 JSON（运行时/本地） | AI 建议：目标草稿/块 + 结构化 patch + 理由/置信度 |
+| `nf-agent-plan/1` | Agent 计划 JSON（运行时/本地） | 白箱任务计划：步骤/工具/风险/预算/能力范围 |
 | `nf-assemble-result/1` | `result.meta.json` | 装配元数据（digest/slots/missing） |
 | `nf-export-manifest/1` | `*.nfmanifest.json` | 导出清单（files/source digest） |
 | `nf-backup/1` | `nf-backup.json` | 更新备份清单（本地，时间戳仅此处允许） |
