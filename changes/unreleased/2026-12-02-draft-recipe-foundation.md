@@ -9,6 +9,7 @@
 - 新增 `nf-suggestion/1`（AI 建议只经确定性 patch 落盘）与 `nf-agent-plan/1`（白箱任务计划）。
 - 新增 `agent_policy.py`（Daily 30 / Pro 全量，R0–R4 + scopes）与 ADR-APP-014。
 - 新增 `agent_plan.py` + `nf_app agent check`（计划 schema/权限决策，不执行工具）。
+- 新增 `agent_exec.py` + `nf_app agent run`（allow 才调 op；ask 停等；deny 拒绝；dry-run）。
 - 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
 - 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。

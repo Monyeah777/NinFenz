@@ -24,3 +24,24 @@ def cmd_check(args) -> Outcome:
         ],
     )
     return Outcome(result=result, human=human)
+
+
+def cmd_run(args) -> Outcome:
+    from pathlib import Path
+
+    from ..agent_exec import run
+    from ..io_utils import read_json
+
+    plan = read_json(Path(args.plan))
+    approved = {s for s in (args.approve or "").split(",") if s}
+    result = run(plan, edition=args.edition, approved=approved, dry_run=args.dry_run)
+    human = format_human(
+        "Agent 计划执行",
+        [
+            ("plan", result.get("plan")),
+            ("ok", result.get("ok")),
+            ("stopped", result.get("stopped") or "-"),
+            ("steps", ",".join(f"{s['id']}:{s['status']}" for s in result.get("steps") or [])),
+        ],
+    )
+    return Outcome(result=result, human=human)

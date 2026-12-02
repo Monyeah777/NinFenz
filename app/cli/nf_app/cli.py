@@ -276,6 +276,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--plan", required=True, help="nf-agent-plan/1 文件")
     p.add_argument("--edition", choices=["daily", "pro"], default="daily")
     p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
+    p = leaf(agent_sub, "run", "执行 allow 步骤；ask 停等批准；deny 拒绝", agent_cmd.cmd_run)
+    p.add_argument("--plan", required=True, help="nf-agent-plan/1 文件")
+    p.add_argument("--edition", choices=["daily", "pro"], default="daily")
+    p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
+    p.add_argument("--dry-run", action="store_true", help="只判定，不调用 op")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)
