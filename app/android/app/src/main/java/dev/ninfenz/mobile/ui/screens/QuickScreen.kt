@@ -29,6 +29,7 @@ fun QuickScreen(
     state: QuickState,
     onRun: (String) -> Unit,
     onReset: () -> Unit,
+    onOpenReader: (kotlinx.serialization.json.JsonObject) -> Unit = {},
     onBack: () -> Unit
 ) {
     var text by rememberSaveable { mutableStateOf("") }
@@ -60,6 +61,9 @@ fun QuickScreen(
                 is QuickState.Done -> {
                     Text(stringResource(R.string.quick_done), style = NfType.meta)
                     MarkdownPreview(markdown = state.markdown, modifier = Modifier.fillMaxWidth())
+                    Button(onClick = { onOpenReader(state.draft) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.reader_title))
+                    }
                     Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.quick_again))
                     }

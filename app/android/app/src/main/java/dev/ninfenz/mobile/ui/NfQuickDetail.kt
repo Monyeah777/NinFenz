@@ -19,6 +19,10 @@ internal fun NfQuickDetail(host: NfShellHost) {
         state = state,
         onRun = { text -> scope.launch { session.run("快速草稿", text) } },
         onReset = { session.reset() },
+        onOpenReader = { draft ->
+            val id = draft["id"]?.toString()?.trim('"')
+            if (!id.isNullOrBlank()) host.open(dev.ninfenz.mobile.ui.shell.Detail.Reader(id))
+        },
         onBack = { host.back() }
     )
 }

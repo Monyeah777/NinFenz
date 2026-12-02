@@ -27,6 +27,7 @@ sealed interface Detail {
     data object Ccos : Detail
     data object NfDocMerge : Detail
     data object Quick : Detail
+    data class Reader(val draftId: String) : Detail
     data class Patch(val projectId: String? = null) : Detail
     data class Project(val id: String) : Detail
     data class Author(val id: String) : Detail
