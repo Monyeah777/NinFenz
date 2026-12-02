@@ -34,6 +34,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-agent-plan/1` | Agent 计划 JSON（运行时/本地） | 白箱任务计划：步骤/工具/风险/预算/能力范围 |
 | `nf-tool-spec/1` | 工具声明 JSON（Pro/本地） | 组合既有 op 成工具；不写代码 |
 | `nf-block-spec/1` | 块声明 JSON（Pro/本地） | 自定义块模板/导出/a11y；不覆盖内置块 |
+| `nf-transform/1` | 变换声明 JSON（Pro/本地） | 文本变换；只产 `nf-suggestion/1` |
 | `nf-assemble-result/1` | `result.meta.json` | 装配元数据（digest/slots/missing） |
 | `nf-export-manifest/1` | `*.nfmanifest.json` | 导出清单（files/source digest） |
 | `nf-backup/1` | `nf-backup.json` | 更新备份清单（本地，时间戳仅此处允许） |

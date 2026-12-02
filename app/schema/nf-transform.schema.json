@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-transform.schema.json",
+  "title": "NF 变换声明（nf-transform/1）",
+  "description": "Pro 声明式文本变换：只产出 suggestion，应用仍走 suggestion-apply。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "title", "description", "kind", "input", "output"],
+  "properties": {
+    "schema": { "const": "nf-transform/1" },
+    "id": { "type": "string", "pattern": "^tr-[a-z0-9][a-z0-9-]{1,62}$" },
+    "version": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["rewrite", "expand", "shorten", "polish", "tone", "translate", "summarize"] },
+    "input": { "enum": ["block", "text", "selection"] },
+    "output": { "enum": ["suggestion"] },
+    "prompt_id": { "type": "string", "minLength": 1 },
+    "constraints": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "model_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "max_tokens": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

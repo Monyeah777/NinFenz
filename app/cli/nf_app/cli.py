@@ -305,6 +305,11 @@ def build_parser() -> argparse.ArgumentParser:
     block_sub = block.add_subparsers(dest="block_cmd", required=True, parser_class=NfParser)
     p = leaf(block_sub, "validate", "校验 nf-block-spec/1（不覆盖内置块）", dev_cmd.cmd_block_validate)
     p.add_argument("--spec", required=True)
+    trans = dev_sub.add_parser("transform", help="Pro 文本变换声明：校验（不执行）")
+    _add_json_flag(trans)
+    trans_sub = trans.add_subparsers(dest="transform_cmd", required=True, parser_class=NfParser)
+    p = leaf(trans_sub, "validate", "校验 nf-transform/1（只产 suggestion）", dev_cmd.cmd_transform_validate)
+    p.add_argument("--spec", required=True)
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

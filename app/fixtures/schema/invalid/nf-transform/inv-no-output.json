@@ -1,0 +1,13 @@
+{
+  "schema": "nf-transform/1",
+  "id": "tr-no-output",
+  "version": "1.0.0",
+  "title": "学术语气",
+  "description": "更正式",
+  "kind": "tone",
+  "input": "block",
+  "prompt_id": "tone-v1",
+  "constraints": [
+    "术语一致"
+  ]
+}

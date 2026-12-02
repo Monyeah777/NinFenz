@@ -83,3 +83,15 @@ def cmd_block_validate(args) -> Outcome:
     result = validate_block_spec(spec)
     human = format_human("块声明校验", [("type", result.get("type"))])
     return Outcome(result=result, human=human)
+
+
+def cmd_transform_validate(args) -> Outcome:
+    from pathlib import Path
+
+    from ..io_utils import read_json
+    from ..transform_spec import validate_transform
+
+    spec = read_json(Path(args.spec))
+    result = validate_transform(spec)
+    human = format_human("变换声明校验", [("kind", result.get("kind"))])
+    return Outcome(result=result, human=human)
