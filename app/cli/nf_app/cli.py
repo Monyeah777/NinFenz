@@ -18,6 +18,7 @@ from .commands import (
     cap_cmd,
     agent_cmd,
     ccos_cmd,
+    dev_cmd,
     draft_cmd,
     edit_cmd,
     flow_cmd,
@@ -281,6 +282,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--edition", choices=["daily", "pro"], default="daily")
     p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
     p.add_argument("--dry-run", action="store_true", help="只判定，不调用 op")
+
+    # ---------------------------------------------------------------- dev (Pro)
+    dev = sub.add_parser("dev", help="Pro 开发者面：Op Explorer / run_op（Daily 不显示）")
+    _add_json_flag(dev)
+    dev_sub = dev.add_subparsers(dest="dev_cmd", required=True, parser_class=NfParser)
+    p = leaf(dev_sub, "ops", "列出全部 op（可按 side_effect/名称过滤）", dev_cmd.cmd_ops)
+    p.add_argument("--side-effect", choices=["none", "fs_write", "unknown"])
+    p.add_argument("--grep", help="op 名包含")
+    p = leaf(dev_sub, "run", "执行一个 op（R3/R4 需 --approve）", dev_cmd.cmd_run)
+    p.add_argument("--op", required=True)
+    p.add_argument("--input", help="请求 JSON 字符串")
+    p.add_argument("--input-file", help="请求 JSON 文件")
+    p.add_argument("--approve", action="store_true", help="本次批准 R3/R4")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

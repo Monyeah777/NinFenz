@@ -1,0 +1,31 @@
+"""Pro dev：Op Explorer + run_op。"""
+
+from __future__ import annotations
+
+from conftest import run_cli
+
+
+def test_dev_ops_lists_all() -> None:
+    env = run_cli("dev", "ops", "--json").envelope()
+    assert env["ok"] is True
+    assert env["result"]["count"] >= 115
+    assert any(o["name"] == "draft-create" for o in env["result"]["ops"])
+
+
+def test_dev_ops_filters_write() -> None:
+    env = run_cli("dev", "ops", "--side-effect", "fs_write", "--json").envelope()
+    assert env["ok"] is True
+    assert all(o["side_effect"] == "fs_write" for o in env["result"]["ops"])
+
+
+def test_dev_run_canonical() -> None:
+    env = run_cli("dev", "run", "--op", "canonical", "--input", '{"value":{"b":1,"a":2}}', "--json").envelope()
+    assert env["ok"] is True
+    assert env["result"]["canonical"] == '{"a":2,"b":1}'
+
+
+def test_dev_run_unknown_denied() -> None:
+    r = run_cli("dev", "run", "--op", "no-such-op", "--input", "{}", "--json")
+    env = r.envelope()
+    assert env["ok"] is False
+    assert env["exit"] == 2

@@ -11,6 +11,7 @@
 - 新增 `agent_plan.py` + `nf_app agent check`（计划 schema/权限决策，不执行工具）。
 - 新增 `agent_exec.py` + `nf_app agent run`（allow 才调 op；ask 停等；deny 拒绝；dry-run）。
 - 新增 `scripts/offline_e2e.py`：11 个本地任务（草稿/块/spec/装配/建议/diff/导出/pack-verify）全过。
+- 新增 `nf_app dev ops/run`（Pro 开发者面：Op Explorer + run_op；R3/R4 需 --approve）。
 - 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
 - 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。

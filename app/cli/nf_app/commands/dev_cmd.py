@@ -1,0 +1,61 @@
+"""dev：Pro 开发者面（Op Explorer / run_op）。不是 Daily 用户路径。"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .. import core
+from ..agent_policy import ALLOW, ASK, DENY, evaluate
+from ..errors import AppError
+from ..io_utils import read_json, read_text
+from ..paths import app_dir
+from .common import Outcome, format_human
+
+SCOPES = ("draft", "project", "library", "export", "pack", "module", "network")
+
+
+def _ops() -> dict:
+    return json.loads((app_dir() / "nf-tools.json").read_text(encoding="utf-8"))
+
+
+def cmd_ops(args) -> Outcome:
+    payload = _ops()
+    rows = payload.get("ops", [])
+    if args.side_effect:
+        rows = [o for o in rows if o.get("side_effect") == args.side_effect]
+    if args.grep:
+        rows = [o for o in rows if args.grep in o.get("name", "")]
+    result = {
+        "schema": "nf-dev-ops/1",
+        "count": len(rows),
+        "side_effects": payload.get("side_effects"),
+        "ops": [
+            {"name": o.get("name"), "side_effect": o.get("side_effect"), "documented": o.get("documented")}
+            for o in rows
+        ],
+    }
+    human = format_human("Op Explorer", [("count", len(rows)), ("filter", args.grep or args.side_effect or "-")])
+    return Outcome(result=result, human=human)
+
+
+def cmd_run(args) -> Outcome:
+    decision = evaluate(args.op, "pro", SCOPES, approved=args.approve)
+    if decision == DENY:
+        raise AppError("NF-E-003", message=f"op 不允许：{args.op}", fix="检查 op 名/权限；Daily 请用生产工具")
+    if decision == ASK and not args.approve:
+        raise AppError("NF-E-003", message=f"op 需要审批：{args.op}（R3/R4）", fix="加 --approve 表示本次批准")
+    raw = args.input
+    if args.input_file:
+        raw = read_text(Path(args.input_file))
+    if not raw:
+        raise AppError("NF-E-003", message="需要 --input JSON 或 --input-file", fix="给请求体")
+    try:
+        req = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise AppError("NF-E-003", message=f"--input 不是合法 JSON: {exc}", fix="给 JSON object") from exc
+    if not isinstance(req, dict):
+        raise AppError("NF-E-003", message="请求体必须是 JSON object", fix="按 op 的字段给 object")
+    result = core.call_ok(args.op, req)
+    human = format_human("Op 执行完成", [("op", args.op), ("keys", ",".join(sorted(result)[:8]))])
+    return Outcome(result=result, human=human)
