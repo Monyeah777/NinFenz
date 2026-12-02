@@ -22,6 +22,7 @@
 - Android `DraftIndex.kt`：Project↔Draft sidecar（put/get/remove/rebuild），2 条 Robolectric/JVM 测试。
 - Android `DraftStore.kt`：core 调用（draft-create/block-op/quick-assemble）+ 原子落盘 + 索引更新，2 条 JVM 测试。
 - Android `QuickSession.kt`：Quick 状态机 Idle/Running/Done/Failed，1 条 JVM 测试。
+- Android `ReaderStateStore.kt`：阅读位置/百分比/字号/主题（本地，不进导出），1 条 JVM 测试。
 - 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
 - 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。
