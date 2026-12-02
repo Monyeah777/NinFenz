@@ -1763,4 +1763,6 @@
     <string name="quick_default_title">快速草稿</string>
     <string name="pro_run_risk">高风险操作：需二次确认</string>
     <string name="pro_run_high_confirm">确认执行（高风险）</string>
+    <string name="pro_filter">过滤 op/能力</string>
+    <string name="pro_no_match">没有匹配项</string>
 </resources>

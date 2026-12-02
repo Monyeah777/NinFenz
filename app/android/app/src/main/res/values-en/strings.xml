@@ -1767,4 +1767,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quick_default_title">Quick draft</string>
     <string name="pro_run_risk">High-risk op: confirm twice</string>
     <string name="pro_run_high_confirm">Confirm run (high risk)</string>
+    <string name="pro_filter">Filter op/capability</string>
+    <string name="pro_no_match">No match</string>
 </resources>
