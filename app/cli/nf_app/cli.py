@@ -16,6 +16,7 @@ from .canonical import canonical_text
 from .commands import (
     author_cmd,
     cap_cmd,
+    agent_cmd,
     ccos_cmd,
     draft_cmd,
     edit_cmd,
@@ -266,6 +267,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="Markdown 输出文件（缺省只输出 JSON）")
     p = leaf(draft_sub, "index", "重建 drafts/index.json（可重建；不改 project）", draft_cmd.cmd_index)
     p.add_argument("--root", required=True, help="数据目录（包含 drafts/）")
+
+    # ---------------------------------------------------------------- agent
+    agent = sub.add_parser("agent", help="Agent 白箱计划：检查 schema/权限，不执行工具")
+    _add_json_flag(agent)
+    agent_sub = agent.add_subparsers(dest="agent_cmd", required=True, parser_class=NfParser)
+    p = leaf(agent_sub, "check", "检查 nf-agent-plan/1 的逐步决策", agent_cmd.cmd_check)
+    p.add_argument("--plan", required=True, help="nf-agent-plan/1 文件")
+    p.add_argument("--edition", choices=["daily", "pro"], default="daily")
+    p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)
