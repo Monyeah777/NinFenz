@@ -7,11 +7,11 @@
 
 ```
 app/
-  schema/      # 13 个共享格式 + limits/error_codes（A0 单一真源）
+  schema/      # 68 个共享格式 + limits/error_codes（A0 单一真源）
   docs/        # CONTRACT.md（契约冻结）/ CLI.md（op 面）/ ARB 架构 / ADR / THREAT_MODEL / QA / DoD
   core/        # Rust 共享核心 nf-app-core（参考实现；CLI + C ABI JSON；cargo test）
-  cli/         # Python 控制面 nf_app（用户流：import/map/project/author/assemble/validate/export/
-               #   share/pack update/ccos/selftest；内部调 core）
+  cli/         # Python 控制面 nf_app（用户流：quick/draft/import/assemble/export/agent/dev/selftest；
+               #   内部调 core）
   android/     # Kotlin + Compose 移动端（共享模型经 core FFI）
   desktop/     # Compose Multiplatform NF Studio（完整作者/Graph/DSL/Pack/评审/打印/TUI 集成）
   tests/       # pytest：schema/契约/安全负例/golden/E2E 首闭环
@@ -35,6 +35,24 @@ python -m pytest app/tests -q
 python app/gates/run_gates.py
 # TUI（既有，不重写）
 python tui/nf.py --selftest
+```
+
+## 快速起稿 / Agent / Pro（离线）
+
+```bash
+# 素材 → 草稿 → Markdown（无 AI）
+PYTHONPATH=app/cli python -m nf_app quick --text "# 开篇
+
+正文" --out result.md
+# 草稿 → Spec 投影
+PYTHONPATH=app/cli python -m nf_app draft spec --draft draft.json --out spec.json
+# Agent 计划只判定、不执行
+PYTHONPATH=app/cli python -m nf_app agent check --plan plan.json --json
+# Pro：列 op / 查 schema / 执行（R3/R4 需 --approve）
+PYTHONPATH=app/cli python -m nf_app dev ops --json
+PYTHONPATH=app/cli python -m nf_app dev schema show --name nf-draft
+# 离线 11 任务 E2E
+python app/scripts/offline_e2e.py
 ```
 
 ## 边界（不做什么）
