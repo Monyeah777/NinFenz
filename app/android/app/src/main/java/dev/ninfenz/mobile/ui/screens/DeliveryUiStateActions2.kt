@@ -44,11 +44,19 @@ internal fun DeliveryUiState.exportPayload(md: String, dir: File, format: String
 
 internal suspend fun DeliveryUiState.exportViaCore(md: String, dir: File, format: String, failures: MutableList<String>, fallbackName: String): File? =
     runCatching {
-        val response = safeCall("export", exportPayload(md, dir, format))
+        // 每个格式导出到自己的子目录：核心每次都写同名 manifest.json，同目录会互相覆盖，
+        // 最后只剩一份清单（真机实测：8 个产物、清单里只有最后 1 个）。产物再提回 flatten 到批目录。
+        val sub = File(dir, format).apply { mkdirs() }
+        val response = safeCall("export", exportPayload(md, sub, format))
         if (!response.ok) throw IllegalStateException(response.error?.message ?: "export failed")
         val raw = response.resultObject()?.get("files")?.toString().orEmpty()
         val name = Regex("\"name\":\"([^\"]+)\"").find(raw)?.groupValues?.getOrNull(1) ?: fallbackName
-        File(dir, name)
+        val produced = File(sub, name)
+        val flat = File(dir, name)
+        if (produced.isFile && produced.absolutePath != flat.absolutePath) {
+            if (!produced.renameTo(flat)) produced.copyTo(flat, overwrite = true).also { produced.delete() }
+        }
+        flat.takeIf { it.isFile } ?: produced
     }.onFailure { failures += format + ":" + (it.message ?: it.javaClass.simpleName) }.orNullLogged("DeliveryScreen")
 
 internal suspend fun DeliveryUiState.exportPreservation(md: String, dir: File, failures: MutableList<String>): File? {
@@ -111,6 +119,8 @@ internal suspend fun DeliveryUiState.runExportAll(md: String) {
             attemptExport(failures, "pdf") { dev.ninfenz.mobile.data.PdfExporter.export(md, project.title, dir, pdfPageSize, pdfIncludeTitle, dev.ninfenz.mobile.data.OutputNaming.resolve(selectedOutputTemplate, project.title, "pdf")).file }?.let { add(it) }
             attemptExport(failures, "nfdoc") { dev.ninfenz.mobile.data.NfDocExporter.export(md, project.title, project.id, dir).file }?.let { add(it) }
         }
+        // 整批清单：把这一批所有产物的摘要写在一处（核心的 per-format manifest 留在各自子目录里）。
+        runCatching { dev.ninfenz.mobile.data.BatchManifest.write(dir, files) }
         afterExportAll(files, failures, md)
     } catch (t: Throwable) {
         error = CoreError("NF-EXP-002", context.getString(dev.ninfenz.mobile.R.string.export_pdf_failed, t.message ?: t.javaClass.simpleName), context.getString(dev.ninfenz.mobile.R.string.export_failed_fix), null, 1)
