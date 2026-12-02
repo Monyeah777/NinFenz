@@ -49,6 +49,12 @@ class DeliveryDraftStore(private val filesDir: File) {
         }
     }
 
+    /**
+     * 上次写入内容的摘要（进程内）。用途：内容没变就不写——
+     * 自动保存是"状态一变就触发 + 500ms 防抖"，连续编辑会重复写整份草稿（含 plan 与 .bak 副本）。
+     */
+    private val lastWritten = mutableMapOf<String, Int>()
+
     fun save(projectId: String, slots: Map<String, String>, plan: JsonObject? = null, markdown: String? = null) {
         val nonBlank = slots.filterValues { it.isNotBlank() }
         val f = file(projectId)
@@ -63,10 +69,15 @@ class DeliveryDraftStore(private val filesDir: File) {
             put("markdown", markdown.orEmpty())
             plan?.let { put("plan", it) }
         }
-        AtomicFiles.writeText(f, payload.toString())
+        val text = payload.toString()
+        // 同内容重复保存直接跳过：既省写放大，也避免无故把 .bak 覆盖成同一份。
+        if (lastWritten[projectId] == text.hashCode() && f.isFile) return
+        AtomicFiles.writeText(f, text)
+        lastWritten[projectId] = text.hashCode()
     }
 
     fun clear(projectId: String) {
         file(projectId).delete()
+        lastWritten.remove(projectId)
     }
 }
