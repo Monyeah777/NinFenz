@@ -144,3 +144,6 @@ results/app/*.apks
 results/app/*.idsig
 results/app/*.zip
 results/app/*.tar
+
+# 本机真机验收产物（截图/UI dump/数据备份），不入库
+.device-artifacts/

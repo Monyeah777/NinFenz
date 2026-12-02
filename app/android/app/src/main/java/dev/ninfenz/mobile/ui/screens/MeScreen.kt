@@ -294,6 +294,8 @@ fun MeScreen(
     onSettings: () -> Unit,
     onAbout: () -> Unit
 ) {
+    var showAi by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
         NfTopAppBar(title = stringResource(dev.ninfenz.mobile.R.string.nav_me))
         LazyColumn(
@@ -370,6 +372,18 @@ fun MeScreen(
                     onClick = onSettings
                 )
             }
+            if (dev.ninfenz.mobile.BuildConfig.NF_AI_ENABLED) {
+                stickyHeader(key = "me-ai") { NfSectionHeader(stringResource(dev.ninfenz.mobile.R.string.ai_title)) }
+                item {
+                    NfListRow(
+                        title = stringResource(dev.ninfenz.mobile.R.string.ai_entry_title),
+                        subtitle = stringResource(dev.ninfenz.mobile.R.string.ai_entry_subtitle),
+                        leading = Icons.Filled.Settings,
+                        trailing = "›",
+                        onClick = { showAi = true }
+                    )
+                }
+            }
             stickyHeader(key = "me-about") { NfSectionHeader(stringResource(dev.ninfenz.mobile.R.string.me_section_about)) }
             item {
                 NfListRow(
@@ -381,5 +395,9 @@ fun MeScreen(
                 )
             }
         }
+    }
+    if (showAi) {
+        AiChatScreen(onClose = { showAi = false })
+    }
     }
 }

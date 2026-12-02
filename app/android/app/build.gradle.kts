@@ -26,6 +26,7 @@ android {
         versionCode = 12
         versionName = "0.4.0-preview.1"
         buildConfigField("String", "NF_EDITION", "\"$nfEdition\"")
+        buildConfigField("boolean", "NF_AI_ENABLED", "false")
         // ABI 与 Rust 交叉编译目标一致（app/scripts/build_core_android.sh）
         if (!abiSplit) {
             ndk {
@@ -64,6 +65,20 @@ android {
         // lifecycle 接口），无法靠被测侧 keep 规则穷举；故 benchmark 变体关闭代码/资源压缩，
         // 让两侧 APK 的运行时类保持原始形态。**生产 release 仍是全量 R8**，口径差异已记入
         // results/app/0.3.7_PERF_BASELINE.md（benchmark 变体仅用于 harness/指标采集，不作发布物）。
+        // AI 接入专用变体：带 INTERNET、debug 签名、不混淆。**不出现在默认产物里**。
+        create("online") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = true
+            isMinifyEnabled = false
+            isShrinkResources = false
+            // 不加 applicationIdSuffix：Robolectric 用例按固定包名解析 MainActivity，
+            // 加后缀会让整套 UI 用例在 online 变体下集体失败（同一时间只装一个包，冲突可接受）。
+            versionNameSuffix = "-online"
+            buildConfigField("boolean", "NF_AI_ENABLED", "true")
+            // 动态功能模块只有 debug/release 变体，这里显式回退，否则 :feature:ocr 解析不到。
+            matchingFallbacks += listOf("release", "debug")
+        }
         create("benchmark") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
@@ -73,6 +88,9 @@ android {
             isShrinkResources = false
         }
     }
+
+    // AI 接入是**网络功能**：只在 online 变体里打开（release/debug 保持无 INTERNET 且不显示入口）。
+    // 在 defaultConfig 里按 build type 注入，避免 buildTypes 之间的 defaultConfig 继承顺序问题。
 
     buildFeatures {
         compose = true

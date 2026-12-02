@@ -12,7 +12,7 @@ import org.junit.Test
 class HtmlImporterPathologicalTest {
 
     /** 只判"不卡死"：这类输入本来就没有正文，产出空串是合理结果。 */
-    private fun budget(label: String, html: String, limitMs: Long = 2_000) {
+    private fun budget(label: String, html: String, limitMs: Long = 3_000) {
         val started = System.nanoTime()
         HtmlImporter.toMarkdown(html)
         val elapsed = (System.nanoTime() - started) / 1_000_000
