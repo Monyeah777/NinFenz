@@ -1,5 +1,6 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ fun ProConsoleScreen(
     capabilities: List<String>,
     ops: List<ProOp>,
     opCount: Int = ops.size,
+    onOp: (ProOp) -> Unit = {},
     onBack: () -> Unit
 ) {
     NfScaffold(title = stringResource(R.string.pro_title), onBack = onBack) { padding ->
@@ -40,7 +42,7 @@ fun ProConsoleScreen(
             ops.sortedWith(compareBy({ it.capability }, { it.name })).forEach { op ->
                 Text(
                     stringResource(R.string.pro_op_row, op.name, op.capability),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().clickable { onOp(op) },
                     style = NfType.meta
                 )
             }

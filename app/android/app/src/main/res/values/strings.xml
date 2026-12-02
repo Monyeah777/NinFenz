@@ -1755,4 +1755,10 @@
     <string name="pro_capabilities">能力</string>
     <string name="pro_ops_title">Ops</string>
     <string name="pro_op_row">%1$s · %2$s</string>
+    <string name="pro_run_input">JSON 输入</string>
+    <string name="pro_run_confirm">执行</string>
+    <string name="pro_run_cancel">取消</string>
+    <string name="pro_run_result">结果</string>
+    <string name="pro_run_error">错误</string>
+    <string name="quick_default_title">快速草稿</string>
 </resources>
