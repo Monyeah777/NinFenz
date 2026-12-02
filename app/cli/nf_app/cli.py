@@ -25,6 +25,7 @@ from .commands import (
     import_cmd,
     pack_cmd,
     project_cmd,
+    quick_cmd,
     selftest_cmd,
     share_cmd,
 )
@@ -325,6 +326,13 @@ def build_parser() -> argparse.ArgumentParser:
     ev_sub = ev.add_subparsers(dest="eval_cmd", required=True, parser_class=NfParser)
     p = leaf(ev_sub, "validate", "校验 nf-eval/1", dev_cmd.cmd_eval_validate)
     p.add_argument("--spec", required=True)
+
+    # ---------------------------------------------------------------- quick
+    p = leaf(sub, "quick", "一句话/素材 → 草稿 → Markdown（无 AI，离线）", quick_cmd.cmd_quick)
+    p.add_argument("--text", help="素材文本")
+    p.add_argument("--file", help="素材文件；- 表示 stdin")
+    p.add_argument("--title", help="草稿标题")
+    p.add_argument("--out", help="Markdown 输出文件")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)
