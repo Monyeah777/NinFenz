@@ -31,6 +31,7 @@
 - Android `QuickScreen.kt`：Quick 起稿界面（Idle/Running/Done/Failed），zh/en 文案；路由待接。
 - `QuickScreenSnapshotTest`：Paparazzi Idle/Done 两态；修复 NfScaffold 内嵌套滚动。
 - Android `ReaderScreen.kt`：阅读模式（Markdown/字号/进度）+ Paparazzi 截图；路由待接。
+- Android `Quick` 路由：Library 快速起稿入口 → Detail.Quick → QuickScreen；codec 往返。
 - 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
 - 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。

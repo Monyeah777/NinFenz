@@ -40,6 +40,7 @@ private fun NfLibraryDestination(host: NfShellHost) {
             host.quickPasteImport = true
             host.open(Detail.Import)
         },
+        onQuickDraft = { host.open(Detail.Quick) },
         onDailyText = { text ->
             ImportSeed.put(text)
             host.quickPasteImport = false

@@ -323,6 +323,9 @@ internal fun LazyListScope.LibraryHomeQuickCard(s: LibraryHomeState) {
                                 OutlinedButton(onClick = s.onQuickPaste, modifier = Modifier.heightIn(min = 48.dp)) {
                                     Text(stringResource(dev.ninfenz.mobile.R.string.library_quick_paste))
                                 }
+                                Button(onClick = s.onQuickDraft, modifier = Modifier.heightIn(min = 48.dp)) {
+                                    Text(stringResource(dev.ninfenz.mobile.R.string.library_quick_draft))
+                                }
                             }
                         }
                     }

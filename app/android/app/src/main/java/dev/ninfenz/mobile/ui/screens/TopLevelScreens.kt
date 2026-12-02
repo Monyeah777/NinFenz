@@ -148,6 +148,7 @@ fun LibraryHomeScreen(
     onSeed: () -> Unit,
     onImport: () -> Unit,
     onQuickPaste: () -> Unit = {},
+    onQuickDraft: () -> Unit = {},
     onDailyText: (String) -> Unit = {},
     onNewProject: () -> Unit = {},
     onOpenPack: (PackEntry) -> Unit,
@@ -182,7 +183,7 @@ fun LibraryHomeScreen(
             initialPacks = packs, initialProjects = projects, initialErrors = errors,
             initialSeedState = seedState, initialSeeding = seeding,
             initialArchived = archived, initialRefreshing = refreshing,
-            onSeed = onSeed, onImport = onImport, onQuickPaste = onQuickPaste, onDailyText = onDailyText,
+            onSeed = onSeed, onImport = onImport, onQuickPaste = onQuickPaste, onQuickDraft = onQuickDraft, onDailyText = onDailyText,
             onNewProject = onNewProject, onOpenPack = onOpenPack, onOpenProject = onOpenProject,
             onOpenFlow = onOpenFlow, onSearch = onSearch, onPackCenter = onPackCenter,
             onSettings = onSettings, onCommands = onCommands, onRestoreArchive = onRestoreArchive,
@@ -202,6 +203,7 @@ fun LibraryHomeScreen(
     s.onSeed = onSeed
     s.onImport = onImport
     s.onQuickPaste = onQuickPaste
+    s.onQuickDraft = onQuickDraft
     s.onDailyText = onDailyText
     s.onNewProject = onNewProject
     s.onOpenPack = onOpenPack

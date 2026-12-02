@@ -1,0 +1,24 @@
+package dev.ninfenz.mobile.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.QuickSession
+import dev.ninfenz.mobile.ui.screens.QuickScreen
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun NfQuickDetail(host: NfShellHost) {
+    val session = remember { QuickSession(DraftStore(host.context.filesDir)) }
+    val state by session.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    QuickScreen(
+        state = state,
+        onRun = { text -> scope.launch { session.run("快速草稿", text) } },
+        onReset = { session.reset() },
+        onBack = { host.back() }
+    )
+}

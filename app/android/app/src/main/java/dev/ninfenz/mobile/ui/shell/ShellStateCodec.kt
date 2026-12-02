@@ -23,6 +23,7 @@ object ShellStateCodec {
             Detail.PackCenter -> "PackCenter"
             Detail.Ccos -> "Ccos"
             Detail.NfDocMerge -> "NfDocMerge"
+            Detail.Quick -> "Quick"
             is Detail.Patch -> "Patch"
             is Detail.Project -> "Project"
             is Detail.Author -> "Author"
@@ -72,6 +73,7 @@ object ShellStateCodec {
             "PackCenter" -> Detail.PackCenter
             "Ccos" -> Detail.Ccos
             "NfDocMerge" -> Detail.NfDocMerge
+            "Quick" -> Detail.Quick
             "Patch" -> Detail.Patch(values.getOrNull(2)?.takeIf { it.isNotBlank() })
             "Project" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Project(it) }
             "Author" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Author(it) }
