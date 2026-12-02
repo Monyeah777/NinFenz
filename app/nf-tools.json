@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 114,
-  "documented_count": 98,
+  "count": 115,
+  "documented_count": 99,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 71,
+    "none": 72,
     "fs_write": 43,
     "unknown": 0
   },
@@ -1489,6 +1489,22 @@
       ]
     },
     {
+      "name": "quick-assemble",
+      "documented": true,
+      "request_fields": [
+        "draft"
+      ],
+      "request": "`draft`: nf-draft/1",
+      "result": "`{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎）",
+      "exit": "草稿/投影/装配失败 → 1/2/3",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "recipe-compile",
       "documented": true,
       "request_fields": [
@@ -1962,5 +1978,5 @@
       ]
     }
   ],
-  "digest": "19f4567027f0e02a79170246ef6340ae06463ac6e754c1a11d8cd0c0f2ded09b"
+  "digest": "529d4c53e8a7eeff65efd2d1f48c88927e59d0b321027df64842f9e6f797fa65"
 }

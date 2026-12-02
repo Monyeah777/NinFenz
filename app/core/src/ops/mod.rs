@@ -10,6 +10,7 @@ pub mod license;
 pub mod pack;
 pub mod plan_replace;
 pub mod project;
+pub mod quick;
 pub mod recall;
 pub mod run;
 pub mod protocol;
@@ -193,6 +194,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "spec-validate" => maybe_fail(spec::spec_validate(req)),
         "license-verify" => license::license_verify(req),
         "assemble" => assemble::assemble(req),
+        "quick-assemble" => quick::quick_assemble(req),
         "validate" => maybe_fail(assemble::validate(req)),
         "export" => export::export(req),
         "pack-diff" => update::pack_diff(req),

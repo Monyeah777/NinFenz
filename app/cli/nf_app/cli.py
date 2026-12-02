@@ -261,6 +261,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--block-id", help="目标块 id（update/delete/move）")
     p.add_argument("--index", type=int, help="insert/move 的目标下标")
     p.add_argument("--out", help="结果落点（缺省只输出）")
+    p = leaf(draft_sub, "assemble", "Quick 闭环：draft → spec 投影 → plan → assemble", draft_cmd.cmd_assemble)
+    p.add_argument("--draft", required=True, help="nf-draft/1 文件")
+    p.add_argument("--out", help="Markdown 输出文件（缺省只输出 JSON）")
     p = leaf(draft_sub, "index", "重建 drafts/index.json（可重建；不改 project）", draft_cmd.cmd_index)
     p.add_argument("--root", required=True, help="数据目录（包含 drafts/）")
 

@@ -80,3 +80,15 @@ def cmd_index(args) -> Outcome:
     result = {"schema": "nf-draft-index/1", "count": len(projects), "projects": projects}
     human = format_human("草稿索引已重建", [("项目数", len(projects)), ("索引", str(idx.path))])
     return Outcome(result=result, human=human)
+
+def cmd_assemble(args) -> Outcome:
+    draft = read_json(Path(args.draft))
+    result = core.call_ok("quick-assemble", {"draft": draft})
+    if args.out:
+        Path(args.out).write_text(result.get("markdown") or "", encoding="utf-8", newline="\n")
+    human = format_human(
+        "草稿已装配",
+        [("markdown", len(result.get("markdown") or "")), ("out", args.out or "(stdout JSON)")],
+    )
+    return Outcome(result=result, human=human)
+
