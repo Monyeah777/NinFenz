@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-tool-spec.schema.json",
+  "title": "NF Agent 工具声明（nf-tool-spec/1）",
+  "description": "Pro 可声明式组合既有 op 成工具；不写代码。ops 必须是已登记 op，风险/范围由声明给出。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "title", "description", "ops", "effect", "risk", "scopes", "reversible"],
+  "properties": {
+    "schema": { "const": "nf-tool-spec/1" },
+    "id": { "type": "string", "pattern": "^tool-[a-z0-9][a-z0-9-]{1,62}$" },
+    "version": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" }
+    },
+    "effect": { "enum": ["read", "write", "network"] },
+    "risk": { "enum": ["R0", "R1", "R2", "R3", "R4"] },
+    "scopes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["draft", "project", "library", "export", "pack", "module", "network"] }
+    },
+    "reversible": { "type": "boolean" },
+    "input_schema": { "type": "object" },
+    "output_schema": { "type": "object" }
+  }
+}

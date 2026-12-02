@@ -59,3 +59,15 @@ def cmd_run(args) -> Outcome:
     result = core.call_ok(args.op, req)
     human = format_human("Op 执行完成", [("op", args.op), ("keys", ",".join(sorted(result)[:8]))])
     return Outcome(result=result, human=human)
+
+
+def cmd_tool_validate(args) -> Outcome:
+    from pathlib import Path
+
+    from ..io_utils import read_json
+    from ..tool_spec import validate_tool_spec
+
+    spec = read_json(Path(args.spec))
+    result = validate_tool_spec(spec)
+    human = format_human("工具声明校验", [("ops", ",".join(result.get("ops") or []))])
+    return Outcome(result=result, human=human)

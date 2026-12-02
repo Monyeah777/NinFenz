@@ -295,6 +295,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--input", help="请求 JSON 字符串")
     p.add_argument("--input-file", help="请求 JSON 文件")
     p.add_argument("--approve", action="store_true", help="本次批准 R3/R4")
+    tool = dev_sub.add_parser("tool", help="Pro 自定义工具声明：校验（不执行）")
+    _add_json_flag(tool)
+    tool_sub = tool.add_subparsers(dest="tool_cmd", required=True, parser_class=NfParser)
+    p = leaf(tool_sub, "validate", "校验 nf-tool-spec/1（ops 必须已登记）", dev_cmd.cmd_tool_validate)
+    p.add_argument("--spec", required=True)
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

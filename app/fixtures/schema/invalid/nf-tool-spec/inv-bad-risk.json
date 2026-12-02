@@ -1,0 +1,21 @@
+{
+  "schema": "nf-tool-spec/1",
+  "id": "tool-bad-risk",
+  "version": "1.0.0",
+  "title": "周报",
+  "description": "组合草稿+装配",
+  "ops": [
+    "draft-create",
+    "quick-assemble"
+  ],
+  "effect": "write",
+  "risk": "R9",
+  "scopes": [
+    "draft",
+    "export"
+  ],
+  "reversible": true,
+  "input_schema": {
+    "type": "object"
+  }
+}

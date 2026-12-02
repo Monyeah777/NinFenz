@@ -1,0 +1,18 @@
+{
+  "schema": "nf-tool-spec/1",
+  "id": "tool-empty",
+  "version": "1.0.0",
+  "title": "周报",
+  "description": "组合草稿+装配",
+  "ops": [],
+  "effect": "write",
+  "risk": "R2",
+  "scopes": [
+    "draft",
+    "export"
+  ],
+  "reversible": true,
+  "input_schema": {
+    "type": "object"
+  }
+}
