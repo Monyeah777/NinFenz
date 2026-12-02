@@ -1,0 +1,2441 @@
+{
+  "counts": {
+    "daily": 30,
+    "pro": 142
+  },
+  "daily": [
+    {
+      "effect": "write",
+      "name": "apply_suggestion",
+      "ops": [
+        "suggestion-apply"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "应用建议"
+    },
+    {
+      "effect": "write",
+      "name": "assemble",
+      "ops": [
+        "assemble"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft",
+        "export"
+      ],
+      "title": "装配"
+    },
+    {
+      "effect": "write",
+      "name": "compile_recipe",
+      "ops": [
+        "recipe-compile"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft",
+        "pack"
+      ],
+      "title": "编译配方"
+    },
+    {
+      "effect": "write",
+      "name": "create_draft",
+      "ops": [
+        "draft-create"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "新建草稿"
+    },
+    {
+      "effect": "read",
+      "name": "diff",
+      "ops": [
+        "draft-diff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "对比版本"
+    },
+    {
+      "effect": "write",
+      "name": "draft_to_spec",
+      "ops": [
+        "draft-to-spec"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "生成结构"
+    },
+    {
+      "effect": "write",
+      "name": "edit_block",
+      "ops": [
+        "draft-block-op"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "编辑块"
+    },
+    {
+      "effect": "write",
+      "name": "export",
+      "ops": [
+        "export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "export"
+      ],
+      "title": "导出"
+    },
+    {
+      "effect": "write",
+      "name": "export_all",
+      "ops": [
+        "export"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "export"
+      ],
+      "title": "导出全部"
+    },
+    {
+      "effect": "write",
+      "name": "import_asset",
+      "ops": [
+        "import"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "library"
+      ],
+      "title": "导入素材"
+    },
+    {
+      "effect": "read",
+      "name": "inspect_pack",
+      "ops": [
+        "pack-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "pack"
+      ],
+      "title": "检查 Pack"
+    },
+    {
+      "effect": "read",
+      "name": "inspect_run",
+      "ops": [
+        "assemble-inspect"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "查看运行"
+    },
+    {
+      "effect": "read",
+      "name": "list_drafts",
+      "ops": [],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "列出草稿"
+    },
+    {
+      "effect": "read",
+      "name": "map_suggest",
+      "ops": [
+        "map-suggest"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "library"
+      ],
+      "title": "映射建议"
+    },
+    {
+      "effect": "network",
+      "name": "outline_suggest",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "大纲建议"
+    },
+    {
+      "effect": "write",
+      "name": "pause_job",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "暂停任务"
+    },
+    {
+      "effect": "read",
+      "name": "quality_check",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "质量建议"
+    },
+    {
+      "effect": "write",
+      "name": "quick_assemble",
+      "ops": [
+        "quick-assemble"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft",
+        "export"
+      ],
+      "title": "一键装配"
+    },
+    {
+      "effect": "read",
+      "name": "read_asset",
+      "ops": [],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "library"
+      ],
+      "title": "读取素材"
+    },
+    {
+      "effect": "read",
+      "name": "read_draft",
+      "ops": [],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "读取草稿"
+    },
+    {
+      "effect": "read",
+      "name": "recall_modules",
+      "ops": [
+        "module-recall"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "pack"
+      ],
+      "title": "召回模块"
+    },
+    {
+      "effect": "write",
+      "name": "replace_step",
+      "ops": [
+        "plan-replace"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "替换步骤"
+    },
+    {
+      "effect": "write",
+      "name": "resume_job",
+      "ops": [
+        "assemble-resume"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft"
+      ],
+      "title": "续跑"
+    },
+    {
+      "effect": "write",
+      "name": "rollback_run",
+      "ops": [
+        "assemble-rollback"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "draft"
+      ],
+      "title": "回滚"
+    },
+    {
+      "effect": "read",
+      "name": "search",
+      "ops": [],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "library"
+      ],
+      "title": "搜索"
+    },
+    {
+      "effect": "write",
+      "name": "share_text",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "export"
+      ],
+      "title": "分享文本"
+    },
+    {
+      "effect": "write",
+      "name": "tag_asset",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "library"
+      ],
+      "title": "素材标签"
+    },
+    {
+      "effect": "network",
+      "name": "text_suggest",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "文本建议"
+    },
+    {
+      "effect": "read",
+      "name": "validate",
+      "ops": [
+        "validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "校验"
+    },
+    {
+      "effect": "read",
+      "name": "validate_recipe",
+      "ops": [
+        "recipe-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "pack"
+      ],
+      "title": "校验配方"
+    }
+  ],
+  "pro": [
+    {
+      "effect": "read",
+      "name": "ai-plan",
+      "ops": [
+        "ai-plan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-plan"
+    },
+    {
+      "effect": "read",
+      "name": "ai-run-verify",
+      "ops": [
+        "ai-run-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-run-verify"
+    },
+    {
+      "effect": "write",
+      "name": "apply_suggestion",
+      "ops": [
+        "suggestion-apply"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "应用建议"
+    },
+    {
+      "effect": "write",
+      "name": "assemble",
+      "ops": [
+        "assemble"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft",
+        "export"
+      ],
+      "title": "装配"
+    },
+    {
+      "effect": "read",
+      "name": "assemble-inspect",
+      "ops": [
+        "assemble-inspect"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assemble-inspect"
+    },
+    {
+      "effect": "write",
+      "name": "assemble-resume",
+      "ops": [
+        "assemble-resume"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assemble-resume"
+    },
+    {
+      "effect": "write",
+      "name": "assemble-rollback",
+      "ops": [
+        "assemble-rollback"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assemble-rollback"
+    },
+    {
+      "effect": "write",
+      "name": "assemble-run",
+      "ops": [
+        "assemble-run"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assemble-run"
+    },
+    {
+      "effect": "write",
+      "name": "audit-append",
+      "ops": [
+        "audit-append"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "audit-append"
+    },
+    {
+      "effect": "read",
+      "name": "audit-verify",
+      "ops": [
+        "audit-verify"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "audit-verify"
+    },
+    {
+      "effect": "write",
+      "name": "block-incremental",
+      "ops": [
+        "block-incremental"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "block-incremental"
+    },
+    {
+      "effect": "read",
+      "name": "block-plan",
+      "ops": [
+        "block-plan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "block-plan"
+    },
+    {
+      "effect": "read",
+      "name": "budget-check",
+      "ops": [
+        "budget-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "budget-check"
+    },
+    {
+      "effect": "write",
+      "name": "build-incremental",
+      "ops": [
+        "build-incremental"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-incremental"
+    },
+    {
+      "effect": "write",
+      "name": "build-journal",
+      "ops": [
+        "build-journal"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-journal"
+    },
+    {
+      "effect": "read",
+      "name": "build-plan",
+      "ops": [
+        "build-plan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-plan"
+    },
+    {
+      "effect": "write",
+      "name": "build-run",
+      "ops": [
+        "build-run"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-run"
+    },
+    {
+      "effect": "read",
+      "name": "build-why",
+      "ops": [
+        "build-why"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-why"
+    },
+    {
+      "effect": "read",
+      "name": "canonical",
+      "ops": [
+        "canonical"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "canonical"
+    },
+    {
+      "effect": "read",
+      "name": "cap-check",
+      "ops": [
+        "cap-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "cap-check"
+    },
+    {
+      "effect": "read",
+      "name": "capability-list",
+      "ops": [
+        "capability-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "capability-list"
+    },
+    {
+      "effect": "write",
+      "name": "ccos-build-task",
+      "ops": [
+        "ccos-build-task"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ccos-build-task"
+    },
+    {
+      "effect": "write",
+      "name": "ccos-import-result",
+      "ops": [
+        "ccos-import-result"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ccos-import-result"
+    },
+    {
+      "effect": "write",
+      "name": "claim-add",
+      "ops": [
+        "claim-add"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "claim-add"
+    },
+    {
+      "effect": "read",
+      "name": "claim-verify",
+      "ops": [
+        "claim-verify"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "claim-verify"
+    },
+    {
+      "effect": "write",
+      "name": "compile_recipe",
+      "ops": [
+        "recipe-compile"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft",
+        "pack"
+      ],
+      "title": "编译配方"
+    },
+    {
+      "effect": "read",
+      "name": "compose-render",
+      "ops": [
+        "compose-render"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "compose-render"
+    },
+    {
+      "effect": "write",
+      "name": "compose-run",
+      "ops": [
+        "compose-run"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "compose-run"
+    },
+    {
+      "effect": "read",
+      "name": "compose-validate",
+      "ops": [
+        "compose-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "compose-validate"
+    },
+    {
+      "effect": "read",
+      "name": "contract-compile",
+      "ops": [
+        "contract-compile"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "contract-compile"
+    },
+    {
+      "effect": "read",
+      "name": "contract-explain",
+      "ops": [
+        "contract-explain"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "contract-explain"
+    },
+    {
+      "effect": "read",
+      "name": "contract-solve",
+      "ops": [
+        "contract-solve"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "contract-solve"
+    },
+    {
+      "effect": "write",
+      "name": "create_draft",
+      "ops": [
+        "draft-create"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "新建草稿"
+    },
+    {
+      "effect": "read",
+      "name": "diff",
+      "ops": [
+        "draft-diff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "对比版本"
+    },
+    {
+      "effect": "read",
+      "name": "draft-block-op",
+      "ops": [
+        "draft-block-op"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "draft-block-op"
+    },
+    {
+      "effect": "read",
+      "name": "draft-create",
+      "ops": [
+        "draft-create"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "draft-create"
+    },
+    {
+      "effect": "read",
+      "name": "draft-diff",
+      "ops": [
+        "draft-diff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "draft-diff"
+    },
+    {
+      "effect": "read",
+      "name": "draft-to-spec",
+      "ops": [
+        "draft-to-spec"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "draft-to-spec"
+    },
+    {
+      "effect": "write",
+      "name": "draft_to_spec",
+      "ops": [
+        "draft-to-spec"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "生成结构"
+    },
+    {
+      "effect": "read",
+      "name": "edit-append",
+      "ops": [
+        "edit-append"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "edit-append"
+    },
+    {
+      "effect": "read",
+      "name": "edit-replay",
+      "ops": [
+        "edit-replay"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "edit-replay"
+    },
+    {
+      "effect": "write",
+      "name": "edit_block",
+      "ops": [
+        "draft-block-op"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "编辑块"
+    },
+    {
+      "effect": "write",
+      "name": "evidence-create",
+      "ops": [
+        "evidence-create"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-create"
+    },
+    {
+      "effect": "write",
+      "name": "evidence-freeze",
+      "ops": [
+        "evidence-freeze"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-freeze"
+    },
+    {
+      "effect": "write",
+      "name": "evidence-keygen",
+      "ops": [
+        "evidence-keygen"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-keygen"
+    },
+    {
+      "effect": "write",
+      "name": "evidence-pack",
+      "ops": [
+        "evidence-pack"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-pack"
+    },
+    {
+      "effect": "read",
+      "name": "evidence-verify",
+      "ops": [
+        "evidence-verify"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-verify"
+    },
+    {
+      "effect": "read",
+      "name": "evidence-verify-package",
+      "ops": [
+        "evidence-verify-package"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-verify-package"
+    },
+    {
+      "effect": "write",
+      "name": "export",
+      "ops": [
+        "export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "export"
+      ],
+      "title": "导出"
+    },
+    {
+      "effect": "read",
+      "name": "export-accessible",
+      "ops": [
+        "export-accessible"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "export-accessible"
+    },
+    {
+      "effect": "write",
+      "name": "export-profile",
+      "ops": [
+        "export-profile"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "export-profile"
+    },
+    {
+      "effect": "write",
+      "name": "export_all",
+      "ops": [
+        "export"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "export"
+      ],
+      "title": "导出全部"
+    },
+    {
+      "effect": "write",
+      "name": "extension-apply",
+      "ops": [
+        "extension-apply"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "extension-apply"
+    },
+    {
+      "effect": "read",
+      "name": "extension-list",
+      "ops": [
+        "extension-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "extension-list"
+    },
+    {
+      "effect": "read",
+      "name": "extension-verify",
+      "ops": [
+        "extension-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "extension-verify"
+    },
+    {
+      "effect": "read",
+      "name": "fragment-validate",
+      "ops": [
+        "fragment-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "fragment-validate"
+    },
+    {
+      "effect": "read",
+      "name": "graph-compile",
+      "ops": [
+        "graph-compile"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "graph-compile"
+    },
+    {
+      "effect": "read",
+      "name": "graph-typecheck",
+      "ops": [
+        "graph-typecheck"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "graph-typecheck"
+    },
+    {
+      "effect": "read",
+      "name": "graph-validate",
+      "ops": [
+        "graph-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "graph-validate"
+    },
+    {
+      "effect": "write",
+      "name": "import",
+      "ops": [
+        "import"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "import"
+    },
+    {
+      "effect": "read",
+      "name": "import-sniff",
+      "ops": [
+        "import-sniff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "import-sniff"
+    },
+    {
+      "effect": "write",
+      "name": "import_asset",
+      "ops": [
+        "import"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "library"
+      ],
+      "title": "导入素材"
+    },
+    {
+      "effect": "read",
+      "name": "inspect_pack",
+      "ops": [
+        "pack-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "pack"
+      ],
+      "title": "检查 Pack"
+    },
+    {
+      "effect": "read",
+      "name": "inspect_run",
+      "ops": [
+        "assemble-inspect"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "查看运行"
+    },
+    {
+      "effect": "write",
+      "name": "layout-import",
+      "ops": [
+        "layout-import"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "layout-import"
+    },
+    {
+      "effect": "read",
+      "name": "license-verify",
+      "ops": [
+        "license-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "license-verify"
+    },
+    {
+      "effect": "read",
+      "name": "list_drafts",
+      "ops": [],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "列出草稿"
+    },
+    {
+      "effect": "read",
+      "name": "macro-plan",
+      "ops": [
+        "macro-plan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "macro-plan"
+    },
+    {
+      "effect": "read",
+      "name": "macro-validate",
+      "ops": [
+        "macro-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "macro-validate"
+    },
+    {
+      "effect": "read",
+      "name": "map-suggest",
+      "ops": [
+        "map-suggest"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "map-suggest"
+    },
+    {
+      "effect": "read",
+      "name": "map_suggest",
+      "ops": [
+        "map-suggest"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "library"
+      ],
+      "title": "映射建议"
+    },
+    {
+      "effect": "write",
+      "name": "migrate-apply",
+      "ops": [
+        "migrate-apply"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "migrate-apply"
+    },
+    {
+      "effect": "read",
+      "name": "migrate-plan",
+      "ops": [
+        "migrate-plan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "migrate-plan"
+    },
+    {
+      "effect": "read",
+      "name": "module-recall",
+      "ops": [
+        "module-recall"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "module-recall"
+    },
+    {
+      "effect": "network",
+      "name": "outline_suggest",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "大纲建议"
+    },
+    {
+      "effect": "write",
+      "name": "overlay-apply",
+      "ops": [
+        "overlay-apply"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "overlay-apply"
+    },
+    {
+      "effect": "read",
+      "name": "pack-diff",
+      "ops": [
+        "pack-diff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-diff"
+    },
+    {
+      "effect": "read",
+      "name": "pack-hash",
+      "ops": [
+        "pack-hash"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-hash"
+    },
+    {
+      "effect": "read",
+      "name": "pack-lock-verify",
+      "ops": [
+        "pack-lock-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-lock-verify"
+    },
+    {
+      "effect": "write",
+      "name": "pack-merge",
+      "ops": [
+        "pack-merge"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-merge"
+    },
+    {
+      "effect": "write",
+      "name": "pack-release-create",
+      "ops": [
+        "pack-release-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-release-create"
+    },
+    {
+      "effect": "write",
+      "name": "pack-release-freeze",
+      "ops": [
+        "pack-release-freeze"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-release-freeze"
+    },
+    {
+      "effect": "read",
+      "name": "pack-release-verify",
+      "ops": [
+        "pack-release-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-release-verify"
+    },
+    {
+      "effect": "read",
+      "name": "pack-resolve",
+      "ops": [
+        "pack-resolve"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-resolve"
+    },
+    {
+      "effect": "write",
+      "name": "pack-update",
+      "ops": [
+        "pack-update"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-update"
+    },
+    {
+      "effect": "read",
+      "name": "pack-verify",
+      "ops": [
+        "pack-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "pack-verify"
+    },
+    {
+      "effect": "write",
+      "name": "pause_job",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "暂停任务"
+    },
+    {
+      "effect": "read",
+      "name": "plan-explain",
+      "ops": [
+        "plan-explain"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "plan-explain"
+    },
+    {
+      "effect": "read",
+      "name": "plan-replace",
+      "ops": [
+        "plan-replace"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "plan-replace"
+    },
+    {
+      "effect": "read",
+      "name": "plan-solve",
+      "ops": [
+        "plan-solve"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "plan-solve"
+    },
+    {
+      "effect": "read",
+      "name": "portable-exit",
+      "ops": [
+        "portable-exit"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "portable-exit"
+    },
+    {
+      "effect": "write",
+      "name": "portable-export",
+      "ops": [
+        "portable-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "portable-export"
+    },
+    {
+      "effect": "write",
+      "name": "portable-import",
+      "ops": [
+        "portable-import"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "portable-import"
+    },
+    {
+      "effect": "write",
+      "name": "preset-apply",
+      "ops": [
+        "preset-apply"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "preset-apply"
+    },
+    {
+      "effect": "read",
+      "name": "preset-list",
+      "ops": [
+        "preset-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "preset-list"
+    },
+    {
+      "effect": "read",
+      "name": "project-validate",
+      "ops": [
+        "project-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "project-validate"
+    },
+    {
+      "effect": "read",
+      "name": "prompt-compile",
+      "ops": [
+        "prompt-compile"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "prompt-compile"
+    },
+    {
+      "effect": "read",
+      "name": "protocol-render",
+      "ops": [
+        "protocol-render"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "protocol-render"
+    },
+    {
+      "effect": "read",
+      "name": "protocol-validate",
+      "ops": [
+        "protocol-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "protocol-validate"
+    },
+    {
+      "effect": "read",
+      "name": "quality_check",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "质量建议"
+    },
+    {
+      "effect": "read",
+      "name": "quick-assemble",
+      "ops": [
+        "quick-assemble"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "quick-assemble"
+    },
+    {
+      "effect": "write",
+      "name": "quick_assemble",
+      "ops": [
+        "quick-assemble"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft",
+        "export"
+      ],
+      "title": "一键装配"
+    },
+    {
+      "effect": "read",
+      "name": "read_asset",
+      "ops": [],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "library"
+      ],
+      "title": "读取素材"
+    },
+    {
+      "effect": "read",
+      "name": "read_draft",
+      "ops": [],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "读取草稿"
+    },
+    {
+      "effect": "read",
+      "name": "recall_modules",
+      "ops": [
+        "module-recall"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "pack"
+      ],
+      "title": "召回模块"
+    },
+    {
+      "effect": "read",
+      "name": "recipe-compile",
+      "ops": [
+        "recipe-compile"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-compile"
+    },
+    {
+      "effect": "read",
+      "name": "recipe-validate",
+      "ops": [
+        "recipe-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-validate"
+    },
+    {
+      "effect": "write",
+      "name": "replace_step",
+      "ops": [
+        "plan-replace"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "替换步骤"
+    },
+    {
+      "effect": "read",
+      "name": "report-a11y",
+      "ops": [
+        "report-a11y"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "report-a11y"
+    },
+    {
+      "effect": "read",
+      "name": "report-fidelity",
+      "ops": [
+        "report-fidelity"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "report-fidelity"
+    },
+    {
+      "effect": "write",
+      "name": "resume_job",
+      "ops": [
+        "assemble-resume"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft"
+      ],
+      "title": "续跑"
+    },
+    {
+      "effect": "read",
+      "name": "reuse-impact",
+      "ops": [
+        "reuse-impact"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reuse-impact"
+    },
+    {
+      "effect": "read",
+      "name": "reuse-index",
+      "ops": [
+        "reuse-index"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reuse-index"
+    },
+    {
+      "effect": "write",
+      "name": "rollback_run",
+      "ops": [
+        "assemble-rollback"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "draft"
+      ],
+      "title": "回滚"
+    },
+    {
+      "effect": "read",
+      "name": "schema-induce",
+      "ops": [
+        "schema-induce"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "schema-induce"
+    },
+    {
+      "effect": "read",
+      "name": "sdir-diff",
+      "ops": [
+        "sdir-diff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sdir-diff"
+    },
+    {
+      "effect": "write",
+      "name": "sdir-export",
+      "ops": [
+        "sdir-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sdir-export"
+    },
+    {
+      "effect": "write",
+      "name": "sdir-fuse",
+      "ops": [
+        "sdir-fuse"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sdir-fuse"
+    },
+    {
+      "effect": "write",
+      "name": "sdir-import",
+      "ops": [
+        "sdir-import"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sdir-import"
+    },
+    {
+      "effect": "write",
+      "name": "sdir-load",
+      "ops": [
+        "sdir-load"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sdir-load"
+    },
+    {
+      "effect": "write",
+      "name": "sdir-merge",
+      "ops": [
+        "sdir-merge"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sdir-merge"
+    },
+    {
+      "effect": "write",
+      "name": "sdir-repair",
+      "ops": [
+        "sdir-repair"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sdir-repair"
+    },
+    {
+      "effect": "read",
+      "name": "sdir-validate",
+      "ops": [
+        "sdir-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sdir-validate"
+    },
+    {
+      "effect": "read",
+      "name": "search",
+      "ops": [],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "library"
+      ],
+      "title": "搜索"
+    },
+    {
+      "effect": "write",
+      "name": "share_text",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "export"
+      ],
+      "title": "分享文本"
+    },
+    {
+      "effect": "write",
+      "name": "source-add",
+      "ops": [
+        "source-add"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "source-add"
+    },
+    {
+      "effect": "write",
+      "name": "source-chain-build",
+      "ops": [
+        "source-chain-build"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "source-chain-build"
+    },
+    {
+      "effect": "read",
+      "name": "source-chain-verify",
+      "ops": [
+        "source-chain-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "source-chain-verify"
+    },
+    {
+      "effect": "read",
+      "name": "source-verify",
+      "ops": [
+        "source-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "source-verify"
+    },
+    {
+      "effect": "read",
+      "name": "spec-validate",
+      "ops": [
+        "spec-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "spec-validate"
+    },
+    {
+      "effect": "read",
+      "name": "suggestion-apply",
+      "ops": [
+        "suggestion-apply"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "suggestion-apply"
+    },
+    {
+      "effect": "write",
+      "name": "tag_asset",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "library"
+      ],
+      "title": "素材标签"
+    },
+    {
+      "effect": "read",
+      "name": "template-induce",
+      "ops": [
+        "template-induce"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "template-induce"
+    },
+    {
+      "effect": "write",
+      "name": "template-migrate",
+      "ops": [
+        "template-migrate"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "template-migrate"
+    },
+    {
+      "effect": "network",
+      "name": "text_suggest",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "文本建议"
+    },
+    {
+      "effect": "write",
+      "name": "trust-root-add",
+      "ops": [
+        "trust-root-add"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "trust-root-add"
+    },
+    {
+      "effect": "write",
+      "name": "trust-root-revoke",
+      "ops": [
+        "trust-root-revoke"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "trust-root-revoke"
+    },
+    {
+      "effect": "write",
+      "name": "trust-root-rotate",
+      "ops": [
+        "trust-root-rotate"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "trust-root-rotate"
+    },
+    {
+      "effect": "read",
+      "name": "trust-root-verify",
+      "ops": [
+        "trust-root-verify"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "trust-root-verify"
+    },
+    {
+      "effect": "read",
+      "name": "validate",
+      "ops": [
+        "validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "draft"
+      ],
+      "title": "校验"
+    },
+    {
+      "effect": "read",
+      "name": "validate_recipe",
+      "ops": [
+        "recipe-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "pack"
+      ],
+      "title": "校验配方"
+    },
+    {
+      "effect": "read",
+      "name": "zero-slice",
+      "ops": [
+        "zero-slice"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "zero-slice"
+    }
+  ],
+  "schema": "nf-agent-tools/1"
+}
