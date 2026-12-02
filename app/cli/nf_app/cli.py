@@ -315,6 +315,16 @@ def build_parser() -> argparse.ArgumentParser:
     policy_sub = policy.add_subparsers(dest="policy_cmd", required=True, parser_class=NfParser)
     p = leaf(policy_sub, "validate", "校验 nf-policy/1（规则不重复）", dev_cmd.cmd_policy_validate)
     p.add_argument("--spec", required=True)
+    layout = dev_sub.add_parser("layout", help="布局声明：校验（页面/边距/字体）")
+    _add_json_flag(layout)
+    layout_sub = layout.add_subparsers(dest="layout_cmd", required=True, parser_class=NfParser)
+    p = leaf(layout_sub, "validate", "校验 nf-layout-spec/1", dev_cmd.cmd_layout_validate)
+    p.add_argument("--spec", required=True)
+    ev = dev_sub.add_parser("eval", help="评估集：校验（任务/指标/通过线）")
+    _add_json_flag(ev)
+    ev_sub = ev.add_subparsers(dest="eval_cmd", required=True, parser_class=NfParser)
+    p = leaf(ev_sub, "validate", "校验 nf-eval/1", dev_cmd.cmd_eval_validate)
+    p.add_argument("--spec", required=True)
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

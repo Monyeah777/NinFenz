@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-layout-spec.schema.json",
+  "title": "NF 布局声明（nf-layout-spec/1）",
+  "description": "屏幕/打印同源布局：页面、页边距、字体、行高、目录、页眉页脚。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "title", "description", "page", "margins", "font", "line_height"],
+  "properties": {
+    "schema": { "const": "nf-layout-spec/1" },
+    "id": { "type": "string", "pattern": "^lay-[a-z0-9][a-z0-9-]{1,62}$" },
+    "version": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size"],
+      "properties": {
+        "size": { "enum": ["A4", "Letter", "Legal", "custom"] },
+        "width_mm": { "type": "integer", "minimum": 1 },
+        "height_mm": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "margins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["top", "bottom", "left", "right"],
+      "properties": {
+        "top": { "type": "integer", "minimum": 0 },
+        "bottom": { "type": "integer", "minimum": 0 },
+        "left": { "type": "integer", "minimum": 0 },
+        "right": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "size_pt"],
+      "properties": {
+        "family": { "type": "string", "minLength": 1 },
+        "size_pt": { "type": "integer", "minimum": 1, "maximum": 72 }
+      }
+    },
+    "line_height": { "type": "integer", "minimum": 100, "maximum": 300 },
+    "toc": { "type": "boolean" },
+    "header": { "type": "string" },
+    "footer": { "type": "string" }
+  }
+}

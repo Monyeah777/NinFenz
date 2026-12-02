@@ -36,6 +36,8 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-block-spec/1` | 块声明 JSON（Pro/本地） | 自定义块模板/导出/a11y；不覆盖内置块 |
 | `nf-transform/1` | 变换声明 JSON（Pro/本地） | 文本变换；只产 `nf-suggestion/1` |
 | `nf-policy/1` | 策略声明 JSON（Pro/本地） | allow/ask/deny 规则；不能提权 |
+| `nf-layout-spec/1` | 布局声明 JSON（Pro/本地） | 页面/边距/字体/行高；屏幕/打印同源 |
+| `nf-eval/1` | 评估集 JSON（Pro/本地） | 任务/指标/通过线；本地不联网 |
 | `nf-assemble-result/1` | `result.meta.json` | 装配元数据（digest/slots/missing） |
 | `nf-export-manifest/1` | `*.nfmanifest.json` | 导出清单（files/source digest） |
 | `nf-backup/1` | `nf-backup.json` | 更新备份清单（本地，时间戳仅此处允许） |

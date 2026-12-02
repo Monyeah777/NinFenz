@@ -32,6 +32,8 @@
 | `nf-block-spec.schema.json` | `nf-block-spec/1` | Pro 声明式自定义块（模板/导出/a11y；不覆盖内置块） |
 | `nf-transform.schema.json` | `nf-transform/1` | Pro 声明式文本变换（只产 suggestion） |
 | `nf-policy.schema.json` | `nf-policy/1` | Pro allow/ask/deny 策略；不能提权 |
+| `nf-layout-spec.schema.json` | `nf-layout-spec/1` | 屏幕/打印同源布局（页面/边距/字体/行高） |
+| `nf-eval.schema.json` | `nf-eval/1` | 本地评估集（任务/指标/通过线） |
 | `nf-assemble-result.schema.json` | `nf-assemble-result/1` | 装配元数据（result.meta.json：digest/slots/missing/stage/block） |
 | `nf-export-manifest.schema.json` | `nf-export-manifest/1` | 导出清单（format/files/source digest） |
 | `nf-backup.schema.json` | `nf-backup/1` | 更新备份清单（本地备份，时间戳仅此处允许） |

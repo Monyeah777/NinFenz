@@ -107,3 +107,23 @@ def cmd_policy_validate(args) -> Outcome:
     result = validate_policy(spec)
     human = format_human("策略声明校验", [("rules", result.get("rules"))])
     return Outcome(result=result, human=human)
+
+
+def cmd_layout_validate(args) -> Outcome:
+    from pathlib import Path
+
+    from ..io_utils import read_json
+    from ..layout_spec import validate_layout
+
+    result = validate_layout(read_json(Path(args.spec)))
+    return Outcome(result=result, human=format_human("布局声明校验", [("ok", result.get("ok"))]))
+
+
+def cmd_eval_validate(args) -> Outcome:
+    from pathlib import Path
+
+    from ..eval_spec import validate_eval
+    from ..io_utils import read_json
+
+    result = validate_eval(read_json(Path(args.spec)))
+    return Outcome(result=result, human=format_human("评估集校验", [("tasks", result.get("tasks"))]))

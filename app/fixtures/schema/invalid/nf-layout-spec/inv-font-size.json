@@ -1,0 +1,23 @@
+{
+  "schema": "nf-layout-spec/1",
+  "id": "lay-bad-font",
+  "version": "1.0.0",
+  "title": "报告版式",
+  "description": "A4",
+  "page": {
+    "size": "A4"
+  },
+  "margins": {
+    "top": 20,
+    "bottom": 20,
+    "left": 18,
+    "right": 18
+  },
+  "font": {
+    "family": "Noto Serif CJK",
+    "size_pt": 99
+  },
+  "line_height": 150,
+  "toc": true,
+  "footer": "{{page}}"
+}

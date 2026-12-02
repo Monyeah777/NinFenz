@@ -1014,6 +1014,34 @@
       ],
       "schema": "nf-policy",
       "violated": "decision 白名单"
+    },
+    "invalid/nf-layout-spec/inv-font-size.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-layout-spec",
+      "violated": "font.size_pt 1..72"
+    },
+    "invalid/nf-layout-spec/inv-missing-margin.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-layout-spec",
+      "violated": "margins 四边必填"
+    },
+    "invalid/nf-eval/inv-empty-tasks.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-eval",
+      "violated": "tasks 至少 1 个"
+    },
+    "invalid/nf-eval/inv-bad-threshold.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-eval",
+      "violated": "pass_threshold 0..100"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
