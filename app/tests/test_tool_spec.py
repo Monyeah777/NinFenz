@@ -43,3 +43,12 @@ def test_cli_validate(tmp_path) -> None:
     env = run_cli("dev", "tool", "validate", "--spec", str(p), "--json").envelope()
     assert env["ok"] is True
     assert env["result"]["ops"] == ["draft-create"]
+
+
+def test_cli_tool_run(tmp_path) -> None:
+    from conftest import run_cli
+    p = tmp_path / "tool.json"
+    p.write_text(json.dumps(_spec(("canonical",))), encoding="utf-8")
+    env = run_cli("dev", "tool", "run", "--spec", str(p), "--input", '{"value":{"b":1,"a":2}}', "--approve", "--json").envelope()
+    assert env["ok"] is True
+    assert env["result"]["steps"][0]["result"]["canonical"] == '{"a":2,"b":1}'

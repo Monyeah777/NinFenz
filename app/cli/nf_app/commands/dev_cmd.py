@@ -157,3 +157,28 @@ def cmd_schema_show(args) -> Outcome:
 
     doc = load_schema(args.name)
     return Outcome(result=doc, human=format_human("Schema", [("name", args.name)]))
+
+
+def cmd_tool_run(args) -> Outcome:
+    import json as _json
+    from pathlib import Path
+
+    from ..io_utils import read_json
+    from ..tool_spec import validate_tool_spec
+
+    spec = read_json(Path(args.spec))
+    validate_tool_spec(spec)
+    if spec.get("risk") not in ("R0", "R1") and not args.approve:
+        raise AppError("NF-E-003", message=f"工具 {spec.get('id')} 风险 {spec.get('risk')}，需要 --approve", fix="确认后加 --approve")
+    try:
+        req = _json.loads(args.input or "{}")
+    except _json.JSONDecodeError as exc:
+        raise AppError("NF-E-003", message=f"--input 不是合法 JSON: {exc}", fix="给 JSON object") from exc
+    if not isinstance(req, dict):
+        raise AppError("NF-E-003", message="--input 必须是 JSON object", fix="按 op 字段给 object")
+    rows = []
+    for op in spec.get("ops") or []:
+        rows.append({"op": op, "result": core.call_ok(op, req)})
+    result = {"schema": "nf-tool-run/1", "tool": spec.get("id"), "ok": True, "steps": rows}
+    human = format_human("工具执行完成", [("tool", spec.get("id")), ("ops", len(rows))])
+    return Outcome(result=result, human=human)
