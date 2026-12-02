@@ -206,6 +206,8 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "project-validate" => maybe_fail(project::project_validate(req)),
         "draft-create" => draft::draft_create(req),
         "draft-block-op" => draft::draft_block_op(req),
+        "suggestion-apply" => draft::suggestion_apply(req),
+        "draft-diff" => draft::draft_diff(req),
         "sdir-import" => crate::sdir::import_op(req),
         "layout-import" => crate::layout::layout_import_op(req),
         "sdir-validate" => maybe_fail(crate::sdir::validate_op(req)),
