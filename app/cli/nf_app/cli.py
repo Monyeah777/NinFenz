@@ -335,6 +335,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--input", help="请求 JSON 字符串")
     p.add_argument("--input-file", help="请求 JSON 文件")
     p.add_argument("--approve", action="store_true")
+    schema = dev_sub.add_parser("schema", help="Schema Browser：列出/查看契约")
+    _add_json_flag(schema)
+    schema_sub = schema.add_subparsers(dest="schema_cmd", required=True, parser_class=NfParser)
+    leaf(schema_sub, "list", "列出全部 schema", dev_cmd.cmd_schema_list)
+    p = leaf(schema_sub, "show", "输出一个 schema 的 JSON", dev_cmd.cmd_schema_show)
+    p.add_argument("--name", required=True)
 
     # ---------------------------------------------------------------- quick
     p = leaf(sub, "quick", "一句话/素材 → 草稿 → Markdown（无 AI，离线）", quick_cmd.cmd_quick)

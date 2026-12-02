@@ -42,3 +42,16 @@ def test_dev_audit_run_requires_approve() -> None:
     env = run_cli("dev", "audit", "run", "--op", "audit-append", "--input", "{}", "--json").envelope()
     assert env["ok"] is False
     assert env["exit"] == 2
+
+
+def test_dev_schema_list() -> None:
+    env = run_cli("dev", "schema", "list", "--json").envelope()
+    assert env["ok"] is True
+    assert env["result"]["count"] >= 60
+    assert "nf-draft" in env["result"]["names"]
+
+
+def test_dev_schema_show() -> None:
+    env = run_cli("dev", "schema", "show", "--name", "nf-draft", "--json").envelope()
+    assert env["ok"] is True
+    assert env["result"]["properties"]["schema"]["const"] == "nf-draft/1"

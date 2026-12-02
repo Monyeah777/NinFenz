@@ -20,6 +20,7 @@
 - 新增 `nf-layout-spec/1` / `nf-eval/1` + `dev layout/eval validate`。
 - 新增 `nf_app quick`：素材→草稿→Markdown 的一条命令闭环（无 AI、离线）。
 - 新增 `nf_app dev audit list/run`：Pro Audit Console（审计 op 列表/执行，R3/R4 需 --approve）。
+- 新增 `nf_app dev schema list/show`：Pro Schema Browser。
 - Android `DraftIndex.kt`：Project↔Draft sidecar（put/get/remove/rebuild），2 条 Robolectric/JVM 测试。
 - Android `DraftStore.kt`：core 调用（draft-create/block-op/quick-assemble）+ 原子落盘 + 索引更新，2 条 JVM 测试。
 - Android `QuickSession.kt`：Quick 状态机 Idle/Running/Done/Failed，1 条 JVM 测试。

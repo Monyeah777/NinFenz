@@ -142,3 +142,18 @@ def cmd_audit_run(args) -> Outcome:
     if not any(args.op.startswith(p) for p in AUDIT_PREFIXES):
         raise AppError("NF-E-003", message=f"不是审计 op：{args.op}", fix="用 dev audit list 查看")
     return cmd_run(args)
+
+
+def cmd_schema_list(args) -> Outcome:
+    from ..schemas import schema_names
+
+    names = list(schema_names())
+    return Outcome(result={"schema": "nf-dev-schemas/1", "count": len(names), "names": names},
+                   human=format_human("Schema 列表", [("count", len(names))]))
+
+
+def cmd_schema_show(args) -> Outcome:
+    from ..schemas import load_schema
+
+    doc = load_schema(args.name)
+    return Outcome(result=doc, human=format_human("Schema", [("name", args.name)]))
