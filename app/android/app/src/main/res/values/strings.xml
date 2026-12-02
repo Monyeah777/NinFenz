@@ -1748,4 +1748,9 @@
     <string name="reader_font_larger">放大字号</string>
     <string name="reader_progress">已读 %1$d%% · 字号 %2$d%%</string>
     <string name="library_quick_draft">快速起稿</string>
+    <string name="pro_title">Pro 控制台</string>
+    <string name="pro_subtitle">能力/Op 诊断</string>
+    <string name="pro_backend">后端 %1$s · ABI %2$s</string>
+    <string name="pro_ops">已登记 op：%1$d</string>
+    <string name="pro_capabilities">能力</string>
 </resources>

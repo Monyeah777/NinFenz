@@ -1752,4 +1752,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_font_larger">Larger text</string>
     <string name="reader_progress">Read %1$d%% · text %2$d%%</string>
     <string name="library_quick_draft">Quick draft</string>
+    <string name="pro_title">Pro console</string>
+    <string name="pro_subtitle">Capabilities/ops diagnostics</string>
+    <string name="pro_backend">Backend %1$s · ABI %2$s</string>
+    <string name="pro_ops">Registered ops: %1$d</string>
+    <string name="pro_capabilities">Capabilities</string>
 </resources>

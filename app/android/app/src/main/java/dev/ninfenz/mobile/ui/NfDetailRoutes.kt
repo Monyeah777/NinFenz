@@ -69,6 +69,7 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         is Detail.NfDocMerge -> NfDocMergeScreen(host.context.filesDir, onBack = host::back)
         is Detail.Quick -> NfQuickDetail(host)
         is Detail.Reader -> NfReaderDetail(host, detail.draftId)
+        is Detail.Pro -> NfProDetail(host)
         is Detail.Patch -> PatchScreen(host.context.filesDir, detail.projectId, onBack = host::back)
         is Detail.Pack -> NfPackDetail(host, detail)
         is Detail.Project -> NfProjectDetail(host, detail.id)

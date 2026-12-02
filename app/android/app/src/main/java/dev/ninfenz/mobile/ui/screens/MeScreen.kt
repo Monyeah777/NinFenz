@@ -292,7 +292,8 @@ fun MeScreen(
     nativeReady: Boolean,
     abi: String?,
     onSettings: () -> Unit,
-    onAbout: () -> Unit
+    onAbout: () -> Unit,
+    onPro: () -> Unit = {}
 ) {
     var showAi by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize()) {
@@ -371,6 +372,17 @@ fun MeScreen(
                     trailing = "›",
                     onClick = onSettings
                 )
+            }
+            if (dev.ninfenz.mobile.data.FeatureGate.isProEnabled()) {
+                item {
+                    NfListRow(
+                        title = stringResource(dev.ninfenz.mobile.R.string.pro_title),
+                        subtitle = stringResource(dev.ninfenz.mobile.R.string.pro_subtitle),
+                        leading = Icons.Filled.Settings,
+                        trailing = "›",
+                        onClick = onPro
+                    )
+                }
             }
             if (dev.ninfenz.mobile.BuildConfig.NF_AI_ENABLED) {
                 stickyHeader(key = "me-ai") { NfSectionHeader(stringResource(dev.ninfenz.mobile.R.string.ai_title)) }

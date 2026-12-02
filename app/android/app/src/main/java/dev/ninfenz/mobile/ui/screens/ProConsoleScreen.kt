@@ -1,0 +1,38 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.ui.components.NfScaffold
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+
+@Composable
+fun ProConsoleScreen(
+    backend: String,
+    abi: String?,
+    capabilities: List<String>,
+    opCount: Int,
+    onBack: () -> Unit
+) {
+    NfScaffold(title = stringResource(R.string.pro_title), onBack = onBack) { padding ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(padding).padding(NfSpacing.page),
+            verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+        ) {
+            Text(stringResource(R.string.pro_backend, backend, abi ?: "unavailable"), style = NfType.meta)
+            Text(stringResource(R.string.pro_ops, opCount), style = NfType.meta)
+            Text(stringResource(R.string.pro_capabilities), style = NfType.sectionTitle)
+            capabilities.sorted().forEach { cap ->
+                Text(cap, modifier = Modifier.fillMaxWidth(), style = NfType.body)
+            }
+        }
+    }
+}
