@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -15,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.QuickState
@@ -54,23 +56,23 @@ fun QuickScreen(
                     Button(
                         onClick = { onRun(text) },
                         enabled = text.isNotBlank() && state !is QuickState.Running,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().height(48.dp)
                     ) { Text(stringResource(if (state is QuickState.Running) R.string.quick_running else R.string.quick_run)) }
                     if (state is QuickState.Running) CircularProgressIndicator()
                 }
                 is QuickState.Done -> {
                     Text(stringResource(R.string.quick_done), style = NfType.meta)
                     MarkdownPreview(markdown = state.markdown, modifier = Modifier.fillMaxWidth())
-                    Button(onClick = { onOpenReader(state.draft) }, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { onOpenReader(state.draft) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(stringResource(R.string.reader_title))
                     }
-                    Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = onReset, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(stringResource(R.string.quick_again))
                     }
                 }
                 is QuickState.Failed -> {
                     Text(stringResource(R.string.quick_failed) + "：" + state.message, style = NfType.meta)
-                    Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = onReset, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(stringResource(R.string.quick_again))
                     }
                 }

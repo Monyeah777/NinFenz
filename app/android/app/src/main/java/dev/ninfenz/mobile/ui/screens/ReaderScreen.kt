@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -14,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.ReaderState
 import dev.ninfenz.mobile.ui.components.MarkdownPreview
@@ -33,10 +35,10 @@ fun ReaderScreen(
         title = stringResource(R.string.reader_title),
         onBack = onBack,
         actions = {
-            IconButton(onClick = { onFontScale((state.fontScale - 10).coerceAtLeast(80)) }) {
+            IconButton(onClick = { onFontScale((state.fontScale - 10).coerceAtLeast(80)) }, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.reader_font_smaller))
             }
-            IconButton(onClick = { onFontScale((state.fontScale + 10).coerceAtMost(200)) }) {
+            IconButton(onClick = { onFontScale((state.fontScale + 10).coerceAtMost(200)) }, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.reader_font_larger))
             }
         }

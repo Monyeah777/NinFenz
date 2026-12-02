@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.ui.components.NfScaffold
@@ -42,7 +44,7 @@ fun ProConsoleScreen(
             ops.sortedWith(compareBy({ it.capability }, { it.name })).forEach { op ->
                 Text(
                     stringResource(R.string.pro_op_row, op.name, op.capability),
-                    modifier = Modifier.fillMaxWidth().clickable { onOp(op) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onOp(op) },
                     style = NfType.meta
                 )
             }
