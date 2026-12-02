@@ -36,6 +36,7 @@
 - Android `Reader` 路由：Quick Done → Detail.Reader → ReaderScreen（加载/装配/字号持久化）。
 - Android `Pro 控制台`：Me→Detail.Pro→ProConsoleScreen（能力/Op 列表 + 点击执行 JSON，仅 Pro 可见）+ 截图。
 - Quick/Reader/Pro 控件补 48dp 触控目标；A11yComposeTest 覆盖 Quick 生成与 Reader 字号。
+- Pro 执行面：audit/evidence/ccos/trust/contract 类 op 二次确认（高风险）。
 - 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
 - 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。

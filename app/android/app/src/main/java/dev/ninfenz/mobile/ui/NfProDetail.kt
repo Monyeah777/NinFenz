@@ -34,6 +34,7 @@ internal fun NfProDetail(host: NfShellHost) {
     var input by remember { mutableStateOf("{}") }
     var result by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var highRiskConfirm by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         val res: CoreResponse = Core.bridge.call("capability-list", buildJsonObject {})
@@ -51,22 +52,30 @@ internal fun NfProDetail(host: NfShellHost) {
         abi = diag.abiVersion,
         capabilities = caps,
         ops = ops,
-        onOp = { selected = it; input = "{}"; result = null; error = null },
+        onOp = { selected = it; input = "{}"; result = null; error = null; highRiskConfirm = false },
         onBack = { host.back() }
     )
     selected?.let { op ->
+        val highRisk = op.capability in setOf("audit", "evidence", "ccos", "trust", "contract") ||
+            op.name.startsWith("audit-") || op.name.startsWith("evidence-") || op.name.startsWith("claim-") ||
+            op.name.startsWith("trust-root-") || op.name.startsWith("contract-") || op.name.startsWith("ccos-")
         AlertDialog(
             onDismissRequest = { selected = null },
             title = { Text(op.name) },
             text = {
                 androidx.compose.foundation.layout.Column {
                     OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text(stringResource(R.string.pro_run_input)) })
+                    if (highRisk) Text(stringResource(R.string.pro_run_risk), color = androidx.compose.material3.MaterialTheme.colorScheme.error)
                     result?.let { Text(stringResource(R.string.pro_run_result) + "：" + it.take(2000)) }
                     error?.let { Text(stringResource(R.string.pro_run_error) + "：" + it) }
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
+                    if (highRisk && !highRiskConfirm) {
+                        highRiskConfirm = true
+                        return@TextButton
+                    }
                     val req = runCatching { Json.parseToJsonElement(input) as? JsonObject }.getOrNull()
                     if (req == null) {
                         error = "JSON"
@@ -82,7 +91,7 @@ internal fun NfProDetail(host: NfShellHost) {
                             result = null
                         }
                     }
-                }) { Text(stringResource(R.string.pro_run_confirm)) }
+                }) { Text(stringResource(if (highRisk && !highRiskConfirm) R.string.pro_run_high_confirm else R.string.pro_run_confirm)) }
             },
             dismissButton = { TextButton(onClick = { selected = null }) { Text(stringResource(R.string.pro_run_cancel)) } }
         )
