@@ -71,3 +71,15 @@ def cmd_tool_validate(args) -> Outcome:
     result = validate_tool_spec(spec)
     human = format_human("工具声明校验", [("ops", ",".join(result.get("ops") or []))])
     return Outcome(result=result, human=human)
+
+
+def cmd_block_validate(args) -> Outcome:
+    from pathlib import Path
+
+    from ..block_spec import validate_block_spec
+    from ..io_utils import read_json
+
+    spec = read_json(Path(args.spec))
+    result = validate_block_spec(spec)
+    human = format_human("块声明校验", [("type", result.get("type"))])
+    return Outcome(result=result, human=human)

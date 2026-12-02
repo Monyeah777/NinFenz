@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-block-spec.schema.json",
+  "title": "NF 自定义块声明（nf-block-spec/1）",
+  "description": "Pro 声明式自定义块：类型/模板/导出映射；不写代码，不覆盖内置块。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "title", "description", "type", "template", "exports"],
+  "properties": {
+    "schema": { "const": "nf-block-spec/1" },
+    "id": { "type": "string", "pattern": "^blk-[a-z0-9][a-z0-9-]{1,62}$" },
+    "version": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+    "template": { "type": "string", "minLength": 1 },
+    "exports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["md"],
+      "properties": {
+        "md": { "type": "string", "minLength": 1 },
+        "html": { "type": "string", "minLength": 1 },
+        "docx": { "type": "string", "minLength": 1 }
+      }
+    },
+    "a11y": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string" },
+        "alt_template": { "type": "string" }
+      }
+    }
+  }
+}

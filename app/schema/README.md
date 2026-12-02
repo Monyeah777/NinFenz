@@ -29,6 +29,7 @@
 | `nf-suggestion.schema.json` | `nf-suggestion/1` | AI 建议（目标草稿/块 + 结构化 patch + 理由/置信度）；应用由 suggestion-apply 落盘 |
 | `nf-agent-plan.schema.json` | `nf-agent-plan/1` | Agent 任务计划（步骤/工具/风险/预算/能力范围）；白箱可预览 |
 | `nf-tool-spec.schema.json` | `nf-tool-spec/1` | Pro 声明式组合既有 op 成工具（不写代码） |
+| `nf-block-spec.schema.json` | `nf-block-spec/1` | Pro 声明式自定义块（模板/导出/a11y；不覆盖内置块） |
 | `nf-assemble-result.schema.json` | `nf-assemble-result/1` | 装配元数据（result.meta.json：digest/slots/missing/stage/block） |
 | `nf-export-manifest.schema.json` | `nf-export-manifest/1` | 导出清单（format/files/source digest） |
 | `nf-backup.schema.json` | `nf-backup/1` | 更新备份清单（本地备份，时间戳仅此处允许） |

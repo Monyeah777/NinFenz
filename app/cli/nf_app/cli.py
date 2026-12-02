@@ -300,6 +300,11 @@ def build_parser() -> argparse.ArgumentParser:
     tool_sub = tool.add_subparsers(dest="tool_cmd", required=True, parser_class=NfParser)
     p = leaf(tool_sub, "validate", "校验 nf-tool-spec/1（ops 必须已登记）", dev_cmd.cmd_tool_validate)
     p.add_argument("--spec", required=True)
+    block = dev_sub.add_parser("block", help="Pro 自定义块声明：校验（不执行）")
+    _add_json_flag(block)
+    block_sub = block.add_subparsers(dest="block_cmd", required=True, parser_class=NfParser)
+    p = leaf(block_sub, "validate", "校验 nf-block-spec/1（不覆盖内置块）", dev_cmd.cmd_block_validate)
+    p.add_argument("--spec", required=True)
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

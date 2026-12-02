@@ -972,6 +972,20 @@
       ],
       "schema": "nf-tool-spec",
       "violated": "risk 必须在 R0..R4"
+    },
+    "invalid/nf-block-spec/inv-no-md.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-block-spec",
+      "violated": "exports.md 必填"
+    },
+    "invalid/nf-block-spec/inv-bad-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-block-spec",
+      "violated": "type 必须匹配小写 slug"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
