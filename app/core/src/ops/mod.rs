@@ -13,6 +13,7 @@ pub mod project;
 pub mod recall;
 pub mod run;
 pub mod protocol;
+pub mod recipe;
 pub mod spec;
 pub mod update;
 
@@ -186,6 +187,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "protocol-render" => protocol::protocol_render(req),
         "graph-validate" => maybe_fail(graph::graph_validate(req)),
         "graph-compile" => graph::graph_compile(req),
+        "recipe-compile" => recipe::recipe_compile(req),
         "graph-typecheck" => maybe_fail(graph::graph_typecheck(req)),
         "spec-validate" => maybe_fail(spec::spec_validate(req)),
         "license-verify" => license::license_verify(req),

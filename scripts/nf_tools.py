@@ -41,7 +41,7 @@ READ_OPS = frozenset({
     "contract-explain", "contract-solve",
     "evidence-verify", "evidence-verify-package",
     "extension-list", "extension-verify", "fragment-validate",
-    "graph-compile", "graph-typecheck", "graph-validate",
+    "graph-compile", "graph-typecheck", "graph-validate", "recipe-compile",
     "import-sniff", "license-verify", "macro-plan", "macro-validate",
     "map-suggest", "migrate-plan", "pack-diff", "pack-hash", "pack-release-verify",
     "pack-verify", "plan-explain", "plan-solve", "portable-exit", "preset-list",

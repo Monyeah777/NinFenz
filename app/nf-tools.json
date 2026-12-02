@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 109,
-  "documented_count": 93,
+  "count": 110,
+  "documented_count": 94,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 66,
+    "none": 67,
     "fs_write": 43,
     "unknown": 0
   },
@@ -1454,6 +1454,24 @@
       ]
     },
     {
+      "name": "recipe-compile",
+      "documented": true,
+      "request_fields": [
+        "recipe",
+        "graph",
+        "spec"
+      ],
+      "request": "`recipe`: nf-recipe/1, `graph`: nf-pipeline-graph/1 或 /2, `spec?`: nf-md-spec/1",
+      "result": "`nf-assembly-plan/1` 或 /2（复用 graph-compile；overrides.weights 合并到 graph.weights）",
+      "exit": "配方/引用不一致 → 1/2/3；图校验失败 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "report-a11y",
       "documented": true,
       "request_fields": [
@@ -1874,5 +1892,5 @@
       ]
     }
   ],
-  "digest": "bd9054d7c8e7175656ae683f22d51c505f05d55be945356d2d7fdf3851fdda31"
+  "digest": "1ff0cc3651291524424b9c2a5aca8560d7413190abbddc4f49ecbd2c868466de"
 }
