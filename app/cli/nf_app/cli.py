@@ -281,11 +281,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--plan", required=True, help="nf-agent-plan/1 文件")
     p.add_argument("--edition", choices=["daily", "pro"], default="daily")
     p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
+    p.add_argument("--policy", help="nf-policy/1（只能收紧）")
     p = leaf(agent_sub, "run", "执行 allow 步骤；ask 停等批准；deny 拒绝", agent_cmd.cmd_run)
     p.add_argument("--plan", required=True, help="nf-agent-plan/1 文件")
     p.add_argument("--edition", choices=["daily", "pro"], default="daily")
     p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
     p.add_argument("--dry-run", action="store_true", help="只判定，不调用 op")
+    p.add_argument("--policy", help="nf-policy/1（只能收紧）")
 
     # ---------------------------------------------------------------- dev (Pro)
     dev = sub.add_parser("dev", help="Pro 开发者面：Op Explorer / run_op（Daily 不显示）")

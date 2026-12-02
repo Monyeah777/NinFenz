@@ -19,8 +19,8 @@ def _tool(name: str, edition: str):
     return table.get(name)
 
 
-def run(plan: dict[str, Any], edition: str = "daily", approved: set[str] | None = None, dry_run: bool = False) -> dict[str, Any]:
-    checked = check(plan, edition=edition, approved=approved)
+def run(plan: dict[str, Any], edition: str = "daily", approved: set[str] | None = None, dry_run: bool = False, policy: dict[str, Any] | None = None) -> dict[str, Any]:
+    checked = check(plan, edition=edition, approved=approved, policy=policy)
     trace: list[dict[str, Any]] = []
     stopped: str | None = None
     for d in checked["decisions"]:

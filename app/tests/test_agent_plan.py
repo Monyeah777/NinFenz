@@ -56,3 +56,12 @@ def test_cli_agent_check(tmp_path) -> None:
     env = run_cli("agent", "check", "--plan", str(p), "--json").envelope()
     assert env["ok"] is True
     assert env["result"]["allow"] == ["s1"]
+
+
+def test_policy_can_tighten_allow_to_ask() -> None:
+    plan = _plan("read_draft")
+    policy = {"schema": "nf-policy/1", "id": "pol", "version": "1.0.0", "title": "t", "description": "d",
+              "rules": [{"subject": "tool", "name": "read_draft", "decision": "ask", "risk": "R0", "scopes": ["draft"]}]}
+    out = check(plan, policy=policy)
+    assert out["asks"] == ["s1"]
+    assert out["allow"] == []

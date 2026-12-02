@@ -21,7 +21,27 @@ class StepDecision:
     decision: str
 
 
-def check(plan: dict[str, Any], edition: str = "daily", approved: set[str] | None = None) -> dict[str, Any]:
+def _policy_override(decision: str, tool: str, policy: dict[str, Any] | None) -> str:
+    """策略只能收紧：DENY 不加宽；ASK 不被 allow 绕过。"""
+    if not policy:
+        return decision
+    for rule in policy.get("rules") or []:
+        if rule.get("subject") == "tool" and rule.get("name") == tool:
+            want = str(rule.get("decision"))
+            if want == "deny":
+                return DENY
+            if want == "ask" and decision == ALLOW:
+                return ASK
+        if rule.get("subject") == "op" and rule.get("name") == tool:
+            want = str(rule.get("decision"))
+            if want == "deny":
+                return DENY
+            if want == "ask" and decision == ALLOW:
+                return ASK
+    return decision
+
+
+def check(plan: dict[str, Any], edition: str = "daily", approved: set[str] | None = None, policy: dict[str, Any] | None = None) -> dict[str, Any]:
     issues = validate_schema("nf-agent-plan", plan)
     if issues:
         raise AppError("NF-E-002", message=f"计划不满足 nf-agent-plan/1: {issues[0]['message']}", path=issues[0]["path"])
@@ -33,6 +53,7 @@ def check(plan: dict[str, Any], edition: str = "daily", approved: set[str] | Non
         tool = str(step.get("tool") or "")
         risk = str(step.get("risk") or "")
         decision = evaluate(tool, edition, scopes, approved=sid in approved)
+        decision = _policy_override(decision, tool, policy)
         decisions.append(StepDecision(sid, tool, risk, decision))
     return {
         "schema": "nf-agent-plan-check/1",

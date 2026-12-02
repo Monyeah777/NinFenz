@@ -12,7 +12,8 @@ from .common import Outcome, format_human
 def cmd_check(args) -> Outcome:
     plan = read_json(Path(args.plan))
     approved = {s for s in (args.approve or "").split(",") if s}
-    result = check(plan, edition=args.edition, approved=approved)
+    policy = read_json(Path(args.policy)) if getattr(args, "policy", None) else None
+    result = check(plan, edition=args.edition, approved=approved, policy=policy)
     human = format_human(
         "Agent 计划检查",
         [
@@ -34,7 +35,8 @@ def cmd_run(args) -> Outcome:
 
     plan = read_json(Path(args.plan))
     approved = {s for s in (args.approve or "").split(",") if s}
-    result = run(plan, edition=args.edition, approved=approved, dry_run=args.dry_run)
+    policy = read_json(Path(args.policy)) if getattr(args, "policy", None) else None
+    result = run(plan, edition=args.edition, approved=approved, dry_run=args.dry_run, policy=policy)
     human = format_human(
         "Agent 计划执行",
         [
