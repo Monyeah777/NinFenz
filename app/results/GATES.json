@@ -25,7 +25,7 @@
       "owner": null,
       "probes": {
         "hits": [],
-        "scanned_files": 133,
+        "scanned_files": 146,
         "void_hits": 0
       },
       "status": "covered",
@@ -282,7 +282,7 @@
       "pass": 3
     }
   },
-  "head": "a27fa4cb7ed4c54d3a0c6960f63e18a6e3ee64ac",
+  "head": "dd077807532b95842fd0542a7c5a0114c5d7d110",
   "open_items": [
     {
       "id": "S3",
@@ -319,6 +319,7 @@
         "app/schema/nf-assembly-plan.schema.json",
         "app/schema/nf-audit.schema.json",
         "app/schema/nf-backup.schema.json",
+        "app/schema/nf-block-spec.schema.json",
         "app/schema/nf-budget.schema.json",
         "app/schema/nf-build-graph.schema.json",
         "app/schema/nf-build.schema.json",
@@ -326,8 +327,7 @@
         "app/schema/nf-claim-ledger.schema.json",
         "app/schema/nf-composition.schema.json",
         "app/schema/nf-contract-ir.schema.json",
-        "app/schema/nf-contract-result.schema.json",
-        "app/schema/nf-doc.schema.json"
+        "app/schema/nf-contract-result.schema.json"
       ],
       "gate": "QA0",
       "kind": "glob_json",
@@ -354,13 +354,13 @@
         "app/schema/nf-assembly-plan.schema.json",
         "app/schema/nf-audit.schema.json",
         "app/schema/nf-backup.schema.json",
+        "app/schema/nf-block-spec.schema.json",
         "app/schema/nf-budget.schema.json",
         "app/schema/nf-build-graph.schema.json",
         "app/schema/nf-build.schema.json",
         "app/schema/nf-capability-grant.schema.json",
         "app/schema/nf-claim-ledger.schema.json",
-        "app/schema/nf-composition.schema.json",
-        "app/schema/nf-contract-ir.schema.json"
+        "app/schema/nf-composition.schema.json"
       ],
       "gate": "QA0",
       "kind": "glob_json",
@@ -403,7 +403,8 @@
         "app/docs/adr/ADR-APP-010.md",
         "app/docs/adr/ADR-APP-011.md",
         "app/docs/adr/ADR-APP-012.md",
-        "app/docs/adr/ADR-APP-013.md"
+        "app/docs/adr/ADR-APP-013.md",
+        "app/docs/adr/ADR-APP-014.md"
       ],
       "gate": "QA0",
       "kind": "glob_min",
@@ -447,7 +448,7 @@
           "collected": null,
           "errors": null,
           "failed": null,
-          "passed": 350
+          "passed": 380
         }
       },
       "gate": "QA0",
