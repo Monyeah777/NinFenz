@@ -127,3 +127,18 @@ def cmd_eval_validate(args) -> Outcome:
 
     result = validate_eval(read_json(Path(args.spec)))
     return Outcome(result=result, human=format_human("评估集校验", [("tasks", result.get("tasks"))]))
+
+
+AUDIT_PREFIXES = ("audit-", "evidence-", "claim-", "trust-root-", "contract-", "ccos-")
+
+
+def cmd_audit_ops(args) -> Outcome:
+    rows = [o for o in _ops().get("ops", []) if any(o.get("name", "").startswith(p) for p in AUDIT_PREFIXES)]
+    result = {"schema": "nf-dev-audit/1", "count": len(rows), "ops": [o.get("name") for o in rows]}
+    return Outcome(result=result, human=format_human("Audit Console", [("count", len(rows))]))
+
+
+def cmd_audit_run(args) -> Outcome:
+    if not any(args.op.startswith(p) for p in AUDIT_PREFIXES):
+        raise AppError("NF-E-003", message=f"不是审计 op：{args.op}", fix="用 dev audit list 查看")
+    return cmd_run(args)

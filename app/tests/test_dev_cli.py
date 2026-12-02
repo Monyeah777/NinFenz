@@ -29,3 +29,16 @@ def test_dev_run_unknown_denied() -> None:
     env = r.envelope()
     assert env["ok"] is False
     assert env["exit"] == 2
+
+
+def test_dev_audit_list() -> None:
+    env = run_cli("dev", "audit", "list", "--json").envelope()
+    assert env["ok"] is True
+    assert "audit-append" in env["result"]["ops"]
+    assert env["result"]["count"] >= 10
+
+
+def test_dev_audit_run_requires_approve() -> None:
+    env = run_cli("dev", "audit", "run", "--op", "audit-append", "--input", "{}", "--json").envelope()
+    assert env["ok"] is False
+    assert env["exit"] == 2

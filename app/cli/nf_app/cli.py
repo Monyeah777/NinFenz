@@ -326,6 +326,15 @@ def build_parser() -> argparse.ArgumentParser:
     ev_sub = ev.add_subparsers(dest="eval_cmd", required=True, parser_class=NfParser)
     p = leaf(ev_sub, "validate", "校验 nf-eval/1", dev_cmd.cmd_eval_validate)
     p.add_argument("--spec", required=True)
+    audit = dev_sub.add_parser("audit", help="Audit Console：审计 op 列表/执行（Pro）")
+    _add_json_flag(audit)
+    audit_sub = audit.add_subparsers(dest="audit_cmd", required=True, parser_class=NfParser)
+    leaf(audit_sub, "list", "列出 audit/evidence/claim/trust/contract/ccos op", dev_cmd.cmd_audit_ops)
+    p = leaf(audit_sub, "run", "执行审计 op（R3/R4 需 --approve）", dev_cmd.cmd_audit_run)
+    p.add_argument("--op", required=True)
+    p.add_argument("--input", help="请求 JSON 字符串")
+    p.add_argument("--input-file", help="请求 JSON 文件")
+    p.add_argument("--approve", action="store_true")
 
     # ---------------------------------------------------------------- quick
     p = leaf(sub, "quick", "一句话/素材 → 草稿 → Markdown（无 AI，离线）", quick_cmd.cmd_quick)
