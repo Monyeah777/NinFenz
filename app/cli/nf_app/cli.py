@@ -17,6 +17,7 @@ from .commands import (
     author_cmd,
     cap_cmd,
     ccos_cmd,
+    draft_cmd,
     edit_cmd,
     flow_cmd,
     import_cmd,
@@ -240,6 +241,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--log", required=True, help="日志路径（JSONL）")
     p.add_argument("--out", help="重放结果落点（缺省覆盖 --doc）")
     p.add_argument("--dry-run", action="store_true", help="只验不写：确认日志能重放，不改文档")
+
+    # ---------------------------------------------------------------- draft
+    draft = sub.add_parser("draft", help="草稿：创建/块操作/索引重建（正文投影，不改 Spec 结构）")
+    _add_json_flag(draft)
+    draft_sub = draft.add_subparsers(dest="draft_cmd", required=True, parser_class=NfParser)
+    p = leaf(draft_sub, "create", "从 text/blocks 创建 nf-draft/1（不写盘）", draft_cmd.cmd_create)
+    p.add_argument("--title")
+    p.add_argument("--project", help="project_id（可选；Quick 信封）")
+    p.add_argument("--lang", default="zh")
+    p.add_argument("--text", help="正文文本（Markdown）")
+    p.add_argument("--file", help="从文件读正文；- 表示 stdin")
+    p.add_argument("--blocks", help="显式块 JSON 数组（与 --text/--file 二选一）")
+    p.add_argument("--out", help="把 nf-draft/1 写到文件（缺省只输出）")
+    p = leaf(draft_sub, "block", "块操作：insert/update/delete/move", draft_cmd.cmd_block)
+    p.add_argument("--draft", required=True, help="nf-draft/1 文件")
+    p.add_argument("--op", required=True, choices=["insert", "update", "delete", "move"])
+    p.add_argument("--block", help="块 JSON（insert/update）")
+    p.add_argument("--block-id", help="目标块 id（update/delete/move）")
+    p.add_argument("--index", type=int, help="insert/move 的目标下标")
+    p.add_argument("--out", help="结果落点（缺省只输出）")
+    p = leaf(draft_sub, "index", "重建 drafts/index.json（可重建；不改 project）", draft_cmd.cmd_index)
+    p.add_argument("--root", required=True, help="数据目录（包含 drafts/）")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

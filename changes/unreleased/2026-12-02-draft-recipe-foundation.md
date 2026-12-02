@@ -6,6 +6,7 @@
 - 新增 `nf-recipe/1`：Pack/Graph/Spec/Module/Asset 引用 + overrides + 输出预设；不复制结构/正文。
 - `nf-pack/1` item kind 增加 `recipe`（additive；旧客户端 fail-closed）。
 - 新增核心 op：`draft-create`、`draft-block-op`（insert/update/delete/move；不写盘）。
+- 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
 - 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。
 - 更新 schema 注册、正反夹具、CLI 文档、`nf-tools.json` 与 schema 计数。
