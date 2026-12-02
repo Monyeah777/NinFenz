@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 107,
-  "documented_count": 91,
+  "count": 109,
+  "documented_count": 93,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 64,
+    "none": 66,
     "fs_write": 43,
     "unknown": 0
   },
@@ -522,6 +522,46 @@
       "request": "",
       "result": "",
       "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "draft-block-op",
+      "documented": true,
+      "request_fields": [
+        "draft",
+        "op",
+        "block",
+        "block_id",
+        "index"
+      ],
+      "request": "`draft`, `op`（insert/update/delete/move）, `block?`, `block_id?`, `index?`",
+      "result": "`nf-draft/1`（新 digest）",
+      "exit": "未知 op/块不存在/删到空 → 2（NF-E-003）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "draft-create",
+      "documented": true,
+      "request_fields": [
+        "title",
+        "project_id",
+        "lang",
+        "text",
+        "blocks"
+      ],
+      "request": "`title?`, `project_id?`, `lang?`, `text?`, `blocks?`",
+      "result": "`nf-draft/1`（正文投影；结构仍由 spec 承载）",
+      "exit": "空 text/blocks → 2（NF-E-003）",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1834,5 +1874,5 @@
       ]
     }
   ],
-  "digest": "b1f3da503214beb0eb68e748afdfd88472d37ef63860b6206255369a5f6b647d"
+  "digest": "bd9054d7c8e7175656ae683f22d51c505f05d55be945356d2d7fdf3851fdda31"
 }

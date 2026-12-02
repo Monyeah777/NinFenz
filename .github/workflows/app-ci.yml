@@ -1,0 +1,91 @@
+name: app-ci
+# APP 面独立门禁：不改 verify.sh check1–57；只跑 app/** 的构建/测试/契约。
+on:
+  push:
+    paths:
+      - 'app/**'
+      - '.github/workflows/app-ci.yml'
+  pull_request:
+    paths:
+      - 'app/**'
+      - '.github/workflows/app-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-core:
+    name: rust-core
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app/core
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo test
+        run: cargo test --locked
+
+  python-app:
+    name: python-app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: install test deps
+        run: pip install pytest jsonschema pyyaml
+      - name: pytest app/tests
+        run: python -m pytest app/tests -q
+
+  android-jvm:
+    name: android-jvm
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app/android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: chmod wrapper
+        run: chmod +x gradlew
+      - name: testDebugUnitTest
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+  app-gates:
+    name: app-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [python-app]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: install gates deps
+        run: pip install pytest jsonschema pyyaml
+      - name: schema gate
+        run: python app/gates/run_gates.py --only QA0

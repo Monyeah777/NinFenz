@@ -25,7 +25,7 @@
       "owner": null,
       "probes": {
         "hits": [],
-        "scanned_files": 129,
+        "scanned_files": 130,
         "void_hits": 0
       },
       "status": "covered",
@@ -282,7 +282,7 @@
       "pass": 3
     }
   },
-  "head": "b4e866ba6e9a890802c5882cb60748060a62305d",
+  "head": "568c8667f6f9fdcbaae04a44fa52a60a41dddb20",
   "open_items": [
     {
       "id": "S3",
@@ -327,7 +327,7 @@
         "app/schema/nf-contract-ir.schema.json",
         "app/schema/nf-contract-result.schema.json",
         "app/schema/nf-doc.schema.json",
-        "app/schema/nf-edit.schema.json"
+        "app/schema/nf-draft.schema.json"
       ],
       "gate": "QA0",
       "kind": "glob_json",
@@ -401,7 +401,9 @@
         "app/docs/adr/ADR-APP-008.md",
         "app/docs/adr/ADR-APP-009.md",
         "app/docs/adr/ADR-APP-010.md",
-        "app/docs/adr/ADR-APP-011.md"
+        "app/docs/adr/ADR-APP-011.md",
+        "app/docs/adr/ADR-APP-012.md",
+        "app/docs/adr/ADR-APP-013.md"
       ],
       "gate": "QA0",
       "kind": "glob_min",
@@ -445,7 +447,7 @@
           "collected": null,
           "errors": null,
           "failed": null,
-          "passed": 330
+          "passed": 340
         }
       },
       "gate": "QA0",
@@ -894,6 +896,8 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/ModelParsingTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/StateMachineTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/core/ErrorCodeFilterTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiClientTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiConfigStoreTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRunStoreTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AppPrefsTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssemblyPresetStoreTest.kt",
@@ -903,10 +907,8 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AuthorOverlayStoreTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/BackupRestoreServiceTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/BackupServiceTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CapabilityGrantStoreTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CapabilityGrantTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CapabilityRegistryTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CcosQueueStoreTest.kt"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CapabilityGrantStoreTest.kt"
       ],
       "gate": "QA5",
       "kind": "glob_min",

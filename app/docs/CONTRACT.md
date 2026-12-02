@@ -28,6 +28,8 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-pack-update/1` | `*.nfupdate.json` | base+overlay 更新计划（changes/impact/merge/conflicts） |
 | `nf-overlay/1` | `overlay/nf-overlay.json` | 用户覆盖层（条款开关/参数/预设/自定义资产） |
 | `nf-project/1` | `project.nfproject.json` | 项目引用集合（pack/protocol/graph/spec/assembly + 评审） |
+| `nf-draft/1` | `drafts/<id>/draft.json` | 草稿正文（块/slot_ref/版本/来源）；结构真源仍是 nf-md-spec |
+| `nf-recipe/1` | `recipes/*.nfrecipe.json` | 配方引用（Pack/Graph/Spec/Module/Asset）+ overrides + 输出预设 |
 | `nf-assemble-result/1` | `result.meta.json` | 装配元数据（digest/slots/missing） |
 | `nf-export-manifest/1` | `*.nfmanifest.json` | 导出清单（files/source digest） |
 | `nf-backup/1` | `nf-backup.json` | 更新备份清单（本地，时间戳仅此处允许） |
@@ -274,6 +276,21 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 - 能力表与工具清单不许漂移：`app/tests/test_capabilities_map.py` 断言「每个 fs_write op 都有能力」且
   「能力表里没有只读 op」。
 - 边界：MCP 面仍只读；`cap-check` 是判定原语，具体入口（MCP/CLI/App）的接线与授权持久化在下一步。
+
+### 5.19 草稿（`nf-draft/1`，0.5 投影）
+
+- `draft-create`：从 `text` 或显式 `blocks` 生成草稿；不写盘。空 `text`+空 `blocks` → exit 2（`NF-E-003`）。
+- 草稿只承载正文：`blocks[].text`、`slot_ref`、`source_refs`、`origin`、`versions`、`digest`；**不承载 sections/slots 定义**。
+- 章节/槽位/约束的真源仍是 `nf-md-spec/1`；改章节/槽位走 spec op，不写草稿结构字段。
+- 装配时 `blocks[].text` 作为 slot value（`slot_ref` 对应 Spec）；无 `slot_ref` 的自由块走 fallback，不静默丢弃。
+- Project 不新增字段；Draft 带 `project_id`，本地 `drafts/index.json` 做映射，索引可重建（ADR-APP-012）。
+
+### 5.20 配方（`nf-recipe/1`，0.5 门面）
+
+- 配方只存 `refs`（Pack/Protocol/Graph/Spec/Module/Asset）+ `overrides` + `output_presets` + `style_id`；**不复制结构/正文**。
+- `recipe-compile` 编译为 `nf-assembly-plan/2`；结构仍来自 Graph/Spec，模块仍来自 Pack。
+- 配方可作为 Pack item（`kind: recipe`，`recipes/*.nfrecipe.json`）分发；本地覆盖存 overlay，不改 base Pack。
+- 旧客户端遇 `kind: recipe` fail-closed（`NF-PCK-001`）并给升级指引，不静默忽略（ADR-APP-013）。
 
 ## 6. 安全纪律（A0 冻结）
 

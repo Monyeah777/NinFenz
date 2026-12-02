@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-draft.schema.json",
+  "title": "NF 草稿（nf-draft/1）",
+  "description": "草稿只承载正文与编辑状态：块文本、slot_ref、版本与来源。章节/槽位/约束的真源仍是 nf-md-spec；草稿不复制结构。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "title", "lang", "blocks", "digest"],
+  "properties": {
+    "schema": { "const": "nf-draft/1" },
+    "id": { "type": "string", "pattern": "^d_[a-z0-9][a-z0-9-]{1,62}$" },
+    "project_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
+    "title": { "type": "string", "minLength": 1 },
+    "lang": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/block" }
+    },
+    "versions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/version" }
+    },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "text"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^b_[a-z0-9][a-z0-9-]{0,31}$" },
+        "type": {
+          "enum": ["heading", "paragraph", "list", "quote", "code", "table", "image", "math", "diagram", "divider"]
+        },
+        "text": { "type": "string" },
+        "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "slot_ref": { "type": "string", "pattern": "^SLT-[0-9]{2,3}$" },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["asset_id", "digest"],
+            "properties": {
+              "asset_id": { "type": "string", "minLength": 1 },
+              "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "span": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["human", "ai", "import"] },
+            "model": { "type": "string" },
+            "prompt_id": { "type": "string" },
+            "suggestion_id": { "type": "string" }
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "digest"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^v_[a-z0-9][a-z0-9-]{0,31}$" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "label": { "type": "string" }
+      }
+    }
+  }
+}

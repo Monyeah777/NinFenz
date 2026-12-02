@@ -2,6 +2,7 @@
 
 pub mod assemble;
 pub mod ccos;
+pub mod draft;
 pub mod export;
 pub mod graph;
 pub mod import_ops;
@@ -201,6 +202,8 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "ccos-build-task" => ccos::ccos_build_task(req),
         "ccos-import-result" => ccos::ccos_import_result(req),
         "project-validate" => maybe_fail(project::project_validate(req)),
+        "draft-create" => draft::draft_create(req),
+        "draft-block-op" => draft::draft_block_op(req),
         "sdir-import" => crate::sdir::import_op(req),
         "layout-import" => crate::layout::layout_import_op(req),
         "sdir-validate" => maybe_fail(crate::sdir::validate_op(req)),

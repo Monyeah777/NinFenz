@@ -1,0 +1,18 @@
+# APP：Draft/Recipe 契约地基 + APP CI
+
+## 变更
+
+- 新增 `nf-draft/1`：正文块/`slot_ref`/版本/来源；不存 sections/slots（结构真源仍是 `nf-md-spec`）。
+- 新增 `nf-recipe/1`：Pack/Graph/Spec/Module/Asset 引用 + overrides + 输出预设；不复制结构/正文。
+- `nf-pack/1` item kind 增加 `recipe`（additive；旧客户端 fail-closed）。
+- 新增核心 op：`draft-create`、`draft-block-op`（insert/update/delete/move；不写盘）。
+- 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
+- 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。
+- 更新 schema 注册、正反夹具、CLI 文档、`nf-tools.json` 与 schema 计数。
+
+## 证据
+
+- `cd app/core && cargo test --offline`（全绿）
+- `python -m pytest app/tests -q`（1042 passed）
+- `python app/gates/run_gates.py`（QA0–QA6 全 PASS）
+- `app/core/tests/ops_draft.rs`（5 条）

@@ -1,0 +1,10 @@
+{
+  "schema": "nf-draft/1",
+  "id": "d_empty-blocks",
+  "project_id": "demo-project",
+  "title": "演示草稿",
+  "lang": "zh",
+  "blocks": [],
+  "versions": [],
+  "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+}

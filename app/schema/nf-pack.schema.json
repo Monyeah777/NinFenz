@@ -122,6 +122,7 @@
             "assets",
             "template",
             "overlay",
+            "recipe",
             "docs",
             "meta"
           ]

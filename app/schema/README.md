@@ -6,7 +6,7 @@
 
 | 文件 | schema | 说明 |
 |---|---|---|
-| `nf-pack.schema.json` | `nf-pack/1` | Pack 清单（items/tree/requires/compat；item.kind 含 module） |
+| `nf-pack.schema.json` | `nf-pack/1` | Pack 清单（items/tree/requires/compat；item.kind 含 module/recipe） |
 | `nf-module.schema.json` | `nf-module/1` | 装配模块声明（kind/accepts/emits/template/constraints；摘要由 pack/计划钉） |
 | `nf-capability-grant.schema.json` | `nf-capability-grant/1` | 会话能力授权（granted/denied/read_only；默认拒绝） |
 | `nf-pack-set-lock.schema.json` | `nf-pack-set-lock/1` | 版本锁集合（root + 依赖 id/version/tree；set_digest 顺序无关） |
@@ -24,6 +24,8 @@
 | `nf-pack-update.schema.json` | `nf-pack-update/1` | Pack 更新（changes/impact/merge/conflicts） |
 | `nf-overlay.schema.json` | `nf-overlay/1` | 用户覆盖层（clauses/params/presets/custom_assets） |
 | `nf-project.schema.json` | `nf-project/1` | 项目引用 + 状态机 + 评审 + history |
+| `nf-draft.schema.json` | `nf-draft/1` | 草稿正文（块/slot_ref/版本/来源）；不存结构（结构真源 = nf-md-spec） |
+| `nf-recipe.schema.json` | `nf-recipe/1` | 配方引用（Pack/Graph/Spec/Module/Asset）+ overrides + 输出预设；不复制结构/正文 |
 | `nf-assemble-result.schema.json` | `nf-assemble-result/1` | 装配元数据（result.meta.json：digest/slots/missing/stage/block） |
 | `nf-export-manifest.schema.json` | `nf-export-manifest/1` | 导出清单（format/files/source digest） |
 | `nf-backup.schema.json` | `nf-backup/1` | 更新备份清单（本地备份，时间戳仅此处允许） |

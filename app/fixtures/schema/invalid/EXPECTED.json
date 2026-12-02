@@ -902,6 +902,34 @@
         "NF-E-002"
       ],
       "violated": "granted/denied 只认小写能力名或 *（大小写和标点会让匹配悄悄失效）"
+    },
+    "invalid/nf-draft/inv-empty-blocks.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-draft",
+      "violated": "blocks 至少 1 个（空草稿不能落盘）"
+    },
+    "invalid/nf-draft/inv-bad-slot-ref.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-draft",
+      "violated": "slot_ref 必须匹配 SLT-\\d{2,3}"
+    },
+    "invalid/nf-recipe/inv-missing-spec.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-recipe",
+      "violated": "refs.spec 必填（配方必须引用结构真源）"
+    },
+    "invalid/nf-recipe/inv-bad-form.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-recipe",
+      "violated": "form 必须在白名单枚举内"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
