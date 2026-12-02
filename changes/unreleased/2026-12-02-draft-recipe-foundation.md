@@ -22,6 +22,7 @@
 - 新增 `nf_app dev audit list/run`：Pro Audit Console（审计 op 列表/执行，R3/R4 需 --approve）。
 - 新增 `nf_app dev schema list/show`：Pro Schema Browser。
 - 新增 `nf_app dev tool run`：执行 nf-tool-spec（逐 op；R2+ 需 --approve）。
+- 新增 `nf_app draft spec`：草稿→Spec 投影的 CLI 入口。
 - Android `DraftIndex.kt`：Project↔Draft sidecar（put/get/remove/rebuild），2 条 Robolectric/JVM 测试。
 - Android `DraftStore.kt`：core 调用（draft-create/block-op/quick-assemble）+ 原子落盘 + 索引更新，2 条 JVM 测试。
 - Android `QuickSession.kt`：Quick 状态机 Idle/Running/Done/Failed，1 条 JVM 测试。

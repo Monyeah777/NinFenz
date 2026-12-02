@@ -59,3 +59,14 @@ def test_draft_assemble_quick_loop(tmp_path: Path) -> None:
     assert out.is_file()
     assert "开篇" in out.read_text(encoding="utf-8")
     assert "正文甲" in out.read_text(encoding="utf-8")
+
+
+def test_draft_spec_projection(tmp_path) -> None:
+    draft = run_cli("draft", "create", "--title", "演示", "--text", "# 开篇\n\n正文", "--json").envelope()["result"]
+    path = tmp_path / "draft.json"
+    path.write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
+    out = tmp_path / "spec.json"
+    env = run_cli("draft", "spec", "--draft", str(path), "--out", str(out), "--json").envelope()
+    assert env["ok"] is True
+    assert env["result"]["schema"] == "nf-md-spec/1"
+    assert out.is_file()

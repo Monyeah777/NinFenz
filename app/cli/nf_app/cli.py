@@ -267,6 +267,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(draft_sub, "assemble", "Quick 闭环：draft → spec 投影 → plan → assemble", draft_cmd.cmd_assemble)
     p.add_argument("--draft", required=True, help="nf-draft/1 文件")
     p.add_argument("--out", help="Markdown 输出文件（缺省只输出 JSON）")
+    p = leaf(draft_sub, "spec", "草稿 → nf-md-spec/1（按标题分节、按块建槽）", draft_cmd.cmd_spec)
+    p.add_argument("--draft", required=True, help="nf-draft/1 文件")
+    p.add_argument("--out", help="spec 输出文件（缺省只输出）")
     p = leaf(draft_sub, "index", "重建 drafts/index.json（可重建；不改 project）", draft_cmd.cmd_index)
     p.add_argument("--root", required=True, help="数据目录（包含 drafts/）")
 

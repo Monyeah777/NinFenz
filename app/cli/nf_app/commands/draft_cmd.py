@@ -92,3 +92,12 @@ def cmd_assemble(args) -> Outcome:
     )
     return Outcome(result=result, human=human)
 
+
+
+def cmd_spec(args) -> Outcome:
+    draft = read_json(Path(args.draft))
+    result = core.call_ok("draft-to-spec", {"draft": draft})
+    if args.out:
+        write_json_atomic(Path(args.out), result)
+    human = format_human("结构投影完成", [("spec", result.get("id")), ("sections", len(result.get("sections") or [])), ("slots", len(result.get("slots") or []))])
+    return Outcome(result=result, human=human)
