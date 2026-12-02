@@ -1735,4 +1735,12 @@
     <string name="settings_prefs_reset_confirm">重置</string>
     <string name="settings_prefs_invalid">设置非法：%1$s</string>
     <string name="settings_prefs_saved">设置已保存</string>
+    <string name="quick_title">快速起稿</string>
+    <string name="quick_hint">粘贴素材，直接生成可读稿；不联网。</string>
+    <string name="quick_input">素材</string>
+    <string name="quick_run">生成</string>
+    <string name="quick_running">生成中…</string>
+    <string name="quick_done">已生成</string>
+    <string name="quick_failed">生成失败</string>
+    <string name="quick_again">再来一次</string>
 </resources>

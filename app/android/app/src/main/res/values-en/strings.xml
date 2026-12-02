@@ -1739,4 +1739,12 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="settings_prefs_reset_confirm">Reset</string>
     <string name="settings_prefs_invalid">Invalid settings: %1$s</string>
     <string name="settings_prefs_saved">Settings saved</string>
+    <string name="quick_title">Quick draft</string>
+    <string name="quick_hint">Paste material to produce a readable draft; offline.</string>
+    <string name="quick_input">Material</string>
+    <string name="quick_run">Generate</string>
+    <string name="quick_running">Generating…</string>
+    <string name="quick_done">Ready</string>
+    <string name="quick_failed">Failed</string>
+    <string name="quick_again">Again</string>
 </resources>
