@@ -1757,4 +1757,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="pro_backend">Backend %1$s · ABI %2$s</string>
     <string name="pro_ops">Registered ops: %1$d</string>
     <string name="pro_capabilities">Capabilities</string>
+    <string name="pro_ops_title">Ops</string>
+    <string name="pro_op_row">%1$s · %2$s</string>
 </resources>

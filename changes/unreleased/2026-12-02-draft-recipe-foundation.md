@@ -33,7 +33,7 @@
 - Android `ReaderScreen.kt`：阅读模式（Markdown/字号/进度）+ Paparazzi 截图；路由待接。
 - Android `Quick` 路由：Library 快速起稿入口 → Detail.Quick → QuickScreen；codec 往返。
 - Android `Reader` 路由：Quick Done → Detail.Reader → ReaderScreen（加载/装配/字号持久化）。
-- Android `Pro 控制台`：Me→Detail.Pro→ProConsoleScreen（能力/Op 诊断，仅 Pro 可见）+ 截图。
+- Android `Pro 控制台`：Me→Detail.Pro→ProConsoleScreen（能力/Op 列表，仅 Pro 可见）+ 截图。
 - 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
 - 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。

@@ -3,6 +3,7 @@ package dev.ninfenz.mobile.ui
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import dev.ninfenz.mobile.ui.screens.ProConsoleScreen
+import dev.ninfenz.mobile.ui.screens.ProOp
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import org.junit.Rule
 import org.junit.Test
@@ -18,7 +19,7 @@ class ProConsoleSnapshotTest {
                 backend = "native",
                 abi = "nf-app-core/1",
                 capabilities = listOf("audit", "ccos", "edit", "export", "import", "pack", "run", "trust"),
-                opCount = 115,
+                ops = listOf(ProOp("assemble", "run"), ProOp("audit-append", "audit")),
                 onBack = {}
             )
         }

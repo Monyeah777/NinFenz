@@ -14,12 +14,15 @@ import dev.ninfenz.mobile.ui.components.NfScaffold
 import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 
+data class ProOp(val name: String, val capability: String)
+
 @Composable
 fun ProConsoleScreen(
     backend: String,
     abi: String?,
     capabilities: List<String>,
-    opCount: Int,
+    ops: List<ProOp>,
+    opCount: Int = ops.size,
     onBack: () -> Unit
 ) {
     NfScaffold(title = stringResource(R.string.pro_title), onBack = onBack) { padding ->
@@ -32,6 +35,14 @@ fun ProConsoleScreen(
             Text(stringResource(R.string.pro_capabilities), style = NfType.sectionTitle)
             capabilities.sorted().forEach { cap ->
                 Text(cap, modifier = Modifier.fillMaxWidth(), style = NfType.body)
+            }
+            Text(stringResource(R.string.pro_ops_title), style = NfType.sectionTitle)
+            ops.sortedWith(compareBy({ it.capability }, { it.name })).forEach { op ->
+                Text(
+                    stringResource(R.string.pro_op_row, op.name, op.capability),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = NfType.meta
+                )
             }
         }
     }

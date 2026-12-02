@@ -1753,4 +1753,6 @@
     <string name="pro_backend">后端 %1$s · ABI %2$s</string>
     <string name="pro_ops">已登记 op：%1$d</string>
     <string name="pro_capabilities">能力</string>
+    <string name="pro_ops_title">Ops</string>
+    <string name="pro_op_row">%1$s · %2$s</string>
 </resources>
