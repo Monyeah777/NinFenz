@@ -1000,6 +1000,20 @@
       ],
       "schema": "nf-transform",
       "violated": "output 必填"
+    },
+    "invalid/nf-policy/inv-empty-rules.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-policy",
+      "violated": "rules 至少 1 条"
+    },
+    "invalid/nf-policy/inv-bad-decision.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-policy",
+      "violated": "decision 白名单"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

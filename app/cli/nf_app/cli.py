@@ -310,6 +310,11 @@ def build_parser() -> argparse.ArgumentParser:
     trans_sub = trans.add_subparsers(dest="transform_cmd", required=True, parser_class=NfParser)
     p = leaf(trans_sub, "validate", "校验 nf-transform/1（只产 suggestion）", dev_cmd.cmd_transform_validate)
     p.add_argument("--spec", required=True)
+    policy = dev_sub.add_parser("policy", help="Pro 策略声明：校验（不提权）")
+    _add_json_flag(policy)
+    policy_sub = policy.add_subparsers(dest="policy_cmd", required=True, parser_class=NfParser)
+    p = leaf(policy_sub, "validate", "校验 nf-policy/1（规则不重复）", dev_cmd.cmd_policy_validate)
+    p.add_argument("--spec", required=True)
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

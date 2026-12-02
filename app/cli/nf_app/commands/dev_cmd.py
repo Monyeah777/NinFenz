@@ -95,3 +95,15 @@ def cmd_transform_validate(args) -> Outcome:
     result = validate_transform(spec)
     human = format_human("变换声明校验", [("kind", result.get("kind"))])
     return Outcome(result=result, human=human)
+
+
+def cmd_policy_validate(args) -> Outcome:
+    from pathlib import Path
+
+    from ..io_utils import read_json
+    from ..policy_spec import validate_policy
+
+    spec = read_json(Path(args.spec))
+    result = validate_policy(spec)
+    human = format_human("策略声明校验", [("rules", result.get("rules"))])
+    return Outcome(result=result, human=human)

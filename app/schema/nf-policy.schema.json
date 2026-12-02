@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-policy.schema.json",
+  "title": "NF 能力策略（nf-policy/1）",
+  "description": "Pro 可声明 allow/ask/deny 规则；策略不能提权，风险/范围仍由内核校验。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "title", "description", "rules"],
+  "properties": {
+    "schema": { "const": "nf-policy/1" },
+    "id": { "type": "string", "pattern": "^pol-[a-z0-9][a-z0-9-]{1,62}$" },
+    "version": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "name", "decision", "risk"],
+      "properties": {
+        "subject": { "enum": ["tool", "op", "feature"] },
+        "name": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["allow", "ask", "deny"] },
+        "risk": { "enum": ["R0", "R1", "R2", "R3", "R4"] },
+        "scopes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["draft", "project", "library", "export", "pack", "module", "network"] }
+        }
+      }
+    }
+  }
+}

@@ -31,6 +31,7 @@
 | `nf-tool-spec.schema.json` | `nf-tool-spec/1` | Pro 声明式组合既有 op 成工具（不写代码） |
 | `nf-block-spec.schema.json` | `nf-block-spec/1` | Pro 声明式自定义块（模板/导出/a11y；不覆盖内置块） |
 | `nf-transform.schema.json` | `nf-transform/1` | Pro 声明式文本变换（只产 suggestion） |
+| `nf-policy.schema.json` | `nf-policy/1` | Pro allow/ask/deny 策略；不能提权 |
 | `nf-assemble-result.schema.json` | `nf-assemble-result/1` | 装配元数据（result.meta.json：digest/slots/missing/stage/block） |
 | `nf-export-manifest.schema.json` | `nf-export-manifest/1` | 导出清单（format/files/source digest） |
 | `nf-backup.schema.json` | `nf-backup/1` | 更新备份清单（本地备份，时间戳仅此处允许） |

@@ -16,6 +16,7 @@
 - 新增 `nf-tool-spec/1` + `nf_app dev tool validate`（Pro 声明式工具，ops 必须已登记）。
 - 新增 `nf-block-spec/1` + `nf_app dev block validate`（Pro 自定义块，不覆盖内置块）。
 - 新增 `nf-transform/1` + `nf_app dev transform validate`（Pro 文本变换，只产 suggestion）。
+- 新增 `nf-policy/1` + `nf_app dev policy validate`（Pro allow/ask/deny，不提权、不重复）。
 - 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。
 - 新增 `.github/workflows/app-ci.yml`：Rust/pytest/Android JVM/QA0 四 job。
