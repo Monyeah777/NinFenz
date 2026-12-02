@@ -76,8 +76,8 @@ class DraftStore(
     suspend fun assemble(draft: JsonObject): JsonObject =
         call("quick-assemble", buildJsonObject { put("draft", draft) })
 
-    private fun call(op: String, payload: JsonObject): JsonObject {
-        val response: CoreResponse = kotlinx.coroutines.runBlocking { bridge.call(op, payload) }
+    private suspend fun call(op: String, payload: JsonObject): JsonObject {
+        val response: CoreResponse = bridge.call(op, payload)
         val error = response.error
         if (!response.ok || error != null) {
             throw IllegalStateException("${error?.code ?: "NF-E-002"}: ${error?.message ?: "核心调用失败"}")
