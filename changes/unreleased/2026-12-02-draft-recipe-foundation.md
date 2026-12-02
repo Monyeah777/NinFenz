@@ -5,7 +5,7 @@
 - 新增 `nf-draft/1`：正文块/`slot_ref`/版本/来源；不存 sections/slots（结构真源仍是 `nf-md-spec`）。
 - 新增 `nf-recipe/1`：Pack/Graph/Spec/Module/Asset 引用 + overrides + 输出预设；不复制结构/正文。
 - `nf-pack/1` item kind 增加 `recipe`（additive；旧客户端 fail-closed）。
-- 新增核心 op：`draft-create`、`draft-block-op`（insert/update/delete/move；不写盘）、`recipe-compile`（引用校验 + overrides.weights + 复用 graph-compile）、`suggestion-apply`、`draft-diff`、`recipe-validate`。
+- 新增核心 op：`draft-create`、`draft-block-op`（insert/update/delete/move；不写盘）、`recipe-compile`（引用校验 + overrides.weights + 复用 graph-compile）、`suggestion-apply`、`draft-diff`、`recipe-validate`、`draft-to-spec`（正文→Spec 投影）。
 - 新增 `nf-suggestion/1`（AI 建议只经确定性 patch 落盘）与 `nf-agent-plan/1`（白箱任务计划）。
 - 新增 `drafts/index.json` sidecar（Project↔Draft，可重建）与 `nf_app draft create/block/index` 命令。
 - 新增 ADR-APP-012（Draft 投影）、ADR-APP-013（Recipe 门面）。

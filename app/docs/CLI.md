@@ -40,6 +40,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `draft-create` | `title?`, `project_id?`, `lang?`, `text?`, `blocks?` | `nf-draft/1`（正文投影；结构仍由 spec 承载） | 空 text/blocks → 2（NF-E-003） |
 | `draft-block-op` | `draft`, `op`（insert/update/delete/move）, `block?`, `block_id?`, `index?` | `nf-draft/1`（新 digest） | 未知 op/块不存在/删到空 → 2（NF-E-003） |
 | `draft-diff` | `from`, `to`（均 nf-draft/1） | `{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved） | 草稿非法 → 3（NF-E-002） |
+| `draft-to-spec` | `draft`: nf-draft/1, `id?`, `title?` | `nf-md-spec/1`（按标题分节、按块建槽；不复制正文） | 草稿非法 → 3；投影非法 → 3（NF-E-002） |
 | `suggestion-apply` | `draft`: nf-draft/1, `suggestion`: nf-suggestion/1 | `nf-draft/1`（新 digest） | 目标草稿不一致/块不存在/删到空 → 2；schema 非法 → 3 |
 | `protocol-validate` | `pack`: nf-protocol-pack/1 | `nf-validate-report/1` | 结构/引用 → 1 |
 | `protocol-render` | `pack`, `values`: {field_id: value} | `{clauses:[{id, text}], warnings:[...]}` | 缺必填 → NF-PRT-003 (1)；未知占位符 → NF-PRT-004 (1)；规则不满足 → NF-PRT-005 语义（1） |

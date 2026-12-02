@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 113,
-  "documented_count": 97,
+  "count": 114,
+  "documented_count": 98,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 70,
+    "none": 71,
     "fs_write": 43,
     "unknown": 0
   },
@@ -579,6 +579,24 @@
       "request": "`from`, `to`（均 nf-draft/1）",
       "result": "`{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved）",
       "exit": "草稿非法 → 3（NF-E-002）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "draft-to-spec",
+      "documented": true,
+      "request_fields": [
+        "draft",
+        "id",
+        "title"
+      ],
+      "request": "`draft`: nf-draft/1, `id?`, `title?`",
+      "result": "`nf-md-spec/1`（按标题分节、按块建槽；不复制正文）",
+      "exit": "草稿非法 → 3；投影非法 → 3（NF-E-002）",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1944,5 +1962,5 @@
       ]
     }
   ],
-  "digest": "b70378f1372849b3ee3e21d91f28ef7e084e7f19034abc94a945e4d0af950530"
+  "digest": "19f4567027f0e02a79170246ef6340ae06463ac6e754c1a11d8cd0c0f2ded09b"
 }

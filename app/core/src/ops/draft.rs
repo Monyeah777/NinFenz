@@ -336,3 +336,113 @@ pub fn draft_diff(req: &Value) -> OpOutcome {
         "changes": changes,
     })))
 }
+
+/// 把草稿投影成 nf-md-spec/1（Quick 的“结构投影”；不复制正文）。
+pub fn draft_to_spec(req: &Value) -> OpOutcome {
+    use crate::ops::{opt_str, req_value};
+    let draft = req_value(req, "draft")?;
+    if let Some(err) = fail_schema(draft) {
+        return Err(err);
+    }
+    let draft_id = draft.get("id").and_then(|v| v.as_str()).unwrap_or("draft");
+    let title = opt_str(req, "title")?
+        .map(|s| s.to_string())
+        .or_else(|| draft.get("title").and_then(|v| v.as_str()).map(|s| s.to_string()))
+        .unwrap_or_else(|| "草稿".to_string());
+    let spec_id = opt_str(req, "id")?
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| format!("spec-{}", draft_id.trim_start_matches("d_")));
+
+    let blocks = draft.get("blocks").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let mut sections: Vec<Value> = Vec::new();
+    let mut slots: Vec<Value> = Vec::new();
+    let mut current: Option<usize> = None;
+    let mut slot_n = 0usize;
+    let mut section_n = 0usize;
+
+    for block in blocks {
+        let ty = block.get("type").and_then(|v| v.as_str()).unwrap_or("paragraph");
+        let text = block.get("text").and_then(|v| v.as_str()).unwrap_or("");
+        if ty == "heading" {
+            section_n += 1;
+            let sec_id = format!("SEC-{section_n:02}");
+            let heading = text.trim().trim_start_matches('#').trim();
+            sections.push(json!({
+                "id": sec_id,
+                "title": if heading.is_empty() { "未命名章节" } else { heading },
+                "order": section_n,
+                "required": true,
+                "slots": []
+            }));
+            current = Some(sections.len() - 1);
+        } else {
+            if current.is_none() {
+                section_n += 1;
+                sections.push(json!({
+                    "id": format!("SEC-{section_n:02}"),
+                    "title": "正文",
+                    "order": section_n,
+                    "required": true,
+                    "slots": []
+                }));
+                current = Some(sections.len() - 1);
+            }
+            slot_n += 1;
+            let slot_id = format!("SLT-{slot_n:02}");
+            let sec_id = sections[current.unwrap()]["id"].as_str().unwrap_or("SEC-01").to_string();
+            let kind = match ty {
+                "list" => "list",
+                "code" => "code",
+                "table" => "table",
+                "json" => "json",
+                _ => "text",
+            };
+            let max_chars = text.chars().count().max(200) as u64;
+            slots.push(json!({
+                "id": slot_id,
+                "name": format!("{}块 {:02}", ty, slot_n),
+                "section": sec_id,
+                "kind": kind,
+                "required": true,
+                "constraints": [],
+                "examples": [],
+                "acceptance": [],
+                "budget": {"max_chars": max_chars}
+            }));
+            if let Some(sec) = sections.get_mut(current.unwrap()) {
+                sec["slots"].as_array_mut().unwrap().push(json!(slot_id));
+            }
+        }
+    }
+    if slots.is_empty() {
+        section_n += 1;
+        let sec_id = format!("SEC-{section_n:02}");
+        sections.push(json!({"id": sec_id, "title": "正文", "order": section_n, "required": true, "slots": ["SLT-01"]}));
+        slots.push(json!({
+            "id": "SLT-01", "name": "正文", "section": sec_id, "kind": "text",
+            "required": true, "constraints": [], "examples": [], "acceptance": [],
+            "budget": {"max_chars": 200}
+        }));
+    }
+
+    let spec = json!({
+        "schema": "nf-md-spec/1",
+        "id": spec_id,
+        "title": title,
+        "domain": "freeform",
+        "version": "1.0.0",
+        "heading_level": 2,
+        "sections": sections,
+        "slots": slots,
+        "constraints": [],
+        "acceptance": [],
+        "references": []
+    });
+    let issues = validate("nf-md-spec", &spec);
+    if let Some(issue) = issues.first() {
+        return Err(CoreError::new("NF-E-002")
+            .with_message(format!("草稿投影不满足 nf-md-spec/1: {}", issue.message))
+            .at(issue.path.clone()));
+    }
+    Ok((0, spec))
+}
