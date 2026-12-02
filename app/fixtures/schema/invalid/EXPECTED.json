@@ -930,6 +930,20 @@
       ],
       "schema": "nf-recipe",
       "violated": "form 必须在白名单枚举内"
+    },
+    "invalid/nf-suggestion/inv-confidence.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-suggestion",
+      "violated": "confidence 必须在 0..100"
+    },
+    "invalid/nf-suggestion/inv-empty-target.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-suggestion",
+      "violated": "target.block_ids 至少 1 个"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

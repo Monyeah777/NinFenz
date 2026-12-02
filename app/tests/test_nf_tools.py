@@ -32,7 +32,7 @@ WRITE_WORDS = ("import", "export", "apply", "merge", "append", "write", "create"
 # - ai-run-verify / migrate-plan：只算计划与校验，不写文件；
 # - edit-append：追加的是「返回的日志数组」，写盘由调用方决定（核心不碰 FS）。
 READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-sniff",
-                                  "migrate-plan", "edit-append", "draft-create"})
+                                  "migrate-plan", "edit-append", "draft-create", "suggestion-apply"})
 
 
 def _payload() -> dict:

@@ -26,6 +26,7 @@
 | `nf-project.schema.json` | `nf-project/1` | 项目引用 + 状态机 + 评审 + history |
 | `nf-draft.schema.json` | `nf-draft/1` | 草稿正文（块/slot_ref/版本/来源）；不存结构（结构真源 = nf-md-spec） |
 | `nf-recipe.schema.json` | `nf-recipe/1` | 配方引用（Pack/Graph/Spec/Module/Asset）+ overrides + 输出预设；不复制结构/正文 |
+| `nf-suggestion.schema.json` | `nf-suggestion/1` | AI 建议（目标草稿/块 + 结构化 patch + 理由/置信度）；应用由 suggestion-apply 落盘 |
 | `nf-assemble-result.schema.json` | `nf-assemble-result/1` | 装配元数据（result.meta.json：digest/slots/missing/stage/block） |
 | `nf-export-manifest.schema.json` | `nf-export-manifest/1` | 导出清单（format/files/source digest） |
 | `nf-backup.schema.json` | `nf-backup/1` | 更新备份清单（本地备份，时间戳仅此处允许） |

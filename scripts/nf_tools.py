@@ -37,7 +37,7 @@ ENDS = ["cli", "android", "desktop-jna"]
 READ_OPS = frozenset({
     "ai-plan", "ai-run-verify",
     "audit-verify", "block-plan", "budget-check", "build-plan", "build-why",
-    "canonical", "claim-verify", "compose-validate", "contract-compile", "draft-create", "draft-block-op",
+    "canonical", "claim-verify", "compose-validate", "contract-compile", "draft-create", "draft-block-op", "draft-diff", "suggestion-apply",
     "contract-explain", "contract-solve",
     "evidence-verify", "evidence-verify-package",
     "extension-list", "extension-verify", "fragment-validate",

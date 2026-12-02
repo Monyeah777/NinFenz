@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 110,
-  "documented_count": 94,
+  "count": 112,
+  "documented_count": 96,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 67,
+    "none": 69,
     "fs_write": 43,
     "unknown": 0
   },
@@ -562,6 +562,23 @@
       "request": "`title?`, `project_id?`, `lang?`, `text?`, `blocks?`",
       "result": "`nf-draft/1`（正文投影；结构仍由 spec 承载）",
       "exit": "空 text/blocks → 2（NF-E-003）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "draft-diff",
+      "documented": true,
+      "request_fields": [
+        "from",
+        "to"
+      ],
+      "request": "`from`, `to`（均 nf-draft/1）",
+      "result": "`{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved）",
+      "exit": "草稿非法 → 3（NF-E-002）",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1766,6 +1783,23 @@
       ]
     },
     {
+      "name": "suggestion-apply",
+      "documented": true,
+      "request_fields": [
+        "draft",
+        "suggestion"
+      ],
+      "request": "`draft`: nf-draft/1, `suggestion`: nf-suggestion/1",
+      "result": "`nf-draft/1`（新 digest）",
+      "exit": "目标草稿不一致/块不存在/删到空 → 2；schema 非法 → 3",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "template-induce",
       "documented": true,
       "request_fields": [
@@ -1892,5 +1926,5 @@
       ]
     }
   ],
-  "digest": "1ff0cc3651291524424b9c2a5aca8560d7413190abbddc4f49ecbd2c868466de"
+  "digest": "ee8b1aac75b1e9c4223016928f385488abb79d1c175aadf98dc22e6326625e76"
 }

@@ -39,6 +39,8 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `zero-slice` | `text`, `spec?` | `{title, sections, mappings, exceptions, coverage}`（0–100 整数） | 空内容 → 2；spec.slots[] 缺 id/name → 2 |
 | `draft-create` | `title?`, `project_id?`, `lang?`, `text?`, `blocks?` | `nf-draft/1`（正文投影；结构仍由 spec 承载） | 空 text/blocks → 2（NF-E-003） |
 | `draft-block-op` | `draft`, `op`（insert/update/delete/move）, `block?`, `block_id?`, `index?` | `nf-draft/1`（新 digest） | 未知 op/块不存在/删到空 → 2（NF-E-003） |
+| `draft-diff` | `from`, `to`（均 nf-draft/1） | `{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved） | 草稿非法 → 3（NF-E-002） |
+| `suggestion-apply` | `draft`: nf-draft/1, `suggestion`: nf-suggestion/1 | `nf-draft/1`（新 digest） | 目标草稿不一致/块不存在/删到空 → 2；schema 非法 → 3 |
 | `protocol-validate` | `pack`: nf-protocol-pack/1 | `nf-validate-report/1` | 结构/引用 → 1 |
 | `protocol-render` | `pack`, `values`: {field_id: value} | `{clauses:[{id, text}], warnings:[...]}` | 缺必填 → NF-PRT-003 (1)；未知占位符 → NF-PRT-004 (1)；规则不满足 → NF-PRT-005 语义（1） |
 | `graph-validate` | `graph`: nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点） | `nf-validate-report/1`（L0+L1） | 失败 → 1（/2 结构错 NF-ASM-006/007） |

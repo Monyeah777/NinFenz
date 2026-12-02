@@ -175,3 +175,164 @@ pub fn draft_block_op(req: &Value) -> OpOutcome {
     }
     Ok((0, out))
 }
+
+fn suggestion_error(sug: &Value) -> Option<CoreError> {
+    validate("nf-suggestion", sug).first().map(|issue| {
+        CoreError::new("NF-E-002")
+            .with_message(format!("建议不满足 nf-suggestion/1: {}", issue.message))
+            .at(issue.path.clone())
+    })
+}
+
+/// 应用一条 AI 建议：唯一落盘路径；patch 确定性应用。
+pub fn suggestion_apply(req: &Value) -> OpOutcome {
+    use crate::ops::{req_str, req_value};
+    let draft = req_value(req, "draft")?;
+    let sug = req_value(req, "suggestion")?;
+    if let Some(err) = fail_schema(draft) {
+        return Err(err);
+    }
+    if let Some(err) = suggestion_error(sug) {
+        return Err(err);
+    }
+    let target_draft = sug
+        .get("target")
+        .and_then(|t| t.get("draft_id"))
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| usage("suggestion.target.draft_id 缺失"))?;
+    let draft_id = draft.get("id").and_then(|v| v.as_str()).unwrap_or("");
+    if target_draft != draft_id {
+        return Err(usage(format!(
+            "建议目标草稿 {target_draft} 与当前草稿 {draft_id} 不一致"
+        )));
+    }
+    let patch = sug
+        .get("patch")
+        .and_then(|v| v.as_object())
+        .ok_or_else(|| usage("suggestion.patch 必须是 object"))?;
+    let op = patch.get("op").and_then(|v| v.as_str()).unwrap_or("");
+    let target_ids: Vec<&str> = sug
+        .get("target")
+        .and_then(|t| t.get("block_ids"))
+        .and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|v| v.as_str()).collect())
+        .unwrap_or_default();
+    if op != "insert" {
+        let id = patch
+            .get("block_id")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| usage("patch.block_id 缺失"))?;
+        if !target_ids.contains(&id) {
+            return Err(usage(format!("建议目标未包含块 {id}（target.block_ids）")));
+        }
+    }
+    let mut out = draft.clone();
+    {
+        let blocks = out
+            .get_mut("blocks")
+            .and_then(|v| v.as_array_mut())
+            .ok_or_else(|| usage("draft.blocks 必须是数组"))?;
+        match op {
+            "replace" => {
+                let id = patch
+                    .get("block_id")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| usage("replace 需要 patch.block_id"))?;
+                let Some(pos) = blocks.iter().position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) else {
+                    return Err(usage(format!("找不到块 {id}")));
+                };
+                let mut next = patch
+                    .get("block")
+                    .cloned()
+                    .ok_or_else(|| usage("replace 需要 patch.block"))?;
+                next["id"] = json!(id);
+                blocks[pos] = next;
+            }
+            "insert" => {
+                let mut block = patch
+                    .get("block")
+                    .cloned()
+                    .ok_or_else(|| usage("insert 需要 patch.block"))?;
+                if let Some(id) = block.get("id").and_then(|v| v.as_str()) {
+                    if blocks.iter().any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) {
+                        return Err(usage(format!("块 id 已存在：{id}")));
+                    }
+                } else {
+                    let mut n = blocks.len() + 1;
+                    loop {
+                        let id = format!("b_{n:02}");
+                        if !blocks.iter().any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id.as_str())) {
+                            block["id"] = json!(id);
+                            break;
+                        }
+                        n += 1;
+                    }
+                }
+                let idx = patch
+                    .get("index")
+                    .and_then(|v| v.as_u64())
+                    .map(|v| v as usize)
+                    .unwrap_or(blocks.len())
+                    .min(blocks.len());
+                blocks.insert(idx, block);
+            }
+            "delete" => {
+                let id = patch
+                    .get("block_id")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| usage("delete 需要 patch.block_id"))?;
+                let Some(pos) = blocks.iter().position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) else {
+                    return Err(usage(format!("找不到块 {id}")));
+                };
+                if blocks.len() <= 1 {
+                    return Err(usage("草稿至少保留 1 个块"));
+                }
+                blocks.remove(pos);
+            }
+            other => return Err(usage(format!("未知 patch.op {other}"))),
+        }
+    }
+    redigest(&mut out)?;
+    if let Some(err) = fail_schema(&out) {
+        return Err(err);
+    }
+    Ok((0, out))
+}
+
+/// 块级 diff：added/removed/changed/moved；不写盘。
+pub fn draft_diff(req: &Value) -> OpOutcome {
+    use crate::ops::req_value;
+    let from = req_value(req, "from")?;
+    let to = req_value(req, "to")?;
+    if let Some(err) = fail_schema(from) { return Err(err); }
+    if let Some(err) = fail_schema(to) { return Err(err); }
+    let from_blocks = from.get("blocks").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let to_blocks = to.get("blocks").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let mut changes = Vec::new();
+    for (i, b) in from_blocks.iter().enumerate() {
+        let id = b.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        match to_blocks.iter().position(|x| x.get("id").and_then(|v| v.as_str()) == Some(id)) {
+            None => changes.push(json!({"op":"removed","block_id":id,"before":b})),
+            Some(j) => {
+                let after = &to_blocks[j];
+                if digest_value(b)? != digest_value(after)? {
+                    changes.push(json!({"op":"changed","block_id":id,"before":b,"after":after}));
+                } else if i != j {
+                    changes.push(json!({"op":"moved","block_id":id,"from":i,"to":j}));
+                }
+            }
+        }
+    }
+    for b in &to_blocks {
+        let id = b.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        if !from_blocks.iter().any(|x| x.get("id").and_then(|v| v.as_str()) == Some(id)) {
+            changes.push(json!({"op":"added","block_id":id,"after":b}));
+        }
+    }
+    Ok((0, json!({
+        "schema": "nf-draft-diff/1",
+        "from": from.get("digest"),
+        "to": to.get("digest"),
+        "changes": changes,
+    })))
+}
