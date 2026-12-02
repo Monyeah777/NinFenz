@@ -38,3 +38,21 @@ def test_bridge_class_is_kept() -> None:
     assert any(l.startswith(BRIDGE + " -> ") for l in text.splitlines()), (
         "mapping 里找不到 CoreBridgeNative（类被整体裁掉或改名）"
     )
+
+PROGUARD = ROOT / "app" / "android" / "app" / "proguard-rules.pro"
+
+
+def test_keep_rules_survive_in_source() -> None:
+    """mapping 要 release 构建才有；这条只看源码里的 keep 规则，随时可跑。
+
+    0.3.7 的教训：规则写错类名 → 接口被改名、方法被裁 → 所有核心 op 报 NF-E-005。
+    所以规则本身也要有判据，不能只在"下次构建 release 时"才发现。
+    """
+    text = PROGUARD.read_text(encoding="utf-8")
+    for rule in (
+        "-keep class dev.ninfenz.mobile.core.CoreNativeLib",
+        "-keep interface dev.ninfenz.mobile.core.CoreNativeLib",
+        "-keep class com.sun.jna.** { *; }",
+        "-keep class com.tom_roush.** { *; }",
+    ):
+        assert rule in text, f"keep 规则缺失：{rule}（release 会静默坏掉）"
