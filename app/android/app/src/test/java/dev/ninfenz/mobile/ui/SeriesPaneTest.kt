@@ -3,6 +3,7 @@ package dev.ninfenz.mobile.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -85,6 +86,7 @@ class SeriesPaneTest {
         compose.onNodeWithTag("job_j_01").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("j_01 · 已完成 · 100%").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("job_progress_j_01").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("任务进度 100%").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("错误：第三份失败").performScrollTo().assertIsDisplayed()
     }
 

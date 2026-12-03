@@ -22,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
@@ -152,9 +154,16 @@ internal fun SeriesPane(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
+                    val progressLabel = stringResource(
+                        R.string.series_job_progress_a11y,
+                        job.progress.coerceIn(0, 100)
+                    )
                     androidx.compose.material3.LinearProgressIndicator(
                         progress = { job.progress.coerceIn(0, 100) / 100f },
-                        modifier = Modifier.fillMaxWidth().testTag("job_progress_" + job.id)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("job_progress_" + job.id)
+                            .semantics { contentDescription = progressLabel }
                     )
                     val attempts = (job.json["attempts"] as? kotlinx.serialization.json.JsonPrimitive)
                         ?.content?.toIntOrNull() ?: 0

@@ -2152,4 +2152,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_jobs_all">Showing all older jobs (%1$d)</string>
     <string name="series_jobs_expand">Show all</string>
     <string name="series_jobs_collapse">Collapse</string>
+    <string name="series_job_progress_a11y">Job progress %1$d%%</string>
 </resources>
