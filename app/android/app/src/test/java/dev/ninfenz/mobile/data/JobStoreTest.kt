@@ -59,6 +59,15 @@ class JobStoreTest {
     }
 
     @Test
+    fun unknownStateIsRejected() {
+        val dir = Files.createTempDirectory("nf-jobs-4").toFile()
+        val store = JobStore(dir)
+        store.save(job("j_01"))
+        assertNull(store.update("j_01", "bogus", 0))
+        assertEquals("queued", store.get("j_01")!!.state)
+    }
+
+    @Test
     fun brokenFileIsSkipped() {
         val dir = Files.createTempDirectory("nf-jobs-2").toFile()
         JobStore(dir).save(job("j_01"))

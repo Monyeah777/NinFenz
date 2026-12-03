@@ -13,6 +13,8 @@ import kotlinx.serialization.json.put
 class JobStore(private val filesDir: File) {
     data class Job(val id: String, val state: String, val progress: Int, val kind: String, val json: JsonObject)
 
+    private val STATES = setOf("queued", "running", "paused", "done", "failed")
+
     private fun dir(): File = File(filesDir, "jobs")
 
     fun list(): List<Job> {
@@ -33,6 +35,8 @@ class JobStore(private val filesDir: File) {
 
     /** 状态推进：只改 state/progress/error，其余字段原样保留。 */
     fun update(id: String, state: String, progress: Int, error: String? = null): Job? {
+        // 状态机护栏：未知状态不落盘，避免 UI/调用方写进拼错的状态后任务永远不可见。
+        if (state !in STATES) return null
         val current = get(id) ?: return null
         val next = JsonObject(
             current.json.toMutableMap().apply {
