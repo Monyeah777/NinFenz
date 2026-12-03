@@ -1,0 +1,147 @@
+package dev.ninfenz.mobile.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import dev.ninfenz.mobile.data.ReaderState
+import dev.ninfenz.mobile.ui.screens.ReaderScreen
+import dev.ninfenz.mobile.ui.theme.NfTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w360dp-h640dp-xhdpi")
+class ReaderScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val markdown = "# 第一章\n\n开场正文。\n\n## 第二节\n\n中段。\n\n### 第三节\n\n结尾。"
+
+    @Test
+    fun tocListsHeadingsAndClosesOnPick() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {}
+                )
+            }
+        }
+        compose.onNodeWithText("目录").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("第一章").onFirst().assertIsDisplayed()
+        compose.onAllNodesWithText("第二节").onFirst().assertIsDisplayed()
+        compose.onAllNodesWithText("第三节").onFirst().assertIsDisplayed()
+        compose.onNodeWithTag("toc_item_4").performClick()
+        // 选完关闭目录：只剩标题栏下的「目录」chip
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("目录").fetchSemanticsNodes().size == 1
+        }
+    }
+
+    @Test
+    fun themeChipsReportChoice() {
+        var theme: String? = null
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {},
+                    onTheme = { theme = it }
+                )
+            }
+        }
+        compose.onNodeWithText("夜间").performClick()
+        compose.waitForIdle()
+        assertEquals("dark", theme)
+        compose.onNodeWithText("日间").performClick()
+        compose.waitForIdle()
+        assertEquals("light", theme)
+    }
+
+    @Test
+    fun focusModeHidesChromeAndExits() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {}
+                )
+            }
+        }
+        compose.onNodeWithText("专注").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("退出专注").assertIsDisplayed()
+        // 专注态不应再露出字号按钮
+        assertEquals(0, compose.onAllNodesWithText("缩小字号").fetchSemanticsNodes().size)
+        compose.onNodeWithText("退出专注").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("目录").assertIsDisplayed()
+    }
+
+    @Test
+    fun positionCallbackReportsIndexAndTotal() {
+        val positions = mutableListOf<Pair<Int, Int>>()
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {},
+                    onPosition = { index, total -> positions += index to total }
+                )
+            }
+        }
+        compose.waitUntil(5_000) { positions.isNotEmpty() }
+        assertEquals(0, positions.first().first)
+        assertTrue(positions.first().second >= 4)
+    }
+
+    @Test
+    fun emptyDocumentShowsEmptyTocMessage() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = "只有一段正文。",
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {}
+                )
+            }
+        }
+        compose.onNodeWithText("目录").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("文中没有标题").assertIsDisplayed()
+    }
+
+    @Test
+    fun progressReflectsStoredPosition() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01", position = 2, percent = 50, fontScale = 120),
+                    onFontScale = {},
+                    onBack = {}
+                )
+            }
+        }
+        compose.onAllNodesWithText("已读", substring = true).onFirst().assertIsDisplayed()
+    }
+}

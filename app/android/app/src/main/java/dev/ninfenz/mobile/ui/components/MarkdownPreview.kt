@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +38,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.data.MarkdownElement
+import dev.ninfenz.mobile.data.MarkdownOutline
 import dev.ninfenz.mobile.data.PdfMarkdown
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 
@@ -69,6 +74,28 @@ fun MarkdownPreview(
                 style = NfType.meta,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+/** C4 阅读：逐元素懒加载（目录跳转需要 LazyListState）；表格按组渲染。 */
+@Composable
+fun MarkdownPreviewLazy(
+    markdown: String,
+    listState: LazyListState,
+    modifier: Modifier = Modifier
+) {
+    val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
+    LazyColumn(
+        state = listState,
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+    ) {
+        itemsIndexed(elements) { _, element ->
+            when (element) {
+                is MarkdownElement.Single -> MarkdownBlock(element.block)
+                is MarkdownElement.Table -> MarkdownTable(element.rows)
+            }
         }
     }
 }

@@ -2040,4 +2040,11 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="library_unified_unfavorite">Unfavorite</string>
     <string name="library_unified_open">Open</string>
     <string name="library_unified_path">Path: %1$s</string>
+    <string name="reader_toc">Contents</string>
+    <string name="reader_toc_empty">No headings in this document</string>
+    <string name="reader_theme_system">System</string>
+    <string name="reader_theme_dark">Dark</string>
+    <string name="reader_theme_light">Light</string>
+    <string name="reader_focus">Focus</string>
+    <string name="reader_focus_exit">Exit focus</string>
 </resources>

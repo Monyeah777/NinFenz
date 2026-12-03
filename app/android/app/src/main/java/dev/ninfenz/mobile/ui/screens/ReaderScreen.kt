@@ -1,65 +1,235 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.MarkdownOutline
 import dev.ninfenz.mobile.data.ReaderState
-import dev.ninfenz.mobile.ui.components.MarkdownPreview
-import dev.ninfenz.mobile.ui.components.NfScaffold
+import dev.ninfenz.mobile.ui.components.MarkdownPreviewLazy
+import dev.ninfenz.mobile.ui.components.NfTopAppBar
 import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
+import kotlinx.coroutines.launch
 
-/** 阅读模式：Markdown 只读 + 字号；进度/主题由调用方持久化。 */
+/**
+ * C4 阅读模式：Markdown 只读 + 字号 + 目录跳转 + 主题（跟随/深色/浅色）+ 专注；
+ * 滚动位置按「元素下标」回传，由调用方持久化（ReaderStateStore）。
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderScreen(
     markdown: String,
     state: ReaderState,
     onFontScale: (Int) -> Unit,
     onEdit: (() -> Unit)? = null,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onTheme: (String) -> Unit = {},
+    onPosition: (Int, Int) -> Unit = { _, _ -> }
 ) {
-    NfScaffold(
-        title = stringResource(R.string.reader_title),
-        onBack = onBack,
-        actions = {
-            if (onEdit != null) {
-                TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.editor_title))
+    val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
+    val headings = remember(elements) { MarkdownOutline.headings(elements) }
+    val total = elements.size.coerceAtLeast(1)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.position.coerceIn(0, total - 1))
+    val scope = rememberCoroutineScope()
+    var showToc by remember { mutableStateOf(false) }
+    var focus by remember { mutableStateOf(false) }
+
+    LaunchedEffect(listState, total) {
+        snapshotFlow { listState.firstVisibleItemIndex }.collect { index ->
+            onPosition(index.coerceIn(0, total - 1), total)
+        }
+    }
+
+    val percent = ((listState.firstVisibleItemIndex + 1) * 100 / total).coerceIn(0, 100)
+    val dark = when (state.theme) {
+        "dark" -> true
+        "light" -> false
+        else -> isSystemInDarkTheme()
+    }
+    val scheme = if (dark) darkColorScheme() else lightColorScheme()
+
+    MaterialTheme(
+        colorScheme = scheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes
+    ) {
+        if (focus) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .testTag("reader_focus")
+            ) {
+                TextButton(onClick = { focus = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.reader_focus_exit))
                 }
+                MarkdownPreviewLazy(
+                    markdown = markdown,
+                    listState = listState,
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = NfSpacing.page)
+                )
             }
-            IconButton(onClick = { onFontScale((state.fontScale - 10).coerceAtLeast(80)) }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.reader_font_smaller))
+            return@MaterialTheme
+        }
+        Scaffold(
+            topBar = {
+                NfTopAppBar(
+                    title = stringResource(R.string.reader_title),
+                    onBack = onBack,
+                    actions = {
+                        if (onEdit != null) {
+                            TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(stringResource(R.string.editor_title))
+                            }
+                        }
+                        IconButton(
+                            onClick = { onFontScale((state.fontScale - 10).coerceAtLeast(80)) },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                Icons.Filled.KeyboardArrowDown,
+                                contentDescription = stringResource(R.string.reader_font_smaller)
+                            )
+                        }
+                        IconButton(
+                            onClick = { onFontScale((state.fontScale + 10).coerceAtMost(200)) },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                Icons.Filled.KeyboardArrowUp,
+                                contentDescription = stringResource(R.string.reader_font_larger)
+                            )
+                        }
+                    }
+                )
             }
-            IconButton(onClick = { onFontScale((state.fontScale + 10).coerceAtMost(200)) }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.reader_font_larger))
+        ) { padding ->
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = NfSpacing.page),
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = { showToc = true },
+                            label = { Text(stringResource(R.string.reader_toc)) }
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = focus,
+                            onClick = { focus = true },
+                            label = { Text(stringResource(R.string.reader_focus)) }
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = state.theme == "system",
+                            onClick = { onTheme("system") },
+                            label = { Text(stringResource(R.string.reader_theme_system)) }
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = state.theme == "dark",
+                            onClick = { onTheme("dark") },
+                            label = { Text(stringResource(R.string.reader_theme_dark)) }
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = state.theme == "light",
+                            onClick = { onTheme("light") },
+                            label = { Text(stringResource(R.string.reader_theme_light)) }
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.reader_progress, percent, state.fontScale),
+                    style = NfType.meta,
+                    modifier = Modifier.padding(horizontal = NfSpacing.page, vertical = NfSpacing.s)
+                )
+                MarkdownPreviewLazy(
+                    markdown = markdown,
+                    listState = listState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = NfSpacing.page)
+                )
             }
         }
-    ) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(NfSpacing.page),
-            verticalArrangement = Arrangement.spacedBy(NfSpacing.m)
-        ) {
-            Text(
-                stringResource(R.string.reader_progress, state.percent, state.fontScale),
-                style = NfType.meta
-            )
-            MarkdownPreview(markdown = markdown, modifier = Modifier.fillMaxWidth())
+
+        if (showToc) {
+            ModalBottomSheet(onDismissRequest = { showToc = false }) {
+                Column(modifier = Modifier.fillMaxWidth().padding(NfSpacing.page)) {
+                    Text(stringResource(R.string.reader_toc), style = NfType.sectionTitle)
+                    if (headings.isEmpty()) {
+                        Text(
+                            stringResource(R.string.reader_toc_empty),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                        items(headings) { heading ->
+                            TextButton(
+                                onClick = {
+                                    showToc = false
+                                    scope.launch { listState.animateScrollToItem(heading.index) }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("toc_item_" + heading.index)
+                            ) {
+                                Text(
+                                    (if (heading.level > 1) "  ".repeat(heading.level - 1) else "") + heading.title,
+                                    style = if (heading.level <= 2) NfType.itemTitle else NfType.body
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

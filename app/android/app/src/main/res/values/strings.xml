@@ -2036,4 +2036,11 @@
     <string name="library_unified_unfavorite">取消收藏</string>
     <string name="library_unified_open">打开</string>
     <string name="library_unified_path">路径：%1$s</string>
+    <string name="reader_toc">目录</string>
+    <string name="reader_toc_empty">文中没有标题</string>
+    <string name="reader_theme_system">跟随系统</string>
+    <string name="reader_theme_dark">夜间</string>
+    <string name="reader_theme_light">日间</string>
+    <string name="reader_focus">专注</string>
+    <string name="reader_focus_exit">退出专注</string>
 </resources>
