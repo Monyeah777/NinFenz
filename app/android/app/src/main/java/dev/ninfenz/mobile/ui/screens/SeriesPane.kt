@@ -29,7 +29,9 @@ internal fun SeriesPane(
     busy: Boolean,
     notice: String?,
     error: String?,
-    onRun: (SeriesStore.Series) -> Unit
+    onRun: (SeriesStore.Series) -> Unit,
+    progressText: String? = null,
+    onPause: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -40,6 +42,15 @@ internal fun SeriesPane(
         verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
     ) {
         Text(stringResource(R.string.series_hint), style = NfType.meta)
+        progressText?.let {
+            Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
+        }
+        if (busy) {
+            Button(
+                onClick = onPause,
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) { Text(stringResource(R.string.series_pause)) }
+        }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
         if (series.isEmpty()) {

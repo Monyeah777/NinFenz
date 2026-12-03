@@ -125,6 +125,9 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     val jobStore = remember { dev.ninfenz.mobile.data.JobStore(host.context.filesDir) }
     var seriesList by remember { mutableStateOf(emptyList<SeriesStore.Series>()) }
     var seriesBusy by remember { mutableStateOf(false) }
+    var seriesTotal by remember { mutableStateOf(0) }
+    var seriesDoneCount by remember { mutableStateOf(0) }
+    var seriesCancel by remember { mutableStateOf(false) }
     var seriesNotice by remember { mutableStateOf<String?>(null) }
     var seriesError by remember { mutableStateOf<String?>(null) }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
@@ -248,6 +251,12 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     busy = seriesBusy,
                     notice = seriesNotice,
                     error = seriesError,
+                    progressText = if (seriesBusy && seriesTotal > 0) {
+                        context.getString(R.string.series_progress, seriesDoneCount, seriesTotal)
+                    } else {
+                        null
+                    },
+                    onPause = { seriesCancel = true },
                     onRun = { item ->
                         scope.launch {
                             seriesBusy = true
@@ -263,7 +272,16 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                                 ?.associateBy {
                                     (it["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
                                 } ?: emptyMap()
-                            val summary = SeriesRunner(jobStore).run(jobIds) { jobId ->
+                            seriesTotal = jobIds.size
+                            seriesDoneCount = 0
+                            seriesCancel = false
+                            val summary = SeriesRunner(jobStore).run(
+                                jobIds = jobIds,
+                                isCancelled = { seriesCancel },
+                                onProgress = { snapshot ->
+                                    seriesDoneCount = snapshot.done + snapshot.failed
+                                }
+                            ) { jobId ->
                                 val job = item.json["jobs"]?.let { jobs ->
                                     (jobs as? kotlinx.serialization.json.JsonArray)
                                         ?.mapNotNull { it as? kotlinx.serialization.json.JsonObject }
@@ -286,11 +304,16 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                                 )
                                 if (failed != null) error(failed)
                             }
-                            seriesNotice = context.getString(
-                                R.string.series_result,
-                                summary.done, summary.failed, summary.skipped
-                            )
+                            seriesNotice = if (summary.cancelled) {
+                                context.getString(R.string.series_paused, seriesDoneCount, seriesTotal)
+                            } else {
+                                context.getString(
+                                    R.string.series_result,
+                                    summary.done, summary.failed, summary.skipped
+                                )
+                            }
                             seriesBusy = false
+                            seriesCancel = false
                         }
                     }
                 )

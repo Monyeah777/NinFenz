@@ -59,6 +59,32 @@ class SeriesRunnerTest {
     }
 
     @Test
+    fun pauseStopsBeforeNextJobAndKeepsRestQueued() = runBlocking {
+        val (store, ids) = jobStore(3)
+        var cancelled = false
+        val summary = SeriesRunner(store).run(ids, isCancelled = { cancelled }) { id ->
+            if (id == "j_01") cancelled = true
+        }
+        assertEquals(true, summary.cancelled)
+        assertEquals(1, summary.done)
+        assertEquals(0, summary.failed)
+        assertEquals("done", store.get("j_01")!!.state)
+        assertEquals("queued", store.get("j_02")!!.state)
+        assertEquals("queued", store.get("j_03")!!.state)
+    }
+
+    @Test
+    fun progressCallbackReportsRunningCounts() = runBlocking {
+        val (store, ids) = jobStore(3)
+        val snaps = mutableListOf<Int>()
+        SeriesRunner(store).run(
+            ids,
+            onProgress = { snap -> snaps += snap.done + snap.failed }
+        ) { if (it == "j_02") error("坏") }
+        assertEquals(listOf(1, 2, 3), snaps)
+    }
+
+    @Test
     fun missingJobIsIgnored() = runBlocking {
         val (store, ids) = jobStore(1)
         val summary = SeriesRunner(store).run(ids + "j_99") { }

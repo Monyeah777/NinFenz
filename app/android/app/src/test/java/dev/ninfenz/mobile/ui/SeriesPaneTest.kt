@@ -1,0 +1,71 @@
+package dev.ninfenz.mobile.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import dev.ninfenz.mobile.data.SeriesStore
+import dev.ninfenz.mobile.ui.screens.SeriesPane
+import dev.ninfenz.mobile.ui.theme.NfTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w360dp-h640dp-xhdpi")
+class SeriesPaneTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun series() = SeriesStore.Series(
+        id = "s1",
+        title = "系列一",
+        jobs = 3,
+        json = kotlinx.serialization.json.buildJsonObject { }
+    )
+
+    @Test
+    fun busyShowsProgressAndPause() {
+        var paused = 0
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = listOf(series()),
+                    busy = true,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    progressText = "进行中：1/3",
+                    onPause = { paused++ }
+                )
+            }
+        }
+        compose.onNodeWithText("进行中：1/3").assertIsDisplayed()
+        compose.onNodeWithText("暂停（跑完当前份）").performClick()
+        assertEquals(1, paused)
+    }
+
+    @Test
+    fun idleHidesPauseAndEnablesRun() {
+        var ran = 0
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = listOf(series()),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = { ran++ },
+                    progressText = null
+                )
+            }
+        }
+        compose.onNodeWithText("暂停（跑完当前份）").assertDoesNotExist()
+        compose.onNodeWithText("跑一遍").assertIsDisplayed().performClick()
+        assertEquals(1, ran)
+    }
+}

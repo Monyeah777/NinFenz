@@ -2090,4 +2090,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quality_auto_fix">Quick fix (terms/dupes)</string>
     <string name="quality_fixed">Fixed %1$d place(s) (undoable)</string>
     <string name="quality_no_fix">Nothing auto-fixable</string>
+    <string name="series_pause">Pause (after current item)</string>
+    <string name="series_progress">Running: %1$d/%2$d</string>
+    <string name="series_paused">Paused: %1$d/%2$d done, the rest can resume</string>
 </resources>

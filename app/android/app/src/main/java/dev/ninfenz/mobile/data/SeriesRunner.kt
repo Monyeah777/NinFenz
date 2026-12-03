@@ -10,17 +10,24 @@ class SeriesRunner(private val jobs: JobStore) {
     data class Summary(
         val done: Int,
         val failed: Int,
-        val skipped: Int
+        val skipped: Int,
+        /** B5/B9 暂停：在某个 job 开始前被叫停，剩余 job 保持原状态（可续跑）。 */
+        val cancelled: Boolean = false
     )
 
     suspend fun run(
         jobIds: List<String>,
+        isCancelled: () -> Boolean = { false },
+        onProgress: (Summary) -> Unit = {},
         execute: suspend (jobId: String) -> Unit
     ): Summary {
         var done = 0
         var failed = 0
         var skipped = 0
         for (id in jobIds) {
+            if (isCancelled()) {
+                return Summary(done, failed, skipped, cancelled = true)
+            }
             val job = jobs.get(id) ?: continue
             if (job.state == "done") {
                 skipped++
@@ -35,6 +42,7 @@ class SeriesRunner(private val jobs: JobStore) {
                 jobs.update(id, "failed", job.progress, t.message ?: t.javaClass.simpleName)
                 failed++
             }
+            onProgress(Summary(done = done, failed = failed, skipped = skipped))
         }
         return Summary(done = done, failed = failed, skipped = skipped)
     }

@@ -2086,4 +2086,7 @@
     <string name="quality_auto_fix">一键修（术语/重复）</string>
     <string name="quality_fixed">已修 %1$d 处（可撤销）</string>
     <string name="quality_no_fix">没有可自动修的项</string>
+    <string name="series_pause">暂停（跑完当前份）</string>
+    <string name="series_progress">进行中：%1$d/%2$d</string>
+    <string name="series_paused">已暂停：完成 %1$d/%2$d，剩余可续跑</string>
 </resources>
