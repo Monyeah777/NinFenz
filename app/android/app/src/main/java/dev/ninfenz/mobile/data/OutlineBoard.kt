@@ -119,3 +119,44 @@ object OutlineOps {
                 a[i].blockIds == b[i].blockIds
         }
 }
+
+/** A3 大纲覆盖率：逐节已写标记 + 汇总（常驻在编辑器大纲面板）。 */
+data class OutlineCoverage(val writtenFlags: List<Boolean>) {
+    val total: Int get() = writtenFlags.size
+    val written: Int get() = writtenFlags.count { it }
+    val percent: Int get() = if (total == 0) 0 else (written * 100 / total).coerceIn(0, 100)
+    val complete: Boolean get() = total > 0 && written == total
+}
+
+/**
+ * 覆盖率判定（只读、确定性）：一节算「已写」= 它有至少一段非空正文。
+ * 优先用 outline 的 block_ids；没有 block_ids 时按标题匹配下一个同级/更高级标题前的块。
+ */
+object OutlineCoverageCalculator {
+    fun compute(items: List<OutlineItem>, blocks: List<JsonObject>): OutlineCoverage {
+        if (items.isEmpty()) return OutlineCoverage(emptyList())
+        val byId = blocks.associateBy { it.blockId() }
+        val flags = mutableListOf<Boolean>()
+        items.forEach { item ->
+            val direct = item.blockIds.mapNotNull { byId[it] }
+                .filter { it.type() != "heading" }
+                .any { it.text().isNotBlank() }
+            if (direct) {
+                flags += true
+                return@forEach
+            }
+            if (item.blockIds.isEmpty()) {
+                val start = blocks.indexOfFirst { it.type() == "heading" && it.text().trim() == item.title }
+                if (start >= 0) {
+                    val hasBody = blocks.drop(start + 1)
+                        .takeWhile { !(it.type() == "heading" && (it["level"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 2) <= item.level) }
+                        .any { it.text().isNotBlank() }
+                    flags += hasBody
+                    return@forEach
+                }
+            }
+            flags += false
+        }
+        return OutlineCoverage(flags)
+    }
+}

@@ -21,6 +21,7 @@ import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.GuidePrompts
+import dev.ninfenz.mobile.data.OutlineCoverageCalculator
 import dev.ninfenz.mobile.data.DraftVersion
 import dev.ninfenz.mobile.data.MergeResult
 import dev.ninfenz.mobile.data.SectionRecompute
@@ -203,6 +204,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
             },
             outlinePane = {
                 OutlinePane(
+                    coverage = OutlineCoverageCalculator.compute(current.outline, current.blocks),
                     items = current.outline,
                     dirty = current.outlineDirty,
                     busy = outlineBusy,

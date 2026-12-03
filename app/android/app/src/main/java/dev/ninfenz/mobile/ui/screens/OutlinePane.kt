@@ -67,7 +67,8 @@ internal fun OutlinePane(
     onMerge: (Int) -> Unit,
     onSplit: (Int) -> Unit,
     onDelete: (Int) -> Unit,
-    onJump: (String) -> Unit = {}
+    onJump: (String) -> Unit = {},
+    coverage: dev.ninfenz.mobile.data.OutlineCoverage? = null
 ) {
     var renaming by remember { mutableStateOf<Int?>(null) }
     Column(
@@ -101,6 +102,14 @@ internal fun OutlinePane(
             style = NfType.meta,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        coverage?.let { cov ->
+            Text(
+                stringResource(R.string.outline_coverage, cov.written, cov.total, cov.percent),
+                style = NfType.meta,
+                color = if (cov.complete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("outline_coverage")
+            )
+        }
         if (items.isEmpty()) {
             Text(stringResource(R.string.outline_empty), style = NfType.itemTitle)
             Text(
@@ -114,6 +123,7 @@ internal fun OutlinePane(
             OutlineRow(
                 index = index,
                 item = item,
+                written = coverage?.writtenFlags?.getOrNull(index) == true,
                 itemCount = items.size,
                 onMoveUp = onMoveUp,
                 onMoveDown = onMoveDown,
@@ -147,6 +157,7 @@ internal fun OutlinePane(
 private fun OutlineRow(
     index: Int,
     item: OutlineItem,
+    written: Boolean,
     itemCount: Int,
     onMoveUp: (Int) -> Unit,
     onMoveDown: (Int) -> Unit,
@@ -204,7 +215,11 @@ private fun OutlineRow(
                 .clickable { item.blockIds.firstOrNull()?.let(onJump) }
                 .padding(vertical = NfSpacing.xs)
         ) {
-            Text(item.title, style = NfType.itemTitle)
+            Text(
+                (if (written) "✓ " else "○ ") + item.title,
+                style = NfType.itemTitle,
+                color = if (written) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(
                 stringResource(R.string.outline_chapter_blocks, item.blockIds.size),
                 style = NfType.meta,

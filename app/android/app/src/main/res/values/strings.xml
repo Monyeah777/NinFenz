@@ -2094,4 +2094,5 @@
     <string name="series_create_inputs">输入（一行一个）</string>
     <string name="series_create">创建系列</string>
     <string name="series_created">已创建系列：%1$s（%2$d 个任务）</string>
+    <string name="outline_coverage">覆盖率：已写 %1$d/%2$d 节（%3$d%%）</string>
 </resources>
