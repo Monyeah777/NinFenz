@@ -2125,4 +2125,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_jobs_title">Job states</string>
     <string name="series_job_line">%1$s · %2$s · %3$d%%</string>
     <string name="series_job_error">Error: %1$s</string>
+    <string name="versions_side_by_side">Side by side</string>
+    <string name="versions_side_by_side_off">Line list</string>
+    <string name="versions_before">Old</string>
+    <string name="versions_after">New</string>
 </resources>

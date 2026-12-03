@@ -2121,4 +2121,8 @@
     <string name="series_jobs_title">任务状态</string>
     <string name="series_job_line">%1$s · %2$s · %3$d%%</string>
     <string name="series_job_error">错误：%1$s</string>
+    <string name="versions_side_by_side">并排对比</string>
+    <string name="versions_side_by_side_off">逐行列表</string>
+    <string name="versions_before">旧</string>
+    <string name="versions_after">新</string>
 </resources>

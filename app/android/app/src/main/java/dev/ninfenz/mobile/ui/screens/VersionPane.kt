@@ -60,6 +60,7 @@ internal fun VersionPane(
     var mergeBase by remember { mutableStateOf<DraftVersion?>(null) }
     var renaming by remember { mutableStateOf<String?>(null) }
     var renameDraft by remember { mutableStateOf("") }
+    var sideBySide by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -163,13 +164,42 @@ internal fun VersionPane(
                         ),
                         style = NfType.meta
                     )
-                    diff.changes.take(8).forEach { change ->
-                        val text = change.after ?: change.before ?: ""
+                    TextButton(
+                        onClick = { sideBySide = !sideBySide },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("versions_diff_mode")
+                    ) {
                         Text(
-                            "${change.op} · ${change.blockId} · ${text.take(16)}",
-                            style = NfType.meta,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            stringResource(
+                                if (sideBySide) R.string.versions_side_by_side_off
+                                else R.string.versions_side_by_side
+                            )
                         )
+                    }
+                    if (sideBySide) {
+                        diff.changes.take(8).forEach { change ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().testTag("diff_pair_" + change.blockId),
+                                horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.versions_before), style = NfType.meta)
+                                    Text(change.before ?: "—", style = NfType.body)
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.versions_after), style = NfType.meta)
+                                    Text(change.after ?: "—", style = NfType.body)
+                                }
+                            }
+                        }
+                    } else {
+                        diff.changes.take(8).forEach { change ->
+                            val text = change.after ?: change.before ?: ""
+                            Text(
+                                "${change.op} · ${change.blockId} · ${text.take(16)}",
+                                style = NfType.meta,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }

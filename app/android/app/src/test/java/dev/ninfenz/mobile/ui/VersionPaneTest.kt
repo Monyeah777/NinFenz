@@ -95,6 +95,31 @@ class VersionPaneTest {
     }
 
     @Test
+    fun sideBySideShowsOldAndNewColumns() {
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 3)),
+                    diff = dev.ninfenz.mobile.data.DraftDiff(
+                        listOf(dev.ninfenz.mobile.data.DiffChange("changed", "b_01", "旧文", "新文"))
+                    ),
+                    diffTarget = "v_001",
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {}
+                )
+            }
+        }
+        compose.onNodeWithText("并排对比").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("diff_pair_b_01").assertIsDisplayed()
+        compose.onNodeWithText("旧文").assertIsDisplayed()
+        compose.onNodeWithText("新文").assertIsDisplayed()
+    }
+
+    @Test
     fun renameSendsLabelForVersion() {
         var renamed: Pair<String, String>? = null
         compose.setContent {
