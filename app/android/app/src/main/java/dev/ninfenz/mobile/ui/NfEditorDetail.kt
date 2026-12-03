@@ -21,6 +21,7 @@ import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.DraftVersion
+import dev.ninfenz.mobile.data.MergeResult
 import dev.ninfenz.mobile.data.DraftVariant
 import dev.ninfenz.mobile.data.EditorRecoveryStore
 import dev.ninfenz.mobile.data.QualityIssue
@@ -33,6 +34,7 @@ import dev.ninfenz.mobile.data.SlotFillResult
 import dev.ninfenz.mobile.data.SeriesStore
 import dev.ninfenz.mobile.data.StyleStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
+import dev.ninfenz.mobile.ui.shell.Detail
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
 import dev.ninfenz.mobile.ui.screens.AssetPane
@@ -102,6 +104,9 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var versionDiff by remember { mutableStateOf<DraftDiff?>(null) }
     var versionDiffTarget by remember { mutableStateOf<String?>(null) }
     var versionNotice by remember { mutableStateOf<String?>(null) }
+    var versionMerge by remember { mutableStateOf<MergeResult?>(null) }
+    var versionMergeBusy by remember { mutableStateOf(false) }
+    var versionMergeError by remember { mutableStateOf<String?>(null) }
     var versionError by remember { mutableStateOf<String?>(null) }
     val assetStore = remember { AssetStore(host.context.filesDir) }
     var assetList by remember { mutableStateOf(emptyList<Asset>()) }
@@ -163,6 +168,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                 versionError = null
                 versionDiff = null
                 versionDiffTarget = null
+                versionMerge = null
+                versionMergeError = null
                 if (next == EditorPane.VERSIONS) versionList = session.versions()
                 if (next == EditorPane.SERIES) {
                     scope.launch {
@@ -364,6 +371,25 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             versionDiff = null
                             versionDiffTarget = null
                         }
+                    },
+                    merge = versionMerge,
+                    mergeBusy = versionMergeBusy,
+                    mergeError = versionMergeError,
+                    onMerge = { baseId, theirsId ->
+                        scope.launch {
+                            versionMergeBusy = true
+                            versionMergeError = null
+                            versionMerge = null
+                            val (result, failed) = session.mergeVersions(baseId, theirsId)
+                            versionMerge = result
+                            versionMergeError = failed
+                            versionMergeBusy = false
+                        }
+                    },
+                    onOpenMerged = { mergedId -> host.open(Detail.Editor(mergedId)) },
+                    onClearMerge = {
+                        versionMerge = null
+                        versionMergeError = null
                     }
                 )
             },

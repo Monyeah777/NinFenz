@@ -1985,4 +1985,12 @@
     <string name="recipe_preset_longform">长篇交付</string>
     <string name="recipe_preset_report">报告交付</string>
     <string name="recipe_preset_course">课程交付</string>
+    <string name="versions_merge">合并</string>
+    <string name="versions_merge_title">三路合并</string>
+    <string name="versions_merge_hint">基线 %1$s：把选中的另一版合入当前草稿，生成新草稿（当前不动）</string>
+    <string name="versions_merge_need_two">至少两个版本才能合并</string>
+    <string name="versions_merge_result">合并稿 %1$s</string>
+    <string name="versions_merge_stats">%1$d 块 · 采纳对方 %2$d · 保留当前 %3$d · 冲突 %4$d</string>
+    <string name="versions_merge_open">打开合并稿</string>
+    <string name="versions_merge_close">关闭</string>
 </resources>

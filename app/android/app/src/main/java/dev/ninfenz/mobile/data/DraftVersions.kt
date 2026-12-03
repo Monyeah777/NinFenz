@@ -85,6 +85,55 @@ data class DraftDiff(
 
 data class DiffChange(val op: String, val blockId: String, val before: String?, val after: String?)
 
+/** 三路合并的一处冲突（core draft-merge 的 conflicts[]）。 */
+data class MergeConflict(
+    val blockId: String,
+    val kind: String,
+    val ours: String?,
+    val theirs: String?,
+    val base: String?
+)
+
+/** 合并结果（core nf-draft-merge/1）：合并稿是**新草稿**，不覆盖当前。 */
+data class MergeResult(
+    val draftId: String,
+    val draft: JsonObject,
+    val conflicts: List<MergeConflict>,
+    val blocks: Int,
+    val adoptedFromTheirs: Int,
+    val keptFromOurs: Int
+) {
+    companion object {
+        private fun blockText(element: kotlinx.serialization.json.JsonElement?): String? =
+            (element as? JsonObject)?.textOrNull("text")
+
+        fun parse(result: JsonObject): MergeResult {
+            val draft = result["draft"] as? JsonObject ?: error("合并结果缺 draft")
+            val stats = result["stats"] as? JsonObject
+            val conflicts = (result["conflicts"] as? JsonArray).orEmpty().mapNotNull { element ->
+                val obj = element as? JsonObject ?: return@mapNotNull null
+                MergeConflict(
+                    blockId = obj.textOrNull("block_id").orEmpty(),
+                    kind = obj.textOrNull("kind").orEmpty(),
+                    ours = blockText(obj["ours"]),
+                    theirs = blockText(obj["theirs"]),
+                    base = blockText(obj["base"])
+                )
+            }
+            fun stat(key: String): Int =
+                (stats?.get(key) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0
+            return MergeResult(
+                draftId = draft.textOrNull("id").orEmpty(),
+                draft = draft,
+                conflicts = conflicts,
+                blocks = stat("blocks"),
+                adoptedFromTheirs = stat("adopted_from_theirs"),
+                keptFromOurs = stat("kept_from_ours")
+            )
+        }
+    }
+}
+
 object DraftDiffParser {
     fun parse(diff: JsonObject): DraftDiff {
         val arr = diff["changes"] as? JsonArray ?: return DraftDiff(emptyList())

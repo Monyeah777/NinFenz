@@ -9,11 +9,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -22,14 +27,16 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftVersion
+import dev.ninfenz.mobile.data.MergeResult
+import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.Notice
 import dev.ninfenz.mobile.ui.components.Tone
 import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 
 /**
- * A9 版本面板：保存快照、对比任意版本、恢复（恢复前自动存当前）。
- * diff 由 core draft-diff 计算；恢复走 session.restoreVersion。
+ * A9 版本面板：保存快照、对比任意版本、恢复（恢复前自动存当前）、三路合并。
+ * diff / merge 都由 core 计算；合并产物是新草稿，当前草稿不被覆盖。
  */
 @Composable
 internal fun VersionPane(
@@ -40,8 +47,15 @@ internal fun VersionPane(
     error: String?,
     onSave: () -> Unit,
     onDiff: (String) -> Unit,
-    onRestore: (String) -> Unit
+    onRestore: (String) -> Unit,
+    merge: MergeResult? = null,
+    mergeBusy: Boolean = false,
+    mergeError: String? = null,
+    onMerge: (baseId: String, theirsId: String) -> Unit = { _, _ -> },
+    onOpenMerged: (String) -> Unit = {},
+    onClearMerge: () -> Unit = {}
 ) {
+    var mergeBase by remember { mutableStateOf<DraftVersion?>(null) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -57,6 +71,14 @@ internal fun VersionPane(
         ) { Text(stringResource(R.string.versions_save)) }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
+        mergeError?.let { Notice(it, Tone.ERROR) }
+        merge?.let { result ->
+            MergeCard(
+                result = result,
+                onOpen = { onOpenMerged(result.draftId) },
+                onClose = onClearMerge
+            )
+        }
         if (versions.isEmpty()) {
             Text(
                 stringResource(R.string.versions_empty),
@@ -64,6 +86,13 @@ internal fun VersionPane(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             return@Column
+        }
+        if (versions.size < 2) {
+            Text(
+                stringResource(R.string.versions_merge_need_two),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         versions.asReversed().forEach { version ->
             Column(modifier = Modifier.fillMaxWidth().testTag("version_${version.id}")) {
@@ -85,6 +114,13 @@ internal fun VersionPane(
                         onClick = { onRestore(version.id) },
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text(stringResource(R.string.versions_restore)) }
+                    if (versions.size >= 2) {
+                        TextButton(
+                            enabled = !mergeBusy,
+                            onClick = { mergeBase = version },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text(stringResource(R.string.versions_merge)) }
+                    }
                 }
                 if (diff != null && diffTarget == version.id) {
                     Text(
@@ -104,6 +140,61 @@ internal fun VersionPane(
                     }
                 }
             }
+        }
+    }
+
+    mergeBase?.let { base ->
+        val candidates = versions.filter { it.id != base.id }
+        AlertDialog(
+            onDismissRequest = { mergeBase = null },
+            title = { Text(stringResource(R.string.versions_merge_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    Text(stringResource(R.string.versions_merge_hint, base.id), style = NfType.meta)
+                    candidates.forEach { other ->
+                        Button(
+                            enabled = !mergeBusy,
+                            onClick = {
+                                mergeBase = null
+                                onMerge(base.id, other.id)
+                            }
+                        ) { Text(other.id) }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { mergeBase = null }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun MergeCard(result: MergeResult, onOpen: () -> Unit, onClose: () -> Unit) {
+    CardBox(title = stringResource(R.string.versions_merge_result, result.draftId)) {
+        Text(
+            stringResource(
+                R.string.versions_merge_stats,
+                result.blocks,
+                result.adoptedFromTheirs,
+                result.keptFromOurs,
+                result.conflicts.size
+            ),
+            style = NfType.meta
+        )
+        result.conflicts.take(5).forEach { conflict ->
+            val text = conflict.ours ?: conflict.theirs ?: conflict.base ?: ""
+            Text(
+                "${conflict.kind} · ${conflict.blockId} · ${text.take(24)}",
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+            Button(onClick = onOpen) { Text(stringResource(R.string.versions_merge_open)) }
+            TextButton(onClick = onClose) { Text(stringResource(R.string.versions_merge_close)) }
         }
     }
 }

@@ -209,6 +209,17 @@ class DraftStore(
     suspend fun diff(from: JsonObject, to: JsonObject): JsonObject =
         call("draft-diff", buildJsonObject { put("from", from); put("to", to) })
 
+    /** 三路块级合并（core draft-merge；不落盘，冲突显式返回）。 */
+    suspend fun merge(base: JsonObject, ours: JsonObject, theirs: JsonObject): JsonObject =
+        call(
+            "draft-merge",
+            buildJsonObject {
+                put("base", base)
+                put("ours", ours)
+                put("theirs", theirs)
+            }
+        )
+
     private suspend fun call(op: String, payload: JsonObject): JsonObject {
         val response: CoreResponse = bridge.call(op, payload)
         val error = response.error

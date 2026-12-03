@@ -1989,4 +1989,12 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="recipe_preset_longform">Longform delivery</string>
     <string name="recipe_preset_report">Report delivery</string>
     <string name="recipe_preset_course">Course delivery</string>
+    <string name="versions_merge">Merge</string>
+    <string name="versions_merge_title">Three-way merge</string>
+    <string name="versions_merge_hint">Base %1$s: merge the other version into the current draft, producing a new draft (current stays untouched)</string>
+    <string name="versions_merge_need_two">At least two versions are needed to merge</string>
+    <string name="versions_merge_result">Merged draft %1$s</string>
+    <string name="versions_merge_stats">%1$d blocks · %2$d taken from their side · %3$d kept from ours · %4$d conflicts</string>
+    <string name="versions_merge_open">Open merged draft</string>
+    <string name="versions_merge_close">Close</string>
 </resources>

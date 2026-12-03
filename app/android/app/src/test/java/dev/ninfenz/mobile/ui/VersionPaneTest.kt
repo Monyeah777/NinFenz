@@ -1,0 +1,113 @@
+package dev.ninfenz.mobile.ui
+
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.data.DraftVersion
+import dev.ninfenz.mobile.data.MergeConflict
+import dev.ninfenz.mobile.data.MergeResult
+import dev.ninfenz.mobile.ui.screens.VersionPane
+import dev.ninfenz.mobile.ui.theme.NfTheme
+import kotlinx.serialization.json.JsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w360dp-h640dp-xhdpi")
+class VersionPaneTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun version(id: String, blocks: Int) = DraftVersion(id, "a".repeat(64), blocks, id)
+
+    @Test
+    fun mergeFlowPicksBaseAndTheirs() {
+        var picked: Pair<String, String>? = null
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1), version("v_002", 2)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    onMerge = { base, theirs -> picked = base to theirs }
+                )
+            }
+        }
+        compose.onNodeWithText("保存当前版本").assertHeightIsAtLeast(48.dp)
+        // 版本按倒序列出：v_002 在前，点它的「合并」→ 基线 v_002，候选 v_001
+        compose.onAllNodesWithText("合并")[0].performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("v_001").onLast().performClick()
+        compose.waitForIdle()
+        assertEquals("v_002" to "v_001", picked)
+    }
+
+    @Test
+    fun mergeResultShowsStatsAndOpensMergedDraft() {
+        var opened: String? = null
+        val result = MergeResult(
+            draftId = "d_merged01",
+            draft = JsonObject(emptyMap()),
+            conflicts = listOf(MergeConflict("b_02", "both-changed", "我这边", "对方那边", null)),
+            blocks = 3,
+            adoptedFromTheirs = 1,
+            keptFromOurs = 2
+        )
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1), version("v_002", 2)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    merge = result,
+                    onOpenMerged = { opened = it }
+                )
+            }
+        }
+        compose.onNodeWithText("合并稿 d_merged01").assertIsDisplayed()
+        compose.onNodeWithText("3 块 · 采纳对方 1 · 保留当前 2 · 冲突 1").assertIsDisplayed()
+        compose.onNodeWithText("both-changed · b_02 · 我这边").assertIsDisplayed()
+        compose.onNodeWithText("打开合并稿").performClick()
+        compose.waitForIdle()
+        assertEquals("d_merged01", opened)
+    }
+
+    @Test
+    fun singleVersionHidesMergeEntry() {
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {}
+                )
+            }
+        }
+        compose.onNodeWithText("至少两个版本才能合并").assertIsDisplayed()
+        assertEquals(0, compose.onAllNodesWithText("合并").fetchSemanticsNodes().size)
+    }
+}

@@ -380,6 +380,22 @@ class DraftEditorSession(
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
 
+    /**
+     * A9 三路合并：base = 选定旧版，theirs = 另一版，ours = 当前草稿。
+     * 结果落成**新草稿**（当前不动），返回冲突清单；错误文案在 second。
+     */
+    suspend fun mergeVersions(baseId: String, theirsId: String): Pair<MergeResult?, String?> = try {
+        val baseDraft = versionStore.load(draftId, baseId)
+            ?: error("版本不存在：$baseId")
+        val theirsDraft = versionStore.load(draftId, theirsId)
+            ?: error("版本不存在：$theirsId")
+        val result = MergeResult.parse(store.merge(baseDraft, draft, theirsDraft))
+        store.save(result.draft)
+        Pair(result, null)
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
     /** 恢复：先把当前存成新版本，再回滚；返回错误文案。 */
     fun restoreVersion(versionId: String): String? {
         val snapshot = versionStore.load(draftId, versionId) ?: return "版本不存在：$versionId"
