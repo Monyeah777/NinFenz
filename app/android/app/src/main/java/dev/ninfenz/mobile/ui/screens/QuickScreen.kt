@@ -44,11 +44,21 @@ fun QuickScreen(
     onEdit: (kotlinx.serialization.json.JsonObject) -> Unit = {},
     recentDrafts: List<DraftSummary> = emptyList(),
     onOpenDraft: (String) -> Unit = {},
+    mode: dev.ninfenz.mobile.data.AppMode = dev.ninfenz.mobile.data.AppMode.QUICK,
+    onCycleMode: () -> Unit = {},
     onBack: () -> Unit
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
-    NfScaffold(title = stringResource(R.string.quick_title), onBack = onBack) { padding ->
+    NfScaffold(
+        title = stringResource(R.string.quick_title),
+        onBack = onBack,
+        actions = {
+            TextButton(onClick = onCycleMode, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(mode.name)
+            }
+        }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

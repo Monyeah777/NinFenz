@@ -10,6 +10,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.AppMode
+import dev.ninfenz.mobile.data.AppPrefs
 import dev.ninfenz.mobile.data.DraftCatalog
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.DraftSummary
@@ -27,6 +29,8 @@ internal fun NfQuickDetail(host: NfShellHost) {
     val state by session.state.collectAsState()
     val scope = rememberCoroutineScope()
     val library = remember { DraftCatalog(host.context.filesDir) }
+    val prefs = remember { AppPrefs(host.context) }
+    var mode by remember { mutableStateOf(prefs.appMode) }
     var recent by remember { mutableStateOf(emptyList<DraftSummary>()) }
     LaunchedEffect(state) {
         recent = withContext(Dispatchers.IO) { library.recent() }
@@ -46,6 +50,15 @@ internal fun NfQuickDetail(host: NfShellHost) {
         },
         recentDrafts = recent,
         onOpenDraft = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Editor(id)) },
+        mode = mode,
+        onCycleMode = {
+            mode = when (mode) {
+                AppMode.QUICK -> AppMode.STUDIO
+                AppMode.STUDIO -> AppMode.EXPERT
+                AppMode.EXPERT -> AppMode.QUICK
+            }
+            prefs.appMode = mode
+        },
         onBack = { host.back() }
     )
 }
