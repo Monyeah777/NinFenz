@@ -248,6 +248,21 @@ class DraftEditorSession(
         Pair(emptyList(), t.message ?: t.javaClass.simpleName)
     }
 
+    /** B4 分别导出：每个变体单独一个子目录，走 core export 写 result.md；返回路径或错误文案。 */
+    suspend fun exportVariant(variant: DraftVariant, root: File): Pair<String?, String?> {
+        return try {
+            val md = VariantOps.plainText(variant)
+            if (md.isBlank()) return Pair(null, "变体为空")
+            val dir = File(root, variant.kind)
+            val manifest = store.exportMarkdown(md, variant.title, dir)
+            val name = ((manifest["files"] as? JsonArray)?.firstOrNull() as? JsonObject)
+                ?.get("name")?.jsonPrimitive?.contentOrNull ?: "result.md"
+            Pair(File(dir, name).absolutePath, null)
+        } catch (t: Throwable) {
+            Pair(null, t.message ?: t.javaClass.simpleName)
+        }
+    }
+
     /** 变体另存为新草稿（不覆盖当前草稿）；返回新 draft id。 */
     suspend fun saveVariantAsDraft(variant: DraftVariant): String? = try {
         val title = variant.title.ifBlank { draft.textOrNull("title") ?: "变体" }

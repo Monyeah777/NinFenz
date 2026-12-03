@@ -630,6 +630,16 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             variantBusy = false
                         }
                     },
+                    onExport = { variant ->
+                        scope.launch {
+                            variantError = null
+                            variantNotice = null
+                            val root = File(File(host.context.filesDir, "exports/editor-variants"), draftId)
+                            val (path, failed) = session.exportVariant(variant, root)
+                            variantError = failed
+                            variantNotice = path?.let { context.getString(R.string.variant_exported, it) }
+                        }
+                    },
                     onSave = { variant ->
                         scope.launch {
                             val id = session.saveVariantAsDraft(variant)

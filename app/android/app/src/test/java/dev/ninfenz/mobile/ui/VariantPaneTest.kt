@@ -82,4 +82,49 @@ class VariantPaneTest {
         compose.onAllNodes(hasText("另存为草稿") and hasClickAction())[0].performClick()
         assertEquals("summary", saved?.kind)
     }
+
+    @Test
+    fun compareTwoVariantsSideBySide() {
+        compose.setContent {
+            NfTheme {
+                VariantPane(
+                    building = false,
+                    error = null,
+                    notice = null,
+                    variants = listOf(variant("summary", "摘要"), variant("qa", "问答")),
+                    onBuild = {},
+                    onSave = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("variant_compare_summary").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("再点一个变体的「对比」做并排比较").assertIsDisplayed()
+        compose.onNodeWithTag("variant_compare_qa").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("variant_compare_panel").assertIsDisplayed()
+        compose.onNodeWithText("关闭对比").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("variant_compare_panel").assertDoesNotExist()
+    }
+
+    @Test
+    fun exportSendsVariant() {
+        var exported: DraftVariant? = null
+        compose.setContent {
+            NfTheme {
+                VariantPane(
+                    building = false,
+                    error = null,
+                    notice = null,
+                    variants = listOf(variant("summary", "摘要")),
+                    onBuild = {},
+                    onSave = {},
+                    onExport = { exported = it }
+                )
+            }
+        }
+        compose.onNodeWithText("导出").performClick()
+        assertEquals("summary", exported?.kind)
+    }
 }

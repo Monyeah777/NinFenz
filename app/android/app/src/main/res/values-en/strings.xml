@@ -2081,4 +2081,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_rename_label">Version name</string>
     <string name="versions_rename_save">Save name</string>
     <string name="versions_renamed">Version named: %1$s</string>
+    <string name="variant_compare">Compare</string>
+    <string name="variant_compare_hint">Tap Compare on another variant for a side-by-side view</string>
+    <string name="variant_compare_title">Side by side</string>
+    <string name="variant_compare_close">Close comparison</string>
+    <string name="variant_export">Export</string>
+    <string name="variant_exported">Exported: %1$s</string>
 </resources>

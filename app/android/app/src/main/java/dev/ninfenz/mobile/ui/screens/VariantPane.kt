@@ -46,8 +46,11 @@ internal fun VariantPane(
     notice: String?,
     variants: List<DraftVariant>,
     onBuild: (List<String>) -> Unit,
-    onSave: (DraftVariant) -> Unit
+    onSave: (DraftVariant) -> Unit,
+    onExport: (DraftVariant) -> Unit = {}
 ) {
+    var compareA by remember { mutableStateOf<DraftVariant?>(null) }
+    var compareB by remember { mutableStateOf<DraftVariant?>(null) }
     var selected by rememberSaveable {
         mutableStateOf(VariantOps.DEFAULT_FORMS.toSet())
     }
@@ -114,13 +117,65 @@ internal fun VariantPane(
                 VariantOps.preview(variant).forEach { line ->
                     Text(line, style = NfType.body, maxLines = 2)
                 }
-                TextButton(
-                    onClick = { onSave(variant) },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Text(stringResource(R.string.variant_save))
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    TextButton(
+                        onClick = { onSave(variant) },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(stringResource(R.string.variant_save))
+                    }
+                    TextButton(
+                        onClick = { onExport(variant) },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(stringResource(R.string.variant_export))
+                    }
+                    TextButton(
+                        onClick = {
+                            if (compareA == null || compareA?.kind == variant.kind) {
+                                compareA = if (compareA?.kind == variant.kind) null else variant
+                                compareB = null
+                            } else if (compareB?.kind == variant.kind) {
+                                compareB = null
+                            } else {
+                                compareB = variant
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("variant_compare_${variant.kind}")
+                    ) {
+                        Text(stringResource(R.string.variant_compare))
+                    }
                 }
             }
+        }
+        val a = compareA
+        val b = compareB
+        if (a != null && b != null) {
+            Text(stringResource(R.string.variant_compare_title), style = NfType.sectionTitle)
+            Row(
+                modifier = Modifier.fillMaxWidth().testTag("variant_compare_panel"),
+                horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+            ) {
+                listOf(a, b).forEach { candidate ->
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(max = 320.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        Text(
+                            stringResource(kindLabel(candidate.kind)) + " · " + candidate.chars,
+                            style = NfType.meta
+                        )
+                        Text(VariantOps.plainText(candidate), style = NfType.body)
+                    }
+                }
+            }
+            TextButton(onClick = { compareA = null; compareB = null }) {
+                Text(stringResource(R.string.variant_compare_close))
+            }
+        } else if (a != null) {
+            Text(stringResource(R.string.variant_compare_hint), style = NfType.meta, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
