@@ -1,0 +1,67 @@
+package dev.ninfenz.mobile.data
+
+import java.nio.file.Files
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class SeriesRunnerTest {
+    private fun jobStore(n: Int): Pair<JobStore, List<String>> {
+        val dir = Files.createTempDirectory("nf-runner").toFile()
+        val store = JobStore(dir)
+        val ids = (1..n).map { i ->
+            val id = "j_%02d".format(i)
+            store.save(buildJsonObject {
+                put("schema", "nf-job/1")
+                put("id", id)
+                put("kind", "series_item")
+                put("state", "queued")
+                put("progress", 0)
+                put("attempts", 0)
+                put("artifacts", JsonArray(emptyList()))
+            })
+            id
+        }
+        return store to ids
+    }
+
+    @Test
+    fun tenJobsRunWithFailureIsolation() = runBlocking {
+        val (store, ids) = jobStore(10)
+        val runner = SeriesRunner(store)
+        val summary = runner.run(ids) { id ->
+            if (id == "j_03") error("第三份失败")
+        }
+        assertEquals(9, summary.done)
+        assertEquals(1, summary.failed)
+        assertEquals(0, summary.skipped)
+        assertEquals("done", store.get("j_01")!!.state)
+        assertEquals("failed", store.get("j_03")!!.state)
+        assertEquals(100, store.get("j_10")!!.progress)
+        // 失败不拖垮后续
+        assertEquals("done", store.get("j_04")!!.state)
+    }
+
+    @Test
+    fun rerunSkipsDoneAndRetriesFailed() = runBlocking {
+        val (store, ids) = jobStore(3)
+        val runner = SeriesRunner(store)
+        runner.run(ids) { id -> if (id == "j_02") error("坏") }
+        var executed = mutableListOf<String>()
+        val summary = runner.run(ids) { id -> executed += id }
+        assertEquals(1, summary.done) // j_02 retried and now done
+        assertEquals(2, summary.skipped)
+        assertEquals(listOf("j_02"), executed)
+        assertEquals("done", store.get("j_02")!!.state)
+    }
+
+    @Test
+    fun missingJobIsIgnored() = runBlocking {
+        val (store, ids) = jobStore(1)
+        val summary = SeriesRunner(store).run(ids + "j_99") { }
+        assertEquals(1, summary.done)
+    }
+}
