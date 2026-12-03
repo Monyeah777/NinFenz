@@ -21,6 +21,7 @@ object ShellStateCodec {
             Detail.Assembly -> "Assembly"
             Detail.Recipe -> "Recipe"
             Detail.ExportCenter -> "ExportCenter"
+            Detail.UnifiedLibrary -> "UnifiedLibrary"
             Detail.PackUpdate -> "PackUpdate"
             Detail.PackCenter -> "PackCenter"
             Detail.Ccos -> "Ccos"
@@ -78,6 +79,7 @@ object ShellStateCodec {
             "Assembly" -> Detail.Assembly
             "Recipe" -> Detail.Recipe
             "ExportCenter" -> Detail.ExportCenter
+            "UnifiedLibrary" -> Detail.UnifiedLibrary
             "PackUpdate" -> Detail.PackUpdate
             "PackCenter" -> Detail.PackCenter
             "Ccos" -> Detail.Ccos

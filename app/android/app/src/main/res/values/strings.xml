@@ -2019,4 +2019,21 @@
     <string name="template_gallery_show_sections">看章节</string>
     <string name="template_gallery_hide_sections">收起章节</string>
     <string name="template_gallery_no_match">没有匹配的模板</string>
+    <string name="library_unified_title">我的库</string>
+    <string name="library_unified_search">搜索草稿/成品/素材/项目</string>
+    <string name="library_unified_all">全部</string>
+    <string name="library_unified_drafts">草稿</string>
+    <string name="library_unified_products">成品</string>
+    <string name="library_unified_assets">素材</string>
+    <string name="library_unified_projects">项目</string>
+    <string name="library_unified_favorites">收藏</string>
+    <string name="library_unified_empty">还没有内容</string>
+    <string name="library_unified_no_match">没有匹配的条目</string>
+    <string name="library_unified_tags">标签</string>
+    <string name="library_unified_tag_add">添加标签</string>
+    <string name="library_unified_tag_remove">移除</string>
+    <string name="library_unified_favorite">收藏</string>
+    <string name="library_unified_unfavorite">取消收藏</string>
+    <string name="library_unified_open">打开</string>
+    <string name="library_unified_path">路径：%1$s</string>
 </resources>

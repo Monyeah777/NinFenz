@@ -36,6 +36,7 @@ import dev.ninfenz.mobile.ui.screens.RecipeScreen
 import dev.ninfenz.mobile.ui.screens.SearchScreen
 import dev.ninfenz.mobile.ui.screens.SettingsScreen
 import dev.ninfenz.mobile.ui.screens.TemplateGalleryScreen
+import dev.ninfenz.mobile.ui.screens.UnifiedLibraryScreen
 import dev.ninfenz.mobile.ui.shell.Detail
 import dev.ninfenz.mobile.ui.shell.TopDestination
 
@@ -63,6 +64,12 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         is Detail.Assembly -> AssemblyScreen(onBack = host::back)
         is Detail.Recipe -> RecipeScreen(host.context.filesDir, onBack = host::back)
         is Detail.ExportCenter -> ExportCenterScreen(host.context.filesDir, onBack = host::back)
+        is Detail.UnifiedLibrary -> UnifiedLibraryScreen(
+            host.context.filesDir,
+            onBack = host::back,
+            onOpenEditor = { id -> host.open(Detail.Editor(id)) },
+            onOpenProject = { id -> host.open(Detail.Project(id)) }
+        )
         is Detail.PackCenter -> NfPackCenterDetail(host)
         is Detail.PackUpdate -> PackUpdateScreen(
             store = host.library,

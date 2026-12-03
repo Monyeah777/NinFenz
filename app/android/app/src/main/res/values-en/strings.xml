@@ -2023,4 +2023,21 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="template_gallery_show_sections">Show sections</string>
     <string name="template_gallery_hide_sections">Hide sections</string>
     <string name="template_gallery_no_match">No matching templates</string>
+    <string name="library_unified_title">My library</string>
+    <string name="library_unified_search">Search drafts/products/assets/projects</string>
+    <string name="library_unified_all">All</string>
+    <string name="library_unified_drafts">Drafts</string>
+    <string name="library_unified_products">Products</string>
+    <string name="library_unified_assets">Assets</string>
+    <string name="library_unified_projects">Projects</string>
+    <string name="library_unified_favorites">Favorites</string>
+    <string name="library_unified_empty">Nothing here yet</string>
+    <string name="library_unified_no_match">No matching items</string>
+    <string name="library_unified_tags">Tags</string>
+    <string name="library_unified_tag_add">Add tag</string>
+    <string name="library_unified_tag_remove">Remove</string>
+    <string name="library_unified_favorite">Favorite</string>
+    <string name="library_unified_unfavorite">Unfavorite</string>
+    <string name="library_unified_open">Open</string>
+    <string name="library_unified_path">Path: %1$s</string>
 </resources>

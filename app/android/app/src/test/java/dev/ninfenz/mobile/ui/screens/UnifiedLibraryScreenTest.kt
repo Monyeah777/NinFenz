@@ -1,0 +1,87 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import dev.ninfenz.mobile.data.LibraryItem
+import dev.ninfenz.mobile.data.LibraryKind
+import dev.ninfenz.mobile.ui.theme.NfTheme
+import java.nio.file.Files
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w360dp-h640dp-xhdpi")
+class UnifiedLibraryScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val items = listOf(
+        LibraryItem("draft:d_a", LibraryKind.DRAFT, "阿尔法草稿", "3 块", 3L, "editor", "d_a"),
+        LibraryItem("project:proj", LibraryKind.PROJECT, "项目一", "draft", 2L, "project", "proj"),
+        LibraryItem("asset:a_1", LibraryKind.ASSET, "素材甲", "text · 8 B", 1L, "asset", "a_1")
+    )
+
+    private fun render(
+        onOpenEditor: (String) -> Unit = {},
+        onOpenProject: (String) -> Unit = {}
+    ) {
+        val filesDir = Files.createTempDirectory("nf-unified-ui").toFile()
+        compose.setContent {
+            NfTheme {
+                UnifiedLibraryScreen(
+                    filesDir = filesDir,
+                    onBack = {},
+                    onOpenEditor = onOpenEditor,
+                    onOpenProject = onOpenProject,
+                    itemsOverride = items
+                )
+            }
+        }
+    }
+
+    @Test
+    fun listsItemsAndOpensDraftFromEditor() {
+        var opened: String? = null
+        render(onOpenEditor = { opened = it })
+        compose.onNodeWithText("阿尔法草稿").assertIsDisplayed()
+        compose.onNodeWithText("项目一").assertIsDisplayed()
+        compose.onAllNodesWithText("打开").onFirst().performClick()
+        compose.waitForIdle()
+        assertEquals("d_a", opened)
+    }
+
+    @Test
+    fun kindFilterAndSearchNarrowResults() {
+        render()
+        compose.onNodeWithText("项目").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("项目一").assertIsDisplayed()
+        compose.onNodeWithText("阿尔法草稿").assertDoesNotExist()
+        compose.onNodeWithText("全部").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("library_search").performTextInput("素材")
+        compose.waitForIdle()
+        compose.onNodeWithText("素材甲").assertIsDisplayed()
+        compose.onNodeWithText("项目一").assertDoesNotExist()
+    }
+
+    @Test
+    fun favoriteToggleUpdatesDescription() {
+        render()
+        compose.onAllNodesWithContentDescription("收藏").onFirst().assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("收藏").onFirst().performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("取消收藏").onFirst().assertIsDisplayed()
+    }
+}

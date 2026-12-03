@@ -1,0 +1,232 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.LibraryItem
+import dev.ninfenz.mobile.data.LibraryKind
+import dev.ninfenz.mobile.data.UnifiedLibrary
+import dev.ninfenz.mobile.ui.components.CardBox
+import dev.ninfenz.mobile.ui.components.EmptyState
+import dev.ninfenz.mobile.ui.components.NfScaffold
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * C5 统一库：草稿 / 成品 / 素材 / 项目一张清单，本地搜索 + 收藏 + 标签；
+ * 草稿进编辑器、项目进详情，成品/素材先只给路径与信息（无内置查看器）。
+ */
+@Composable
+fun UnifiedLibraryScreen(
+    filesDir: File,
+    onBack: () -> Unit,
+    onOpenEditor: (String) -> Unit = {},
+    onOpenProject: (String) -> Unit = {},
+    itemsOverride: List<LibraryItem>? = null
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val library = remember(filesDir) { UnifiedLibrary(filesDir) }
+    var items by remember { mutableStateOf(itemsOverride.orEmpty()) }
+    var favorites by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var query by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf<LibraryKind?>(null) }
+    var favoritesOnly by remember { mutableStateOf(false) }
+    var tagTarget by remember { mutableStateOf<LibraryItem?>(null) }
+    var tagDraft by remember { mutableStateOf("") }
+    var tagRevision by remember { mutableStateOf(0) }
+
+    fun openItem(item: LibraryItem) {
+        when (item.openKind) {
+            "editor" -> onOpenEditor(item.openArg)
+            "project" -> onOpenProject(item.openArg)
+            else -> android.widget.Toast.makeText(
+                context,
+                context.getString(R.string.library_unified_path, item.openArg),
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    LaunchedEffect(filesDir, itemsOverride) {
+        favorites = withContext(Dispatchers.IO) { library.favorites() }
+        if (itemsOverride == null) {
+            items = withContext(Dispatchers.IO) { library.items() }
+        }
+    }
+
+    val visible = remember(items, query, kind, favoritesOnly, favorites) {
+        val base = if (kind == null) items else items.filter { it.kind == kind }
+        val filtered = if (favoritesOnly) base.filter { it.id in favorites } else base
+        library.search(filtered, query)
+    }
+
+    NfScaffold(title = stringResource(R.string.library_unified_title), onBack = onBack) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+            OutlinedTextField(
+                value = query,
+                singleLine = true,
+                label = { Text(stringResource(R.string.library_unified_search)) },
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().testTag("library_search")
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                FilterChip(
+                    selected = kind == null,
+                    onClick = { kind = null },
+                    label = { Text(stringResource(R.string.library_unified_all)) }
+                )
+                LibraryKind.entries.forEach { value ->
+                    FilterChip(
+                        selected = kind == value,
+                        onClick = { kind = value },
+                        label = { Text(kindLabel(value)) }
+                    )
+                }
+                FilterChip(
+                    selected = favoritesOnly,
+                    onClick = { favoritesOnly = !favoritesOnly },
+                    label = { Text(stringResource(R.string.library_unified_favorites)) }
+                )
+            }
+            if (visible.isEmpty()) {
+                EmptyState(
+                    stringResource(
+                        if (items.isEmpty()) R.string.library_unified_empty else R.string.library_unified_no_match
+                    )
+                )
+            }
+            visible.forEach { item ->
+                CardBox(title = item.title) {
+                    Text(kindLabel(item.kind) + " · " + item.detail, style = NfType.meta)
+                    val tags = remember(item.id, tagRevision) { library.tagsOf(item.id) }
+                    if (tags.isNotEmpty()) {
+                        Text(stringResource(R.string.library_unified_tags) + "：" + tags.joinToString("、"), style = NfType.meta)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            onClick = { openItem(item) },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text(stringResource(R.string.library_unified_open)) }
+                        TextButton(
+                            onClick = {
+                                tagTarget = item
+                                tagDraft = ""
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text(stringResource(R.string.library_unified_tags)) }
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
+                        IconButton(
+                            modifier = Modifier.testTag("fav_" + item.id),
+                            onClick = {
+                                library.toggleFavorite(item.id)
+                                favorites = library.favorites()
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (item.id in favorites) Icons.Filled.Star else Icons.Outlined.Star,
+                                contentDescription = stringResource(
+                                    if (item.id in favorites) {
+                                        R.string.library_unified_unfavorite
+                                    } else {
+                                        R.string.library_unified_favorite
+                                    }
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    tagTarget?.let { item ->
+        AlertDialog(
+            onDismissRequest = { tagTarget = null },
+            title = { Text(stringResource(R.string.library_unified_tags)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    val tags = remember(item.id, tagRevision) { library.tagsOf(item.id) }
+                    tags.forEach { tag ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(tag, style = NfType.meta, modifier = Modifier.weight(1f))
+                            TextButton(onClick = {
+                                library.removeTag(item.id, tag)
+                                tagRevision++
+                            }) { Text(stringResource(R.string.library_unified_tag_remove, tag)) }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = tagDraft,
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.library_unified_tag_add)) },
+                        onValueChange = { tagDraft = it },
+                        modifier = Modifier.fillMaxWidth().testTag("tag_input")
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = tagDraft.isNotBlank(),
+                    onClick = {
+                        library.addTag(item.id, tagDraft)
+                        tagDraft = ""
+                        tagRevision++
+                    }
+                ) { Text(stringResource(R.string.library_unified_tag_add)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { tagTarget = null }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun kindLabel(kind: LibraryKind): String = stringResource(
+    when (kind) {
+        LibraryKind.DRAFT -> R.string.library_unified_drafts
+        LibraryKind.PRODUCT -> R.string.library_unified_products
+        LibraryKind.ASSET -> R.string.library_unified_assets
+        LibraryKind.PROJECT -> R.string.library_unified_projects
+    }
+)

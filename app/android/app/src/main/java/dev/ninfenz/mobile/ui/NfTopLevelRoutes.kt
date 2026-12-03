@@ -118,6 +118,7 @@ private fun NfMeDestination(host: NfShellHost) {
         onSettings = { host.open(Detail.Settings) },
         onAbout = { host.showAbout = true },
         onPro = { host.open(Detail.Pro) },
-        onExportCenter = { host.open(Detail.ExportCenter) }
+        onExportCenter = { host.open(Detail.ExportCenter) },
+        onLibrary = { host.open(Detail.UnifiedLibrary) }
     )
 }
