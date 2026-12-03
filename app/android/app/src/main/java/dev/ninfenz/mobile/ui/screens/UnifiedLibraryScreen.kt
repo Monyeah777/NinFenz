@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -31,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.LibraryItem
@@ -171,9 +174,8 @@ fun UnifiedLibraryScreen(
             }
             if (facets.isNotEmpty()) {
                 val sep = stringResource(R.string.library_filter_sep)
-                val parts = mutableListOf<String>()
-                for (facet in facets) {
-                    parts += when (facet.type) {
+                val parts = facets.map { facet ->
+                    when (facet.type) {
                         dev.ninfenz.mobile.data.LibraryFilter.FACET_KIND ->
                             kindLabel(LibraryKind.valueOf(facet.value))
                         dev.ninfenz.mobile.data.LibraryFilter.FACET_FAVORITES ->
@@ -185,12 +187,32 @@ fun UnifiedLibraryScreen(
                         else -> stringResource(R.string.library_filter_query, facet.value)
                     }
                 }
-                Text(
-                    stringResource(R.string.library_filter_summary, parts.joinToString(sep)),
-                    style = NfType.meta,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("library_filter_summary")
-                )
+                val summaryText = stringResource(R.string.library_filter_summary, parts.joinToString(sep))
+                androidx.compose.foundation.layout.FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("library_filter_summary")
+                        .semantics { contentDescription = summaryText },
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                ) {
+                    facets.forEachIndexed { index, facet ->
+                        AssistChip(
+                            onClick = {
+                                when (facet.type) {
+                                    dev.ninfenz.mobile.data.LibraryFilter.FACET_KIND -> kind = null
+                                    dev.ninfenz.mobile.data.LibraryFilter.FACET_FAVORITES -> favoritesOnly = false
+                                    dev.ninfenz.mobile.data.LibraryFilter.FACET_TAG ->
+                                        selectedTags = selectedTags - facet.value
+                                    dev.ninfenz.mobile.data.LibraryFilter.FACET_ARCHIVED -> showArchived = false
+                                    else -> query = ""
+                                }
+                            },
+                            label = { Text(parts[index]) },
+                            modifier = Modifier.testTag(facetTag(facet))
+                        )
+                    }
+                }
             }
             if (visible.isEmpty()) {
                 EmptyState(
@@ -314,3 +336,17 @@ private fun kindLabel(kind: LibraryKind): String = stringResource(
         LibraryKind.PROJECT -> R.string.library_unified_projects
     }
 )
+
+/** 条件芯片的 testTag（值里的空白换成 -，避免 tag 里出现空格）。 */
+private fun facetTag(facet: dev.ninfenz.mobile.data.LibraryFilter.FilterFacet): String {
+    val safe = facet.value.trim().replace(Regex("""\s+"""), "-")
+    return when (facet.type) {
+        dev.ninfenz.mobile.data.LibraryFilter.FACET_KIND -> "library_facet_kind"
+        dev.ninfenz.mobile.data.LibraryFilter.FACET_FAVORITES -> "library_facet_favorites"
+        dev.ninfenz.mobile.data.LibraryFilter.FACET_ARCHIVED -> "library_facet_archived"
+        dev.ninfenz.mobile.data.LibraryFilter.FACET_QUERY -> "library_facet_query"
+        dev.ninfenz.mobile.data.LibraryFilter.FACET_TAG ->
+            if (safe.isEmpty()) "library_facet_tag" else "library_facet_tag_$safe"
+        else -> "library_facet_" + safe.ifEmpty { "unknown" }
+    }
+}

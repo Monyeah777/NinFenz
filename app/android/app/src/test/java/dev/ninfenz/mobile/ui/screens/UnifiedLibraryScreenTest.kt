@@ -69,16 +69,39 @@ class UnifiedLibraryScreenTest {
     }
 
     @Test
-    fun filterSummaryShowsActiveConditions() {
+    fun filterSummaryShowsActiveConditionsAsChips() {
         render()
+        // 无筛选时不显示摘要行
         compose.onNodeWithTag("library_filter_summary").assertDoesNotExist()
         compose.onNodeWithTag("library_filter_会议").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("library_filter_summary").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("筛选：标签 会议").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("library_facet_tag_会议").performScrollTo().assertExists()
         compose.onNodeWithText("收藏").performScrollTo().performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("筛选：收藏 · 标签 会议").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("library_facet_favorites").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun facetChipClearsItsCondition() {
+        render()
+        // 标签条件：点摘要里的「标签 会议」应移除该标签，列表恢复
+        compose.onNodeWithTag("library_filter_会议").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("项目一").assertDoesNotExist()
+        compose.onNodeWithTag("library_facet_tag_会议").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("library_filter_summary").assertDoesNotExist()
+        compose.onNodeWithText("项目一").assertIsDisplayed()
+
+        // 搜索条件：点「搜索…」应清空搜索框
+        compose.onNodeWithTag("library_search").performTextInput("素材")
+        compose.waitForIdle()
+        compose.onNodeWithTag("library_facet_query").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("library_filter_summary").assertDoesNotExist()
+        compose.onNodeWithText("阿尔法草稿").assertIsDisplayed()
+        compose.onNodeWithText("项目一").assertIsDisplayed()
     }
 
     @Test
