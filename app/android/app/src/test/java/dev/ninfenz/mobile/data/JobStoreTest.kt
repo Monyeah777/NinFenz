@@ -71,6 +71,20 @@ class JobStoreTest {
     }
 
     @Test
+    fun failedStateWithoutMessageKeepsExistingError() {
+        val dir = Files.createTempDirectory("nf-jobs-8").toFile()
+        val store = JobStore(dir)
+        store.save(job("j_01"))
+        store.update("j_01", "failed", 40, "第一次失败")
+        store.update("j_01", "failed", 50)
+        val error = store.get("j_01")!!.json["error"] as kotlinx.serialization.json.JsonObject
+        assertEquals(
+            "第一次失败",
+            (error["message"] as kotlinx.serialization.json.JsonPrimitive).content
+        )
+    }
+
+    @Test
     fun doneStateForcesFullProgress() {
         val dir = Files.createTempDirectory("nf-jobs-7").toFile()
         val store = JobStore(dir)

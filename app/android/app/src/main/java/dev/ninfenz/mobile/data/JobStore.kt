@@ -47,7 +47,8 @@ class JobStore(private val filesDir: File) {
                     this["error"] = kotlinx.serialization.json.buildJsonObject {
                         put("code", "NF-JOB-001"); put("message", error)
                     }
-                } else {
+                } else if (state != "failed") {
+                    // failed 但没带新错误时保留上一次的错误，避免手动推进状态把原因抹掉。
                     remove("error")
                 }
             }
