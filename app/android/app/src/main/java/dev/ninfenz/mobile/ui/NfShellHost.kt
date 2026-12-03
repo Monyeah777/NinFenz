@@ -195,6 +195,20 @@ internal class NfShellHost(
             "settings" -> open(Detail.Settings)
             "error_codes" -> open(Detail.ErrorCodes)
             "project_import" -> launchProjectImport()
+            "quick" -> open(Detail.Quick)
+            "library" -> open(Detail.UnifiedLibrary)
+            "recipes" -> open(Detail.Recipe)
+            "export_center" -> open(Detail.ExportCenter)
+            "portable" -> open(Detail.Portable)
+            "templates" -> open(Detail.Templates)
+            "extensions" -> open(Detail.Extensions)
+            "assembly" -> open(Detail.Assembly)
+            "design_system" -> open(Detail.DesignSystem)
+            "decision_log" -> open(Detail.DecisionLog)
+            "pro" -> open(Detail.Pro)
+            "about" -> showAbout = true
+            "patch" -> open(Detail.Patch())
+            "nf_doc_merge" -> open(Detail.NfDocMerge)
         }
     }
 

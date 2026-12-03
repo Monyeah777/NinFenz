@@ -122,7 +122,11 @@ private fun NfSplitContent(host: NfShellHost, detail: Detail) {
 @Composable
 internal fun NfShellRoot(host: NfShellHost) {
     NfProjectImportLauncher(host)
-    NfShellFrame(host)
+    Box(modifier = Modifier.fillMaxSize()) {
+        NfShellFrame(host)
+        // C8：命令面板是覆盖层而非 Dialog（Dialog 里的文本输入在 Robolectric 下会空转）。
+        if (host.showCommands) NfCommandPaletteOverlay(host)
+    }
 }
 
 @Composable
