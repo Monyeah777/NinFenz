@@ -1907,4 +1907,14 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="suggest_rewrite">Rewrite</string>
     <string name="suggest_expand">Expand</string>
     <string name="suggest_translate">Translate</string>
+    <string name="versions_pane">Versions</string>
+    <string name="versions_hint">Save snapshots, diff any two, and restore safely (current is saved first).</string>
+    <string name="versions_save">Save version</string>
+    <string name="versions_saved">Version saved: %1$s</string>
+    <string name="versions_empty">No versions yet</string>
+    <string name="versions_blocks">%1$d blocks · %2$s</string>
+    <string name="versions_diff">Diff</string>
+    <string name="versions_restore">Restore</string>
+    <string name="versions_diff_summary">%1$d added · %2$d removed · %3$d changed · %4$d moved</string>
+    <string name="versions_restored">Restored: %1$s</string>
 </resources>

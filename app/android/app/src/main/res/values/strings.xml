@@ -1903,4 +1903,14 @@
     <string name="suggest_rewrite">改写</string>
     <string name="suggest_expand">扩写</string>
     <string name="suggest_translate">翻译</string>
+    <string name="versions_pane">版本</string>
+    <string name="versions_hint">保存快照；对比任意两版；恢复前会把当前先存一版，不丢改动。</string>
+    <string name="versions_save">保存当前版本</string>
+    <string name="versions_saved">已保存版本：%1$s</string>
+    <string name="versions_empty">还没有版本</string>
+    <string name="versions_blocks">%1$d 块 · %2$s</string>
+    <string name="versions_diff">对比</string>
+    <string name="versions_restore">恢复</string>
+    <string name="versions_diff_summary">新增 %1$d · 删除 %2$d · 修改 %3$d · 移动 %4$d</string>
+    <string name="versions_restored">已恢复版本：%1$s</string>
 </resources>

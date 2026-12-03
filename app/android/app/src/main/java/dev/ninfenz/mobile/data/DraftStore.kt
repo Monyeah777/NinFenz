@@ -17,10 +17,10 @@ import kotlinx.serialization.json.put
 
 /** 草稿落盘 + core 调用（正文投影；结构仍由 spec 承载，ADR-APP-012）。 */
 class DraftStore(
-    private val filesDir: File,
+    val root: File,
     private val bridge: CoreBridge = Core.bridge
 ) {
-    fun draftFile(draftId: String): File = File(File(filesDir, "drafts"), draftId).resolve("draft.json")
+    fun draftFile(draftId: String): File = File(File(root, "drafts"), draftId).resolve("draft.json")
 
     fun load(draftId: String): JsonObject? {
         val f = draftFile(draftId)
@@ -34,12 +34,12 @@ class DraftStore(
         AtomicFiles.writeText(file, draft.toString())
         val projectId = draft["project_id"]?.jsonPrimitive?.contentOrNull
         if (!projectId.isNullOrBlank()) {
-            DraftIndex(filesDir).put(
+            DraftIndex(root).put(
                 projectId,
                 DraftIndex.Entry(
                     draftId = id,
                     digest = draft["digest"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                    path = file.relativeTo(filesDir).path.replace('\\', '/')
+                    path = file.relativeTo(root).path.replace('\\', '/')
                 )
             )
         }
@@ -176,6 +176,10 @@ class DraftStore(
         save(result)
         return result
     }
+
+    /** 块级 diff（core draft-diff；不落盘）。 */
+    suspend fun diff(from: JsonObject, to: JsonObject): JsonObject =
+        call("draft-diff", buildJsonObject { put("from", from); put("to", to) })
 
     private suspend fun call(op: String, payload: JsonObject): JsonObject {
         val response: CoreResponse = bridge.call(op, payload)

@@ -16,7 +16,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.DraftEditorSession
+import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.DraftVersion
 import dev.ninfenz.mobile.data.DraftVariant
 import dev.ninfenz.mobile.data.EditorRecoveryStore
 import dev.ninfenz.mobile.data.QualityIssue
@@ -31,6 +33,7 @@ import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
 import dev.ninfenz.mobile.ui.screens.FindPane
 import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.screens.SuggestPane
+import dev.ninfenz.mobile.ui.screens.VersionPane
 import dev.ninfenz.mobile.ui.screens.EditorPane
 import dev.ninfenz.mobile.ui.screens.OutlinePane
 import dev.ninfenz.mobile.ui.screens.VariantPane
@@ -83,6 +86,11 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var suggestBusy by remember { mutableStateOf(false) }
     var suggestError by remember { mutableStateOf<String?>(null) }
     var suggestNotice by remember { mutableStateOf<String?>(null) }
+    var versionList by remember { mutableStateOf(emptyList<DraftVersion>()) }
+    var versionDiff by remember { mutableStateOf<DraftDiff?>(null) }
+    var versionDiffTarget by remember { mutableStateOf<String?>(null) }
+    var versionNotice by remember { mutableStateOf<String?>(null) }
+    var versionError by remember { mutableStateOf<String?>(null) }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
     val savedText = stringResource(R.string.outline_saved)
 
@@ -123,6 +131,11 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                 variantError = null
                 assemblyNotice = null
                 assemblyError = null
+                versionNotice = null
+                versionError = null
+                versionDiff = null
+                versionDiffTarget = null
+                if (next == EditorPane.VERSIONS) versionList = session.versions()
             },
             outlinePane = {
                 OutlinePane(
@@ -161,6 +174,44 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         } else {
                             outlineError = null
                             outlineNotice = null
+                        }
+                    }
+                )
+            },
+            versionsPane = {
+                VersionPane(
+                    versions = versionList,
+                    diff = versionDiff,
+                    diffTarget = versionDiffTarget,
+                    notice = versionNotice,
+                    error = versionError,
+                    onSave = {
+                        val version = session.saveVersion()
+                        versionList = session.versions()
+                        versionNotice = context.getString(R.string.versions_saved, version.id)
+                        versionError = null
+                    },
+                    onDiff = { id ->
+                        scope.launch {
+                            val (diff, failed) = session.diffWith(id)
+                            versionDiff = diff
+                            versionDiffTarget = if (diff != null) id else null
+                            versionError = failed
+                            versionNotice = null
+                        }
+                    },
+                    onRestore = { id ->
+                        val failed = session.restoreVersion(id)
+                        versionError = failed
+                        versionNotice = if (failed == null) {
+                            context.getString(R.string.versions_restored, id)
+                        } else {
+                            null
+                        }
+                        if (failed == null) {
+                            versionList = session.versions()
+                            versionDiff = null
+                            versionDiffTarget = null
                         }
                     }
                 )

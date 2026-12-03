@@ -354,6 +354,40 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
+    // ---- A9 版本：快照 / diff / 恢复（恢复前先存当前版，不丢改动）----
+
+    private val versionStore by lazy { DraftVersionStore(store.root) }
+
+    fun versions(): List<DraftVersion> = versionStore.list(draftId)
+
+    fun saveVersion(): DraftVersion = versionStore.save(draft)
+
+    suspend fun diffWith(versionId: String): Pair<DraftDiff?, String?> = try {
+        val snapshot = versionStore.load(draftId, versionId)
+        if (snapshot == null) {
+            Pair(null, "版本不存在：$versionId")
+        } else {
+            Pair(DraftDiffParser.parse(store.diff(snapshot, draft)), null)
+        }
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
+    /** 恢复：先把当前存成新版本，再回滚；返回错误文案。 */
+    fun restoreVersion(versionId: String): String? {
+        val snapshot = versionStore.load(draftId, versionId) ?: return "版本不存在：$versionId"
+        versionStore.save(draft)
+        pushUndo(draft)
+        draft = snapshot
+        base = snapshot
+        outlineItems = OutlineOps.parse(snapshot)
+        outlineDirty = false
+        revision++
+        store.save(snapshot)
+        markSaved()
+        return null
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next
