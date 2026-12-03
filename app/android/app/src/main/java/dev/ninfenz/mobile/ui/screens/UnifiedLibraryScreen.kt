@@ -1,6 +1,9 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +32,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -36,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.LibraryItem
 import dev.ninfenz.mobile.data.LibraryKind
 import dev.ninfenz.mobile.data.UnifiedLibrary
@@ -61,7 +67,9 @@ fun UnifiedLibraryScreen(
     onOpenProject: (String) -> Unit = {},
     itemsOverride: List<LibraryItem>? = null,
     tagsOverride: Map<String, List<String>>? = null,
-    archivedOverride: Set<String>? = null
+    archivedOverride: Set<String>? = null,
+    coverIdOverride: Map<String, String>? = null,
+    coverBytesOverride: ((String) -> ByteArray?)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -77,6 +85,10 @@ fun UnifiedLibraryScreen(
     var selectedTags by remember { mutableStateOf<Set<String>>(emptySet()) }
     var archived by remember { mutableStateOf(archivedOverride.orEmpty()) }
     var showArchived by remember { mutableStateOf(false) }
+    var coverIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var loadedCovers by remember { mutableStateOf<Map<String, ByteArray?>>(emptyMap()) }
+    var firstImageId by remember { mutableStateOf<String?>(null) }
+    var coverRevision by remember { mutableStateOf(0) }
     fun tagsOf(id: String): List<String> =
         tagsOverride?.get(id) ?: library.tagsOf(id)
 
@@ -97,6 +109,21 @@ fun UnifiedLibraryScreen(
         archived = archivedOverride ?: withContext(Dispatchers.IO) { library.archivedIds() }
         if (itemsOverride == null) {
             items = withContext(Dispatchers.IO) { library.items() }
+        }
+    }
+
+    LaunchedEffect(filesDir, items, coverIdOverride, coverRevision) {
+        coverIds = coverIdOverride ?: withContext(Dispatchers.IO) { library.covers() }
+        if (coverBytesOverride == null) {
+            val assets = withContext(Dispatchers.IO) { AssetStore(filesDir) }
+            loadedCovers = withContext(Dispatchers.IO) {
+                coverIds.mapValues { (_, assetId) ->
+                    runCatching { assets.bytes(assetId) }.getOrNull()
+                }
+            }
+            firstImageId = withContext(Dispatchers.IO) {
+                assets.list().firstOrNull { it.kind == "image" }?.id
+            }
         }
     }
 
@@ -234,6 +261,25 @@ fun UnifiedLibraryScreen(
             }
             visible.forEach { item ->
                 CardBox(title = item.title) {
+                    val coverAssetId = coverIds[item.id]
+                    val coverBytes = coverAssetId?.let { id ->
+                        coverBytesOverride?.invoke(id) ?: loadedCovers[id]
+                    }
+                    val coverBitmap = coverBytes?.let { bytes ->
+                        remember(bytes) {
+                            runCatching { android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
+                        }
+                    }
+                    if (coverBitmap != null) {
+                        Image(
+                            bitmap = coverBitmap.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .testTag("library_cover_" + item.id)
+                        )
+                    }
                     Text(kindLabel(item.kind) + " · " + item.detail, style = NfType.meta)
                     val tags = remember(item.id, tagRevision) { library.tagsOf(item.id) }
                     if (tags.isNotEmpty()) {
@@ -254,6 +300,23 @@ fun UnifiedLibraryScreen(
                             },
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) { Text(stringResource(R.string.library_unified_tags)) }
+                        TextButton(
+                            onClick = {
+                                scope.launch {
+                                    val next = if (coverIds.containsKey(item.id)) null else firstImageId
+                                    library.setCover(item.id, next)
+                                    coverRevision++
+                                }
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("library_set_cover_" + item.id)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (coverIds.containsKey(item.id)) R.string.library_clear_cover
+                                    else R.string.library_set_cover
+                                )
+                            )
+                        }
                         TextButton(
                             onClick = {
                                 val next = item.id !in archived

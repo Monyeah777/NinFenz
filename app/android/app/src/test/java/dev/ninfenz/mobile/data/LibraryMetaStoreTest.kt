@@ -49,6 +49,30 @@ class LibraryMetaStoreTest {
     }
 
     @Test
+    fun coverRoundTripsAndClears() {
+        val dir = java.nio.file.Files.createTempDirectory("nf-meta-cover").toFile()
+        val store = LibraryMetaStore(dir)
+        assertEquals(null, store.cover("draft:a"))
+        store.setCover("draft:a", "a_img")
+        assertEquals("a_img", store.cover("draft:a"))
+        assertEquals(mapOf("draft:a" to "a_img"), store.covers())
+        // 新实例读回；其它字段不受影响
+        store.addTag("draft:a", "会议")
+        assertEquals("a_img", LibraryMetaStore(dir).cover("draft:a"))
+        assertEquals(setOf("会议"), LibraryMetaStore(dir).tags("draft:a"))
+        store.setCover("draft:a", null)
+        assertEquals(null, LibraryMetaStore(dir).cover("draft:a"))
+    }
+
+    @Test
+    fun brokenMetaFileDegradesToNoCover() {
+        val dir = java.nio.file.Files.createTempDirectory("nf-meta-cover-bad").toFile()
+        java.io.File(dir, "library-meta.json").writeText("{oops")
+        assertEquals(null, LibraryMetaStore(dir).cover("draft:a"))
+        assertEquals(emptyMap<String, String>(), LibraryMetaStore(dir).covers())
+    }
+
+    @Test
     fun brokenMetaFileDegradesToNotArchived() {
         val dir = java.nio.file.Files.createTempDirectory("nf-meta-bad").toFile()
         java.io.File(dir, "library-meta.json").writeText("{oops")

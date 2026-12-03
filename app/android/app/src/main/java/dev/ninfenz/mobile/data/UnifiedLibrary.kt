@@ -114,6 +114,12 @@ class UnifiedLibrary(
 
     fun setArchived(id: String, archived: Boolean) = meta.setArchived(id, archived)
 
+    fun covers(): Map<String, String> = meta.covers()
+
+    fun coverId(id: String): String? = meta.cover(id)
+
+    fun setCover(id: String, assetId: String?) = meta.setCover(id, assetId)
+
     fun tagsOf(id: String): List<String> = meta.tags(id).sorted()
 
     fun addTag(id: String, tag: String): List<String> = meta.addTag(id, tag).sorted()

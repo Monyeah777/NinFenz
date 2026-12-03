@@ -36,7 +36,9 @@ class UnifiedLibraryScreenTest {
     private fun render(
         onOpenEditor: (String) -> Unit = {},
         onOpenProject: (String) -> Unit = {},
-        archivedOverride: Set<String>? = null
+        archivedOverride: Set<String>? = null,
+        coverIdOverride: Map<String, String>? = null,
+        coverBytesOverride: ((String) -> ByteArray?)? = null
     ) {
         val filesDir = Files.createTempDirectory("nf-unified-ui").toFile()
         compose.setContent {
@@ -51,10 +53,30 @@ class UnifiedLibraryScreenTest {
                         "draft:d_a" to listOf("会议"),
                         "project:proj" to listOf("客户")
                     ),
-                    archivedOverride = archivedOverride
+                    archivedOverride = archivedOverride,
+                    coverIdOverride = coverIdOverride,
+                    coverBytesOverride = coverBytesOverride
                 )
             }
         }
+    }
+
+    @Test
+    fun showsCoverWhenBytesAvailable() {
+        render(
+            coverIdOverride = mapOf("draft:d_a" to "a_img"),
+            coverBytesOverride = { byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 1, 2, 3) }
+        )
+        compose.onNodeWithTag("library_cover_draft:d_a").assertExists()
+    }
+
+    @Test
+    fun hidesCoverWhenBytesMissing() {
+        render(
+            coverIdOverride = mapOf("draft:d_a" to "a_img"),
+            coverBytesOverride = { null }
+        )
+        compose.onNodeWithTag("library_cover_draft:d_a").assertDoesNotExist()
     }
 
     @Test

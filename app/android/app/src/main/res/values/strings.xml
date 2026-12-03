@@ -2193,4 +2193,6 @@
     <string name="library_filter_archived">含归档</string>
     <string name="library_filter_query">搜索「%1$s」</string>
     <string name="library_clear_filters">清空全部</string>
+    <string name="library_set_cover">设为封面</string>
+    <string name="library_clear_cover">清除封面</string>
 </resources>

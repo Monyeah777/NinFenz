@@ -19,12 +19,13 @@ class LibraryMetaStore(private val filesDir: File) {
     private data class Meta(
         val favorites: Set<String>,
         val tags: Map<String, Set<String>>,
-        val archived: Set<String>
+        val archived: Set<String>,
+        val covers: Map<String, String>
     )
 
     private fun read(): Meta {
         val f = file()
-        if (!f.isFile) return Meta(emptySet(), emptyMap(), emptySet())
+        if (!f.isFile) return Meta(emptySet(), emptyMap(), emptySet(), emptyMap())
         return runCatching {
             val o = Json.parseToJsonElement(f.readText(Charsets.UTF_8)).jsonObject
             val fav = o["favorites"]?.jsonArray?.mapNotNull { it.jsonPrimitive.content }?.toSet().orEmpty()
@@ -33,8 +34,10 @@ class LibraryMetaStore(private val filesDir: File) {
             }.orEmpty()
             // 归档是后加字段：旧文件没有该键时按「未归档」处理（向后兼容）。
             val archived = o["archived"]?.jsonArray?.mapNotNull { it.jsonPrimitive.content }?.toSet().orEmpty()
-            Meta(fav, tags, archived)
-        }.getOrElse { Meta(emptySet(), emptyMap(), emptySet()) }
+            // 封面同样是后加字段：缺键即无封面，坏文件整体降级。
+            val covers = (o["covers"] as? JsonObject)?.mapValues { (_, v) -> v.jsonPrimitive.content }.orEmpty()
+            Meta(fav, tags, archived, covers)
+        }.getOrElse { Meta(emptySet(), emptyMap(), emptySet(), emptyMap()) }
     }
 
     private fun write(meta: Meta) {
@@ -45,12 +48,16 @@ class LibraryMetaStore(private val filesDir: File) {
             }
         }
         val archivedArr = buildJsonArray { meta.archived.sorted().forEach { add(JsonPrimitive(it)) } }
+        val coverObj = buildJsonObject {
+            meta.covers.toSortedMap().forEach { (id, assetId) -> put(id, JsonPrimitive(assetId)) }
+        }
         AtomicFiles.writeText(
             file(),
             buildJsonObject {
                 put("favorites", favArr)
                 put("tags", tagObj)
                 put("archived", archivedArr)
+                put("covers", coverObj)
             }.toString()
         )
     }
@@ -99,5 +106,17 @@ class LibraryMetaStore(private val filesDir: File) {
         val next = meta.archived.toMutableSet()
         if (archived) next.add(id) else next.remove(id)
         write(meta.copy(archived = next))
+    }
+
+    /** C5 封面：条目 → 图片素材 assetId；没有则 null。 */
+    fun covers(): Map<String, String> = read().covers
+
+    fun cover(id: String): String? = read().covers[id]
+
+    fun setCover(id: String, assetId: String?) {
+        val meta = read()
+        val next = meta.covers.toMutableMap()
+        if (assetId.isNullOrBlank()) next.remove(id) else next[id] = assetId
+        write(meta.copy(covers = next))
     }
 }
