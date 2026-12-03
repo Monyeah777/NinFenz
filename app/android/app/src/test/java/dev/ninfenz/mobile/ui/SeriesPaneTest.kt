@@ -88,6 +88,28 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun runningJobCanBeResetWhenIdleButNotWhileBusy() {
+        val job = JobStore.Job(
+            "j_03", "running", 10, "series_item",
+            buildJsonObject { put("id", "j_03"); put("state", "running"); put("progress", 10) }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = true,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job),
+                    onResetJob = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("job_reset_j_03").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
     fun failedJobOffersReset() {
         var reset: String? = null
         val job = JobStore.Job(

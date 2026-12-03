@@ -109,8 +109,9 @@ internal fun SeriesPane(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
-                    if (job.state == "failed") {
+                    if (job.state == "failed" || job.state == "running") {
                         TextButton(
+                            enabled = !busy,
                             onClick = { onResetJob(job.id) },
                             modifier = Modifier.heightIn(min = 48.dp).testTag("job_reset_" + job.id)
                         ) { Text(stringResource(R.string.series_job_reset)) }
