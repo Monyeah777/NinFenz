@@ -1,5 +1,6 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +50,8 @@ internal fun QualityPane(
     notice: String?,
     onSelect: (StyleProfile?) -> Unit,
     onCheck: () -> Unit,
-    onSaveStyle: (StyleProfile) -> Unit
+    onSaveStyle: (StyleProfile) -> Unit,
+    onJump: (String) -> Unit = {}
 ) {
     var styleMenu by remember { mutableStateOf(false) }
     var name by remember(selected) { mutableStateOf(selected?.name.orEmpty()) }
@@ -113,6 +115,15 @@ internal fun QualityPane(
             issues.take(30).forEach { issue ->
                 Text(
                     "${issue.code} · ${issue.blockId ?: "-"} · ${issue.message}",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (issue.blockId != null) {
+                                Modifier.clickable { onJump(issue.blockId) }
+                            } else {
+                                Modifier
+                            }
+                        ),
                     style = NfType.meta,
                     color = if (issue.severity == "error") {
                         MaterialTheme.colorScheme.error

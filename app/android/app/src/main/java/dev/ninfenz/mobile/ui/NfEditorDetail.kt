@@ -347,6 +347,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             qualityBusy = false
                         }
                     },
+                    onJump = { blockId ->
+                        scrollTarget = blockId
+                        pane = EditorPane.BODY
+                    },
                     onSaveStyle = { profile ->
                         scope.launch {
                             val saved = runCatching {
