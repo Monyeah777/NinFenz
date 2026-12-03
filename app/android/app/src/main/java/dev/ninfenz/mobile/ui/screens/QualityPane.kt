@@ -64,6 +64,7 @@ internal fun QualityPane(
         )
     }
     var maxSentence by remember(selected) { mutableStateOf(selected?.maxSentence?.toString() ?: "") }
+    val defaultName = stringResource(R.string.quality_default_name)
 
     Column(
         modifier = Modifier
@@ -164,8 +165,8 @@ internal fun QualityPane(
             onClick = {
                 onSaveStyle(
                     StyleProfile(
-                        id = StyleProfile.styleId(name.trim().ifEmpty { "默认风格" }),
-                        name = name.trim().ifEmpty { "默认风格" },
+                        id = StyleProfile.styleId(name.trim().ifEmpty { defaultName }),
+                        name = name.trim().ifEmpty { defaultName },
                         maxSentence = maxSentence.toIntOrNull(),
                         banned = parseList(banned),
                         glossary = parseGlossary(glossary)

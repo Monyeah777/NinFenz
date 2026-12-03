@@ -856,6 +856,16 @@
       "code": "NF-LIC-002", "severity": "error", "exit": 1,
       "message": "离线授权码与当前大版本不符",
       "fix": "买断按大版本：跨大版本需签发新码（官方承诺 5 折），不要手工改 payload"
+    },
+    {
+      "code": "NF-AI-005", "severity": "error", "exit": 4,
+      "message": "AI 建议不可用（离线或未配置模型）",
+      "fix": "配置在线模型；或改用离线规则动作（摘要/精简/润色/改写）"
+    },
+    {
+      "code": "NF-JOB-001", "severity": "error", "exit": 2,
+      "message": "任务执行失败",
+      "fix": "查看任务 error 字段，修复输入后重试该 job"
     }
   ]
 }
