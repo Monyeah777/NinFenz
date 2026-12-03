@@ -88,6 +88,27 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun unknownJobStateFallsBackToQueuedLabel() {
+        val job = JobStore.Job(
+            "j_05", "weird-new-state", 0, "series_item",
+            buildJsonObject { put("id", "j_05"); put("state", "weird-new-state"); put("progress", 0) }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job)
+                )
+            }
+        }
+        compose.onNodeWithText("j_05 · 排队中 · 0%").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun showsAttemptCountForRetriedJob() {
         val job = JobStore.Job(
             "j_04", "failed", 20, "series_item",
