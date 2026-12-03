@@ -1,5 +1,6 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
@@ -76,6 +79,7 @@ fun ReaderScreen(
     var showShare by remember { mutableStateOf(false) }
     var focus by remember { mutableStateOf(false) }
 
+    BackHandler(enabled = focus) { focus = false }
     LaunchedEffect(listState, total) {
         snapshotFlow { listState.firstVisibleItemIndex }.collect { index ->
             onPosition(index.coerceIn(0, total - 1), total)
@@ -89,6 +93,7 @@ fun ReaderScreen(
         else -> isSystemInDarkTheme()
     }
     val scheme = if (dark) darkColorScheme() else lightColorScheme()
+    val readerTitle = stringResource(R.string.reader_title)
 
     MaterialTheme(
         colorScheme = scheme,
@@ -114,9 +119,10 @@ fun ReaderScreen(
             return@MaterialTheme
         }
         Scaffold(
+            modifier = Modifier.semantics { paneTitle = readerTitle },
             topBar = {
                 NfTopAppBar(
-                    title = stringResource(R.string.reader_title),
+                    title = readerTitle,
                     onBack = onBack,
                     actions = {
                         if (onEdit != null) {

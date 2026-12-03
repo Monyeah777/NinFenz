@@ -1,5 +1,8 @@
 package dev.ninfenz.mobile.ui
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -137,6 +140,21 @@ class ReaderScreenTest {
         compose.waitUntil(5_000) { positions.isNotEmpty() }
         assertEquals(0, positions.first().first)
         assertTrue(positions.first().second >= 4)
+    }
+
+    @Test
+    fun exposesPaneTitleForTalkBack() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {}
+                )
+            }
+        }
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "阅读")).assertExists()
     }
 
     @Test
