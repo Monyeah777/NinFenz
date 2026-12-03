@@ -121,6 +121,30 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun fiftyJobsIsTheLimitBoundary() {
+        fun jobs(n: Int) = (1..n).map { i ->
+            JobStore.Job(
+                "j_%03d".format(i), "queued", 0, "series_item",
+                buildJsonObject { put("id", "j_%03d".format(i)); put("state", "queued"); put("progress", 0) }
+            )
+        }
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = jobs(51)
+                )
+            }
+        }
+        compose.onNodeWithText("另有 1 条较早任务未显示").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("jobs_toggle_all").assertExists()
+    }
+
+    @Test
     fun emptyJobsShowHint() {
         val empty = SeriesStore.Series(
             id = "s0", title = "空系列", jobs = 0,
