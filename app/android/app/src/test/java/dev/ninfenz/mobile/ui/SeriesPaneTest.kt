@@ -177,6 +177,8 @@ class SeriesPaneTest {
         compose.onNodeWithText("任务状态").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("任务记录缺失：重跑一次系列会重新建任务").assertDoesNotExist()
         compose.onNodeWithText("还没有任务：先创建系列并跑一遍").assertDoesNotExist()
+        compose.onNodeWithTag("jobs_toggle_all").assertDoesNotExist()
+        compose.onNodeWithText("另有 5 条较早任务未显示").assertDoesNotExist()
     }
 
     @Test
