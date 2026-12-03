@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import dev.ninfenz.mobile.data.LibraryItem
 import dev.ninfenz.mobile.data.LibraryKind
@@ -65,6 +66,19 @@ class UnifiedLibraryScreenTest {
         compose.onAllNodesWithText("打开").onFirst().performClick()
         compose.waitForIdle()
         assertEquals("d_a", opened)
+    }
+
+    @Test
+    fun filterSummaryShowsActiveConditions() {
+        render()
+        compose.onNodeWithTag("library_filter_summary").assertDoesNotExist()
+        compose.onNodeWithTag("library_filter_会议").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("library_filter_summary").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("筛选：标签 会议").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("收藏").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("筛选：收藏 · 标签 会议").performScrollTo().assertIsDisplayed()
     }
 
     @Test

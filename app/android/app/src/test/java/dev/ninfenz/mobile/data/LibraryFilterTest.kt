@@ -54,6 +54,38 @@ class LibraryFilterTest {
     }
 
     @Test
+    fun facetsAreEmptyWhenNothingSelected() {
+        assertEquals(emptyList<LibraryFilter.FilterFacet>(), LibraryFilter.facets(null, false, emptySet(), false, "  "))
+    }
+
+    @Test
+    fun facetsFollowTypeThenFavoritesOrder() {
+        assertEquals(
+            listOf(
+                LibraryFilter.FilterFacet(LibraryFilter.FACET_KIND, LibraryKind.DRAFT.name),
+                LibraryFilter.FilterFacet(LibraryFilter.FACET_FAVORITES)
+            ),
+            LibraryFilter.facets(LibraryKind.DRAFT, true, emptySet(), false, "")
+        )
+    }
+
+    @Test
+    fun facetsDedupeTagsSortAndTrimQuery() {
+        val facets = LibraryFilter.facets(
+            null, false, listOf(" 会议 ", "客户", "会议", ""), true, "  客户  "
+        )
+        assertEquals(
+            listOf(
+                LibraryFilter.FilterFacet(LibraryFilter.FACET_TAG, "会议"),
+                LibraryFilter.FilterFacet(LibraryFilter.FACET_TAG, "客户"),
+                LibraryFilter.FilterFacet(LibraryFilter.FACET_ARCHIVED),
+                LibraryFilter.FilterFacet(LibraryFilter.FACET_QUERY, "客户")
+            ),
+            facets
+        )
+    }
+
+    @Test
     fun archivedExcludedByDefault() {
         val items = listOf(item("draft:a"), item("draft:b"))
         val archived = setOf("draft:b")

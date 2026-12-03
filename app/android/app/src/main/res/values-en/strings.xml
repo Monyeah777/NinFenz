@@ -2190,4 +2190,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="library_unified_show_archived">Show archived</string>
     <string name="library_unified_archive">Archive</string>
     <string name="library_unified_unarchive">Unarchive</string>
+    <string name="library_filter_summary">Filters: %1$s</string>
+    <string name="library_filter_sep">" · "</string>
+    <string name="library_filter_favorites">Favorites</string>
+    <string name="library_filter_tag">Tag %1$s</string>
+    <string name="library_filter_archived">With archived</string>
+    <string name="library_filter_query">Search "%1$s"</string>
 </resources>

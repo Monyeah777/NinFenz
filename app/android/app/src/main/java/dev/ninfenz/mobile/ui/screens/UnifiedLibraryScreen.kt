@@ -164,6 +164,34 @@ fun UnifiedLibraryScreen(
                     }
                 }
             }
+            val facets = remember(kind, favoritesOnly, selectedTags, showArchived, query) {
+                dev.ninfenz.mobile.data.LibraryFilter.facets(
+                    kind, favoritesOnly, selectedTags, showArchived, query
+                )
+            }
+            if (facets.isNotEmpty()) {
+                val sep = stringResource(R.string.library_filter_sep)
+                val parts = mutableListOf<String>()
+                for (facet in facets) {
+                    parts += when (facet.type) {
+                        dev.ninfenz.mobile.data.LibraryFilter.FACET_KIND ->
+                            kindLabel(LibraryKind.valueOf(facet.value))
+                        dev.ninfenz.mobile.data.LibraryFilter.FACET_FAVORITES ->
+                            stringResource(R.string.library_filter_favorites)
+                        dev.ninfenz.mobile.data.LibraryFilter.FACET_TAG ->
+                            stringResource(R.string.library_filter_tag, facet.value)
+                        dev.ninfenz.mobile.data.LibraryFilter.FACET_ARCHIVED ->
+                            stringResource(R.string.library_filter_archived)
+                        else -> stringResource(R.string.library_filter_query, facet.value)
+                    }
+                }
+                Text(
+                    stringResource(R.string.library_filter_summary, parts.joinToString(sep)),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("library_filter_summary")
+                )
+            }
             if (visible.isEmpty()) {
                 EmptyState(
                     stringResource(

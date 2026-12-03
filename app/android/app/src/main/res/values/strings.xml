@@ -2186,4 +2186,10 @@
     <string name="library_unified_show_archived">显示归档</string>
     <string name="library_unified_archive">归档</string>
     <string name="library_unified_unarchive">取消归档</string>
+    <string name="library_filter_summary">筛选：%1$s</string>
+    <string name="library_filter_sep">" · "</string>
+    <string name="library_filter_favorites">收藏</string>
+    <string name="library_filter_tag">标签 %1$s</string>
+    <string name="library_filter_archived">含归档</string>
+    <string name="library_filter_query">搜索「%1$s」</string>
 </resources>
