@@ -171,7 +171,7 @@ internal fun SeriesPane(
                     if (attempts > 0) {
                         Text(stringResource(R.string.series_job_attempts, attempts), style = NfType.meta)
                     }
-                    if (job.state == "failed" || job.state == "running") {
+                    if (job.state == "failed" || job.state == "running" || job.state == "paused") {
                         TextButton(
                             enabled = !busy,
                             onClick = { onResetJob(job.id) },

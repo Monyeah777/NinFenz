@@ -1,6 +1,7 @@
 package dev.ninfenz.mobile.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -227,6 +228,27 @@ class SeriesPaneTest {
             }
         }
         compose.onNodeWithText("j_05 · 排队中 · 0%").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun pausedJobCanBeReset() {
+        val job = JobStore.Job(
+            "j_07", "paused", 30, "series_item",
+            buildJsonObject { put("id", "j_07"); put("state", "paused"); put("progress", 30) }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job)
+                )
+            }
+        }
+        compose.onNodeWithTag("job_reset_j_07").performScrollTo().assertIsEnabled()
     }
 
     @Test
