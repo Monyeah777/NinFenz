@@ -297,6 +297,30 @@ class DraftEditorSession(
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
 
+    /**
+     * A6：带引用图片的导出——装配 markdown 后，把 image 块的 data-URI 追加到文末。
+     * 没有可展开的图片时行为与 exportMarkdown 完全一致（不产生额外内容）。
+     */
+    suspend fun exportMarkdownWithImages(
+        assetStore: AssetStore,
+        outDir: java.io.File
+    ): Pair<String?, String?> = try {
+        val (markdown, failed) = assemblePreview()
+        if (markdown == null) {
+            Pair(null, failed)
+        } else {
+            val images = AssetReferenceImages.expand(blockListOf(draft), assetStore)
+                .filter { it["type"].toString().contains("image") }
+                .mapNotNull { block -> block.textOrNull("text")?.takeIf { it.startsWith("![") } }
+            val withImages = if (images.isEmpty()) markdown else markdown + "\n\n" + images.joinToString("\n\n")
+            val title = draft.textOrNull("title") ?: "草稿"
+            store.exportMarkdown(withImages, title, outDir)
+            Pair(outDir.absolutePath, null)
+        }
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
     /** 导出交付预设；返回 (manifest 路径, 错误文案)。 */
     suspend fun exportPreset(preset: String, outDir: java.io.File): Pair<String?, String?> = try {
         val result = store.exportPreset(draft, preset, outDir)

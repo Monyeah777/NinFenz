@@ -787,7 +787,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assemblyBusy = true
                             assemblyError = null
                             assemblyNotice = null
-                            val (dir, failed) = session.exportMarkdown(exportsDir)
+                            val (dir, failed) = session.exportMarkdownWithImages(assetStore, exportsDir)
                             assemblyNotice = dir?.let {
                                 context.getString(R.string.assembly_pane_exported, it)
                             }
