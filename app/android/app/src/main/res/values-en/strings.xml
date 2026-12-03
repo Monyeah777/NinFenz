@@ -1997,4 +1997,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_merge_stats">%1$d blocks · %2$d taken from their side · %3$d kept from ours · %4$d conflicts</string>
     <string name="versions_merge_open">Open merged draft</string>
     <string name="versions_merge_close">Close</string>
+    <string name="assembly_section_bytes_kept">Bytes outside the target section are unchanged</string>
+    <string name="assembly_section_bytes_changed">Bytes outside the target section changed (this should not happen; please report)</string>
 </resources>

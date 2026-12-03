@@ -22,6 +22,7 @@ import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.DraftVersion
 import dev.ninfenz.mobile.data.MergeResult
+import dev.ninfenz.mobile.data.SectionRecompute
 import dev.ninfenz.mobile.data.DraftVariant
 import dev.ninfenz.mobile.data.EditorRecoveryStore
 import dev.ninfenz.mobile.data.QualityIssue
@@ -82,7 +83,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var assemblyError by remember { mutableStateOf<String?>(null) }
     var slotFills by remember { mutableStateOf<SlotFillResult?>(null) }
     var sectionOptions by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
-    var sectionResult by remember { mutableStateOf<String?>(null) }
+    var sectionRecompute by remember { mutableStateOf<SectionRecompute?>(null) }
     val exportsDir = remember { File(host.context.filesDir, "exports") }
     val styleStore = remember { StyleStore(host.context.filesDir) }
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
@@ -508,7 +509,9 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         }
                     },
                     sections = sectionOptions,
-                    sectionResult = sectionResult,
+                    sectionResult = sectionRecompute?.markdown,
+                    sectionDiff = sectionRecompute?.diff.orEmpty(),
+                    sectionOutsideUnchanged = sectionRecompute?.outsideUnchanged ?: true,
                     onRecomputeSection = { sectionId ->
                         scope.launch {
                             assemblyBusy = true
@@ -516,8 +519,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             val slots = slotFills?.fills
                                 ?.filter { it.text.isNotBlank() }
                                 ?.associate { it.slotId to it.text }
-                            val (markdown, failed) = session.assembleSection(sectionId, slots)
-                            sectionResult = markdown
+                            val (recompute, failed) = session.assembleSection(sectionId, slots)
+                            sectionRecompute = recompute
                             assemblyError = failed
                             assemblyBusy = false
                         }

@@ -6,6 +6,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.ninfenz.mobile.data.DiffSegment
+import dev.ninfenz.mobile.data.SectionDiff
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import org.junit.Assert.assertEquals
@@ -20,6 +22,53 @@ import org.robolectric.annotation.Config
 class AssemblyPaneTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun sectionDiffShowsChangesAndByteVerdict() {
+        val md = "# 成品" + "\n\n" + "## 开场" + "\n\n" + "新开场正文。"
+        compose.setContent {
+            NfTheme {
+                AssemblyPane(
+                    markdown = md,
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = {},
+                    onExport = {},
+                    sectionResult = md,
+                    sectionDiff = listOf(
+                        DiffSegment(SectionDiff.REMOVE, "旧开场正文。"),
+                        DiffSegment(SectionDiff.SAME, "## 收束"),
+                        DiffSegment(SectionDiff.ADD, "新开场正文。")
+                    ),
+                    sectionOutsideUnchanged = true
+                )
+            }
+        }
+        compose.onNodeWithText("目标节以外的字节保持不变").assertIsDisplayed()
+        compose.onNodeWithText("− 旧开场正文。", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("+ 新开场正文。", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun sectionDiffWarnsWhenOutsideBytesChanged() {
+        compose.setContent {
+            NfTheme {
+                AssemblyPane(
+                    markdown = "# 成品",
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = {},
+                    onExport = {},
+                    sectionResult = "# 成品",
+                    sectionDiff = listOf(DiffSegment(SectionDiff.ADD, "新正文")),
+                    sectionOutsideUnchanged = false
+                )
+            }
+        }
+        compose.onNodeWithText("目标节以外的字节发生变化（不应发生，请报告）").assertIsDisplayed()
+    }
 
     @Test
     fun emptyStateGenerates() {

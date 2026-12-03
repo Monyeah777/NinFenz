@@ -509,15 +509,25 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
-    /** B3：只重算一节（core 保证其余字节不变）；base 用本次装配的 markdown。 */
+    /**
+     * B3：只重算一节（core 保证其余字节不变）；base 用本次装配的 markdown。
+     * 返回新 markdown + 目标节新旧文本 + 行级 diff + 「节外字节未变」复核。
+     */
     suspend fun assembleSection(
         sectionId: String,
         slotValues: Map<String, String>? = null
-    ): Pair<String?, String?> = try {
+    ): Pair<SectionRecompute?, String?> = try {
         val assembled = store.assemble(draft, slotValues)
         val plan = assembled["plan"] as? JsonObject ?: error("装配缺 plan")
         val spec = assembled["spec"] as? JsonObject ?: error("装配缺 spec")
         val base = assembled["markdown"]?.jsonPrimitive?.contentOrNull ?: error("装配缺 markdown")
+        val section = (spec["sections"] as? JsonArray)
+            ?.mapNotNull { it as? JsonObject }
+            ?.firstOrNull { it["id"]?.jsonPrimitive?.contentOrNull == sectionId }
+            ?: error("spec 缺目标节：$sectionId")
+        val title = section["title"]?.jsonPrimitive?.contentOrNull ?: error("目标节缺 title")
+        val level = (spec["heading_level"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 2
+        val heading = "#".repeat(level) + " " + title
         val slotIds = (spec["slots"] as? JsonArray)
             ?.mapNotNull { (it as? JsonObject)?.get("id")?.jsonPrimitive?.contentOrNull }
             ?: emptyList()
@@ -528,7 +538,19 @@ class DraftEditorSession(
             .toMap()
             .plus(slotValues ?: emptyMap())
         val result = store.assembleBlock(plan, spec, inputs, base, sectionId)
-        Pair(result["markdown"]?.jsonPrimitive?.contentOrNull, null)
+        val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull ?: error("装配缺 markdown")
+        val beforeText = MarkdownSection.slice(base, heading, level)
+        val afterText = MarkdownSection.slice(markdown, heading, level)
+        Pair(
+            SectionRecompute(
+                markdown = markdown,
+                before = beforeText,
+                after = afterText,
+                diff = SectionDiff.lineDiff(beforeText.orEmpty(), afterText.orEmpty()),
+                outsideUnchanged = MarkdownSection.outsideEqual(base, markdown, heading, level)
+            ),
+            null
+        )
     } catch (t: Throwable) {
         Pair(null, t.message ?: t.javaClass.simpleName)
     }

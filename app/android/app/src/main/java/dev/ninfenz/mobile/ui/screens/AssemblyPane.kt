@@ -17,6 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.ui.components.MarkdownPreview
@@ -43,6 +47,8 @@ internal fun AssemblyPane(
     onInsertFills: () -> Unit = {},
     sections: List<Pair<String, String>> = emptyList(),
     sectionResult: String? = null,
+    sectionDiff: List<dev.ninfenz.mobile.data.DiffSegment> = emptyList(),
+    sectionOutsideUnchanged: Boolean = true,
     onRecomputeSection: (String) -> Unit = {}
 ) {
     Column(
@@ -93,9 +99,53 @@ internal fun AssemblyPane(
                 Text(stringResource(R.string.assembly_section_recompute, title))
             }
         }
-        sectionResult?.let { text ->
+        if (sectionDiff.isNotEmpty()) {
             Text(stringResource(R.string.assembly_section_result), style = NfType.itemTitle)
-            Text(text, style = NfType.body)
+            Text(
+                stringResource(
+                    if (sectionOutsideUnchanged) {
+                        R.string.assembly_section_bytes_kept
+                    } else {
+                        R.string.assembly_section_bytes_changed
+                    }
+                ),
+                style = NfType.meta,
+                color = if (sectionOutsideUnchanged) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.error
+                }
+            )
+            val addColor = MaterialTheme.colorScheme.primaryContainer
+            val removeColor = MaterialTheme.colorScheme.errorContainer
+            Text(
+                buildAnnotatedString {
+                    sectionDiff.forEach { segment ->
+                        val background = when (segment.op) {
+                            dev.ninfenz.mobile.data.SectionDiff.ADD -> addColor
+                            dev.ninfenz.mobile.data.SectionDiff.REMOVE -> removeColor
+                            else -> Color.Transparent
+                        }
+                        withStyle(SpanStyle(background = background)) {
+                            append(
+                                when (segment.op) {
+                                    dev.ninfenz.mobile.data.SectionDiff.ADD -> "+ "
+                                    dev.ninfenz.mobile.data.SectionDiff.REMOVE -> "− "
+                                    else -> "  "
+                                }
+                            )
+                            append(segment.text)
+                        }
+                        append("\n")
+                    }
+                },
+                style = NfType.body
+            )
+        } else {
+            sectionResult?.let { text ->
+                Text(stringResource(R.string.assembly_section_result), style = NfType.itemTitle)
+                Text(text, style = NfType.body)
+            }
         }
         TextButton(
             onClick = onAutoFill,

@@ -1993,4 +1993,6 @@
     <string name="versions_merge_stats">%1$d 块 · 采纳对方 %2$d · 保留当前 %3$d · 冲突 %4$d</string>
     <string name="versions_merge_open">打开合并稿</string>
     <string name="versions_merge_close">关闭</string>
+    <string name="assembly_section_bytes_kept">目标节以外的字节保持不变</string>
+    <string name="assembly_section_bytes_changed">目标节以外的字节发生变化（不应发生，请报告）</string>
 </resources>
