@@ -61,8 +61,10 @@ class SlotFiller(private val bridge: CoreBridge = Core.bridge) {
                 text = blocks.getOrNull(index)?.let { (it["text"] as? JsonPrimitive)?.contentOrNull }.orEmpty()
             )
         }
+        // 没有取到块文本的映射不算「已填」，避免空槽被当成自动填成功。
+        val usable = fills.filter { it.text.isNotBlank() }
         return SlotFillResult(
-            fills = fills,
+            fills = usable,
             coverage = result["coverage"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0,
             exceptions = (result["exceptions"] as? JsonArray)?.size ?: 0
         )

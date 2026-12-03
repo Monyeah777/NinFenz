@@ -28,6 +28,11 @@ private class SlotFakeBridge : CoreBridge {
                     put("from_index", 1); put("from_title", "背景")
                     put("to_id", "SLT-01"); put("to_name", "背景")
                     put("confidence", 92); put("rationale", "标题匹配")
+                },
+                buildJsonObject {
+                    put("from_index", 99); put("from_title", "缺失")
+                    put("to_id", "SLT-02"); put("to_name", "目标")
+                    put("confidence", 60); put("rationale", "越界")
                 }
             )))
         })
@@ -50,6 +55,8 @@ class SlotFillerTest {
         assertEquals("雨夜。", result.fills[0].text)
         assertEquals(100, result.coverage)
         assertTrue(result.accepted)
+        // 越界 from_index 取不到文本的映射被丢弃，不算自动填成功
+        assertEquals(1, result.fills.size)
     }
 
     @Test
