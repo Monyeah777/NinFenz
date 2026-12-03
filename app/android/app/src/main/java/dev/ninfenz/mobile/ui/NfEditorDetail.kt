@@ -41,6 +41,8 @@ import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
 import dev.ninfenz.mobile.ui.screens.AssetPane
 import dev.ninfenz.mobile.ui.screens.FindPane
+import dev.ninfenz.mobile.ui.screens.FindPaneState
+import dev.ninfenz.mobile.ui.screens.FindPaneStateSaver
 import dev.ninfenz.mobile.ui.screens.GuidePane
 import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.screens.SeriesPane
@@ -98,6 +100,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
         styles = withContext(Dispatchers.IO) { styleStore.list() }
     }
     var suggestion by remember { mutableStateOf<SuggestionDraft?>(null) }
+    var findState by rememberSaveable(draftId, stateSaver = FindPaneStateSaver) { mutableStateOf(FindPaneState()) }
     var guideNotice by remember { mutableStateOf<String?>(null) }
     var guideError by remember { mutableStateOf<String?>(null) }
     var suggestBusy by remember { mutableStateOf(false) }
@@ -508,7 +511,9 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     onReplaceAll = { query, replacement, regex, ignoreCase, wholeWord ->
                         session.replaceAll(query, replacement, regex, ignoreCase, wholeWord)
                     },
-                    onSetHeadingLevel = { level -> session.setAllHeadingLevels(level) }
+                    onSetHeadingLevel = { level -> session.setAllHeadingLevels(level) },
+                    initialState = findState,
+                    onStateChange = { findState = it }
                 )
             },
             assemblyPane = {

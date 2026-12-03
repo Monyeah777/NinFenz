@@ -36,6 +36,30 @@ import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 import kotlinx.serialization.json.JsonObject
 
+/** A12 查找面板状态：由编辑器持有（rememberSaveable），切走再回来不丢查询。 */
+data class FindPaneState(
+    val query: String = "",
+    val replacement: String = "",
+    val regex: Boolean = false,
+    val caseSensitive: Boolean = false,
+    val wholeWord: Boolean = false
+)
+
+/** 进程死亡恢复用的 Saver（5 个基本值，不引入 Parcelable）。 */
+internal val FindPaneStateSaver: androidx.compose.runtime.saveable.Saver<FindPaneState, Any> =
+    androidx.compose.runtime.saveable.listSaver(
+        save = { listOf(it.query, it.replacement, it.regex, it.caseSensitive, it.wholeWord) },
+        restore = {
+            FindPaneState(
+                query = it[0] as String,
+                replacement = it[1] as String,
+                regex = it[2] as Boolean,
+                caseSensitive = it[3] as Boolean,
+                wholeWord = it[4] as Boolean
+            )
+        }
+    )
+
 /**
  * A12 查找/替换面板：跨块查找、正则、全部替换、批量统一标题层级。
  * 匹配在本地即时计算；替换进撤销栈并触发自动保存。
@@ -44,13 +68,18 @@ import kotlinx.serialization.json.JsonObject
 internal fun FindPane(
     blocks: List<JsonObject>,
     onReplaceAll: (query: String, replacement: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Int,
-    onSetHeadingLevel: (level: Int) -> Int
+    onSetHeadingLevel: (level: Int) -> Int,
+    initialState: FindPaneState = FindPaneState(),
+    onStateChange: (FindPaneState) -> Unit = {}
 ) {
-    var query by remember { mutableStateOf("") }
-    var replacement by remember { mutableStateOf("") }
-    var regex by remember { mutableStateOf(false) }
-    var caseSensitive by remember { mutableStateOf(false) }
-    var wholeWord by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf(initialState.query) }
+    var replacement by remember { mutableStateOf(initialState.replacement) }
+    var regex by remember { mutableStateOf(initialState.regex) }
+    var caseSensitive by remember { mutableStateOf(initialState.caseSensitive) }
+    var wholeWord by remember { mutableStateOf(initialState.wholeWord) }
+    androidx.compose.runtime.LaunchedEffect(query, replacement, regex, caseSensitive, wholeWord) {
+        onStateChange(FindPaneState(query, replacement, regex, caseSensitive, wholeWord))
+    }
     var notice by remember { mutableStateOf<String?>(null) }
     var levelMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current

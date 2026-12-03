@@ -1,16 +1,20 @@
 package dev.ninfenz.mobile.ui
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import dev.ninfenz.mobile.ui.screens.FindPane
+import dev.ninfenz.mobile.ui.screens.FindPaneState
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,6 +70,37 @@ class FindPaneTest {
         compose.onNodeWithText("匹配 2 处").assertIsDisplayed()
         compose.onNodeWithTag("find_whole_word").performClick()
         compose.waitForIdle()
+        compose.onNodeWithText("匹配 1 处").assertIsDisplayed()
+    }
+
+    @Test
+    fun queryAndOptionsSurvivePaneRemount() {
+        val state = mutableStateOf(FindPaneState())
+        val visible = mutableStateOf(true)
+        compose.setContent {
+            NfTheme {
+                if (visible.value) {
+                    FindPane(
+                        blocks = listOf(block("b_01", "cat category")),
+                        onReplaceAll = { _, _, _, _, _ -> 0 },
+                        onSetHeadingLevel = { 0 },
+                        initialState = state.value,
+                        onStateChange = { state.value = it }
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.onNodeWithTag("find_whole_word").performClick()
+        compose.waitForIdle()
+        assertTrue("查询应回传给编辑器", state.value.query == "cat")
+        assertTrue("全词勾选应回传", state.value.wholeWord)
+
+        visible.value = false
+        compose.waitForIdle()
+        visible.value = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_query").assertTextContains("cat")
         compose.onNodeWithText("匹配 1 处").assertIsDisplayed()
     }
 }
