@@ -32,6 +32,7 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
             prefs = prefs.copy(fontScale = scale)
             states.save(prefs)
         },
+        onEdit = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Editor(draftId)) },
         onBack = { host.back() }
     )
 }

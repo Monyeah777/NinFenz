@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,12 +31,18 @@ fun ReaderScreen(
     markdown: String,
     state: ReaderState,
     onFontScale: (Int) -> Unit,
+    onEdit: (() -> Unit)? = null,
     onBack: () -> Unit
 ) {
     NfScaffold(
         title = stringResource(R.string.reader_title),
         onBack = onBack,
         actions = {
+            if (onEdit != null) {
+                TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.editor_title))
+                }
+            }
             IconButton(onClick = { onFontScale((state.fontScale - 10).coerceAtLeast(80)) }, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.reader_font_smaller))
             }

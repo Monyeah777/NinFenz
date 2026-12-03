@@ -1,0 +1,346 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.EditorSaveState
+import dev.ninfenz.mobile.data.EditorState
+import dev.ninfenz.mobile.data.blockId
+import dev.ninfenz.mobile.data.text
+import dev.ninfenz.mobile.data.type
+import dev.ninfenz.mobile.ui.components.NfTopAppBar
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+import kotlinx.serialization.json.JsonObject
+
+/** nf-draft/1 支持的 10 种块类型（顺序即斜杠命令顺序）。 */
+object BlockTypes {
+    val ALL = listOf(
+        "heading", "paragraph", "list", "quote", "code",
+        "table", "image", "math", "diagram", "divider"
+    )
+
+    fun label(type: String): Int = when (type) {
+        "heading" -> R.string.block_type_heading
+        "paragraph" -> R.string.block_type_paragraph
+        "list" -> R.string.block_type_list
+        "quote" -> R.string.block_type_quote
+        "code" -> R.string.block_type_code
+        "table" -> R.string.block_type_table
+        "image" -> R.string.block_type_image
+        "math" -> R.string.block_type_math
+        "diagram" -> R.string.block_type_diagram
+        "divider" -> R.string.block_type_divider
+        else -> R.string.block_type_paragraph
+    }
+}
+
+/**
+ * A4 块编辑器（MVP）：块列表 + 编辑 + 插入/删除/移动/改类型 + 撤销/重做 + 自动保存/恢复。
+ * 正文块由 DraftEditorSession 持有，core 只在保存时归一化（digest/校验）。
+ */
+@Composable
+fun BlockEditorScreen(
+    state: EditorState,
+    onBack: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onInsert: (type: String, index: Int) -> Unit,
+    onDelete: (String) -> Unit,
+    onMove: (String, Int) -> Unit,
+    onChangeType: (String, String) -> Unit,
+    onSlash: (String, String) -> Unit,
+    onTextChange: (String, String) -> Unit,
+    onBeginEdit: (String) -> Unit,
+    onEndEdit: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics { paneTitle = state.title; traversalIndex = 0f }
+    ) {
+        NfTopAppBar(
+            title = state.title,
+            onBack = onBack,
+            actions = {
+                TextButton(
+                    onClick = onUndo,
+                    enabled = state.canUndo,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text(stringResource(R.string.editor_undo)) }
+                TextButton(
+                    onClick = onRedo,
+                    enabled = state.canRedo,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text(stringResource(R.string.editor_redo)) }
+            }
+        )
+        EditorStatus(state)
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .imePadding()
+                .semantics { traversalIndex = 1f },
+            contentPadding = PaddingValues(horizontal = NfSpacing.page, vertical = NfSpacing.m),
+            verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+        ) {
+            itemsIndexed(state.blocks, key = { _, block -> block.blockId() }) { index, block ->
+                BlockRow(
+                    index = index,
+                    block = block,
+                    blockCount = state.blocks.size,
+                    onDelete = onDelete,
+                    onInsert = onInsert,
+                    onMove = onMove,
+                    onChangeType = onChangeType,
+                    onSlash = onSlash,
+                    onTextChange = onTextChange,
+                    onBeginEdit = onBeginEdit,
+                    onEndEdit = onEndEdit
+                )
+            }
+            item {
+                TextButton(
+                    onClick = { onInsert("paragraph", state.blocks.size) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Spacer(Modifier.width(NfSpacing.s))
+                    Text(stringResource(R.string.editor_add_block))
+                }
+            }
+            item {
+                Text(
+                    stringResource(R.string.editor_slash_hint),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = NfSpacing.s)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditorStatus(state: EditorState) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = NfSpacing.page),
+        verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+    ) {
+        if (state.recovered) {
+            Notice(stringResource(R.string.editor_recovered), Tone.INFO)
+        }
+        val failed = state.save as? EditorSaveState.Failed
+        val text = when (state.save) {
+            EditorSaveState.Clean -> stringResource(R.string.editor_save_clean)
+            EditorSaveState.Dirty -> stringResource(R.string.editor_save_dirty)
+            EditorSaveState.Saving -> stringResource(R.string.editor_save_saving)
+            EditorSaveState.Saved -> stringResource(R.string.editor_save_saved, state.blocks.size)
+            is EditorSaveState.Failed -> stringResource(R.string.editor_save_failed, failed?.message.orEmpty())
+        }
+        Text(
+            text,
+            style = NfType.meta,
+            color = if (failed != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        )
+    }
+}
+
+@Composable
+private fun BlockRow(
+    index: Int,
+    block: JsonObject,
+    blockCount: Int,
+    onDelete: (String) -> Unit,
+    onInsert: (String, Int) -> Unit,
+    onMove: (String, Int) -> Unit,
+    onChangeType: (String, String) -> Unit,
+    onSlash: (String, String) -> Unit,
+    onTextChange: (String, String) -> Unit,
+    onBeginEdit: (String) -> Unit,
+    onEndEdit: () -> Unit
+) {
+    val id = block.blockId()
+    val type = block.type()
+    val text = block.text()
+    var typeMenu by remember(id) { mutableStateOf(false) }
+    var actionMenu by remember(id) { mutableStateOf(false) }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box {
+                TextButton(
+                    onClick = { typeMenu = true },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        stringResource(BlockTypes.label(type)),
+                        style = NfType.label
+                    )
+                }
+                DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
+                    BlockTypes.ALL.forEach { candidate ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(BlockTypes.label(candidate))) },
+                            onClick = {
+                                typeMenu = false
+                                if (candidate != type) onChangeType(id, candidate)
+                            }
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Box {
+                IconButton(
+                    onClick = { actionMenu = true },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.editor_block_actions)
+                    )
+                }
+                DropdownMenu(expanded = actionMenu, onDismissRequest = { actionMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.editor_move_up)) },
+                        enabled = index > 0,
+                        onClick = { actionMenu = false; onMove(id, index - 1) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.editor_move_down)) },
+                        enabled = index < blockCount - 1,
+                        onClick = { actionMenu = false; onMove(id, index + 1) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.editor_insert_above)) },
+                        onClick = { actionMenu = false; onInsert("paragraph", index) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.editor_insert_below)) },
+                        onClick = { actionMenu = false; onInsert("paragraph", index + 1) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.editor_delete_block)) },
+                        enabled = blockCount > 1,
+                        onClick = { actionMenu = false; onDelete(id) }
+                    )
+                }
+            }
+        }
+        if (type == "divider") {
+            val dividerLabel = stringResource(R.string.block_type_divider)
+            HorizontalDivider(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = NfSpacing.s)
+                    .semantics { contentDescription = dividerLabel }
+            )
+        } else {
+            Box {
+                val hint = when (type) {
+                    "code" -> stringResource(R.string.editor_hint_code)
+                    "table" -> stringResource(R.string.editor_hint_table)
+                    "image" -> stringResource(R.string.editor_hint_image)
+                    "math" -> stringResource(R.string.editor_hint_math)
+                    "diagram" -> stringResource(R.string.editor_hint_diagram)
+                    else -> null
+                }
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { next -> onTextChange(id, next) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("block_text_$id")
+                        .onFocusChanged { focus ->
+                            if (focus.isFocused) onBeginEdit(id) else onEndEdit()
+                        },
+                    textStyle = styleFor(type),
+                    placeholder = hint?.let { { Text(it) } },
+                    minLines = minLinesFor(type),
+                    maxLines = Int.MAX_VALUE,
+                    singleLine = type == "heading",
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = if (type == "heading") ImeAction.Done else ImeAction.Default
+                    ),
+                    shape = MaterialTheme.shapes.medium
+                )
+                DropdownMenu(
+                    expanded = text == "/",
+                    onDismissRequest = { onTextChange(id, "") }
+                ) {
+                    BlockTypes.ALL.forEach { candidate ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(BlockTypes.label(candidate))) },
+                            onClick = { onSlash(id, candidate) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun styleFor(type: String) = when (type) {
+    "heading" -> NfType.sectionTitle
+    "code", "table", "math", "diagram" -> NfType.mono
+    "quote" -> NfType.bodyLong
+    else -> NfType.body
+}
+
+private fun minLinesFor(type: String) = when (type) {
+    "code", "table" -> 3
+    "heading" -> 1
+    else -> 2
+}

@@ -1,31 +1,53 @@
 package dev.ninfenz.mobile.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.DraftCatalog
 import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.QuickSession
 import dev.ninfenz.mobile.ui.screens.QuickScreen
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 
 @Composable
 internal fun NfQuickDetail(host: NfShellHost) {
     val session = remember { QuickSession(DraftStore(host.context.filesDir)) }
     val state by session.state.collectAsState()
     val scope = rememberCoroutineScope()
+    val library = remember { DraftCatalog(host.context.filesDir) }
+    var recent by remember { mutableStateOf(emptyList<DraftSummary>()) }
+    LaunchedEffect(state) {
+        recent = withContext(Dispatchers.IO) { library.recent() }
+    }
     val defaultTitle = stringResource(R.string.quick_default_title)
     QuickScreen(
         state = state,
         onRun = { text -> scope.launch { session.run(defaultTitle, text) } },
         onReset = { session.reset() },
         onOpenReader = { draft ->
-            val id = draft["id"]?.toString()?.trim('"')
+            val id = draft.idString()
             if (!id.isNullOrBlank()) host.open(dev.ninfenz.mobile.ui.shell.Detail.Reader(id))
         },
+        onEdit = { draft ->
+            val id = draft.idString()
+            if (!id.isNullOrBlank()) host.open(dev.ninfenz.mobile.ui.shell.Detail.Editor(id))
+        },
+        recentDrafts = recent,
+        onOpenDraft = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Editor(id)) },
         onBack = { host.back() }
     )
 }
+
+private fun JsonObject.idString(): String? = (this["id"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull

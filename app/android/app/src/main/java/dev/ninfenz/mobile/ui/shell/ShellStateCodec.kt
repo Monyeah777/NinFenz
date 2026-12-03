@@ -25,6 +25,7 @@ object ShellStateCodec {
             Detail.NfDocMerge -> "NfDocMerge"
             Detail.Quick -> "Quick"
             is Detail.Reader -> "Reader"
+            is Detail.Editor -> "Editor"
             Detail.Pro -> "Pro"
             is Detail.Patch -> "Patch"
             is Detail.Project -> "Project"
@@ -44,6 +45,7 @@ object ShellStateCodec {
             is Detail.Flow -> d.id
             is Detail.Pack -> d.id
             is Detail.Reader -> d.draftId
+            is Detail.Editor -> d.draftId
             is Detail.Patch -> d.projectId ?: ""
             else -> ""
         }
@@ -78,6 +80,7 @@ object ShellStateCodec {
             "NfDocMerge" -> Detail.NfDocMerge
             "Quick" -> Detail.Quick
             "Reader" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Reader(it) }
+            "Editor" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Editor(it) }
             "Pro" -> Detail.Pro
             "Patch" -> Detail.Patch(values.getOrNull(2)?.takeIf { it.isNotBlank() })
             "Project" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Project(it) }

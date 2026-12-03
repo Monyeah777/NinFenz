@@ -55,6 +55,9 @@ PYTHONPATH=app/cli python -m nf_app dev schema show --name nf-draft
 python app/scripts/offline_e2e.py
 ```
 
+Android 端（`:app`）的 A4 块编辑器接在 Quick/最近草稿之后：正文块以 `nf-draft/1` 落盘，
+编辑即时、保存防抖、进程被杀可恢复；只编辑草稿正文块，不提供通用 Markdown/IDE 能力（见「边界」）。
+
 ## 边界（不做什么）
 
 - 不复制仓库内容真源（`01`–`07`/`03`/`04`/`05`/`protocol`）；只按 ID+digest 引用。

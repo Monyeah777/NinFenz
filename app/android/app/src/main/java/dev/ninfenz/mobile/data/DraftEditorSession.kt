@@ -1,0 +1,397 @@
+package dev.ninfenz.mobile.data
+
+import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+/** 编辑器保存状态（UI 只读；不落盘）。 */
+sealed interface EditorSaveState {
+    data object Clean : EditorSaveState
+    data object Dirty : EditorSaveState
+    data object Saving : EditorSaveState
+    data object Saved : EditorSaveState
+    data class Failed(val message: String) : EditorSaveState
+}
+
+/** 块编辑器渲染所需的纯数据快照（正文块来自 nf-draft/1，结构真源仍是 spec）。 */
+data class EditorState(
+    val draftId: String,
+    val title: String,
+    val blocks: List<JsonObject>,
+    val save: EditorSaveState = EditorSaveState.Clean,
+    val canUndo: Boolean = false,
+    val canRedo: Boolean = false,
+    val recovered: Boolean = false
+)
+
+/**
+ * 编辑恢复日志：每次本地修改立刻写 `drafts/<id>/edit-recovery.json`；
+ * 保存成功即删除。进程被杀后下次打开可恢复到最后一笔本地修改，
+ * 不依赖「草稿文件刚好写完」这一时序。
+ */
+class EditorRecoveryStore(private val filesDir: File) {
+    companion object {
+        const val SCHEMA = "nf-editor-recovery/1"
+    }
+
+    fun file(draftId: String): File = File(File(File(filesDir, "drafts"), draftId), "edit-recovery.json")
+
+    fun save(draft: JsonObject) {
+        val id = draft.textOrNull("id") ?: return
+        val payload = buildJsonObject {
+            put("schema", SCHEMA)
+            put("draft", draft)
+        }
+        AtomicFiles.writeText(file(id), payload.toString())
+    }
+
+    fun load(draftId: String): JsonObject? {
+        val f = file(draftId)
+        if (!f.isFile) return null
+        return runCatching {
+            val root = Json.parseToJsonElement(f.readText(Charsets.UTF_8)).jsonObject
+            if (root.textOrNull("schema") != SCHEMA) return null
+            root["draft"] as? JsonObject
+        }.getOrNull()
+    }
+
+    fun clear(draftId: String) {
+        val f = file(draftId)
+        if (f.isFile) f.delete()
+        val backup = File(f.parentFile, f.name + ".bak")
+        if (backup.isFile) backup.delete()
+    }
+}
+
+/**
+ * 块编辑器会话：所有编辑先改本地 JSON（正文块），再按需经 core 归一化。
+ *
+ * 为什么不逐键调 core：`draft-block-op` 会校验并重算 digest，逐键调用会把输入延迟
+ * 绑到 FFI + 落盘上；这里改为「本地即时 + 防抖 reconcile」，撤销/重做也复用同一条路径。
+ * 结构真源仍是 nf-md-spec：本类只动 draft.blocks，不复制章节/槽位。
+ */
+class DraftEditorSession(
+    private val store: DraftStore,
+    private val recovery: EditorRecoveryStore,
+    private val scope: CoroutineScope,
+    private val debounceMs: Long = 600,
+    private val historyLimit: Int = 100,
+    /** 恢复日志写盘用 IO；测试可换 Unconfined 以获得确定性。 */
+    private val journalDispatcher: CoroutineDispatcher = Dispatchers.IO
+) {
+    private val _state = MutableStateFlow<EditorState?>(null)
+    val state: StateFlow<EditorState?> = _state.asStateFlow()
+
+    private var draftId: String = ""
+    private var base: JsonObject = JsonObject(emptyMap())
+    private var draft: JsonObject = JsonObject(emptyMap())
+    private val undo = ArrayDeque<JsonObject>()
+    private val redo = ArrayDeque<JsonObject>()
+    private var revision = 0
+    private var editBlock: String? = null
+    private var editStart: JsonObject? = null
+    private var saveJob: Job? = null
+    private var journalJob: Job? = null
+    private var recovered = false
+    private var saveState: EditorSaveState = EditorSaveState.Clean
+    private val mutex = Mutex()
+
+    /** 载入草稿；恢复日志优先于落盘文件（只差 digest 时视为已保存）。 */
+    fun open(draftId: String): Boolean {
+        val disk = store.load(draftId) ?: return false
+        this.draftId = draftId
+        base = disk
+        val pending = recovery.load(draftId)
+        if (pending != null && !sameContent(disk, pending)) {
+            draft = pending
+            recovered = true
+            revision = 1
+            saveState = EditorSaveState.Dirty
+        } else {
+            draft = disk
+            recovered = false
+            saveState = EditorSaveState.Clean
+            if (pending != null) recovery.clear(draftId)
+        }
+        undo.clear()
+        redo.clear()
+        emit()
+        return true
+    }
+
+    fun block(id: String): JsonObject? = blockListOf(draft).firstOrNull { it.blockId() == id }
+
+    /** 聚焦即登记一次撤销点；真正落撤销栈要等第一笔文字改动（避免空撤销）。 */
+    fun beginTextEdit(id: String) {
+        if (editBlock == id) return
+        editBlock = id
+        editStart = draft
+    }
+
+    fun endTextEdit() {
+        editBlock = null
+        editStart = null
+    }
+
+    fun setText(id: String, text: String) {
+        val blocks = blockListOf(draft).toMutableList()
+        val pos = blocks.indexOfFirst { it.blockId() == id }
+        if (pos < 0) return
+        val current = blocks[pos]
+        if (current.text() == text) return
+        if (editBlock == id && editStart != null) {
+            pushUndo(editStart!!)
+            editStart = null
+        }
+        blocks[pos] = JsonObject(current.toMutableMap().apply { this["text"] = JsonPrimitive(text) })
+        replaceBlocks(blocks)
+    }
+
+    fun insertBlock(type: String, index: Int) {
+        val blocks = blockListOf(draft).toMutableList()
+        val at = index.coerceIn(0, blocks.size)
+        pushUndo(draft)
+        blocks.add(at, newBlock(type, blocks))
+        replaceBlocks(blocks)
+    }
+
+    fun deleteBlock(id: String) {
+        val blocks = blockListOf(draft).toMutableList()
+        if (blocks.size <= 1) return
+        val pos = blocks.indexOfFirst { it.blockId() == id }
+        if (pos < 0) return
+        pushUndo(draft)
+        blocks.removeAt(pos)
+        replaceBlocks(blocks)
+    }
+
+    fun moveBlock(id: String, to: Int) {
+        val blocks = blockListOf(draft).toMutableList()
+        val pos = blocks.indexOfFirst { it.blockId() == id }
+        if (pos < 0) return
+        val target = to.coerceIn(0, blocks.size - 1)
+        if (target == pos) return
+        pushUndo(draft)
+        blocks.add(target, blocks.removeAt(pos))
+        replaceBlocks(blocks)
+    }
+
+    /** 改类型保留文字（块头菜单用）。 */
+    fun changeType(id: String, type: String) {
+        val blocks = blockListOf(draft).toMutableList()
+        val pos = blocks.indexOfFirst { it.blockId() == id }
+        if (pos < 0 || blocks[pos].type() == type) return
+        pushUndo(draft)
+        blocks[pos] = typed(blocks[pos], type)
+        replaceBlocks(blocks)
+    }
+
+    /** 斜杠命令：一次撤销点内同时改类型并清空触发文本。 */
+    fun slashCommand(id: String, type: String) {
+        val blocks = blockListOf(draft).toMutableList()
+        val pos = blocks.indexOfFirst { it.blockId() == id }
+        if (pos < 0) return
+        pushUndo(draft)
+        val cleared = typed(blocks[pos], type).toMutableMap()
+        cleared["text"] = JsonPrimitive("")
+        blocks[pos] = JsonObject(cleared)
+        replaceBlocks(blocks)
+    }
+
+    suspend fun undo(): Boolean {
+        if (undo.isEmpty()) return false
+        redo.addLast(draft)
+        draft = undo.removeLast()
+        revision++
+        saveState = EditorSaveState.Dirty
+        journal()
+        emit()
+        flush()
+        return true
+    }
+
+    suspend fun redo(): Boolean {
+        if (redo.isEmpty()) return false
+        undo.addLast(draft)
+        while (undo.size > historyLimit) undo.removeFirst()
+        draft = redo.removeLast()
+        revision++
+        saveState = EditorSaveState.Dirty
+        journal()
+        emit()
+        flush()
+        return true
+    }
+
+    /** 把本地 draft 收敛到已落盘状态：删除 → 插入/更新 → 排序；无差异时不调 core。 */
+    suspend fun flush() {
+        mutex.withLock {
+            val target = draft
+            if (sameContent(base, target)) {
+                markSaved()
+                return
+            }
+            saveState = EditorSaveState.Saving
+            emit()
+            val startRevision = revision
+            try {
+                var working = base
+                val targetBlocks = blockListOf(target)
+                val targetIds = targetBlocks.map { it.blockId() }
+                blockListOf(working).map { it.blockId() }.forEach { id ->
+                    if (id !in targetIds) working = store.blockOp(working, "delete", blockId = id)
+                }
+                targetBlocks.forEachIndexed { index, block ->
+                    val id = block.blockId()
+                    val pos = blockListOf(working).indexOfFirst { it.blockId() == id }
+                    working = if (pos < 0) {
+                        store.blockOp(working, "insert", block = block, index = index)
+                    } else if (blockListOf(working)[pos] != block) {
+                        store.blockOp(working, "update", block = block, blockId = id)
+                    } else {
+                        working
+                    }
+                }
+                targetIds.forEachIndexed { index, id ->
+                    val current = blockListOf(working).map { it.blockId() }
+                    if (current.getOrNull(index) != id) {
+                        working = store.blockOp(working, "move", blockId = id, index = index)
+                    }
+                }
+                base = working
+                if (revision == startRevision) {
+                    draft = working
+                    markSaved()
+                } else {
+                    // 保存期间又编辑过：保留本地，下一轮 reconcile 收敛。
+                    saveState = EditorSaveState.Dirty
+                    emit()
+                }
+            } catch (t: Throwable) {
+                saveState = EditorSaveState.Failed(t.message ?: t.javaClass.simpleName)
+                emit()
+            }
+        }
+    }
+
+    fun close() {
+        saveJob?.cancel()
+        journalJob?.cancel()
+        editBlock = null
+        editStart = null
+    }
+
+    private fun replaceBlocks(blocks: List<JsonObject>) {
+        draft = JsonObject(draft.toMutableMap().apply { this["blocks"] = JsonArray(blocks) })
+        revision++
+        saveState = EditorSaveState.Dirty
+        journal()
+        scheduleSave()
+        emit()
+    }
+
+    private fun pushUndo(snapshot: JsonObject) {
+        undo.addLast(snapshot)
+        while (undo.size > historyLimit) undo.removeFirst()
+        redo.clear()
+    }
+
+    private fun journal() {
+        val snapshot = draft
+        journalJob?.cancel()
+        journalJob = scope.launch(journalDispatcher) { runCatching { recovery.save(snapshot) } }
+    }
+
+    private fun scheduleSave() {
+        saveJob?.cancel()
+        if (debounceMs <= 0) return
+        saveJob = scope.launch {
+            delay(debounceMs)
+            flush()
+        }
+    }
+
+    private fun markSaved() {
+        saveState = EditorSaveState.Saved
+        recovered = false
+        recovery.clear(draftId)
+        emit()
+    }
+
+    private fun emit() {
+        _state.value = EditorState(
+            draftId = draftId,
+            title = draft.textOrNull("title").orEmpty(),
+            blocks = blockListOf(draft),
+            save = saveState,
+            canUndo = undo.isNotEmpty(),
+            canRedo = redo.isNotEmpty(),
+            recovered = recovered
+        )
+    }
+
+    private fun newBlock(type: String, existing: List<JsonObject>): JsonObject {
+        val used = existing.map { it.blockId() }.toSet()
+        var n = existing.size + 1
+        var id = "b_" + n.toString().padStart(2, '0')
+        while (id in used) {
+            n++
+            id = "b_" + n.toString().padStart(2, '0')
+        }
+        val map = mutableMapOf<String, JsonElement>(
+            "id" to JsonPrimitive(id),
+            "type" to JsonPrimitive(type),
+            "text" to JsonPrimitive("")
+        )
+        if (type == "heading") map["level"] = JsonPrimitive(2)
+        return JsonObject(map)
+    }
+
+    private fun typed(block: JsonObject, type: String): JsonObject {
+        val map = block.toMutableMap()
+        map["type"] = JsonPrimitive(type)
+        if (type == "heading") {
+            if (map["level"] == null) map["level"] = JsonPrimitive(2)
+        } else {
+            map.remove("level")
+        }
+        return JsonObject(map)
+    }
+}
+
+private fun sameContent(a: JsonObject, b: JsonObject): Boolean =
+    a.textOrNull("title") == b.textOrNull("title") &&
+        a["blocks"] == b["blocks"] &&
+        a.textOrNull("lang") == b.textOrNull("lang") &&
+        a.textOrNull("project_id") == b.textOrNull("project_id")
+
+internal fun blockListOf(draft: JsonObject): List<JsonObject> =
+    (draft["blocks"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
+
+internal fun JsonObject.blockId(): String = textOrNull("id").orEmpty()
+
+internal fun JsonObject.type(): String = textOrNull("type") ?: "paragraph"
+
+internal fun JsonObject.text(): String = textOrNull("text").orEmpty()
+
+internal fun JsonObject.textOrNull(key: String): String? =
+    (this[key] as? JsonPrimitive)?.contentOrNull

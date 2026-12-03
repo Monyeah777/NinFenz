@@ -1,0 +1,315 @@
+package dev.ninfenz.mobile.data
+
+import dev.ninfenz.mobile.core.CoreBridge
+import dev.ninfenz.mobile.core.CoreResponse
+import java.nio.file.Files
+import java.security.MessageDigest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 内存版 core：按 draft-block-op 的语义改块并重算 digest（只为本测试的确定性）。 */
+private class EditorFakeBridge : CoreBridge {
+    override val backendName = "fake"
+    override fun abiVersion() = "nf-app-core/1"
+    val calls = mutableListOf<String>()
+
+    override suspend fun call(op: String, payload: JsonObject): CoreResponse {
+        calls += op
+        return when (op) {
+            "draft-create" -> CoreResponse.ok(seed())
+            "draft-block-op" -> CoreResponse.ok(blockOp(payload))
+            else -> CoreResponse.failure("NF-E-003", "unknown op $op", "fix")
+        }
+    }
+
+    private fun seed(): JsonObject = buildJsonObject {
+        put("schema", "nf-draft/1")
+        put("id", "d_test")
+        put("title", "测试草稿")
+        put("lang", "zh")
+        put("blocks", JsonArray(listOf(block("b_01", "paragraph", "第一段"), block("b_02", "heading", "第二章", level = 2))))
+        put("digest", "0".repeat(64))
+    }
+
+    private fun block(id: String, type: String, text: String, level: Int? = null): JsonObject = buildJsonObject {
+        put("id", id)
+        put("type", type)
+        put("text", text)
+        if (level != null) put("level", level)
+    }
+
+    private fun blockOp(payload: JsonObject): JsonObject {
+        val op = payload["op"]!!.jsonPrimitive.content
+        val draft = payload["draft"]!!.jsonObject
+        val blocks = draft["blocks"]!!.jsonArray.map { it.jsonObject }.toMutableList()
+        when (op) {
+            "insert" -> {
+                val incoming = payload["block"]!!.jsonObject
+                val id = incoming["id"]?.jsonPrimitive?.content ?: "b_99"
+                assertTrue("duplicate id", blocks.none { it["id"]?.jsonPrimitive?.content == id })
+                val index = payload["index"]?.jsonPrimitive?.content?.toIntOrNull()?.coerceIn(0, blocks.size) ?: blocks.size
+                blocks.add(index, incoming)
+            }
+            "update" -> {
+                val id = payload["block_id"]!!.jsonPrimitive.content
+                val pos = blocks.indexOfFirst { it["id"]?.jsonPrimitive?.content == id }
+                assertTrue("missing block $id", pos >= 0)
+                val incoming = payload["block"]!!.jsonObject.toMutableMap()
+                incoming["id"] = JsonPrimitive(id)
+                blocks[pos] = JsonObject(incoming)
+            }
+            "delete" -> {
+                val id = payload["block_id"]!!.jsonPrimitive.content
+                val pos = blocks.indexOfFirst { it["id"]?.jsonPrimitive?.content == id }
+                assertTrue("missing block $id", pos >= 0)
+                assertTrue("draft must keep one block", blocks.size > 1)
+                blocks.removeAt(pos)
+            }
+            "move" -> {
+                val id = payload["block_id"]!!.jsonPrimitive.content
+                val pos = blocks.indexOfFirst { it["id"]?.jsonPrimitive?.content == id }
+                assertTrue("missing block $id", pos >= 0)
+                val item = blocks.removeAt(pos)
+                val to = payload["index"]!!.jsonPrimitive.content.toInt().coerceIn(0, blocks.size)
+                blocks.add(to, item)
+            }
+            else -> error("unknown op $op")
+        }
+        val next = JsonObject(
+            draft.toMutableMap().apply {
+                this["blocks"] = JsonArray(blocks)
+                remove("digest")
+            }
+        )
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(next.toString().toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        return JsonObject(next.toMutableMap().apply { this["digest"] = JsonPrimitive(digest) })
+    }
+}
+
+class DraftEditorSessionTest {
+    private fun fixture(): Triple<DraftStore, EditorRecoveryStore, EditorFakeBridge> {
+        val dir = Files.createTempDirectory("nf-editor").toFile()
+        val bridge = EditorFakeBridge()
+        return Triple(DraftStore(dir, bridge), EditorRecoveryStore(dir), bridge)
+    }
+
+    private fun seedDraft(store: DraftStore) = buildJsonObject {
+        put("schema", "nf-draft/1")
+        put("id", "d_test")
+        put("title", "测试草稿")
+        put("lang", "zh")
+        put("blocks", JsonArray(listOf(
+            buildJsonObject { put("id", "b_01"); put("type", "paragraph"); put("text", "第一段") },
+            buildJsonObject { put("id", "b_02"); put("type", "heading"); put("text", "第二章"); put("level", 2) }
+        )))
+        put("digest", "0".repeat(64))
+    }.also { store.save(it) }
+
+    private fun sessionOf(
+        store: DraftStore,
+        recovery: EditorRecoveryStore,
+        debounce: Long = 0
+    ): DraftEditorSession {
+        val session = DraftEditorSession(
+            store,
+            recovery,
+            CoroutineScope(Dispatchers.Unconfined),
+            debounceMs = debounce,
+            journalDispatcher = Dispatchers.Unconfined
+        )
+        assertTrue(session.open("d_test"))
+        return session
+    }
+
+    @Test
+    fun openLoadsDraft() {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        val state = session.state.value!!
+        assertEquals("测试草稿", state.title)
+        assertEquals(2, state.blocks.size)
+        assertEquals(EditorSaveState.Clean, state.save)
+        assertFalse(state.canUndo)
+    }
+
+    @Test
+    fun textEditFlushesAndRecomputesDigest() = runBlocking {
+        val (store, recovery, bridge) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        session.beginTextEdit("b_01")
+        session.setText("b_01", "改过的第一段")
+        assertEquals(EditorSaveState.Dirty, session.state.value!!.save)
+        assertTrue(recovery.file("d_test").isFile)
+        session.flush()
+        val saved = store.load("d_test")!!
+        assertEquals("改过的第一段", saved["blocks"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
+        assertTrue(saved["digest"]!!.jsonPrimitive.content != "0".repeat(64))
+        assertEquals(EditorSaveState.Saved, session.state.value!!.save)
+        assertFalse(recovery.file("d_test").isFile)
+        assertTrue(bridge.calls.contains("draft-block-op"))
+    }
+
+    @Test
+    fun undoRedoRestoresText() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        session.beginTextEdit("b_01")
+        session.setText("b_01", "新文本")
+        session.endTextEdit()
+        session.flush()
+        assertTrue(session.undo())
+        assertEquals("第一段", session.block("b_01")!!.text())
+        assertTrue(session.state.value!!.canRedo)
+        assertTrue(session.redo())
+        assertEquals("新文本", session.block("b_01")!!.text())
+        assertEquals("新文本", store.load("d_test")!!["blocks"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun structuralOpsRespectOrderAndMinimum() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        session.insertBlock("code", 0)
+        val inserted = session.state.value!!.blocks.first()
+        assertEquals("code", inserted.type())
+        assertEquals(3, session.state.value!!.blocks.size)
+        session.moveBlock(inserted.blockId(), 2)
+        assertEquals(inserted.blockId(), session.state.value!!.blocks.last().blockId())
+        session.flush()
+        assertEquals(3, store.load("d_test")!!["blocks"]!!.jsonArray.size)
+        session.deleteBlock(inserted.blockId())
+        session.deleteBlock("b_01")
+        session.deleteBlock("b_02")
+        assertEquals(1, session.state.value!!.blocks.size)
+    }
+
+    @Test
+    fun changeTypeKeepsTextAndSlashClearsIt() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        session.changeType("b_01", "quote")
+        assertEquals("quote", session.block("b_01")!!.type())
+        assertEquals("第一段", session.block("b_01")!!.text())
+        session.slashCommand("b_01", "list")
+        assertEquals("list", session.block("b_01")!!.type())
+        assertEquals("", session.block("b_01")!!.text())
+        session.flush()
+        assertEquals("list", store.load("d_test")!!["blocks"]!!.jsonArray[0].jsonObject["type"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun flushIsNoOpWhenClean() = runBlocking {
+        val (store, recovery, bridge) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        bridge.calls.clear()
+        session.flush()
+        assertTrue(bridge.calls.isEmpty())
+    }
+
+    @Test
+    fun recoversUnflushedJournal() {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val pending = buildJsonObject {
+            put("schema", "nf-draft/1")
+            put("id", "d_test")
+            put("title", "测试草稿")
+            put("lang", "zh")
+            put("blocks", JsonArray(listOf(
+                buildJsonObject { put("id", "b_01"); put("type", "paragraph"); put("text", "被杀前的半句") },
+                buildJsonObject { put("id", "b_02"); put("type", "heading"); put("text", "第二章"); put("level", 2) }
+            )))
+            put("digest", "0".repeat(64))
+        }
+        recovery.save(pending)
+        val session = sessionOf(store, recovery)
+        val state = session.state.value!!
+        assertTrue(state.recovered)
+        assertEquals(EditorSaveState.Dirty, state.save)
+        assertEquals("被杀前的半句", state.blocks[0].text())
+    }
+
+    @Test
+    fun recoveryIsDiscardedWhenJournalMatchesDisk() {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        recovery.save(seedDraft(store))
+        val session = sessionOf(store, recovery)
+        assertFalse(session.state.value!!.recovered)
+        assertFalse(recovery.file("d_test").isFile)
+    }
+
+    @Test
+    fun autosaveFlushesAfterDebounce() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery, debounce = 50)
+        session.beginTextEdit("b_01")
+        session.setText("b_01", "自动保存")
+        delay(400)
+        assertEquals(EditorSaveState.Saved, session.state.value!!.save)
+        assertEquals("自动保存", store.load("d_test")!!["blocks"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun undoHistoryIsBounded() {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = DraftEditorSession(
+            store,
+            recovery,
+            CoroutineScope(Dispatchers.Unconfined),
+            debounceMs = 0,
+            historyLimit = 2,
+            journalDispatcher = Dispatchers.Unconfined
+        )
+        assertTrue(session.open("d_test"))
+        session.insertBlock("paragraph", 0)
+        session.insertBlock("paragraph", 0)
+        session.insertBlock("paragraph", 0)
+        var undos = 0
+        while (session.state.value!!.canUndo) {
+            runBlocking { session.undo() }
+            undos++
+        }
+        assertEquals(2, undos)
+        assertEquals(3, session.state.value!!.blocks.size)
+    }
+
+    @Test
+    fun missingDraftOpenFails() {
+        val (store, recovery, _) = fixture()
+        val session = DraftEditorSession(
+            store,
+            recovery,
+            CoroutineScope(Dispatchers.Unconfined),
+            journalDispatcher = Dispatchers.Unconfined
+        )
+        assertFalse(session.open("d_missing"))
+        assertNull(session.state.value)
+    }
+}
