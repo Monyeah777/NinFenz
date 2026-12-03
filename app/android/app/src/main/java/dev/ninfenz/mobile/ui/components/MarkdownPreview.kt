@@ -116,6 +116,25 @@ private fun MarkdownBlock(block: PdfMarkdown.Block) {
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = if (block.level == 1) NfSpacing.s else 0.dp)
         )
+        block.math -> Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = NfSpacing.xs),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                block.text,
+                fontFamily = FontFamily.Monospace,
+                style = NfType.body,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        block.diagram -> Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp))
+                .padding(NfSpacing.s)
+        ) {
+            Text(block.text, fontFamily = FontFamily.Monospace, style = NfType.meta)
+        }
         block.code -> Box(
             modifier = Modifier
                 .fillMaxWidth()

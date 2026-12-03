@@ -18,6 +18,20 @@ class MarkdownPreviewTest {
     val compose = createComposeRule()
 
     @Test
+    fun rendersMathAndDiagramDistinctly() {
+        compose.setContent {
+            NfTheme {
+                MarkdownPreview(
+                    "\$\$E=mc^2\$\$\n\n```mermaid\ngraph TD\nA-->B\n```"
+                )
+            }
+        }
+        compose.onNodeWithText("E=mc^2").assertIsDisplayed()
+        compose.onNodeWithText("graph TD").assertIsDisplayed()
+        compose.onNodeWithText("A-->B").assertIsDisplayed()
+    }
+
+    @Test
     fun rendersHeadingsListsTablesAndCode() {
         compose.setContent {
             NfTheme {

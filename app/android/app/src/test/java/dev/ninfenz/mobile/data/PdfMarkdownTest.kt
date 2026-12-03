@@ -34,6 +34,23 @@ class PdfMarkdownTest {
     }
 
     @Test
+    fun mathAndMermaidKeepTheirKinds() {
+        val blocks = PdfMarkdown.blocks(
+            "\$\$E=mc^2\$\$\n\n```mermaid\ngraph TD\nA-->B\n```\n\n```math\na+b\n```"
+        )
+        val math = blocks.first { it.math }
+        assertEquals("E=mc^2", math.text)
+        val diagram = blocks.first { it.diagram }
+        assertTrue(diagram.code)
+        assertTrue(blocks.any { it.diagram && it.text.contains("A-->B") })
+        val fencedMath = blocks.last { it.math }
+        assertEquals("a+b", fencedMath.text)
+        val plain = PdfMarkdown.blocks("```kotlin\nval x = 1\n```").first()
+        assertFalse(plain.math)
+        assertFalse(plain.diagram)
+    }
+
+    @Test
     fun quoteAndHorizontalRuleAreMarked() {
         val blocks = PdfMarkdown.blocks("> 引用\n\n---")
         assertTrue(blocks[0].quote)

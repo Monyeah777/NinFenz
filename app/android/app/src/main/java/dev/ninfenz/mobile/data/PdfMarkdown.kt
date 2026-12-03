@@ -20,21 +20,35 @@ object PdfMarkdown {
         val rule: Boolean = false,
         val cells: List<String> = emptyList(),
         val spans: List<Span> = emptyList(),
-        val image: ByteArray? = null
+        val image: ByteArray? = null,
+        /** A11：数学块（`$$…$$` 或 ```math）与 Mermaid 图表块保留类型，预览/导出据此区别渲染。 */
+        val math: Boolean = false,
+        val diagram: Boolean = false
     )
 
     fun blocks(markdown: String): List<Block> {
         val out = mutableListOf<Block>()
         var inCode = false
+        var fenceLang = ""
         var lastTableBlock = -1
         for (raw in markdown.replace("\r\n", "\n").split('\n')) {
             val trimmed = raw.trim()
             if (trimmed.startsWith("\u0060\u0060\u0060") || trimmed.startsWith("~~~")) {
+                if (!inCode) {
+                    fenceLang = trimmed.trimStart('\u0060', '~').trim().lowercase()
+                }
                 inCode = !inCode
                 continue
             }
             if (inCode) {
-                out.add(Block(raw, code = true))
+                out.add(
+                    Block(
+                        raw,
+                        code = true,
+                        math = fenceLang == "math",
+                        diagram = fenceLang == "mermaid" || fenceLang == "diagram"
+                    )
+                )
                 lastTableBlock = -1
                 continue
             }
@@ -69,6 +83,7 @@ object PdfMarkdown {
 
     private fun classifiedBlock(trimmed: String): Block? {
         imageBlock(trimmed)?.let { return it }
+        mathBlock(trimmed)?.let { return it }
         if (isRuleLine(trimmed)) return Block("", rule = true)
         if (trimmed.startsWith(">")) return blockOf(trimmed.removePrefix(">").trim(), quote = true)
         val hashes = trimmed.takeWhile { it == '#' }.length
@@ -77,6 +92,13 @@ object PdfMarkdown {
             return blockOf(trimmed.substring(2).trim(), bullet = true)
         }
         return null
+    }
+
+    private fun mathBlock(trimmed: String): Block? {
+        val match = Regex("""^\$\$(.+)\$\$$""").find(trimmed) ?: return null
+        val body = match.groupValues[1].trim()
+        if (body.isEmpty()) return null
+        return Block(body, math = true)
     }
 
     private fun imageBlock(trimmed: String): Block? {
