@@ -1922,4 +1922,6 @@
     <string name="assets_insert">插入引用</string>
     <string name="assets_inserted">已插入引用：%1$s</string>
     <string name="assets_meta">%1$s · %2$d 字节</string>
+    <string name="assets_save_current">把当前草稿存为素材</string>
+    <string name="assets_saved">已存入素材库：%1$s</string>
 </resources>

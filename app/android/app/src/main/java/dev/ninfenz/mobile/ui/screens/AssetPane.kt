@@ -34,7 +34,8 @@ internal fun AssetPane(
     notice: String?,
     error: String?,
     onSearch: (String) -> Unit,
-    onInsert: (Asset) -> Unit
+    onInsert: (Asset) -> Unit,
+    onSaveCurrent: () -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
     Column(
@@ -53,6 +54,10 @@ internal fun AssetPane(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("asset_search")
         )
+        TextButton(
+            onClick = onSaveCurrent,
+            modifier = Modifier.heightIn(min = 48.dp)
+        ) { Text(stringResource(R.string.assets_save_current)) }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
         if (assets.isEmpty()) {

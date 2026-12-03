@@ -202,6 +202,26 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assetList = withContext(Dispatchers.IO) { assetStore.search(query) }
                         }
                     },
+                    onSaveCurrent = {
+                        scope.launch {
+                            val text = current.blocks.joinToString("\n\n") { block ->
+                                (block["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                            }.trim()
+                            if (text.isEmpty()) {
+                                assetError = context.getString(R.string.quick_failed)
+                            } else {
+                                val (asset, reused) = withContext(Dispatchers.IO) {
+                                    assetStore.putText(current.title, text)
+                                }
+                                assetList = withContext(Dispatchers.IO) { assetStore.list() }
+                                assetError = null
+                                assetNotice = context.getString(
+                                    if (reused) R.string.quick_reused else R.string.assets_saved,
+                                    asset.name
+                                )
+                            }
+                        }
+                    },
                     onInsert = { asset ->
                         scope.launch {
                             val text = withContext(Dispatchers.IO) { assetStore.text(asset.id) }.orEmpty()
