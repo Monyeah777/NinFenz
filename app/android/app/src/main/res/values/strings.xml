@@ -2068,4 +2068,5 @@
     <string name="guide_hint">规则生成的问题卡，不联网、不替代你自己写；插一句就切走。</string>
     <string name="guide_use">用这句开头</string>
     <string name="guide_inserted">已把引导句追加到正文末尾</string>
+    <string name="reader_share">分享</string>
 </resources>

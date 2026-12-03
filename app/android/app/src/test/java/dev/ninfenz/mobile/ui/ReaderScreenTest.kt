@@ -95,6 +95,25 @@ class ReaderScreenTest {
     }
 
     @Test
+    fun shareChipInvokesCallback() {
+        var shared = 0
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {},
+                    onShare = { shared++ }
+                )
+            }
+        }
+        compose.onNodeWithText("分享").performClick()
+        compose.waitForIdle()
+        assertEquals(1, shared)
+    }
+
+    @Test
     fun positionCallbackReportsIndexAndTotal() {
         val positions = mutableListOf<Pair<Int, Int>>()
         compose.setContent {

@@ -61,7 +61,8 @@ fun ReaderScreen(
     onEdit: (() -> Unit)? = null,
     onBack: () -> Unit,
     onTheme: (String) -> Unit = {},
-    onPosition: (Int, Int) -> Unit = { _, _ -> }
+    onPosition: (Int, Int) -> Unit = { _, _ -> },
+    onShare: (() -> Unit)? = null
 ) {
     val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
     val headings = remember(elements) { MarkdownOutline.headings(elements) }
@@ -152,6 +153,15 @@ fun ReaderScreen(
                             onClick = { showToc = true },
                             label = { Text(stringResource(R.string.reader_toc)) }
                         )
+                    }
+                    if (onShare != null) {
+                        item {
+                            FilterChip(
+                                selected = false,
+                                onClick = onShare,
+                                label = { Text(stringResource(R.string.reader_share)) }
+                            )
+                        }
                     }
                     item {
                         FilterChip(

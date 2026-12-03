@@ -2072,4 +2072,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="guide_hint">Rule-generated question cards, offline; insert one line and get back to writing.</string>
     <string name="guide_use">Use this opening</string>
     <string name="guide_inserted">Added the opening line to the end of the draft</string>
+    <string name="reader_share">Share</string>
 </resources>
