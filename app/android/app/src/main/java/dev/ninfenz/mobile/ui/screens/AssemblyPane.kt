@@ -99,6 +99,9 @@ internal fun AssemblyPane(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) { Text(stringResource(R.string.assembly_fill_insert)) }
+                if (result.accepted) {
+                    Text(stringResource(R.string.assembly_fill_ok), style = NfType.meta)
+                }
                 result.fills.take(12).forEach { fill ->
                     Text(
                         stringResource(R.string.assembly_fill_slot, fill.slotName.ifBlank { fill.slotId }, fill.confidence)

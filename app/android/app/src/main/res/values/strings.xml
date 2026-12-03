@@ -1945,4 +1945,5 @@
     <string name="assembly_fill_coverage">覆盖率 %1$d%%（%2$d 个槽）</string>
     <string name="assembly_fill_empty">没有可自动填的槽</string>
     <string name="assembly_fill_insert">把填槽结果插入草稿</string>
+    <string name="assembly_fill_ok">达到 80% 自动填槽线</string>
 </resources>
