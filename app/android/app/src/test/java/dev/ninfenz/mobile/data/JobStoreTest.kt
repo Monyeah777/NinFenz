@@ -123,6 +123,16 @@ class JobStoreTest {
     }
 
     @Test
+    fun nonNumericIdsSortLastByFileName() {
+        val dir = Files.createTempDirectory("nf-jobs-10").toFile()
+        val store = JobStore(dir)
+        store.save(job("j_02"))
+        store.save(job("j_extra"))
+        store.save(job("j_01"))
+        assertEquals(listOf("j_01", "j_02", "j_extra"), store.list().map { it.id })
+    }
+
+    @Test
     fun brokenFileIsSkipped() {
         val dir = Files.createTempDirectory("nf-jobs-2").toFile()
         JobStore(dir).save(job("j_01"))
