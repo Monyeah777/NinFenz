@@ -40,7 +40,12 @@ private class AssemblyFakeBridge(private val failAssemble: Boolean = false) : Co
             "export" -> CoreResponse.ok(
                 buildJsonObject {
                     put("schema", "nf-export-manifest/1")
-                    put("files", JsonArray(emptyList()))
+                    // files 非空才是「真的产出了文件」；空数组现在会被 session 判成导出失败。
+                    put("files", JsonArray(listOf(buildJsonObject {
+                        put("name", "result.md")
+                        put("sha256", "0".repeat(64))
+                        put("bytes", 1)
+                    })))
                 }
             )
             else -> CoreResponse.failure("NF-E-003", "unknown op $op", "fix")

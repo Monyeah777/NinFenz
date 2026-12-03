@@ -290,8 +290,7 @@ class DraftEditorSession(
             Pair(null, failed)
         } else {
             val title = draft.textOrNull("title") ?: "草稿"
-            store.exportMarkdown(markdown, title, outDir)
-            Pair(outDir.absolutePath, null)
+            exportDirOrError(store.exportMarkdown(markdown, title, outDir), outDir)
         }
     } catch (t: Throwable) {
         Pair(null, t.message ?: t.javaClass.simpleName)
@@ -311,11 +310,23 @@ class DraftEditorSession(
         } else {
             val withImages = DraftExport.withReferenceImages(markdown, blockListOf(draft), assetStore)
             val title = draft.textOrNull("title") ?: "草稿"
-            store.exportMarkdown(withImages, title, outDir)
-            Pair(outDir.absolutePath, null)
+            exportDirOrError(store.exportMarkdown(withImages, title, outDir), outDir)
         }
     } catch (t: Throwable) {
         Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
+    /** core export 只有在 manifest.files 非空时才算真的产出了文件。 */
+    private fun exportDirOrError(
+        manifest: JsonObject,
+        outDir: java.io.File
+    ): Pair<String?, String?> {
+        val files = manifest["files"] as? JsonArray
+        return if (files.isNullOrEmpty()) {
+            Pair(null, "导出未产出文件")
+        } else {
+            Pair(outDir.absolutePath, null)
+        }
     }
 
     /** 导出交付预设；返回 (manifest 路径, 错误文案)。 */

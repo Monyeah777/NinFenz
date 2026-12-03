@@ -30,6 +30,9 @@ private class EditorFakeBridge : CoreBridge {
     override fun abiVersion() = "nf-app-core/1"
     val calls = mutableListOf<String>()
 
+    /** 模拟 core「成功但一个文件都没产出」的响应。 */
+    var emptyExportFiles = false
+
     override suspend fun call(op: String, payload: JsonObject): CoreResponse {
         calls += op
         return when (op) {
@@ -42,16 +45,24 @@ private class EditorFakeBridge : CoreBridge {
             "export" -> {
                 val dir = java.io.File(payload["out_dir"]!!.jsonPrimitive.content).apply { mkdirs() }
                 val markdown = payload["markdown"]!!.jsonPrimitive.content
-                java.io.File(dir, "result.md").writeText(markdown)
-                CoreResponse.ok(buildJsonObject {
-                    put("schema", "nf-export-manifest/1")
-                    put("format", "md")
-                    put("files", JsonArray(listOf(buildJsonObject {
-                        put("name", "result.md")
-                        put("sha256", "0".repeat(64))
-                        put("bytes", markdown.toByteArray(Charsets.UTF_8).size)
-                    })))
-                })
+                if (emptyExportFiles) {
+                    CoreResponse.ok(buildJsonObject {
+                        put("schema", "nf-export-manifest/1")
+                        put("format", "md")
+                        put("files", JsonArray(emptyList()))
+                    })
+                } else {
+                    java.io.File(dir, "result.md").writeText(markdown)
+                    CoreResponse.ok(buildJsonObject {
+                        put("schema", "nf-export-manifest/1")
+                        put("format", "md")
+                        put("files", JsonArray(listOf(buildJsonObject {
+                            put("name", "result.md")
+                            put("sha256", "0".repeat(64))
+                            put("bytes", markdown.toByteArray(Charsets.UTF_8).size)
+                        })))
+                    })
+                }
             }
             "canonical" -> {
                 val value = payload["value"]!!.jsonObject
@@ -448,4 +459,22 @@ class DraftEditorSessionTest {
         assertTrue("导出应含图片 data URI：$markdown", markdown.contains("data:image/png;base64,"))
     }
 
+    @Test
+    fun exportWithoutProducedFilesReportsError() = runBlocking {
+        val (store, recovery, bridge) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        val assets = AssetStore(store.root)
+        val outDir = Files.createTempDirectory("nf-export-empty").toFile()
+        bridge.emptyExportFiles = true
+
+        val (plainDir, plainFailed) = session.exportMarkdown(outDir)
+        assertNull("core 没产出文件时不能报成功路径", plainDir)
+        assertNotNull(plainFailed)
+        assertTrue("错误应说明未产出文件：$plainFailed", plainFailed!!.contains("未产出文件"))
+
+        val (imgDir, imgFailed) = session.exportMarkdownWithImages(assets, outDir)
+        assertNull(imgDir)
+        assertTrue("错误应说明未产出文件：$imgFailed", imgFailed!!.contains("未产出文件"))
+    }
 }
