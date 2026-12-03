@@ -212,6 +212,17 @@ fun UnifiedLibraryScreen(
                             modifier = Modifier.testTag(facetTag(facet))
                         )
                     }
+                    AssistChip(
+                        onClick = {
+                            kind = null
+                            favoritesOnly = false
+                            selectedTags = emptySet()
+                            showArchived = false
+                            query = ""
+                        },
+                        label = { Text(stringResource(R.string.library_clear_filters)) },
+                        modifier = Modifier.testTag("library_clear_filters")
+                    )
                 }
             }
             if (visible.isEmpty()) {

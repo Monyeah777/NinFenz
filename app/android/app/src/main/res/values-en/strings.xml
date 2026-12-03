@@ -2196,4 +2196,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="library_filter_tag">Tag %1$s</string>
     <string name="library_filter_archived">With archived</string>
     <string name="library_filter_query">Search "%1$s"</string>
+    <string name="library_clear_filters">Clear all</string>
 </resources>

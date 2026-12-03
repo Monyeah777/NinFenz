@@ -156,4 +156,23 @@ class UnifiedLibraryScreenTest {
         compose.waitForIdle()
         compose.onNodeWithText("项目一").assertIsDisplayed()
     }
+
+    @Test
+    fun clearAllResetsEveryFilter() {
+        render()
+        // 没有任何筛选时不该出现「清空全部」
+        compose.onNodeWithTag("library_clear_filters").assertDoesNotExist()
+
+        compose.onNodeWithTag("library_filter_会议").performClick()
+        compose.onNodeWithTag("library_search").performTextInput("素材")
+        compose.waitForIdle()
+        compose.onNodeWithTag("library_clear_filters").performScrollTo().performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag("library_filter_summary").assertDoesNotExist()
+        compose.onNodeWithText("项目一").assertIsDisplayed()
+        compose.onNodeWithText("阿尔法草稿").assertIsDisplayed()
+        // 搜索框也被清空：摘要消失后两条都在，且再点无筛选的列表项仍可见
+        compose.onNodeWithTag("library_clear_filters").assertDoesNotExist()
+    }
 }
