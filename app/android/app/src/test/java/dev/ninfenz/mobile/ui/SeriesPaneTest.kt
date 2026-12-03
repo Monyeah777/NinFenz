@@ -114,6 +114,10 @@ class SeriesPaneTest {
         compose.onNodeWithTag("jobs_toggle_all").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("job_j_01").assertExists()
+        compose.onNodeWithTag("jobs_toggle_all").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("job_j_01").assertDoesNotExist()
+        compose.onNodeWithText("另有 5 条较早任务未显示").performScrollTo().assertIsDisplayed()
     }
 
     @Test
