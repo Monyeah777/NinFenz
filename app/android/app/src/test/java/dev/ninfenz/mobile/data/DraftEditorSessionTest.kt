@@ -237,6 +237,18 @@ class DraftEditorSessionTest {
     }
 
     @Test
+    fun replaceFirstTouchesOnlyFirstMatchAndIsUndoable() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        assertTrue(session.replaceFirst("第一段", "首段", regex = false))
+        assertEquals("首段", session.block("b_01")!!.text())
+        assertTrue(session.undo())
+        assertEquals("第一段", session.block("b_01")!!.text())
+        assertFalse(session.replaceFirst("不存在的词", "x", regex = false))
+    }
+
+    @Test
     fun qualityAutoFixIsUndoable() = runBlocking {
         val (store, recovery, _) = fixture()
         seedDraft(store)

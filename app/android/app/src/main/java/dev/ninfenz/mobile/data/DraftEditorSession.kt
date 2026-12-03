@@ -376,6 +376,25 @@ class DraftEditorSession(
         return count
     }
 
+    /** A12 逐处替换：只替换第一处匹配，进撤销栈；返回是否真的替换了。 */
+    fun replaceFirst(
+        query: String,
+        replacement: String,
+        regex: Boolean,
+        ignoreCase: Boolean = true,
+        wholeWord: Boolean = false
+    ): Boolean {
+        if (query.isEmpty()) return false
+        val (next, replaced) = FindReplace.replaceFirstIn(
+            blockListOf(draft), query, replacement, regex, ignoreCase, wholeWord
+        )
+        if (replaced) {
+            pushUndo(draft)
+            replaceBlocks(next)
+        }
+        return replaced
+    }
+
     fun setAllHeadingLevels(level: Int): Int {
         val (next, changed) = FindReplace.setHeadingLevels(blockListOf(draft), level)
         if (changed > 0) {

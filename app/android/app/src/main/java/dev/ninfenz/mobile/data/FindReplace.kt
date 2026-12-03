@@ -101,6 +101,38 @@ object FindReplace {
     }
 
     /**
+     * A12 逐处替换：只替换**第一处**匹配（按块顺序、块内第一次），返回 (新块列表, 是否替换)。
+     * 与 [replaceAll] 共用同一个 [pattern]，replacement 按字面量处理，不解释 $1。
+     */
+    fun replaceFirstIn(
+        blocks: List<JsonObject>,
+        query: String,
+        replacement: String,
+        regex: Boolean = false,
+        ignoreCase: Boolean = true,
+        wholeWord: Boolean = false
+    ): Pair<List<JsonObject>, Boolean> {
+        val re = pattern(query, regex, ignoreCase, wholeWord) ?: return blocks to false
+        var replaced = false
+        val next = blocks.map { block ->
+            if (replaced) return@map block
+            val text = block.textOrNull("text") ?: return@map block
+            val match = re.find(text) ?: return@map block
+            val start = match.range.first
+            val end = match.range.last + 1
+            replaced = true
+            JsonObject(
+                block.toMutableMap().apply {
+                    this["text"] = JsonPrimitive(
+                        text.substring(0, start) + replacement + text.substring(end)
+                    )
+                }
+            )
+        }
+        return next to replaced
+    }
+
+    /**
      * A12 替换示例：取第一处匹配的上下文窗口，给出「替换前 → 替换后」。
      * 替换按**字面量**处理（与 [replaceAll] 的 lambda 实现一致，不解释 $1）；
      * 上下文按 code point 截断，不会切开代理对。

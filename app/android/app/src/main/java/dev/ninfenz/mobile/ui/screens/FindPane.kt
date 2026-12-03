@@ -14,6 +14,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,6 +70,7 @@ internal fun FindPane(
     blocks: List<JsonObject>,
     onReplaceAll: (query: String, replacement: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Int,
     onSetHeadingLevel: (level: Int) -> Int,
+    onReplaceFirst: (query: String, replacement: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Boolean = { _, _, _, _, _ -> false },
     initialState: FindPaneState = FindPaneState(),
     onStateChange: (FindPaneState) -> Unit = {}
 ) {
@@ -176,6 +178,18 @@ internal fun FindPane(
                 style = NfType.meta,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+        OutlinedButton(
+            onClick = {
+                val replaced = onReplaceFirst(query, replacement, regex, !caseSensitive, wholeWord)
+                notice = context.getString(
+                    if (replaced) R.string.find_replaced_one else R.string.find_no_match
+                )
+            },
+            enabled = query.isNotBlank() && matches.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth().height(48.dp).testTag("find_replace_one")
+        ) {
+            Text(stringResource(R.string.find_replace_one))
         }
         Button(
             onClick = {

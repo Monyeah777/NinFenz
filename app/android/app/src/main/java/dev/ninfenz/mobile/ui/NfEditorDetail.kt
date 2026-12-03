@@ -765,6 +765,9 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         session.replaceAll(query, replacement, regex, ignoreCase, wholeWord)
                     },
                     onSetHeadingLevel = { level -> session.setAllHeadingLevels(level) },
+                    onReplaceFirst = { query, replacement, regex, ignoreCase, wholeWord ->
+                        session.replaceFirst(query, replacement, regex, ignoreCase, wholeWord)
+                    },
                     initialState = findState,
                     onStateChange = { findState = it }
                 )

@@ -33,6 +33,28 @@ class FindPaneTest {
     )
 
     @Test
+    fun replaceOneButtonIsEnabledOnlyWithMatchesAndCallsBack() {
+        var calls = 0
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "cat cat")),
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 },
+                    onReplaceFirst = { _, _, _, _, _ -> calls++; true }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_replace_one").assertIsNotEnabled()
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_replace_one").performClick()
+        compose.waitForIdle()
+        assertEquals(1, calls)
+        compose.onNodeWithText("已替换 1 处").assertIsDisplayed()
+    }
+
+    @Test
     fun typingShowsMatchesAndReplaceCallsBack() {
         var replaced: Triple<String, String, Boolean>? = null
         compose.setContent {
