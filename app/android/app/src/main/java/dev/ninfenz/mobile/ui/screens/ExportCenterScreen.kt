@@ -33,6 +33,7 @@ import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.ExportCenter
 import dev.ninfenz.mobile.data.ExportHistoryStore
 import dev.ninfenz.mobile.data.ExportRun
+import dev.ninfenz.mobile.data.exportStats
 import dev.ninfenz.mobile.data.JobStore
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.EmptyState
@@ -156,6 +157,18 @@ fun ExportCenterScreen(
 
             Text(stringResource(R.string.export_recent_title), style = NfType.sectionTitle)
             val recent = remember(recentExports) { recentExportJobs(recentExports) }
+            val stats = remember(recentExports) { exportStats(recentExports) }
+            if (stats.total > 0) {
+                Text(
+                    stringResource(
+                        R.string.export_recent_stats,
+                        stats.done, stats.total, stats.successRate
+                    ),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("export_recent_stats")
+                )
+            }
             if (recent.isEmpty()) {
                 EmptyState(stringResource(R.string.export_recent_empty))
             }

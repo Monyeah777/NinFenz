@@ -2160,6 +2160,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_skipped_more"> etc.</string>
     <string name="export_recent_title">Recent exports</string>
     <string name="export_recent_empty">No export jobs yet</string>
+    <string name="export_recent_stats">Recent exports: %1$d ok / %2$d total (%3$d%%)</string>
     <string name="export_state_queued">Queued</string>
     <string name="export_state_running">Running</string>
     <string name="export_state_paused">Paused</string>

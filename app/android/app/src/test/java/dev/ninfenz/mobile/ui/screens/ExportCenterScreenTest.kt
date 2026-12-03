@@ -147,6 +147,7 @@ class ExportCenterScreenTest {
             }
         }
         compose.onNodeWithText("最近导出").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("最近导出成功 1 / 共 2（50%）").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("失败").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("导出未产出文件").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("已完成").performScrollTo().assertIsDisplayed()

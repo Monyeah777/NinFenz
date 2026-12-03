@@ -2156,6 +2156,7 @@
     <string name="assembly_skipped_more">等</string>
     <string name="export_recent_title">最近导出</string>
     <string name="export_recent_empty">还没有导出任务</string>
+    <string name="export_recent_stats">最近导出成功 %1$d / 共 %2$d（%3$d%%）</string>
     <string name="export_state_queued">排队中</string>
     <string name="export_state_running">运行中</string>
     <string name="export_state_paused">已暂停</string>
