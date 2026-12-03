@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -40,6 +41,7 @@ internal fun AssetPane(
     onDelete: (Asset) -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
+    var pendingDelete by remember { mutableStateOf<Asset?>(null) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -70,6 +72,23 @@ internal fun AssetPane(
             )
             return@Column
         }
+        pendingDelete?.let { target ->
+            AlertDialog(
+                onDismissRequest = { pendingDelete = null },
+                title = { Text(stringResource(R.string.assets_delete)) },
+                text = { Text(stringResource(R.string.assets_delete_confirm, target.name)) },
+                confirmButton = {
+                    TextButton(onClick = { pendingDelete = null; onDelete(target) }) {
+                        Text(stringResource(R.string.action_confirm))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingDelete = null }) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                }
+            )
+        }
         assets.forEach { asset ->
             Column(modifier = Modifier.fillMaxWidth().testTag("asset_${asset.id}")) {
                 Text(asset.name, style = NfType.itemTitle)
@@ -87,7 +106,7 @@ internal fun AssetPane(
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text(stringResource(R.string.assets_insert)) }
                     TextButton(
-                        onClick = { onDelete(asset) },
+                        onClick = { pendingDelete = asset },
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text(stringResource(R.string.assets_delete)) }
                 }

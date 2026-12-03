@@ -1929,4 +1929,5 @@
     <string name="quick_action_continue">继续上次</string>
     <string name="quality_default_name">默认风格</string>
     <string name="assets_delete">删除</string>
+    <string name="assets_delete_confirm">删除素材「%1$s」？原文 blob 可能一并清理，不可恢复。</string>
 </resources>

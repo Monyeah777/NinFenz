@@ -1933,4 +1933,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quick_action_continue">Continue last</string>
     <string name="quality_default_name">Default style</string>
     <string name="assets_delete">Delete</string>
+    <string name="assets_delete_confirm">Delete asset "%1$s"? Its blob may be removed and cannot be recovered.</string>
 </resources>
