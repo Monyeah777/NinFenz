@@ -164,17 +164,20 @@ internal fun SeriesPane(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
-                    val progressLabel = stringResource(
-                        R.string.series_job_progress_a11y,
-                        job.progress.coerceIn(0, 100)
-                    )
-                    androidx.compose.material3.LinearProgressIndicator(
-                        progress = { job.progress.coerceIn(0, 100) / 100f },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("job_progress_" + job.id)
-                            .semantics { contentDescription = progressLabel }
-                    )
+                    // 导出是同步调用，progress 恒 0/100——进度条对 export 任务没有信息量，干脆不渲染。
+                    if (job.kind != "export") {
+                        val progressLabel = stringResource(
+                            R.string.series_job_progress_a11y,
+                            job.progress.coerceIn(0, 100)
+                        )
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { job.progress.coerceIn(0, 100) / 100f },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("job_progress_" + job.id)
+                                .semantics { contentDescription = progressLabel }
+                        )
+                    }
                     val attempts = (job.json["attempts"] as? kotlinx.serialization.json.JsonPrimitive)
                         ?.content?.toIntOrNull() ?: 0
                     if (attempts > 0) {

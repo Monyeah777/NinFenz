@@ -253,6 +253,8 @@ class SeriesPaneTest {
         }
         compose.onNodeWithTag("job_j_export_d_01_1700000000000").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("job_reset_j_export_d_01_1700000000000").assertDoesNotExist()
+        // 同步导出没有中间进度，进度条对 export 任务没有信息量，不该渲染空条。
+        compose.onNodeWithTag("job_progress_j_export_d_01_1700000000000").assertDoesNotExist()
     }
 
     @Test
