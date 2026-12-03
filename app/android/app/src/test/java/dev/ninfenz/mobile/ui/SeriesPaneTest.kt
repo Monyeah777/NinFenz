@@ -124,6 +124,29 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun jobsPresentSuppressesEmptyHints() {
+        val job = JobStore.Job(
+            "j_06", "queued", 0, "series_item",
+            buildJsonObject { put("id", "j_06"); put("state", "queued"); put("progress", 0) }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = listOf(series()),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job)
+                )
+            }
+        }
+        compose.onNodeWithText("任务状态").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("任务记录缺失：重跑一次系列会重新建任务").assertDoesNotExist()
+        compose.onNodeWithText("还没有任务：先创建系列并跑一遍").assertDoesNotExist()
+    }
+
+    @Test
     fun unknownJobStateFallsBackToQueuedLabel() {
         val job = JobStore.Job(
             "j_05", "weird-new-state", 0, "series_item",
