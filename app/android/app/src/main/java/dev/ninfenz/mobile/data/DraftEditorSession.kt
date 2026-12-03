@@ -433,11 +433,12 @@ class DraftEditorSession(
         blockId: String,
         action: SuggestAction,
         provider: SuggestionProvider = RuleSuggestionProvider,
-        style: StyleProfile? = null
+        style: StyleProfile? = null,
+        selection: TextSelection? = null
     ): SuggestOutcome {
         val block = block(blockId)
             ?: return SuggestOutcome.Unavailable("NF-E-003", "找不到块 $blockId")
-        return provider.suggest(draft, block, action, style)
+        return provider.suggest(draft, block, action, style, selection)
     }
 
     /** 采纳：core 确定性应用 patch 并重算 digest；返回错误文案。 */

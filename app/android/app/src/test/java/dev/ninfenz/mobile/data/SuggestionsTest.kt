@@ -31,6 +31,28 @@ private val draftJson = buildJsonObject {
 
 class RuleSuggestionProviderTest {
     @Test
+    fun selectionSuggestOnlyRewritesTheSlice() {
+        val text = "开篇。第二句很长。需要被摘要。收尾。"
+        val sel = TextSelection.locate(text, "第二句很长。需要被摘要。")!!
+        val outcome = RuleSuggestionProvider.suggest(
+            draftJson, block("b_01", text), SuggestAction.SUMMARIZE, null, sel
+        )
+        val ready = outcome as SuggestOutcome.Ready
+        // 只把选区内的两句摘成首句，选区外的「开篇。」「收尾。」必须原样保留
+        assertEquals("开篇。第二句很长。收尾。", ready.suggestion.after)
+        assertTrue(ready.suggestion.rationale.startsWith("仅选区"))
+    }
+
+    @Test
+    fun selectionOutsideBlockIsUnavailable() {
+        val outcome = RuleSuggestionProvider.suggest(
+            draftJson, block("b_01", "短文本"), SuggestAction.POLISH, null, TextSelection(3, 99)
+        )
+        assertTrue(outcome is SuggestOutcome.Unavailable)
+        assertTrue((outcome as SuggestOutcome.Unavailable).message.contains("选区"))
+    }
+
+    @Test
     fun summarizeProducesValidSuggestion() {
         val outcome = RuleSuggestionProvider.suggest(
             draftJson, block("b_01", "第一句。第二句。"), SuggestAction.SUMMARIZE

@@ -2161,4 +2161,9 @@
     <string name="export_state_paused">已暂停</string>
     <string name="export_state_done">已完成</string>
     <string name="export_state_failed">失败</string>
+    <string name="suggest_selection_label">选中片段（粘贴或输入，用于定位）</string>
+    <string name="suggest_selection_only">只对选中片段提建议</string>
+    <string name="suggest_selection_none">未填片段：将对整块提建议</string>
+    <string name="suggest_selection_missing">片段不在该块中，无法定位</string>
+    <string name="suggest_selection_found">已定位选区：%1$d 字</string>
 </resources>

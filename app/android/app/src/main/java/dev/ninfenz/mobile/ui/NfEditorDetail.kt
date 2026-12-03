@@ -35,6 +35,7 @@ import dev.ninfenz.mobile.data.StyleProfile
 import dev.ninfenz.mobile.data.SuggestAction
 import dev.ninfenz.mobile.data.SuggestOutcome
 import dev.ninfenz.mobile.data.SuggestionDraft
+import dev.ninfenz.mobile.data.TextSelection
 import dev.ninfenz.mobile.data.SeriesCreator
 import dev.ninfenz.mobile.data.SeriesRunner
 import dev.ninfenz.mobile.data.SlotFillResult
@@ -616,8 +617,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     busy = suggestBusy,
                     error = suggestError,
                     notice = suggestNotice,
-                    onGenerate = { blockId, action ->
-                        when (val outcome = session.suggest(blockId, action, style = selectedStyle)) {
+                    onGenerate = { blockId, action, selection ->
+                        when (val outcome = session.suggest(blockId, action, style = selectedStyle, selection = selection)) {
                             is SuggestOutcome.Ready -> {
                                 suggestion = outcome.suggestion
                                 suggestError = null

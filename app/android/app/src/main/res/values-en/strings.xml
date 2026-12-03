@@ -2165,4 +2165,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="export_state_paused">Paused</string>
     <string name="export_state_done">Done</string>
     <string name="export_state_failed">Failed</string>
+    <string name="suggest_selection_label">Selected fragment (paste or type to locate)</string>
+    <string name="suggest_selection_only">Only suggest for the selection</string>
+    <string name="suggest_selection_none">No fragment: suggestions apply to the whole block</string>
+    <string name="suggest_selection_missing">Fragment not found in this block</string>
+    <string name="suggest_selection_found">Selection located: %1$d chars</string>
 </resources>

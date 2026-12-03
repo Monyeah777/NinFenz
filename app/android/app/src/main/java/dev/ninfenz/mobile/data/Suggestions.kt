@@ -42,7 +42,9 @@ interface SuggestionProvider {
         draft: JsonObject,
         block: JsonObject,
         action: SuggestAction,
-        style: StyleProfile? = null
+        style: StyleProfile? = null,
+        /** A5 选区：null = 整块；非 null 时只改这段并把结果回填整块。 */
+        selection: TextSelection? = null
     ): SuggestOutcome
 }
 
@@ -57,34 +59,51 @@ object RuleSuggestionProvider : SuggestionProvider {
         draft: JsonObject,
         block: JsonObject,
         action: SuggestAction,
-        style: StyleProfile?
+        style: StyleProfile?,
+        selection: TextSelection?
     ): SuggestOutcome {
-        val before = block.textOrNull("text").orEmpty()
-        if (before.isBlank()) {
+        val full = block.textOrNull("text").orEmpty()
+        if (full.isBlank()) {
             return SuggestOutcome.Unavailable("NF-AI-005", "空块没有可建议的内容")
         }
-        val after = when (action) {
-            SuggestAction.SUMMARIZE -> firstSentence(before, 80)
-            SuggestAction.SHORTEN -> firstSentence(before, 40)
-            SuggestAction.POLISH -> polish(before)
-            SuggestAction.REWRITE -> rewrite(before, style)
+        val target = if (selection == null) {
+            full
+        } else {
+            selection.sliceOf(full)
+                ?: return SuggestOutcome.Unavailable("NF-AI-005", "选区不在该块范围内")
+        }
+        if (target.isBlank()) {
+            return SuggestOutcome.Unavailable("NF-AI-005", "选区没有正文")
+        }
+        val afterTarget = when (action) {
+            SuggestAction.SUMMARIZE -> firstSentence(target, 80)
+            SuggestAction.SHORTEN -> firstSentence(target, 40)
+            SuggestAction.POLISH -> polish(target)
+            SuggestAction.REWRITE -> rewrite(target, style)
             SuggestAction.EXPAND, SuggestAction.TRANSLATE ->
                 return SuggestOutcome.Unavailable(
                     "NF-AI-005",
                     "离线规则不支持「${action.kind}」；配置在线模型后可用"
                 )
         }
-        if (after == before) {
+        val after = if (selection == null) {
+            afterTarget
+        } else {
+            selection.replaceIn(full, afterTarget)
+                ?: return SuggestOutcome.Unavailable("NF-AI-005", "选区不在该块范围内")
+        }
+        if (after == full) {
             return SuggestOutcome.Unavailable("NF-AI-005", "该动作没有可确定的改动")
         }
         val draftId = draft.textOrNull("id").orEmpty()
         val blockId = block.textOrNull("id").orEmpty()
-        val rationale = when (action) {
+        val baseRationale = when (action) {
             SuggestAction.SUMMARIZE -> "取首句作为摘要（规则）"
             SuggestAction.SHORTEN -> "截到首句前 40 字（规则）"
             SuggestAction.POLISH -> "规范空白与中文标点（规则）"
             else -> "按风格规则替换禁词/统一术语（规则）"
         }
+        val rationale = if (selection == null) baseRationale else "仅选区（${selection.length} 字）：$baseRationale"
         val suggestion = buildJsonObject {
             put("schema", "nf-suggestion/1")
             put("id", "s_${digest12("$draftId|$blockId|${action.kind}|$after")}")
@@ -113,7 +132,7 @@ object RuleSuggestionProvider : SuggestionProvider {
             })
         }
         return SuggestOutcome.Ready(
-            SuggestionDraft(suggestion, action.kind, before, after, rationale)
+            SuggestionDraft(suggestion, action.kind, full, after, rationale)
         )
     }
 

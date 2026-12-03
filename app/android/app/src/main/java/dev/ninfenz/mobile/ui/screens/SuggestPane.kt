@@ -4,10 +4,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -15,6 +17,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.SuggestAction
 import dev.ninfenz.mobile.data.SuggestionDraft
+import dev.ninfenz.mobile.data.TextSelection
 import dev.ninfenz.mobile.data.text
 import dev.ninfenz.mobile.data.blockId
 import dev.ninfenz.mobile.ui.components.Notice
@@ -50,7 +54,7 @@ internal fun SuggestPane(
     error: String?,
     notice: String?,
     presetBlockId: String? = null,
-    onGenerate: (blockId: String, action: SuggestAction) -> Unit,
+    onGenerate: (blockId: String, action: SuggestAction, selection: TextSelection?) -> Unit,
     onAccept: () -> Unit,
     onReject: () -> Unit
 ) {
@@ -62,6 +66,8 @@ internal fun SuggestPane(
     }
     var blockMenu by remember { mutableStateOf(false) }
     var action by remember { mutableStateOf(SuggestAction.SUMMARIZE) }
+    var selectionFragment by remember { mutableStateOf("") }
+    var selectionOnly by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -102,13 +108,45 @@ internal fun SuggestPane(
                 )
             }
         }
+        // A5 选区：片段来源是粘贴/输入后在该块内定位，不是正文内拖选（见 changelog）。
+        val currentText = candidates.getOrNull(blockIndex)?.text().orEmpty()
+        val located = TextSelection.locate(currentText, selectionFragment)
+        OutlinedTextField(
+            value = selectionFragment,
+            onValueChange = { selectionFragment = it },
+            singleLine = true,
+            label = { Text(stringResource(R.string.suggest_selection_label)) },
+            modifier = Modifier.fillMaxWidth().testTag("suggest_selection")
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FilterChip(
+                selected = selectionOnly,
+                onClick = { selectionOnly = !selectionOnly },
+                label = { Text(stringResource(R.string.suggest_selection_only)) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("suggest_selection_only")
+            )
+            Spacer(Modifier.width(NfSpacing.s))
+            Text(
+                when {
+                    selectionFragment.isBlank() -> stringResource(R.string.suggest_selection_none)
+                    located == null -> stringResource(R.string.suggest_selection_missing)
+                    else -> stringResource(
+                        R.string.suggest_selection_found, located.length
+                    )
+                },
+                style = NfType.meta,
+                color = if (selectionOnly && located == null) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        val selection = if (selectionOnly) located else null
         Button(
             onClick = {
                 val block = candidates.getOrNull(blockIndex) ?: return@Button
-                onGenerate(block.blockId(), action)
+                onGenerate(block.blockId(), action, selection)
             },
-            enabled = !busy && candidates.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().height(48.dp)
+            enabled = !busy && candidates.isNotEmpty() && (!selectionOnly || located != null),
+            modifier = Modifier.fillMaxWidth().height(48.dp).testTag("suggest_generate")
         ) {
             Text(stringResource(R.string.suggest_generate))
         }
