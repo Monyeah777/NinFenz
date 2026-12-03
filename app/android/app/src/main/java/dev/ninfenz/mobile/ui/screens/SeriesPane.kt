@@ -92,7 +92,13 @@ internal fun SeriesPane(
         }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
-        if (jobs.isNotEmpty()) {
+        if (jobs.isEmpty()) {
+            Text(
+                stringResource(R.string.series_jobs_empty),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
             Text(stringResource(R.string.series_jobs_title), style = NfType.sectionTitle)
             jobs.forEach { job ->
                 Column(modifier = Modifier.fillMaxWidth().testTag("job_" + job.id)) {

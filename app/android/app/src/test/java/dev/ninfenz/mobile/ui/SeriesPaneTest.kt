@@ -88,6 +88,22 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun emptyJobsShowHint() {
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = listOf(series()),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {}
+                )
+            }
+        }
+        compose.onNodeWithText("还没有任务：先创建系列并跑一遍").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun unknownJobStateFallsBackToQueuedLabel() {
         val job = JobStore.Job(
             "j_05", "weird-new-state", 0, "series_item",
