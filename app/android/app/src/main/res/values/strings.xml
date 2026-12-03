@@ -2073,4 +2073,8 @@
     <string name="reader_share_card">分享图片卡片</string>
     <string name="find_whole_word">全词</string>
     <string name="import_take_photo">拍照 OCR</string>
+    <string name="versions_rename">命名</string>
+    <string name="versions_rename_label">版本名</string>
+    <string name="versions_rename_save">保存名称</string>
+    <string name="versions_renamed">已命名版本：%1$s</string>
 </resources>

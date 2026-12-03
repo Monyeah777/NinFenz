@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,9 +54,12 @@ internal fun VersionPane(
     mergeError: String? = null,
     onMerge: (baseId: String, theirsId: String) -> Unit = { _, _ -> },
     onOpenMerged: (String) -> Unit = {},
-    onClearMerge: () -> Unit = {}
+    onClearMerge: () -> Unit = {},
+    onRename: (String, String) -> Unit = { _, _ -> }
 ) {
     var mergeBase by remember { mutableStateOf<DraftVersion?>(null) }
+    var renaming by remember { mutableStateOf<String?>(null) }
+    var renameDraft by remember { mutableStateOf("") }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -96,16 +100,45 @@ internal fun VersionPane(
         }
         versions.asReversed().forEach { version ->
             Column(modifier = Modifier.fillMaxWidth().testTag("version_${version.id}")) {
+                Text(version.label, style = NfType.itemTitle)
+                if (renaming == version.id) {
+                    OutlinedTextField(
+                        value = renameDraft,
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.versions_rename_label)) },
+                        onValueChange = { renameDraft = it },
+                        modifier = Modifier.fillMaxWidth().testTag("version_label_input")
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                        TextButton(
+                            onClick = {
+                                onRename(version.id, renameDraft)
+                                renaming = null
+                            }
+                        ) { Text(stringResource(R.string.versions_rename_save)) }
+                        TextButton(onClick = { renaming = null }) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    }
+                }
                 Text(
                     stringResource(
                         R.string.versions_blocks,
                         version.blocks,
                         version.digest.take(8)
-                    ),
-                    style = NfType.itemTitle
+                    ) + " · " + version.id,
+                    style = NfType.meta
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(version.id, style = NfType.meta, modifier = Modifier.weight(1f))
+                    if (renaming != version.id) {
+                        TextButton(
+                            onClick = {
+                                renaming = version.id
+                                renameDraft = version.label
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text(stringResource(R.string.versions_rename)) }
+                    }
                     TextButton(
                         onClick = { onDiff(version.id) },
                         modifier = Modifier.heightIn(min = 48.dp)

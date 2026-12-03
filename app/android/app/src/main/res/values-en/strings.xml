@@ -2077,4 +2077,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_share_card">Share image card</string>
     <string name="find_whole_word">Whole word</string>
     <string name="import_take_photo">Photo OCR</string>
+    <string name="versions_rename">Name</string>
+    <string name="versions_rename_label">Version name</string>
+    <string name="versions_rename_save">Save name</string>
+    <string name="versions_renamed">Version named: %1$s</string>
 </resources>

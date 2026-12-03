@@ -400,6 +400,17 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     onClearMerge = {
                         versionMerge = null
                         versionMergeError = null
+                    },
+                    onRename = { id, label ->
+                        val failed = session.renameVersion(id, label)
+                        versionError = failed
+                        if (failed == null) {
+                            versionList = session.versions()
+                            versionNotice = context.getString(
+                                R.string.versions_renamed,
+                                label.trim().ifBlank { id }
+                            )
+                        }
                     }
                 )
             },

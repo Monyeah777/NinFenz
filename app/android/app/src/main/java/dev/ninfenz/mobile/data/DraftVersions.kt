@@ -25,9 +25,34 @@ class DraftVersionStore(private val filesDir: File) {
 
     fun dir(draftId: String): File = File(File(File(filesDir, "drafts"), draftId), "versions")
 
+    /** 命名版本：drafts/<draft>/version-labels.json，{versionId: label}；文件即真源。 */
+    private fun labelsFile(draftId: String): File =
+        File(File(File(filesDir, "drafts"), draftId), "version-labels.json")
+
+    fun labels(draftId: String): Map<String, String> {
+        val f = labelsFile(draftId)
+        if (!f.isFile) return emptyMap()
+        return runCatching {
+            Json.parseToJsonElement(f.readText(Charsets.UTF_8)).jsonObject.mapValues { it.value.jsonPrimitive.content }
+        }.getOrElse { emptyMap() }
+    }
+
+    /** 命名/改名；空标签等于恢复成默认 id 名。 */
+    fun rename(draftId: String, versionId: String, label: String): Map<String, String> {
+        val current = labels(draftId).toMutableMap()
+        val clean = label.trim()
+        if (clean.isEmpty()) current.remove(versionId) else current[versionId] = clean.take(40)
+        AtomicFiles.writeText(
+            labelsFile(draftId),
+            JsonObject(current.entries.sortedBy { it.key }.associate { it.key to kotlinx.serialization.json.JsonPrimitive(it.value) }).toString()
+        )
+        return current.toMap()
+    }
+
     fun list(draftId: String): List<DraftVersion> {
         val files = dir(draftId).listFiles { f -> f.isFile && f.name.endsWith(".json") }
             ?: return emptyList()
+        val named = labels(draftId)
         return files.sortedBy { it.name }.mapNotNull { f ->
             runCatching {
                 val draft = Json.parseToJsonElement(f.readText(Charsets.UTF_8)).jsonObject
@@ -35,7 +60,7 @@ class DraftVersionStore(private val filesDir: File) {
                     id = f.nameWithoutExtension,
                     digest = draft.textOrNull("digest").orEmpty(),
                     blocks = (draft["blocks"] as? JsonArray)?.size ?: 0,
-                    label = f.nameWithoutExtension
+                    label = named[f.nameWithoutExtension] ?: f.nameWithoutExtension
                 )
             }.getOrNull()
         }

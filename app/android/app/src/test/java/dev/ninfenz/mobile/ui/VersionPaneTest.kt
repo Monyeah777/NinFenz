@@ -5,8 +5,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.DraftVersion
 import dev.ninfenz.mobile.data.MergeConflict
@@ -89,6 +92,33 @@ class VersionPaneTest {
         compose.onNodeWithText("打开合并稿").performClick()
         compose.waitForIdle()
         assertEquals("d_merged01", opened)
+    }
+
+    @Test
+    fun renameSendsLabelForVersion() {
+        var renamed: Pair<String, String>? = null
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    onRename = { id, label -> renamed = id to label }
+                )
+            }
+        }
+        compose.onNodeWithText("命名").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("version_label_input").performTextClearance()
+        compose.onNodeWithTag("version_label_input").performTextInput("初稿")
+        compose.onNodeWithText("保存名称").performClick()
+        compose.waitForIdle()
+        assertEquals("v_001" to "初稿", renamed)
     }
 
     @Test

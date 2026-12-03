@@ -370,6 +370,13 @@ class DraftEditorSession(
 
     fun saveVersion(): DraftVersion = versionStore.save(draft)
 
+    /** A9 命名版本：空标签恢复默认名；版本不存在返回错误文案。 */
+    fun renameVersion(versionId: String, label: String): String? {
+        if (versionStore.load(draftId, versionId) == null) return "版本不存在：$versionId"
+        versionStore.rename(draftId, versionId, label)
+        return null
+    }
+
     suspend fun diffWith(versionId: String): Pair<DraftDiff?, String?> = try {
         val snapshot = versionStore.load(draftId, versionId)
         if (snapshot == null) {
