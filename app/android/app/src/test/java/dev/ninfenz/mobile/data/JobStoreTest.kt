@@ -115,6 +115,14 @@ class JobStoreTest {
     }
 
     @Test
+    fun jobsAreSortedByNumericSuffix() {
+        val dir = Files.createTempDirectory("nf-jobs-9").toFile()
+        val store = JobStore(dir)
+        listOf("j_99", "j_100", "j_101").forEach { store.save(job(it)) }
+        assertEquals(listOf("j_99", "j_100", "j_101"), store.list().map { it.id })
+    }
+
+    @Test
     fun brokenFileIsSkipped() {
         val dir = Files.createTempDirectory("nf-jobs-2").toFile()
         JobStore(dir).save(job("j_01"))

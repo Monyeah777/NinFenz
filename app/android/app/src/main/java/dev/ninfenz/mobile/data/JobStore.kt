@@ -19,7 +19,13 @@ class JobStore(private val filesDir: File) {
 
     fun list(): List<Job> {
         val files = dir().listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: return emptyList()
-        return files.sortedBy { it.name }.mapNotNull { f ->
+        // 按 id 的数字后缀自然排序：纯字典序会把 j_100 排到 j_99 前面。
+        return files.sortedWith(
+            compareBy(
+                { f -> f.name.removeSuffix(".json").substringAfterLast('_').toIntOrNull() ?: Int.MAX_VALUE },
+                { it.name }
+            )
+        ).mapNotNull { f ->
             runCatching { parse(Json.parseToJsonElement(f.readText(Charsets.UTF_8)).jsonObject) }.getOrNull()
         }
     }
