@@ -297,6 +297,13 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     },
                     onPause = { seriesCancel = true },
                     jobs = seriesJobs,
+                    onResetJob = { jobId ->
+                        scope.launch {
+                            withContext(Dispatchers.IO) { jobStore.update(jobId, "queued", 0) }
+                            seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
+                            seriesNotice = context.getString(R.string.series_job_reset_done, jobId)
+                        }
+                    },
                     onCreate = { title, labels ->
                         scope.launch {
                             seriesBusy = true

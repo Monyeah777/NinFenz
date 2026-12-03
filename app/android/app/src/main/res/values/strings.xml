@@ -2133,4 +2133,6 @@
     <string name="reader_share_text_plain">分享纯文本</string>
     <string name="reader_share_text_titled">分享带标题</string>
     <string name="reader_share_limit">限 280 字</string>
+    <string name="series_job_reset">重置为排队</string>
+    <string name="series_job_reset_done">已重置为排队：%1$s</string>
 </resources>

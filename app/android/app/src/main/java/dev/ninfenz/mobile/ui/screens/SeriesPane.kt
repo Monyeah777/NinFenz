@@ -12,6 +12,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +42,8 @@ internal fun SeriesPane(
     progressText: String? = null,
     onPause: () -> Unit = {},
     onCreate: (title: String, labels: List<String>) -> Unit = { _, _ -> },
-    jobs: List<JobStore.Job> = emptyList()
+    jobs: List<JobStore.Job> = emptyList(),
+    onResetJob: (String) -> Unit = {}
 ) {
     var title by remember { mutableStateOf("") }
     var inputsText by remember { mutableStateOf("") }
@@ -106,6 +108,12 @@ internal fun SeriesPane(
                             style = NfType.meta,
                             color = MaterialTheme.colorScheme.error
                         )
+                    }
+                    if (job.state == "failed") {
+                        TextButton(
+                            onClick = { onResetJob(job.id) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("job_reset_" + job.id)
+                        ) { Text(stringResource(R.string.series_job_reset)) }
                     }
                 }
             }

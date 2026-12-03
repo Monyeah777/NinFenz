@@ -88,6 +88,32 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun failedJobOffersReset() {
+        var reset: String? = null
+        val job = JobStore.Job(
+            "j_02", "failed", 40, "series_item",
+            buildJsonObject {
+                put("id", "j_02"); put("state", "failed"); put("progress", 40)
+            }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job),
+                    onResetJob = { reset = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("job_reset_j_02").performScrollTo().performClick()
+        assertEquals("j_02", reset)
+    }
+
+    @Test
     fun createSendsTitleAndLines() {
         var created: Pair<String, List<String>>? = null
         compose.setContent {
