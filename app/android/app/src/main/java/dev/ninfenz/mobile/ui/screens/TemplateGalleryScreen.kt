@@ -6,11 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,8 +20,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.PackEntry
 import dev.ninfenz.mobile.data.TemplateCandidateStore
@@ -33,10 +34,14 @@ import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 import java.io.File
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
-/** 本地模板候选画廊：浏览/复制/删除/一键建项目；建项目前显式选 Pack。 */
+/**
+ * C3 模板库：卡片（形态/章节数/槽数/适合什么）+ 搜索 + 章节预览 + 一键用（→ 项目 + 结构草稿）。
+ * 模板只是 nf-md-spec/1 候选；正文不复制进模板。
+ */
 @Composable
 fun TemplateGalleryScreen(
     onBack: () -> Unit,
@@ -49,35 +54,86 @@ fun TemplateGalleryScreen(
     var items by remember { mutableStateOf(store.list()) }
     var note by remember { mutableStateOf<String?>(null) }
     var pendingUse by remember { mutableStateOf<File?>(null) }
+    var query by remember { mutableStateOf("") }
+
+    val cards = remember(items) { items.map { file -> TemplateCard(file, store.titleOf(file)) } }
+    val filtered = cards.filter { card ->
+        val q = query.trim().lowercase()
+        q.isEmpty() || card.spec.title.lowercase().contains(q) ||
+            card.spec.domain.lowercase().contains(q) ||
+            card.spec.sections.any { it.lowercase().contains(q) }
+    }
 
     NfScaffold(title = stringResource(R.string.template_gallery_title), onBack = onBack) {
-        if (items.isEmpty()) {
-            EmptyState(stringResource(R.string.template_gallery_empty))
-        } else {
-            note?.let { Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = NfSpacing.page)) }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
-                items(items, key = { it.absolutePath }) { file ->
-                    val raw = remember(file) { runCatching { file.readText(Charsets.UTF_8) }.orNullLogged("TemplateGalleryScreen") }
-                    val obj = remember(raw) { raw?.let { runCatching { Json.parseToJsonElement(it).jsonObject }.orNullLogged("TemplateGalleryScreen") } }
-                    val sections = obj?.get("sections")?.jsonArray?.size ?: 0
-                    val slots = obj?.get("slots")?.jsonArray?.size ?: 0
-                    CardBox(title = store.titleOf(file)) {
-                        Text(stringResource(R.string.template_gallery_meta, sections, slots), style = NfType.meta)
-                        Text((raw ?: "").take(500), style = NfType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            TextButton(enabled = raw != null, onClick = {
-                                clipboard.setText(AnnotatedString(raw.orEmpty()))
-                                note = context.getString(R.string.template_gallery_copied)
-                            }) { Text(stringResource(R.string.template_gallery_copy)) }
-                            TextButton(
-                                enabled = packs.isNotEmpty(),
-                                onClick = { pendingUse = file }
-                            ) { Text(stringResource(R.string.template_gallery_use)) }
-                            TextButton(onClick = {
-                                store.delete(file)
-                                items = store.list()
-                            }) { Text(stringResource(R.string.template_gallery_delete)) }
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+            OutlinedTextField(
+                value = query,
+                singleLine = true,
+                label = { Text(stringResource(R.string.template_gallery_search)) },
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().testTag("template_search")
+            )
+            if (items.isEmpty()) {
+                EmptyState(stringResource(R.string.template_gallery_empty))
+                return@Column
+            }
+            note?.let {
+                Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
+            }
+            if (filtered.isEmpty()) {
+                EmptyState(stringResource(R.string.template_gallery_no_match))
+            }
+            filtered.forEach { card ->
+                var showSections by remember(card.file) { mutableStateOf(false) }
+                CardBox(title = card.spec.title) {
+                    val domain = card.spec.domain
+                    Text(
+                        if (domain.isBlank()) {
+                            stringResource(R.string.template_gallery_meta, card.spec.sections.size, card.spec.slots)
+                        } else {
+                            stringResource(
+                                R.string.template_gallery_domain,
+                                domain,
+                                card.spec.sections.size,
+                                card.spec.slots
+                            )
+                        },
+                        style = NfType.meta
+                    )
+                    if (card.spec.sections.isNotEmpty()) {
+                        TextButton(
+                            onClick = { showSections = !showSections },
+                            modifier = Modifier.padding(0.dp)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (showSections) {
+                                        R.string.template_gallery_hide_sections
+                                    } else {
+                                        R.string.template_gallery_show_sections
+                                    }
+                                )
+                            )
                         }
+                        if (showSections) {
+                            card.spec.sections.take(8).forEach { title ->
+                                Text("· $title", style = NfType.meta)
+                            }
+                        }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        TextButton(onClick = {
+                            clipboard.setText(AnnotatedString(card.raw.orEmpty()))
+                            note = context.getString(R.string.template_gallery_copied)
+                        }) { Text(stringResource(R.string.template_gallery_copy)) }
+                        TextButton(
+                            enabled = packs.isNotEmpty(),
+                            onClick = { pendingUse = card.file }
+                        ) { Text(stringResource(R.string.template_gallery_use)) }
+                        TextButton(onClick = {
+                            store.delete(card.file)
+                            items = store.list()
+                        }) { Text(stringResource(R.string.template_gallery_delete)) }
                     }
                 }
             }
@@ -85,7 +141,7 @@ fun TemplateGalleryScreen(
     }
 
     pendingUse?.let { file ->
-        val title = store.titleOf(file)
+        val title = cards.firstOrNull { it.file == file }?.spec?.title ?: store.titleOf(file)
         AlertDialog(
             onDismissRequest = { pendingUse = null },
             title = { Text(stringResource(R.string.template_gallery_choose_pack)) },
@@ -114,3 +170,34 @@ fun TemplateGalleryScreen(
         )
     }
 }
+
+/** 卡片需要的 spec 摘要（只读；坏文件降级为文件名）。 */
+private data class TemplateSpec(
+    val title: String,
+    val domain: String,
+    val sections: List<String>,
+    val slots: Int
+)
+
+private class TemplateCard(val file: File, fallbackTitle: String) {
+    val raw: String? = runCatching { file.readText(Charsets.UTF_8) }.orNullLogged("TemplateGalleryScreen")
+    val spec: TemplateSpec = raw?.let { text ->
+        runCatching {
+            val root = Json.parseToJsonElement(text).jsonObject
+            TemplateSpec(
+                title = root.stringOr("title").ifBlank { fallbackTitle },
+                domain = root.stringOr("domain"),
+                sections = sectionTitles(root),
+                slots = (root["slots"] as? kotlinx.serialization.json.JsonArray)?.size ?: 0
+            )
+        }.orNullLogged("TemplateGalleryScreen")
+    } ?: TemplateSpec(fallbackTitle, "", emptyList(), 0)
+}
+
+private fun sectionTitles(root: JsonObject): List<String> =
+    (root["sections"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { element ->
+        (element as? JsonObject)?.get("title")?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
+    }
+
+private fun JsonObject.stringOr(key: String): String =
+    this[key]?.jsonPrimitive?.content ?: ""

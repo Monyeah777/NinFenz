@@ -57,13 +57,14 @@ class DraftStore(
         return result
     }
 
-    /** 从显式块集新建草稿（变体另存用）。 */
-    suspend fun createFromBlocks(title: String, blocks: JsonArray): JsonObject {
+    /** 从显式块集新建草稿（变体另存 / 模板建草稿用）。 */
+    suspend fun createFromBlocks(title: String, blocks: JsonArray, projectId: String? = null): JsonObject {
         val result = call(
             "draft-create",
             buildJsonObject {
                 put("title", title)
                 put("blocks", blocks)
+                if (projectId != null) put("project_id", projectId)
             }
         )
         save(result)

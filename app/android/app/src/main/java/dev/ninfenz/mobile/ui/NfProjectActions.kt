@@ -16,7 +16,8 @@ import dev.ninfenz.mobile.data.ProjectReviewStore
 import dev.ninfenz.mobile.data.ReviewResult
 import dev.ninfenz.mobile.data.TemplateCandidateStore
 import dev.ninfenz.mobile.data.TemplatePackageBuilder
-import dev.ninfenz.mobile.data.TemplateProjectCreator
+import dev.ninfenz.mobile.data.TemplateDraftCreator
+import dev.ninfenz.mobile.data.TemplateDraftResult
 import dev.ninfenz.mobile.share.ShareExporter
 import dev.ninfenz.mobile.ui.shell.Detail
 import dev.ninfenz.mobile.ui.shell.TopDestination
@@ -255,15 +256,16 @@ internal fun NfShellHost.createProjectFromTemplate(pack: PackEntry, title: Strin
 
 internal fun NfShellHost.useTemplate(file: File, pack: PackEntry, title: String) {
     scope.launch {
+        // C3：模板 → 项目 + 结构草稿，直接进编辑器（3 击内：模板 → Pack → 草稿）。
         val result = withContext(Dispatchers.IO) {
-            TemplateProjectCreator(context.filesDir).create(pack, title, file)
+            TemplateDraftCreator(context.filesDir).create(pack, title, file)
         }
         when (result) {
-            is CreateProjectResult.Success -> {
+            is TemplateDraftResult.Success -> {
                 refresh()
-                open(Detail.Project(result.project.id))
+                open(Detail.Editor(result.draftId))
             }
-            is CreateProjectResult.Failure -> {
+            is TemplateDraftResult.Failure -> {
                 toast(context.getString(dev.ninfenz.mobile.R.string.template_gallery_create_failed, result.message))
             }
         }

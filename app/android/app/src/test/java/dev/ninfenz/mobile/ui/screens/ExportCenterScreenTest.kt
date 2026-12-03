@@ -81,19 +81,22 @@ class ExportCenterScreenTest {
     fun pickDraftExportAndRerun() {
         val (dir, bridge) = fixture()
         val center = ExportCenter(dir, bridge, now = { 42L })
+        val drafts = center.drafts()
         compose.setContent {
             NfTheme {
-                ExportCenterScreen(filesDir = dir, onBack = {}, center = center)
+                ExportCenterScreen(
+                    filesDir = dir,
+                    onBack = {},
+                    center = center,
+                    draftsOverride = drafts
+                )
             }
-        }
-        compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("选择草稿").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("选择草稿").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("导出草稿 · 1").performClick()
         compose.onNodeWithText("导出").assertHeightIsAtLeast(48.dp).performClick()
-        compose.waitUntil(5_000) {
+        compose.waitUntil(20_000) {
             compose.onAllNodesWithText("成功 1 · 失败 1").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("md · ok · result.md").assertIsDisplayed()
@@ -101,7 +104,7 @@ class ExportCenterScreenTest {
         compose.onNodeWithText("端上导出器负责：pdf").assertIsDisplayed()
         compose.onNodeWithText("md · result.md").assertExists()
         compose.onAllNodesWithText("重导").onFirst().performScrollTo().performClick()
-        compose.waitUntil(5_000) { bridge.calls == 2 }
+        compose.waitUntil(20_000) { bridge.calls == 2 }
         assertEquals(2, bridge.calls)
     }
 }

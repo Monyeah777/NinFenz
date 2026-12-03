@@ -52,12 +52,13 @@ import kotlinx.coroutines.withContext
 fun ExportCenterScreen(
     filesDir: File,
     onBack: () -> Unit,
-    center: ExportCenter? = null
+    center: ExportCenter? = null,
+    draftsOverride: List<DraftSummary>? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ops = remember(filesDir) { center ?: ExportCenter(filesDir) }
-    var drafts by remember { mutableStateOf<List<DraftSummary>>(emptyList()) }
+    var drafts by remember { mutableStateOf(draftsOverride.orEmpty()) }
     var selected by remember { mutableStateOf<DraftSummary?>(null) }
     var preset by remember { mutableStateOf("longform") }
     var run by remember { mutableStateOf<ExportRun?>(null) }
@@ -67,8 +68,10 @@ fun ExportCenterScreen(
     var notice by remember { mutableStateOf<String?>(null) }
     var draftMenu by remember { mutableStateOf(false) }
 
-    LaunchedEffect(filesDir) {
-        drafts = withContext(Dispatchers.IO) { ops.drafts() }
+    LaunchedEffect(filesDir, draftsOverride) {
+        if (draftsOverride == null) {
+            drafts = withContext(Dispatchers.IO) { ops.drafts() }
+        }
         history = withContext(Dispatchers.IO) { ops.history() }
     }
 

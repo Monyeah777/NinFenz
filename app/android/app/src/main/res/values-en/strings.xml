@@ -2018,4 +2018,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="export_center_rerun">Re-export</string>
     <string name="export_center_remove">Delete</string>
     <string name="export_center_done">Exported: %1$d succeeded · %2$d failed</string>
+    <string name="template_gallery_search">Search templates</string>
+    <string name="template_gallery_domain">%1$s · %2$d sections · %3$d slots</string>
+    <string name="template_gallery_show_sections">Show sections</string>
+    <string name="template_gallery_hide_sections">Hide sections</string>
+    <string name="template_gallery_no_match">No matching templates</string>
 </resources>

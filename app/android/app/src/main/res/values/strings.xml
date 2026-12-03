@@ -2014,4 +2014,9 @@
     <string name="export_center_rerun">重导</string>
     <string name="export_center_remove">删除</string>
     <string name="export_center_done">已导出：成功 %1$d · 失败 %2$d</string>
+    <string name="template_gallery_search">搜索模板</string>
+    <string name="template_gallery_domain">%1$s · %2$d 节 · %3$d 槽</string>
+    <string name="template_gallery_show_sections">看章节</string>
+    <string name="template_gallery_hide_sections">收起章节</string>
+    <string name="template_gallery_no_match">没有匹配的模板</string>
 </resources>
