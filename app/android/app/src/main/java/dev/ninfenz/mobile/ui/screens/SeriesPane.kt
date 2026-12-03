@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -48,6 +50,7 @@ internal fun SeriesPane(
     jobs: List<JobStore.Job> = emptyList(),
     onResetJob: (String) -> Unit = {}
 ) {
+    var showAll by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var inputsText by remember { mutableStateOf("") }
     Column(
@@ -105,15 +108,36 @@ internal fun SeriesPane(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            Text(stringResource(R.string.series_jobs_title), style = NfType.sectionTitle)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.series_jobs_title),
+                    style = NfType.sectionTitle,
+                    modifier = Modifier.weight(1f)
+                )
+                if (jobs.size > JOBS_SHOWN) {
+                    TextButton(
+                        onClick = { showAll = !showAll },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("jobs_toggle_all")
+                    ) {
+                        Text(
+                            stringResource(
+                                if (showAll) R.string.series_jobs_collapse else R.string.series_jobs_expand
+                            )
+                        )
+                    }
+                }
+            }
             if (jobs.size > JOBS_SHOWN) {
                 Text(
-                    stringResource(R.string.series_jobs_truncated, jobs.size - JOBS_SHOWN),
+                    stringResource(
+                        if (showAll) R.string.series_jobs_all else R.string.series_jobs_truncated,
+                        jobs.size - JOBS_SHOWN
+                    ),
                     style = NfType.meta,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            jobs.takeLast(JOBS_SHOWN).forEach { job ->
+            (if (showAll) jobs else jobs.takeLast(JOBS_SHOWN)).forEach { job ->
                 Column(modifier = Modifier.fillMaxWidth().testTag("job_" + job.id)) {
                     Text(
                         stringResource(R.string.series_job_line, job.id, stringResource(jobStateLabel(job.state)), job.progress),
