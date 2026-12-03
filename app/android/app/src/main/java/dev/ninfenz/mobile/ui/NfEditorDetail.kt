@@ -793,7 +793,15 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             exportJobs.finish(exportJob, failed == null, failed)
                             seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
                             assemblyNotice = dir?.let {
-                                context.getString(R.string.assembly_pane_exported, it)
+                                if (session.lastExportSkippedImages > 0) {
+                                    context.getString(
+                                        R.string.assembly_pane_exported_skipped,
+                                        it,
+                                        session.lastExportSkippedImages
+                                    )
+                                } else {
+                                    context.getString(R.string.assembly_pane_exported, it)
+                                }
                             }
                             assemblyError = failed
                             assemblyBusy = false

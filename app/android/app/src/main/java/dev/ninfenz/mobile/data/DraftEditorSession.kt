@@ -304,17 +304,26 @@ class DraftEditorSession(
         assetStore: AssetStore,
         outDir: java.io.File
     ): Pair<String?, String?> = try {
+        lastExportSkippedImages = 0
         val (markdown, failed) = assemblePreview()
         if (markdown == null) {
             Pair(null, failed)
         } else {
-            val withImages = DraftExport.withReferenceImages(markdown, blockListOf(draft), assetStore)
+            val expanded = DraftExport.expandWithStats(markdown, blockListOf(draft), assetStore)
+            lastExportSkippedImages = expanded.skipped
             val title = draft.textOrNull("title") ?: "草稿"
-            exportDirOrError(store.exportMarkdown(withImages, title, outDir), outDir)
+            exportDirOrError(store.exportMarkdown(expanded.markdown, title, outDir), outDir)
         }
     } catch (t: Throwable) {
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
+
+    /**
+     * 最近一次带图导出里「引用图解析失败」的图片数（素材缺失/超限/空字节）。
+     * 只在导出成功后清零并有意义：0 = 全部包含，>0 = 有图被跳过，UI 据此提示。
+     */
+    var lastExportSkippedImages: Int = 0
+        private set
 
     /** core export 只有在 manifest.files 非空时才算真的产出了文件。 */
     private fun exportDirOrError(

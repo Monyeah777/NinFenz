@@ -447,6 +447,7 @@ class DraftEditorSessionTest {
         assertNotNull(plainDir)
         val plain = java.io.File(outDir, "result.md").readText(Charsets.UTF_8)
         assertEquals("# 测试正文", plain)
+        assertEquals("没有引用图时 skipped 应为 0", 0, session.lastExportSkippedImages)
 
         // 有图：追加引用图片的 data URI
         val (asset, _) = assets.putBytes("图.png", "image/png", byteArrayOf(1, 2, 3))
@@ -457,6 +458,18 @@ class DraftEditorSessionTest {
         val markdown = java.io.File(outDir, "result.md").readText(Charsets.UTF_8)
         assertTrue("导出应保留装配稿：$markdown", markdown.startsWith("# 测试正文"))
         assertTrue("导出应含图片 data URI：$markdown", markdown.contains("data:image/png;base64,"))
+        assertEquals(0, session.lastExportSkippedImages)
+
+        // 素材被删：引用图解析失败 → 导出仍成功，但 skipped 要如实报出来
+        val (ghost, _) = assets.putBytes("缺图.png", "image/png", byteArrayOf(7, 7))
+        assertNull(session.insertImageAssetBlock(ghost, "缺图"))
+        assets.delete(ghost.id)
+        val (skippedDir, skippedFailed) = session.exportMarkdownWithImages(assets, outDir)
+        assertNull("有图被跳过不等于导出失败", skippedFailed)
+        assertNotNull(skippedDir)
+        assertEquals(1, session.lastExportSkippedImages)
+        val skippedMd = java.io.File(outDir, "result.md").readText(Charsets.UTF_8)
+        assertTrue("缺图不应写进导出", !skippedMd.contains("缺图.png"))
     }
 
     @Test

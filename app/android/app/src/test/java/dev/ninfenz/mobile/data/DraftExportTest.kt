@@ -45,6 +45,32 @@ class DraftExportTest {
         assertEquals("# 正文", DraftExport.withReferenceImages("# 正文", listOf(block), store))
     }
 
+    @Test
+    fun expandWithStatsReportsSkippedUnresolvableImages() {
+        val store = store()
+        val (asset, _) = store.putBytes("图.png", "image/png", byteArrayOf(5))
+        val ok = imageBlock("b_20", asset)
+        val missing = buildJsonObject {
+            put("id", "b_21"); put("type", "image"); put("text", "alt")
+            put("source_refs", JsonArray(listOf(buildJsonObject {
+                put("asset_id", "a_missing"); put("digest", "0".repeat(64))
+            })))
+        }
+        val result = DraftExport.expandWithStats("# 正文", listOf(ok, missing), store)
+        assertEquals(1, result.appended)
+        assertEquals("只有解析失败的引用图算 skipped", 1, result.skipped)
+        assertTrue(result.markdown.contains("data:image/png;base64,"))
+    }
+
+    @Test
+    fun expandWithStatsZeroSkippedWhenAllResolve() {
+        val store = store()
+        val (asset, _) = store.putBytes("图.png", "image/png", byteArrayOf(6))
+        val result = DraftExport.expandWithStats("# 正文", listOf(imageBlock("b_22", asset)), store)
+        assertEquals(1, result.appended)
+        assertEquals(0, result.skipped)
+    }
+
     private fun imageBlock(id: String, asset: Asset) = buildJsonObject {
         put("id", id); put("type", "image"); put("text", "alt")
         put("source_refs", JsonArray(listOf(buildJsonObject {
