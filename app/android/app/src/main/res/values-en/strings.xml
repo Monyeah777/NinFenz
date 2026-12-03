@@ -2073,4 +2073,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="guide_use">Use this opening</string>
     <string name="guide_inserted">Added the opening line to the end of the draft</string>
     <string name="reader_share">Share</string>
+    <string name="reader_share_text">Share text (redacted)</string>
+    <string name="reader_share_card">Share image card</string>
 </resources>

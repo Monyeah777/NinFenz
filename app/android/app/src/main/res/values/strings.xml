@@ -2069,4 +2069,6 @@
     <string name="guide_use">用这句开头</string>
     <string name="guide_inserted">已把引导句追加到正文末尾</string>
     <string name="reader_share">分享</string>
+    <string name="reader_share_text">分享文本（脱敏）</string>
+    <string name="reader_share_card">分享图片卡片</string>
 </resources>

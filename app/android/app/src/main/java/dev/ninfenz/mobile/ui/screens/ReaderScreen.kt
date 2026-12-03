@@ -17,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,7 +64,8 @@ fun ReaderScreen(
     onBack: () -> Unit,
     onTheme: (String) -> Unit = {},
     onPosition: (Int, Int) -> Unit = { _, _ -> },
-    onShare: (() -> Unit)? = null
+    onShareText: (() -> Unit)? = null,
+    onShareCard: (() -> Unit)? = null
 ) {
     val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
     val headings = remember(elements) { MarkdownOutline.headings(elements) }
@@ -70,6 +73,7 @@ fun ReaderScreen(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.position.coerceIn(0, total - 1))
     val scope = rememberCoroutineScope()
     var showToc by remember { mutableStateOf(false) }
+    var showShare by remember { mutableStateOf(false) }
     var focus by remember { mutableStateOf(false) }
 
     LaunchedEffect(listState, total) {
@@ -154,11 +158,11 @@ fun ReaderScreen(
                             label = { Text(stringResource(R.string.reader_toc)) }
                         )
                     }
-                    if (onShare != null) {
+                    if (onShareText != null || onShareCard != null) {
                         item {
                             FilterChip(
                                 selected = false,
-                                onClick = onShare,
+                                onClick = { showShare = true },
                                 label = { Text(stringResource(R.string.reader_share)) }
                             )
                         }
@@ -206,6 +210,34 @@ fun ReaderScreen(
                         .padding(horizontal = NfSpacing.page)
                 )
             }
+        }
+
+        if (showShare) {
+            AlertDialog(
+                onDismissRequest = { showShare = false },
+                title = { Text(stringResource(R.string.reader_share)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                        onShareText?.let { action ->
+                            Button(
+                                onClick = { showShare = false; action() },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) { Text(stringResource(R.string.reader_share_text)) }
+                        }
+                        onShareCard?.let { action ->
+                            Button(
+                                onClick = { showShare = false; action() },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) { Text(stringResource(R.string.reader_share_card)) }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showShare = false }) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                }
+            )
         }
 
         if (showToc) {

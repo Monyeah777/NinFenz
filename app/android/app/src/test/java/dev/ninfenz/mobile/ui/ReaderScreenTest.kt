@@ -95,8 +95,9 @@ class ReaderScreenTest {
     }
 
     @Test
-    fun shareChipInvokesCallback() {
-        var shared = 0
+    fun shareChipOffersTextAndCard() {
+        var text = 0
+        var card = 0
         compose.setContent {
             NfTheme {
                 ReaderScreen(
@@ -104,13 +105,19 @@ class ReaderScreenTest {
                     state = ReaderState("d_01"),
                     onFontScale = {},
                     onBack = {},
-                    onShare = { shared++ }
+                    onShareText = { text++ },
+                    onShareCard = { card++ }
                 )
             }
         }
         compose.onNodeWithText("分享").performClick()
         compose.waitForIdle()
-        assertEquals(1, shared)
+        compose.onNodeWithText("分享文本（脱敏）").assertIsDisplayed()
+        compose.onNodeWithText("分享图片卡片").assertIsDisplayed()
+        compose.onNodeWithText("分享图片卡片").performClick()
+        compose.waitForIdle()
+        assertEquals(1, card)
+        assertEquals(0, text)
     }
 
     @Test
