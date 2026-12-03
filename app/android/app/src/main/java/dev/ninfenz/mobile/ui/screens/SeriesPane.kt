@@ -94,7 +94,10 @@ internal fun SeriesPane(
         notice?.let { Notice(it, Tone.INFO) }
         if (jobs.isEmpty()) {
             Text(
-                stringResource(R.string.series_jobs_empty),
+                stringResource(
+                    if (series.any { it.jobs > 0 }) R.string.series_jobs_missing
+                    else R.string.series_jobs_empty
+                ),
                 style = NfType.meta,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

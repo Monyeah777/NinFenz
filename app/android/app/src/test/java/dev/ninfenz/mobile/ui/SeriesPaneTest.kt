@@ -89,6 +89,26 @@ class SeriesPaneTest {
 
     @Test
     fun emptyJobsShowHint() {
+        val empty = SeriesStore.Series(
+            id = "s0", title = "空系列", jobs = 0,
+            json = kotlinx.serialization.json.buildJsonObject { }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = listOf(empty),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {}
+                )
+            }
+        }
+        compose.onNodeWithText("还没有任务：先创建系列并跑一遍").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun missingJobRecordsHintWhenSeriesHasJobs() {
         compose.setContent {
             NfTheme {
                 SeriesPane(
@@ -100,7 +120,7 @@ class SeriesPaneTest {
                 )
             }
         }
-        compose.onNodeWithText("还没有任务：先创建系列并跑一遍").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("任务记录缺失：重跑一次系列会重新建任务").performScrollTo().assertIsDisplayed()
     }
 
     @Test
