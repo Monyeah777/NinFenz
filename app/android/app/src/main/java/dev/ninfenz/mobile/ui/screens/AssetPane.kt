@@ -42,7 +42,8 @@ internal fun AssetPane(
     onDelete: (Asset) -> Unit = {},
     isReferenced: (Asset) -> Boolean = { false },
     onSetTags: (Asset, List<String>) -> Unit = { _, _ -> },
-    onPickImage: () -> Unit = {}
+    onPickImage: () -> Unit = {},
+    onEmbedImage: (Asset) -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<Asset?>(null) }
@@ -152,6 +153,12 @@ internal fun AssetPane(
                         onClick = { onInsert(asset) },
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text(stringResource(R.string.assets_insert)) }
+                    if (asset.kind == "image") {
+                        TextButton(
+                            onClick = { onEmbedImage(asset) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("asset_embed_" + asset.id)
+                        ) { Text(stringResource(R.string.assets_embed_image)) }
+                    }
                     TextButton(
                         onClick = { pendingDelete = asset },
                         modifier = Modifier.heightIn(min = 48.dp)

@@ -2119,4 +2119,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assets_import_image">Import image</string>
     <string name="assets_image_saved">Image asset saved: %1$s</string>
     <string name="assets_image_failed">Failed to read the image</string>
+    <string name="assets_embed_image">Embed image</string>
+    <string name="assets_embedded">Image embedded: %1$s</string>
 </resources>

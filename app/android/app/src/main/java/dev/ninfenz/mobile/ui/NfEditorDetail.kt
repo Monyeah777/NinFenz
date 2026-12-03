@@ -20,6 +20,7 @@ import dev.ninfenz.mobile.data.Asset
 import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.AssetImageResolver
 import dev.ninfenz.mobile.data.BilingualPlan
 import dev.ninfenz.mobile.data.GuidePrompts
 import dev.ninfenz.mobile.data.OutlineCoverageCalculator
@@ -430,7 +431,26 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             }
                         }
                     },
-                    onPickImage = { imagePicker.launch("image/*") }
+                    onPickImage = { imagePicker.launch("image/*") },
+                    onEmbedImage = { asset ->
+                        scope.launch {
+                            val (markdown, failed) = withContext(Dispatchers.IO) {
+                                AssetImageResolver.embed(assetStore, asset)
+                            }
+                            if (markdown != null) {
+                                val insertFailed = session.insertAssetBlock(asset, markdown)
+                                assetError = insertFailed
+                                assetNotice = if (insertFailed == null) {
+                                    context.getString(R.string.assets_embedded, asset.name)
+                                } else {
+                                    null
+                                }
+                            } else {
+                                assetError = failed
+                                assetNotice = null
+                            }
+                        }
+                    }
                 )
             },
             versionsPane = {

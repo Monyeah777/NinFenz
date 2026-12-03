@@ -2115,4 +2115,6 @@
     <string name="assets_import_image">导入图片</string>
     <string name="assets_image_saved">已存图片素材：%1$s</string>
     <string name="assets_image_failed">读取图片失败</string>
+    <string name="assets_embed_image">内嵌图片</string>
+    <string name="assets_embedded">已内嵌图片：%1$s</string>
 </resources>
