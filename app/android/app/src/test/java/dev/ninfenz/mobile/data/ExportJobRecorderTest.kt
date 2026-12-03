@@ -1,6 +1,7 @@
 package dev.ninfenz.mobile.data
 
 import java.nio.file.Files
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -65,6 +66,28 @@ class ExportJobRecorderTest {
         assertEquals("failed", job.state)
         val error = job.json["error"] as JsonObject
         assertEquals("磁盘已满", (error["message"] as JsonPrimitive).content)
+    }
+
+    @Test
+    fun finishOkRecordsArtifactPath() {
+        val jobs = store()
+        val recorder = ExportJobRecorder(jobs)
+        val id = recorder.start("d_01", now = 10)
+        recorder.finish(id, ok = true, artifactPath = "/tmp/exports/result.md")
+        val artifacts = jobs.get(id)!!.json["artifacts"] as JsonArray
+        assertEquals(1, artifacts.size)
+        val entry = artifacts[0] as JsonObject
+        assertEquals("md", (entry["kind"] as JsonPrimitive).content)
+        assertEquals("/tmp/exports/result.md", (entry["path"] as JsonPrimitive).content)
+    }
+
+    @Test
+    fun finishFailureDoesNotRecordArtifact() {
+        val jobs = store()
+        val recorder = ExportJobRecorder(jobs)
+        val id = recorder.start("d_01", now = 11)
+        recorder.finish(id, ok = false, error = "磁盘已满", artifactPath = "/tmp/exports/result.md")
+        assertEquals(0, (jobs.get(id)!!.json["artifacts"] as JsonArray).size)
     }
 
     @Test

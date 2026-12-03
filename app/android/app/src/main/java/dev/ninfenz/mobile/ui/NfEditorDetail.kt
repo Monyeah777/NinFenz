@@ -842,7 +842,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assemblyNotice = null
                             val exportJob = exportJobs.start(draftId)
                             val (dir, failed) = session.exportMarkdownWithImages(assetStore, exportsDir)
-                            exportJobs.finish(exportJob, failed == null, failed)
+                            val artifactPath = dir?.let { out ->
+                                File(out, "result.md").takeIf { it.isFile }?.absolutePath
+                            }
+                            exportJobs.finish(exportJob, failed == null, failed, artifactPath)
                             seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
                             assemblyNotice = dir?.let {
                                 if (session.lastExportSkippedImages > 0) {

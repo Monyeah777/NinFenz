@@ -2195,4 +2195,5 @@
     <string name="library_clear_filters">清空全部</string>
     <string name="library_set_cover">设为封面</string>
     <string name="library_clear_cover">清除封面</string>
+    <string name="series_job_artifacts">产物 %1$d 个（%2$s）</string>
 </resources>

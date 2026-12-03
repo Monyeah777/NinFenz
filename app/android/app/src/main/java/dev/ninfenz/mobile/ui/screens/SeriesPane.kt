@@ -155,6 +155,22 @@ internal fun SeriesPane(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("job_kind_" + job.id)
                     )
+                    val artifacts = (job.json["artifacts"] as? kotlinx.serialization.json.JsonArray)
+                        ?.mapNotNull { item ->
+                            (item as? kotlinx.serialization.json.JsonObject)
+                                ?.get("path")
+                                ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                        }
+                        .orEmpty()
+                    if (artifacts.isNotEmpty()) {
+                        val firstName = artifacts.first().substringAfterLast('/').substringAfterLast('\\')
+                        Text(
+                            stringResource(R.string.series_job_artifacts, artifacts.size, firstName),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.testTag("job_artifacts_" + job.id)
+                        )
+                    }
                     val message = (job.json["error"] as? kotlinx.serialization.json.JsonObject)
                         ?.get("message")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
                     if (!message.isNullOrBlank()) {

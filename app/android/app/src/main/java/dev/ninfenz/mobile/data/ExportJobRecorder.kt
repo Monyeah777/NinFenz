@@ -31,11 +31,32 @@ class ExportJobRecorder(private val jobs: JobStore) {
         return id
     }
 
-    fun finish(id: String, ok: Boolean, error: String? = null) {
+    fun finish(
+        id: String,
+        ok: Boolean,
+        error: String? = null,
+        artifactPath: String? = null
+    ) {
         if (ok) {
             jobs.update(id, "done", 100)
         } else {
             jobs.update(id, "failed", 0, error?.takeIf { it.isNotBlank() } ?: "导出失败")
+        }
+        // B9 产物展示：成功且确有产出文件时，把 App 真实知道的路径写进 artifacts（nf-job schema: kind+path）。
+        if (ok && !artifactPath.isNullOrBlank()) {
+            jobs.get(id)?.let { current ->
+                val artifacts = JsonArray(
+                    listOf(buildJsonObject {
+                        put("kind", "md")
+                        put("path", artifactPath)
+                    })
+                )
+                jobs.save(
+                    kotlinx.serialization.json.JsonObject(
+                        current.json.toMutableMap().apply { this["artifacts"] = artifacts }
+                    )
+                )
+            }
         }
         // 每次导出都会新增一条记录：在记账完成处裁剪导出历史（只裁 export，系列任务不动）。
         jobs.prune()

@@ -301,6 +301,36 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun showsArtifactCountWhenJobHasArtifacts() {
+        val job = JobStore.Job(
+            "j_export_d_01_1", "done", 100, "export",
+            buildJsonObject {
+                put("id", "j_export_d_01_1"); put("state", "done"); put("progress", 100)
+                put("artifacts", kotlinx.serialization.json.buildJsonArray {
+                    add(buildJsonObject {
+                        put("kind", "md")
+                        put("path", "/tmp/exports/result.md")
+                    })
+                })
+            }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job)
+                )
+            }
+        }
+        compose.onNodeWithTag("job_artifacts_j_export_d_01_1").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("产物 1 个（result.md）").assertExists()
+    }
+
+    @Test
     fun showsAttemptCountForRetriedJob() {
         val job = JobStore.Job(
             "j_04", "failed", 20, "series_item",
