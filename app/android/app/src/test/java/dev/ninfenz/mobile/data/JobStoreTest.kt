@@ -71,6 +71,17 @@ class JobStoreTest {
     }
 
     @Test
+    fun progressIsClamped() {
+        val dir = Files.createTempDirectory("nf-jobs-6").toFile()
+        val store = JobStore(dir)
+        store.save(job("j_01"))
+        store.update("j_01", "running", 150)
+        assertEquals(100, store.get("j_01")!!.progress)
+        store.update("j_01", "running", -5)
+        assertEquals(0, store.get("j_01")!!.progress)
+    }
+
+    @Test
     fun unknownStateIsRejected() {
         val dir = Files.createTempDirectory("nf-jobs-4").toFile()
         val store = JobStore(dir)
