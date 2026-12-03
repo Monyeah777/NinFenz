@@ -2149,4 +2149,6 @@
     <string name="series_jobs_expand">展开全部</string>
     <string name="series_jobs_collapse">收起</string>
     <string name="series_job_progress_a11y">任务进度 %1$d%%</string>
+    <string name="job_kind_export">导出</string>
+    <string name="job_kind_series">系列任务</string>
 </resources>

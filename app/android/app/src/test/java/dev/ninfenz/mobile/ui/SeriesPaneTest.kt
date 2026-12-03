@@ -256,6 +256,28 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun jobKindLabelsDistinguishExportAndSeries() {
+        fun job(id: String, kind: String) = JobStore.Job(
+            id, "queued", 0, kind,
+            buildJsonObject { put("id", id); put("state", "queued"); put("progress", 0) }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job("j_export_1", "export"), job("j_02", "series_item"))
+                )
+            }
+        }
+        compose.onNodeWithText("导出").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("系列任务").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun pausedJobCanBeReset() {
         val job = JobStore.Job(
             "j_07", "paused", 30, "series_item",

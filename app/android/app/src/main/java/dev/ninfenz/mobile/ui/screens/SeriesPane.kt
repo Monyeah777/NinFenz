@@ -146,6 +146,15 @@ internal fun SeriesPane(
                         stringResource(R.string.series_job_line, job.id, stringResource(jobStateLabel(job.state)), job.progress),
                         style = NfType.meta
                     )
+                    Text(
+                        stringResource(
+                            if (job.kind == "export") R.string.job_kind_export
+                            else R.string.job_kind_series
+                        ),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("job_kind_" + job.id)
+                    )
                     val message = (job.json["error"] as? kotlinx.serialization.json.JsonObject)
                         ?.get("message")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
                     if (!message.isNullOrBlank()) {
