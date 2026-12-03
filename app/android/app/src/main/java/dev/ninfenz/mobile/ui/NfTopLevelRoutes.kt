@@ -12,7 +12,9 @@ import dev.ninfenz.mobile.ui.shell.TopDestination
 /** 顶层面（库/工作台/创作/交付/我的）路由，原 NfMobileApp.topLevelContent 内联 when。 */
 @Composable
 internal fun NfTopLevelContent(host: NfShellHost) {
-    when (host.shell.destination) {
+    // 模式隐藏了当前目的地（例如进程死亡恢复出 FLOW 但已是 QUICK）时回落库页，
+    // 避免渲染一个导航上已不可达的界面。
+    when (dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(host.appMode, host.shell.destination)) {
         TopDestination.LIBRARY -> NfLibraryDestination(host)
         TopDestination.FLOW -> NfFlowDestination(host)
         TopDestination.CREATE -> NfCreateDestination(host)
