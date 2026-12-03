@@ -92,6 +92,7 @@ internal fun SettingsCoreDiagCard(s: SettingsUiState, nav: SettingsNav) {
                 text = stringResource(dev.ninfenz.mobile.R.string.settings_error_hint, ErrorCatalog.all().size),
                 style = NfType.meta
             )
+            // 360dp 上六个入口一行会溢出：拆两行，第二行放模板/配方/决策日志。
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = nav.onErrorCodes) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.error_codes_title))
@@ -102,6 +103,8 @@ internal fun SettingsCoreDiagCard(s: SettingsUiState, nav: SettingsNav) {
                 OutlinedButton(onClick = nav.onExtensions) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.extensions_title))
                 }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = nav.onTemplates) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.template_gallery_title))
                 }
