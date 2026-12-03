@@ -101,6 +101,7 @@ class ReaderScreenTest {
     fun shareChipOffersTextAndCard() {
         var text = 0
         var presets = mutableListOf<dev.ninfenz.mobile.data.ShareTextPreset>()
+        var limits = mutableListOf<Int>()
         var card = 0
         compose.setContent {
             NfTheme {
@@ -109,7 +110,7 @@ class ReaderScreenTest {
                     state = ReaderState("d_01"),
                     onFontScale = {},
                     onBack = {},
-                    onShareText = { presets += it; text++ },
+                    onShareText = { preset, limit -> presets += preset; limits += limit; text++ },
                     onShareCard = { card++ }
                 )
             }
@@ -119,9 +120,12 @@ class ReaderScreenTest {
         compose.onNodeWithText("分享纯文本").assertIsDisplayed()
         compose.onNodeWithText("分享带标题").assertIsDisplayed()
         compose.onNodeWithText("分享图片卡片").assertIsDisplayed()
+        compose.onNodeWithTag("share_limit_280").performClick()
+        compose.waitForIdle()
         compose.onNodeWithText("分享带标题").performClick()
         compose.waitForIdle()
         assertEquals(listOf(dev.ninfenz.mobile.data.ShareTextPreset.TITLED), presets)
+        assertEquals(listOf(280), limits)
         assertEquals(1, text)
         assertEquals(0, card)
         compose.onNodeWithText("分享").performClick()

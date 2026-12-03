@@ -55,9 +55,9 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
                     states.save(prefs)
                 }
             },
-            onShareText = { preset ->
+            onShareText = { preset, maxChars ->
                 val safe = ShareRedactor.redact(markdown ?: "")
-                val text = SharePreset.render(preset, draftTitle, safe)
+                val text = SharePreset.render(preset, draftTitle, safe, maxChars)
                 val intent = ShareExporter.shareTextIntent(
                     text,
                     host.context.getString(dev.ninfenz.mobile.R.string.reader_share)

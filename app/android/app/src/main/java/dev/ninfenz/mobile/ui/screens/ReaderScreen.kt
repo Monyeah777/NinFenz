@@ -67,7 +67,7 @@ fun ReaderScreen(
     onBack: () -> Unit,
     onTheme: (String) -> Unit = {},
     onPosition: (Int, Int) -> Unit = { _, _ -> },
-    onShareText: ((dev.ninfenz.mobile.data.ShareTextPreset) -> Unit)? = null,
+    onShareText: ((dev.ninfenz.mobile.data.ShareTextPreset, Int) -> Unit)? = null,
     onShareCard: (() -> Unit)? = null
 ) {
     val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
@@ -77,6 +77,7 @@ fun ReaderScreen(
     val scope = rememberCoroutineScope()
     var showToc by remember { mutableStateOf(false) }
     var showShare by remember { mutableStateOf(false) }
+    var shareLimit by remember { mutableStateOf(false) }
     var focus by remember { mutableStateOf(false) }
 
     BackHandler(enabled = focus) { focus = false }
@@ -225,17 +226,24 @@ fun ReaderScreen(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
                         onShareText?.let { action ->
+                            val limit = if (shareLimit) 280 else 0
+                            FilterChip(
+                                selected = shareLimit,
+                                onClick = { shareLimit = !shareLimit },
+                                label = { Text(stringResource(R.string.reader_share_limit)) },
+                                modifier = Modifier.testTag("share_limit_280")
+                            )
                             Button(
                                 onClick = {
                                     showShare = false
-                                    action(dev.ninfenz.mobile.data.ShareTextPreset.PLAIN)
+                                    action(dev.ninfenz.mobile.data.ShareTextPreset.PLAIN, limit)
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.reader_share_text_plain)) }
                             Button(
                                 onClick = {
                                     showShare = false
-                                    action(dev.ninfenz.mobile.data.ShareTextPreset.TITLED)
+                                    action(dev.ninfenz.mobile.data.ShareTextPreset.TITLED, limit)
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.reader_share_text_titled)) }
