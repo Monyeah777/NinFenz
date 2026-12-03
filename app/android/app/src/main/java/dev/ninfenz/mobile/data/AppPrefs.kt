@@ -12,6 +12,9 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 enum class LanguageMode(val tag: String?) { SYSTEM(null), ZH("zh"), EN("en"), PSEUDO("en-XA") }
 
+/** C2 渐进披露：Quick 默认；Studio 增写作工具；Expert 保留协议/图/规格。 */
+enum class AppMode { QUICK, STUDIO, EXPERT }
+
 /** 本地设置（v0.02 先用 SharedPreferences；DataStore 迁移列入后续波次）。 */
 class AppPrefs(context: Context) {
     private val sp = context.getSharedPreferences("nf_prefs", Context.MODE_PRIVATE)
@@ -42,6 +45,12 @@ class AppPrefs(context: Context) {
     var dynamicColor: Boolean
         get() = sp.getBoolean("dynamic_color", false)
         set(value) = sp.edit { putBoolean("dynamic_color", value) }
+
+    /** C2 当前模式；未知值回退 Quick（默认不吓人）。 */
+    var appMode: AppMode
+        get() = runCatching { AppMode.valueOf(sp.getString("app_mode", "QUICK") ?: "QUICK") }
+            .getOrDefault(AppMode.QUICK)
+        set(value) = sp.edit { putString("app_mode", value.name) }
 
     /** 备份用快照（仅本地偏好，不含内容）。 */
     fun snapshot(): String = buildJsonObject {
