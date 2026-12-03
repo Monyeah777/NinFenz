@@ -166,6 +166,16 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     }
     var seriesNotice by remember { mutableStateOf<String?>(null) }
     var seriesError by remember { mutableStateOf<String?>(null) }
+    // B7 实时提示：每次打开「质量」面板（或换风格）先自动检查一次，不用再手点。
+    LaunchedEffect(pane, selectedStyle) {
+        if (pane == EditorPane.QUALITY && !qualityBusy) {
+            qualityBusy = true
+            val (issues, failed) = session.qualityCheck(selectedStyle)
+            qualityIssues = issues
+            qualityError = failed
+            qualityBusy = false
+        }
+    }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
     val savedText = stringResource(R.string.outline_saved)
 
