@@ -34,6 +34,38 @@ class SuggestPaneSelectionTest {
     }
 
     @Test
+    fun capturedSelectionPrefillsAndDrivesRange() {
+        var captured: Triple<String, SuggestAction, TextSelection?>? = null
+        var cleared = 0
+        compose.setContent {
+            NfTheme {
+                SuggestPane(
+                    blocks = listOf(block),
+                    suggestion = null,
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    captured = dev.ninfenz.mobile.data.CapturedSelection.of(
+                        "b_01", text, 3, 7
+                    ),
+                    onClearCaptured = { cleared++ },
+                    onGenerate = { id, action, selection -> captured = Triple(id, action, selection) },
+                    onAccept = {},
+                    onReject = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("suggest_selection_captured").assertIsDisplayed()
+        compose.onNodeWithText("已从正文捕获选区（4 字）").assertIsDisplayed()
+        compose.onNodeWithTag("suggest_selection_only").assertIsDisplayed()
+        compose.onNodeWithTag("suggest_generate").performClick()
+        compose.waitForIdle()
+        assertEquals(TextSelection(3, 7), captured?.third)
+        compose.onNodeWithTag("suggest_selection_clear").performClick()
+        assertEquals(1, cleared)
+    }
+
+    @Test
     fun locatingFragmentEnablesSelectionOnlyGeneration() {
         var captured: Triple<String, SuggestAction, TextSelection?>? = null
         compose.setContent {

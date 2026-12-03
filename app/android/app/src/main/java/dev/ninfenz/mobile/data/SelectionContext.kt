@@ -26,3 +26,26 @@ data class TextSelection(val start: Int, val end: Int) {
         }
     }
 }
+
+/**
+ * A5 真划选捕获：来自正文输入框的 TextFieldValue.selection（end 为开区间）。
+ * 空选区/越界/空白片段一律返回 null——不把「光标」当成「选区」。
+ */
+data class CapturedSelection(
+    val blockId: String,
+    val start: Int,
+    val end: Int,
+    val text: String
+) {
+    val length: Int get() = text.length
+
+    companion object {
+        fun of(blockId: String, fullText: String, start: Int, end: Int): CapturedSelection? {
+            val selection = TextSelection(start, end)
+            if (blockId.isBlank()) return null
+            val slice = selection.sliceOf(fullText) ?: return null
+            if (slice.isBlank()) return null
+            return CapturedSelection(blockId, start, end, slice)
+        }
+    }
+}

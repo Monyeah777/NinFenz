@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.EditorSaveState
@@ -63,7 +64,8 @@ class BlockEditorComposeTest {
     private fun setEditor(
         initial: EditorState = state(),
         onInsert: (String, Int) -> Unit = { _, _ -> },
-        onSlash: (String, String) -> Unit = { _, _ -> }
+        onSlash: (String, String) -> Unit = { _, _ -> },
+        onSelectionCaptured: (dev.ninfenz.mobile.data.CapturedSelection) -> Unit = {}
     ): EditorController {
         var current by mutableStateOf(initial)
         compose.setContent {
@@ -80,7 +82,8 @@ class BlockEditorComposeTest {
                     onSlash = onSlash,
                     onTextChange = { id, text -> current = withText(current, id, text) },
                     onBeginEdit = {},
-                    onEndEdit = {}
+                    onEndEdit = {},
+                    onSelectionCaptured = onSelectionCaptured
                 )
             }
         }
@@ -91,6 +94,18 @@ class BlockEditorComposeTest {
         state.copy(blocks = state.blocks.map { b ->
             if (b.blockId() != id) b else JsonObject(b.toMutableMap().apply { this["text"] = JsonPrimitive(text) })
         })
+
+    @Test
+    fun selectionIsCapturedFromBodyTextField() {
+        var captured: dev.ninfenz.mobile.data.CapturedSelection? = null
+        setEditor(onSelectionCaptured = { captured = it })
+        compose.onNodeWithTag("block_text_b_01").performSemanticsAction(
+            androidx.compose.ui.semantics.SemanticsActions.SetSelection
+        ) { set -> set(0, 3, false) }
+        compose.waitForIdle()
+        assertEquals("b_01", captured?.blockId)
+        assertEquals("第一段", captured?.text)
+    }
 
     @Test
     fun rendersBlocksAndStatus() {

@@ -2166,4 +2166,6 @@
     <string name="suggest_selection_none">未填片段：将对整块提建议</string>
     <string name="suggest_selection_missing">片段不在该块中，无法定位</string>
     <string name="suggest_selection_found">已定位选区：%1$d 字</string>
+    <string name="suggest_selection_captured">已从正文捕获选区（%1$d 字）</string>
+    <string name="suggest_selection_clear">清除选区</string>
 </resources>

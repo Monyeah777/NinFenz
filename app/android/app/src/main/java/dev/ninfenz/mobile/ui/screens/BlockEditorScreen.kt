@@ -44,9 +44,12 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.CapturedSelection
 import dev.ninfenz.mobile.data.EditorSaveState
 import dev.ninfenz.mobile.data.EditorState
 import dev.ninfenz.mobile.data.blockId
@@ -118,6 +121,7 @@ fun BlockEditorScreen(
     assetsPane: @Composable () -> Unit = {},
     seriesPane: @Composable () -> Unit = {},
     onRewriteRequest: (String) -> Unit = {},
+    onSelectionCaptured: (CapturedSelection) -> Unit = {},
     scrollToBlockId: String? = null,
     onScrollConsumed: () -> Unit = {}
 ) {
@@ -274,7 +278,8 @@ fun BlockEditorScreen(
                     onSlash = onSlash,
                     onTextChange = onTextChange,
                     onBeginEdit = onBeginEdit,
-                    onEndEdit = onEndEdit
+                    onEndEdit = onEndEdit,
+                    onSelectionCaptured = onSelectionCaptured
                 )
             }
             item {
@@ -340,7 +345,8 @@ private fun BlockRow(
     onSlash: (String, String) -> Unit,
     onTextChange: (String, String) -> Unit,
     onBeginEdit: (String) -> Unit,
-    onEndEdit: () -> Unit
+    onEndEdit: () -> Unit,
+    onSelectionCaptured: (CapturedSelection) -> Unit = {}
 ) {
     val id = block.blockId()
     val type = block.type()
@@ -458,9 +464,24 @@ private fun BlockRow(
                     "diagram" -> stringResource(R.string.editor_hint_diagram)
                     else -> null
                 }
+                var fieldValue by remember(id) {
+                    mutableStateOf(TextFieldValue(text, TextRange(text.length)))
+                }
+                androidx.compose.runtime.LaunchedEffect(text) {
+                    if (text != fieldValue.text) {
+                        val start = fieldValue.selection.start.coerceIn(0, text.length)
+                        val end = fieldValue.selection.end.coerceIn(0, text.length)
+                        fieldValue = TextFieldValue(text, TextRange(start, end))
+                    }
+                }
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { next -> onTextChange(id, next) },
+                    value = fieldValue,
+                    onValueChange = { next ->
+                        fieldValue = next
+                        if (next.text != text) onTextChange(id, next.text)
+                        CapturedSelection.of(id, next.text, next.selection.start, next.selection.end)
+                            ?.let(onSelectionCaptured)
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("block_text_$id")

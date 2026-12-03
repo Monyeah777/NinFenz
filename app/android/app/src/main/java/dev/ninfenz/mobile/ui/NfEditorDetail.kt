@@ -22,6 +22,7 @@ import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.AssetImageResolver
 import dev.ninfenz.mobile.data.BilingualPlan
+import dev.ninfenz.mobile.data.CapturedSelection
 import dev.ninfenz.mobile.data.GuidePrompts
 import dev.ninfenz.mobile.data.JobStore
 import dev.ninfenz.mobile.data.OutlineCoverageCalculator
@@ -108,6 +109,9 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
         styles = withContext(Dispatchers.IO) { styleStore.list() }
     }
     var suggestion by remember { mutableStateOf<SuggestionDraft?>(null) }
+    var capturedSelection by remember(draftId) {
+        mutableStateOf<CapturedSelection?>(null)
+    }
     var findState by rememberSaveable(draftId, stateSaver = FindPaneStateSaver) { mutableStateOf(FindPaneState()) }
     var bilingualTargets by remember(draftId) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var bilingualLang by remember { mutableStateOf("en") }
@@ -192,6 +196,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     } else {
         BlockEditorScreen(
             state = current,
+            onSelectionCaptured = { captured -> capturedSelection = captured },
             onBack = {
                 scope.launch {
                     if (current.outlineDirty) session.saveOutline() else session.flush()
@@ -614,6 +619,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     blocks = current.blocks,
                     suggestion = suggestion,
                     presetBlockId = suggestPreset,
+                    captured = capturedSelection,
+                    onClearCaptured = { capturedSelection = null },
                     busy = suggestBusy,
                     error = suggestError,
                     notice = suggestNotice,

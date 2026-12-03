@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.CapturedSelection
 import dev.ninfenz.mobile.data.SuggestAction
 import dev.ninfenz.mobile.data.SuggestionDraft
 import dev.ninfenz.mobile.data.TextSelection
@@ -54,6 +55,8 @@ internal fun SuggestPane(
     error: String?,
     notice: String?,
     presetBlockId: String? = null,
+    captured: CapturedSelection? = null,
+    onClearCaptured: () -> Unit = {},
     onGenerate: (blockId: String, action: SuggestAction, selection: TextSelection?) -> Unit,
     onAccept: () -> Unit,
     onReject: () -> Unit
@@ -68,6 +71,13 @@ internal fun SuggestPane(
     var action by remember { mutableStateOf(SuggestAction.SUMMARIZE) }
     var selectionFragment by remember { mutableStateOf("") }
     var selectionOnly by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(captured) {
+        val picked = captured ?: return@LaunchedEffect
+        selectionFragment = picked.text
+        selectionOnly = true
+        val index = candidates.indexOfFirst { it.blockId() == picked.blockId }
+        if (index >= 0) blockIndex = index
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -109,8 +119,13 @@ internal fun SuggestPane(
             }
         }
         // A5 选区：片段来源是粘贴/输入后在该块内定位，不是正文内拖选（见 changelog）。
-        val currentText = candidates.getOrNull(blockIndex)?.text().orEmpty()
-        val located = TextSelection.locate(currentText, selectionFragment)
+        val currentBlock = candidates.getOrNull(blockIndex)
+        val currentText = currentBlock?.text().orEmpty()
+        // 真划选优先：块匹配且区间仍然有效就用捕获区间；否则退回片段首次定位。
+        val capturedRange = captured
+            ?.takeIf { it.blockId == currentBlock?.blockId() }
+            ?.let { TextSelection(it.start, it.end).takeIf { sel -> sel.isValidFor(currentText) } }
+        val located = capturedRange ?: TextSelection.locate(currentText, selectionFragment)
         OutlinedTextField(
             value = selectionFragment,
             onValueChange = { selectionFragment = it },
@@ -118,6 +133,20 @@ internal fun SuggestPane(
             label = { Text(stringResource(R.string.suggest_selection_label)) },
             modifier = Modifier.fillMaxWidth().testTag("suggest_selection")
         )
+        if (captured != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.suggest_selection_captured, captured.length),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f).testTag("suggest_selection_captured")
+                )
+                TextButton(
+                    onClick = onClearCaptured,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("suggest_selection_clear")
+                ) { Text(stringResource(R.string.suggest_selection_clear)) }
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             FilterChip(
                 selected = selectionOnly,
