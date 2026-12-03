@@ -293,18 +293,19 @@ class DraftEditorSession(
 
     // ---- A12 查找/替换（本地即时，走撤销栈与自动保存）----
 
-    fun findMatches(query: String, regex: Boolean): List<FindMatch> =
-        FindReplace.find(blockListOf(draft), query, regex)
+    fun findMatches(query: String, regex: Boolean, wholeWord: Boolean = false): List<FindMatch> =
+        FindReplace.find(blockListOf(draft), query, regex, wholeWord = wholeWord)
 
     fun replaceAll(
         query: String,
         replacement: String,
         regex: Boolean,
-        ignoreCase: Boolean = true
+        ignoreCase: Boolean = true,
+        wholeWord: Boolean = false
     ): Int {
         if (query.isEmpty()) return 0
         val (next, count) = FindReplace.replaceAll(
-            blockListOf(draft), query, replacement, regex, ignoreCase
+            blockListOf(draft), query, replacement, regex, ignoreCase, wholeWord
         )
         if (count > 0) {
             pushUndo(draft)

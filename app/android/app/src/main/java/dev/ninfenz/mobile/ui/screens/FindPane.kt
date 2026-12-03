@@ -43,18 +43,19 @@ import kotlinx.serialization.json.JsonObject
 @Composable
 internal fun FindPane(
     blocks: List<JsonObject>,
-    onReplaceAll: (query: String, replacement: String, regex: Boolean, ignoreCase: Boolean) -> Int,
+    onReplaceAll: (query: String, replacement: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Int,
     onSetHeadingLevel: (level: Int) -> Int
 ) {
     var query by remember { mutableStateOf("") }
     var replacement by remember { mutableStateOf("") }
     var regex by remember { mutableStateOf(false) }
     var caseSensitive by remember { mutableStateOf(false) }
+    var wholeWord by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
     var levelMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val matches = remember(blocks, query, regex, caseSensitive) {
-        FindReplace.find(blocks, query, regex, ignoreCase = !caseSensitive)
+    val matches = remember(blocks, query, regex, caseSensitive, wholeWord) {
+        FindReplace.find(blocks, query, regex, ignoreCase = !caseSensitive, wholeWord = wholeWord)
     }
     Column(
         modifier = Modifier
@@ -93,6 +94,14 @@ internal fun FindPane(
             )
             Text(stringResource(R.string.find_case_sensitive), style = NfType.label)
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(
+                checked = wholeWord,
+                onCheckedChange = { wholeWord = it },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("find_whole_word")
+            )
+            Text(stringResource(R.string.find_whole_word), style = NfType.label)
+        }
         val matchLabel = if (query.isBlank()) {
             stringResource(R.string.find_no_match)
         } else {
@@ -109,7 +118,7 @@ internal fun FindPane(
         }
         Button(
             onClick = {
-                val count = onReplaceAll(query, replacement, regex, !caseSensitive)
+                val count = onReplaceAll(query, replacement, regex, !caseSensitive, wholeWord)
                 notice = if (count > 0) {
                     context.getString(R.string.find_replaced, count)
                 } else {

@@ -19,9 +19,20 @@ data class FindMatch(
 object FindReplace {
     const val MAX_MATCHES = 500
 
-    fun pattern(query: String, regex: Boolean, ignoreCase: Boolean = true): Regex? {
+    fun pattern(
+        query: String,
+        regex: Boolean,
+        ignoreCase: Boolean = true,
+        wholeWord: Boolean = false
+    ): Regex? {
         if (query.isEmpty()) return null
-        val raw = if (regex) query else Regex.escape(query)
+        val body = if (regex) query else Regex.escape(query)
+        // 词边界用 Unicode 字母/数字/下划线判定：默认 \w 在 Java 里不含 CJK。
+        val raw = if (wholeWord) {
+            "(?<![\\p{L}\\p{N}_])(?:" + body + ")(?![\\p{L}\\p{N}_])"
+        } else {
+            body
+        }
         return try {
             val options = if (ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet()
             Regex(raw, options)
@@ -34,9 +45,10 @@ object FindReplace {
         blocks: List<JsonObject>,
         query: String,
         regex: Boolean = false,
-        ignoreCase: Boolean = true
+        ignoreCase: Boolean = true,
+        wholeWord: Boolean = false
     ): List<FindMatch> {
-        val re = pattern(query, regex, ignoreCase) ?: return emptyList()
+        val re = pattern(query, regex, ignoreCase, wholeWord) ?: return emptyList()
         val out = mutableListOf<FindMatch>()
         for (block in blocks) {
             val text = block.textOrNull("text") ?: continue
@@ -63,9 +75,10 @@ object FindReplace {
         query: String,
         replacement: String,
         regex: Boolean = false,
-        ignoreCase: Boolean = true
+        ignoreCase: Boolean = true,
+        wholeWord: Boolean = false
     ): Pair<List<JsonObject>, Int> {
-        val re = pattern(query, regex, ignoreCase) ?: return blocks to 0
+        val re = pattern(query, regex, ignoreCase, wholeWord) ?: return blocks to 0
         var total = 0
         val next = blocks.map { block ->
             val text = block.textOrNull("text") ?: return@map block

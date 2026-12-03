@@ -2075,4 +2075,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_share">Share</string>
     <string name="reader_share_text">Share text (redacted)</string>
     <string name="reader_share_card">Share image card</string>
+    <string name="find_whole_word">Whole word</string>
 </resources>

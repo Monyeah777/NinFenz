@@ -53,6 +53,35 @@ class FindReplaceTest {
     }
 
     @Test
+    fun wholeWordSkipsSubstrings() {
+        val blocks = listOf(block("b_01", "paragraph", "cat category cat. Cat"))
+        assertEquals(4, FindReplace.find(blocks, "cat").size)
+        assertEquals(3, FindReplace.find(blocks, "cat", wholeWord = true).size)
+        assertEquals(1, FindReplace.find(blocks, "category", wholeWord = true).size)
+    }
+
+    @Test
+    fun wholeWordRespectsCaseSensitivity() {
+        val blocks = listOf(block("b_01", "paragraph", "Cat cat CAT"))
+        assertEquals(3, FindReplace.find(blocks, "cat", wholeWord = true).size)
+        assertEquals(1, FindReplace.find(blocks, "cat", ignoreCase = false, wholeWord = true).size)
+    }
+
+    @Test
+    fun wholeWordReplaceOnlyStandalone() {
+        val blocks = listOf(block("b_01", "paragraph", "cat category cat"))
+        val (next, count) = FindReplace.replaceAll(blocks, "cat", "dog", wholeWord = true)
+        assertEquals(2, count)
+        assertEquals("dog category dog", next[0]["text"]!!.let { (it as JsonPrimitive).content })
+    }
+
+    @Test
+    fun wholeWordWorksForRegexToo() {
+        val blocks = listOf(block("b_01", "paragraph", "a1 a22 a3"))
+        assertEquals(2, FindReplace.find(blocks, "a\\d", regex = true, wholeWord = true).size)
+    }
+
+    @Test
     fun replacementIsLiteralNotGroupRef() {
         val blocks = listOf(block("b_01", "paragraph", "abc"))
         val (next, _) = FindReplace.replaceAll(blocks, "abc", "$1x")

@@ -34,7 +34,7 @@ class FindPaneTest {
             NfTheme {
                 FindPane(
                     blocks = listOf(block("b_01", "旧标题正文"), block("b_02", "无关")),
-                    onReplaceAll = { query, replacement, regex, _ ->
+                    onReplaceAll = { query, replacement, regex, _, _ ->
                         replaced = Triple(query, replacement, regex)
                         1
                     },
@@ -48,5 +48,24 @@ class FindPaneTest {
         compose.onNodeWithTag("find_replacement").performTextInput("新")
         compose.onNodeWithText("全部替换").performClick()
         assertEquals(Triple("旧", "新", false), replaced)
+    }
+
+    @Test
+    fun wholeWordToggleNarrowsMatches() {
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "cat category")),
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.waitForIdle()
+        compose.onNodeWithText("匹配 2 处").assertIsDisplayed()
+        compose.onNodeWithTag("find_whole_word").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("匹配 1 处").assertIsDisplayed()
     }
 }
