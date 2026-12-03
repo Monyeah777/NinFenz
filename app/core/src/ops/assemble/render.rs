@@ -185,8 +185,17 @@ pub(crate) fn selected_slots(_spec: &Value, plan: &Value, stage: Option<&str>) -
     }
 }
 
+/// A11：section 的标题层级；未声明时回落全局 `heading_level`。
+pub(crate) fn section_level(sec: &Value, fallback: usize) -> usize {
+    sec.get("level")
+        .and_then(|v| v.as_u64())
+        .map(|v| (v as usize).clamp(1, 6))
+        .unwrap_or(fallback.clamp(1, 6))
+}
+
 pub(crate) struct RenderedSection {
     pub(crate) heading: String,
+    pub(crate) level: usize,
     pub(crate) body: String,
     pub(crate) slots: Vec<Value>,
     pub(crate) missing: Vec<String>,
@@ -220,7 +229,9 @@ pub(crate) fn render_section(
 ) -> Result<RenderedSection, Value> {
     let sid = sec.get("id").and_then(|v| v.as_str()).unwrap_or("");
     let title = sec.get("title").and_then(|v| v.as_str()).unwrap_or("");
-    let heading = format!("{} {}", "#".repeat(heading_level), title);
+    // A11：节自带 level 时用它，否则回落 spec.heading_level（旧 pack 行为不变）。
+    let level = section_level(sec, heading_level);
+    let heading = format!("{} {}", "#".repeat(level), title);
     let mut parts: Vec<String> = Vec::new();
     let mut slots: Vec<Value> = Vec::new();
     let mut missing: Vec<String> = Vec::new();
@@ -273,6 +284,7 @@ pub(crate) fn render_section(
     }
     Ok(RenderedSection {
         heading,
+        level,
         body: parts.join("\n\n"),
         slots,
         missing,

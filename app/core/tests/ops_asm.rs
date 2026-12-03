@@ -121,6 +121,107 @@ fn assemble_block_replaces_section_preserving_other_bytes() {
     assert_eq!(nf_app_core::schema::validate("nf-assemble-result", &r["meta"]).len(), 0);
 }
 
+/// A11：节自带 level 时，full 渲染、节替换、L0 校验三条路径都要按节 level 走。
+fn mixed_level_spec() -> serde_json::Value {
+    let mut spec = fixtures::spec();
+    spec["sections"][0]["level"] = json!(1);
+    spec["sections"][1]["level"] = json!(3);
+    spec
+}
+
+fn mixed_level_plan() -> serde_json::Value {
+    run_ok(
+        "graph-compile",
+        &json!({"graph": fixtures::graph(), "spec": mixed_level_spec()}),
+    )
+}
+
+#[test]
+fn assemble_renders_per_section_heading_levels() {
+    let spec = mixed_level_spec();
+    let plan = mixed_level_plan();
+    let r = run_ok(
+        "assemble",
+        &json!({"plan": plan, "spec": spec, "inputs": inputs_full()}),
+    );
+    let markdown = r["markdown"].as_str().unwrap();
+    assert!(
+        markdown.lines().any(|l| l.trim_end() == "# 开场"),
+        "SEC-01 应为 H1：{markdown}"
+    );
+    assert!(
+        markdown.lines().any(|l| l.trim_end() == "### 正文"),
+        "SEC-02 应为 H3：{markdown}"
+    );
+}
+
+#[test]
+fn assemble_block_replaces_mixed_level_section_preserving_others() {
+    let spec = mixed_level_spec();
+    let plan = mixed_level_plan();
+    let full = run_ok(
+        "assemble",
+        &json!({"plan": plan, "spec": spec, "inputs": inputs_full()}),
+    );
+    let base = format!(
+        "# 前置自定义字节：保留我
+
+{}",
+        full["markdown"].as_str().unwrap()
+    );
+    let r = run_ok(
+        "assemble",
+        &json!({
+            "plan": plan,
+            "spec": spec,
+            "inputs": {"SLT-01": "法师", "SLT-02": "塔", "SLT-03": "替换后的正文。"},
+            "block": "SEC-02",
+            "base_markdown": base,
+        }),
+    );
+    let markdown = r["markdown"].as_str().unwrap();
+    // 目标节按自身 H3 定位并替换。
+    assert!(
+        markdown.lines().any(|l| l.trim_end() == "### 正文"),
+        "目标节标题层级要保留：{markdown}"
+    );
+    assert!(markdown.contains("替换后的正文。"), "目标节应被替换：{markdown}");
+    // 其它字节/层级原样。
+    assert!(markdown.starts_with("# 前置自定义字节：保留我
+
+"));
+    assert!(
+        markdown.lines().any(|l| l.trim_end() == "# 开场"),
+        "非目标节层级不能变：{markdown}"
+    );
+    assert!(markdown.contains("## 开场") == false, "不该残留旧层级：{markdown}");
+    assert_eq!(r["meta"]["block"], "SEC-02");
+}
+
+#[test]
+fn validate_l0_passes_on_mixed_level_document() {
+    let spec = mixed_level_spec();
+    let plan = mixed_level_plan();
+    let asm = run_ok(
+        "assemble",
+        &json!({"plan": plan, "spec": spec, "inputs": inputs_full()}),
+    );
+    let r = run_ok(
+        "validate",
+        &json!({"markdown": asm["markdown"], "spec": spec, "plan": plan, "level": "L0"}),
+    );
+    assert_eq!(r["verdict"], "pass");
+    assert_eq!(r["summary"]["error"], 0);
+    assert!(
+        !r["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["code"] == "NF-VAL-001"),
+        "混合层级文档不该报缺章节标题：{r}"
+    );
+}
+
 #[test]
 fn assemble_block_requires_base_markdown() {
     let plan = plan();

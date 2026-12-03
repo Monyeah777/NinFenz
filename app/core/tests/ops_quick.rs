@@ -70,6 +70,36 @@ fn quick_assemble_renders_math_and_diagram_fences() {
     assert!(md.contains("graph TD"), "图表源码不能丢：{md}");
 }
 
+/// A11：标题层级必须随块走（# T1 与 ### T3 同时出现），不能统一成 heading_level。
+#[test]
+fn quick_assemble_preserves_heading_levels() {
+    let d = run_ok(
+        "draft-create",
+        &json!({
+            "title": "层级",
+            "blocks": [
+                {"id": "b_01", "type": "heading", "text": "T1", "level": 1},
+                {"id": "b_02", "type": "paragraph", "text": "正文一"},
+                {"id": "b_03", "type": "heading", "text": "T3", "level": 3},
+                {"id": "b_04", "type": "paragraph", "text": "正文二"}
+            ]
+        }),
+    );
+    let out = run_ok("quick-assemble", &json!({"draft": d}));
+    let md = out["markdown"].as_str().unwrap();
+    assert!(
+        md.lines().any(|l| l.trim_end() == "# T1"),
+        "H1 标题要保真：{md}"
+    );
+    assert!(
+        md.lines().any(|l| l.trim_end() == "### T3"),
+        "H3 标题要保真：{md}"
+    );
+    // 投影出的 spec 也要带 level，否则后续 assemble/validate 无从得知层级。
+    assert_eq!(out["spec"]["sections"][0]["level"], 1);
+    assert_eq!(out["spec"]["sections"][1]["level"], 3);
+}
+
 #[test]
 fn quick_assemble_is_deterministic() {
     let d = run_ok("draft-create", &json!({"title": "t", "text": "# 一\n\n甲"}));

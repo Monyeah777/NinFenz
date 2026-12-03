@@ -2,19 +2,22 @@ use super::*;
 
 /// 提取各 section 在 markdown 中的正文（L1 契约求值用）。
 pub(crate) fn section_chunks(markdown: &str, spec: &Value) -> BTreeMap<String, String> {
-    let level = spec
+    let fallback = spec
         .get("heading_level")
         .and_then(|v| v.as_u64())
         .unwrap_or(2) as usize;
-    let sections: Vec<(String, String)> = spec
+    // A11：每节按自身 level 匹配标题；未声明时回落 spec.heading_level。
+    let sections: Vec<(String, String, usize)> = spec
         .get("sections")
         .and_then(|v| v.as_array())
         .map(|arr| {
             arr.iter()
                 .filter_map(|s| {
+                    let level = super::render::section_level(s, fallback);
                     Some((
                         s.get("id")?.as_str()?.to_string(),
                         format!("{} {}", "#".repeat(level), s.get("title")?.as_str()?),
+                        level,
                     ))
                 })
                 .collect()
@@ -50,14 +53,14 @@ pub(crate) fn section_chunks(markdown: &str, spec: &Value) -> BTreeMap<String, S
         }
     }
     let mut out = BTreeMap::new();
-    for (sid, heading) in &sections {
+    for (sid, heading, level) in &sections {
         let start = lines
             .iter()
             .position(|l| l.trim_end() == heading.trim_end());
         if let Some(start) = start {
             let end = headings_at
                 .iter()
-                .find(|(idx, lvl)| *idx > start && *lvl <= level)
+                .find(|(idx, lvl)| *idx > start && *lvl <= *level)
                 .map(|(idx, _)| *idx)
                 .unwrap_or(lines.len());
             let text = lines[start + 1..end].join("\n");
@@ -153,7 +156,8 @@ pub fn validate(req: &Value) -> OpOutcome {
         .unwrap_or(2) as usize;
     for (i, sec) in sections.iter().enumerate() {
         let title = sec.get("title").and_then(|v| v.as_str()).unwrap_or("");
-        let expected = format!("{} {}", "#".repeat(level_n), title);
+        let sec_level = super::render::section_level(sec, level_n);
+        let expected = format!("{} {}", "#".repeat(sec_level), title);
         if markdown
             .lines()
             .any(|l| l.trim_end() == expected.trim_end())

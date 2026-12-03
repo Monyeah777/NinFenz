@@ -370,12 +370,19 @@ pub fn draft_to_spec(req: &Value) -> OpOutcome {
             section_n += 1;
             let sec_id = format!("SEC-{section_n:02}");
             let heading = text.trim().trim_start_matches('#').trim();
+            // A11：标题层级来自块自身（缺省 1），让投影出的 spec 能保真渲染 # 数。
+            let level = block
+                .get("level")
+                .and_then(|v| v.as_u64())
+                .map(|v| (v as usize).clamp(1, 6))
+                .unwrap_or(1);
             sections.push(json!({
                 "id": sec_id,
                 "title": if heading.is_empty() { "未命名章节" } else { heading },
                 "order": section_n,
                 "required": true,
-                "slots": []
+                "slots": [],
+                "level": level
             }));
             current = Some(sections.len() - 1);
         } else {

@@ -124,7 +124,7 @@ pub fn assemble(req: &Value) -> OpOutcome {
             Ok(r) => r,
             Err(report) => return Ok((1, report)),
         };
-        let (start_line, end_line) = match section_span(base, &rendered.heading, heading_level) {
+        let (start_line, end_line) = match section_span(base, &rendered.heading, rendered.level) {
             Some(s) => s,
             None => {
                 return Ok((
