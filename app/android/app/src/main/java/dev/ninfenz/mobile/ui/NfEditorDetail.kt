@@ -11,20 +11,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.DraftEditorSession
 import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.DraftVariant
 import dev.ninfenz.mobile.data.EditorRecoveryStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
+import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
+import dev.ninfenz.mobile.ui.screens.EditorPane
 import dev.ninfenz.mobile.ui.screens.OutlinePane
+import dev.ninfenz.mobile.ui.screens.VariantPane
+import java.io.File
 import kotlinx.coroutines.launch
 
-/** A4 块编辑器 + A3 大纲板路由：draft → 本地编辑 → core 收敛（自动保存/恢复在 session 内）。 */
+/** A4 块编辑器 + A3 大纲板 + B4 变体面板：draft → 本地编辑 → core 收敛。 */
 @Composable
 internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val session = remember(draftId) {
         DraftEditorSession(
             store = DraftStore(host.context.filesDir),
@@ -37,10 +44,19 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     }
     val state by session.state.collectAsState()
     val current = state
-    var showOutline by rememberSaveable(draftId) { mutableStateOf(false) }
+    var pane by rememberSaveable(draftId) { mutableStateOf(EditorPane.BODY) }
     var outlineBusy by remember { mutableStateOf(false) }
     var outlineNotice by remember { mutableStateOf<String?>(null) }
     var outlineError by remember { mutableStateOf<String?>(null) }
+    var variants by remember { mutableStateOf(emptyList<DraftVariant>()) }
+    var variantBusy by remember { mutableStateOf(false) }
+    var variantNotice by remember { mutableStateOf<String?>(null) }
+    var variantError by remember { mutableStateOf<String?>(null) }
+    var assemblyMarkdown by remember { mutableStateOf<String?>(null) }
+    var assemblyBusy by remember { mutableStateOf(false) }
+    var assemblyNotice by remember { mutableStateOf<String?>(null) }
+    var assemblyError by remember { mutableStateOf<String?>(null) }
+    val exportsDir = remember { File(host.context.filesDir, "exports") }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
     val savedText = stringResource(R.string.outline_saved)
 
@@ -72,11 +88,15 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
             onTextChange = { id, text -> session.setText(id, text) },
             onBeginEdit = { id -> session.beginTextEdit(id) },
             onEndEdit = { session.endTextEdit() },
-            showOutline = showOutline,
-            onToggleOutline = {
-                showOutline = !showOutline
+            pane = pane,
+            onPaneChange = { next ->
+                pane = next
                 outlineNotice = null
                 outlineError = null
+                variantNotice = null
+                variantError = null
+                assemblyNotice = null
+                assemblyError = null
             },
             outlinePane = {
                 OutlinePane(
@@ -115,6 +135,85 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         } else {
                             outlineError = null
                             outlineNotice = null
+                        }
+                    }
+                )
+            },
+            assemblyPane = {
+                AssemblyPane(
+                    markdown = assemblyMarkdown,
+                    busy = assemblyBusy,
+                    error = assemblyError,
+                    notice = assemblyNotice,
+                    onGenerate = {
+                        scope.launch {
+                            assemblyBusy = true
+                            assemblyError = null
+                            assemblyNotice = null
+                            val (markdown, failed) = session.assemblePreview()
+                            assemblyMarkdown = markdown
+                            assemblyError = failed
+                            assemblyBusy = false
+                        }
+                    },
+                    onExport = {
+                        scope.launch {
+                            assemblyBusy = true
+                            assemblyError = null
+                            assemblyNotice = null
+                            val (dir, failed) = session.exportMarkdown(exportsDir)
+                            assemblyNotice = dir?.let {
+                                context.getString(R.string.assembly_pane_exported, it)
+                            }
+                            assemblyError = failed
+                            assemblyBusy = false
+                        }
+                    },
+                    onExportPreset = { preset ->
+                        scope.launch {
+                            assemblyBusy = true
+                            assemblyError = null
+                            assemblyNotice = null
+                            val (manifest, failed) = session.exportPreset(preset, exportsDir)
+                            assemblyNotice = manifest?.let {
+                                context.getString(R.string.assembly_preset_exported, it)
+                            }
+                            assemblyError = failed
+                            assemblyBusy = false
+                        }
+                    }
+                )
+            },
+            variantsPane = {
+                VariantPane(
+                    building = variantBusy,
+                    error = variantError,
+                    notice = variantNotice,
+                    variants = variants,
+                    onBuild = { forms ->
+                        scope.launch {
+                            variantBusy = true
+                            variantError = null
+                            variantNotice = null
+                            val (built, failed) = session.buildVariants(forms)
+                            variants = built
+                            variantError = failed
+                            variantBusy = false
+                        }
+                    },
+                    onSave = { variant ->
+                        scope.launch {
+                            val id = session.saveVariantAsDraft(variant)
+                            variantNotice = if (id != null) {
+                                context.getString(R.string.variant_saved, variant.title)
+                            } else {
+                                null
+                            }
+                            variantError = if (id == null) {
+                                context.getString(R.string.quick_failed)
+                            } else {
+                                null
+                            }
                         }
                     }
                 )

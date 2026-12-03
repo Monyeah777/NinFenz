@@ -220,6 +220,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "quality-lite" => production::quality_lite(req),
         "reader-render" => production::reader_render(req),
         "series-plan" => production::series_plan(req),
+        "export-preset" => production::export_preset(req),
         "sdir-import" => crate::sdir::import_op(req),
         "layout-import" => crate::layout::layout_import_op(req),
         "sdir-validate" => maybe_fail(crate::sdir::validate_op(req)),

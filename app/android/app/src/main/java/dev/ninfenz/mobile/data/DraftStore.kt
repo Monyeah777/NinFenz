@@ -5,6 +5,7 @@ import dev.ninfenz.mobile.core.CoreBridge
 import dev.ninfenz.mobile.core.CoreResponse
 import java.io.File
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -52,6 +53,19 @@ class DraftStore(
             if (projectId != null) put("project_id", projectId)
         }
         val result = call("draft-create", payload)
+        save(result)
+        return result
+    }
+
+    /** 从显式块集新建草稿（变体另存用）。 */
+    suspend fun createFromBlocks(title: String, blocks: JsonArray): JsonObject {
+        val result = call(
+            "draft-create",
+            buildJsonObject {
+                put("title", title)
+                put("blocks", blocks)
+            }
+        )
         save(result)
         return result
     }
@@ -116,6 +130,33 @@ class DraftStore(
 
     suspend fun readerModel(draft: JsonObject): JsonObject =
         call("reader-render", buildJsonObject { put("draft", draft) })
+
+    /** 导出 Markdown 到指定目录（core export 负责命名与 manifest）。 */
+    suspend fun exportMarkdown(markdown: String, title: String, outDir: File): JsonObject {
+        outDir.mkdirs()
+        return call(
+            "export",
+            buildJsonObject {
+                put("markdown", markdown)
+                put("title", title)
+                put("format", "md")
+                put("out_dir", outDir.absolutePath)
+            }
+        )
+    }
+
+    /** 交付预设：草稿 → 多格式包 + manifest（核心产 md/docx/json/zip）。 */
+    suspend fun exportPreset(draft: JsonObject, preset: String, outDir: File): JsonObject {
+        outDir.mkdirs()
+        return call(
+            "export-preset",
+            buildJsonObject {
+                put("draft", draft)
+                put("preset", preset)
+                put("out_dir", outDir.absolutePath)
+            }
+        )
+    }
 
     private suspend fun call(op: String, payload: JsonObject): JsonObject {
         val response: CoreResponse = bridge.call(op, payload)

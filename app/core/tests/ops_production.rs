@@ -383,3 +383,74 @@ fn outline_apply_without_reorder_keeps_block_order() {
     assert_eq!(out["blocks"][0]["text"], "# 甲章");
     assert_eq!(out["outline"][0]["title"], "乙章");
 }
+
+#[test]
+fn export_preset_writes_manifest_and_core_formats() {
+    let draft = draft_from("# 标题\n\n第一段。\n\n第二段。\n");
+    let dir = tmpdir("export-preset");
+    let out = run_ok(
+        "export-preset",
+        &json!({"draft": draft, "preset": "longform", "out_dir": pstr(&dir)}),
+    );
+    assert_eq!(out["schema"], "nf-export-preset/1");
+    assert_eq!(out["preset"], "longform");
+    let files = out["files"].as_array().unwrap();
+    let statuses: Vec<(&str, &str)> = files
+        .iter()
+        .map(|f| {
+            (
+                f["format"].as_str().unwrap(),
+                f["status"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert!(statuses.contains(&("md", "ok")), "{statuses:?}");
+    assert!(statuses.iter().any(|(f, s)| *f == "json" && *s == "ok"));
+    assert!(statuses.iter().any(|(f, s)| *f == "zip" && *s == "ok"));
+    let platform: Vec<&str> = out["platform"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert!(platform.contains(&"pdf"));
+    let manifest = out["manifest"].as_str().unwrap();
+    let path = std::path::Path::new(manifest);
+    assert!(path.is_file(), "manifest 必须落盘：{manifest}");
+    let parsed: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    assert_eq!(parsed["schema"], "nf-export-preset/1");
+    assert!(dir.join("result.md").is_file());
+    assert!(dir.join("result.json").is_file());
+}
+
+#[test]
+fn export_preset_unknown_is_usage_error() {
+    let draft = draft_from("正文。\n");
+    let dir = tmpdir("export-preset-bad");
+    run_err(
+        "export-preset",
+        &json!({"draft": draft, "preset": "novel", "out_dir": pstr(&dir)}),
+        2,
+        "NF-E-003",
+    );
+}
+
+#[test]
+fn export_preset_report_and_course_platform_sets() {
+    let draft = draft_from("正文。\n");
+    for (preset, want) in [("report", "html"), ("course", "epub")] {
+        let dir = tmpdir(&format!("export-{preset}"));
+        let out = run_ok(
+            "export-preset",
+            &json!({"draft": draft, "preset": preset, "out_dir": pstr(&dir)}),
+        );
+        let platform: Vec<&str> = out["platform"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        assert!(platform.contains(&want), "{preset}: {platform:?}");
+    }
+}

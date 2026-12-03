@@ -1,0 +1,96 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.ui.components.MarkdownPreview
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+
+/**
+ * B1 成品面板：草稿 → 装配预览 → 导出 Markdown。
+ * 装配/导出失败都保留草稿；重试只是一次新调用，不改正文。
+ */
+@Composable
+internal fun AssemblyPane(
+    markdown: String?,
+    busy: Boolean,
+    error: String?,
+    notice: String?,
+    onGenerate: () -> Unit,
+    onExport: () -> Unit,
+    onExportPreset: (String) -> Unit = {}
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NfSpacing.page, vertical = NfSpacing.m)
+            .testTag("assembly_pane"),
+        verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+    ) {
+        Text(stringResource(R.string.assembly_hint), style = NfType.meta)
+        Button(
+            onClick = onGenerate,
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+        ) {
+            Text(
+                stringResource(
+                    if (busy) R.string.assembly_generating else R.string.assembly_generate
+                )
+            )
+        }
+        if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp))
+        error?.let { Notice(it, Tone.ERROR) }
+        notice?.let { Notice(it, Tone.INFO) }
+        if (markdown.isNullOrBlank()) {
+            Text(
+                stringResource(R.string.assembly_empty),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            return@Column
+        }
+        Text(stringResource(R.string.assembly_ready), style = NfType.itemTitle)
+        MarkdownPreview(markdown = markdown, modifier = Modifier.fillMaxWidth())
+        TextButton(
+            onClick = onExport,
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+        ) {
+            Text(stringResource(R.string.assembly_pane_export))
+        }
+        Text(stringResource(R.string.assembly_pane), style = NfType.meta)
+        listOf(
+            "longform" to R.string.assembly_preset_longform,
+            "report" to R.string.assembly_preset_report,
+            "course" to R.string.assembly_preset_course
+        ).forEach { (preset, label) ->
+            TextButton(
+                onClick = { onExportPreset(preset) },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) {
+                Text(stringResource(label))
+            }
+        }
+    }
+}

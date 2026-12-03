@@ -237,6 +237,60 @@ class DraftEditorSession(
         }
     }
 
+    // ---- B4 变体：一份底稿 → 多种结构形态（core 确定性变换，不重复生成）----
+
+    /** 生成变体；返回 (变体, 错误文案)。失败不改变当前草稿。 */
+    suspend fun buildVariants(forms: List<String>): Pair<List<DraftVariant>, String?> = try {
+        val set = store.variantBuild(draft, forms)
+        val variants = VariantOps.parse(set)
+        if (variants.isEmpty()) Pair(emptyList(), "变体为空") else Pair(variants, null)
+    } catch (t: Throwable) {
+        Pair(emptyList(), t.message ?: t.javaClass.simpleName)
+    }
+
+    /** 变体另存为新草稿（不覆盖当前草稿）；返回新 draft id。 */
+    suspend fun saveVariantAsDraft(variant: DraftVariant): String? = try {
+        val title = variant.title.ifBlank { draft.textOrNull("title") ?: "变体" }
+        val created = store.createFromBlocks(title, JsonArray(variant.blocks))
+        created["id"]?.jsonPrimitive?.contentOrNull
+    } catch (t: Throwable) {
+        null
+    }
+
+    // ---- B1 成品：装配预览 + 导出（失败不丢草稿）----
+
+    /** 装配当前草稿为 Markdown；返回 (markdown, 错误文案)。 */
+    suspend fun assemblePreview(): Pair<String?, String?> = try {
+        val result = store.assemble(draft)
+        val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull
+        if (markdown.isNullOrBlank()) Pair(null, "成品为空") else Pair(markdown, null)
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
+    /** 装配并导出 Markdown 到目录；返回 (目录, 错误文案)。 */
+    suspend fun exportMarkdown(outDir: java.io.File): Pair<String?, String?> = try {
+        val (markdown, failed) = assemblePreview()
+        if (markdown == null) {
+            Pair(null, failed)
+        } else {
+            val title = draft.textOrNull("title") ?: "草稿"
+            store.exportMarkdown(markdown, title, outDir)
+            Pair(outDir.absolutePath, null)
+        }
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
+    /** 导出交付预设；返回 (manifest 路径, 错误文案)。 */
+    suspend fun exportPreset(preset: String, outDir: java.io.File): Pair<String?, String?> = try {
+        val result = store.exportPreset(draft, preset, outDir)
+        val manifest = result["manifest"]?.jsonPrimitive?.contentOrNull
+        if (manifest.isNullOrBlank()) Pair(null, "导出未返回 manifest") else Pair(manifest, null)
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next

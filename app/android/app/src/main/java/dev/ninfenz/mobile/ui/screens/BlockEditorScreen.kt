@@ -60,6 +60,9 @@ import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 import kotlinx.serialization.json.JsonObject
 
+/** 编辑器内的三个面板：正文 / 大纲 / 变体。 */
+enum class EditorPane { BODY, OUTLINE, VARIANTS, ASSEMBLY }
+
 /** nf-draft/1 支持的 10 种块类型（顺序即斜杠命令顺序）。 */
 object BlockTypes {
     val ALL = listOf(
@@ -101,9 +104,11 @@ fun BlockEditorScreen(
     onTextChange: (String, String) -> Unit,
     onBeginEdit: (String) -> Unit,
     onEndEdit: () -> Unit,
-    showOutline: Boolean = false,
-    onToggleOutline: () -> Unit = {},
-    outlinePane: @Composable () -> Unit = {}
+    pane: EditorPane = EditorPane.BODY,
+    onPaneChange: (EditorPane) -> Unit = {},
+    outlinePane: @Composable () -> Unit = {},
+    variantsPane: @Composable () -> Unit = {},
+    assemblyPane: @Composable () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -124,23 +129,52 @@ fun BlockEditorScreen(
                     enabled = state.canRedo,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.editor_redo)) }
-                TextButton(
-                    onClick = onToggleOutline,
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Text(
-                        stringResource(
-                            if (showOutline) R.string.editor_body else R.string.editor_outline
+                Box {
+                    var paneMenu by remember { mutableStateOf(false) }
+                    IconButton(
+                        onClick = { paneMenu = true },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.MoreVert,
+                            contentDescription = stringResource(R.string.editor_pane_menu)
                         )
-                    )
+                    }
+                    DropdownMenu(expanded = paneMenu, onDismissRequest = { paneMenu = false }) {
+                        if (pane != EditorPane.BODY) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_body)) },
+                                onClick = { paneMenu = false; onPaneChange(EditorPane.BODY) }
+                            )
+                        }
+                        if (pane != EditorPane.OUTLINE) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_outline)) },
+                                onClick = { paneMenu = false; onPaneChange(EditorPane.OUTLINE) }
+                            )
+                        }
+                        if (pane != EditorPane.VARIANTS) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_variants)) },
+                                onClick = { paneMenu = false; onPaneChange(EditorPane.VARIANTS) }
+                            )
+                        }
+                        if (pane != EditorPane.ASSEMBLY) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.assembly_pane)) },
+                                onClick = { paneMenu = false; onPaneChange(EditorPane.ASSEMBLY) }
+                            )
+                        }
+                    }
                 }
             }
         )
         EditorStatus(state)
-        if (showOutline) {
-            outlinePane()
-        } else {
-        LazyColumn(
+        when (pane) {
+            EditorPane.OUTLINE -> outlinePane()
+            EditorPane.VARIANTS -> variantsPane()
+            EditorPane.ASSEMBLY -> assemblyPane()
+            EditorPane.BODY -> LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()

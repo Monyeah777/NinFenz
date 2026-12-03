@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 149
+    "pro": 150
   },
   "daily": [
     {
@@ -1131,6 +1131,21 @@
         "export"
       ],
       "title": "export-accessible"
+    },
+    {
+      "effect": "write",
+      "name": "export-preset",
+      "ops": [
+        "export-preset"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "export-preset"
     },
     {
       "effect": "write",

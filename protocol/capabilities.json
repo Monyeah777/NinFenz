@@ -45,6 +45,7 @@
     "sdir-fuse": "edit",
     "sdir-repair": "edit",
     "ccos-build-task": "ccos",
-    "ccos-import-result": "ccos"
+    "ccos-import-result": "ccos",
+    "export-preset": "export"
   }
 }

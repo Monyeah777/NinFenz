@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 122,
-  "documented_count": 106,
+  "count": 123,
+  "documented_count": 107,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -29,7 +29,7 @@
   ],
   "side_effects": {
     "none": 79,
-    "fs_write": 43,
+    "fs_write": 44,
     "unknown": 0
   },
   "ops": [
@@ -801,6 +801,24 @@
       "result": "`nf-build-result/1` + `accessibility`",
       "exit": "缺 alt/表头/顺序 → 1",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "export-preset",
+      "documented": true,
+      "request_fields": [
+        "draft",
+        "preset",
+        "out_dir"
+      ],
+      "request": "`draft`: nf-draft/1, `preset?`: longform/report/course, `out_dir`",
+      "result": "`{schema:nf-export-preset/1, preset, files[], platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform）",
+      "exit": "未知预设/空装配 → 2；草稿非法 → 3；单格式失败逐项记 failed 不中断",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -2098,5 +2116,5 @@
       ]
     }
   ],
-  "digest": "bc97e9dade664e0be1159a65b6b8a9dfb8aef0dbd7db1b492725b77b24daead2"
+  "digest": "86906b2897dbe5d82d03eb6753548c460d4502098fef2747a80508b23ef63512"
 }

@@ -5,7 +5,7 @@
 
 use crate::canonical::digest_value;
 use crate::error::{CoreError, OpOutcome};
-use crate::ops::{opt_str, req_value, usage};
+use crate::ops::{ensure_out_dir, opt_str, req_str, req_value, usage};
 use crate::schema::validate;
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -1090,4 +1090,86 @@ pub fn outline_apply(req: &Value) -> OpOutcome {
         return Err(err);
     }
     Ok((0, draft))
+}
+
+/// 交付预设：草稿 → quick-assemble → 多格式导出 + preset.manifest.json。
+/// 核心只产出 md/docx/json/zip；epub/html/pdf 记为 platform（端上导出器负责）。
+pub fn export_preset(req: &Value) -> OpOutcome {
+    let draft = checked_draft(req, "draft")?;
+    let preset = opt_str(req, "preset")?.unwrap_or("longform").to_string();
+    let out_dir = req_str(req, "out_dir")?;
+    let (formats, platform): (Vec<&str>, Vec<&str>) = match preset.as_str() {
+        "longform" => (
+            vec!["md", "docx", "json", "zip"],
+            vec!["epub", "html", "pdf"],
+        ),
+        "report" => (vec!["docx", "json", "md"], vec!["html", "pdf"]),
+        "course" => (vec!["md", "zip", "json"], vec!["epub", "html", "pdf"]),
+        other => {
+            return Err(usage(format!(
+                "未知交付预设 {other}（longform/report/course）"
+            )))
+        }
+    };
+    let title = draft_title(&draft);
+    let (_, assembled) = crate::ops::quick::quick_assemble(&json!({"draft": draft}))?;
+    let markdown = assembled
+        .get("markdown")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    if markdown.trim().is_empty() {
+        return Err(usage("装配结果为空，无法导出"));
+    }
+    let mut files: Vec<Value> = Vec::new();
+    for fmt in &formats {
+        let outcome = crate::ops::export::export(&json!({
+            "markdown": markdown,
+            "result": assembled,
+            "format": fmt,
+            "out_dir": out_dir,
+            "title": title,
+        }));
+        match outcome {
+            Ok((0, manifest)) => {
+                let names: Vec<String> = manifest
+                    .get("files")
+                    .and_then(|v| v.as_array())
+                    .map(|a| {
+                        a.iter()
+                            .filter_map(|f| f.get("name").and_then(|v| v.as_str()))
+                            .map(|s| s.to_string())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                files.push(json!({"format": fmt, "status": "ok", "files": names}));
+            }
+            Ok((4, _)) => {
+                files.push(json!({"format": fmt, "status": "unsupported"}));
+            }
+            Ok((exit, _)) => {
+                files.push(json!({"format": fmt, "status": "failed", "exit": exit}));
+            }
+            Err(err) => {
+                files.push(json!({
+                    "format": fmt, "status": "failed",
+                    "code": err.code, "message": err.message,
+                }));
+            }
+        }
+    }
+    let out = json!({
+        "schema": "nf-export-preset/1",
+        "preset": preset,
+        "draft": draft.get("id").cloned().unwrap_or(Value::Null),
+        "files": files,
+        "platform": platform,
+    });
+    let dir = ensure_out_dir(out_dir)?;
+    let bytes = crate::canonical::canonical_bytes(&out)?;
+    let manifest_path = dir.join("preset.manifest.json");
+    crate::fsutil::write_bytes(&manifest_path, &bytes)?;
+    let mut result = out;
+    result["manifest"] = json!(manifest_path.to_string_lossy().replace('\\', "/"));
+    Ok((0, result))
 }

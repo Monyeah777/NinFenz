@@ -62,7 +62,7 @@ WRITE_OPS = frozenset({
     "compose-run", "evidence-create", "evidence-freeze",
     "evidence-keygen", "evidence-pack", "export",
     "extension-apply", "import", "layout-import", "migrate-apply",
-    "overlay-apply", "pack-merge", "pack-release-create", "pack-release-freeze",
+    "overlay-apply", "pack-merge", "pack-release-create", "pack-release-freeze", "export-preset",
     "pack-update", "portable-export", "portable-import", "preset-apply", "export-profile",
     "sdir-export", "sdir-fuse", "sdir-import", "sdir-load", "sdir-merge",
     "sdir-repair", "source-add", "source-chain-build", "template-migrate",
