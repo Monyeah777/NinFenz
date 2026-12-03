@@ -11,11 +11,11 @@ class SearchIndexStore(
     context: Context,
     dbName: String = "search-index.db"
 ) {
-    private val helper = object : SQLiteOpenHelper(context, dbName, null, 1) {
+    private val helper = object : SQLiteOpenHelper(context, dbName, null, 2) {
         override fun onCreate(db: SQLiteDatabase) {
-            db.execSQL("CREATE TABLE hits_flat (kind TEXT,title TEXT,detail TEXT,pack_id TEXT,pack_version TEXT,project_id TEXT,body TEXT)")
+            db.execSQL("CREATE TABLE hits_flat (kind TEXT,title TEXT,detail TEXT,pack_id TEXT,pack_version TEXT,project_id TEXT,body TEXT,draft_id TEXT)")
             ftsAvailable = runCatching {
-                db.execSQL("CREATE VIRTUAL TABLE hits_fts USING fts5(kind,title,detail,pack_id,pack_version,project_id,body)")
+                db.execSQL("CREATE VIRTUAL TABLE hits_fts USING fts5(kind,title,detail,pack_id,pack_version,project_id,body,draft_id)")
             }.isSuccess
         }
 
@@ -44,6 +44,7 @@ class SearchIndexStore(
                     put("pack_version", hit.packVersion)
                     put("project_id", hit.projectId)
                     put("body", hit.body)
+                    put("draft_id", hit.draftId)
                 }
                 db.insert("hits_flat", null, values)
                 if (ftsAvailable) runCatching { db.insert("hits_fts", null, values) }
@@ -62,7 +63,7 @@ class SearchIndexStore(
             if (safe.isNotEmpty()) {
                 runCatching {
                     db.rawQuery(
-                        "SELECT kind,title,detail,pack_id,pack_version,project_id,body FROM hits_fts WHERE hits_fts MATCH ? LIMIT ?",
+                        "SELECT kind,title,detail,pack_id,pack_version,project_id,body,draft_id FROM hits_fts WHERE hits_fts MATCH ? LIMIT ?",
                         arrayOf(safe + "*", limit.toString())
                     ).use { readAll(it) }
                 }.getOrNull()?.let { return it }
@@ -70,7 +71,7 @@ class SearchIndexStore(
         }
         val like = "%" + query.trim() + "%"
         return db.rawQuery(
-            "SELECT kind,title,detail,pack_id,pack_version,project_id,body FROM hits_flat WHERE title LIKE ? OR detail LIKE ? OR body LIKE ? LIMIT ?",
+            "SELECT kind,title,detail,pack_id,pack_version,project_id,body,draft_id FROM hits_flat WHERE title LIKE ? OR detail LIKE ? OR body LIKE ? LIMIT ?",
             arrayOf(like, like, like, limit.toString())
         ).use { readAll(it) }
     }
@@ -86,7 +87,8 @@ class SearchIndexStore(
                 packId = cursor.getString(3),
                 packVersion = cursor.getString(4),
                 projectId = cursor.getString(5),
-                body = cursor.getString(6).orEmpty()
+                body = cursor.getString(6).orEmpty(),
+                draftId = cursor.getString(7)
             )
         }
         return out

@@ -136,6 +136,9 @@ internal fun kindLabel(kind: SearchKind): String = when (kind) {
     SearchKind.NODE -> stringResource(dev.ninfenz.mobile.R.string.search_kind_node)
     SearchKind.SECTION -> stringResource(dev.ninfenz.mobile.R.string.search_kind_section)
     SearchKind.SLOT -> stringResource(dev.ninfenz.mobile.R.string.search_kind_slot)
+    SearchKind.DRAFT -> stringResource(dev.ninfenz.mobile.R.string.search_kind_draft)
+    SearchKind.ASSET -> stringResource(dev.ninfenz.mobile.R.string.search_kind_asset)
+    SearchKind.PRODUCT -> stringResource(dev.ninfenz.mobile.R.string.search_kind_product)
 }
 
 @Composable

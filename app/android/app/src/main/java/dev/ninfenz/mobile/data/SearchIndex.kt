@@ -18,6 +18,9 @@ class SearchIndex(private val filesDir: File) {
     fun build(): List<SearchHit> {
         val hits = mutableListOf<SearchHit>()
         hits += projects()
+        hits += drafts()
+        hits += assets()
+        hits += products()
         for (packDir in PackStore(filesDir).scan().packs) {
             hits += SearchHit(SearchKind.PACK, packDir.title, packDir.id + " · " + packDir.version + " · " + packDir.itemCount + " 项", packDir.id, packDir.version)
             val protocol = readJson(File(packDir.dir, "protocol/nf-protocol-pack.json"))
@@ -46,6 +49,49 @@ class SearchIndex(private val filesDir: File) {
             }
         }
         return hits
+    }
+
+    /** D2：块编辑器草稿进索引；正文取块文本（截断 2000 字，避免把整本书塞进索引）。 */
+    private fun drafts(): List<SearchHit> = DraftCatalog(filesDir).recent(1000).map { draft ->
+        SearchHit(
+            kind = SearchKind.DRAFT,
+            title = draft.title,
+            detail = draft.id + " · " + draft.blockCount + " 块",
+            body = draftBody(draft.id),
+            draftId = draft.id
+        )
+    }
+
+    private fun draftBody(id: String): String {
+        val file = File(File(File(filesDir, "drafts"), id), "draft.json")
+        if (!file.isFile) return ""
+        return runCatching {
+            val blocks = Json.parseToJsonElement(file.readText(Charsets.UTF_8)).jsonObject["blocks"]?.jsonArray
+                ?: return ""
+            blocks.mapNotNull { (it as? JsonObject)?.get("text")?.jsonPrimitive?.content }
+                .joinToString("\n")
+                .take(2000)
+        }.getOrDefault("")
+    }
+
+    /** D2：素材（名称/类型/标签）进索引。 */
+    private fun assets(): List<SearchHit> = AssetStore(filesDir).list().map { asset ->
+        SearchHit(
+            kind = SearchKind.ASSET,
+            title = asset.name,
+            detail = asset.kind + " · " + asset.size + " B",
+            body = asset.tags.joinToString(" ")
+        )
+    }
+
+    /** D2：成品（导出历史文件）进索引。 */
+    private fun products(): List<SearchHit> = ExportHistoryStore(filesDir).load().map { entry ->
+        SearchHit(
+            kind = SearchKind.PRODUCT,
+            title = entry.name,
+            detail = entry.format + (entry.message?.let { " · " + it } ?: ""),
+            body = entry.path
+        )
     }
 
     fun search(hits: List<SearchHit>, query: String): List<SearchHit> {

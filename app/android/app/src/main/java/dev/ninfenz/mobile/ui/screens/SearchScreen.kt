@@ -68,6 +68,7 @@ fun SearchScreen(
     onBack: () -> Unit,
     onOpenPack: (packId: String, version: String) -> Unit,
     onOpenProject: (projectId: String) -> Unit,
+    onOpenEditor: (draftId: String) -> Unit = {},
     packIds: List<String> = emptyList(),
     projects: List<ProjectEntry> = emptyList()
 ) {
@@ -108,6 +109,7 @@ fun SearchScreen(
         onBack = onBack,
         onOpenPack = onOpenPack,
         onOpenProject = onOpenProject,
+        onOpenEditor = onOpenEditor,
         packIds = packIds,
         projects = projects))
 }
@@ -208,6 +210,7 @@ internal data class SearchScreenBodyArgs(
     val onBack: () -> Unit,
     val onOpenPack: (String, String) -> Unit,
     val onOpenProject: (String) -> Unit,
+    val onOpenEditor: (String) -> Unit,
     val packIds: List<String>,
     val projects: List<ProjectEntry>,
 )
@@ -218,6 +221,7 @@ private fun SearchScreenBody(args: SearchScreenBodyArgs) = with(args) {
         historyStore.record(ui.query)
         ui.history = historyStore.load()
         when {
+            hit.kind == SearchKind.DRAFT && hit.draftId != null -> onOpenEditor(hit.draftId)
             hit.kind == SearchKind.PROJECT && hit.projectId != null -> onOpenProject(hit.projectId)
             hit.packId != null && hit.packVersion != null -> onOpenPack(hit.packId, hit.packVersion)
         }

@@ -2061,4 +2061,7 @@
     <string name="portable_import_action">导入</string>
     <string name="portable_imported">已导入 %1$d 个（覆盖 %2$d，跳过 %3$d）</string>
     <string name="portable_zip_missing">读取 zip 失败</string>
+    <string name="search_kind_draft">草稿</string>
+    <string name="search_kind_asset">素材</string>
+    <string name="search_kind_product">成品</string>
 </resources>

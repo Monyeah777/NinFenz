@@ -2065,4 +2065,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="portable_import_action">Import</string>
     <string name="portable_imported">Imported %1$d (overwrote %2$d, skipped %3$d)</string>
     <string name="portable_zip_missing">Failed to read the zip</string>
+    <string name="search_kind_draft">Draft</string>
+    <string name="search_kind_asset">Asset</string>
+    <string name="search_kind_product">Product</string>
 </resources>

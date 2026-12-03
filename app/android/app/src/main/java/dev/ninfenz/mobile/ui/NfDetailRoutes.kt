@@ -165,6 +165,7 @@ private fun NfSearchDetail(host: NfShellHost) {
         onBack = host::back,
         onOpenPack = { id, version -> host.open(Detail.Pack(id, version)) },
         onOpenProject = { id -> host.open(Detail.Project(id)) },
+        onOpenEditor = { id -> host.open(Detail.Editor(id)) },
         packIds = host.packs.packs.map { it.id }.distinct().sorted(),
         projects = host.projects
     )

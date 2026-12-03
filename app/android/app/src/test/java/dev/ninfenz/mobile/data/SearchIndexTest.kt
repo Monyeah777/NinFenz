@@ -52,6 +52,32 @@ class SearchIndexTest {
     }
 
     @Test
+    fun indexesDraftsAssetsAndProducts() {
+        val root = Files.createTempDirectory("nf-search-d2")
+        setup(root)
+        write(
+            root.resolve("drafts/d_book/draft.json"),
+            """{"schema":"nf-draft/1","id":"d_book","title":"雨夜手稿","lang":"zh","blocks":[{"id":"b_01","type":"paragraph","text":"暴雨后的城市亮起灯。"}],"digest":"0"}"""
+        )
+        AssetStore(root.toFile()).putText("角色小传", "主角资料")
+        val exports = root.resolve("exports").toFile().apply { mkdirs() }
+        val exported = java.io.File(exports, "result.md").apply { writeText("# 成品") }
+        ExportHistoryStore(root.toFile()).record("md", exported, "a".repeat(64))
+
+        val index = SearchIndex(root.toFile())
+        val all = index.build()
+        assertTrue(all.any { it.kind == SearchKind.DRAFT && it.title == "雨夜手稿" && it.draftId == "d_book" })
+        assertTrue(all.any { it.kind == SearchKind.ASSET && it.title == "角色小传" })
+        assertTrue(all.any { it.kind == SearchKind.PRODUCT && it.title == "result.md" })
+
+        val hits = index.search(all, "暴雨")
+        assertEquals(1, hits.size)
+        assertEquals(SearchKind.DRAFT, hits[0].kind)
+        assertEquals("d_book", hits[0].draftId)
+        assertTrue(hits[0].detail.contains("暴雨后的城市"))
+    }
+
+    @Test
     fun blankQueryReturnsEmpty() {
         val root = Files.createTempDirectory("nf-search-blank")
         setup(root)
