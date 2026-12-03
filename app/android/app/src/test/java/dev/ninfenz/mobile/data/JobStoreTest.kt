@@ -40,6 +40,20 @@ class JobStoreTest {
     }
 
     @Test
+    fun resetToQueuedClearsError() {
+        val dir = Files.createTempDirectory("nf-jobs-3").toFile()
+        val store = JobStore(dir)
+        store.save(job("j_01"))
+        store.update("j_01", "failed", 40, "第三份失败")
+        assertEquals("failed", store.get("j_01")!!.state)
+        store.update("j_01", "queued", 0)
+        val reset = store.get("j_01")!!
+        assertEquals("queued", reset.state)
+        assertEquals(0, reset.progress)
+        assertNull("重置为排队应清掉上次错误", reset.json["error"])
+    }
+
+    @Test
     fun brokenFileIsSkipped() {
         val dir = Files.createTempDirectory("nf-jobs-2").toFile()
         JobStore(dir).save(job("j_01"))
