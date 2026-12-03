@@ -56,6 +56,24 @@ class FindPaneTest {
     }
 
     @Test
+    fun previewShowsReplacementSample() {
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "开头 cat 结尾")),
+                    onReplaceAll = { _, _, _, _, _ -> 1 },
+                    onSetHeadingLevel = { 0 }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.onNodeWithTag("find_replacement").performTextInput("dog")
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_replace_sample").assertIsDisplayed()
+        compose.onNodeWithText("示例：开头 cat 结尾 → 开头 dog 结尾").assertIsDisplayed()
+    }
+
+    @Test
     fun previewCountsReplaceableMatches() {
         compose.setContent {
             NfTheme {

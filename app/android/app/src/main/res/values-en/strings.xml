@@ -2183,4 +2183,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_pair_title">Compare: %1$s → %2$s</string>
     <string name="find_preview_count">Will replace %1$d match(es)</string>
     <string name="find_preview_none">No matches</string>
+    <string name="find_sample_format">Sample: %1$s → %2$s</string>
 </resources>

@@ -4,6 +4,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
+/** A12 替换示例：第一处匹配替换前后的上下文片段。 */
+data class ReplaceSample(val before: String, val after: String)
+
 /** 一处匹配：块 id + 字符区间 + 周边片段（用于列表展示）。 */
 data class FindMatch(
     val blockId: String,
@@ -95,6 +98,55 @@ object FindReplace {
             }
         }
         return next to total
+    }
+
+    /**
+     * A12 替换示例：取第一处匹配的上下文窗口，给出「替换前 → 替换后」。
+     * 替换按**字面量**处理（与 [replaceAll] 的 lambda 实现一致，不解释 $1）；
+     * 上下文按 code point 截断，不会切开代理对。
+     */
+    fun sampleReplacement(
+        blocks: List<JsonObject>,
+        query: String,
+        replacement: String,
+        regex: Boolean = false,
+        ignoreCase: Boolean = true,
+        wholeWord: Boolean = false
+    ): ReplaceSample? {
+        val re = pattern(query, regex, ignoreCase, wholeWord) ?: return null
+        for (block in blocks) {
+            val text = block.textOrNull("text") ?: continue
+            val match = re.find(text) ?: continue
+            val start = match.range.first
+            val end = match.range.last + 1
+            val from = backByCodePoints(text, start, 12)
+            val to = forwardByCodePoints(text, end, 12)
+            val before = text.substring(from, to).replace("\n", " ")
+            val after = (text.substring(from, start) + replacement + text.substring(end, to))
+                .replace("\n", " ")
+            return ReplaceSample(before = before, after = after)
+        }
+        return null
+    }
+
+    private fun backByCodePoints(text: String, index: Int, count: Int): Int {
+        var i = index
+        var n = 0
+        while (i > 0 && n < count) {
+            i = text.offsetByCodePoints(i, -1)
+            n++
+        }
+        return i
+    }
+
+    private fun forwardByCodePoints(text: String, index: Int, count: Int): Int {
+        var i = index
+        var n = 0
+        while (i < text.length && n < count) {
+            i = text.offsetByCodePoints(i, 1)
+            n++
+        }
+        return i
     }
 
     /** 批量把标题层级统一为 level；返回 (新块列表, 改动块数)。 */

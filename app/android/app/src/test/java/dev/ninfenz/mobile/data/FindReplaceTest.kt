@@ -18,6 +18,44 @@ class FindReplaceTest {
     )
 
     @Test
+    fun sampleReplacementShowsContextAroundFirstMatch() {
+        val blocks = listOf(block("b_01", "paragraph", "开头 cat 结尾，后面还有 cat"))
+        val sample = FindReplace.sampleReplacement(blocks, "cat", "dog")!!
+        assertEquals("开头 cat 结尾，后面还有 cat", sample.before)
+        assertEquals("开头 dog 结尾，后面还有 cat", sample.after)
+    }
+
+    @Test
+    fun sampleReplacementTreatsReplacementAsLiteralLikeReplaceAll() {
+        // replaceAll 用 lambda 做字面量替换，示例必须一致：$1 不解释成捕获组。
+        val blocks = listOf(block("b_01", "paragraph", "a1 b22"))
+        val dollar = "$" + "1"
+        val replaced = FindReplace.replaceAll(blocks, """\d+""", dollar, regex = true).first[0]["text"]!!.toString()
+        assertTrue(replaced.contains(dollar))
+        val sample = FindReplace.sampleReplacement(blocks, """\d+""", dollar, regex = true)!!
+        assertTrue(sample.after.contains(dollar))
+        assertEquals("a" + dollar, sample.after.substringBefore(" "))
+        assertTrue(sample.before != sample.after)
+    }
+
+    @Test
+    fun sampleReplacementReturnsNullWhenNoMatch() {
+        val blocks = listOf(block("b_01", "paragraph", "正文"))
+        assertEquals(null, FindReplace.sampleReplacement(blocks, "zzz", "x"))
+        assertEquals(null, FindReplace.sampleReplacement(blocks, "", "x"))
+    }
+
+    @Test
+    fun sampleReplacementDoesNotSplitSurrogatePairs() {
+        val emoji = String(Character.toChars(0x1F600))
+        val text = emoji.repeat(15) + "cat" + emoji.repeat(15)
+        val sample = FindReplace.sampleReplacement(listOf(block("b_01", "paragraph", text)), "cat", "dog")!!
+        assertTrue("窗口不该切开代理对", !sample.before.startsWith(Character.toChars(0xDE00).toString()))
+        assertTrue(sample.after.contains("dog"))
+        assertEquals(sample.before.length, sample.after.length)
+    }
+
+    @Test
     fun literalFindIsCaseInsensitive() {
         val blocks = listOf(
             block("b_01", "paragraph", "Alpha beta alpha"),

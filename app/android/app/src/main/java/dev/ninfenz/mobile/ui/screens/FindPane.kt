@@ -154,6 +154,20 @@ internal fun FindPane(
                 },
                 modifier = Modifier.testTag("find_preview")
             )
+            val sample = remember(blocks, query, replacement, regex, caseSensitive, wholeWord) {
+                FindReplace.sampleReplacement(
+                    blocks, query, replacement, regex,
+                    ignoreCase = !caseSensitive, wholeWord = wholeWord
+                )
+            }
+            if (sample != null) {
+                Text(
+                    stringResource(R.string.find_sample_format, sample.before, sample.after),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("find_replace_sample")
+                )
+            }
         }
         notice?.let { Notice(it, Tone.INFO) }
         matches.take(20).forEach { match ->
