@@ -38,6 +38,7 @@ class JobStore(private val filesDir: File) {
             current.json.toMutableMap().apply {
                 this["state"] = JsonPrimitive(state)
                 this["progress"] = JsonPrimitive(progress.coerceIn(0, 100))
+                if (state == "queued") this["attempts"] = JsonPrimitive(0)
                 if (error != null) {
                     this["error"] = kotlinx.serialization.json.buildJsonObject {
                         put("code", "NF-JOB-001"); put("message", error)

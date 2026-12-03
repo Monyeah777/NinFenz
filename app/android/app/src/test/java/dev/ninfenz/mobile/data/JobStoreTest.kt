@@ -51,6 +51,11 @@ class JobStoreTest {
         assertEquals("queued", reset.state)
         assertEquals(0, reset.progress)
         assertNull("重置为排队应清掉上次错误", reset.json["error"])
+        assertEquals(
+            "重置为排队应把 attempts 归零",
+            0,
+            (reset.json["attempts"] as kotlinx.serialization.json.JsonPrimitive).content.toInt()
+        )
     }
 
     @Test
