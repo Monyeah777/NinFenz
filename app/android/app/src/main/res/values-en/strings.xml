@@ -2149,7 +2149,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_jobs_empty">No jobs yet: create a series and run it once</string>
     <string name="series_jobs_missing">Job records missing: re-run the series to recreate them</string>
     <string name="series_jobs_truncated">%1$d older job(s) not shown</string>
-    <string name="series_jobs_all">Showing all older jobs (%1$d)</string>
+    <string name="series_jobs_all">Showing all jobs</string>
     <string name="series_jobs_expand">Show all</string>
     <string name="series_jobs_collapse">Collapse</string>
     <string name="series_job_progress_a11y">Job progress %1$d%%</string>

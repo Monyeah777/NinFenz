@@ -131,10 +131,11 @@ internal fun SeriesPane(
             }
             if (jobs.size > JOBS_SHOWN) {
                 Text(
-                    stringResource(
-                        if (showAll) R.string.series_jobs_all else R.string.series_jobs_truncated,
-                        jobs.size - JOBS_SHOWN
-                    ),
+                    if (showAll) {
+                        stringResource(R.string.series_jobs_all)
+                    } else {
+                        stringResource(R.string.series_jobs_truncated, jobs.size - JOBS_SHOWN)
+                    },
                     style = NfType.meta,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

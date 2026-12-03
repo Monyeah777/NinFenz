@@ -2145,7 +2145,7 @@
     <string name="series_jobs_empty">还没有任务：先创建系列并跑一遍</string>
     <string name="series_jobs_missing">任务记录缺失：重跑一次系列会重新建任务</string>
     <string name="series_jobs_truncated">另有 %1$d 条较早任务未显示</string>
-    <string name="series_jobs_all">已展开全部 %1$d 条之外的较早任务</string>
+    <string name="series_jobs_all">已展开全部任务</string>
     <string name="series_jobs_expand">展开全部</string>
     <string name="series_jobs_collapse">收起</string>
     <string name="series_job_progress_a11y">任务进度 %1$d%%</string>

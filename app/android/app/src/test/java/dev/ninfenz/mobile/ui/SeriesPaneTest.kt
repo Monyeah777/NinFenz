@@ -116,6 +116,7 @@ class SeriesPaneTest {
         compose.onNodeWithTag("jobs_toggle_all").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("job_j_01").assertExists()
+        compose.onNodeWithText("已展开全部任务").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("jobs_toggle_all").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("job_j_01").assertDoesNotExist()
