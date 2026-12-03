@@ -2148,4 +2148,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="job_state_paused">Paused</string>
     <string name="series_jobs_empty">No jobs yet: create a series and run it once</string>
     <string name="series_jobs_missing">Job records missing: re-run the series to recreate them</string>
+    <string name="series_jobs_truncated">%1$d older job(s) not shown</string>
 </resources>

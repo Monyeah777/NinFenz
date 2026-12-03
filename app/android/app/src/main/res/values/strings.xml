@@ -2144,4 +2144,5 @@
     <string name="job_state_paused">已暂停</string>
     <string name="series_jobs_empty">还没有任务：先创建系列并跑一遍</string>
     <string name="series_jobs_missing">任务记录缺失：重跑一次系列会重新建任务</string>
+    <string name="series_jobs_truncated">另有 %1$d 条较早任务未显示</string>
 </resources>

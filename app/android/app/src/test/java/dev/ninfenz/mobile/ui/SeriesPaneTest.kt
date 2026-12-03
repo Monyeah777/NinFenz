@@ -89,6 +89,31 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun tooManyJobsAreTruncatedWithCount() {
+        val jobs = (1..55).map { i ->
+            JobStore.Job(
+                "j_%02d".format(i), "queued", 0, "series_item",
+                buildJsonObject { put("id", "j_%02d".format(i)); put("state", "queued"); put("progress", 0) }
+            )
+        }
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = jobs
+                )
+            }
+        }
+        compose.onNodeWithText("另有 5 条较早任务未显示").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("job_j_01").assertDoesNotExist()
+        compose.onNodeWithTag("job_j_55").assertExists()
+    }
+
+    @Test
     fun emptyJobsShowHint() {
         val empty = SeriesStore.Series(
             id = "s0", title = "空系列", jobs = 0,

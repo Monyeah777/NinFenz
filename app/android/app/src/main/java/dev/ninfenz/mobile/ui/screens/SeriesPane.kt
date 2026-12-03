@@ -31,6 +31,9 @@ import dev.ninfenz.mobile.ui.components.Tone
 import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 
+/** 任务行最多渲染多少条：千份系列全量组合会拖垮帧率，超出部分只给计数提示。 */
+private const val JOBS_SHOWN = 50
+
 /** B5 系列面板：列出系列与任务数，逐个跑（失败隔离、断点续跑由 SeriesRunner 保证）。 */
 @Composable
 internal fun SeriesPane(
@@ -103,7 +106,14 @@ internal fun SeriesPane(
             )
         } else {
             Text(stringResource(R.string.series_jobs_title), style = NfType.sectionTitle)
-            jobs.forEach { job ->
+            if (jobs.size > JOBS_SHOWN) {
+                Text(
+                    stringResource(R.string.series_jobs_truncated, jobs.size - JOBS_SHOWN),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            jobs.takeLast(JOBS_SHOWN).forEach { job ->
                 Column(modifier = Modifier.fillMaxWidth().testTag("job_" + job.id)) {
                     Text(
                         stringResource(R.string.series_job_line, job.id, stringResource(jobStateLabel(job.state)), job.progress),
