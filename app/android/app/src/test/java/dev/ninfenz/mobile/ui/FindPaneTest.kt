@@ -1,0 +1,52 @@
+package dev.ninfenz.mobile.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import dev.ninfenz.mobile.ui.screens.FindPane
+import dev.ninfenz.mobile.ui.theme.NfTheme
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w360dp-h640dp-xhdpi")
+class FindPaneTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun block(id: String, text: String) = JsonObject(
+        mapOf("id" to JsonPrimitive(id), "type" to JsonPrimitive("paragraph"), "text" to JsonPrimitive(text))
+    )
+
+    @Test
+    fun typingShowsMatchesAndReplaceCallsBack() {
+        var replaced: Triple<String, String, Boolean>? = null
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "旧标题正文"), block("b_02", "无关")),
+                    onReplaceAll = { query, replacement, regex ->
+                        replaced = Triple(query, replacement, regex)
+                        1
+                    },
+                    onSetHeadingLevel = { 0 }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("旧")
+        compose.waitForIdle()
+        compose.onNodeWithText("匹配 1 处").assertIsDisplayed()
+        compose.onNodeWithTag("find_replacement").performTextInput("新")
+        compose.onNodeWithText("全部替换").performClick()
+        assertEquals(Triple("旧", "新", false), replaced)
+    }
+}

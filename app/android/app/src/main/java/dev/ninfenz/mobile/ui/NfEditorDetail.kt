@@ -21,6 +21,7 @@ import dev.ninfenz.mobile.data.EditorRecoveryStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
+import dev.ninfenz.mobile.ui.screens.FindPane
 import dev.ninfenz.mobile.ui.screens.EditorPane
 import dev.ninfenz.mobile.ui.screens.OutlinePane
 import dev.ninfenz.mobile.ui.screens.VariantPane
@@ -137,6 +138,15 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             outlineNotice = null
                         }
                     }
+                )
+            },
+            findPane = {
+                FindPane(
+                    blocks = current.blocks,
+                    onReplaceAll = { query, replacement, regex ->
+                        session.replaceAll(query, replacement, regex)
+                    },
+                    onSetHeadingLevel = { level -> session.setAllHeadingLevels(level) }
                 )
             },
             assemblyPane = {

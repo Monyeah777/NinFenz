@@ -291,6 +291,30 @@ class DraftEditorSession(
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
 
+    // ---- A12 查找/替换（本地即时，走撤销栈与自动保存）----
+
+    fun findMatches(query: String, regex: Boolean): List<FindMatch> =
+        FindReplace.find(blockListOf(draft), query, regex)
+
+    fun replaceAll(query: String, replacement: String, regex: Boolean): Int {
+        if (query.isEmpty()) return 0
+        val (next, count) = FindReplace.replaceAll(blockListOf(draft), query, replacement, regex)
+        if (count > 0) {
+            pushUndo(draft)
+            replaceBlocks(next)
+        }
+        return count
+    }
+
+    fun setAllHeadingLevels(level: Int): Int {
+        val (next, changed) = FindReplace.setHeadingLevels(blockListOf(draft), level)
+        if (changed > 0) {
+            pushUndo(draft)
+            replaceBlocks(next)
+        }
+        return changed
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next

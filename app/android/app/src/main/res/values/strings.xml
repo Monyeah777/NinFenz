@@ -1860,4 +1860,16 @@
     <string name="assembly_preset_report">报告包</string>
     <string name="assembly_preset_course">课程包</string>
     <string name="assembly_preset_exported">已导出交付包：%1$s</string>
+    <string name="find_pane">查找</string>
+    <string name="find_hint">跨全部块查找；替换只改命中文本，块 id/类型不变。</string>
+    <string name="find_query">查找内容</string>
+    <string name="find_replacement">替换为</string>
+    <string name="find_regex">正则</string>
+    <string name="find_matches">匹配 %1$d 处</string>
+    <string name="find_replace_all">全部替换</string>
+    <string name="find_replaced">已替换 %1$d 处</string>
+    <string name="find_heading_apply">统一为 %1$d 级</string>
+    <string name="find_heading_changed">已调整 %1$d 个标题</string>
+    <string name="find_no_match">无匹配</string>
+    <string name="find_heading_menu">统一标题层级</string>
 </resources>

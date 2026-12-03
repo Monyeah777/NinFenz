@@ -1864,4 +1864,16 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_preset_report">Report pack</string>
     <string name="assembly_preset_course">Course pack</string>
     <string name="assembly_preset_exported">Delivery pack exported: %1$s</string>
+    <string name="find_pane">Find</string>
+    <string name="find_hint">Search across blocks; replace only changes matched text, block ids/types stay.</string>
+    <string name="find_query">Find</string>
+    <string name="find_replacement">Replace with</string>
+    <string name="find_regex">Regex</string>
+    <string name="find_matches">%1$d matches</string>
+    <string name="find_replace_all">Replace all</string>
+    <string name="find_replaced">Replaced %1$d</string>
+    <string name="find_heading_apply">Set heading level %1$d</string>
+    <string name="find_heading_changed">Adjusted %1$d headings</string>
+    <string name="find_no_match">No matches</string>
+    <string name="find_heading_menu">Unify heading level</string>
 </resources>
