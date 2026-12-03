@@ -133,6 +133,16 @@ class JobStoreTest {
     }
 
     @Test
+    fun missingIdUpdateAndDeleteAreNoOps() {
+        val dir = Files.createTempDirectory("nf-jobs-11").toFile()
+        val store = JobStore(dir)
+        store.save(job("j_01"))
+        assertNull(store.update("j_missing", "running", 10))
+        assertTrue(!store.delete("j_missing"))
+        assertEquals(1, store.list().size)
+    }
+
+    @Test
     fun brokenFileIsSkipped() {
         val dir = Files.createTempDirectory("nf-jobs-2").toFile()
         JobStore(dir).save(job("j_01"))
