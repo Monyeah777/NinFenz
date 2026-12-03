@@ -1,0 +1,66 @@
+package dev.ninfenz.mobile.data
+
+import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+/** B9 任务状态机落盘：`files/jobs/<id>.json`（nf-job/1）。 */
+class JobStore(private val filesDir: File) {
+    data class Job(val id: String, val state: String, val progress: Int, val kind: String, val json: JsonObject)
+
+    private fun dir(): File = File(filesDir, "jobs")
+
+    fun list(): List<Job> {
+        val files = dir().listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: return emptyList()
+        return files.sortedBy { it.name }.mapNotNull { f ->
+            runCatching { parse(Json.parseToJsonElement(f.readText(Charsets.UTF_8)).jsonObject) }.getOrNull()
+        }
+    }
+
+    fun get(id: String): Job? = list().firstOrNull { it.id == id }
+
+    fun save(json: JsonObject): Job {
+        val job = parse(json) ?: error("任务缺 id/state")
+        dir().mkdirs()
+        AtomicFiles.writeText(File(dir(), "${job.id}.json"), json.toString())
+        return job
+    }
+
+    /** 状态推进：只改 state/progress/error，其余字段原样保留。 */
+    fun update(id: String, state: String, progress: Int, error: String? = null): Job? {
+        val current = get(id) ?: return null
+        val next = JsonObject(
+            current.json.toMutableMap().apply {
+                this["state"] = JsonPrimitive(state)
+                this["progress"] = JsonPrimitive(progress.coerceIn(0, 100))
+                if (error != null) {
+                    this["error"] = kotlinx.serialization.json.buildJsonObject {
+                        put("code", "NF-JOB-001"); put("message", error)
+                    }
+                } else {
+                    remove("error")
+                }
+            }
+        )
+        return save(next)
+    }
+
+    fun delete(id: String): Boolean = File(dir(), "$id.json").delete()
+
+    private fun parse(obj: JsonObject): Job? {
+        val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return null
+        val state = obj["state"]?.jsonPrimitive?.contentOrNull ?: return null
+        return Job(
+            id = id,
+            state = state,
+            progress = obj["progress"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0,
+            kind = obj["kind"]?.jsonPrimitive?.contentOrNull ?: "assemble",
+            json = obj
+        )
+    }
+}

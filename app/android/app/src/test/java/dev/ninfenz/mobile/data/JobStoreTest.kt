@@ -1,0 +1,49 @@
+package dev.ninfenz.mobile.data
+
+import java.nio.file.Files
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class JobStoreTest {
+    private fun job(id: String, state: String = "queued", progress: Int = 0) = buildJsonObject {
+        put("schema", "nf-job/1")
+        put("id", id)
+        put("kind", "series_item")
+        put("state", state)
+        put("progress", progress)
+        put("attempts", 0)
+        put("artifacts", JsonArray(emptyList()))
+    }
+
+    @Test
+    fun saveListUpdateAndDelete() {
+        val dir = Files.createTempDirectory("nf-jobs").toFile()
+        val store = JobStore(dir)
+        store.save(job("j_01"))
+        store.save(job("j_02"))
+        assertEquals(listOf("j_01", "j_02"), store.list().map { it.id })
+        val running = store.update("j_01", "running", 40)
+        assertEquals("running", running?.state)
+        assertEquals(40, running?.progress)
+        val failed = store.update("j_01", "failed", 40, "装配失败")
+        assertTrue(failed!!.json.containsKey("error"))
+        val done = store.update("j_01", "done", 100)
+        assertTrue(!done!!.json.containsKey("error"))
+        assertNull(store.update("j_99", "done", 100))
+        assertTrue(store.delete("j_02"))
+        assertEquals(1, store.list().size)
+    }
+
+    @Test
+    fun brokenFileIsSkipped() {
+        val dir = Files.createTempDirectory("nf-jobs-2").toFile()
+        JobStore(dir).save(job("j_01"))
+        java.io.File(dir, "jobs/bad.json").writeText("{oops")
+        assertEquals(1, JobStore(dir).list().size)
+    }
+}
