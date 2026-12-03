@@ -21,12 +21,16 @@ import dev.ninfenz.mobile.data.DraftVariant
 import dev.ninfenz.mobile.data.EditorRecoveryStore
 import dev.ninfenz.mobile.data.QualityIssue
 import dev.ninfenz.mobile.data.StyleProfile
+import dev.ninfenz.mobile.data.SuggestAction
+import dev.ninfenz.mobile.data.SuggestOutcome
+import dev.ninfenz.mobile.data.SuggestionDraft
 import dev.ninfenz.mobile.data.StyleStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
 import dev.ninfenz.mobile.ui.screens.FindPane
 import dev.ninfenz.mobile.ui.screens.QualityPane
+import dev.ninfenz.mobile.ui.screens.SuggestPane
 import dev.ninfenz.mobile.ui.screens.EditorPane
 import dev.ninfenz.mobile.ui.screens.OutlinePane
 import dev.ninfenz.mobile.ui.screens.VariantPane
@@ -75,6 +79,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     LaunchedEffect(Unit) {
         styles = withContext(Dispatchers.IO) { styleStore.list() }
     }
+    var suggestion by remember { mutableStateOf<SuggestionDraft?>(null) }
+    var suggestBusy by remember { mutableStateOf(false) }
+    var suggestError by remember { mutableStateOf<String?>(null) }
+    var suggestNotice by remember { mutableStateOf<String?>(null) }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
     val savedText = stringResource(R.string.outline_saved)
 
@@ -154,6 +162,52 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             outlineError = null
                             outlineNotice = null
                         }
+                    }
+                )
+            },
+            suggestPane = {
+                SuggestPane(
+                    blocks = current.blocks,
+                    suggestion = suggestion,
+                    busy = suggestBusy,
+                    error = suggestError,
+                    notice = suggestNotice,
+                    onGenerate = { blockId, action ->
+                        when (val outcome = session.suggest(blockId, action, style = selectedStyle)) {
+                            is SuggestOutcome.Ready -> {
+                                suggestion = outcome.suggestion
+                                suggestError = null
+                                suggestNotice = null
+                            }
+                            is SuggestOutcome.Unavailable -> {
+                                suggestion = null
+                                suggestError = context.getString(
+                                    R.string.suggest_unavailable,
+                                    outcome.message
+                                )
+                            }
+                        }
+                    },
+                    onAccept = {
+                        val pending = suggestion ?: return@SuggestPane
+                        scope.launch {
+                            suggestBusy = true
+                            suggestError = null
+                            val failed = session.applySuggestion(pending.json)
+                            suggestError = failed
+                            suggestNotice = if (failed == null) {
+                                context.getString(R.string.suggest_applied)
+                            } else {
+                                null
+                            }
+                            if (failed == null) suggestion = null
+                            suggestBusy = false
+                        }
+                    },
+                    onReject = {
+                        suggestion = null
+                        suggestError = null
+                        suggestNotice = context.getString(R.string.suggest_rejected)
                     }
                 )
             },

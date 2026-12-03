@@ -1,0 +1,152 @@
+package dev.ninfenz.mobile.data
+
+import java.security.MessageDigest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
+
+/** 行内建议动作（kind 与 nf-suggestion/1 的 enum 对齐）。 */
+enum class SuggestAction(val kind: String, val labelRes: Int) {
+    SUMMARIZE("summarize", dev.ninfenz.mobile.R.string.suggest_summarize),
+    SHORTEN("shorten", dev.ninfenz.mobile.R.string.suggest_shorten),
+    POLISH("polish", dev.ninfenz.mobile.R.string.suggest_polish),
+    REWRITE("rewrite", dev.ninfenz.mobile.R.string.suggest_rewrite),
+    EXPAND("expand", dev.ninfenz.mobile.R.string.suggest_expand),
+    TRANSLATE("translate", dev.ninfenz.mobile.R.string.suggest_translate);
+
+    /** 离线规则能确定兑现的动作；其余必须走在线模型。 */
+    val ruleSupported: Boolean
+        get() = this == SUMMARIZE || this == SHORTEN || this == POLISH || this == REWRITE
+}
+
+/** 一条可预览的建议：diff 两栏 + 可直接交给 suggestion-apply 的 JSON。 */
+data class SuggestionDraft(
+    val json: JsonObject,
+    val kind: String,
+    val before: String,
+    val after: String,
+    val rationale: String
+)
+
+sealed interface SuggestOutcome {
+    data class Ready(val suggestion: SuggestionDraft) : SuggestOutcome
+    data class Unavailable(val code: String, val message: String) : SuggestOutcome
+}
+
+interface SuggestionProvider {
+    val id: String
+
+    fun suggest(
+        draft: JsonObject,
+        block: JsonObject,
+        action: SuggestAction,
+        style: StyleProfile? = null
+    ): SuggestOutcome
+}
+
+/**
+ * 离线规则建议器：只做可由原文确定推出的变换（摘要/精简/润色/改写），
+ * 其余动作明确返回 NF-AI-005，不造假建议。
+ */
+object RuleSuggestionProvider : SuggestionProvider {
+    override val id = "rules-v1"
+
+    override fun suggest(
+        draft: JsonObject,
+        block: JsonObject,
+        action: SuggestAction,
+        style: StyleProfile?
+    ): SuggestOutcome {
+        val before = block.textOrNull("text").orEmpty()
+        if (before.isBlank()) {
+            return SuggestOutcome.Unavailable("NF-AI-005", "空块没有可建议的内容")
+        }
+        val after = when (action) {
+            SuggestAction.SUMMARIZE -> firstSentence(before, 80)
+            SuggestAction.SHORTEN -> firstSentence(before, 40)
+            SuggestAction.POLISH -> polish(before)
+            SuggestAction.REWRITE -> rewrite(before, style)
+            SuggestAction.EXPAND, SuggestAction.TRANSLATE ->
+                return SuggestOutcome.Unavailable(
+                    "NF-AI-005",
+                    "离线规则不支持「${action.kind}」；配置在线模型后可用"
+                )
+        }
+        if (after == before) {
+            return SuggestOutcome.Unavailable("NF-AI-005", "该动作没有可确定的改动")
+        }
+        val draftId = draft.textOrNull("id").orEmpty()
+        val blockId = block.textOrNull("id").orEmpty()
+        val rationale = when (action) {
+            SuggestAction.SUMMARIZE -> "取首句作为摘要（规则）"
+            SuggestAction.SHORTEN -> "截到首句前 40 字（规则）"
+            SuggestAction.POLISH -> "规范空白与中文标点（规则）"
+            else -> "按风格规则替换禁词/统一术语（规则）"
+        }
+        val suggestion = buildJsonObject {
+            put("schema", "nf-suggestion/1")
+            put("id", "s_${digest12("$draftId|$blockId|${action.kind}|$after")}")
+            put("kind", action.kind)
+            put("target", buildJsonObject {
+                put("draft_id", draftId)
+                put("block_ids", kotlinx.serialization.json.JsonArray(listOf(JsonPrimitive(blockId))))
+            })
+            put("patch", buildJsonObject {
+                put("op", "replace")
+                put("block_id", blockId)
+                put("block", buildJsonObject {
+                    put("id", blockId)
+                    put("type", block.textOrNull("type") ?: "paragraph")
+                    put("text", after)
+                    (block["level"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()?.let {
+                        put("level", it)
+                    }
+                })
+            })
+            put("rationale", rationale)
+            put("confidence", 70)
+            put("source", buildJsonObject {
+                put("model", "rules-v1")
+                put("prompt_id", "rules-${action.kind}-v1")
+            })
+        }
+        return SuggestOutcome.Ready(
+            SuggestionDraft(suggestion, action.kind, before, after, rationale)
+        )
+    }
+
+    private fun firstSentence(text: String, max: Int): String {
+        val cut = text.indexOfFirst { it in "。！？!?" }
+        val sentence = if (cut >= 0) text.substring(0, cut + 1) else text
+        val trimmed = sentence.trim()
+        return if (trimmed.length <= max) trimmed else trimmed.take(max) + "…"
+    }
+
+    private fun polish(text: String): String = text
+        .replace(Regex("[ \\t]+"), " ")
+        .replace(Regex(" *([，。！？；：]) *"), "$1")
+        .replace(Regex("([，。！？；：])\\1+"), "$1")
+        .trim()
+
+    private fun rewrite(text: String, style: StyleProfile?): String {
+        var out = text
+        if (style != null) {
+            for (banned in style.banned) {
+                if (banned.isNotEmpty()) out = out.replace(banned, "")
+            }
+            for ((term, aliases) in style.glossary) {
+                for (alias in aliases) {
+                    if (alias.isNotEmpty()) out = out.replace(alias, term)
+                }
+            }
+        }
+        return polish(out)
+    }
+
+    private fun digest12(seed: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(seed.toByteArray(Charsets.UTF_8))
+        return bytes.take(6).joinToString("") { "%02x".format(it) }
+    }
+}

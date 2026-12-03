@@ -1,0 +1,137 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.SuggestAction
+import dev.ninfenz.mobile.data.SuggestionDraft
+import dev.ninfenz.mobile.data.text
+import dev.ninfenz.mobile.data.blockId
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+import kotlinx.serialization.json.JsonObject
+
+/**
+ * A5 行内建议面板：选块 → 选动作 → 生成建议 → 原文/建议 diff → 采纳/拒绝。
+ * 采纳才落盘（suggestion-apply）；拒绝只清预览。
+ */
+@Composable
+internal fun SuggestPane(
+    blocks: List<JsonObject>,
+    suggestion: SuggestionDraft?,
+    busy: Boolean,
+    error: String?,
+    notice: String?,
+    onGenerate: (blockId: String, action: SuggestAction) -> Unit,
+    onAccept: () -> Unit,
+    onReject: () -> Unit
+) {
+    val candidates = remember(blocks) { blocks.filter { it.text().isNotBlank() } }
+    var blockIndex by remember(candidates.size) { mutableStateOf(0) }
+    var blockMenu by remember { mutableStateOf(false) }
+    var action by remember { mutableStateOf(SuggestAction.SUMMARIZE) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NfSpacing.page, vertical = NfSpacing.m)
+            .testTag("suggest_pane"),
+        verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+    ) {
+        Text(stringResource(R.string.suggest_hint), style = NfType.meta)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.suggest_block), style = NfType.label)
+            TextButton(onClick = { blockMenu = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                val current = candidates.getOrNull(blockIndex)
+                Text(
+                    current?.let { "${it.blockId()} · ${it.text().take(12)}" }
+                        ?: "-"
+                )
+            }
+            DropdownMenu(expanded = blockMenu, onDismissRequest = { blockMenu = false }) {
+                candidates.forEachIndexed { index, candidate ->
+                    DropdownMenuItem(
+                        text = { Text("${candidate.blockId()} · ${candidate.text().take(20)}") },
+                        onClick = { blockMenu = false; blockIndex = index }
+                    )
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+        ) {
+            SuggestAction.entries.forEach { candidate ->
+                FilterChip(
+                    selected = candidate == action,
+                    onClick = { action = candidate },
+                    label = { Text(stringResource(candidate.labelRes)) },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                )
+            }
+        }
+        Button(
+            onClick = {
+                val block = candidates.getOrNull(blockIndex) ?: return@Button
+                onGenerate(block.blockId(), action)
+            },
+            enabled = !busy && candidates.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+        ) {
+            Text(stringResource(R.string.suggest_generate))
+        }
+        error?.let { Notice(it, Tone.ERROR) }
+        notice?.let { Notice(it, Tone.INFO) }
+        if (suggestion == null) return@Column
+        Text(stringResource(R.string.suggest_before), style = NfType.itemTitle)
+        Text(suggestion.before, style = NfType.body)
+        Text(stringResource(R.string.suggest_after), style = NfType.itemTitle)
+        Text(
+            suggestion.after,
+            style = NfType.body,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(suggestion.rationale, style = NfType.meta)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+        ) {
+            Button(
+                onClick = onAccept,
+                enabled = !busy,
+                modifier = Modifier.weight(1f).height(48.dp)
+            ) { Text(stringResource(R.string.suggest_accept)) }
+            TextButton(
+                onClick = onReject,
+                modifier = Modifier.weight(1f).height(48.dp)
+            ) { Text(stringResource(R.string.suggest_reject)) }
+        }
+    }
+}

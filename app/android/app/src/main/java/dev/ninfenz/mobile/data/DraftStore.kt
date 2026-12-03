@@ -164,6 +164,19 @@ class DraftStore(
         )
     }
 
+    /** 应用 nf-suggestion/1：唯一把建议写进草稿的路径（确定性 patch）。 */
+    suspend fun applySuggestion(draft: JsonObject, suggestion: JsonObject): JsonObject {
+        val result = call(
+            "suggestion-apply",
+            buildJsonObject {
+                put("draft", draft)
+                put("suggestion", suggestion)
+            }
+        )
+        save(result)
+        return result
+    }
+
     private suspend fun call(op: String, payload: JsonObject): JsonObject {
         val response: CoreResponse = bridge.call(op, payload)
         val error = response.error

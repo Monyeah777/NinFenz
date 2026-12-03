@@ -325,6 +325,35 @@ class DraftEditorSession(
         Pair(emptyList(), t.message ?: t.javaClass.simpleName)
     }
 
+    // ---- A5 行内建议：建议只读预览，采纳才经 suggestion-apply 落盘 ----
+
+    fun suggest(
+        blockId: String,
+        action: SuggestAction,
+        provider: SuggestionProvider = RuleSuggestionProvider,
+        style: StyleProfile? = null
+    ): SuggestOutcome {
+        val block = block(blockId)
+            ?: return SuggestOutcome.Unavailable("NF-E-003", "找不到块 $blockId")
+        return provider.suggest(draft, block, action, style)
+    }
+
+    /** 采纳：core 确定性应用 patch 并重算 digest；返回错误文案。 */
+    suspend fun applySuggestion(suggestion: JsonObject): String? = try {
+        val updated = store.applySuggestion(draft, suggestion)
+        draft = updated
+        base = updated
+        outlineItems = OutlineOps.parse(updated)
+        outlineDirty = false
+        revision++
+        undo.clear()
+        redo.clear()
+        markSaved()
+        null
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next
