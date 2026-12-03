@@ -31,6 +31,7 @@ import dev.ninfenz.mobile.ui.screens.ProjectFlowScreen
 import dev.ninfenz.mobile.ui.screens.ProjectReviewScreen
 import dev.ninfenz.mobile.ui.screens.ProtocolScreen
 import dev.ninfenz.mobile.ui.screens.QuickScreen
+import dev.ninfenz.mobile.ui.screens.RecipeScreen
 import dev.ninfenz.mobile.ui.screens.SearchScreen
 import dev.ninfenz.mobile.ui.screens.SettingsScreen
 import dev.ninfenz.mobile.ui.screens.TemplateGalleryScreen
@@ -59,6 +60,7 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         is Detail.Review -> NfReviewDetail(host, detail.id)
         is Detail.Flow -> NfFlowDetail(host, detail.id)
         is Detail.Assembly -> AssemblyScreen(onBack = host::back)
+        is Detail.Recipe -> RecipeScreen(host.context.filesDir, onBack = host::back)
         is Detail.PackCenter -> NfPackCenterDetail(host)
         is Detail.PackUpdate -> PackUpdateScreen(
             store = host.library,
@@ -169,6 +171,7 @@ private fun NfSettingsDetail(host: NfShellHost) {
         onDecisionLog = { host.open(Detail.DecisionLog) },
         onExtensions = { host.open(Detail.Extensions) },
         onTemplates = { host.open(Detail.Templates) },
+        onRecipes = { host.open(Detail.Recipe) },
         onThemeMode = host.onThemeMode,
         onLanguageMode = host.onLanguageMode,
         onDynamicColor = host.onDynamicColor

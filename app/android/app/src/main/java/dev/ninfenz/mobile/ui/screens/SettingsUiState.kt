@@ -88,6 +88,7 @@ internal data class SettingsNav(
     val onDecisionLog: () -> Unit,
     val onExtensions: () -> Unit,
     val onTemplates: () -> Unit,
+    val onRecipes: () -> Unit,
     val onThemeMode: (ThemeMode) -> Unit,
     val onLanguageMode: (LanguageMode) -> Unit,
     val onDynamicColor: (Boolean) -> Unit,

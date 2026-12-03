@@ -105,6 +105,9 @@ internal fun SettingsCoreDiagCard(s: SettingsUiState, nav: SettingsNav) {
                 OutlinedButton(onClick = nav.onTemplates) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.template_gallery_title))
                 }
+                OutlinedButton(onClick = nav.onRecipes) {
+                    Text(stringResource(dev.ninfenz.mobile.R.string.recipe_title))
+                }
                 if (s.audit) OutlinedButton(onClick = nav.onDecisionLog) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.settings_decision_log))
                 }

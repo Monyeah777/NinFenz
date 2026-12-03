@@ -19,6 +19,7 @@ object ShellStateCodec {
             Detail.Protocol -> "Protocol"
             Detail.Graph -> "Graph"
             Detail.Assembly -> "Assembly"
+            Detail.Recipe -> "Recipe"
             Detail.PackUpdate -> "PackUpdate"
             Detail.PackCenter -> "PackCenter"
             Detail.Ccos -> "Ccos"
@@ -74,6 +75,7 @@ object ShellStateCodec {
             "Protocol" -> Detail.Protocol
             "Graph" -> Detail.Graph
             "Assembly" -> Detail.Assembly
+            "Recipe" -> Detail.Recipe
             "PackUpdate" -> Detail.PackUpdate
             "PackCenter" -> Detail.PackCenter
             "Ccos" -> Detail.Ccos

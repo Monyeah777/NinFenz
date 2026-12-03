@@ -9,7 +9,7 @@ class ShellStateCodecTest {
     fun roundTripsAllDetailTypes() {
         val details = listOf(
             Detail.Import, Detail.Search, Detail.NewProject, Detail.Settings,
-            Detail.Protocol, Detail.Graph, Detail.Assembly, Detail.PackUpdate, Detail.ErrorCodes,
+            Detail.Protocol, Detail.Graph, Detail.Assembly, Detail.Recipe, Detail.PackUpdate, Detail.ErrorCodes,
             Detail.PackCenter, Detail.Ccos, Detail.NfDocMerge, Detail.Quick, Detail.Reader("d_01"), Detail.Editor("d_01"), Detail.Pro, Detail.Patch(), Detail.Project("p"), Detail.Author("p"),
             Detail.Delivery("p"), Detail.Flow("p"), Detail.Pack("demo", "1.0.0")
         )

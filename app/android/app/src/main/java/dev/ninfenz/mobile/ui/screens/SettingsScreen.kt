@@ -86,6 +86,7 @@ fun SettingsScreen(
     onDecisionLog: () -> Unit = {},
     onExtensions: () -> Unit = {},
     onTemplates: () -> Unit = {},
+    onRecipes: () -> Unit = {},
     onThemeMode: (ThemeMode) -> Unit = {},
     onLanguageMode: (LanguageMode) -> Unit = {},
     onDynamicColor: (Boolean) -> Unit = {}
@@ -97,7 +98,7 @@ fun SettingsScreen(
     val nav = SettingsNav(
         onBack = onBack, onErrorCodes = onErrorCodes, onDataRestored = onDataRestored,
         onNfDocMerge = onNfDocMerge, onPatch = onPatch, onDesignSystem = onDesignSystem,
-        onDecisionLog = onDecisionLog, onExtensions = onExtensions, onTemplates = onTemplates,
+        onDecisionLog = onDecisionLog, onExtensions = onExtensions, onTemplates = onTemplates, onRecipes = onRecipes,
         onThemeMode = onThemeMode, onLanguageMode = onLanguageMode, onDynamicColor = onDynamicColor
     )
     val chainFirstPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
