@@ -2130,4 +2130,6 @@
     <string name="versions_take_ours">采用我方</string>
     <string name="versions_take_theirs">采用对方</string>
     <string name="versions_conflict_resolved">已改选：%1$s</string>
+    <string name="reader_share_text_plain">分享纯文本</string>
+    <string name="reader_share_text_titled">分享带标题</string>
 </resources>

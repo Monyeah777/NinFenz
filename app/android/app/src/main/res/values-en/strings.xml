@@ -2134,4 +2134,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_take_ours">Take ours</string>
     <string name="versions_take_theirs">Take theirs</string>
     <string name="versions_conflict_resolved">Conflict resolved: %1$s</string>
+    <string name="reader_share_text_plain">Share text</string>
+    <string name="reader_share_text_titled">Share with title</string>
 </resources>

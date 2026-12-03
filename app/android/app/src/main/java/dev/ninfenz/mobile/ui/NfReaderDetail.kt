@@ -11,6 +11,7 @@ import dev.ninfenz.mobile.data.MarkdownOutline
 import dev.ninfenz.mobile.data.ReaderState
 import dev.ninfenz.mobile.data.ReaderStateStore
 import dev.ninfenz.mobile.data.ShareCardModel
+import dev.ninfenz.mobile.data.SharePreset
 import dev.ninfenz.mobile.data.ShareRedactor
 import dev.ninfenz.mobile.share.ShareCardRenderer
 import dev.ninfenz.mobile.share.ShareExporter
@@ -23,10 +24,12 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
     val store = remember { DraftStore(host.context.filesDir) }
     val states = remember { ReaderStateStore(host.context.filesDir) }
     var markdown by remember(draftId) { mutableStateOf<String?>(null) }
+    var draftTitle by remember(draftId) { mutableStateOf("") }
     var prefs by remember(draftId) { mutableStateOf(states.load(draftId) ?: ReaderState(draftId)) }
     LaunchedEffect(draftId) {
         markdown = withContext(Dispatchers.IO) {
             val draft = store.load(draftId) ?: return@withContext ""
+            draftTitle = (draft["title"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
             runCatching { (store.assemble(draft)["markdown"] as? kotlinx.serialization.json.JsonPrimitive)?.content }
                 .getOrNull().orEmpty()
         }
@@ -52,10 +55,11 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
                     states.save(prefs)
                 }
             },
-            onShareText = {
+            onShareText = { preset ->
                 val safe = ShareRedactor.redact(markdown ?: "")
+                val text = SharePreset.render(preset, draftTitle, safe)
                 val intent = ShareExporter.shareTextIntent(
-                    safe,
+                    text,
                     host.context.getString(dev.ninfenz.mobile.R.string.reader_share)
                 )
                 ShareExporter.launchChooser(

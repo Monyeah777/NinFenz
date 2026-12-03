@@ -67,7 +67,7 @@ fun ReaderScreen(
     onBack: () -> Unit,
     onTheme: (String) -> Unit = {},
     onPosition: (Int, Int) -> Unit = { _, _ -> },
-    onShareText: (() -> Unit)? = null,
+    onShareText: ((dev.ninfenz.mobile.data.ShareTextPreset) -> Unit)? = null,
     onShareCard: (() -> Unit)? = null
 ) {
     val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
@@ -226,9 +226,19 @@ fun ReaderScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
                         onShareText?.let { action ->
                             Button(
-                                onClick = { showShare = false; action() },
+                                onClick = {
+                                    showShare = false
+                                    action(dev.ninfenz.mobile.data.ShareTextPreset.PLAIN)
+                                },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            ) { Text(stringResource(R.string.reader_share_text)) }
+                            ) { Text(stringResource(R.string.reader_share_text_plain)) }
+                            Button(
+                                onClick = {
+                                    showShare = false
+                                    action(dev.ninfenz.mobile.data.ShareTextPreset.TITLED)
+                                },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) { Text(stringResource(R.string.reader_share_text_titled)) }
                         }
                         onShareCard?.let { action ->
                             Button(

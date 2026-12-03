@@ -100,6 +100,7 @@ class ReaderScreenTest {
     @Test
     fun shareChipOffersTextAndCard() {
         var text = 0
+        var presets = mutableListOf<dev.ninfenz.mobile.data.ShareTextPreset>()
         var card = 0
         compose.setContent {
             NfTheme {
@@ -108,19 +109,26 @@ class ReaderScreenTest {
                     state = ReaderState("d_01"),
                     onFontScale = {},
                     onBack = {},
-                    onShareText = { text++ },
+                    onShareText = { presets += it; text++ },
                     onShareCard = { card++ }
                 )
             }
         }
         compose.onNodeWithText("分享").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("分享文本（脱敏）").assertIsDisplayed()
+        compose.onNodeWithText("分享纯文本").assertIsDisplayed()
+        compose.onNodeWithText("分享带标题").assertIsDisplayed()
         compose.onNodeWithText("分享图片卡片").assertIsDisplayed()
+        compose.onNodeWithText("分享带标题").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(dev.ninfenz.mobile.data.ShareTextPreset.TITLED), presets)
+        assertEquals(1, text)
+        assertEquals(0, card)
+        compose.onNodeWithText("分享").performClick()
+        compose.waitForIdle()
         compose.onNodeWithText("分享图片卡片").performClick()
         compose.waitForIdle()
         assertEquals(1, card)
-        assertEquals(0, text)
     }
 
     @Test
