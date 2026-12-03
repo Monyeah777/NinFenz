@@ -115,6 +115,7 @@ fun BlockEditorScreen(
     versionsPane: @Composable () -> Unit = {},
     assetsPane: @Composable () -> Unit = {},
     seriesPane: @Composable () -> Unit = {},
+    onRewriteRequest: (String) -> Unit = {},
     scrollToBlockId: String? = null,
     onScrollConsumed: () -> Unit = {}
 ) {
@@ -253,6 +254,7 @@ fun BlockEditorScreen(
                     onMove = onMove,
                     onChangeType = onChangeType,
                     onSetLevel = onSetLevel,
+                    onRewriteRequest = onRewriteRequest,
                     onSlash = onSlash,
                     onTextChange = onTextChange,
                     onBeginEdit = onBeginEdit,
@@ -318,6 +320,7 @@ private fun BlockRow(
     onMove: (String, Int) -> Unit,
     onChangeType: (String, String) -> Unit,
     onSetLevel: (String, Int) -> Unit,
+    onRewriteRequest: (String) -> Unit,
     onSlash: (String, String) -> Unit,
     onTextChange: (String, String) -> Unit,
     onBeginEdit: (String) -> Unit,
@@ -400,6 +403,10 @@ private fun BlockRow(
                         text = { Text(stringResource(R.string.editor_move_down)) },
                         enabled = index < blockCount - 1,
                         onClick = { actionMenu = false; onMove(id, index + 1) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.editor_rewrite_block)) },
+                        onClick = { actionMenu = false; onRewriteRequest(id) }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.editor_insert_above)) },

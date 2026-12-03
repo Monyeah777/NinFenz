@@ -49,12 +49,17 @@ internal fun SuggestPane(
     busy: Boolean,
     error: String?,
     notice: String?,
+    presetBlockId: String? = null,
     onGenerate: (blockId: String, action: SuggestAction) -> Unit,
     onAccept: () -> Unit,
     onReject: () -> Unit
 ) {
     val candidates = remember(blocks) { blocks.filter { it.text().isNotBlank() } }
-    var blockIndex by remember(candidates.size) { mutableStateOf(0) }
+    var blockIndex by remember(candidates.size, presetBlockId) {
+        mutableStateOf(
+            candidates.indexOfFirst { it.blockId() == presetBlockId }.takeIf { it >= 0 } ?: 0
+        )
+    }
     var blockMenu by remember { mutableStateOf(false) }
     var action by remember { mutableStateOf(SuggestAction.SUMMARIZE) }
     Column(

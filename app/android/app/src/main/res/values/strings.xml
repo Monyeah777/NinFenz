@@ -1938,4 +1938,5 @@
     <string name="series_run">跑一遍</string>
     <string name="series_jobs">%1$d 个任务</string>
     <string name="series_result">完成 %1$d · 失败 %2$d · 跳过 %3$d</string>
+    <string name="editor_rewrite_block">重写这一段</string>
 </resources>

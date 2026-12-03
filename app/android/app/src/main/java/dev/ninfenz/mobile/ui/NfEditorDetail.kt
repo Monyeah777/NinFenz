@@ -93,6 +93,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var suggestError by remember { mutableStateOf<String?>(null) }
     var suggestNotice by remember { mutableStateOf<String?>(null) }
     var scrollTarget by remember { mutableStateOf<String?>(null) }
+    var suggestPreset by remember { mutableStateOf<String?>(null) }
     var versionList by remember { mutableStateOf(emptyList<DraftVersion>()) }
     var versionDiff by remember { mutableStateOf<DraftDiff?>(null) }
     var versionDiffTarget by remember { mutableStateOf<String?>(null) }
@@ -140,6 +141,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
             onBeginEdit = { id -> session.beginTextEdit(id) },
             onEndEdit = { session.endTextEdit() },
             pane = pane,
+            onRewriteRequest = { blockId ->
+                suggestPreset = blockId
+                pane = EditorPane.SUGGEST
+            },
             scrollToBlockId = scrollTarget,
             onScrollConsumed = { scrollTarget = null },
             onPaneChange = { next ->
@@ -362,6 +367,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                 SuggestPane(
                     blocks = current.blocks,
                     suggestion = suggestion,
+                    presetBlockId = suggestPreset,
                     busy = suggestBusy,
                     error = suggestError,
                     notice = suggestNotice,
