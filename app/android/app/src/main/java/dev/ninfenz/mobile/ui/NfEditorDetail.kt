@@ -86,6 +86,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var assemblyNotice by remember { mutableStateOf<String?>(null) }
     var assemblyError by remember { mutableStateOf<String?>(null) }
     var slotFills by remember { mutableStateOf<SlotFillResult?>(null) }
+    var slotEdits by remember(draftId) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var sectionOptions by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     var sectionRecompute by remember { mutableStateOf<SectionRecompute?>(null) }
     val exportsDir = remember { File(host.context.filesDir, "exports") }
@@ -556,8 +557,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assemblyError = null
                             assemblyNotice = null
                             val slotValues = slotFills?.fills
-                                ?.filter { it.text.isNotBlank() }
-                                ?.associate { it.slotId to it.text }
+                                ?.associate { it.slotId to (slotEdits[it.slotId] ?: it.text) }
+                                ?.filterValues { it.isNotBlank() }
                             sectionOptions = session.sectionOptions()
                             val (markdown, failed) = session.assemblePreview(slotValues)
                             assemblyMarkdown = markdown
@@ -574,8 +575,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assemblyBusy = true
                             assemblyError = null
                             val slots = slotFills?.fills
-                                ?.filter { it.text.isNotBlank() }
-                                ?.associate { it.slotId to it.text }
+                                ?.associate { it.slotId to (slotEdits[it.slotId] ?: it.text) }
+                                ?.filterValues { it.isNotBlank() }
                             val (recompute, failed) = session.assembleSection(sectionId, slots)
                             sectionRecompute = recompute
                             assemblyError = failed
@@ -583,12 +584,17 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         }
                     },
                     fills = slotFills,
+                    slotValues = slotEdits,
+                    onSlotValueChange = { slotId, value ->
+                        slotEdits = slotEdits.toMutableMap().apply { put(slotId, value) }
+                    },
                     onAutoFill = {
                         scope.launch {
                             assemblyBusy = true
                             assemblyError = null
                             val (fills, failed) = session.autoFillSlots()
                             slotFills = fills
+                            slotEdits = emptyMap()
                             assemblyError = failed
                             assemblyBusy = false
                         }
@@ -597,7 +603,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         val fills = slotFills ?: return@AssemblyPane
                         scope.launch {
                             assemblyBusy = true
-                            val failed = session.insertFillSummary(fills)
+                            val failed = session.insertFillSummary(fills, slotEdits)
                             assemblyError = failed
                             assemblyBusy = false
                         }

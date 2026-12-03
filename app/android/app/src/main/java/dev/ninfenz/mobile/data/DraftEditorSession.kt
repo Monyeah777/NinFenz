@@ -534,9 +534,12 @@ class DraftEditorSession(
     }
 
     /** B2：把自动填槽结果落成一个列表块（用户可继续改），返回错误文案。 */
-    suspend fun insertFillSummary(result: SlotFillResult): String? = try {
+    suspend fun insertFillSummary(
+        result: SlotFillResult,
+        overrides: Map<String, String> = emptyMap()
+    ): String? = try {
         val lines = result.fills.joinToString("\n") { fill ->
-            "- ${fill.slotName.ifBlank { fill.slotId }}: ${fill.text}"
+            "- ${fill.slotName.ifBlank { fill.slotId }}: ${overrides[fill.slotId] ?: fill.text}"
         }
         if (lines.isBlank()) error("没有可插入的填槽结果")
         val block = buildJsonObject {

@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +46,8 @@ internal fun AssemblyPane(
     fills: dev.ninfenz.mobile.data.SlotFillResult? = null,
     onAutoFill: () -> Unit = {},
     onInsertFills: () -> Unit = {},
+    slotValues: Map<String, String> = emptyMap(),
+    onSlotValueChange: (String, String) -> Unit = { _, _ -> },
     sections: List<Pair<String, String>> = emptyList(),
     sectionResult: String? = null,
     sectionDiff: List<dev.ninfenz.mobile.data.DiffSegment> = emptyList(),
@@ -169,10 +172,19 @@ internal fun AssemblyPane(
                     Text(stringResource(R.string.assembly_fill_ok), style = NfType.meta)
                 }
                 result.fills.take(12).forEach { fill ->
-                    Text(
-                        stringResource(R.string.assembly_fill_slot, fill.slotName.ifBlank { fill.slotId }, fill.confidence)
-                            + " · " + fill.text.take(20),
-                        style = NfType.meta
+                    OutlinedTextField(
+                        value = slotValues[fill.slotId] ?: fill.text,
+                        onValueChange = { onSlotValueChange(fill.slotId, it) },
+                        label = {
+                            Text(
+                                stringResource(
+                                    R.string.assembly_fill_slot,
+                                    fill.slotName.ifBlank { fill.slotId },
+                                    fill.confidence
+                                )
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("slot_edit_" + fill.slotId)
                     )
                 }
             }

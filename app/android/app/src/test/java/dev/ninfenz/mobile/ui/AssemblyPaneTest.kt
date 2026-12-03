@@ -1,12 +1,19 @@
 package dev.ninfenz.mobile.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performClick
 import dev.ninfenz.mobile.data.DiffSegment
+import dev.ninfenz.mobile.data.SlotFill
+import dev.ninfenz.mobile.data.SlotFillResult
 import dev.ninfenz.mobile.data.SectionDiff
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.theme.NfTheme
@@ -68,6 +75,41 @@ class AssemblyPaneTest {
             }
         }
         compose.onNodeWithText("目标节以外的字节发生变化（不应发生，请报告）").assertIsDisplayed()
+    }
+
+    @Test
+    fun slotValuesAreEditable() {
+        var edited: Pair<String, String>? = null
+        compose.setContent {
+            var values by androidx.compose.runtime.remember {
+                androidx.compose.runtime.mutableStateOf(emptyMap<String, String>())
+            }
+            NfTheme {
+                AssemblyPane(
+                    markdown = "# 成品",
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = {},
+                    onExport = {},
+                    fills = SlotFillResult(
+                        fills = listOf(SlotFill("SLT-01", "钩子", 90, "t", "自动文本")),
+                        coverage = 100,
+                        exceptions = 0
+                    ),
+                    slotValues = values,
+                    onSlotValueChange = { id, value ->
+                        values = values + (id to value)
+                        edited = id to value
+                    }
+                )
+            }
+        }
+        compose.onNodeWithTag("slot_edit_SLT-01").assertIsDisplayed()
+        compose.onNodeWithTag("slot_edit_SLT-01").performTextClearance()
+        compose.onNodeWithTag("slot_edit_SLT-01").performTextInput("手改")
+        compose.waitForIdle()
+        assertEquals("SLT-01" to "手改", edited)
     }
 
     @Test
