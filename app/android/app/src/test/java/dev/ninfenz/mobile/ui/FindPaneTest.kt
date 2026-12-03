@@ -34,7 +34,7 @@ class FindPaneTest {
             NfTheme {
                 FindPane(
                     blocks = listOf(block("b_01", "旧标题正文"), block("b_02", "无关")),
-                    onReplaceAll = { query, replacement, regex ->
+                    onReplaceAll = { query, replacement, regex, _ ->
                         replaced = Triple(query, replacement, regex)
                         1
                     },

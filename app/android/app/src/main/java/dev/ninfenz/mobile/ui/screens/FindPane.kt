@@ -43,17 +43,18 @@ import kotlinx.serialization.json.JsonObject
 @Composable
 internal fun FindPane(
     blocks: List<JsonObject>,
-    onReplaceAll: (query: String, replacement: String, regex: Boolean) -> Int,
+    onReplaceAll: (query: String, replacement: String, regex: Boolean, ignoreCase: Boolean) -> Int,
     onSetHeadingLevel: (level: Int) -> Int
 ) {
     var query by remember { mutableStateOf("") }
     var replacement by remember { mutableStateOf("") }
     var regex by remember { mutableStateOf(false) }
+    var caseSensitive by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
     var levelMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val matches = remember(blocks, query, regex) {
-        FindReplace.find(blocks, query, regex)
+    val matches = remember(blocks, query, regex, caseSensitive) {
+        FindReplace.find(blocks, query, regex, ignoreCase = !caseSensitive)
     }
     Column(
         modifier = Modifier
@@ -85,6 +86,12 @@ internal fun FindPane(
                 modifier = Modifier.heightIn(min = 48.dp)
             )
             Text(stringResource(R.string.find_regex), style = NfType.label)
+            Checkbox(
+                checked = caseSensitive,
+                onCheckedChange = { caseSensitive = it },
+                modifier = Modifier.heightIn(min = 48.dp)
+            )
+            Text(stringResource(R.string.find_case_sensitive), style = NfType.label)
         }
         val matchLabel = if (query.isBlank()) {
             stringResource(R.string.find_no_match)
@@ -102,7 +109,7 @@ internal fun FindPane(
         }
         Button(
             onClick = {
-                val count = onReplaceAll(query, replacement, regex)
+                val count = onReplaceAll(query, replacement, regex, !caseSensitive)
                 notice = if (count > 0) {
                     context.getString(R.string.find_replaced, count)
                 } else {

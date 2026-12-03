@@ -296,9 +296,16 @@ class DraftEditorSession(
     fun findMatches(query: String, regex: Boolean): List<FindMatch> =
         FindReplace.find(blockListOf(draft), query, regex)
 
-    fun replaceAll(query: String, replacement: String, regex: Boolean): Int {
+    fun replaceAll(
+        query: String,
+        replacement: String,
+        regex: Boolean,
+        ignoreCase: Boolean = true
+    ): Int {
         if (query.isEmpty()) return 0
-        val (next, count) = FindReplace.replaceAll(blockListOf(draft), query, replacement, regex)
+        val (next, count) = FindReplace.replaceAll(
+            blockListOf(draft), query, replacement, regex, ignoreCase
+        )
         if (count > 0) {
             pushUndo(draft)
             replaceBlocks(next)

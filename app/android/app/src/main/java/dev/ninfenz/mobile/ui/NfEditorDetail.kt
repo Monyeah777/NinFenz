@@ -375,8 +375,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
             findPane = {
                 FindPane(
                     blocks = current.blocks,
-                    onReplaceAll = { query, replacement, regex ->
-                        session.replaceAll(query, replacement, regex)
+                    onReplaceAll = { query, replacement, regex, ignoreCase ->
+                        session.replaceAll(query, replacement, regex, ignoreCase)
                     },
                     onSetHeadingLevel = { level -> session.setAllHeadingLevels(level) }
                 )
