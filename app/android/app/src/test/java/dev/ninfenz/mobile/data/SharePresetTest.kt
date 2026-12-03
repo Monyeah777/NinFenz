@@ -20,6 +20,15 @@ class SharePresetTest {
     }
 
     @Test
+    fun maxCharsTruncatesBodyOnly() {
+        val text = "一二三四五六七八九十"
+        assertEquals("一二三…", SharePreset.render(ShareTextPreset.PLAIN, "", text, maxChars = 3))
+        assertEquals("# 标题\n\n一二三…", SharePreset.render(ShareTextPreset.TITLED, "标题", text, maxChars = 3))
+        assertEquals(text, SharePreset.render(ShareTextPreset.PLAIN, "", text, maxChars = 0))
+        assertEquals(text, SharePreset.render(ShareTextPreset.PLAIN, "", text, maxChars = 20))
+    }
+
+    @Test
     fun idRoundTrip() {
         assertEquals(ShareTextPreset.TITLED, ShareTextPreset.fromId("titled"))
         assertEquals(ShareTextPreset.PLAIN, ShareTextPreset.fromId("unknown"))

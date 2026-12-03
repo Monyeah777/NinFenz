@@ -11,8 +11,13 @@ enum class ShareTextPreset(val id: String) {
 }
 
 object SharePreset {
-    fun render(preset: ShareTextPreset, title: String, text: String): String {
-        val body = text.trim()
+    fun render(preset: ShareTextPreset, title: String, text: String, maxChars: Int = 0): String {
+        val trimmed = text.trim()
+        val body = if (maxChars > 0 && trimmed.length > maxChars) {
+            trimmed.take(maxChars).trimEnd() + "…"
+        } else {
+            trimmed
+        }
         return when (preset) {
             ShareTextPreset.PLAIN -> body
             ShareTextPreset.TITLED -> if (title.isBlank()) body else "# ${title.trim()}\n\n$body"
