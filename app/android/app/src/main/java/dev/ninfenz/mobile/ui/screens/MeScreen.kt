@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star as StarOutlined
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -295,7 +296,8 @@ fun MeScreen(
     onAbout: () -> Unit,
     onPro: () -> Unit = {},
     onExportCenter: () -> Unit = {},
-    onLibrary: () -> Unit = {}
+    onLibrary: () -> Unit = {},
+    onPortable: () -> Unit = {}
 ) {
     var showAi by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize()) {
@@ -373,6 +375,15 @@ fun MeScreen(
                     leading = Icons.Filled.Star,
                     trailing = "›",
                     onClick = onLibrary
+                )
+            }
+            item {
+                NfListRow(
+                    title = stringResource(dev.ninfenz.mobile.R.string.portable_title),
+                    subtitle = stringResource(dev.ninfenz.mobile.R.string.portable_hint),
+                    leading = Icons.Filled.Share,
+                    trailing = "›",
+                    onClick = onPortable
                 )
             }
             item {

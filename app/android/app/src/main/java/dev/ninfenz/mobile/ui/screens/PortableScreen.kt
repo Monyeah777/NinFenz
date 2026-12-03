@@ -1,0 +1,204 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.PortableExport
+import dev.ninfenz.mobile.data.PortablePreview
+import dev.ninfenz.mobile.data.PortableTransfer
+import dev.ninfenz.mobile.data.UriIo
+import dev.ninfenz.mobile.ui.components.CardBox
+import dev.ninfenz.mobile.ui.components.NfScaffold
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * C9 便携迁移：断网可用，全程本地。
+ * 导出 = 项目 + 偏好打成 nf-portable zip；导入 = 选 zip → 预览冲突 → 保留/覆盖后解包。
+ */
+@Composable
+fun PortableScreen(
+    filesDir: File,
+    onBack: () -> Unit,
+    transfer: PortableTransfer? = null
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val ops = remember(filesDir) { transfer ?: PortableTransfer(filesDir) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var exported by remember { mutableStateOf<PortableExport?>(null) }
+    var pendingZip by remember { mutableStateOf<File?>(null) }
+    var preview by remember { mutableStateOf<PortablePreview?>(null) }
+    var overwrite by remember { mutableStateOf(false) }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            busy = true
+            error = null
+            notice = null
+            val target = File(context.cacheDir, "portable-import.zip")
+            val copied = withContext(Dispatchers.IO) { UriIo.copyTo(context, uri, target) }
+            if (!copied) {
+                error = context.getString(R.string.portable_zip_missing)
+                busy = false
+                return@launch
+            }
+            val (result, failed) = ops.preview(target)
+            preview = result
+            pendingZip = if (result != null) target else null
+            error = failed
+            overwrite = false
+            busy = false
+        }
+    }
+
+    NfScaffold(title = stringResource(R.string.portable_title), onBack = onBack) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+            Text(stringResource(R.string.portable_hint), style = NfType.meta)
+            error?.let { Notice(it, Tone.ERROR) }
+            notice?.let { Notice(it, Tone.INFO) }
+
+            Button(
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                onClick = {
+                    scope.launch {
+                        busy = true
+                        error = null
+                        notice = null
+                        val (result, failed) = ops.export()
+                        exported = result
+                        error = failed ?: if (result?.zipPath == null && result?.manifestSha256.isNullOrBlank()) {
+                            context.getString(R.string.portable_export_failed)
+                        } else {
+                            null
+                        }
+                        if (result != null && result.zipPath != null) {
+                            notice = context.getString(
+                                R.string.portable_exported,
+                                result.zipPath,
+                                result.projects
+                            )
+                        }
+                        busy = false
+                    }
+                }
+            ) { Text(stringResource(if (busy) R.string.portable_busy else R.string.portable_export)) }
+
+            exported?.let { result ->
+                CardBox(title = stringResource(R.string.portable_exported_title)) {
+                    result.zipPath?.let { Text(it, style = NfType.meta) }
+                    Text(stringResource(R.string.portable_manifest, result.manifestSha256), style = NfType.meta)
+                    Text(stringResource(R.string.portable_projects, result.projects), style = NfType.meta)
+                }
+            }
+
+            Button(
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream")) }
+            ) { Text(stringResource(R.string.portable_import)) }
+        }
+    }
+
+    pendingZip?.let { zip ->
+        val current = preview
+        AlertDialog(
+            onDismissRequest = { pendingZip = null; preview = null },
+            title = { Text(stringResource(R.string.portable_import_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    Text(
+                        stringResource(
+                            R.string.portable_import_preview,
+                            current?.projects ?: 0,
+                            current?.conflicts?.size ?: 0
+                        ),
+                        style = NfType.meta
+                    )
+                    if (current != null && current.hasConflicts) {
+                        Text(
+                            stringResource(R.string.portable_import_conflicts, current.conflicts.joinToString("、")),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                            FilterChip(
+                                selected = !overwrite,
+                                onClick = { overwrite = false },
+                                label = { Text(stringResource(R.string.portable_keep)) }
+                            )
+                            FilterChip(
+                                selected = overwrite,
+                                onClick = { overwrite = true },
+                                label = { Text(stringResource(R.string.portable_overwrite)) }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        scope.launch {
+                            busy = true
+                            error = null
+                            notice = null
+                            val (result, failed) = ops.import(zip, overwrite)
+                            error = failed
+                            if (result != null) {
+                                notice = context.getString(
+                                    R.string.portable_imported,
+                                    result.imported,
+                                    result.overwritten.size,
+                                    result.skipped.size
+                                )
+                            }
+                            pendingZip = null
+                            preview = null
+                            busy = false
+                        }
+                    }
+                ) { Text(stringResource(R.string.portable_import_action)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingZip = null; preview = null }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
+}

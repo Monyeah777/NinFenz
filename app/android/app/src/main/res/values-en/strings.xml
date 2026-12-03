@@ -2047,4 +2047,22 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_theme_light">Light</string>
     <string name="reader_focus">Focus</string>
     <string name="reader_focus_exit">Exit focus</string>
+    <string name="portable_title">Portable transfer</string>
+    <string name="portable_hint">Fully local, no network. A portable bundle carries projects and prefs, not installed Packs; import verifies the manifest digest before writing.</string>
+    <string name="portable_export">Export portable bundle</string>
+    <string name="portable_busy">Working…</string>
+    <string name="portable_exported">Exported: %1$s (%2$d projects)</string>
+    <string name="portable_exported_title">Portable bundle</string>
+    <string name="portable_manifest">Manifest: %1$s</string>
+    <string name="portable_projects">Projects: %1$d</string>
+    <string name="portable_export_failed">Export failed: core did not return a zip</string>
+    <string name="portable_import">Choose zip to import</string>
+    <string name="portable_import_title">Import portable bundle</string>
+    <string name="portable_import_preview">%1$d projects, %2$d conflict with local</string>
+    <string name="portable_import_conflicts">Conflicting projects: %1$s</string>
+    <string name="portable_keep">Keep local</string>
+    <string name="portable_overwrite">Overwrite local</string>
+    <string name="portable_import_action">Import</string>
+    <string name="portable_imported">Imported %1$d (overwrote %2$d, skipped %3$d)</string>
+    <string name="portable_zip_missing">Failed to read the zip</string>
 </resources>
