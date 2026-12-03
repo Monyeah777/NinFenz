@@ -59,7 +59,9 @@ internal fun SuggestPane(
     onClearCaptured: () -> Unit = {},
     onGenerate: (blockId: String, action: SuggestAction, selection: TextSelection?) -> Unit,
     onAccept: () -> Unit,
-    onReject: () -> Unit
+    onReject: () -> Unit,
+    /** A5 选区部分采纳：只把建议片段写回选区；null 表示不提供入口。 */
+    onAcceptFragment: ((blockId: String) -> Unit)? = null
 ) {
     val candidates = remember(blocks) { blocks.filter { it.text().isNotBlank() } }
     var blockIndex by remember(candidates.size, presetBlockId) {
@@ -204,6 +206,16 @@ internal fun SuggestPane(
                 onClick = onReject,
                 modifier = Modifier.weight(1f).height(48.dp)
             ) { Text(stringResource(R.string.suggest_reject)) }
+        }
+        if (onAcceptFragment != null && suggestion.fragment != null) {
+            Button(
+                onClick = {
+                    val block = candidates.getOrNull(blockIndex) ?: return@Button
+                    onAcceptFragment(block.blockId())
+                },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("suggest_accept_fragment")
+            ) { Text(stringResource(R.string.suggest_accept_fragment)) }
         }
     }
 }

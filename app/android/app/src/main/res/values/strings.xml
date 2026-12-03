@@ -2168,4 +2168,6 @@
     <string name="suggest_selection_found">已定位选区：%1$d 字</string>
     <string name="suggest_selection_captured">已从正文捕获选区（%1$d 字）</string>
     <string name="suggest_selection_clear">清除选区</string>
+    <string name="suggest_accept_fragment">只应用选区改动</string>
+    <string name="suggest_fragment_applied">已应用选区改动（选区外未动）</string>
 </resources>

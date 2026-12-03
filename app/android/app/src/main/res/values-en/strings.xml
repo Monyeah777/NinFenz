@@ -2172,4 +2172,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="suggest_selection_found">Selection located: %1$d chars</string>
     <string name="suggest_selection_captured">Selection captured from body text (%1$d chars)</string>
     <string name="suggest_selection_clear">Clear selection</string>
+    <string name="suggest_accept_fragment">Apply selection only</string>
+    <string name="suggest_fragment_applied">Selection change applied (outside unchanged)</string>
 </resources>

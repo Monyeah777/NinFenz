@@ -457,6 +457,38 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
+    /**
+     * A5 选区部分采纳：只把 fragment 写回原选区，其余字节原样保留。
+     * 与整块采纳不同，这里进撤销栈（整块采纳走 core suggestion-apply，会清空 undo）。
+     */
+    suspend fun applySelectionSuggestion(
+        blockId: String,
+        selection: TextSelection,
+        fragment: String
+    ): String? = try {
+        val current = block(blockId) ?: error("找不到块 $blockId")
+        val full = current.textOrNull("text").orEmpty()
+        val next = selection.replaceIn(full, fragment)
+            ?: error("选区已失效（正文已变化），请重新生成")
+        if (next == full) error("选区改动无实际变化")
+        pushUndo(draft)
+        val updated = store.blockOp(
+            draft,
+            "update",
+            blockId = blockId,
+            block = JsonObject(current.toMutableMap().apply { this["text"] = JsonPrimitive(next) })
+        )
+        draft = updated
+        base = updated
+        outlineItems = OutlineOps.parse(updated)
+        outlineDirty = false
+        revision++
+        markSaved()
+        null
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
     // ---- A9 版本：快照 / diff / 恢复（恢复前先存当前版，不丢改动）----
 
     private val versionStore by lazy { DraftVersionStore(store.root) }

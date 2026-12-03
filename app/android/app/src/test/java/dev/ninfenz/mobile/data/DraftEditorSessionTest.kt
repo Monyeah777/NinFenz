@@ -224,6 +224,19 @@ class DraftEditorSessionTest {
     }
 
     @Test
+    fun applySelectionSuggestionTouchesOnlySelectionAndIsUndoable() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        assertEquals("第一段", session.block("b_01")!!.text())
+        val selection = TextSelection(0, 3)
+        assertNull(session.applySelectionSuggestion("b_01", selection, "首段"))
+        assertEquals("首段", session.block("b_01")!!.text())
+        assertTrue("选区采纳必须可撤销", session.undo())
+        assertEquals("第一段", session.block("b_01")!!.text())
+    }
+
+    @Test
     fun qualityAutoFixIsUndoable() = runBlocking {
         val (store, recovery, _) = fixture()
         seedDraft(store)

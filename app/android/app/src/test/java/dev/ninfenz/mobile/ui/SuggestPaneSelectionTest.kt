@@ -34,6 +34,38 @@ class SuggestPaneSelectionTest {
     }
 
     @Test
+    fun fragmentAcceptButtonPassesBlockId() {
+        var acceptedBlock: String? = null
+        val suggestion = dev.ninfenz.mobile.data.SuggestionDraft(
+            json = buildJsonObject { put("schema", "nf-suggestion/1") },
+            kind = "summarize",
+            before = text,
+            after = "开篇。第二句很长。收尾。",
+            rationale = "仅选区（6 字）",
+            fragment = "第二句很长。",
+            selection = TextSelection(3, 9)
+        )
+        compose.setContent {
+            NfTheme {
+                SuggestPane(
+                    blocks = listOf(block),
+                    suggestion = suggestion,
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = { _, _, _ -> },
+                    onAccept = {},
+                    onReject = {},
+                    onAcceptFragment = { id -> acceptedBlock = id }
+                )
+            }
+        }
+        compose.onNodeWithTag("suggest_accept_fragment").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        assertEquals("b_01", acceptedBlock)
+    }
+
+    @Test
     fun capturedSelectionPrefillsAndDrivesRange() {
         var captured: Triple<String, SuggestAction, TextSelection?>? = null
         var cleared = 0

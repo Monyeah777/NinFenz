@@ -656,6 +656,26 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             suggestBusy = false
                         }
                     },
+                    onAcceptFragment = { blockId ->
+                        val pending = suggestion ?: return@SuggestPane
+                        val selection = pending.selection
+                        val fragment = pending.fragment
+                        if (selection != null && fragment != null) {
+                            scope.launch {
+                                suggestBusy = true
+                                suggestError = null
+                                val failed = session.applySelectionSuggestion(blockId, selection, fragment)
+                                suggestError = failed
+                                suggestNotice = if (failed == null) {
+                                    context.getString(R.string.suggest_fragment_applied)
+                                } else {
+                                    null
+                                }
+                                if (failed == null) suggestion = null
+                                suggestBusy = false
+                            }
+                        }
+                    },
                     onReject = {
                         suggestion = null
                         suggestError = null

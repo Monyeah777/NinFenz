@@ -27,7 +27,11 @@ data class SuggestionDraft(
     val kind: String,
     val before: String,
     val after: String,
-    val rationale: String
+    val rationale: String,
+    /** A5 选区模式：本次建议只改动的那段文字（含省略号等变换后文本）；整块模式为 null。 */
+    val fragment: String? = null,
+    /** A5 选区模式：生成时使用的区间，用于「只应用选区改动」。 */
+    val selection: TextSelection? = null
 )
 
 sealed interface SuggestOutcome {
@@ -132,7 +136,15 @@ object RuleSuggestionProvider : SuggestionProvider {
             })
         }
         return SuggestOutcome.Ready(
-            SuggestionDraft(suggestion, action.kind, full, after, rationale)
+            SuggestionDraft(
+                json = suggestion,
+                kind = action.kind,
+                before = full,
+                after = after,
+                rationale = rationale,
+                fragment = if (selection == null) null else afterTarget,
+                selection = selection
+            )
         )
     }
 
