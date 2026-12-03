@@ -41,7 +41,8 @@ internal fun AssetPane(
     onSaveCurrent: () -> Unit = {},
     onDelete: (Asset) -> Unit = {},
     isReferenced: (Asset) -> Boolean = { false },
-    onSetTags: (Asset, List<String>) -> Unit = { _, _ -> }
+    onSetTags: (Asset, List<String>) -> Unit = { _, _ -> },
+    onPickImage: () -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<Asset?>(null) }
@@ -67,6 +68,10 @@ internal fun AssetPane(
             onClick = onSaveCurrent,
             modifier = Modifier.heightIn(min = 48.dp)
         ) { Text(stringResource(R.string.assets_save_current)) }
+        TextButton(
+            onClick = onPickImage,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("asset_pick_image")
+        ) { Text(stringResource(R.string.assets_import_image)) }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
         if (assets.isEmpty()) {

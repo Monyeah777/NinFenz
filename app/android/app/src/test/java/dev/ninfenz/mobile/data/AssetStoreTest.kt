@@ -3,6 +3,7 @@ package dev.ninfenz.mobile.data
 import java.io.File
 import java.nio.file.Files
 import kotlinx.serialization.json.JsonArray
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -48,6 +49,21 @@ class AssetStoreTest {
         assertEquals(2, assets.search("text").size) // kind
         assertEquals(2, assets.search("").size)
         assertEquals(0, assets.search("不存在").size)
+    }
+
+    @Test
+    fun putBytesStoresImageAndDedupes() {
+        val (assets, _) = store()
+        val bytes = byteArrayOf(1, 2, 3, 4)
+        val (asset, reused) = assets.putBytes("图.png", "image/png", bytes, listOf("截图"))
+        assertFalse(reused)
+        assertEquals("image", asset.kind)
+        assertEquals(4, asset.size)
+        assertArrayEquals(bytes, assets.bytes(asset.id))
+        val (again, reusedAgain) = assets.putBytes("图2.png", "image/png", bytes)
+        assertTrue(reusedAgain)
+        assertEquals(asset.id, again.id)
+        assertNull(assets.bytes("a_missing"))
     }
 
     @Test

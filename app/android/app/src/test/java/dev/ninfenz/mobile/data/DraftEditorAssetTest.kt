@@ -42,6 +42,37 @@ private class AssetBlockFakeBridge : CoreBridge {
 
 class DraftEditorAssetTest {
     @Test
+    fun insertImageAssetBlockKeepsImageTypeAndAlt() = runBlocking {
+        val dir = Files.createTempDirectory("nf-image-block").toFile()
+        val store = DraftStore(dir, AssetBlockFakeBridge())
+        store.save(
+            buildJsonObject {
+                put("schema", "nf-draft/1"); put("id", "d_a"); put("title", "图片草稿"); put("lang", "zh")
+                put("blocks", JsonArray(listOf(
+                    buildJsonObject { put("id", "b_01"); put("type", "paragraph"); put("text", "开头") }
+                )))
+                put("digest", "0".repeat(64))
+            }
+        )
+        val session = DraftEditorSession(
+            store,
+            EditorRecoveryStore(dir),
+            CoroutineScope(Dispatchers.Unconfined),
+            debounceMs = 0,
+            journalDispatcher = Dispatchers.Unconfined
+        )
+        assertTrue(session.open("d_a"))
+        val asset = Asset("a_img", "image", "截图", "f".repeat(64), 100, "image/png")
+        assertNull(session.insertImageAssetBlock(asset, "首页截图"))
+        val block = session.state.value!!.blocks[1]
+        assertEquals("image", (block["type"] as JsonPrimitive).content)
+        assertEquals("首页截图", (block["text"] as JsonPrimitive).content)
+        val ref = block["source_refs"]!!.jsonArray[0] as JsonObject
+        assertEquals("a_img", (ref["asset_id"] as JsonPrimitive).content)
+        assertEquals("f".repeat(64), (ref["digest"] as JsonPrimitive).content)
+    }
+
+    @Test
     fun insertAssetBlockCarriesSourceRefsAndDigest() = runBlocking {
         val dir = Files.createTempDirectory("nf-asset-block").toFile()
         val store = DraftStore(dir, AssetBlockFakeBridge())

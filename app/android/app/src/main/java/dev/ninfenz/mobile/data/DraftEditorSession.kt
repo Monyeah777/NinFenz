@@ -487,6 +487,25 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
+    /** A6 图片素材：插入一个 image 块（text=alt，source_refs 指回素材），不内嵌字节。 */
+    suspend fun insertImageAssetBlock(asset: Asset, alt: String): String? = try {
+        val block = buildJsonObject {
+            put("type", "image")
+            put("text", alt.ifBlank { asset.name })
+            put(
+                "source_refs",
+                JsonArray(listOf(buildJsonObject {
+                    put("asset_id", asset.id)
+                    put("digest", asset.digest)
+                }))
+            )
+            put("origin", buildJsonObject { put("kind", "human") })
+        }
+        insertHumanBlock(block)
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
     /** C10 引导：把问题卡给出的开头作为一段正文追加到末尾。 */
     suspend fun insertGuidedText(text: String): String? = try {
         insertHumanBlock(buildJsonObject {

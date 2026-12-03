@@ -108,6 +108,41 @@ class AssetStore(private val filesDir: File) {
         return asset to false
     }
 
+    /** A6 图片/文件素材：按字节落 blob（同 digest 去重），kind 由 mime 推断。 */
+    fun putBytes(
+        name: String,
+        mime: String,
+        bytes: ByteArray,
+        tags: List<String> = emptyList()
+    ): Pair<Asset, Boolean> {
+        val digest = sha256(bytes)
+        list().firstOrNull { it.digest == digest }?.let { return it to true }
+        val kind = if (mime.startsWith("image/")) "image" else "file"
+        val asset = Asset(
+            id = "a_${digest.take(12)}",
+            kind = kind,
+            name = name.trim().ifEmpty { "未命名素材" },
+            digest = digest,
+            size = bytes.size,
+            mime = mime.ifBlank { "application/octet-stream" },
+            tags = tags.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+            source = "manual",
+            license = "local"
+        )
+        root().mkdirs()
+        File(root(), "blobs").mkdirs()
+        blobFile(digest).writeBytes(bytes)
+        AtomicFiles.writeText(indexFile(), JsonArray(list().map { it.toJson() } + asset.toJson()).toString())
+        return asset to false
+    }
+
+    /** 读回素材字节（图片/文件素材）；缺失或读失败返回 null。 */
+    fun bytes(id: String): ByteArray? {
+        val asset = get(id) ?: return null
+        val file = blobFile(asset.digest)
+        return if (file.isFile) runCatching { file.readBytes() }.getOrNull() else null
+    }
+
     /** 检索：名称/标签/kind 子串匹配（本地、大小写不敏感）。 */
     fun search(query: String): List<Asset> {
         val q = query.trim().lowercase()

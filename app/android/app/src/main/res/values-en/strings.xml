@@ -2116,4 +2116,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="bilingual_target">Target text</string>
     <string name="bilingual_accept">Accept</string>
     <string name="bilingual_accepted">Inserted target paragraph: %1$s</string>
+    <string name="assets_import_image">Import image</string>
+    <string name="assets_image_saved">Image asset saved: %1$s</string>
+    <string name="assets_image_failed">Failed to read the image</string>
 </resources>

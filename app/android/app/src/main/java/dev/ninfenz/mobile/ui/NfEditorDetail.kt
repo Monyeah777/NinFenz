@@ -129,6 +129,28 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var assetList by remember { mutableStateOf(emptyList<Asset>()) }
     var assetNotice by remember { mutableStateOf<String?>(null) }
     var assetError by remember { mutableStateOf<String?>(null) }
+    val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        if (bytes == null || bytes.isEmpty()) error("empty")
+                        val mime = context.contentResolver.getType(uri) ?: "image/*"
+                        val name = uri.lastPathSegment?.substringAfterLast('/') ?: "image"
+                        assetStore.putBytes(name, mime, bytes).first
+                    }.getOrNull()
+                }
+                assetError = if (saved == null) context.getString(R.string.assets_image_failed) else null
+                if (saved != null) {
+                    assetList = withContext(Dispatchers.IO) { assetStore.list() }
+                    assetNotice = context.getString(R.string.assets_image_saved, saved.name)
+                }
+            }
+        }
+    }
     val seriesStore = remember { SeriesStore(host.context.filesDir) }
     val jobStore = remember { dev.ninfenz.mobile.data.JobStore(host.context.filesDir) }
     var seriesList by remember { mutableStateOf(emptyList<SeriesStore.Series>()) }
@@ -394,8 +416,12 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     },
                     onInsert = { asset ->
                         scope.launch {
-                            val text = withContext(Dispatchers.IO) { assetStore.text(asset.id) }.orEmpty()
-                            val failed = session.insertAssetBlock(asset, text)
+                            val failed = if (asset.kind == "image") {
+                                session.insertImageAssetBlock(asset, asset.name)
+                            } else {
+                                val text = withContext(Dispatchers.IO) { assetStore.text(asset.id) }.orEmpty()
+                                session.insertAssetBlock(asset, text)
+                            }
                             assetError = failed
                             assetNotice = if (failed == null) {
                                 context.getString(R.string.assets_inserted, asset.name)
@@ -403,7 +429,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                                 null
                             }
                         }
-                    }
+                    },
+                    onPickImage = { imagePicker.launch("image/*") }
                 )
             },
             versionsPane = {

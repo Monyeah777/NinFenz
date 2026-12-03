@@ -2112,4 +2112,7 @@
     <string name="bilingual_target">目标文</string>
     <string name="bilingual_accept">接受</string>
     <string name="bilingual_accepted">已插入目标段：%1$s</string>
+    <string name="assets_import_image">导入图片</string>
+    <string name="assets_image_saved">已存图片素材：%1$s</string>
+    <string name="assets_image_failed">读取图片失败</string>
 </resources>
