@@ -155,6 +155,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     }
     val seriesStore = remember { SeriesStore(host.context.filesDir) }
     val jobStore = remember { dev.ninfenz.mobile.data.JobStore(host.context.filesDir) }
+    val exportJobs = remember { dev.ninfenz.mobile.data.ExportJobRecorder(jobStore) }
     var seriesList by remember { mutableStateOf(emptyList<SeriesStore.Series>()) }
     var seriesBusy by remember { mutableStateOf(false) }
     var seriesTotal by remember { mutableStateOf(0) }
@@ -787,7 +788,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assemblyBusy = true
                             assemblyError = null
                             assemblyNotice = null
+                            val exportJob = exportJobs.start(draftId)
                             val (dir, failed) = session.exportMarkdownWithImages(assetStore, exportsDir)
+                            exportJobs.finish(exportJob, failed == null, failed)
+                            seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
                             assemblyNotice = dir?.let {
                                 context.getString(R.string.assembly_pane_exported, it)
                             }
