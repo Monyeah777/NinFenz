@@ -185,6 +185,23 @@ class DraftStore(
         return result
     }
 
+    suspend fun assembleBlock(
+        plan: JsonObject,
+        spec: JsonObject,
+        inputs: Map<String, String>,
+        baseMarkdown: String,
+        blockId: String
+    ): JsonObject = call(
+        "assemble",
+        buildJsonObject {
+            put("plan", plan)
+            put("spec", spec)
+            put("inputs", buildJsonObject { inputs.forEach { (k, v) -> put(k, v) } })
+            put("base_markdown", baseMarkdown)
+            put("block", blockId)
+        }
+    )
+
     suspend fun draftToSpec(draft: JsonObject): JsonObject =
         call("draft-to-spec", buildJsonObject { put("draft", draft) })
 

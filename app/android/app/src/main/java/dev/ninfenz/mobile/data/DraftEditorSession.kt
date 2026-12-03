@@ -493,6 +493,30 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
+    /** B3：只重算一节（core 保证其余字节不变）；base 用本次装配的 markdown。 */
+    suspend fun assembleSection(
+        sectionId: String,
+        slotValues: Map<String, String>? = null
+    ): Pair<String?, String?> = try {
+        val assembled = store.assemble(draft, slotValues)
+        val plan = assembled["plan"] as? JsonObject ?: error("装配缺 plan")
+        val spec = assembled["spec"] as? JsonObject ?: error("装配缺 spec")
+        val base = assembled["markdown"]?.jsonPrimitive?.contentOrNull ?: error("装配缺 markdown")
+        val slotIds = (spec["slots"] as? JsonArray)
+            ?.mapNotNull { (it as? JsonObject)?.get("id")?.jsonPrimitive?.contentOrNull }
+            ?: emptyList()
+        val texts = blockListOf(draft)
+            .filter { it.type() != "heading" }
+            .map { it.text() }
+        val inputs = slotIds.mapIndexed { index, id -> id to (texts.getOrNull(index) ?: "") }
+            .toMap()
+            .plus(slotValues ?: emptyMap())
+        val result = store.assembleBlock(plan, spec, inputs, base, sectionId)
+        Pair(result["markdown"]?.jsonPrimitive?.contentOrNull, null)
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next
