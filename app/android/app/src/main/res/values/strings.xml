@@ -2183,4 +2183,7 @@
     <string name="find_replace_one">替换这一处</string>
     <string name="find_replaced_one">已替换 1 处</string>
     <string name="library_unified_filter_tags">按标签筛选</string>
+    <string name="library_unified_show_archived">显示归档</string>
+    <string name="library_unified_archive">归档</string>
+    <string name="library_unified_unarchive">取消归档</string>
 </resources>

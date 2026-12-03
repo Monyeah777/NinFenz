@@ -108,6 +108,12 @@ class UnifiedLibrary(
 
     fun toggleFavorite(id: String): Boolean = meta.toggle(id)
 
+    fun archivedIds(): Set<String> = meta.archivedIds()
+
+    fun isArchived(id: String): Boolean = meta.isArchived(id)
+
+    fun setArchived(id: String, archived: Boolean) = meta.setArchived(id, archived)
+
     fun tagsOf(id: String): List<String> = meta.tags(id).sorted()
 
     fun addTag(id: String, tag: String): List<String> = meta.addTag(id, tag).sorted()

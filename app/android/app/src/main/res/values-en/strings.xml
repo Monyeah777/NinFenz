@@ -2187,4 +2187,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_replace_one">Replace this one</string>
     <string name="find_replaced_one">Replaced 1 occurrence</string>
     <string name="library_unified_filter_tags">Filter by tag</string>
+    <string name="library_unified_show_archived">Show archived</string>
+    <string name="library_unified_archive">Archive</string>
+    <string name="library_unified_unarchive">Unarchive</string>
 </resources>

@@ -57,7 +57,8 @@ fun UnifiedLibraryScreen(
     onOpenEditor: (String) -> Unit = {},
     onOpenProject: (String) -> Unit = {},
     itemsOverride: List<LibraryItem>? = null,
-    tagsOverride: Map<String, List<String>>? = null
+    tagsOverride: Map<String, List<String>>? = null,
+    archivedOverride: Set<String>? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -71,6 +72,8 @@ fun UnifiedLibraryScreen(
     var tagDraft by remember { mutableStateOf("") }
     var tagRevision by remember { mutableStateOf(0) }
     var selectedTags by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var archived by remember { mutableStateOf(archivedOverride.orEmpty()) }
+    var showArchived by remember { mutableStateOf(false) }
     fun tagsOf(id: String): List<String> =
         tagsOverride?.get(id) ?: library.tagsOf(id)
 
@@ -86,18 +89,23 @@ fun UnifiedLibraryScreen(
         }
     }
 
-    LaunchedEffect(filesDir, itemsOverride) {
+    LaunchedEffect(filesDir, itemsOverride, archivedOverride) {
         favorites = withContext(Dispatchers.IO) { library.favorites() }
+        archived = archivedOverride ?: withContext(Dispatchers.IO) { library.archivedIds() }
         if (itemsOverride == null) {
             items = withContext(Dispatchers.IO) { library.items() }
         }
     }
 
-    val visible = remember(items, query, kind, favoritesOnly, favorites, selectedTags, tagsOverride, tagRevision) {
+    val visible = remember(
+        items, query, kind, favoritesOnly, favorites, selectedTags, tagsOverride, tagRevision,
+        archived, showArchived
+    ) {
         val base = if (kind == null) items else items.filter { it.kind == kind }
         val filtered = if (favoritesOnly) base.filter { it.id in favorites } else base
         val tagged = dev.ninfenz.mobile.data.LibraryFilter.byTags(filtered, selectedTags) { tagsOf(it) }
-        library.search(tagged, query)
+        val notArchived = dev.ninfenz.mobile.data.LibraryFilter.byArchived(tagged, showArchived) { it.id in archived }
+        library.search(notArchived, query)
     }
 
     val knownTags = remember(items, tagsOverride, tagRevision) {
@@ -130,6 +138,12 @@ fun UnifiedLibraryScreen(
                     selected = favoritesOnly,
                     onClick = { favoritesOnly = !favoritesOnly },
                     label = { Text(stringResource(R.string.library_unified_favorites)) }
+                )
+                FilterChip(
+                    selected = showArchived,
+                    onClick = { showArchived = !showArchived },
+                    label = { Text(stringResource(R.string.library_unified_show_archived)) },
+                    modifier = Modifier.testTag("library_filter_archived")
                 )
             }
             if (knownTags.isNotEmpty()) {
@@ -179,6 +193,21 @@ fun UnifiedLibraryScreen(
                             },
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) { Text(stringResource(R.string.library_unified_tags)) }
+                        TextButton(
+                            onClick = {
+                                val next = item.id !in archived
+                                library.setArchived(item.id, next)
+                                archived = library.archivedIds()
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("library_archive_" + item.id)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (item.id in archived) R.string.library_unified_unarchive
+                                    else R.string.library_unified_archive
+                                )
+                            )
+                        }
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
                         IconButton(
                             modifier = Modifier.testTag("fav_" + item.id),

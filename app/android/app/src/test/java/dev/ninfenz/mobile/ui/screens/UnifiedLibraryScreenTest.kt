@@ -34,7 +34,8 @@ class UnifiedLibraryScreenTest {
 
     private fun render(
         onOpenEditor: (String) -> Unit = {},
-        onOpenProject: (String) -> Unit = {}
+        onOpenProject: (String) -> Unit = {},
+        archivedOverride: Set<String>? = null
     ) {
         val filesDir = Files.createTempDirectory("nf-unified-ui").toFile()
         compose.setContent {
@@ -48,7 +49,8 @@ class UnifiedLibraryScreenTest {
                     tagsOverride = mapOf(
                         "draft:d_a" to listOf("会议"),
                         "project:proj" to listOf("客户")
-                    )
+                    ),
+                    archivedOverride = archivedOverride
                 )
             }
         }
@@ -107,5 +109,14 @@ class UnifiedLibraryScreenTest {
         compose.onAllNodesWithContentDescription("收藏").onFirst().performClick()
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("取消收藏").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun archivedItemsHideUntilToggle() {
+        render(archivedOverride = setOf("project:proj"))
+        compose.onNodeWithText("项目一").assertDoesNotExist()
+        compose.onNodeWithTag("library_filter_archived").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("项目一").assertIsDisplayed()
     }
 }

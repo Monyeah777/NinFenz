@@ -22,4 +22,11 @@ object LibraryFilter {
             .filter { it.isNotEmpty() }
             .distinct()
             .sorted()
+
+    /** C5 归档筛选：默认不含归档条目；includeArchived=true 时全部保留。 */
+    fun byArchived(
+        items: List<LibraryItem>,
+        includeArchived: Boolean,
+        archivedOf: (LibraryItem) -> Boolean
+    ): List<LibraryItem> = if (includeArchived) items else items.filterNot(archivedOf)
 }

@@ -52,4 +52,24 @@ class LibraryFilterTest {
             LibraryFilter.allTags(items) { id -> tags[id].orEmpty() + if (id == "draft:d") listOf(" 客户 ") else emptyList() }
         )
     }
+
+    @Test
+    fun archivedExcludedByDefault() {
+        val items = listOf(item("draft:a"), item("draft:b"))
+        val archived = setOf("draft:b")
+        assertEquals(listOf("draft:a"), LibraryFilter.byArchived(items, false) { it.id in archived }.map { it.id })
+    }
+
+    @Test
+    fun includeArchivedKeepsEverything() {
+        val items = listOf(item("draft:a"), item("draft:b"))
+        val archived = setOf("draft:b")
+        assertEquals(items, LibraryFilter.byArchived(items, true) { it.id in archived })
+    }
+
+    @Test
+    fun emptyArchivedSetKeepsAll() {
+        val items = listOf(item("draft:a"), item("draft:b"))
+        assertEquals(items, LibraryFilter.byArchived(items, false) { false })
+    }
 }
