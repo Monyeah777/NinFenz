@@ -35,6 +35,24 @@ private class EditorFakeBridge : CoreBridge {
         return when (op) {
             "draft-create" -> CoreResponse.ok(seed())
             "draft-block-op" -> CoreResponse.ok(blockOp(payload))
+            "quick-assemble" -> CoreResponse.ok(buildJsonObject {
+                put("schema", "nf-quick-assemble/1")
+                put("markdown", "# 测试正文")
+            })
+            "export" -> {
+                val dir = java.io.File(payload["out_dir"]!!.jsonPrimitive.content).apply { mkdirs() }
+                val markdown = payload["markdown"]!!.jsonPrimitive.content
+                java.io.File(dir, "result.md").writeText(markdown)
+                CoreResponse.ok(buildJsonObject {
+                    put("schema", "nf-export-manifest/1")
+                    put("format", "md")
+                    put("files", JsonArray(listOf(buildJsonObject {
+                        put("name", "result.md")
+                        put("sha256", "0".repeat(64))
+                        put("bytes", markdown.toByteArray(Charsets.UTF_8).size)
+                    })))
+                })
+            }
             "canonical" -> {
                 val value = payload["value"]!!.jsonObject
                 val digest = MessageDigest.getInstance("SHA-256")
@@ -404,4 +422,30 @@ class DraftEditorSessionTest {
         assertFalse(session.open("d_missing"))
         assertNull(session.state.value)
     }
+    @Test
+    fun exportWithImagesAppendsDataUri() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        val assets = AssetStore(store.root)
+        val outDir = Files.createTempDirectory("nf-export-out").toFile()
+
+        // 无图：与 exportMarkdown 的产物一致（只有装配 markdown）
+        val (plainDir, plainFailed) = session.exportMarkdownWithImages(assets, outDir)
+        assertNull(plainFailed)
+        assertNotNull(plainDir)
+        val plain = java.io.File(outDir, "result.md").readText(Charsets.UTF_8)
+        assertEquals("# 测试正文", plain)
+
+        // 有图：追加引用图片的 data URI
+        val (asset, _) = assets.putBytes("图.png", "image/png", byteArrayOf(1, 2, 3))
+        assertNull(session.insertImageAssetBlock(asset, "图"))
+        val (dir, failed) = session.exportMarkdownWithImages(assets, outDir)
+        assertNull(failed)
+        assertEquals(outDir.absolutePath, dir)
+        val markdown = java.io.File(outDir, "result.md").readText(Charsets.UTF_8)
+        assertTrue("导出应保留装配稿：$markdown", markdown.startsWith("# 测试正文"))
+        assertTrue("导出应含图片 data URI：$markdown", markdown.contains("data:image/png;base64,"))
+    }
+
 }
