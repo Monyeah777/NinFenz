@@ -71,6 +71,16 @@ class JobStoreTest {
     }
 
     @Test
+    fun doneStateForcesFullProgress() {
+        val dir = Files.createTempDirectory("nf-jobs-7").toFile()
+        val store = JobStore(dir)
+        store.save(job("j_01"))
+        store.update("j_01", "done", 40)
+        assertEquals("done", store.get("j_01")!!.state)
+        assertEquals(100, store.get("j_01")!!.progress)
+    }
+
+    @Test
     fun progressIsClamped() {
         val dir = Files.createTempDirectory("nf-jobs-6").toFile()
         val store = JobStore(dir)

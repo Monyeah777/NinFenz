@@ -41,7 +41,7 @@ class JobStore(private val filesDir: File) {
         val next = JsonObject(
             current.json.toMutableMap().apply {
                 this["state"] = JsonPrimitive(state)
-                this["progress"] = JsonPrimitive(progress.coerceIn(0, 100))
+                this["progress"] = JsonPrimitive(if (state == "done") 100 else progress.coerceIn(0, 100))
                 if (state == "queued") this["attempts"] = JsonPrimitive(0)
                 if (error != null) {
                     this["error"] = kotlinx.serialization.json.buildJsonObject {
