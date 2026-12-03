@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,15 +19,21 @@ import dev.ninfenz.mobile.data.DraftEditorSession
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.DraftVariant
 import dev.ninfenz.mobile.data.EditorRecoveryStore
+import dev.ninfenz.mobile.data.QualityIssue
+import dev.ninfenz.mobile.data.StyleProfile
+import dev.ninfenz.mobile.data.StyleStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
 import dev.ninfenz.mobile.ui.screens.FindPane
+import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.screens.EditorPane
 import dev.ninfenz.mobile.ui.screens.OutlinePane
 import dev.ninfenz.mobile.ui.screens.VariantPane
 import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** A4 块编辑器 + A3 大纲板 + B4 变体面板：draft → 本地编辑 → core 收敛。 */
 @Composable
@@ -58,6 +65,16 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var assemblyNotice by remember { mutableStateOf<String?>(null) }
     var assemblyError by remember { mutableStateOf<String?>(null) }
     val exportsDir = remember { File(host.context.filesDir, "exports") }
+    val styleStore = remember { StyleStore(host.context.filesDir) }
+    var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
+    var selectedStyle by remember { mutableStateOf<StyleProfile?>(null) }
+    var qualityIssues by remember { mutableStateOf(emptyList<QualityIssue>()) }
+    var qualityBusy by remember { mutableStateOf(false) }
+    var qualityError by remember { mutableStateOf<String?>(null) }
+    var qualityNotice by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        styles = withContext(Dispatchers.IO) { styleStore.list() }
+    }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
     val savedText = stringResource(R.string.outline_saved)
 
@@ -136,6 +153,39 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         } else {
                             outlineError = null
                             outlineNotice = null
+                        }
+                    }
+                )
+            },
+            qualityPane = {
+                QualityPane(
+                    styles = styles,
+                    selected = selectedStyle,
+                    issues = qualityIssues,
+                    busy = qualityBusy,
+                    error = qualityError,
+                    notice = qualityNotice,
+                    onSelect = { selectedStyle = it },
+                    onCheck = {
+                        scope.launch {
+                            qualityBusy = true
+                            qualityError = null
+                            qualityNotice = null
+                            val (issues, failed) = session.qualityCheck(selectedStyle)
+                            qualityIssues = issues
+                            qualityError = failed
+                            qualityBusy = false
+                        }
+                    },
+                    onSaveStyle = { profile ->
+                        scope.launch {
+                            val saved = runCatching {
+                                withContext(Dispatchers.IO) { styleStore.save(profile) }
+                                withContext(Dispatchers.IO) { styleStore.list() }
+                            }
+                            styles = saved.getOrDefault(styles)
+                            selectedStyle = profile
+                            qualityNotice = context.getString(R.string.quality_saved, profile.name)
                         }
                     }
                 )

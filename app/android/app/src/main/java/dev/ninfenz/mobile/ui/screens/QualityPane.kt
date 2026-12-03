@@ -1,0 +1,186 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.QualityIssue
+import dev.ninfenz.mobile.data.StyleProfile
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+
+/**
+ * A7 风格档案 + B7 质量建议面板。
+ * 风格只喂给检查（禁词/术语/句长），不自动改写；问题只提示，导出不被拦。
+ */
+@Composable
+internal fun QualityPane(
+    styles: List<StyleProfile>,
+    selected: StyleProfile?,
+    issues: List<QualityIssue>,
+    busy: Boolean,
+    error: String?,
+    notice: String?,
+    onSelect: (StyleProfile?) -> Unit,
+    onCheck: () -> Unit,
+    onSaveStyle: (StyleProfile) -> Unit
+) {
+    var styleMenu by remember { mutableStateOf(false) }
+    var name by remember(selected) { mutableStateOf(selected?.name.orEmpty()) }
+    var banned by remember(selected) { mutableStateOf(selected?.banned?.joinToString("，") ?: "") }
+    var glossary by remember(selected) {
+        mutableStateOf(
+            selected?.glossary?.joinToString("\n") { (term, aliases) ->
+                if (aliases.isEmpty()) term else "$term=${aliases.joinToString(",")}"
+            } ?: ""
+        )
+    }
+    var maxSentence by remember(selected) { mutableStateOf(selected?.maxSentence?.toString() ?: "") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NfSpacing.page, vertical = NfSpacing.m)
+            .testTag("quality_pane"),
+        verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+    ) {
+        Text(stringResource(R.string.quality_hint), style = NfType.meta)
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text(stringResource(R.string.quality_style), style = NfType.label)
+            TextButton(onClick = { styleMenu = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(selected?.name ?: stringResource(R.string.quality_style_default))
+            }
+            DropdownMenu(expanded = styleMenu, onDismissRequest = { styleMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.quality_style_default)) },
+                    onClick = { styleMenu = false; onSelect(null) }
+                )
+                styles.forEach { style ->
+                    DropdownMenuItem(
+                        text = { Text(style.name) },
+                        onClick = { styleMenu = false; onSelect(style) }
+                    )
+                }
+            }
+            Button(
+                onClick = onCheck,
+                enabled = !busy,
+                modifier = Modifier.height(48.dp)
+            ) {
+                Text(
+                    stringResource(if (busy) R.string.quality_checking else R.string.quality_check)
+                )
+            }
+        }
+        if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp))
+        error?.let { Notice(it, Tone.ERROR) }
+        notice?.let { Notice(it, Tone.INFO) }
+        if (issues.isEmpty()) {
+            Text(
+                stringResource(R.string.quality_empty),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Text(stringResource(R.string.quality_issues, issues.size), style = NfType.itemTitle)
+            issues.take(30).forEach { issue ->
+                Text(
+                    "${issue.code} · ${issue.blockId ?: "-"} · ${issue.message}",
+                    style = NfType.meta,
+                    color = if (issue.severity == "error") {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
+        }
+        Text(stringResource(R.string.quality_style), style = NfType.itemTitle)
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text(stringResource(R.string.quality_style_name)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("quality_style_name")
+        )
+        OutlinedTextField(
+            value = banned,
+            onValueChange = { banned = it },
+            label = { Text(stringResource(R.string.quality_banned)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = glossary,
+            onValueChange = { glossary = it },
+            label = { Text(stringResource(R.string.quality_glossary)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = maxSentence,
+            onValueChange = { it.filter(Char::isDigit).let { digits -> maxSentence = digits } },
+            label = { Text(stringResource(R.string.quality_max_sentence)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        TextButton(
+            onClick = {
+                onSaveStyle(
+                    StyleProfile(
+                        id = StyleProfile.styleId(name.trim().ifEmpty { "默认风格" }),
+                        name = name.trim().ifEmpty { "默认风格" },
+                        maxSentence = maxSentence.toIntOrNull(),
+                        banned = parseList(banned),
+                        glossary = parseGlossary(glossary)
+                    )
+                )
+            },
+            enabled = name.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+        ) {
+            Text(stringResource(R.string.quality_save_style))
+        }
+    }
+}
+
+private fun parseList(raw: String): List<String> =
+    raw.split(',', '，', '\n')
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+
+private fun parseGlossary(raw: String): List<Pair<String, List<String>>> =
+    raw.split('\n').mapNotNull { line ->
+        val trimmed = line.trim()
+        if (trimmed.isEmpty()) return@mapNotNull null
+        val parts = trimmed.split('=', limit = 2)
+        val term = parts[0].trim()
+        if (term.isEmpty()) return@mapNotNull null
+        val aliases = if (parts.size > 1) parseList(parts[1]) else emptyList()
+        term to aliases
+    }

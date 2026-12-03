@@ -1876,4 +1876,18 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_heading_changed">Adjusted %1$d headings</string>
     <string name="find_no_match">No matches</string>
     <string name="find_heading_menu">Unify heading level</string>
+    <string name="quality_pane">Quality</string>
+    <string name="quality_hint">Rule-based checks: long sentences, duplicates, terms, banned words, heading jumps. Advisory only; export is never blocked.</string>
+    <string name="quality_check">Check</string>
+    <string name="quality_checking">Checking…</string>
+    <string name="quality_style">Style</string>
+    <string name="quality_style_default">Default (no style)</string>
+    <string name="quality_style_name">Style name</string>
+    <string name="quality_banned">Banned words (comma separated)</string>
+    <string name="quality_glossary">Glossary (one per line: term=alias1,alias2)</string>
+    <string name="quality_max_sentence">Max sentence length</string>
+    <string name="quality_save_style">Save style</string>
+    <string name="quality_saved">Style saved: %1$s</string>
+    <string name="quality_issues">%1$d issues</string>
+    <string name="quality_empty">No issues found</string>
 </resources>

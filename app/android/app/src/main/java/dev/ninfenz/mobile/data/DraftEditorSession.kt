@@ -315,6 +315,16 @@ class DraftEditorSession(
         return changed
     }
 
+    // ---- B7 质量建议（只提示，不阻断导出）----
+
+    /** 规则型质量检查；风格可选。返回 (问题列表, 错误文案)。 */
+    suspend fun qualityCheck(style: StyleProfile?): Pair<List<QualityIssue>, String?> = try {
+        val report = store.qualityLite(draft, style?.toJson())
+        Pair(QualityReport.parse(report), null)
+    } catch (t: Throwable) {
+        Pair(emptyList(), t.message ?: t.javaClass.simpleName)
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next

@@ -1872,4 +1872,18 @@
     <string name="find_heading_changed">已调整 %1$d 个标题</string>
     <string name="find_no_match">无匹配</string>
     <string name="find_heading_menu">统一标题层级</string>
+    <string name="quality_pane">质量</string>
+    <string name="quality_hint">规则型检查：长句/重复/术语/禁词/标题层级。只提示，不阻断导出。</string>
+    <string name="quality_check">检查</string>
+    <string name="quality_checking">检查中…</string>
+    <string name="quality_style">风格</string>
+    <string name="quality_style_default">默认（无风格）</string>
+    <string name="quality_style_name">风格名</string>
+    <string name="quality_banned">禁词（逗号分隔）</string>
+    <string name="quality_glossary">术语（每行 术语=别名1,别名2）</string>
+    <string name="quality_max_sentence">句长上限</string>
+    <string name="quality_save_style">保存风格</string>
+    <string name="quality_saved">已保存风格：%1$s</string>
+    <string name="quality_issues">问题 %1$d 条</string>
+    <string name="quality_empty">没有发现问题</string>
 </resources>

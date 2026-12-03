@@ -116,8 +116,14 @@ class DraftStore(
         return result
     }
 
-    suspend fun qualityLite(draft: JsonObject): JsonObject =
-        call("quality-lite", buildJsonObject { put("draft", draft) })
+    suspend fun qualityLite(draft: JsonObject, style: JsonObject? = null): JsonObject =
+        call(
+            "quality-lite",
+            buildJsonObject {
+                put("draft", draft)
+                if (style != null) put("style", style)
+            }
+        )
 
     suspend fun variantBuild(draft: JsonObject, forms: List<String>): JsonObject =
         call(
