@@ -20,6 +20,7 @@ object ShellStateCodec {
             Detail.Graph -> "Graph"
             Detail.Assembly -> "Assembly"
             Detail.Recipe -> "Recipe"
+            Detail.ExportCenter -> "ExportCenter"
             Detail.PackUpdate -> "PackUpdate"
             Detail.PackCenter -> "PackCenter"
             Detail.Ccos -> "Ccos"
@@ -76,6 +77,7 @@ object ShellStateCodec {
             "Graph" -> Detail.Graph
             "Assembly" -> Detail.Assembly
             "Recipe" -> Detail.Recipe
+            "ExportCenter" -> Detail.ExportCenter
             "PackUpdate" -> Detail.PackUpdate
             "PackCenter" -> Detail.PackCenter
             "Ccos" -> Detail.Ccos

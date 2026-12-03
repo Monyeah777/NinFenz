@@ -1995,4 +1995,23 @@
     <string name="versions_merge_close">关闭</string>
     <string name="assembly_section_bytes_kept">目标节以外的字节保持不变</string>
     <string name="assembly_section_bytes_changed">目标节以外的字节发生变化（不应发生，请报告）</string>
+    <string name="export_center_title">导出中心</string>
+    <string name="export_center_hint">选草稿 + 交付预设，一次产出 md/docx/json/zip 包；epub/html/pdf 由端上导出器负责。</string>
+    <string name="export_center_draft">草稿</string>
+    <string name="export_center_pick_draft">选择草稿</string>
+    <string name="export_center_no_drafts">还没有草稿</string>
+    <string name="export_center_preset">交付预设</string>
+    <string name="export_center_run">导出</string>
+    <string name="export_center_running">导出中…</string>
+    <string name="export_center_result">导出结果：%1$s</string>
+    <string name="export_center_stats">成功 %1$d · 失败 %2$d</string>
+    <string name="export_center_artifact">%1$s · %2$s</string>
+    <string name="export_center_platform">端上导出器负责：%1$s</string>
+    <string name="export_center_manifest">manifest：%1$s</string>
+    <string name="export_center_history">导出历史</string>
+    <string name="export_center_history_empty">还没有导出记录</string>
+    <string name="export_center_history_ok">成功</string>
+    <string name="export_center_rerun">重导</string>
+    <string name="export_center_remove">删除</string>
+    <string name="export_center_done">已导出：成功 %1$d · 失败 %2$d</string>
 </resources>

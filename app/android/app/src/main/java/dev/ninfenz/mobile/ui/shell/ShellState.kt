@@ -23,6 +23,7 @@ sealed interface Detail {
     data object Graph : Detail
     data object Assembly : Detail
     data object Recipe : Detail
+    data object ExportCenter : Detail
     data object PackUpdate : Detail
     data object PackCenter : Detail
     data object Ccos : Detail

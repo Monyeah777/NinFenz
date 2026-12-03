@@ -293,7 +293,8 @@ fun MeScreen(
     abi: String?,
     onSettings: () -> Unit,
     onAbout: () -> Unit,
-    onPro: () -> Unit = {}
+    onPro: () -> Unit = {},
+    onExportCenter: () -> Unit = {}
 ) {
     var showAi by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize()) {
@@ -362,6 +363,15 @@ fun MeScreen(
                     leading = Icons.Filled.Home,
                     trailing = "›",
                     onClick = onSettings
+                )
+            }
+            item {
+                NfListRow(
+                    title = stringResource(dev.ninfenz.mobile.R.string.export_center_title),
+                    subtitle = stringResource(dev.ninfenz.mobile.R.string.export_center_hint),
+                    leading = Icons.Filled.Edit,
+                    trailing = "›",
+                    onClick = onExportCenter
                 )
             }
             item {

@@ -21,7 +21,10 @@ class ExportHistoryStore(private val filesDir: File) {
         val at: Long,
         val bytes: Long? = null,
         val ok: Boolean? = null,
-        val message: String? = null
+        val message: String? = null,
+        /** C7 导出中心：来源草稿 + 预设，用于「一键重导」；旧记录为 null。 */
+        val draftId: String? = null,
+        val preset: String? = null
     )
 
     private fun file(): File = File(File(filesDir, "exports").apply { mkdirs() }, "history.json")
@@ -40,7 +43,9 @@ class ExportHistoryStore(private val filesDir: File) {
                     at = o["at"]?.jsonPrimitive?.long ?: 0L,
                     bytes = o["bytes"]?.jsonPrimitive?.long,
                     ok = o["ok"]?.jsonPrimitive?.content?.toBooleanStrictOrNull(),
-                    message = o.optText("message")
+                    message = o.optText("message"),
+                    draftId = o.optText("draft_id"),
+                    preset = o.optText("preset")
                 )
             }
         } catch (t: Throwable) {
@@ -48,11 +53,20 @@ class ExportHistoryStore(private val filesDir: File) {
         }
     }
 
-    fun record(format: String, file: File, sha256: String, ok: Boolean? = null, message: String? = null) {
+    fun record(
+        format: String,
+        file: File,
+        sha256: String,
+        ok: Boolean? = null,
+        message: String? = null,
+        draftId: String? = null,
+        preset: String? = null
+    ) {
         val name = file.name
-        val next = (listOf(
-            Entry(format, name, file.absolutePath, sha256, System.currentTimeMillis(), file.length(), ok, message)
-        ) + load().filterNot { it.path == file.absolutePath }).take(20)
+        val entry = Entry(
+            format, name, file.absolutePath, sha256, System.currentTimeMillis(), file.length(), ok, message, draftId, preset
+        )
+        val next = (listOf(entry) + load().filterNot { it.path == file.absolutePath }).take(20)
         val arr = buildJsonArray {
             next.forEach { e ->
                 add(buildJsonObject {
@@ -64,6 +78,8 @@ class ExportHistoryStore(private val filesDir: File) {
                     e.bytes?.let { put("bytes", it) }
                     e.ok?.let { put("ok", it) }
                     e.message?.let { put("message", it) }
+                    e.draftId?.let { put("draft_id", it) }
+                    e.preset?.let { put("preset", it) }
                 })
             }
         }
@@ -83,6 +99,8 @@ class ExportHistoryStore(private val filesDir: File) {
                     e.bytes?.let { put("bytes", it) }
                     e.ok?.let { put("ok", it) }
                     e.message?.let { put("message", it) }
+                    e.draftId?.let { put("draft_id", it) }
+                    e.preset?.let { put("preset", it) }
                 })
             }
         }

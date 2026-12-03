@@ -1999,4 +1999,23 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_merge_close">Close</string>
     <string name="assembly_section_bytes_kept">Bytes outside the target section are unchanged</string>
     <string name="assembly_section_bytes_changed">Bytes outside the target section changed (this should not happen; please report)</string>
+    <string name="export_center_title">Export center</string>
+    <string name="export_center_hint">Pick a draft and a delivery preset to produce an md/docx/json/zip bundle; epub/html/pdf are handled on-device.</string>
+    <string name="export_center_draft">Draft</string>
+    <string name="export_center_pick_draft">Choose a draft</string>
+    <string name="export_center_no_drafts">No drafts yet</string>
+    <string name="export_center_preset">Delivery preset</string>
+    <string name="export_center_run">Export</string>
+    <string name="export_center_running">Exporting…</string>
+    <string name="export_center_result">Export result: %1$s</string>
+    <string name="export_center_stats">%1$d succeeded · %2$d failed</string>
+    <string name="export_center_artifact">%1$s · %2$s</string>
+    <string name="export_center_platform">Handled on-device: %1$s</string>
+    <string name="export_center_manifest">Manifest: %1$s</string>
+    <string name="export_center_history">Export history</string>
+    <string name="export_center_history_empty">No exports yet</string>
+    <string name="export_center_history_ok">Succeeded</string>
+    <string name="export_center_rerun">Re-export</string>
+    <string name="export_center_remove">Delete</string>
+    <string name="export_center_done">Exported: %1$d succeeded · %2$d failed</string>
 </resources>
