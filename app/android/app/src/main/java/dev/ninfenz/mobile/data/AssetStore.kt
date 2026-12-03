@@ -120,6 +120,17 @@ class AssetStore(private val filesDir: File) {
         }
     }
 
+    /** 改标签（A6 标签编辑）：空列表即清空；不动 blob。 */
+    fun updateTags(id: String, tags: List<String>): Boolean {
+        val all = list()
+        val asset = all.firstOrNull { it.id == id } ?: return false
+        val next = all.map {
+            if (it.id == id) it.copy(tags = tags.map { t -> t.trim() }.filter { t -> t.isNotEmpty() }.distinct()) else it
+        }
+        AtomicFiles.writeText(indexFile(), JsonArray(next.map { it.toJson() }).toString())
+        return true
+    }
+
     fun delete(id: String): Boolean {
         val asset = get(id) ?: return false
         val next = list().filterNot { it.id == id }

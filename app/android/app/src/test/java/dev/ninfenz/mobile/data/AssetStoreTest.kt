@@ -51,6 +51,15 @@ class AssetStoreTest {
     }
 
     @Test
+    fun updateTagsReplacesAndNormalizes() {
+        val (assets, _) = store()
+        val (asset, _) = assets.putText("标签", "内容", listOf("旧"))
+        assertTrue(assets.updateTags(asset.id, listOf(" 会议 ", "会议", "")))
+        assertEquals(listOf("会议"), assets.get(asset.id)!!.tags)
+        assertFalse(assets.updateTags("a_missing", listOf("x")))
+    }
+
+    @Test
     fun deleteRemovesAssetAndOrphanBlob() {
         val (assets, dir) = store()
         val (asset, _) = assets.putText("临时", "用完即删", emptyList())
