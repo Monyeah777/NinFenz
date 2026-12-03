@@ -2118,4 +2118,7 @@
     <string name="assets_embed_image">内嵌图片</string>
     <string name="assets_embedded">已内嵌图片：%1$s</string>
     <string name="preview_image_broken">图片无法显示：%1$s</string>
+    <string name="series_jobs_title">任务状态</string>
+    <string name="series_job_line">%1$s · %2$s · %3$d%%</string>
+    <string name="series_job_error">错误：%1$s</string>
 </resources>

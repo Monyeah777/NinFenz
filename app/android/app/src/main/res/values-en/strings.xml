@@ -2122,4 +2122,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assets_embed_image">Embed image</string>
     <string name="assets_embedded">Image embedded: %1$s</string>
     <string name="preview_image_broken">Image cannot be shown: %1$s</string>
+    <string name="series_jobs_title">Job states</string>
+    <string name="series_job_line">%1$s · %2$s · %3$d%%</string>
+    <string name="series_job_error">Error: %1$s</string>
 </resources>

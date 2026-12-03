@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.JobStore
 import dev.ninfenz.mobile.data.SeriesStore
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.Notice
@@ -39,7 +40,8 @@ internal fun SeriesPane(
     onRun: (SeriesStore.Series) -> Unit,
     progressText: String? = null,
     onPause: () -> Unit = {},
-    onCreate: (title: String, labels: List<String>) -> Unit = { _, _ -> }
+    onCreate: (title: String, labels: List<String>) -> Unit = { _, _ -> },
+    jobs: List<JobStore.Job> = emptyList()
 ) {
     var title by remember { mutableStateOf("") }
     var inputsText by remember { mutableStateOf("") }
@@ -88,6 +90,26 @@ internal fun SeriesPane(
         }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
+        if (jobs.isNotEmpty()) {
+            Text(stringResource(R.string.series_jobs_title), style = NfType.sectionTitle)
+            jobs.forEach { job ->
+                Column(modifier = Modifier.fillMaxWidth().testTag("job_" + job.id)) {
+                    Text(
+                        stringResource(R.string.series_job_line, job.id, job.state, job.progress),
+                        style = NfType.meta
+                    )
+                    val message = (job.json["error"] as? kotlinx.serialization.json.JsonObject)
+                        ?.get("message")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                    if (!message.isNullOrBlank()) {
+                        Text(
+                            stringResource(R.string.series_job_error, message),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+        }
         if (series.isEmpty()) {
             Text(
                 stringResource(R.string.series_empty),

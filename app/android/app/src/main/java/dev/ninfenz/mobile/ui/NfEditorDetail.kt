@@ -23,6 +23,7 @@ import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.AssetImageResolver
 import dev.ninfenz.mobile.data.BilingualPlan
 import dev.ninfenz.mobile.data.GuidePrompts
+import dev.ninfenz.mobile.data.JobStore
 import dev.ninfenz.mobile.data.OutlineCoverageCalculator
 import dev.ninfenz.mobile.data.DraftVersion
 import dev.ninfenz.mobile.data.MergeResult
@@ -159,6 +160,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var seriesTotal by remember { mutableStateOf(0) }
     var seriesDoneCount by remember { mutableStateOf(0) }
     var seriesCancel by remember { mutableStateOf(false) }
+    var seriesJobs by remember { mutableStateOf<List<JobStore.Job>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
+    }
     var seriesNotice by remember { mutableStateOf<String?>(null) }
     var seriesError by remember { mutableStateOf<String?>(null) }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
@@ -291,6 +296,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         null
                     },
                     onPause = { seriesCancel = true },
+                    jobs = seriesJobs,
                     onCreate = { title, labels ->
                         scope.launch {
                             seriesBusy = true
@@ -306,6 +312,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             }
                             seriesError = failed
                             seriesBusy = false
+                            seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
                         }
                     },
                     onRun = { item ->
@@ -365,6 +372,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             }
                             seriesBusy = false
                             seriesCancel = false
+                            seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
                         }
                     }
                 )

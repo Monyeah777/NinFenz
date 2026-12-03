@@ -6,10 +6,14 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import dev.ninfenz.mobile.data.JobStore
 import dev.ninfenz.mobile.data.SeriesStore
 import dev.ninfenz.mobile.ui.screens.SeriesPane
 import dev.ninfenz.mobile.ui.theme.NfTheme
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -49,6 +53,38 @@ class SeriesPaneTest {
         compose.onNodeWithText("进行中：1/3").assertIsDisplayed()
         compose.onNodeWithText("暂停（跑完当前份）").performClick()
         assertEquals(1, paused)
+    }
+
+    @Test
+    fun showsJobStatesAndErrors() {
+        val jobs = listOf(
+            JobStore.Job(
+                "j_01", "done", 100, "series_item",
+                buildJsonObject { put("id", "j_01"); put("state", "done"); put("progress", 100) }
+            ),
+            JobStore.Job(
+                "j_02", "failed", 40, "series_item",
+                buildJsonObject {
+                    put("id", "j_02"); put("state", "failed"); put("progress", 40)
+                    put("error", buildJsonObject { put("code", "NF-JOB-001"); put("message", "第三份失败") })
+                }
+            )
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = jobs
+                )
+            }
+        }
+        compose.onNodeWithTag("job_j_01").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("j_01 · done · 100%").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("错误：第三份失败").performScrollTo().assertIsDisplayed()
     }
 
     @Test
