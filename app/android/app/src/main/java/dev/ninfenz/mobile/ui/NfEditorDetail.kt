@@ -349,6 +349,14 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         }
                     },
                     isReferenced = { asset -> assetStore.isReferenced(asset.id) },
+                    onSetTags = { asset, tags ->
+                        scope.launch {
+                            withContext(Dispatchers.IO) { assetStore.updateTags(asset.id, tags) }
+                            assetList = withContext(Dispatchers.IO) { assetStore.list() }
+                            assetError = null
+                            assetNotice = context.getString(R.string.assets_tags_saved, tags.joinToString(", "))
+                        }
+                    },
                     onDelete = { asset ->
                         scope.launch {
                             withContext(Dispatchers.IO) { assetStore.delete(asset.id) }

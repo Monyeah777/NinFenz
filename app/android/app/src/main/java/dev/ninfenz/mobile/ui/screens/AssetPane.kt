@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,10 +40,13 @@ internal fun AssetPane(
     onInsert: (Asset) -> Unit,
     onSaveCurrent: () -> Unit = {},
     onDelete: (Asset) -> Unit = {},
-    isReferenced: (Asset) -> Boolean = { false }
+    isReferenced: (Asset) -> Boolean = { false },
+    onSetTags: (Asset, List<String>) -> Unit = { _, _ -> }
 ) {
     var query by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<Asset?>(null) }
+    var tagEditing by remember { mutableStateOf<String?>(null) }
+    var tagDraft by remember { mutableStateOf("") }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -105,8 +109,38 @@ internal fun AssetPane(
                     style = NfType.meta,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (asset.tags.isNotEmpty()) {
-                    Text(asset.tags.joinToString(" · "), style = NfType.meta)
+                if (tagEditing == asset.id) {
+                    OutlinedTextField(
+                        value = tagDraft,
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.assets_tags_label)) },
+                        onValueChange = { tagDraft = it },
+                        modifier = Modifier.fillMaxWidth().testTag("asset_tags_input")
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                        TextButton(
+                            onClick = {
+                                val tags = tagDraft.split(Regex(""",|，|\s+""")).map { it.trim() }.filter { it.isNotEmpty() }
+                                onSetTags(asset, tags)
+                                tagEditing = null
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text(stringResource(R.string.assets_tags_save)) }
+                        TextButton(onClick = { tagEditing = null }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.action_cancel))
+                        }
+                    }
+                } else {
+                    if (asset.tags.isNotEmpty()) {
+                        Text(asset.tags.joinToString(" · "), style = NfType.meta)
+                    }
+                    TextButton(
+                        onClick = {
+                            tagEditing = asset.id
+                            tagDraft = asset.tags.joinToString(", ")
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("asset_tags_" + asset.id)
+                    ) { Text(stringResource(R.string.assets_tags)) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
                     TextButton(

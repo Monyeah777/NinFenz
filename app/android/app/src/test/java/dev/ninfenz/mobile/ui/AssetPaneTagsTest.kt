@@ -1,0 +1,54 @@
+package dev.ninfenz.mobile.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
+import dev.ninfenz.mobile.data.Asset
+import dev.ninfenz.mobile.ui.screens.AssetPane
+import dev.ninfenz.mobile.ui.theme.NfTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w360dp-h640dp-xhdpi")
+class AssetPaneTagsTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun asset(id: String, name: String, tags: List<String>) = Asset(
+        id = id, kind = "text", name = name, digest = "a".repeat(64), size = 10,
+        mime = "text/plain", tags = tags
+    )
+
+    @Test
+    fun editTagsSendsParsedList() {
+        var captured: Pair<String, List<String>>? = null
+        compose.setContent {
+            NfTheme {
+                AssetPane(
+                    assets = listOf(asset("a_1", "素材甲", listOf("旧"))),
+                    notice = null,
+                    error = null,
+                    onSearch = {},
+                    onInsert = {},
+                    onSetTags = { a, tags -> captured = a.id to tags }
+                )
+            }
+        }
+        compose.onNodeWithTag("asset_tags_a_1").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("asset_tags_input").performTextClearance()
+        compose.onNodeWithTag("asset_tags_input").performTextInput("会议，评审, 会议")
+        compose.onNodeWithText("保存标签").performClick()
+        compose.waitForIdle()
+        assertEquals("a_1" to listOf("会议", "评审", "会议"), captured)
+    }
+}

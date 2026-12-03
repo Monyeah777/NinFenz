@@ -2099,4 +2099,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_create">Create series</string>
     <string name="series_created">Series created: %1$s (%2$d jobs)</string>
     <string name="outline_coverage">Coverage: %1$d/%2$d sections written (%3$d%%)</string>
+    <string name="assets_tags">Tags</string>
+    <string name="assets_tags_label">Tags (comma separated)</string>
+    <string name="assets_tags_save">Save tags</string>
+    <string name="assets_tags_saved">Tags saved: %1$s</string>
 </resources>
