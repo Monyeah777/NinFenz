@@ -60,6 +60,22 @@ class SlotFillerTest {
     }
 
     @Test
+    fun coverageRecomputedFromDeclaredSlots() {
+        // 两个槽位只填成一个 → 覆盖率 50，不满足 80% 线
+        val bridge = SlotFakeBridge()
+        val spec = buildJsonObject {
+            put("id", "s1")
+            put("slots", JsonArray(listOf(
+                buildJsonObject { put("id", "SLT-01"); put("name", "背景") },
+                buildJsonObject { put("id", "SLT-02"); put("name", "目标") }
+            )))
+        }
+        val result = kotlinx.coroutines.runBlocking { SlotFiller(bridge).fill(blocks(), spec) }
+        assertEquals(50, result.coverage)
+        assertFalse(result.accepted)
+    }
+
+    @Test
     fun specIsForwarded() = runBlocking {
         val bridge = SlotFakeBridge()
         val spec = buildJsonObject { put("id", "s1") }

@@ -63,9 +63,17 @@ class SlotFiller(private val bridge: CoreBridge = Core.bridge) {
         }
         // 没有取到块文本的映射不算「已填」，避免空槽被当成自动填成功。
         val usable = fills.filter { it.text.isNotBlank() }
+        val declaredSlots = (spec?.get("slots") as? JsonArray)?.size ?: 0
+        val coreCoverage = result["coverage"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
+        // 有显式槽位时按「有效填槽 / 槽位总数」重算，避免 core 覆盖率与可见结果不一致。
+        val coverage = if (declaredSlots > 0) {
+            (usable.size * 100 / declaredSlots).coerceIn(0, 100)
+        } else {
+            coreCoverage
+        }
         return SlotFillResult(
             fills = usable,
-            coverage = result["coverage"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0,
+            coverage = coverage,
             exceptions = (result["exceptions"] as? JsonArray)?.size ?: 0
         )
     }
