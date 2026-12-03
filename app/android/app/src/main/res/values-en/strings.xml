@@ -1928,4 +1928,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assets_meta">%1$s · %2$d bytes</string>
     <string name="assets_save_current">Save draft as asset</string>
     <string name="assets_saved">Saved to asset library: %1$s</string>
+    <string name="quick_action_write">Write something</string>
+    <string name="quick_action_source">Start from material</string>
+    <string name="quick_action_continue">Continue last</string>
 </resources>

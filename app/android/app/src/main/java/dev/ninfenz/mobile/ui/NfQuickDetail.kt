@@ -50,6 +50,7 @@ internal fun NfQuickDetail(host: NfShellHost) {
         },
         recentDrafts = recent,
         onOpenDraft = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Editor(id)) },
+        onStartFromSource = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Import) },
         mode = mode,
         onCycleMode = {
             mode = when (mode) {

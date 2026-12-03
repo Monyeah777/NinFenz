@@ -3,6 +3,7 @@ package dev.ninfenz.mobile.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +47,7 @@ fun QuickScreen(
     onOpenDraft: (String) -> Unit = {},
     mode: dev.ninfenz.mobile.data.AppMode = dev.ninfenz.mobile.data.AppMode.QUICK,
     onCycleMode: () -> Unit = {},
+    onStartFromSource: () -> Unit = {},
     onBack: () -> Unit
 ) {
     var text by rememberSaveable { mutableStateOf("") }
@@ -68,6 +70,28 @@ fun QuickScreen(
         ) {
             when (state) {
                 is QuickState.Idle, is QuickState.Running -> {
+                    if (mode == dev.ninfenz.mobile.data.AppMode.QUICK) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+                        ) {
+                            TextButton(
+                                onClick = { text = "" },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            ) { Text(stringResource(R.string.quick_action_write)) }
+                            TextButton(
+                                onClick = onStartFromSource,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            ) { Text(stringResource(R.string.quick_action_source)) }
+                            TextButton(
+                                onClick = {
+                                    recentDrafts.firstOrNull()?.let { onOpenDraft(it.id) }
+                                },
+                                enabled = recentDrafts.isNotEmpty(),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            ) { Text(stringResource(R.string.quick_action_continue)) }
+                        }
+                    }
                     Text(stringResource(R.string.quick_hint), style = NfType.meta)
                     OutlinedTextField(
                         value = text,

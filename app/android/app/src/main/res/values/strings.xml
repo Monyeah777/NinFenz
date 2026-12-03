@@ -1924,4 +1924,7 @@
     <string name="assets_meta">%1$s · %2$d 字节</string>
     <string name="assets_save_current">把当前草稿存为素材</string>
     <string name="assets_saved">已存入素材库：%1$s</string>
+    <string name="quick_action_write">写点什么</string>
+    <string name="quick_action_source">从素材开始</string>
+    <string name="quick_action_continue">继续上次</string>
 </resources>
