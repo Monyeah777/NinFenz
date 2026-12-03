@@ -2072,4 +2072,5 @@
     <string name="reader_share_text">分享文本（脱敏）</string>
     <string name="reader_share_card">分享图片卡片</string>
     <string name="find_whole_word">全词</string>
+    <string name="import_take_photo">拍照 OCR</string>
 </resources>

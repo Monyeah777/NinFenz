@@ -185,6 +185,21 @@ fun ImportScreen(
         s.onFilePickerPicked(uri)
     }
     s.launchFilePicker = { args -> filePicker.launch(args) }
+    val pendingCapture = remember { androidx.compose.runtime.mutableStateOf<File?>(null) }
+    val cameraPicker = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val captured = pendingCapture.value
+        pendingCapture.value = null
+        if (ok) {
+            s.onCameraCaptured(captured)
+        } else {
+            captured?.delete()
+        }
+    }
+    s.launchCamera = {
+        val file = dev.ninfenz.mobile.share.PhotoCapture.newCaptureFile(context)
+        pendingCapture.value = file
+        cameraPicker.launch(dev.ninfenz.mobile.share.PhotoCapture.uriFor(context, file))
+    }
     val multiPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
         s.onMultiPickerPicked(uris)
     }

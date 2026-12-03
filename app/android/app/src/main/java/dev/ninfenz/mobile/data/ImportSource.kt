@@ -9,6 +9,7 @@ object ImportSource {
     const val CLIPBOARD = "clipboard"
     const val FILE = "file"
     const val INBOX = "inbox"
+    const val CAMERA = "camera"
 
-    val ALL = setOf(SHARE, VIEW, PROCESS_TEXT, SAF, CLIPBOARD, FILE, INBOX)
+    val ALL = setOf(SHARE, VIEW, PROCESS_TEXT, SAF, CLIPBOARD, FILE, INBOX, CAMERA)
 }

@@ -342,6 +342,33 @@ internal fun ImportUiState.onCsvPickerPicked(uri: Uri?) {
     
 }
 
+/** A1 拍照 OCR：相机输出落在 cache/shared，按图片走既有 OCR 导入链路。 */
+internal fun ImportUiState.onCameraCaptured(file: File?) {
+    if (file == null || !file.isFile) return
+    scope.launch {
+        try {
+            val size = file.length()
+            if (size > FileAccess.MAX_IMPORT_BYTES) {
+                error = CoreResponse.failure(
+                    "NF-IMP-003",
+                    context.getString(dev.ninfenz.mobile.R.string.import_file_too_large),
+                    context.getString(dev.ninfenz.mobile.R.string.import_file_too_large_fix),
+                    3
+                ).error
+                return@launch
+            }
+            importFromFile(file, dev.ninfenz.mobile.data.ImportSource.CAMERA, file.name, "image/jpeg", size)
+        } catch (e: Exception) {
+            error = CoreResponse.failure(
+                "NF-E-004",
+                context.getString(dev.ninfenz.mobile.R.string.import_read_failed, e.message ?: e.javaClass.simpleName),
+                context.getString(dev.ninfenz.mobile.R.string.import_read_failed_fix),
+                2
+            ).error
+        }
+    }
+}
+
 internal fun ImportUiState.onFilePickerPicked(uri: Uri?) {
 
         if (uri != null) {
