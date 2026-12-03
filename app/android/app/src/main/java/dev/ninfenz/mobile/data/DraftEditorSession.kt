@@ -469,6 +469,30 @@ class DraftEditorSession(
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
 
+    /** B2：把自动填槽结果落成一个列表块（用户可继续改），返回错误文案。 */
+    suspend fun insertFillSummary(result: SlotFillResult): String? = try {
+        val lines = result.fills.joinToString("\n") { fill ->
+            "- ${fill.slotName.ifBlank { fill.slotId }}: ${fill.text}"
+        }
+        if (lines.isBlank()) error("没有可插入的填槽结果")
+        val block = buildJsonObject {
+            put("type", "list")
+            put("text", lines)
+            put("origin", buildJsonObject { put("kind", "human") })
+        }
+        pushUndo(draft)
+        val updated = store.blockOp(draft, "insert", block = block, index = blockListOf(draft).size)
+        draft = updated
+        base = updated
+        outlineItems = OutlineOps.parse(updated)
+        outlineDirty = false
+        revision++
+        markSaved()
+        null
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next

@@ -486,6 +486,15 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assemblyBusy = false
                         }
                     },
+                    onInsertFills = {
+                        val fills = slotFills ?: return@AssemblyPane
+                        scope.launch {
+                            assemblyBusy = true
+                            val failed = session.insertFillSummary(fills)
+                            assemblyError = failed
+                            assemblyBusy = false
+                        }
+                    },
                     onExport = {
                         scope.launch {
                             assemblyBusy = true

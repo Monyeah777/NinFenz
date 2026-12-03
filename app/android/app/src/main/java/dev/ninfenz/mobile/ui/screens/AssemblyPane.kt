@@ -39,7 +39,8 @@ internal fun AssemblyPane(
     onExport: () -> Unit,
     onExportPreset: (String) -> Unit = {},
     fills: dev.ninfenz.mobile.data.SlotFillResult? = null,
-    onAutoFill: () -> Unit = {}
+    onAutoFill: () -> Unit = {},
+    onInsertFills: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -93,6 +94,11 @@ internal fun AssemblyPane(
                     stringResource(R.string.assembly_fill_coverage, result.coverage, result.fills.size),
                     style = NfType.itemTitle
                 )
+                TextButton(
+                    onClick = onInsertFills,
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                ) { Text(stringResource(R.string.assembly_fill_insert)) }
                 result.fills.take(12).forEach { fill ->
                     Text(
                         stringResource(R.string.assembly_fill_slot, fill.slotName.ifBlank { fill.slotId }, fill.confidence)

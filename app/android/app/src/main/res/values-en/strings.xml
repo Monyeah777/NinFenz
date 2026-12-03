@@ -1948,4 +1948,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_fill_slot">%1$s · confidence %2$d</string>
     <string name="assembly_fill_coverage">Coverage %1$d%% (%2$d slots)</string>
     <string name="assembly_fill_empty">No slots to auto-fill</string>
+    <string name="assembly_fill_insert">Insert fill results into draft</string>
 </resources>
