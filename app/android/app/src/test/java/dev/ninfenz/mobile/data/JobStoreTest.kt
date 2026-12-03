@@ -20,6 +20,16 @@ class JobStoreTest {
         put("artifacts", JsonArray(emptyList()))
     }
 
+    private fun exportJob(id: String, state: String = "done") = buildJsonObject {
+        put("schema", "nf-job/1")
+        put("id", id)
+        put("kind", "export")
+        put("state", state)
+        put("progress", 100)
+        put("attempts", 0)
+        put("artifacts", JsonArray(emptyList()))
+    }
+
     @Test
     fun saveListUpdateAndDelete() {
         val dir = Files.createTempDirectory("nf-jobs").toFile()
@@ -143,21 +153,53 @@ class JobStoreTest {
     }
 
     @Test
-    fun pruneKeepsNewestAndDeletesOlder() {
+    fun pruneKeepsNewestExportsAndDeletesOlder() {
         val dir = Files.createTempDirectory("nf-jobs-prune").toFile()
         val store = JobStore(dir)
-        (1..5).forEach { store.save(job("j_%02d".format(it))) }
+        (1..5).forEach { store.save(exportJob("j_export_d_01_17000000000%02d".format(it))) }
         java.io.File(dir, "jobs/readme.txt").writeText("keep me")
         assertEquals(3, store.prune(keep = 2))
-        assertEquals(listOf("j_04", "j_05"), store.list().map { it.id })
+        assertEquals(
+            listOf("j_export_d_01_1700000000004", "j_export_d_01_1700000000005"),
+            store.list().map { it.id }
+        )
         assertTrue("非 .json 文件不该被删", java.io.File(dir, "jobs/readme.txt").isFile)
+    }
+
+    @Test
+    fun pruneNeverDeletesSeriesJobs() {
+        val dir = Files.createTempDirectory("nf-jobs-prune-series").toFile()
+        val store = JobStore(dir)
+        (1..5).forEach { store.save(job("j_%02d".format(it))) }
+        java.io.File(dir, "jobs/bad.json").writeText("{oops")
+        assertEquals(0, store.prune(keep = 1))
+        assertEquals(5, store.list().size)
+        assertTrue("读不出 kind 的文件不该被删", java.io.File(dir, "jobs/bad.json").isFile)
+    }
+
+    @Test
+    fun pruneOnlyTouchesExportJobsInMixedSet() {
+        val dir = Files.createTempDirectory("nf-jobs-prune-mixed").toFile()
+        val store = JobStore(dir)
+        (1..3).forEach { store.save(job("j_%02d".format(it))) }
+        store.save(exportJob("j_export_a_1700000000001"))
+        store.save(exportJob("j_export_b_1700000000002"))
+        store.save(exportJob("j_export_c_1700000000003"))
+        assertEquals(1, store.prune(keep = 2))
+        assertEquals(
+            listOf(
+                "j_01", "j_02", "j_03",
+                "j_export_b_1700000000002", "j_export_c_1700000000003"
+            ),
+            store.list().map { it.id }
+        )
     }
 
     @Test
     fun pruneRejectsNonPositiveKeep() {
         val dir = Files.createTempDirectory("nf-jobs-prune0").toFile()
         val store = JobStore(dir)
-        (1..3).forEach { store.save(job("j_%02d".format(it))) }
+        (1..3).forEach { store.save(exportJob("j_export_d_01_17000000000%02d".format(it))) }
         assertEquals(0, store.prune(keep = 0))
         assertEquals(3, store.list().size)
         assertEquals(0, store.prune(keep = -1))

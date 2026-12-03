@@ -37,7 +37,7 @@ class ExportJobRecorder(private val jobs: JobStore) {
         } else {
             jobs.update(id, "failed", 0, error?.takeIf { it.isNotBlank() } ?: "导出失败")
         }
-        // 每次导出都会新增一条记录：在记账完成处裁剪一次，避免 files/jobs 无限增长。
+        // 每次导出都会新增一条记录：在记账完成处裁剪导出历史（只裁 export，系列任务不动）。
         jobs.prune()
     }
 }

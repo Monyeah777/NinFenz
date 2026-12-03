@@ -64,17 +64,25 @@ class JobStore(private val filesDir: File) {
         return save(next)
     }
 
+    /** 读 kind；读不出（JSON 坏/缺 kind）一律按「非 export」处理，确保不会被误裁。 */
+    private fun kindOf(file: File): String? = runCatching {
+        val obj = Json.parseToJsonElement(file.readText(Charsets.UTF_8)).jsonObject
+        (obj["kind"] as? JsonPrimitive)?.contentOrNull
+    }.getOrNull()
+
     /**
-     * 保留**最新** keep 条任务记录（自然排序，最新在末尾），删除更早的 `.json` 文件，返回删除条数。
-     * keep <= 0 视为非法：返回 0 且不删。非 .json 文件不动。
+     * 只裁剪**导出历史**：`kind == "export"` 的任务按自然排序保留最新 keep 条，删除更早的 `.json`。
+     * 系列任务（`j_NN`）是断点续跑依据，**永不裁剪**；读不出 kind 的文件同样不删。
+     * keep <= 0 视为非法：返回 0 且不删；非 .json 文件不动。
      *
-     * 注意：删的是任务历史文件，**不可恢复**；只在导出记账完成后调用，不在启动路径上调用。
+     * 注意：删的是导出历史文件，**不可恢复**；只在导出记账完成后调用，不在启动路径上调用。
      */
     fun prune(keep: Int = 200): Int {
         if (keep <= 0) return 0
         val files = dir().listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: return 0
-        if (files.size <= keep) return 0
-        return naturalOrder(files.toList()).dropLast(keep).count { it.delete() }
+        val exports = files.filter { kindOf(it) == "export" }
+        if (exports.size <= keep) return 0
+        return naturalOrder(exports).dropLast(keep).count { it.delete() }
     }
 
     fun delete(id: String): Boolean = File(dir(), "$id.json").delete()
