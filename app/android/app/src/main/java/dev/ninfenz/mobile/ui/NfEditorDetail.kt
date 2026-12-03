@@ -89,6 +89,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var suggestBusy by remember { mutableStateOf(false) }
     var suggestError by remember { mutableStateOf<String?>(null) }
     var suggestNotice by remember { mutableStateOf<String?>(null) }
+    var scrollTarget by remember { mutableStateOf<String?>(null) }
     var versionList by remember { mutableStateOf(emptyList<DraftVersion>()) }
     var versionDiff by remember { mutableStateOf<DraftDiff?>(null) }
     var versionDiffTarget by remember { mutableStateOf<String?>(null) }
@@ -130,6 +131,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
             onBeginEdit = { id -> session.beginTextEdit(id) },
             onEndEdit = { session.endTextEdit() },
             pane = pane,
+            scrollToBlockId = scrollTarget,
+            onScrollConsumed = { scrollTarget = null },
             onPaneChange = { next ->
                 pane = next
                 outlineNotice = null
@@ -182,6 +185,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     onRename = { index, title -> session.renameOutline(index, title) },
                     onMerge = { index -> session.mergeOutline(index) },
                     onSplit = { index -> session.splitOutline(index) },
+                    onJump = { blockId ->
+                        scrollTarget = blockId
+                        pane = EditorPane.BODY
+                    },
                     onDelete = { index ->
                         if (!session.deleteOutline(index)) {
                             outlineError = deleteBlocked

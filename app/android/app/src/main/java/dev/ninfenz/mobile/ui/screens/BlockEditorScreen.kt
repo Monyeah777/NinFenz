@@ -113,8 +113,19 @@ fun BlockEditorScreen(
     qualityPane: @Composable () -> Unit = {},
     suggestPane: @Composable () -> Unit = {},
     versionsPane: @Composable () -> Unit = {},
-    assetsPane: @Composable () -> Unit = {}
+    assetsPane: @Composable () -> Unit = {},
+    scrollToBlockId: String? = null,
+    onScrollConsumed: () -> Unit = {}
 ) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    androidx.compose.runtime.LaunchedEffect(scrollToBlockId, pane) {
+        val target = scrollToBlockId
+        if (target != null && pane == EditorPane.BODY) {
+            val index = state.blocks.indexOfFirst { it.blockId() == target }
+            if (index >= 0) listState.scrollToItem(index)
+            onScrollConsumed()
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -215,6 +226,7 @@ fun BlockEditorScreen(
             EditorPane.VERSIONS -> versionsPane()
             EditorPane.ASSETS -> assetsPane()
             EditorPane.BODY -> LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()

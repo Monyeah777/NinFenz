@@ -1,5 +1,6 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,7 +66,8 @@ internal fun OutlinePane(
     onRename: (Int, String) -> Unit,
     onMerge: (Int) -> Unit,
     onSplit: (Int) -> Unit,
-    onDelete: (Int) -> Unit
+    onDelete: (Int) -> Unit,
+    onJump: (String) -> Unit = {}
 ) {
     var renaming by remember { mutableStateOf<Int?>(null) }
     Column(
@@ -113,7 +115,8 @@ internal fun OutlinePane(
                 onRenameClick = { renaming = index },
                 onMerge = onMerge,
                 onSplit = onSplit,
-                onDelete = onDelete
+                onDelete = onDelete,
+                onJump = onJump
             )
         }
     }
@@ -145,7 +148,8 @@ private fun OutlineRow(
     onRenameClick: () -> Unit,
     onMerge: (Int) -> Unit,
     onSplit: (Int) -> Unit,
-    onDelete: (Int) -> Unit
+    onDelete: (Int) -> Unit,
+    onJump: (String) -> Unit = {}
 ) {
     var menu by remember(item.id) { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -189,7 +193,12 @@ private fun OutlineRow(
                     stringResource(R.string.outline_move_down)
             )
         }
-        Column(modifier = Modifier.weight(1f).padding(vertical = NfSpacing.xs)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clickable { item.blockIds.firstOrNull()?.let(onJump) }
+                .padding(vertical = NfSpacing.xs)
+        ) {
             Text(item.title, style = NfType.itemTitle)
             Text(
                 stringResource(R.string.outline_chapter_blocks, item.blockIds.size),
