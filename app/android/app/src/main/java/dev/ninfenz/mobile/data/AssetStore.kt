@@ -131,6 +131,15 @@ class AssetStore(private val filesDir: File) {
         return true
     }
 
+    /** 是否被草稿引用（扫描 drafts/<id>/draft.json 的 source_refs.asset_id）。 */
+    fun isReferenced(id: String): Boolean {
+        val drafts = File(filesDir, "drafts").listFiles { f -> f.isDirectory } ?: return false
+        return drafts.any { dir ->
+            val f = File(dir, "draft.json")
+            f.isFile && f.readText(Charsets.UTF_8).contains("\"asset_id\":\"$id\"")
+        }
+    }
+
     fun delete(id: String): Boolean {
         val asset = get(id) ?: return false
         val next = list().filterNot { it.id == id }

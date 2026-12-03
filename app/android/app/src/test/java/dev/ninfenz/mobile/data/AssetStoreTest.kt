@@ -60,6 +60,18 @@ class AssetStoreTest {
     }
 
     @Test
+    fun isReferencedSeesDraftSourceRefs() {
+        val (assets, dir) = store()
+        val (asset, _) = assets.putText("引用", "内容", emptyList())
+        assertFalse(assets.isReferenced(asset.id))
+        val draftDir = java.io.File(dir, "drafts/d_ref").apply { mkdirs() }
+        java.io.File(draftDir, "draft.json").writeText(
+            "{\"blocks\":[{\"id\":\"b_01\",\"source_refs\":[{\"asset_id\":\"${asset.id}\",\"digest\":\"${asset.digest}\"}]}]}"
+        )
+        assertTrue(assets.isReferenced(asset.id))
+    }
+
+    @Test
     fun deleteRemovesAssetAndOrphanBlob() {
         val (assets, dir) = store()
         val (asset, _) = assets.putText("临时", "用完即删", emptyList())
