@@ -34,6 +34,16 @@ class AssetImageResolverTest {
     }
 
     @Test
+    fun exactlyLimitBytesIsAllowed() {
+        val store = store()
+        val bytes = ByteArray(AssetImageResolver.MAX_EMBED_BYTES)
+        val (asset, _) = store.putBytes("临界.png", "image/png", bytes)
+        val (markdown, failed) = AssetImageResolver.embed(store, asset)
+        assertNull(failed)
+        assertTrue(markdown!!.startsWith("![临界.png](data:image/png;base64,"))
+    }
+
+    @Test
     fun nonImageAndMissingBytesAreRejected() {
         val store = store()
         val (textAsset, _) = store.putText("文本", "正文")
