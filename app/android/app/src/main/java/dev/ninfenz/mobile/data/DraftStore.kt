@@ -28,6 +28,14 @@ class DraftStore(
         return runCatching { Json.parseToJsonElement(f.readText(Charsets.UTF_8)).jsonObject }.getOrNull()
     }
 
+    /** 按 core 规则重算 digest（去掉 digest 字段后走 canonical）；失败返回 null。 */
+    suspend fun recomputeDigest(draft: JsonObject): String? {
+        val without = JsonObject(draft.toMutableMap().apply { remove("digest") })
+        val response = bridge.call("canonical", buildJsonObject { put("value", without) })
+        if (!response.ok) return null
+        return response.resultObject()?.get("digest")?.jsonPrimitive?.contentOrNull
+    }
+
     fun save(draft: JsonObject): File {
         val id = draft["id"]?.jsonPrimitive?.contentOrNull ?: error("草稿缺 id")
         val file = draftFile(id)

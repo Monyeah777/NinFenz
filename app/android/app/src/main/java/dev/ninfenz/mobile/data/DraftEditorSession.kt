@@ -459,8 +459,14 @@ class DraftEditorSession(
     ): Pair<JsonObject?, String?> = try {
         val outcome = MergeResolver.resolve(merged, conflicts, choices)
         if (outcome.applied == 0) error("没有可应用的改选")
-        store.save(outcome.draft)
-        Pair(outcome.draft, null)
+        val digest = store.recomputeDigest(outcome.draft)
+        val next = if (digest == null) {
+            outcome.draft
+        } else {
+            JsonObject(outcome.draft.toMutableMap().apply { this["digest"] = JsonPrimitive(digest) })
+        }
+        store.save(next)
+        Pair(next, null)
     } catch (t: Throwable) {
         Pair(null, t.message ?: t.javaClass.simpleName)
     }

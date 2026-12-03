@@ -19,6 +19,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,6 +35,13 @@ private class EditorFakeBridge : CoreBridge {
         return when (op) {
             "draft-create" -> CoreResponse.ok(seed())
             "draft-block-op" -> CoreResponse.ok(blockOp(payload))
+            "canonical" -> {
+                val value = payload["value"]!!.jsonObject
+                val digest = MessageDigest.getInstance("SHA-256")
+                    .digest(value.toString().toByteArray())
+                    .joinToString("") { "%02x".format(it) }
+                CoreResponse.ok(buildJsonObject { put("digest", digest); put("canonical", value.toString()) })
+            }
             else -> CoreResponse.failure("NF-E-003", "unknown op $op", "fix")
         }
     }
@@ -184,6 +192,90 @@ class DraftEditorSessionTest {
         assertTrue(session.redo())
         assertEquals("新文本", session.block("b_01")!!.text())
         assertEquals("新文本", store.load("d_test")!!["blocks"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun qualityAutoFixIsUndoable() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        val style = StyleProfile(
+            id = "s1", name = "风格",
+            glossary = listOf("首段" to listOf("第一段"))
+        )
+        assertEquals(1, session.applyQualityFix(style))
+        assertEquals("首段", session.block("b_01")!!.text())
+        assertTrue(session.undo())
+        assertEquals("第一段", session.block("b_01")!!.text())
+    }
+
+    @Test
+    fun insertFillSummaryUsesEditedValues() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        val fills = SlotFillResult(
+            fills = listOf(
+                SlotFill("SLT-01", "钩子", 90, "标题", "自动文本"),
+                SlotFill("SLT-02", "转折", 80, "标题", "保留原值")
+            ),
+            coverage = 100,
+            exceptions = 0
+        )
+        assertNull(session.insertFillSummary(fills, mapOf("SLT-01" to "手改后的钩子")))
+        session.flush()
+        val saved = store.load("d_test")!!
+        val text = saved["blocks"]!!.jsonArray.last().jsonObject["text"]!!.jsonPrimitive.content
+        assertTrue(text.contains("手改后的钩子"))
+        assertTrue(text.contains("保留原值"))
+        assertFalse(text.contains("自动文本"))
+    }
+
+    @Test
+    fun acceptBilingualInsertsAfterSourceBlock() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        assertNull(session.acceptBilingual("b_01", "English line"))
+        val blocks = session.state.value!!.blocks
+        assertEquals(3, blocks.size)
+        assertEquals("b_01", blocks[0].blockId())
+        assertEquals("English line", blocks[1].text())
+        assertEquals("b_02", blocks[2].blockId())
+        session.flush()
+        assertEquals(
+            "English line",
+            store.load("d_test")!!["blocks"]!!.jsonArray[1].jsonObject["text"]!!.jsonPrimitive.content
+        )
+    }
+
+    @Test
+    fun resolveMergeRecomputesDigestAndSavesBlock() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        val merged = store.load("d_test")!!
+        val conflict = MergeConflict(
+            blockId = "b_02", kind = "both-changed", ours = "第二章", theirs = "Second", base = null,
+            oursBlock = buildJsonObject {
+                put("id", "b_02"); put("type", "heading"); put("text", "第二章"); put("level", 2)
+            },
+            theirsBlock = buildJsonObject {
+                put("id", "b_02"); put("type", "heading"); put("text", "Second"); put("level", 2)
+            }
+        )
+        val (next, failed) = session.resolveMergeConflicts(merged, listOf(conflict), mapOf("b_02" to true))
+        assertNull(failed)
+        assertNotNull(next)
+        val saved = store.load("d_test")!!
+        assertEquals(64, saved["digest"]!!.jsonPrimitive.content.length)
+        assertTrue(
+            "digest 应被重算，而不是保留合并时的旧值",
+            saved["digest"]!!.jsonPrimitive.content != "0".repeat(64)
+        )
+        val block = saved["blocks"]!!.jsonArray.map { it.jsonObject }
+            .first { it["id"]!!.jsonPrimitive.content == "b_02" }
+        assertEquals("Second", block["text"]!!.jsonPrimitive.content)
     }
 
     @Test
