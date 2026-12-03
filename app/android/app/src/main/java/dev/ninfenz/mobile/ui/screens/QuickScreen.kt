@@ -13,12 +13,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +47,7 @@ fun QuickScreen(
     onBack: () -> Unit
 ) {
     var text by rememberSaveable { mutableStateOf("") }
+    val clipboard = LocalClipboardManager.current
     NfScaffold(title = stringResource(R.string.quick_title), onBack = onBack) { padding ->
         Column(
             modifier = Modifier
@@ -63,6 +66,12 @@ fun QuickScreen(
                         label = { Text(stringResource(R.string.quick_input)) },
                         minLines = 6
                     )
+                    TextButton(
+                        onClick = {
+                            clipboard.getText()?.text?.let { text = it }
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) { Text(stringResource(R.string.quick_paste)) }
                     Button(
                         onClick = { onRun(text) },
                         enabled = text.isNotBlank() && state !is QuickState.Running,
@@ -75,6 +84,9 @@ fun QuickScreen(
                 }
                 is QuickState.Done -> {
                     Text(stringResource(R.string.quick_done), style = NfType.meta)
+                    if (state.reused) {
+                        Notice(stringResource(R.string.quick_reused), Tone.INFO)
+                    }
                     if (state.outlineCount > 0) {
                         Text(
                             stringResource(R.string.quick_outline_done, state.outlineCount),

@@ -15,7 +15,9 @@ sealed interface QuickState {
         val draft: JsonObject,
         val markdown: String,
         val outlineCount: Int,
-        val previewFailed: Boolean
+        val previewFailed: Boolean,
+        /** A1：命中同内容草稿时复用，不重复建稿。 */
+        val reused: Boolean = false
     ) : QuickState
     data class Failed(val message: String) : QuickState
 }
@@ -24,14 +26,18 @@ sealed interface QuickState {
  * 一键起稿会话：draft-create → outline-suggest → outline-apply → quick-assemble。
  * 大纲是规则型建议，不联网；装配预览失败不回滚草稿（只标记 previewFailed）。
  */
-class QuickSession(private val store: DraftStore) {
+class QuickSession(
+    private val store: DraftStore,
+    private val inbox: CaptureInbox = CaptureInbox(store.root)
+) {
     private val _state = MutableStateFlow<QuickState>(QuickState.Idle)
     val state: StateFlow<QuickState> = _state.asStateFlow()
 
     suspend fun run(title: String, text: String): QuickState {
         _state.value = QuickState.Running
         return try {
-            val created = store.create(title, text)
+            val captured = inbox.capture(store, title, text)
+            val created = store.load(captured.draftId) ?: error("捕获草稿落盘失败")
             val withOutline = applySuggestedOutline(created)
             val markdown = runCatching { store.assemble(withOutline) }
                 .map { it["markdown"]?.jsonPrimitive?.content.orEmpty() }
@@ -40,7 +46,8 @@ class QuickSession(private val store: DraftStore) {
                 draft = withOutline,
                 markdown = markdown,
                 outlineCount = OutlineOps.parse(withOutline).size,
-                previewFailed = markdown.isBlank()
+                previewFailed = markdown.isBlank(),
+                reused = captured.reused
             ).also { _state.value = it }
         } catch (t: Throwable) {
             QuickState.Failed(t.message ?: t.javaClass.simpleName).also { _state.value = it }

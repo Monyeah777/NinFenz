@@ -1913,4 +1913,6 @@
     <string name="versions_restore">恢复</string>
     <string name="versions_diff_summary">新增 %1$d · 删除 %2$d · 修改 %3$d · 移动 %4$d</string>
     <string name="versions_restored">已恢复版本：%1$s</string>
+    <string name="quick_paste">粘贴</string>
+    <string name="quick_reused">已存在相同内容草稿，直接复用，没有重复建稿。</string>
 </resources>
