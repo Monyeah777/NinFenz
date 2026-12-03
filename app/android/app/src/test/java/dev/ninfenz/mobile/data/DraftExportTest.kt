@@ -44,4 +44,44 @@ class DraftExportTest {
         }
         assertEquals("# 正文", DraftExport.withReferenceImages("# 正文", listOf(block), store))
     }
+
+    private fun imageBlock(id: String, asset: Asset) = buildJsonObject {
+        put("id", id); put("type", "image"); put("text", "alt")
+        put("source_refs", JsonArray(listOf(buildJsonObject {
+            put("asset_id", asset.id); put("digest", asset.digest)
+        })))
+    }
+
+    @Test
+    fun doesNotAppendImageAlreadyInMarkdown() {
+        val store = store()
+        val (asset, _) = store.putBytes("图.png", "image/png", byteArrayOf(1))
+        val blocks = listOf(imageBlock("b_10", asset))
+        val once = DraftExport.withReferenceImages("# 正文", blocks, store)
+        val twice = DraftExport.withReferenceImages(once, blocks, store)
+        assertEquals(once, twice)
+    }
+
+    @Test
+    fun duplicateImageBlocksAppendOnce() {
+        val store = store()
+        val (asset, _) = store.putBytes("图.png", "image/png", byteArrayOf(2))
+        val block = imageBlock("b_11", asset)
+        val out = DraftExport.withReferenceImages("# 正文", listOf(block, block), store)
+        assertEquals(1, Regex("data:image/png;base64,").findAll(out).count())
+    }
+
+    @Test
+    fun twoImagesKeepBlockOrder() {
+        val store = store()
+        val (a, _) = store.putBytes("图A.png", "image/png", byteArrayOf(3))
+        val (b, _) = store.putBytes("图B.png", "image/png", byteArrayOf(4))
+        val out = DraftExport.withReferenceImages(
+            "# 正文",
+            listOf(imageBlock("b_12", a), imageBlock("b_13", b)),
+            store
+        )
+        assertTrue(out.contains("图A.png") && out.contains("图B.png"))
+        assertTrue(out.indexOf("图A.png") < out.indexOf("图B.png"))
+    }
 }

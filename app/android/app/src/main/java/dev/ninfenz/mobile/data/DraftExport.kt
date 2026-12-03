@@ -2,7 +2,12 @@ package dev.ninfenz.mobile.data
 
 import kotlinx.serialization.json.JsonObject
 
-/** A6 导出的纯逻辑：装配稿 + 引用图片 → 最终 markdown（图片追加文末，无图原样返回）。 */
+/**
+ * A6 导出的纯逻辑：装配稿 + 引用图片 → 最终 markdown（图片追加文末）。
+ * 去重口径：装配稿里已含同一 data-URI 的不再追加；blocks 里重复的同一图片只追加一次
+ * （保持首次出现顺序）。判定用子串匹配——正文里若把同一 data-URI 当示例写着，
+ * 也会被当成"已含图"而跳过追加，这是刻意的保守取舍。
+ */
 object DraftExport {
     fun withReferenceImages(markdown: String, blocks: List<JsonObject>, store: AssetStore): String {
         val images = AssetReferenceImages.expand(blocks, store)
@@ -11,6 +16,8 @@ object DraftExport {
                 (block["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content
                     ?.takeIf { it.startsWith("![") }
             }
-        return if (images.isEmpty()) markdown else markdown + "\n\n" + images.joinToString("\n\n")
+        val seen = mutableSetOf<String>()
+        val pending = images.filter { image -> image !in markdown && seen.add(image) }
+        return if (pending.isEmpty()) markdown else markdown + "\n\n" + pending.joinToString("\n\n")
     }
 }
