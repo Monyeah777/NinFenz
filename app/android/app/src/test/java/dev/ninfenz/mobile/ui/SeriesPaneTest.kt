@@ -231,6 +231,31 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun failedExportJobHasNoReset() {
+        val job = JobStore.Job(
+            "j_export_d_01_1700000000000", "failed", 0, "export",
+            buildJsonObject {
+                put("id", "j_export_d_01_1700000000000"); put("state", "failed")
+                put("progress", 0); put("kind", "export")
+            }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job)
+                )
+            }
+        }
+        compose.onNodeWithTag("job_j_export_d_01_1700000000000").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("job_reset_j_export_d_01_1700000000000").assertDoesNotExist()
+    }
+
+    @Test
     fun pausedJobCanBeReset() {
         val job = JobStore.Job(
             "j_07", "paused", 30, "series_item",

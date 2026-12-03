@@ -171,7 +171,10 @@ internal fun SeriesPane(
                     if (attempts > 0) {
                         Text(stringResource(R.string.series_job_attempts, attempts), style = NfType.meta)
                     }
-                    if (job.state == "failed" || job.state == "running" || job.state == "paused") {
+                    // export 任务没有重跑语义：重置为排队不会真的重跑导出，只对系列内任务开口。
+                    val resetable = job.kind != "export" &&
+                        (job.state == "failed" || job.state == "running" || job.state == "paused")
+                    if (resetable) {
                         TextButton(
                             enabled = !busy,
                             onClick = { onResetJob(job.id) },
