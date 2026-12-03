@@ -1943,4 +1943,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_jobs">%1$d jobs</string>
     <string name="series_result">%1$d done · %2$d failed · %3$d skipped</string>
     <string name="editor_rewrite_block">Rewrite this block</string>
+    <string name="outline_summary">%1$d chapters · %2$d blocks</string>
 </resources>

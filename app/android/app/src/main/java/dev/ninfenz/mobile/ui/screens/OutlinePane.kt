@@ -96,6 +96,11 @@ internal fun OutlinePane(
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
         Text(stringResource(R.string.outline_apply_hint), style = NfType.meta)
+        Text(
+            stringResource(R.string.outline_summary, items.size, items.sumOf { it.blockIds.size }),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         if (items.isEmpty()) {
             Text(stringResource(R.string.outline_empty), style = NfType.itemTitle)
             Text(
