@@ -31,6 +31,7 @@ import dev.ninfenz.mobile.data.StyleProfile
 import dev.ninfenz.mobile.data.SuggestAction
 import dev.ninfenz.mobile.data.SuggestOutcome
 import dev.ninfenz.mobile.data.SuggestionDraft
+import dev.ninfenz.mobile.data.SeriesCreator
 import dev.ninfenz.mobile.data.SeriesRunner
 import dev.ninfenz.mobile.data.SlotFillResult
 import dev.ninfenz.mobile.data.SeriesStore
@@ -257,6 +258,23 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         null
                     },
                     onPause = { seriesCancel = true },
+                    onCreate = { title, labels ->
+                        scope.launch {
+                            seriesBusy = true
+                            seriesError = null
+                            seriesNotice = null
+                            val (json, failed) = SeriesCreator().create(title, labels)
+                            if (json != null) {
+                                withContext(Dispatchers.IO) { seriesStore.save(json) }
+                                seriesList = withContext(Dispatchers.IO) { seriesStore.list() }
+                                seriesNotice = context.getString(
+                                    R.string.series_created, title.trim(), labels.size
+                                )
+                            }
+                            seriesError = failed
+                            seriesBusy = false
+                        }
+                    },
                     onRun = { item ->
                         scope.launch {
                             seriesBusy = true

@@ -4,19 +4,26 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.SeriesStore
+import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.Notice
 import dev.ninfenz.mobile.ui.components.Tone
 import dev.ninfenz.mobile.ui.design.NfType
@@ -31,8 +38,11 @@ internal fun SeriesPane(
     error: String?,
     onRun: (SeriesStore.Series) -> Unit,
     progressText: String? = null,
-    onPause: () -> Unit = {}
+    onPause: () -> Unit = {},
+    onCreate: (title: String, labels: List<String>) -> Unit = { _, _ -> }
 ) {
+    var title by remember { mutableStateOf("") }
+    var inputsText by remember { mutableStateOf("") }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -42,6 +52,31 @@ internal fun SeriesPane(
         verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
     ) {
         Text(stringResource(R.string.series_hint), style = NfType.meta)
+        CardBox(title = stringResource(R.string.series_create_title)) {
+            OutlinedTextField(
+                value = title,
+                singleLine = true,
+                label = { Text(stringResource(R.string.series_create_name)) },
+                onValueChange = { title = it },
+                modifier = Modifier.fillMaxWidth().testTag("series_create_title")
+            )
+            OutlinedTextField(
+                value = inputsText,
+                label = { Text(stringResource(R.string.series_create_inputs)) },
+                onValueChange = { inputsText = it },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp).testTag("series_create_inputs")
+            )
+            Button(
+                onClick = {
+                    val labels = inputsText.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+                    onCreate(title, labels)
+                    title = ""
+                    inputsText = ""
+                },
+                enabled = !busy && title.isNotBlank() && inputsText.isNotBlank(),
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) { Text(stringResource(R.string.series_create)) }
+        }
         progressText?.let {
             Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
         }

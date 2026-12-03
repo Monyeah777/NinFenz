@@ -2089,4 +2089,9 @@
     <string name="series_pause">暂停（跑完当前份）</string>
     <string name="series_progress">进行中：%1$d/%2$d</string>
     <string name="series_paused">已暂停：完成 %1$d/%2$d，剩余可续跑</string>
+    <string name="series_create_title">新建系列</string>
+    <string name="series_create_name">系列名</string>
+    <string name="series_create_inputs">输入（一行一个）</string>
+    <string name="series_create">创建系列</string>
+    <string name="series_created">已创建系列：%1$s（%2$d 个任务）</string>
 </resources>

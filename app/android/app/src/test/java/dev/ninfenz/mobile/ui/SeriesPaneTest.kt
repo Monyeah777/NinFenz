@@ -3,8 +3,10 @@ package dev.ninfenz.mobile.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import dev.ninfenz.mobile.data.SeriesStore
 import dev.ninfenz.mobile.ui.screens.SeriesPane
 import dev.ninfenz.mobile.ui.theme.NfTheme
@@ -47,6 +49,28 @@ class SeriesPaneTest {
         compose.onNodeWithText("进行中：1/3").assertIsDisplayed()
         compose.onNodeWithText("暂停（跑完当前份）").performClick()
         assertEquals(1, paused)
+    }
+
+    @Test
+    fun createSendsTitleAndLines() {
+        var created: Pair<String, List<String>>? = null
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    onCreate = { title, labels -> created = title to labels }
+                )
+            }
+        }
+        compose.onNodeWithTag("series_create_title").performTextInput("系列A")
+        compose.onNodeWithTag("series_create_inputs").performTextInput("一\n二")
+        compose.onNodeWithText("创建系列").performClick()
+        compose.waitForIdle()
+        assertEquals("系列A" to listOf("一", "二"), created)
     }
 
     @Test
