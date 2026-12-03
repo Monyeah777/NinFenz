@@ -18,9 +18,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +55,7 @@ fun QuickScreen(
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
+    val inputFocus = remember { FocusRequester() }
     NfScaffold(
         title = stringResource(R.string.quick_title),
         onBack = onBack,
@@ -76,7 +80,10 @@ fun QuickScreen(
                             horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
                         ) {
                             TextButton(
-                                onClick = { text = "" },
+                                onClick = {
+                                    text = ""
+                                    inputFocus.requestFocus()
+                                },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.quick_action_write)) }
                             TextButton(
@@ -96,7 +103,7 @@ fun QuickScreen(
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().focusRequester(inputFocus),
                         label = { Text(stringResource(R.string.quick_input)) },
                         minLines = 6
                     )
