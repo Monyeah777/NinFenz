@@ -309,10 +309,7 @@ class DraftEditorSession(
         if (markdown == null) {
             Pair(null, failed)
         } else {
-            val images = AssetReferenceImages.expand(blockListOf(draft), assetStore)
-                .filter { it["type"].toString().contains("image") }
-                .mapNotNull { block -> block.textOrNull("text")?.takeIf { it.startsWith("![") } }
-            val withImages = if (images.isEmpty()) markdown else markdown + "\n\n" + images.joinToString("\n\n")
+            val withImages = DraftExport.withReferenceImages(markdown, blockListOf(draft), assetStore)
             val title = draft.textOrNull("title") ?: "草稿"
             store.exportMarkdown(withImages, title, outDir)
             Pair(outDir.absolutePath, null)
