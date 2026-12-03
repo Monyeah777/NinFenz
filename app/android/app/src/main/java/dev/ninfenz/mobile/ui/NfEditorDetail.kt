@@ -794,10 +794,19 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
                             assemblyNotice = dir?.let {
                                 if (session.lastExportSkippedImages > 0) {
+                                    val names = session.lastExportSkippedNames
+                                    val shown = names.take(3).joinToString(
+                                        context.getString(R.string.assembly_skipped_sep)
+                                    ) + if (names.size > 3) {
+                                        context.getString(R.string.assembly_skipped_more)
+                                    } else {
+                                        ""
+                                    }
                                     context.getString(
                                         R.string.assembly_pane_exported_skipped,
                                         it,
-                                        session.lastExportSkippedImages
+                                        session.lastExportSkippedImages,
+                                        shown.ifBlank { "—" }
                                     )
                                 } else {
                                     context.getString(R.string.assembly_pane_exported, it)

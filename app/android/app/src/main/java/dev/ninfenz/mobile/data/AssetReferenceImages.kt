@@ -12,13 +12,18 @@ import kotlinx.serialization.json.jsonPrimitive
  * 并把这类块计入 `skipped`，让上层能把「少了几张图」告诉用户。
  */
 object AssetReferenceImages {
-    data class ExpandStats(val blocks: List<JsonObject>, val skipped: Int)
+    data class ExpandStats(
+        val blocks: List<JsonObject>,
+        val skipped: Int,
+        val skippedNames: List<String> = emptyList()
+    )
 
     fun expand(blocks: List<JsonObject>, store: AssetStore): List<JsonObject> =
         expandWithStats(blocks, store).blocks
 
     fun expandWithStats(blocks: List<JsonObject>, store: AssetStore): ExpandStats {
         var skipped = 0
+        val skippedNames = mutableListOf<String>()
         val out = blocks.map { block ->
             val type = (block["type"] as? JsonPrimitive)?.contentOrNull
             if (type != "image") return@map block
@@ -28,15 +33,17 @@ object AssetReferenceImages {
             val asset = store.get(assetId)
             if (asset == null) {
                 skipped++
+                if (assetId !in skippedNames) skippedNames += assetId
                 return@map block
             }
             val (markdown, _) = AssetImageResolver.embed(store, asset)
             if (markdown == null) {
                 skipped++
+                if (asset.name !in skippedNames) skippedNames += asset.name
                 return@map block
             }
             JsonObject(block.toMutableMap().apply { this["text"] = JsonPrimitive(markdown) })
         }
-        return ExpandStats(out, skipped)
+        return ExpandStats(out, skipped, skippedNames)
     }
 }

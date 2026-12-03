@@ -1859,7 +1859,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_ready">Deliverable ready</string>
     <string name="assembly_pane_export">Export Markdown</string>
     <string name="assembly_pane_exported">Exported to: %1$s</string>
-    <string name="assembly_pane_exported_skipped">Exported to: %1$s (%2$d image(s) skipped: asset missing or too large)</string>
+    <string name="assembly_pane_exported_skipped">Exported to: %1$s (%2$d image(s) skipped: asset missing or too large: %3$s)</string>
     <string name="assembly_empty">No deliverable yet</string>
     <string name="assembly_preset_longform">Long-form pack</string>
     <string name="assembly_preset_report">Report pack</string>
@@ -2156,4 +2156,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_job_progress_a11y">Job progress %1$d%%</string>
     <string name="job_kind_export">Export</string>
     <string name="job_kind_series">Series job</string>
+    <string name="assembly_skipped_sep">, </string>
+    <string name="assembly_skipped_more"> etc.</string>
 </resources>

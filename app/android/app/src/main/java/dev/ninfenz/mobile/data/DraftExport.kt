@@ -11,7 +11,12 @@ import kotlinx.serialization.json.JsonObject
  * `skipped` 只统计「引用图解析失败」（素材缺失/超限/空字节），已含图与重复图不计数。
  */
 object DraftExport {
-    data class ExpandResult(val markdown: String, val appended: Int, val skipped: Int)
+    data class ExpandResult(
+        val markdown: String,
+        val appended: Int,
+        val skipped: Int,
+        val skippedNames: List<String> = emptyList()
+    )
 
     fun withReferenceImages(markdown: String, blocks: List<JsonObject>, store: AssetStore): String =
         expandWithStats(markdown, blocks, store).markdown
@@ -31,6 +36,6 @@ object DraftExport {
         val seen = mutableSetOf<String>()
         val pending = images.filter { image -> image !in markdown && seen.add(image) }
         val out = if (pending.isEmpty()) markdown else markdown + "\n\n" + pending.joinToString("\n\n")
-        return ExpandResult(out, pending.size, stats.skipped)
+        return ExpandResult(out, pending.size, stats.skipped, stats.skippedNames)
     }
 }

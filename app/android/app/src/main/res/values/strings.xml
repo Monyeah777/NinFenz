@@ -1855,7 +1855,7 @@
     <string name="assembly_ready">成品已生成</string>
     <string name="assembly_pane_export">导出 Markdown</string>
     <string name="assembly_pane_exported">已导出到：%1$s</string>
-    <string name="assembly_pane_exported_skipped">已导出到：%1$s（%2$d 张图片因素材缺失/超限未包含）</string>
+    <string name="assembly_pane_exported_skipped">已导出到：%1$s（%2$d 张图片因素材缺失/超限未包含：%3$s）</string>
     <string name="assembly_empty">还没有成品</string>
     <string name="assembly_preset_longform">长文包</string>
     <string name="assembly_preset_report">报告包</string>
@@ -2152,4 +2152,6 @@
     <string name="series_job_progress_a11y">任务进度 %1$d%%</string>
     <string name="job_kind_export">导出</string>
     <string name="job_kind_series">系列任务</string>
+    <string name="assembly_skipped_sep">、</string>
+    <string name="assembly_skipped_more">等</string>
 </resources>

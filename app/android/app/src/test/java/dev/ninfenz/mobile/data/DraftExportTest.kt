@@ -59,6 +59,7 @@ class DraftExportTest {
         val result = DraftExport.expandWithStats("# 正文", listOf(ok, missing), store)
         assertEquals(1, result.appended)
         assertEquals("只有解析失败的引用图算 skipped", 1, result.skipped)
+        assertEquals("缺图要带回可读名字（素材不存在时用 asset_id 兜底）", listOf("a_missing"), result.skippedNames)
         assertTrue(result.markdown.contains("data:image/png;base64,"))
     }
 
@@ -69,6 +70,18 @@ class DraftExportTest {
         val result = DraftExport.expandWithStats("# 正文", listOf(imageBlock("b_22", asset)), store)
         assertEquals(1, result.appended)
         assertEquals(0, result.skipped)
+        assertTrue("全部解析成功时不该有缺图名字", result.skippedNames.isEmpty())
+    }
+
+    @Test
+    fun oversizeImageIsReportedByName() {
+        val store = store()
+        val big = ByteArray(AssetImageResolver.MAX_EMBED_BYTES + 1)
+        val (asset, _) = store.putBytes("大图.png", "image/png", big)
+        val result = DraftExport.expandWithStats("# 正文", listOf(imageBlock("b_23", asset)), store)
+        assertEquals(0, result.appended)
+        assertEquals(1, result.skipped)
+        assertEquals(listOf("大图.png"), result.skippedNames)
     }
 
     private fun imageBlock(id: String, asset: Asset) = buildJsonObject {
