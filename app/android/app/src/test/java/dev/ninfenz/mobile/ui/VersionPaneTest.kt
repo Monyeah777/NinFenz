@@ -88,10 +88,44 @@ class VersionPaneTest {
         }
         compose.onNodeWithText("合并稿 d_merged01").assertIsDisplayed()
         compose.onNodeWithText("3 块 · 采纳对方 1 · 保留当前 2 · 冲突 1").assertIsDisplayed()
-        compose.onNodeWithText("both-changed · b_02 · 我这边").assertIsDisplayed()
+        compose.onNodeWithText("both-changed · b_02").assertIsDisplayed()
+        compose.onNodeWithText("我：我这边").assertIsDisplayed()
+        compose.onNodeWithText("他：对方那边").assertIsDisplayed()
         compose.onNodeWithText("打开合并稿").performClick()
         compose.waitForIdle()
         assertEquals("d_merged01", opened)
+    }
+
+    @Test
+    fun conflictOffersTakeOursOrTheirs() {
+        var picked: Pair<String, Boolean>? = null
+        val merge = MergeResult(
+            draftId = "d_m",
+            draft = JsonObject(mapOf("id" to kotlinx.serialization.json.JsonPrimitive("d_m"))),
+            conflicts = listOf(MergeConflict("b_01", "both-changed", "我方", "对方", "原来")),
+            blocks = 2,
+            adoptedFromTheirs = 0,
+            keptFromOurs = 2
+        )
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 2)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    merge = merge,
+                    onResolveConflict = { id, theirs -> picked = id to theirs }
+                )
+            }
+        }
+        compose.onNodeWithTag("conflict_theirs_b_01").performClick()
+        compose.waitForIdle()
+        assertEquals("b_01" to true, picked)
     }
 
     @Test

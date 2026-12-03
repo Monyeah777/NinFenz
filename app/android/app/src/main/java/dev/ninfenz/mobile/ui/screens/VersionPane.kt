@@ -55,7 +55,8 @@ internal fun VersionPane(
     onMerge: (baseId: String, theirsId: String) -> Unit = { _, _ -> },
     onOpenMerged: (String) -> Unit = {},
     onClearMerge: () -> Unit = {},
-    onRename: (String, String) -> Unit = { _, _ -> }
+    onRename: (String, String) -> Unit = { _, _ -> },
+    onResolveConflict: (String, Boolean) -> Unit = { _, _ -> }
 ) {
     var mergeBase by remember { mutableStateOf<DraftVersion?>(null) }
     var renaming by remember { mutableStateOf<String?>(null) }
@@ -81,7 +82,8 @@ internal fun VersionPane(
             MergeCard(
                 result = result,
                 onOpen = { onOpenMerged(result.draftId) },
-                onClose = onClearMerge
+                onClose = onClearMerge,
+                onResolveConflict = onResolveConflict
             )
         }
         if (versions.isEmpty()) {
@@ -235,7 +237,12 @@ internal fun VersionPane(
 }
 
 @Composable
-private fun MergeCard(result: MergeResult, onOpen: () -> Unit, onClose: () -> Unit) {
+private fun MergeCard(
+    result: MergeResult,
+    onOpen: () -> Unit,
+    onClose: () -> Unit,
+    onResolveConflict: (String, Boolean) -> Unit = { _, _ -> }
+) {
     CardBox(title = stringResource(R.string.versions_merge_result, result.draftId)) {
         Text(
             stringResource(
@@ -248,12 +255,39 @@ private fun MergeCard(result: MergeResult, onOpen: () -> Unit, onClose: () -> Un
             style = NfType.meta
         )
         result.conflicts.take(5).forEach { conflict ->
-            val text = conflict.ours ?: conflict.theirs ?: conflict.base ?: ""
-            Text(
-                "${conflict.kind} · ${conflict.blockId} · ${text.take(24)}",
-                style = NfType.meta,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(modifier = Modifier.fillMaxWidth().testTag("conflict_" + conflict.blockId)) {
+                Text(
+                    "${conflict.kind} · ${conflict.blockId}",
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    Text(
+                        stringResource(
+                            R.string.versions_conflict_ours,
+                            (conflict.ours ?: "—").take(24)
+                        ),
+                        style = NfType.meta
+                    )
+                    Text(
+                        stringResource(
+                            R.string.versions_conflict_theirs,
+                            (conflict.theirs ?: "—").take(24)
+                        ),
+                        style = NfType.meta
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    TextButton(
+                        onClick = { onResolveConflict(conflict.blockId, false) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("conflict_ours_" + conflict.blockId)
+                    ) { Text(stringResource(R.string.versions_take_ours)) }
+                    TextButton(
+                        onClick = { onResolveConflict(conflict.blockId, true) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("conflict_theirs_" + conflict.blockId)
+                    ) { Text(stringResource(R.string.versions_take_theirs)) }
+                }
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
             Button(onClick = onOpen) { Text(stringResource(R.string.versions_merge_open)) }

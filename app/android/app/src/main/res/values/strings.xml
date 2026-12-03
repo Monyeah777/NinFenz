@@ -2125,4 +2125,9 @@
     <string name="versions_side_by_side_off">逐行列表</string>
     <string name="versions_before">旧</string>
     <string name="versions_after">新</string>
+    <string name="versions_conflict_ours">我：%1$s</string>
+    <string name="versions_conflict_theirs">他：%1$s</string>
+    <string name="versions_take_ours">采用我方</string>
+    <string name="versions_take_theirs">采用对方</string>
+    <string name="versions_conflict_resolved">已改选：%1$s</string>
 </resources>

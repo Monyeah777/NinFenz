@@ -2129,4 +2129,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_side_by_side_off">Line list</string>
     <string name="versions_before">Old</string>
     <string name="versions_after">New</string>
+    <string name="versions_conflict_ours">Ours: %1$s</string>
+    <string name="versions_conflict_theirs">Theirs: %1$s</string>
+    <string name="versions_take_ours">Take ours</string>
+    <string name="versions_take_theirs">Take theirs</string>
+    <string name="versions_conflict_resolved">Conflict resolved: %1$s</string>
 </resources>

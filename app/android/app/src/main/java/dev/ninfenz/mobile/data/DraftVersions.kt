@@ -116,7 +116,10 @@ data class MergeConflict(
     val kind: String,
     val ours: String?,
     val theirs: String?,
-    val base: String?
+    val base: String?,
+    /** 逐条改选需要的原始块（UI 展示用 text，落稿用整块）。 */
+    val oursBlock: JsonObject? = null,
+    val theirsBlock: JsonObject? = null
 )
 
 /** 合并结果（core nf-draft-merge/1）：合并稿是**新草稿**，不覆盖当前。 */
@@ -142,7 +145,9 @@ data class MergeResult(
                     kind = obj.textOrNull("kind").orEmpty(),
                     ours = blockText(obj["ours"]),
                     theirs = blockText(obj["theirs"]),
-                    base = blockText(obj["base"])
+                    base = blockText(obj["base"]),
+                    oursBlock = obj["ours"] as? JsonObject,
+                    theirsBlock = obj["theirs"] as? JsonObject
                 )
             }
             fun stat(key: String): Int =

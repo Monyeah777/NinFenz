@@ -451,6 +451,20 @@ class DraftEditorSession(
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
 
+    /** A9 冲突逐条改选：把改选结果落到合并稿（同一 draft id），返回新稿与错误。 */
+    suspend fun resolveMergeConflicts(
+        merged: JsonObject,
+        conflicts: List<MergeConflict>,
+        choices: Map<String, Boolean>
+    ): Pair<JsonObject?, String?> = try {
+        val outcome = MergeResolver.resolve(merged, conflicts, choices)
+        if (outcome.applied == 0) error("没有可应用的改选")
+        store.save(outcome.draft)
+        Pair(outcome.draft, null)
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
     /** 恢复：先把当前存成新版本，再回滚；返回错误文案。 */
     fun restoreVersion(versionId: String): String? {
         val snapshot = versionStore.load(draftId, versionId) ?: return "版本不存在：$versionId"

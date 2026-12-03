@@ -512,6 +512,26 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         }
                     },
                     onOpenMerged = { mergedId -> host.open(Detail.Editor(mergedId)) },
+                    onResolveConflict = { blockId, takeTheirs ->
+                        val merge = versionMerge
+                        if (merge != null) {
+                            scope.launch {
+                                val (draft, failed) = session.resolveMergeConflicts(
+                                    merge.draft, merge.conflicts, mapOf(blockId to takeTheirs)
+                                )
+                                versionMergeError = failed
+                                if (draft != null) {
+                                    versionMerge = merge.copy(
+                                        draft = draft,
+                                        conflicts = merge.conflicts.filterNot { it.blockId == blockId }
+                                    )
+                                    versionNotice = context.getString(
+                                        R.string.versions_conflict_resolved, blockId
+                                    )
+                                }
+                            }
+                        }
+                    },
                     onClearMerge = {
                         versionMerge = null
                         versionMergeError = null
