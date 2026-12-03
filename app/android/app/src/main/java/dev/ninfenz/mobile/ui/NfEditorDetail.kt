@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.DraftEditorSession
+import dev.ninfenz.mobile.data.Asset
+import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.DraftVersion
@@ -30,6 +32,7 @@ import dev.ninfenz.mobile.data.StyleStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
+import dev.ninfenz.mobile.ui.screens.AssetPane
 import dev.ninfenz.mobile.ui.screens.FindPane
 import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.screens.SuggestPane
@@ -91,6 +94,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var versionDiffTarget by remember { mutableStateOf<String?>(null) }
     var versionNotice by remember { mutableStateOf<String?>(null) }
     var versionError by remember { mutableStateOf<String?>(null) }
+    val assetStore = remember { AssetStore(host.context.filesDir) }
+    var assetList by remember { mutableStateOf(emptyList<Asset>()) }
+    var assetNotice by remember { mutableStateOf<String?>(null) }
+    var assetError by remember { mutableStateOf<String?>(null) }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
     val savedText = stringResource(R.string.outline_saved)
 
@@ -136,6 +143,13 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                 versionDiff = null
                 versionDiffTarget = null
                 if (next == EditorPane.VERSIONS) versionList = session.versions()
+                if (next == EditorPane.ASSETS) {
+                    scope.launch {
+                        assetList = withContext(Dispatchers.IO) { assetStore.list() }
+                        assetNotice = null
+                        assetError = null
+                    }
+                }
             },
             outlinePane = {
                 OutlinePane(
@@ -174,6 +188,30 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         } else {
                             outlineError = null
                             outlineNotice = null
+                        }
+                    }
+                )
+            },
+            assetsPane = {
+                AssetPane(
+                    assets = assetList,
+                    notice = assetNotice,
+                    error = assetError,
+                    onSearch = { query ->
+                        scope.launch {
+                            assetList = withContext(Dispatchers.IO) { assetStore.search(query) }
+                        }
+                    },
+                    onInsert = { asset ->
+                        scope.launch {
+                            val text = withContext(Dispatchers.IO) { assetStore.text(asset.id) }.orEmpty()
+                            val failed = session.insertAssetBlock(asset, text)
+                            assetError = failed
+                            assetNotice = if (failed == null) {
+                                context.getString(R.string.assets_inserted, asset.name)
+                            } else {
+                                null
+                            }
                         }
                     }
                 )

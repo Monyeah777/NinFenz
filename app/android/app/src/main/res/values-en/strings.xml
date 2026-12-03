@@ -1919,4 +1919,11 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_restored">Restored: %1$s</string>
     <string name="quick_paste">Paste</string>
     <string name="quick_reused">Same content already exists; reused it instead of creating a duplicate.</string>
+    <string name="assets_pane">Assets</string>
+    <string name="assets_hint">Local asset library; inserts a reference block with digest.</string>
+    <string name="assets_search">Search assets</string>
+    <string name="assets_empty">Asset library is empty</string>
+    <string name="assets_insert">Insert reference</string>
+    <string name="assets_inserted">Reference inserted: %1$s</string>
+    <string name="assets_meta">%1$s · %2$d bytes</string>
 </resources>

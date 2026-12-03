@@ -1915,4 +1915,11 @@
     <string name="versions_restored">已恢复版本：%1$s</string>
     <string name="quick_paste">粘贴</string>
     <string name="quick_reused">已存在相同内容草稿，直接复用，没有重复建稿。</string>
+    <string name="assets_pane">素材</string>
+    <string name="assets_hint">本地素材库；插入为带 digest 的引用块。</string>
+    <string name="assets_search">搜索素材</string>
+    <string name="assets_empty">素材库是空的</string>
+    <string name="assets_insert">插入引用</string>
+    <string name="assets_inserted">已插入引用：%1$s</string>
+    <string name="assets_meta">%1$s · %2$d 字节</string>
 </resources>

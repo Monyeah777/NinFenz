@@ -388,6 +388,37 @@ class DraftEditorSession(
         return null
     }
 
+    // ---- A6 素材引用：插入块并带 source_refs（引用带 digest）----
+
+    suspend fun insertAssetBlock(asset: Asset, text: String): String? = try {
+        val block = buildJsonObject {
+            put("type", "paragraph")
+            put("text", text)
+            put(
+                "source_refs",
+                JsonArray(listOf(buildJsonObject {
+                    put("asset_id", asset.id)
+                    put("digest", asset.digest)
+                    put("span", JsonArray(listOf(JsonPrimitive(0), JsonPrimitive(text.length))))
+                }))
+            )
+            put("origin", buildJsonObject { put("kind", "human") })
+        }
+        pushUndo(draft)
+        val updated = store.blockOp(
+            draft, "insert", block = block, index = blockListOf(draft).size
+        )
+        draft = updated
+        base = updated
+        outlineItems = OutlineOps.parse(updated)
+        outlineDirty = false
+        revision++
+        markSaved()
+        null
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next
