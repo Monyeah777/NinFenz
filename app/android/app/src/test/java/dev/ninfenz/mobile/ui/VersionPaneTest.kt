@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
@@ -94,6 +95,31 @@ class VersionPaneTest {
         compose.onNodeWithText("打开合并稿").performClick()
         compose.waitForIdle()
         assertEquals("d_merged01", opened)
+    }
+
+    @Test
+    fun pairCompareSendsBothVersionIds() {
+        var pair: Pair<String, String>? = null
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1), version("v_002", 2)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    onDiffPair = { a, b -> pair = a to b }
+                )
+            }
+        }
+        compose.onNodeWithTag("versions_pair_start_v_001").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("versions_pair_compare_v_002").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals("v_001" to "v_002", pair)
     }
 
     @Test

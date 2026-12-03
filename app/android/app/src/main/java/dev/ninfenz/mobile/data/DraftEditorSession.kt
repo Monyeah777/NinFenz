@@ -515,6 +515,19 @@ class DraftEditorSession(
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
 
+    /** A9 任选两版对比（不再只能「版本 vs 当前」）。 */
+    suspend fun diffBetween(
+        fromVersionId: String,
+        toVersionId: String
+    ): Pair<DraftDiff?, String?> = try {
+        if (fromVersionId == toVersionId) error("请选择两个不同的版本")
+        val from = versionStore.load(draftId, fromVersionId) ?: error("版本不存在：$fromVersionId")
+        val to = versionStore.load(draftId, toVersionId) ?: error("版本不存在：$toVersionId")
+        Pair(DraftDiffParser.parse(store.diff(from, to)), null)
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
     /**
      * A9 三路合并：base = 选定旧版，theirs = 另一版，ours = 当前草稿。
      * 结果落成**新草稿**（当前不动），返回冲突清单；错误文案在 second。

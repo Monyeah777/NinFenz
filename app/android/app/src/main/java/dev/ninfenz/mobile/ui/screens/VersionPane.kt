@@ -56,12 +56,17 @@ internal fun VersionPane(
     onOpenMerged: (String) -> Unit = {},
     onClearMerge: () -> Unit = {},
     onRename: (String, String) -> Unit = { _, _ -> },
-    onResolveConflict: (String, Boolean) -> Unit = { _, _ -> }
+    onResolveConflict: (String, Boolean) -> Unit = { _, _ -> },
+    pairDiff: DraftDiff? = null,
+    pairTitle: String? = null,
+    onDiffPair: (String, String) -> Unit = { _, _ -> },
+    onClearPair: () -> Unit = {}
 ) {
     var mergeBase by remember { mutableStateOf<DraftVersion?>(null) }
     var renaming by remember { mutableStateOf<String?>(null) }
     var renameDraft by remember { mutableStateOf("") }
     var sideBySide by remember { mutableStateOf(false) }
+    var pairA by remember { mutableStateOf<DraftVersion?>(null) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -85,6 +90,29 @@ internal fun VersionPane(
                 onClose = onClearMerge,
                 onResolveConflict = onResolveConflict
             )
+        }
+        pairDiff?.let { pd ->
+            CardBox(title = pairTitle ?: stringResource(R.string.versions_pair_fallback_title)) {
+                Text(
+                    stringResource(
+                        R.string.versions_diff_summary,
+                        pd.added, pd.removed, pd.changed, pd.moved
+                    ),
+                    style = NfType.meta
+                )
+                pd.changes.take(8).forEach { change ->
+                    Text(
+                        "${change.op} · ${change.blockId} · "
+                            + (change.after ?: change.before ?: "").take(16),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                TextButton(
+                    onClick = onClearPair,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("versions_pair_close")
+                ) { Text(stringResource(R.string.versions_pair_close)) }
+            }
         }
         if (versions.isEmpty()) {
             Text(
@@ -146,6 +174,27 @@ internal fun VersionPane(
                         onClick = { onDiff(version.id) },
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text(stringResource(R.string.versions_diff)) }
+                    val base = pairA
+                    when {
+                        base == null -> TextButton(
+                            onClick = { pairA = version },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                                .testTag("versions_pair_start_" + version.id)
+                        ) { Text(stringResource(R.string.versions_pair_start)) }
+                        base.id == version.id -> Text(
+                            stringResource(R.string.versions_pair_picked),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        else -> TextButton(
+                            onClick = {
+                                onDiffPair(base.id, version.id)
+                                pairA = null
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                                .testTag("versions_pair_compare_" + version.id)
+                        ) { Text(stringResource(R.string.versions_pair_compare)) }
+                    }
                     TextButton(
                         onClick = { onRestore(version.id) },
                         modifier = Modifier.heightIn(min = 48.dp)

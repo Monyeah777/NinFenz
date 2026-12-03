@@ -2171,4 +2171,10 @@
     <string name="suggest_selection_clear">清除选区</string>
     <string name="suggest_accept_fragment">只应用选区改动</string>
     <string name="suggest_fragment_applied">已应用选区改动（选区外未动）</string>
+    <string name="versions_pair_start">选作对比起点</string>
+    <string name="versions_pair_compare">对比 A→此版</string>
+    <string name="versions_pair_picked">已选为 A</string>
+    <string name="versions_pair_fallback_title">两版对比</string>
+    <string name="versions_pair_close">关闭对比</string>
+    <string name="versions_pair_title">对比：%1$s → %2$s</string>
 </resources>

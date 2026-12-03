@@ -2175,4 +2175,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="suggest_selection_clear">Clear selection</string>
     <string name="suggest_accept_fragment">Apply selection only</string>
     <string name="suggest_fragment_applied">Selection change applied (outside unchanged)</string>
+    <string name="versions_pair_start">Set as A</string>
+    <string name="versions_pair_compare">Compare A→this</string>
+    <string name="versions_pair_picked">Picked as A</string>
+    <string name="versions_pair_fallback_title">Version comparison</string>
+    <string name="versions_pair_close">Close comparison</string>
+    <string name="versions_pair_title">Compare: %1$s → %2$s</string>
 </resources>

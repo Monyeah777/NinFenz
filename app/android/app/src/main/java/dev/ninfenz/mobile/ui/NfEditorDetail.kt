@@ -127,6 +127,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var versionList by remember { mutableStateOf(emptyList<DraftVersion>()) }
     var versionDiff by remember { mutableStateOf<DraftDiff?>(null) }
     var versionDiffTarget by remember { mutableStateOf<String?>(null) }
+    var versionPairDiff by remember { mutableStateOf<DraftDiff?>(null) }
+    var versionPairTitle by remember { mutableStateOf<String?>(null) }
     var versionNotice by remember { mutableStateOf<String?>(null) }
     var versionMerge by remember { mutableStateOf<MergeResult?>(null) }
     var versionMergeBusy by remember { mutableStateOf(false) }
@@ -506,6 +508,25 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             versionError = failed
                             versionNotice = null
                         }
+                    },
+                    pairDiff = versionPairDiff,
+                    pairTitle = versionPairTitle,
+                    onDiffPair = { a, b ->
+                        scope.launch {
+                            val (pair, failed) = session.diffBetween(a, b)
+                            versionPairDiff = pair
+                            versionPairTitle = if (pair != null) {
+                                context.getString(R.string.versions_pair_title, a, b)
+                            } else {
+                                null
+                            }
+                            versionError = failed
+                            versionNotice = null
+                        }
+                    },
+                    onClearPair = {
+                        versionPairDiff = null
+                        versionPairTitle = null
                     },
                     onRestore = { id ->
                         val failed = session.restoreVersion(id)

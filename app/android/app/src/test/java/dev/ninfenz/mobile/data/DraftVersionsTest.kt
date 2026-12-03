@@ -103,6 +103,40 @@ class DraftEditorVersionTest {
     }
 
     @Test
+    fun diffBetweenTwoVersionsComparesThem() = runBlocking {
+        val dir = Files.createTempDirectory("nf-version-pair").toFile()
+        val (session, _) = sessionOf(dir)
+        val v1 = session.saveVersion()
+        session.setText("b_01", "第二版")
+        val v2 = session.saveVersion()
+        val (diff, failed) = session.diffBetween(v1.id, v2.id)
+        assertNull(failed)
+        assertEquals(1, diff!!.changes.size)
+        assertEquals("第一版", diff.changes[0].before)
+        assertEquals("第二版", diff.changes[0].after)
+    }
+
+    @Test
+    fun diffBetweenSameVersionIsRejected() = runBlocking {
+        val dir = Files.createTempDirectory("nf-version-pair-same").toFile()
+        val (session, _) = sessionOf(dir)
+        val v1 = session.saveVersion()
+        val (diff, failed) = session.diffBetween(v1.id, v1.id)
+        assertNull(diff)
+        assertTrue(failed!!.contains("不同"))
+    }
+
+    @Test
+    fun diffBetweenMissingVersionFails() = runBlocking {
+        val dir = Files.createTempDirectory("nf-version-pair-missing").toFile()
+        val (session, _) = sessionOf(dir)
+        val v1 = session.saveVersion()
+        val (diff, failed) = session.diffBetween(v1.id, "v_999")
+        assertNull(diff)
+        assertTrue(failed!!.contains("不存在"))
+    }
+
+    @Test
     fun diffWithVersionParsesChanges() = runBlocking {
         val dir = Files.createTempDirectory("nf-version-diff").toFile()
         val (session, _) = sessionOf(dir)
