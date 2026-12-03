@@ -177,6 +177,9 @@ class DraftStore(
         return result
     }
 
+    suspend fun draftToSpec(draft: JsonObject): JsonObject =
+        call("draft-to-spec", buildJsonObject { put("draft", draft) })
+
     /** 块级 diff（core draft-diff；不落盘）。 */
     suspend fun diff(from: JsonObject, to: JsonObject): JsonObject =
         call("draft-diff", buildJsonObject { put("from", from); put("to", to) })

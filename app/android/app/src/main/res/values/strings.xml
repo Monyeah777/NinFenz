@@ -1940,4 +1940,8 @@
     <string name="series_result">完成 %1$d · 失败 %2$d · 跳过 %3$d</string>
     <string name="editor_rewrite_block">重写这一段</string>
     <string name="outline_summary">共 %1$d 章 · %2$d 块</string>
+    <string name="assembly_autofill">自动填槽</string>
+    <string name="assembly_fill_slot">%1$s · 置信度 %2$d</string>
+    <string name="assembly_fill_coverage">覆盖率 %1$d%%（%2$d 个槽）</string>
+    <string name="assembly_fill_empty">没有可自动填的槽</string>
 </resources>

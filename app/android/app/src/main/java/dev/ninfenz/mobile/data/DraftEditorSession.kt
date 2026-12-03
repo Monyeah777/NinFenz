@@ -461,6 +461,14 @@ class DraftEditorSession(
         return null
     }
 
+    /** B2：草稿投影成 spec 后跑 zero-slice，得到自动填槽结果。 */
+    suspend fun autoFillSlots(): Pair<SlotFillResult?, String?> = try {
+        val spec = store.draftToSpec(draft)
+        Pair(SlotFiller().fill(blockListOf(draft), spec), null)
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next

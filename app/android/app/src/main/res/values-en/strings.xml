@@ -1944,4 +1944,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_result">%1$d done · %2$d failed · %3$d skipped</string>
     <string name="editor_rewrite_block">Rewrite this block</string>
     <string name="outline_summary">%1$d chapters · %2$d blocks</string>
+    <string name="assembly_autofill">Auto-fill slots</string>
+    <string name="assembly_fill_slot">%1$s · confidence %2$d</string>
+    <string name="assembly_fill_coverage">Coverage %1$d%% (%2$d slots)</string>
+    <string name="assembly_fill_empty">No slots to auto-fill</string>
 </resources>

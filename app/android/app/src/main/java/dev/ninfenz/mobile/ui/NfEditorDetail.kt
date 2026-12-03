@@ -29,6 +29,7 @@ import dev.ninfenz.mobile.data.SuggestAction
 import dev.ninfenz.mobile.data.SuggestOutcome
 import dev.ninfenz.mobile.data.SuggestionDraft
 import dev.ninfenz.mobile.data.SeriesRunner
+import dev.ninfenz.mobile.data.SlotFillResult
 import dev.ninfenz.mobile.data.SeriesStore
 import dev.ninfenz.mobile.data.StyleStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
@@ -77,6 +78,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var assemblyBusy by remember { mutableStateOf(false) }
     var assemblyNotice by remember { mutableStateOf<String?>(null) }
     var assemblyError by remember { mutableStateOf<String?>(null) }
+    var slotFills by remember { mutableStateOf<SlotFillResult?>(null) }
     val exportsDir = remember { File(host.context.filesDir, "exports") }
     val styleStore = remember { StyleStore(host.context.filesDir) }
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
@@ -469,6 +471,17 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assemblyNotice = null
                             val (markdown, failed) = session.assemblePreview()
                             assemblyMarkdown = markdown
+                            assemblyError = failed
+                            assemblyBusy = false
+                        }
+                    },
+                    fills = slotFills,
+                    onAutoFill = {
+                        scope.launch {
+                            assemblyBusy = true
+                            assemblyError = null
+                            val (fills, failed) = session.autoFillSlots()
+                            slotFills = fills
                             assemblyError = failed
                             assemblyBusy = false
                         }
