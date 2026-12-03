@@ -88,6 +88,29 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun showsAttemptCountForRetriedJob() {
+        val job = JobStore.Job(
+            "j_04", "failed", 20, "series_item",
+            buildJsonObject {
+                put("id", "j_04"); put("state", "failed"); put("progress", 20); put("attempts", 2)
+            }
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job)
+                )
+            }
+        }
+        compose.onNodeWithText("已重试 2 次").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun runningJobCanBeResetWhenIdleButNotWhileBusy() {
         val job = JobStore.Job(
             "j_03", "running", 10, "series_item",

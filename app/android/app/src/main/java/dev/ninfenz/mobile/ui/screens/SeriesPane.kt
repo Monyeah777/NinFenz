@@ -109,6 +109,11 @@ internal fun SeriesPane(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
+                    val attempts = (job.json["attempts"] as? kotlinx.serialization.json.JsonPrimitive)
+                        ?.content?.toIntOrNull() ?: 0
+                    if (attempts > 0) {
+                        Text(stringResource(R.string.series_job_attempts, attempts), style = NfType.meta)
+                    }
                     if (job.state == "failed" || job.state == "running") {
                         TextButton(
                             enabled = !busy,

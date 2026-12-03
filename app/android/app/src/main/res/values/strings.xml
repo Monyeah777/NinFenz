@@ -2136,4 +2136,5 @@
     <string name="series_job_reset">重置为排队</string>
     <string name="series_job_reset_done">已重置为排队：%1$s</string>
     <string name="reader_share_card_default_title">阅读摘录</string>
+    <string name="series_job_attempts">已重试 %1$d 次</string>
 </resources>
