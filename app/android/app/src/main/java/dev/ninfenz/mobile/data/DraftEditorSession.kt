@@ -427,6 +427,24 @@ class DraftEditorSession(
             )
             put("origin", buildJsonObject { put("kind", "human") })
         }
+        insertHumanBlock(block)
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
+    /** C10 引导：把问题卡给出的开头作为一段正文追加到末尾。 */
+    suspend fun insertGuidedText(text: String): String? = try {
+        insertHumanBlock(buildJsonObject {
+            put("type", "paragraph")
+            put("text", text)
+            put("origin", buildJsonObject { put("kind", "human") })
+        })
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
+    /** 追加一个人写块：走 core block-op insert 并重算 digest；返回错误文案。 */
+    private suspend fun insertHumanBlock(block: JsonObject): String? {
         pushUndo(draft)
         val updated = store.blockOp(
             draft, "insert", block = block, index = blockListOf(draft).size
@@ -437,9 +455,7 @@ class DraftEditorSession(
         outlineDirty = false
         revision++
         markSaved()
-        null
-    } catch (t: Throwable) {
-        t.message ?: t.javaClass.simpleName
+        return null
     }
 
     /** B5：用系列输入生成一份变体（克隆草稿 + 输入标题/正文），导出到 outDir。 */

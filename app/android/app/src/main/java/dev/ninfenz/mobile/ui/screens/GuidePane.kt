@@ -1,0 +1,56 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.GuideCard
+import dev.ninfenz.mobile.ui.components.CardBox
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+
+/**
+ * C10 引导式写作面板：问题卡 + 示例 + 一句可插入的开头。
+ * 规则生成、不联网；用户随时可以切走，不阻塞正文编辑。
+ */
+@Composable
+internal fun GuidePane(
+    cards: List<GuideCard>,
+    notice: String? = null,
+    error: String? = null,
+    onInsert: (String) -> Unit = {}
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NfSpacing.page, vertical = NfSpacing.m)
+            .testTag("guide_pane"),
+        verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+    ) {
+        Text(stringResource(R.string.guide_hint), style = NfType.meta)
+        error?.let { Notice(it, Tone.ERROR) }
+        notice?.let { Notice(it, Tone.INFO) }
+        cards.forEach { card ->
+            CardBox(title = card.question) {
+                Text(card.example, style = NfType.meta)
+                Button(
+                    onClick = { onInsert(card.nextSentence) },
+                    modifier = Modifier.fillMaxWidth().padding(top = NfSpacing.xs)
+                ) { Text(stringResource(R.string.guide_use)) }
+            }
+        }
+    }
+}

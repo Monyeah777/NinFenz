@@ -61,7 +61,7 @@ import dev.ninfenz.mobile.ui.theme.NfSpacing
 import kotlinx.serialization.json.JsonObject
 
 /** 编辑器内的三个面板：正文 / 大纲 / 变体。 */
-enum class EditorPane { BODY, OUTLINE, VARIANTS, ASSEMBLY, FIND, QUALITY, SUGGEST, VERSIONS, ASSETS, SERIES }
+enum class EditorPane { BODY, OUTLINE, VARIANTS, ASSEMBLY, FIND, QUALITY, SUGGEST, GUIDE, VERSIONS, ASSETS, SERIES }
 
 /** nf-draft/1 支持的 10 种块类型（顺序即斜杠命令顺序）。 */
 object BlockTypes {
@@ -112,6 +112,7 @@ fun BlockEditorScreen(
     findPane: @Composable () -> Unit = {},
     qualityPane: @Composable () -> Unit = {},
     suggestPane: @Composable () -> Unit = {},
+    guidePane: @Composable () -> Unit = {},
     versionsPane: @Composable () -> Unit = {},
     assetsPane: @Composable () -> Unit = {},
     seriesPane: @Composable () -> Unit = {},
@@ -201,6 +202,12 @@ fun BlockEditorScreen(
                                 onClick = { paneMenu = false; onPaneChange(EditorPane.SUGGEST) }
                             )
                         }
+                        if (pane != EditorPane.GUIDE) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.guide_pane)) },
+                                onClick = { paneMenu = false; onPaneChange(EditorPane.GUIDE) }
+                            )
+                        }
                         if (pane != EditorPane.VERSIONS) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.versions_pane)) },
@@ -231,6 +238,7 @@ fun BlockEditorScreen(
             EditorPane.FIND -> findPane()
             EditorPane.QUALITY -> qualityPane()
             EditorPane.SUGGEST -> suggestPane()
+            EditorPane.GUIDE -> guidePane()
             EditorPane.VERSIONS -> versionsPane()
             EditorPane.ASSETS -> assetsPane()
             EditorPane.SERIES -> seriesPane()

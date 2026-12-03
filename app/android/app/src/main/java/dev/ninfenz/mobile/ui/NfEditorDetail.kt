@@ -20,6 +20,7 @@ import dev.ninfenz.mobile.data.Asset
 import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.GuidePrompts
 import dev.ninfenz.mobile.data.DraftVersion
 import dev.ninfenz.mobile.data.MergeResult
 import dev.ninfenz.mobile.data.SectionRecompute
@@ -40,6 +41,7 @@ import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
 import dev.ninfenz.mobile.ui.screens.AssetPane
 import dev.ninfenz.mobile.ui.screens.FindPane
+import dev.ninfenz.mobile.ui.screens.GuidePane
 import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.screens.SeriesPane
 import dev.ninfenz.mobile.ui.screens.SuggestPane
@@ -96,6 +98,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
         styles = withContext(Dispatchers.IO) { styleStore.list() }
     }
     var suggestion by remember { mutableStateOf<SuggestionDraft?>(null) }
+    var guideNotice by remember { mutableStateOf<String?>(null) }
+    var guideError by remember { mutableStateOf<String?>(null) }
     var suggestBusy by remember { mutableStateOf(false) }
     var suggestError by remember { mutableStateOf<String?>(null) }
     var suggestNotice by remember { mutableStateOf<String?>(null) }
@@ -171,6 +175,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                 versionDiffTarget = null
                 versionMerge = null
                 versionMergeError = null
+                guideNotice = null
+                guideError = null
                 if (next == EditorPane.VERSIONS) versionList = session.versions()
                 if (next == EditorPane.SERIES) {
                     scope.launch {
@@ -391,6 +397,24 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     onClearMerge = {
                         versionMerge = null
                         versionMergeError = null
+                    }
+                )
+            },
+            guidePane = {
+                GuidePane(
+                    cards = GuidePrompts.cards(current.blocks),
+                    notice = guideNotice,
+                    error = guideError,
+                    onInsert = { text ->
+                        scope.launch {
+                            val failed = session.insertGuidedText(text)
+                            guideError = failed
+                            guideNotice = if (failed == null) {
+                                context.getString(R.string.guide_inserted)
+                            } else {
+                                null
+                            }
+                        }
                     }
                 )
             },
