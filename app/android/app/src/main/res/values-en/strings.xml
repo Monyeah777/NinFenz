@@ -1932,4 +1932,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quick_action_source">Start from material</string>
     <string name="quick_action_continue">Continue last</string>
     <string name="quality_default_name">Default style</string>
+    <string name="assets_delete">Delete</string>
 </resources>

@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -35,7 +36,8 @@ internal fun AssetPane(
     error: String?,
     onSearch: (String) -> Unit,
     onInsert: (Asset) -> Unit,
-    onSaveCurrent: () -> Unit = {}
+    onSaveCurrent: () -> Unit = {},
+    onDelete: (Asset) -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
     Column(
@@ -79,10 +81,16 @@ internal fun AssetPane(
                 if (asset.tags.isNotEmpty()) {
                     Text(asset.tags.joinToString(" · "), style = NfType.meta)
                 }
-                TextButton(
-                    onClick = { onInsert(asset) },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) { Text(stringResource(R.string.assets_insert)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    TextButton(
+                        onClick = { onInsert(asset) },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) { Text(stringResource(R.string.assets_insert)) }
+                    TextButton(
+                        onClick = { onDelete(asset) },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) { Text(stringResource(R.string.assets_delete)) }
+                }
             }
         }
     }

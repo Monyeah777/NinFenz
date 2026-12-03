@@ -209,6 +209,13 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assetList = withContext(Dispatchers.IO) { assetStore.search(query) }
                         }
                     },
+                    onDelete = { asset ->
+                        scope.launch {
+                            withContext(Dispatchers.IO) { assetStore.delete(asset.id) }
+                            assetList = withContext(Dispatchers.IO) { assetStore.list() }
+                            assetError = null
+                        }
+                    },
                     onSaveCurrent = {
                         scope.launch {
                             val text = current.blocks.joinToString("\n\n") { block ->
