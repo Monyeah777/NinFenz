@@ -426,6 +426,41 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
+    /** B5：用系列输入生成一份变体（克隆草稿 + 输入标题/正文），导出到 outDir。 */
+    suspend fun exportWithInput(
+        label: String,
+        values: Map<String, String>,
+        outDir: java.io.File
+    ): String? {
+        val extra = buildList {
+            add(buildJsonObject {
+                put("id", "b_input_heading")
+                put("type", "heading")
+                put("level", 2)
+                put("text", label)
+            })
+            val body = values.values.firstOrNull { it.isNotBlank() }
+            if (body != null) {
+                add(buildJsonObject {
+                    put("id", "b_input_body")
+                    put("type", "paragraph")
+                    put("text", body)
+                })
+            }
+        }
+        val cloned = JsonObject(
+            draft.toMutableMap().apply {
+                this["blocks"] = JsonArray(blockListOf(draft) + extra)
+            }
+        )
+        val result = store.assemble(cloned)
+        val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull
+            ?: return "变体装配失败"
+        val title = draft.textOrNull("title") ?: "草稿"
+        store.exportMarkdown(markdown, "$title·$label", outDir)
+        return null
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next

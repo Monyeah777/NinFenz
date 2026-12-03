@@ -231,8 +231,32 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                                     (job as? kotlinx.serialization.json.JsonObject)
                                         ?.get("id")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
                                 } ?: emptyList()
+                            val inputs = (item.json["inputs"] as? kotlinx.serialization.json.JsonArray)
+                                ?.mapNotNull { it as? kotlinx.serialization.json.JsonObject }
+                                ?.associateBy {
+                                    (it["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                                } ?: emptyMap()
                             val summary = SeriesRunner(jobStore).run(jobIds) { jobId ->
-                                val (_, failed) = session.exportMarkdown(File(exportsDir, "series/$jobId"))
+                                val job = item.json["jobs"]?.let { jobs ->
+                                    (jobs as? kotlinx.serialization.json.JsonArray)
+                                        ?.mapNotNull { it as? kotlinx.serialization.json.JsonObject }
+                                        ?.firstOrNull {
+                                            (it["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content == jobId
+                                        }
+                                }
+                                val inputRef = job?.get("input_ref")
+                                    ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                                    .orEmpty()
+                                val input = inputs[inputRef]
+                                val label = (input?.get("label") as? kotlinx.serialization.json.JsonPrimitive)
+                                    ?.content ?: jobId
+                                val values = (input?.get("values") as? kotlinx.serialization.json.JsonObject)
+                                    ?.mapValues { (_, v) ->
+                                        (v as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                                    } ?: emptyMap()
+                                val failed = session.exportWithInput(
+                                    label, values, File(exportsDir, "series/${item.id}/$jobId")
+                                )
                                 if (failed != null) error(failed)
                             }
                             seriesNotice = context.getString(
