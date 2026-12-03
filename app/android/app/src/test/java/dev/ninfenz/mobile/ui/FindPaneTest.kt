@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -52,6 +53,39 @@ class FindPaneTest {
         compose.onNodeWithTag("find_replacement").performTextInput("新")
         compose.onNodeWithText("全部替换").performClick()
         assertEquals(Triple("旧", "新", false), replaced)
+    }
+
+    @Test
+    fun previewCountsReplaceableMatches() {
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "cat cat"), block("b_02", "cat")),
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.waitForIdle()
+        compose.onNodeWithText("将替换 3 处").assertIsDisplayed()
+    }
+
+    @Test
+    fun noMatchPreviewDisablesReplace() {
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "无关正文")),
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("zzz")
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_preview").assertTextContains("无匹配")
+        compose.onNodeWithText("全部替换").assertIsNotEnabled()
     }
 
     @Test

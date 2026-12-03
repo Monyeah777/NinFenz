@@ -2177,4 +2177,6 @@
     <string name="versions_pair_fallback_title">两版对比</string>
     <string name="versions_pair_close">关闭对比</string>
     <string name="versions_pair_title">对比：%1$s → %2$s</string>
+    <string name="find_preview_count">将替换 %1$d 处</string>
+    <string name="find_preview_none">无匹配</string>
 </resources>

@@ -137,6 +137,24 @@ internal fun FindPane(
             stringResource(R.string.find_matches, matches.size)
         }
         Text(matchLabel, style = NfType.meta)
+        // A12 替换预览：查询非空时明确「会替换几处」，0 处时按钮同时被禁用。
+        if (query.isNotBlank()) {
+            val previewLabel = if (matches.isEmpty()) {
+                stringResource(R.string.find_preview_none)
+            } else {
+                stringResource(R.string.find_preview_count, matches.size)
+            }
+            Text(
+                previewLabel,
+                style = NfType.meta,
+                color = if (matches.isEmpty()) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+                modifier = Modifier.testTag("find_preview")
+            )
+        }
         notice?.let { Notice(it, Tone.INFO) }
         matches.take(20).forEach { match ->
             Text(
