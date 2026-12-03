@@ -69,6 +69,14 @@ class MergeResolverTest {
     }
 
     @Test
+    fun unknownConflictIdChangesNothing() {
+        val before = draft(block("b_01", "我方"))
+        val outcome = MergeResolver.resolve(before, listOf(bothChanged), mapOf("b_missing" to true))
+        assertEquals(0, outcome.applied)
+        assertEquals(before, outcome.draft)
+    }
+
+    @Test
     fun noChoiceLeavesDraftUntouched() {
         val before = draft(block("b_01", "我方"))
         val outcome = MergeResolver.resolve(before, listOf(bothChanged), emptyMap())

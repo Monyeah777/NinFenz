@@ -64,6 +64,17 @@ class QualityAutoFixTest {
     }
 
     @Test
+    fun nothingFixableYieldsZeroChanges() {
+        val blocks = listOf(
+            block("b_01", "paragraph", "短句"),
+            block("b_02", "paragraph", "另一句")
+        )
+        val result = QualityAutoFix.apply(blocks, StyleProfile(id = "s", name = "空风格"))
+        assertEquals(0, result.changed)
+        assertEquals(blocks, result.blocks)
+    }
+
+    @Test
     fun noGlossaryMeansOnlyDedupe() {
         val long = "另一段同样足够长的正文，用于确认没有风格档案时也能去重。"
         val result = QualityAutoFix.apply(
