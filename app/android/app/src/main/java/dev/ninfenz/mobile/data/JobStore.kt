@@ -17,15 +17,17 @@ class JobStore(private val filesDir: File) {
 
     private fun dir(): File = File(filesDir, "jobs")
 
+    /** 自然排序：按 id 的数字后缀（纯字典序会把 j_100 排到 j_99 前面），无数字后缀的垫底。 */
+    private fun naturalOrder(files: List<File>): List<File> = files.sortedWith(
+        compareBy(
+            { f -> f.name.removeSuffix(".json").substringAfterLast('_').toIntOrNull() ?: Int.MAX_VALUE },
+            { it.name }
+        )
+    )
+
     fun list(): List<Job> {
         val files = dir().listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: return emptyList()
-        // 按 id 的数字后缀自然排序：纯字典序会把 j_100 排到 j_99 前面。
-        return files.sortedWith(
-            compareBy(
-                { f -> f.name.removeSuffix(".json").substringAfterLast('_').toIntOrNull() ?: Int.MAX_VALUE },
-                { it.name }
-            )
-        ).mapNotNull { f ->
+        return naturalOrder(files.toList()).mapNotNull { f ->
             runCatching { parse(Json.parseToJsonElement(f.readText(Charsets.UTF_8)).jsonObject) }.getOrNull()
         }
     }
@@ -60,6 +62,19 @@ class JobStore(private val filesDir: File) {
             }
         )
         return save(next)
+    }
+
+    /**
+     * 保留**最新** keep 条任务记录（自然排序，最新在末尾），删除更早的 `.json` 文件，返回删除条数。
+     * keep <= 0 视为非法：返回 0 且不删。非 .json 文件不动。
+     *
+     * 注意：删的是任务历史文件，**不可恢复**；只在导出记账完成后调用，不在启动路径上调用。
+     */
+    fun prune(keep: Int = 200): Int {
+        if (keep <= 0) return 0
+        val files = dir().listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: return 0
+        if (files.size <= keep) return 0
+        return naturalOrder(files.toList()).dropLast(keep).count { it.delete() }
     }
 
     fun delete(id: String): Boolean = File(dir(), "$id.json").delete()

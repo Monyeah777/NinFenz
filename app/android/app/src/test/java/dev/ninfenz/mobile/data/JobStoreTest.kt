@@ -143,6 +143,28 @@ class JobStoreTest {
     }
 
     @Test
+    fun pruneKeepsNewestAndDeletesOlder() {
+        val dir = Files.createTempDirectory("nf-jobs-prune").toFile()
+        val store = JobStore(dir)
+        (1..5).forEach { store.save(job("j_%02d".format(it))) }
+        java.io.File(dir, "jobs/readme.txt").writeText("keep me")
+        assertEquals(3, store.prune(keep = 2))
+        assertEquals(listOf("j_04", "j_05"), store.list().map { it.id })
+        assertTrue("非 .json 文件不该被删", java.io.File(dir, "jobs/readme.txt").isFile)
+    }
+
+    @Test
+    fun pruneRejectsNonPositiveKeep() {
+        val dir = Files.createTempDirectory("nf-jobs-prune0").toFile()
+        val store = JobStore(dir)
+        (1..3).forEach { store.save(job("j_%02d".format(it))) }
+        assertEquals(0, store.prune(keep = 0))
+        assertEquals(3, store.list().size)
+        assertEquals(0, store.prune(keep = -1))
+        assertEquals(3, store.list().size)
+    }
+
+    @Test
     fun brokenFileIsSkipped() {
         val dir = Files.createTempDirectory("nf-jobs-2").toFile()
         JobStore(dir).save(job("j_01"))
