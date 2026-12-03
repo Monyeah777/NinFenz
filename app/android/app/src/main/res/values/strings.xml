@@ -2117,4 +2117,5 @@
     <string name="assets_image_failed">读取图片失败</string>
     <string name="assets_embed_image">内嵌图片</string>
     <string name="assets_embedded">已内嵌图片：%1$s</string>
+    <string name="preview_image_broken">图片无法显示：%1$s</string>
 </resources>

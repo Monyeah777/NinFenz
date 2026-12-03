@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import dev.ninfenz.mobile.ui.components.MarkdownPreview
 import dev.ninfenz.mobile.ui.theme.NfTheme
@@ -16,6 +17,17 @@ import org.robolectric.annotation.Config
 class MarkdownPreviewTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun imageCarriesAltAsContentDescription() {
+        // Robolectric 的 ShadowBitmapFactory 对任意字节都会解码成功，所以断 a11y 语义而非解码失败分支。
+        compose.setContent {
+            NfTheme {
+                MarkdownPreview("![坏图](data:image/png;base64,AAAA)")
+            }
+        }
+        compose.onNodeWithContentDescription("坏图").assertIsDisplayed()
+    }
 
     @Test
     fun rendersMathAndDiagramDistinctly() {

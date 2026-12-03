@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.MarkdownElement
@@ -176,12 +178,25 @@ private fun MarkdownImage(block: PdfMarkdown.Block) {
     val bitmap = remember(image) {
         runCatching { BitmapFactory.decodeByteArray(image, 0, image.size) }.orNullLogged("MarkdownPreview")
     }
+    val alt = block.text.ifBlank { stringResource(dev.ninfenz.mobile.R.string.preview_image) }
     if (bitmap != null) {
         Image(
             bitmap = bitmap.asImageBitmap(),
-            contentDescription = block.text.ifBlank { stringResource(dev.ninfenz.mobile.R.string.preview_image) },
+            contentDescription = alt,
             modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp),
             contentScale = ContentScale.Fit
+        )
+    } else {
+        // D5：解不出的图不能变成空白——给可读的兜底（TalkBack 也读得到 alt）。
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.preview_image_broken, alt),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                .padding(NfSpacing.s)
+                .testTag("image_broken")
         )
     }
 }
@@ -202,7 +217,8 @@ private fun MarkdownTable(rows: List<PdfMarkdown.Block>) {
                     .background(
                         if (header) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant
                     )
-                    .padding(vertical = 4.dp, horizontal = 8.dp),
+                    .padding(vertical = 4.dp, horizontal = 8.dp)
+                    .semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
