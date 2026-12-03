@@ -1,8 +1,8 @@
 package dev.ninfenz.mobile.model
 
 /**
- * C8 命令面板目录：22 个动作（其中 2 个审计/Pro 门禁内），
- * 非审计构建下也有 20 个高频动作可键盘完成。
+ * C8 命令面板目录：24 个动作（其中 3 个 auditOnly），
+ * 非审计构建下仍有 21 个高频动作可键盘完成。
  */
 object CommandCatalog {
     data class Spec(val id: String, val auditOnly: Boolean = false)
