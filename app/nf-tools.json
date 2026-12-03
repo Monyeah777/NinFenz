@@ -1579,9 +1579,10 @@
       "name": "quick-assemble",
       "documented": true,
       "request_fields": [
-        "draft"
+        "draft",
+        "inputs"
       ],
-      "request": "`draft`: nf-draft/1",
+      "request": "`draft`: nf-draft/1, `inputs?`: {slot: str}（覆盖按块直填；未知槽位 → 2）",
       "result": "`{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎）",
       "exit": "草稿/投影/装配失败 → 1/2/3",
       "side_effect": "none",
@@ -2116,5 +2117,5 @@
       ]
     }
   ],
-  "digest": "86906b2897dbe5d82d03eb6753548c460d4502098fef2747a80508b23ef63512"
+  "digest": "03ab47b0ec1d27c1fb7b81275c592d8eb0d28e9f40d1e3f8e60c0870f5c87ea8"
 }

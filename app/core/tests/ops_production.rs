@@ -454,3 +454,36 @@ fn export_preset_report_and_course_platform_sets() {
         assert!(platform.contains(&want), "{preset}: {platform:?}");
     }
 }
+
+#[test]
+fn quick_assemble_accepts_explicit_slot_inputs() {
+    let draft = draft_from("第一段。\n\n第二段。\n");
+    let auto = run_ok("quick-assemble", &json!({"draft": draft}));
+    let slots: Vec<String> = auto["spec"]["slots"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["id"].as_str().unwrap().to_string())
+        .collect();
+    assert!(!slots.is_empty());
+    let out = run_ok(
+        "quick-assemble",
+        &json!({"draft": draft, "inputs": {slots[0].clone(): "填槽后的第一段"}}),
+    );
+    assert!(
+        out["markdown"].as_str().unwrap().contains("填槽后的第一段"),
+        "{}",
+        out["markdown"]
+    );
+}
+
+#[test]
+fn quick_assemble_rejects_unknown_slot_input() {
+    let draft = draft_from("正文。\n");
+    run_err(
+        "quick-assemble",
+        &json!({"draft": draft, "inputs": {"SLT-99": "x"}}),
+        2,
+        "NF-E-003",
+    );
+}

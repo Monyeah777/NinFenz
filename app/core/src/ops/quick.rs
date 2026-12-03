@@ -47,6 +47,21 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
     for (i, slot) in slot_ids.iter().enumerate() {
         inputs.insert(slot.clone(), json!(texts.get(i).cloned().unwrap_or_default()));
     }
+    // B2：显式槽位值优先于「按块顺序直填」；未知槽位直接报错，不静默吞掉。
+    if let Some(explicit) = req.get("inputs") {
+        let Some(map) = explicit.as_object() else {
+            return Err(usage("inputs 必须是 object"));
+        };
+        for (slot, value) in map {
+            if !slot_ids.iter().any(|id| id == slot) {
+                return Err(usage(format!("inputs.{slot} 不在投影出的槽位里")));
+            }
+            let Some(text) = value.as_str() else {
+                return Err(usage(format!("inputs.{slot} 必须是 string")));
+            };
+            inputs.insert(slot.clone(), json!(text));
+        }
+    }
 
     let (exit, mut result) = crate::ops::assemble::assemble(&json!({
         "plan": plan.clone(), "spec": spec.clone(), "inputs": inputs

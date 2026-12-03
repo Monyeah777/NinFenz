@@ -89,8 +89,16 @@ class DraftStore(
         return result
     }
 
-    suspend fun assemble(draft: JsonObject): JsonObject =
-        call("quick-assemble", buildJsonObject { put("draft", draft) })
+    suspend fun assemble(draft: JsonObject, inputs: Map<String, String>? = null): JsonObject =
+        call(
+            "quick-assemble",
+            buildJsonObject {
+                put("draft", draft)
+                if (!inputs.isNullOrEmpty()) {
+                    put("inputs", buildJsonObject { inputs.forEach { (k, v) -> put(k, v) } })
+                }
+            }
+        )
 
     /** 规则型大纲建议（不联网、不调模型）。 */
     suspend fun suggestOutline(draft: JsonObject, maxSections: Int = 8): JsonObject =

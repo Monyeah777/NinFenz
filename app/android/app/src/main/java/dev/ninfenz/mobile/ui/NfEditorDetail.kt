@@ -469,7 +469,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assemblyBusy = true
                             assemblyError = null
                             assemblyNotice = null
-                            val (markdown, failed) = session.assemblePreview()
+                            val slotValues = slotFills?.fills
+                                ?.filter { it.text.isNotBlank() }
+                                ?.associate { it.slotId to it.text }
+                            val (markdown, failed) = session.assemblePreview(slotValues)
                             assemblyMarkdown = markdown
                             assemblyError = failed
                             assemblyBusy = false

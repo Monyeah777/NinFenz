@@ -49,7 +49,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `reader-render` | `draft`: nf-draft/1 | `nf-reader/1`（目录+块+统计；只读） | 草稿非法 → 3 |
 | `series-plan` | `title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`） | `nf-series/1`（jobs 全 queued；只产计划不执行） | 空/超 1000 条/values 非字符串 → 2（NF-E-003） |
 | `export-preset` | `draft`: nf-draft/1, `preset?`: longform/report/course, `out_dir` | `{schema:nf-export-preset/1, preset, files[], platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform） | 未知预设/空装配 → 2；草稿非法 → 3；单格式失败逐项记 failed 不中断 |
-| `quick-assemble` | `draft`: nf-draft/1 | `{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎） | 草稿/投影/装配失败 → 1/2/3 |
+| `quick-assemble` | `draft`: nf-draft/1, `inputs?`: {slot: str}（覆盖按块直填；未知槽位 → 2） | `{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎） | 草稿/投影/装配失败 → 1/2/3 |
 | `suggestion-apply` | `draft`: nf-draft/1, `suggestion`: nf-suggestion/1 | `nf-draft/1`（新 digest） | 目标草稿不一致/块不存在/删到空 → 2；schema 非法 → 3 |
 | `protocol-validate` | `pack`: nf-protocol-pack/1 | `nf-validate-report/1` | 结构/引用 → 1 |
 | `protocol-render` | `pack`, `values`: {field_id: value} | `{clauses:[{id, text}], warnings:[...]}` | 缺必填 → NF-PRT-003 (1)；未知占位符 → NF-PRT-004 (1)；规则不满足 → NF-PRT-005 语义（1） |

@@ -260,8 +260,8 @@ class DraftEditorSession(
     // ---- B1 成品：装配预览 + 导出（失败不丢草稿）----
 
     /** 装配当前草稿为 Markdown；返回 (markdown, 错误文案)。 */
-    suspend fun assemblePreview(): Pair<String?, String?> = try {
-        val result = store.assemble(draft)
+    suspend fun assemblePreview(slotValues: Map<String, String>? = null): Pair<String?, String?> = try {
+        val result = store.assemble(draft, slotValues)
         val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull
         if (markdown.isNullOrBlank()) Pair(null, "成品为空") else Pair(markdown, null)
     } catch (t: Throwable) {
