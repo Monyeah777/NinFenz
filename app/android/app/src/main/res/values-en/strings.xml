@@ -2087,4 +2087,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="variant_compare_close">Close comparison</string>
     <string name="variant_export">Export</string>
     <string name="variant_exported">Exported: %1$s</string>
+    <string name="quality_auto_fix">Quick fix (terms/dupes)</string>
+    <string name="quality_fixed">Fixed %1$d place(s) (undoable)</string>
+    <string name="quality_no_fix">Nothing auto-fixable</string>
 </resources>

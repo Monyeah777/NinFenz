@@ -503,6 +503,23 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         scrollTarget = blockId
                         pane = EditorPane.BODY
                     },
+                    onAutoFix = {
+                        val changed = session.applyQualityFix(selectedStyle)
+                        qualityError = null
+                        qualityNotice = if (changed > 0) {
+                            context.getString(R.string.quality_fixed, changed)
+                        } else {
+                            context.getString(R.string.quality_no_fix)
+                        }
+                        if (changed > 0) {
+                            scope.launch {
+                                session.flush()
+                                val (issues, failed) = session.qualityCheck(selectedStyle)
+                                qualityIssues = issues
+                                qualityError = failed
+                            }
+                        }
+                    },
                     onSaveStyle = { profile ->
                         scope.launch {
                             val saved = runCatching {

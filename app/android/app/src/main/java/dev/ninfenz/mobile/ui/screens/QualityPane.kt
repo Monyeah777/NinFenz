@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,7 +52,8 @@ internal fun QualityPane(
     onSelect: (StyleProfile?) -> Unit,
     onCheck: () -> Unit,
     onSaveStyle: (StyleProfile) -> Unit,
-    onJump: (String) -> Unit = {}
+    onJump: (String) -> Unit = {},
+    onAutoFix: () -> Unit = {}
 ) {
     var styleMenu by remember { mutableStateOf(false) }
     var name by remember(selected) { mutableStateOf(selected?.name.orEmpty()) }
@@ -92,6 +94,11 @@ internal fun QualityPane(
                     )
                 }
             }
+            OutlinedButton(
+                onClick = onAutoFix,
+                enabled = !busy,
+                modifier = Modifier.height(48.dp).testTag("quality_auto_fix")
+            ) { Text(stringResource(R.string.quality_auto_fix)) }
             Button(
                 onClick = onCheck,
                 enabled = !busy,

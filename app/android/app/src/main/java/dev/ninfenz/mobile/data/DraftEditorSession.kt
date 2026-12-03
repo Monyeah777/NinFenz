@@ -348,6 +348,15 @@ class DraftEditorSession(
         Pair(emptyList(), t.message ?: t.javaClass.simpleName)
     }
 
+    /** B7 一键修：术语统一 + 去重复块；返回改动处数（0 = 没有可自动修的）。 */
+    fun applyQualityFix(style: StyleProfile?): Int {
+        val result = QualityAutoFix.apply(blockListOf(draft), style)
+        if (result.changed == 0) return 0
+        pushUndo(draft)
+        replaceBlocks(result.blocks)
+        return result.changed
+    }
+
     // ---- A5 行内建议：建议只读预览，采纳才经 suggestion-apply 落盘 ----
 
     fun suggest(

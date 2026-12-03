@@ -1,0 +1,47 @@
+package dev.ninfenz.mobile.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import dev.ninfenz.mobile.ui.screens.QualityPane
+import dev.ninfenz.mobile.ui.theme.NfTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w360dp-h640dp-xhdpi")
+class QualityPaneTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun autoFixButtonCallsBack() {
+        var fixed = 0
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = emptyList(),
+                    selected = null,
+                    issues = emptyList(),
+                    busy = false,
+                    error = null,
+                    notice = "已修 2 处（可撤销）",
+                    onSelect = {},
+                    onCheck = {},
+                    onSaveStyle = {},
+                    onAutoFix = { fixed++ }
+                )
+            }
+        }
+        compose.onNodeWithText("已修 2 处（可撤销）").assertIsDisplayed()
+        compose.onNodeWithTag("quality_auto_fix").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(1, fixed)
+    }
+}

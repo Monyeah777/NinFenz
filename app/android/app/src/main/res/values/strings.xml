@@ -2083,4 +2083,7 @@
     <string name="variant_compare_close">关闭对比</string>
     <string name="variant_export">导出</string>
     <string name="variant_exported">已导出：%1$s</string>
+    <string name="quality_auto_fix">一键修（术语/重复）</string>
+    <string name="quality_fixed">已修 %1$d 处（可撤销）</string>
+    <string name="quality_no_fix">没有可自动修的项</string>
 </resources>

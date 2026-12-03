@@ -1,0 +1,77 @@
+package dev.ninfenz.mobile.data
+
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class QualityAutoFixTest {
+    private fun block(id: String, type: String, text: String) = JsonObject(
+        buildMap {
+            put("id", JsonPrimitive(id))
+            put("type", JsonPrimitive(type))
+            put("text", JsonPrimitive(text))
+        }
+    )
+
+    private fun text(block: JsonObject) = (block["text"] as JsonPrimitive).content
+
+    private val style = StyleProfile(
+        id = "s1",
+        name = "风格",
+        glossary = listOf("主角" to listOf("男主", "主人公"))
+    )
+
+    @Test
+    fun unifiesGlossaryAliases() {
+        val blocks = listOf(
+            block("b_01", "paragraph", "男主走进酒馆，主人公坐下。"),
+            block("b_02", "paragraph", "配角看着男主。")
+        )
+        val result = QualityAutoFix.apply(blocks, style)
+        assertEquals(3, result.termFixes)
+        assertEquals(0, result.duplicatesRemoved)
+        assertEquals("主角走进酒馆，主角坐下。", text(result.blocks[0]))
+        assertEquals("配角看着主角。", text(result.blocks[1]))
+    }
+
+    @Test
+    fun removesDuplicateBodyBlocksButKeepsHeadings() {
+        val long = "这一段足够长，用来触发重复判定，长度超过二十个字。"
+        val blocks = listOf(
+            block("b_01", "heading", "同标题"),
+            block("b_02", "heading", "同标题"),
+            block("b_03", "paragraph", long),
+            block("b_04", "paragraph", long + "  ")
+        )
+        val result = QualityAutoFix.apply(blocks, null)
+        assertEquals(1, result.duplicatesRemoved)
+        assertEquals(3, result.blocks.size)
+        assertEquals("b_01", (result.blocks[0]["id"] as JsonPrimitive).content)
+        assertEquals("b_02", (result.blocks[1]["id"] as JsonPrimitive).content)
+    }
+
+    @Test
+    fun shortTextAndHeadingsAreNotDeduped() {
+        val blocks = listOf(
+            block("b_01", "paragraph", "短"),
+            block("b_02", "paragraph", "短")
+        )
+        val result = QualityAutoFix.apply(blocks, null)
+        assertEquals(0, result.changed)
+        assertEquals(2, result.blocks.size)
+    }
+
+    @Test
+    fun noGlossaryMeansOnlyDedupe() {
+        val long = "另一段同样足够长的正文，用于确认没有风格档案时也能去重。"
+        val result = QualityAutoFix.apply(
+            listOf(block("b_01", "paragraph", long), block("b_02", "paragraph", long)),
+            StyleProfile(id = "s2", name = "无术语")
+        )
+        assertEquals(1, result.duplicatesRemoved)
+        assertEquals(0, result.termFixes)
+        assertTrue(result.changed == 1)
+    }
+}
