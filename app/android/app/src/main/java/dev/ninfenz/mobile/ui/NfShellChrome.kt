@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.ui.shell.Detail
+import dev.ninfenz.mobile.ui.shell.ModePolicy
 import dev.ninfenz.mobile.ui.shell.TopDestination
 import dev.ninfenz.mobile.ui.theme.NfLayout
 import dev.ninfenz.mobile.ui.theme.NfMotion
@@ -66,13 +67,19 @@ internal fun NfShellFrame(host: NfShellHost) {
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (compact && host.shell.detail == null) {
-                NfBottomBar(host.shell.destination) { host.select(it) }
+                NfBottomBar(
+                    current = ModePolicy.fallback(host.appMode, host.shell.destination),
+                    destinations = ModePolicy.destinations(host.appMode)
+                ) { host.select(it) }
             }
         },
     ) { padding ->
         Row(modifier = Modifier.fillMaxSize()) {
             if (!compact) {
-                NfRail(host.shell.destination) { host.select(it) }
+                NfRail(
+                    current = ModePolicy.fallback(host.appMode, host.shell.destination),
+                    destinations = ModePolicy.destinations(host.appMode)
+                ) { host.select(it) }
             }
             Box(modifier = Modifier.weight(1f).padding(padding)) {
                 Crossfade(
@@ -118,21 +125,19 @@ internal fun NfShellRoot(host: NfShellHost) {
     NfShellFrame(host)
 }
 
-private val bottomDestinations = listOf(
-    TopDestination.LIBRARY,
-    TopDestination.FLOW,
-    TopDestination.ME
-)
-
 @Composable
 private fun NfDestinationIcon(destination: TopDestination) {
     Icon(destinationIcon(destination), contentDescription = null)
 }
 
 @Composable
-private fun NfBottomBar(current: TopDestination, onSelect: (TopDestination) -> Unit) {
+private fun NfBottomBar(
+    current: TopDestination,
+    destinations: List<TopDestination>,
+    onSelect: (TopDestination) -> Unit
+) {
     NavigationBar {
-        bottomDestinations.forEach { destination ->
+        destinations.forEach { destination ->
             NavigationBarItem(
                 selected = destination == current,
                 onClick = { onSelect(destination) },
@@ -144,9 +149,13 @@ private fun NfBottomBar(current: TopDestination, onSelect: (TopDestination) -> U
 }
 
 @Composable
-private fun NfRail(current: TopDestination, onSelect: (TopDestination) -> Unit) {
+private fun NfRail(
+    current: TopDestination,
+    destinations: List<TopDestination>,
+    onSelect: (TopDestination) -> Unit
+) {
     NavigationRail {
-        bottomDestinations.forEach { destination ->
+        destinations.forEach { destination ->
             NavigationRailItem(
                 selected = destination == current,
                 onClick = { onSelect(destination) },

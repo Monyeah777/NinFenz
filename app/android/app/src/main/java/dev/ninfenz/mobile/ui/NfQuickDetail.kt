@@ -59,6 +59,10 @@ internal fun NfQuickDetail(host: NfShellHost) {
                 AppMode.EXPERT -> AppMode.QUICK
             }
             prefs.appMode = mode
+            host.appMode = mode
+            if (dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(mode, host.shell.destination) != host.shell.destination) {
+                host.select(dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(mode, host.shell.destination))
+            }
         },
         onBack = { host.back() }
     )

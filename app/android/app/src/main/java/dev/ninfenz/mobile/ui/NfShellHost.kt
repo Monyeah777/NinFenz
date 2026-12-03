@@ -99,6 +99,7 @@ internal class NfShellHost(
     var demoTried by mutableStateOf(false)
     var abi by mutableStateOf<String?>(null)
 
+    var appMode by mutableStateOf(prefs.appMode)
     var themeMode: ThemeMode = ThemeMode.SYSTEM
     var onThemeMode: (ThemeMode) -> Unit = {}
     var languageMode: LanguageMode = LanguageMode.SYSTEM
@@ -147,6 +148,19 @@ internal class NfShellHost(
         storageText = humanSize(size)
         nativeReady = diag?.nativeReady == true
         abi = diag?.abiVersion
+        autoSeedIfNeeded()
+    }
+
+    /** 自动补装：升级安装时旧数据还在，onboarding 不会再出现，需要主动比对版本。每次进程只查一次。 */
+    private var autoSeedChecked = false
+
+    private fun autoSeedIfNeeded() {
+        if (autoSeedChecked || seeding) return
+        autoSeedChecked = true
+        val expected = seeder.expectedVersion() ?: return
+        val installed = runCatching { packStore.scan().packs.any { it.id == "creator-pack" && it.version == expected } }
+            .orNullLogged("NfShellHost") ?: return
+        if (!installed) runSeed()
     }
 
     fun runSeed() {

@@ -29,7 +29,7 @@ class ShellSizeMatrixTest {
 
     private fun renderAndAssert(compose: ComposeContentTestRule) {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val prefs = AppPrefs(context).apply { onboardingDone = true }
+        val prefs = AppPrefs(context).apply { onboardingDone = true; appMode = dev.ninfenz.mobile.data.AppMode.STUDIO }
         compose.setContent { NfTheme { NfMobileApp(prefs, ThemeMode.SYSTEM, {}) } }
         compose.waitForIdle()
         assertTrue(compose.onAllNodesWithText("库").fetchSemanticsNodes().isNotEmpty())

@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 
 private fun prefsForTest(): AppPrefs {
     val context = ApplicationProvider.getApplicationContext<Context>()
-    return AppPrefs(context).apply { onboardingDone = true }
+    return AppPrefs(context).apply { onboardingDone = true; appMode = dev.ninfenz.mobile.data.AppMode.STUDIO }
 }
 
 private fun assertThreeDestinations(compose: androidx.compose.ui.test.junit4.ComposeContentTestRule) {
