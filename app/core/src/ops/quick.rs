@@ -36,12 +36,19 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
         .and_then(|v| v.as_array())
         .map(|a| a.iter().filter_map(|s| s.get("id").and_then(|v| v.as_str()).map(|s| s.to_string())).collect())
         .unwrap_or_default();
+    // A11：非 heading 块按类型渲染成 markdown 片段再进槽位。
+    // list/code/table/json 仍交原文，由 assemble 的「槽位 kind 渲染」负责（避免二次包裹）；
+    // quote/divider/math/diagram/image 的槽位 kind 是 text，必须在这里先渲染，否则会退化成段落。
     let texts: Vec<String> = draft
         .get("blocks")
         .and_then(|v| v.as_array())
         .map(|a| a.iter().filter_map(|b| {
             let ty = b.get("type").and_then(|v| v.as_str()).unwrap_or("paragraph");
-            if ty == "heading" { None } else { b.get("text").and_then(|v| v.as_str()).map(|s| s.to_string()) }
+            if ty == "heading" {
+                None
+            } else {
+                b.get("text").and_then(|v| v.as_str()).map(|t| text_slot_markdown(ty, t))
+            }
         }).collect())
         .unwrap_or_default();
     for (i, slot) in slot_ids.iter().enumerate() {
@@ -75,4 +82,43 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
     result["spec"] = spec;
     result["plan"] = plan;
     Ok((0, result))
+}
+
+
+/// 槽位 kind 为 text 的块类型：把块渲染成 markdown，而不是把纯文本塞进段落。
+/// 无法安全渲染的类型一律保留原 text（不丢内容优先）。
+fn text_slot_markdown(ty: &str, text: &str) -> String {
+    match ty {
+        "quote" => text
+            .split('\n')
+            .map(|line| {
+                let t = line.trim();
+                if t.is_empty() { ">".to_string() } else { format!("> {t}") }
+            })
+            .collect::<Vec<_>>()
+            .join("\n"),
+        "divider" => "---".to_string(),
+        "math" => {
+            let body = text.trim();
+            if body.is_empty() || body.contains("$$") {
+                text.to_string()
+            } else {
+                format!("$$\n{body}\n$$")
+            }
+        }
+        "diagram" => fenced("mermaid", text),
+        // image 的 text 本身就是 data URI markdown 或 alt；不凭空生成图片。
+        _ => text.to_string(),
+    }
+}
+
+/// 围栏长度至少比正文里最长的反引号串长 1（与 assemble 的 code 槽位同一策略）。
+fn fenced(lang: &str, value: &str) -> String {
+    let mut max_run = 0usize;
+    let mut run = 0usize;
+    for ch in value.chars() {
+        if ch == '\u{60}' { run += 1; max_run = max_run.max(run); } else { run = 0; }
+    }
+    let fence = "\u{60}".repeat((max_run + 1).max(3));
+    format!("{fence}{lang}\n{value}\n{fence}")
 }
