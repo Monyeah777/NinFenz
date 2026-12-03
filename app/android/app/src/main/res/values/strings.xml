@@ -1946,4 +1946,6 @@
     <string name="assembly_fill_empty">没有可自动填的槽</string>
     <string name="assembly_fill_insert">把填槽结果插入草稿</string>
     <string name="assembly_fill_ok">达到 80% 自动填槽线</string>
+    <string name="assembly_section_recompute">只重算这节：%1$s</string>
+    <string name="assembly_section_result">重算结果</string>
 </resources>

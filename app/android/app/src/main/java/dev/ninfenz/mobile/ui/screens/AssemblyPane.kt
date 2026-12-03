@@ -40,7 +40,10 @@ internal fun AssemblyPane(
     onExportPreset: (String) -> Unit = {},
     fills: dev.ninfenz.mobile.data.SlotFillResult? = null,
     onAutoFill: () -> Unit = {},
-    onInsertFills: () -> Unit = {}
+    onInsertFills: () -> Unit = {},
+    sections: List<Pair<String, String>> = emptyList(),
+    sectionResult: String? = null,
+    onRecomputeSection: (String) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -80,6 +83,19 @@ internal fun AssemblyPane(
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
             Text(stringResource(R.string.assembly_pane_export))
+        }
+        sections.take(6).forEach { (id, title) ->
+            TextButton(
+                onClick = { onRecomputeSection(id) },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) {
+                Text(stringResource(R.string.assembly_section_recompute, title))
+            }
+        }
+        sectionResult?.let { text ->
+            Text(stringResource(R.string.assembly_section_result), style = NfType.itemTitle)
+            Text(text, style = NfType.body)
         }
         TextButton(
             onClick = onAutoFill,

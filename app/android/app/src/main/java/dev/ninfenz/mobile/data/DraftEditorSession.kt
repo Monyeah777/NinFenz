@@ -517,6 +517,18 @@ class DraftEditorSession(
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
 
+    /** B3：当前草稿投影出的章节（id/title），供「只重算这节」选择。 */
+    suspend fun sectionOptions(): List<Pair<String, String>> = try {
+        val spec = store.draftToSpec(draft)
+        (spec["sections"] as? JsonArray)?.mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
+            val id = o["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            id to (o["title"]?.jsonPrimitive?.contentOrNull ?: id)
+        } ?: emptyList()
+    } catch (t: Throwable) {
+        emptyList()
+    }
+
     private fun setOutline(next: List<OutlineItem>) {
         if (next == outlineItems) return
         outlineItems = next

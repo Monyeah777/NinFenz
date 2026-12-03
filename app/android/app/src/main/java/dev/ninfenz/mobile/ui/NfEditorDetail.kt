@@ -79,6 +79,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var assemblyNotice by remember { mutableStateOf<String?>(null) }
     var assemblyError by remember { mutableStateOf<String?>(null) }
     var slotFills by remember { mutableStateOf<SlotFillResult?>(null) }
+    var sectionOptions by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
+    var sectionResult by remember { mutableStateOf<String?>(null) }
     val exportsDir = remember { File(host.context.filesDir, "exports") }
     val styleStore = remember { StyleStore(host.context.filesDir) }
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
@@ -472,8 +474,24 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             val slotValues = slotFills?.fills
                                 ?.filter { it.text.isNotBlank() }
                                 ?.associate { it.slotId to it.text }
+                            sectionOptions = session.sectionOptions()
                             val (markdown, failed) = session.assemblePreview(slotValues)
                             assemblyMarkdown = markdown
+                            assemblyError = failed
+                            assemblyBusy = false
+                        }
+                    },
+                    sections = sectionOptions,
+                    sectionResult = sectionResult,
+                    onRecomputeSection = { sectionId ->
+                        scope.launch {
+                            assemblyBusy = true
+                            assemblyError = null
+                            val slots = slotFills?.fills
+                                ?.filter { it.text.isNotBlank() }
+                                ?.associate { it.slotId to it.text }
+                            val (markdown, failed) = session.assembleSection(sectionId, slots)
+                            sectionResult = markdown
                             assemblyError = failed
                             assemblyBusy = false
                         }

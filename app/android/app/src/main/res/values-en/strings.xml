@@ -1950,4 +1950,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_fill_empty">No slots to auto-fill</string>
     <string name="assembly_fill_insert">Insert fill results into draft</string>
     <string name="assembly_fill_ok">Meets the 80% auto-fill bar</string>
+    <string name="assembly_section_recompute">Recompute section: %1$s</string>
+    <string name="assembly_section_result">Recomputed result</string>
 </resources>
