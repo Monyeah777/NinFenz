@@ -34,6 +34,15 @@ class AssetImageResolverTest {
     }
 
     @Test
+    fun emptyBytesAreRejected() {
+        val store = store()
+        val (asset, _) = store.putBytes("空图.png", "image/png", ByteArray(0))
+        val (markdown, failed) = AssetImageResolver.embed(store, asset)
+        assertNull(markdown)
+        assertTrue(failed!!.contains("为空"))
+    }
+
+    @Test
     fun exactlyLimitBytesIsAllowed() {
         val store = store()
         val bytes = ByteArray(AssetImageResolver.MAX_EMBED_BYTES)

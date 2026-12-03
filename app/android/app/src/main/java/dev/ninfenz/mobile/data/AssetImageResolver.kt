@@ -20,6 +20,7 @@ object AssetImageResolver {
     fun embed(store: AssetStore, asset: Asset): Pair<String?, String?> {
         if (asset.kind != "image") return Pair(null, "不是图片素材")
         val bytes = store.bytes(asset.id) ?: return Pair(null, "图片数据缺失")
+        if (bytes.isEmpty()) return Pair(null, "图片数据为空")
         if (bytes.size > MAX_EMBED_BYTES) {
             return Pair(null, "图片过大（${bytes.size / 1024}KB > 512KB），请压缩或改用引用插入")
         }
