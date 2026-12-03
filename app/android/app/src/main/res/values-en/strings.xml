@@ -1936,4 +1936,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assets_delete_confirm">Delete asset "%1$s"? Its blob may be removed and cannot be recovered.</string>
     <string name="assets_referenced_warning">This asset is still referenced by drafts; deleting leaves dangling references.</string>
     <string name="find_case_sensitive">Match case</string>
+    <string name="series_pane">Series</string>
+    <string name="series_hint">Run the series job by job; one failure does not block the rest, rerun only fills gaps.</string>
+    <string name="series_empty">No series yet</string>
+    <string name="series_run">Run</string>
+    <string name="series_jobs">%1$d jobs</string>
+    <string name="series_result">%1$d done · %2$d failed · %3$d skipped</string>
 </resources>

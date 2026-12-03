@@ -1932,4 +1932,10 @@
     <string name="assets_delete_confirm">删除素材「%1$s」？原文 blob 可能一并清理，不可恢复。</string>
     <string name="assets_referenced_warning">该素材仍被草稿引用：删除后引用会悬空。</string>
     <string name="find_case_sensitive">区分大小写</string>
+    <string name="series_pane">系列</string>
+    <string name="series_hint">按系列里的任务逐个产出；单份失败不影响其余，重跑只补未完成的。</string>
+    <string name="series_empty">还没有系列</string>
+    <string name="series_run">跑一遍</string>
+    <string name="series_jobs">%1$d 个任务</string>
+    <string name="series_result">完成 %1$d · 失败 %2$d · 跳过 %3$d</string>
 </resources>

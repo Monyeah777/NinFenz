@@ -28,6 +28,8 @@ import dev.ninfenz.mobile.data.StyleProfile
 import dev.ninfenz.mobile.data.SuggestAction
 import dev.ninfenz.mobile.data.SuggestOutcome
 import dev.ninfenz.mobile.data.SuggestionDraft
+import dev.ninfenz.mobile.data.SeriesRunner
+import dev.ninfenz.mobile.data.SeriesStore
 import dev.ninfenz.mobile.data.StyleStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
@@ -35,6 +37,7 @@ import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
 import dev.ninfenz.mobile.ui.screens.AssetPane
 import dev.ninfenz.mobile.ui.screens.FindPane
 import dev.ninfenz.mobile.ui.screens.QualityPane
+import dev.ninfenz.mobile.ui.screens.SeriesPane
 import dev.ninfenz.mobile.ui.screens.SuggestPane
 import dev.ninfenz.mobile.ui.screens.VersionPane
 import dev.ninfenz.mobile.ui.screens.EditorPane
@@ -99,6 +102,12 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var assetList by remember { mutableStateOf(emptyList<Asset>()) }
     var assetNotice by remember { mutableStateOf<String?>(null) }
     var assetError by remember { mutableStateOf<String?>(null) }
+    val seriesStore = remember { SeriesStore(host.context.filesDir) }
+    val jobStore = remember { dev.ninfenz.mobile.data.JobStore(host.context.filesDir) }
+    var seriesList by remember { mutableStateOf(emptyList<SeriesStore.Series>()) }
+    var seriesBusy by remember { mutableStateOf(false) }
+    var seriesNotice by remember { mutableStateOf<String?>(null) }
+    var seriesError by remember { mutableStateOf<String?>(null) }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
     val savedText = stringResource(R.string.outline_saved)
 
@@ -146,6 +155,13 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                 versionDiff = null
                 versionDiffTarget = null
                 if (next == EditorPane.VERSIONS) versionList = session.versions()
+                if (next == EditorPane.SERIES) {
+                    scope.launch {
+                        seriesList = withContext(Dispatchers.IO) { seriesStore.list() }
+                        seriesNotice = null
+                        seriesError = null
+                    }
+                }
                 if (next == EditorPane.ASSETS) {
                     scope.launch {
                         assetList = withContext(Dispatchers.IO) { assetStore.list() }
@@ -195,6 +211,35 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         } else {
                             outlineError = null
                             outlineNotice = null
+                        }
+                    }
+                )
+            },
+            seriesPane = {
+                SeriesPane(
+                    series = seriesList,
+                    busy = seriesBusy,
+                    notice = seriesNotice,
+                    error = seriesError,
+                    onRun = { item ->
+                        scope.launch {
+                            seriesBusy = true
+                            seriesError = null
+                            seriesNotice = null
+                            val jobIds = (item.json["jobs"] as? kotlinx.serialization.json.JsonArray)
+                                ?.mapNotNull { job ->
+                                    (job as? kotlinx.serialization.json.JsonObject)
+                                        ?.get("id")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                                } ?: emptyList()
+                            val summary = SeriesRunner(jobStore).run(jobIds) { jobId ->
+                                val (_, failed) = session.exportMarkdown(File(exportsDir, "series/$jobId"))
+                                if (failed != null) error(failed)
+                            }
+                            seriesNotice = context.getString(
+                                R.string.series_result,
+                                summary.done, summary.failed, summary.skipped
+                            )
+                            seriesBusy = false
                         }
                     }
                 )

@@ -1,0 +1,69 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.SeriesStore
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+
+/** B5 系列面板：列出系列与任务数，逐个跑（失败隔离、断点续跑由 SeriesRunner 保证）。 */
+@Composable
+internal fun SeriesPane(
+    series: List<SeriesStore.Series>,
+    busy: Boolean,
+    notice: String?,
+    error: String?,
+    onRun: (SeriesStore.Series) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NfSpacing.page, vertical = NfSpacing.m)
+            .testTag("series_pane"),
+        verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+    ) {
+        Text(stringResource(R.string.series_hint), style = NfType.meta)
+        error?.let { Notice(it, Tone.ERROR) }
+        notice?.let { Notice(it, Tone.INFO) }
+        if (series.isEmpty()) {
+            Text(
+                stringResource(R.string.series_empty),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            return@Column
+        }
+        series.forEach { item ->
+            Column(modifier = Modifier.fillMaxWidth().testTag("series_${item.id}")) {
+                Text(item.title, style = NfType.itemTitle)
+                Text(
+                    stringResource(R.string.series_jobs, item.jobs),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Button(
+                    onClick = { onRun(item) },
+                    enabled = !busy && item.jobs > 0,
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                ) { Text(stringResource(R.string.series_run)) }
+            }
+        }
+    }
+}

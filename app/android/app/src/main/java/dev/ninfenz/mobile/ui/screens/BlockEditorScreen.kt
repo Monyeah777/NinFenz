@@ -61,7 +61,7 @@ import dev.ninfenz.mobile.ui.theme.NfSpacing
 import kotlinx.serialization.json.JsonObject
 
 /** 编辑器内的三个面板：正文 / 大纲 / 变体。 */
-enum class EditorPane { BODY, OUTLINE, VARIANTS, ASSEMBLY, FIND, QUALITY, SUGGEST, VERSIONS, ASSETS }
+enum class EditorPane { BODY, OUTLINE, VARIANTS, ASSEMBLY, FIND, QUALITY, SUGGEST, VERSIONS, ASSETS, SERIES }
 
 /** nf-draft/1 支持的 10 种块类型（顺序即斜杠命令顺序）。 */
 object BlockTypes {
@@ -114,6 +114,7 @@ fun BlockEditorScreen(
     suggestPane: @Composable () -> Unit = {},
     versionsPane: @Composable () -> Unit = {},
     assetsPane: @Composable () -> Unit = {},
+    seriesPane: @Composable () -> Unit = {},
     scrollToBlockId: String? = null,
     onScrollConsumed: () -> Unit = {}
 ) {
@@ -211,6 +212,12 @@ fun BlockEditorScreen(
                                 onClick = { paneMenu = false; onPaneChange(EditorPane.ASSETS) }
                             )
                         }
+                        if (pane != EditorPane.SERIES) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.series_pane)) },
+                                onClick = { paneMenu = false; onPaneChange(EditorPane.SERIES) }
+                            )
+                        }
                     }
                 }
             }
@@ -225,6 +232,7 @@ fun BlockEditorScreen(
             EditorPane.SUGGEST -> suggestPane()
             EditorPane.VERSIONS -> versionsPane()
             EditorPane.ASSETS -> assetsPane()
+            EditorPane.SERIES -> seriesPane()
             EditorPane.BODY -> LazyColumn(
             state = listState,
             modifier = Modifier
