@@ -2137,4 +2137,9 @@
     <string name="series_job_reset_done">已重置为排队：%1$s</string>
     <string name="reader_share_card_default_title">阅读摘录</string>
     <string name="series_job_attempts">已重试 %1$d 次</string>
+    <string name="job_state_queued">排队中</string>
+    <string name="job_state_running">运行中</string>
+    <string name="job_state_done">已完成</string>
+    <string name="job_state_failed">失败</string>
+    <string name="job_state_paused">已暂停</string>
 </resources>

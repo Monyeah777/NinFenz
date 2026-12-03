@@ -2141,4 +2141,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_job_reset_done">Reset to queued: %1$s</string>
     <string name="reader_share_card_default_title">Reading excerpt</string>
     <string name="series_job_attempts">Retried %1$d time(s)</string>
+    <string name="job_state_queued">Queued</string>
+    <string name="job_state_running">Running</string>
+    <string name="job_state_done">Done</string>
+    <string name="job_state_failed">Failed</string>
+    <string name="job_state_paused">Paused</string>
 </resources>
