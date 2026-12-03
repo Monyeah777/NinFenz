@@ -2,7 +2,11 @@ package dev.ninfenz.mobile.data
 
 import java.io.File
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -44,4 +48,32 @@ class RecipeStore(private val filesDir: File) {
     }
 
     fun delete(id: String): Boolean = File(dir(), "$id.json").delete()
+
+    companion object {
+        /** 组装一个最小可编译的 nf-recipe/1（引用既有 pack/graph/spec；不复制结构）。 */
+        fun build(
+            id: String,
+            title: String,
+            form: String,
+            packId: String,
+            packVersion: String,
+            graphId: String,
+            graphVersion: String,
+            specId: String,
+            specVersion: String,
+            presets: List<String> = listOf("longform")
+        ): JsonObject = buildJsonObject {
+            put("schema", "nf-recipe/1")
+            put("id", id)
+            put("version", "1.0.0")
+            put("title", title)
+            put("form", form)
+            put("refs", buildJsonObject {
+                put("pack", buildJsonObject { put("id", packId); put("version", packVersion) })
+                put("graph", buildJsonObject { put("id", graphId); put("version", graphVersion) })
+                put("spec", buildJsonObject { put("id", specId); put("version", specVersion) })
+            })
+            put("output_presets", JsonArray(presets.map { JsonPrimitive(it) }))
+        }
+    }
 }
