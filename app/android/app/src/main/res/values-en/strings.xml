@@ -2139,4 +2139,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_share_limit">Limit to 280 chars</string>
     <string name="series_job_reset">Reset to queued</string>
     <string name="series_job_reset_done">Reset to queued: %1$s</string>
+    <string name="reader_share_card_default_title">Reading excerpt</string>
 </resources>

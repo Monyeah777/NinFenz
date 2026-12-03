@@ -70,7 +70,8 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
             },
             onShareCard = {
                 val safe = ShareRedactor.redact(markdown ?: "")
-                val heading = MarkdownOutline.headings(safe).firstOrNull()?.title ?: "阅读摘录"
+                val heading = MarkdownOutline.headings(safe).firstOrNull()?.title
+                    ?: host.context.getString(dev.ninfenz.mobile.R.string.reader_share_card_default_title)
                 val card = ShareCardModel.from(safe, heading)
                 val file = ShareCardRenderer.render(host.context, card)
                 val intent = ShareExporter.shareFileIntent(host.context, file, "image/png", heading)
