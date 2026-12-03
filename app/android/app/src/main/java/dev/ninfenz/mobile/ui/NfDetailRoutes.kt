@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.ui.components.NfEmptyState
@@ -64,7 +65,20 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         is Detail.Flow -> NfFlowDetail(host, detail.id)
         is Detail.Assembly -> AssemblyScreen(onBack = host::back)
         is Detail.Recipe -> RecipeScreen(host.context.filesDir, onBack = host::back)
-        is Detail.ExportCenter -> ExportCenterScreen(host.context.filesDir, onBack = host::back)
+        is Detail.ExportCenter -> {
+            val recent by androidx.compose.runtime.produceState(
+                initialValue = emptyList<dev.ninfenz.mobile.data.JobStore.Job>()
+            ) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    dev.ninfenz.mobile.data.JobStore(host.context.filesDir).list()
+                }
+            }
+            ExportCenterScreen(
+                host.context.filesDir,
+                onBack = host::back,
+                recentExports = recent
+            )
+        }
         is Detail.Portable -> PortableScreen(host.context.filesDir, onBack = host::back)
         is Detail.UnifiedLibrary -> UnifiedLibraryScreen(
             host.context.filesDir,

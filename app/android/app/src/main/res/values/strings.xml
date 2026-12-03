@@ -2154,4 +2154,11 @@
     <string name="job_kind_series">系列任务</string>
     <string name="assembly_skipped_sep">、</string>
     <string name="assembly_skipped_more">等</string>
+    <string name="export_recent_title">最近导出</string>
+    <string name="export_recent_empty">还没有导出任务</string>
+    <string name="export_state_queued">排队中</string>
+    <string name="export_state_running">运行中</string>
+    <string name="export_state_paused">已暂停</string>
+    <string name="export_state_done">已完成</string>
+    <string name="export_state_failed">失败</string>
 </resources>

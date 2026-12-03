@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -12,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.core.CoreBridge
 import dev.ninfenz.mobile.core.CoreResponse
 import dev.ninfenz.mobile.data.ExportCenter
+import dev.ninfenz.mobile.data.JobStore
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import java.io.File
 import java.nio.file.Files
@@ -106,5 +108,49 @@ class ExportCenterScreenTest {
         compose.onAllNodesWithText("重导").onFirst().performScrollTo().performClick()
         compose.waitUntil(20_000) { bridge.calls == 2 }
         assertEquals(2, bridge.calls)
+    }
+
+    @Test
+    fun showsRecentExportsWithStateAndError() {
+        val (dir, bridge) = fixture()
+        val center = ExportCenter(dir, bridge, now = { 42L })
+        val jobs = listOf(
+            JobStore.Job(
+                "j_export_d_1700000002000", "failed", 0, "export",
+                buildJsonObject {
+                    put("id", "j_export_d_1700000002000")
+                    put("state", "failed")
+                    put("error", buildJsonObject {
+                        put("code", "NF-JOB-001")
+                        put("message", "导出未产出文件")
+                    })
+                }
+            ),
+            JobStore.Job(
+                "j_export_d_1700000001000", "done", 100, "export",
+                buildJsonObject { put("id", "j_export_d_1700000001000"); put("state", "done") }
+            ),
+            JobStore.Job(
+                "j_series_1700000003000", "done", 100, "series_item",
+                buildJsonObject { put("id", "j_series_1700000003000"); put("state", "done") }
+            )
+        )
+        compose.setContent {
+            NfTheme {
+                ExportCenterScreen(
+                    filesDir = dir,
+                    onBack = {},
+                    center = center,
+                    draftsOverride = emptyList(),
+                    recentExports = jobs
+                )
+            }
+        }
+        compose.onNodeWithText("最近导出").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("失败").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("导出未产出文件").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("已完成").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("recent_export_j_export_d_1700000002000").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("recent_export_j_series_1700000003000").assertDoesNotExist()
     }
 }
