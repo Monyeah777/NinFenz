@@ -15,8 +15,15 @@ class RecipeStoreTest {
     private fun recipe(id: String, title: String) = buildJsonObject {
         put("schema", "nf-recipe/1")
         put("id", id)
+        put("version", "1.0.0")
         put("title", title)
         put("form", "longform")
+        put("refs", buildJsonObject {
+            put("pack", buildJsonObject { put("id", "p"); put("version", "1.0.0") })
+            put("graph", buildJsonObject { put("id", "g"); put("version", "1.0.0") })
+            put("spec", buildJsonObject { put("id", "s"); put("version", "1.0.0") })
+        })
+        put("output_presets", kotlinx.serialization.json.JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive("md"))))
     }
 
     @Test
@@ -48,6 +55,18 @@ class RecipeStoreTest {
         assertEquals("demo-pack", refs["pack"]!!.jsonObject["id"]!!.jsonPrimitive.content)
         assertEquals("graph-demo", refs["graph"]!!.jsonObject["id"]!!.jsonPrimitive.content)
         assertEquals(2, json["output_presets"]!!.jsonArray.size)
+    }
+
+    @Test
+    fun saveRejectsInvalidRecipe() {
+        val dir = Files.createTempDirectory("nf-recipes-3").toFile()
+        val store = RecipeStore(dir)
+        val badId = buildJsonObject { put("id", "Bad_ID"); put("title", "t") }
+        assertTrue(runCatching { store.save(badId) }.isFailure)
+        val noTitle = buildJsonObject { put("id", "ok") }
+        assertTrue(runCatching { store.save(noTitle) }.isFailure)
+        val noRefs = buildJsonObject { put("id", "ok"); put("title", "t") }
+        assertTrue(runCatching { store.save(noRefs) }.isFailure)
     }
 
     @Test

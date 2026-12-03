@@ -37,6 +37,10 @@ class RecipeStore(private val filesDir: File) {
 
     fun save(json: JsonObject): Recipe {
         val id = json.textOrNull("id") ?: error("配方缺 id")
+        require(id.matches(Regex("^[a-z][a-z0-9-]{1,63}$"))) { "配方 id 不合法：$id" }
+        require(json.textOrNull("title")?.isNotBlank() == true) { "配方缺 title" }
+        require(json["refs"] != null) { "配方缺 refs" }
+        require(json["output_presets"] != null) { "配方缺 output_presets" }
         dir().mkdirs()
         AtomicFiles.writeText(File(dir(), "$id.json"), json.toString())
         return Recipe(
