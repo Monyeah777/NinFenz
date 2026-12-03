@@ -2103,4 +2103,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assets_tags_label">Tags (comma separated)</string>
     <string name="assets_tags_save">Save tags</string>
     <string name="assets_tags_saved">Tags saved: %1$s</string>
+    <string name="delivery_recipe_title">Assemble with a recipe</string>
+    <string name="delivery_recipe_applied">Assembled with recipe: %1$s</string>
+    <string name="delivery_recipe_pack_missing">Recipe references a Pack that is not installed: %1$s</string>
+    <string name="delivery_recipe_pack_missing_fix">Install that Pack first, or use a recipe that references an installed Pack</string>
 </resources>

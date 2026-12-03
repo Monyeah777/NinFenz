@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui.screens
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.AnnotatedString
 import dev.ninfenz.mobile.data.AuthorArtifacts
 import kotlinx.coroutines.launch
@@ -98,6 +99,7 @@ internal fun DeliveryUiState.SlotsStep() {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @androidx.compose.runtime.Composable
 internal fun DeliveryUiState.AssembleStep(current: AuthorArtifacts) {
+    val recipes = remember { dev.ninfenz.mobile.data.RecipeStore(context.filesDir).list() }
     DeliveryAssembleSection(
         DeliveryAssembleArgs(
             audit = audit,
@@ -123,7 +125,10 @@ internal fun DeliveryUiState.AssembleStep(current: AuthorArtifacts) {
             onValidate = { startValidate(current) },
             onShareFix = { r -> shareFixPrompt(r) },
             onSign = { checks -> signContract(checks) },
-            onGoValidate = { scope.launch { validateRequester.bringIntoView() } }
+            onGoValidate = { scope.launch { validateRequester.bringIntoView() } },
+            recipes = recipes,
+            recipeNote = recipeNote,
+            onApplyRecipe = { recipe -> scope.launch { compileWithRecipe(recipe) } }
         )
     )
 }

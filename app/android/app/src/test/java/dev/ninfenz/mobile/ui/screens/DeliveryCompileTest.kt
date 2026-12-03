@@ -146,6 +146,64 @@ class DeliveryCompileTest {
         assertTrue("draft 应已落盘", st.draftStore.loadPlan("p-1") != null)
     }
 
+    private fun recipeFor(pack: PackEntry, packId: String = pack.id): kotlinx.serialization.json.JsonObject {
+        val graph = dev.ninfenz.mobile.core.J.parseObject(
+            File(pack.dir, "pipeline/main.nfg.json").readText(), "graph"
+        )
+        val spec = dev.ninfenz.mobile.core.J.parseObject(
+            File(pack.dir, "spec/main.nfspec.json").readText(), "spec"
+        )
+        return dev.ninfenz.mobile.data.RecipeStore.build(
+            id = "rcp-test", title = "测试配方", form = "longform",
+            packId = packId, packVersion = pack.version, packTree = pack.tree,
+            graphId = graph.textOrGraph("id"), graphVersion = graph.textOrGraph("version"),
+            graphDigest = "a".repeat(64),
+            specId = spec.textOrGraph("id"), specVersion = spec.textOrGraph("version"),
+            specDigest = "b".repeat(64),
+            presets = listOf("longform")
+        )
+    }
+
+    private fun kotlinx.serialization.json.JsonObject.textOrGraph(key: String): String =
+        this[key]!!.let { (it as kotlinx.serialization.json.JsonPrimitive).content }
+
+    @Test
+    fun recipeCompileFindsInstalledPackAndAppliesPlan() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val pack = pack()
+        val target = File(ctx.filesDir, "library/packs/" + pack.id + "/" + pack.version)
+        pack.dir.copyRecursively(target, overwrite = true)
+        val recipe = recipeFor(pack)
+        val fake = FakeCoreBridge()
+            .enqueue(CoreResponse.ok(dev.ninfenz.mobile.core.J.parseObject(planJson(), "plan")))
+            .enqueue(CoreResponse.ok(registry()))
+            .enqueue(CoreResponse.ok(buildJsonObject { put("schema", "nf-module-recall/1") }))
+        val st = state(fake)
+
+        runBlocking {
+            st.compileWithRecipe(dev.ninfenz.mobile.data.RecipeStore.Recipe("rcp-test", "测试配方", "longform", recipe))
+        }
+
+        assertNotNull("按配方装配后应有 plan", st.plan)
+        assertNull(st.error)
+        assertNotNull("应有配方提示", st.recipeNote)
+        assertEquals("recipe-compile", fake.calls.first().first)
+        assertEquals("测试配方", st.recipeNote!!.substringAfter("："))
+    }
+
+    @Test
+    fun recipeWithMissingPackFailsWithClearError() {
+        val fake = FakeCoreBridge()
+        val st = state(fake)
+        val recipe = recipeFor(pack(), packId = "not-installed")
+        runBlocking {
+            st.compileWithRecipe(dev.ninfenz.mobile.data.RecipeStore.Recipe("rcp-test", "测试配方", "longform", recipe))
+        }
+        assertNull(st.plan)
+        assertEquals("NF-E-005", st.error?.code)
+        assertTrue(fake.calls.isEmpty())
+    }
+
     @Test
     fun compileFailureKeepsErrorAndDoesNotWritePlan() {
         val fake = FakeCoreBridge()

@@ -209,35 +209,83 @@ internal suspend fun DeliveryUiState.compilePlan(art: AuthorArtifacts) {
     })
     val obj = response.resultObject()
     if (response.ok && obj != null) {
-        try {
-            val parsed = PlanModel.parse(obj)
-            plan = parsed
-            rawPlan = obj
-            inputs = parsed.slots.associate { slot ->
-                val restored = restoredInputs[slot]
-                slot to (if (!restored.isNullOrBlank()) restored else contractValues[slot] ?: slotPrefill[slot] ?: "")
-            }
-            draftStore.save(project.id, inputs, obj)
-            draftNote = if (restoredInputs.isNotEmpty()) context.getString(dev.ninfenz.mobile.R.string.delivery_draft_restored) else null
-            markdown = null
-            report = null
-            needsRevalidate = false
-            exportedFile = null
-            manifestText = null
-            batchChunks = emptyList()
-            batchNote = null
-            // 编译成功后拉一次候选：面板有数据才有意义（召回失败单独挂 recallError，不污染 error）。
-            recallModules()
-        } catch (t: Throwable) {
-            error = CoreResponse.failure(
-                "NF-ASM-003",
-                context.getString(dev.ninfenz.mobile.R.string.delivery_plan_failed, t.message ?: t.javaClass.simpleName),
-                context.getString(dev.ninfenz.mobile.R.string.delivery_plan_failed_fix),
-                1
-            ).error
-        }
+        applyCompiledPlan(obj)
     } else {
         error = response.error
+    }
+    busy = false
+}
+
+/** 编译成功后的统一落地：plan/inputs 草稿/清空下游状态 + 拉候选。 */
+internal suspend fun DeliveryUiState.applyCompiledPlan(obj: JsonObject) {
+    try {
+        val parsed = PlanModel.parse(obj)
+        plan = parsed
+        rawPlan = obj
+        inputs = parsed.slots.associate { slot ->
+            val restored = restoredInputs[slot]
+            slot to (if (!restored.isNullOrBlank()) restored else contractValues[slot] ?: slotPrefill[slot] ?: "")
+        }
+        draftStore.save(project.id, inputs, obj)
+        draftNote = if (restoredInputs.isNotEmpty()) context.getString(dev.ninfenz.mobile.R.string.delivery_draft_restored) else null
+        markdown = null
+        report = null
+        needsRevalidate = false
+        exportedFile = null
+        manifestText = null
+        batchChunks = emptyList()
+        batchNote = null
+        // 编译成功后拉一次候选：面板有数据才有意义（召回失败单独挂 recallError，不污染 error）。
+        recallModules()
+    } catch (t: Throwable) {
+        error = CoreResponse.failure(
+            "NF-ASM-003",
+            context.getString(dev.ninfenz.mobile.R.string.delivery_plan_failed, t.message ?: t.javaClass.simpleName),
+            context.getString(dev.ninfenz.mobile.R.string.delivery_plan_failed_fix),
+            1
+        ).error
+    }
+}
+
+/** B1 配方装配：配方 refs → 已安装 Pack → 该 Pack 的 graph/spec → core recipe-compile → 同一套 applyCompiledPlan。 */
+internal suspend fun DeliveryUiState.compileWithRecipe(recipe: dev.ninfenz.mobile.data.RecipeStore.Recipe) {
+    busy = true
+    error = null
+    recipeNote = null
+    try {
+        val installed = dev.ninfenz.mobile.data.PackStore(context.filesDir).scan().packs
+        val pack = dev.ninfenz.mobile.data.RecipePackResolver.resolve(recipe.json, installed)
+        if (pack == null) {
+            val ref = dev.ninfenz.mobile.data.RecipePackResolver.packRef(recipe.json)
+            error = CoreResponse.failure(
+                "NF-E-005",
+                context.getString(
+                    dev.ninfenz.mobile.R.string.delivery_recipe_pack_missing,
+                    ref?.let { it.id + "@" + it.version } ?: recipe.id
+                ),
+                context.getString(dev.ninfenz.mobile.R.string.delivery_recipe_pack_missing_fix),
+                3
+            ).error
+            busy = false
+            return
+        }
+        val artifacts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            dev.ninfenz.mobile.data.PackArtifactsLoader.load(pack.dir)
+        }
+        val compiled = dev.ninfenz.mobile.data.RecipeCompiler().compile(
+            recipe.json, artifacts.graph, artifacts.spec
+        )
+        applyCompiledPlan(compiled)
+        if (error == null) {
+            recipeNote = context.getString(dev.ninfenz.mobile.R.string.delivery_recipe_applied, recipe.title)
+        }
+    } catch (t: Throwable) {
+        error = CoreResponse.failure(
+            "NF-ASM-003",
+            context.getString(dev.ninfenz.mobile.R.string.delivery_plan_failed, t.message ?: t.javaClass.simpleName),
+            context.getString(dev.ninfenz.mobile.R.string.delivery_plan_failed_fix),
+            1
+        ).error
     }
     busy = false
 }

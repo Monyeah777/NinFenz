@@ -62,6 +62,8 @@ internal class DeliveryUiState(
     var loadError by mutableStateOf<String?>(null)
     var loading by mutableStateOf(true)
     var plan by mutableStateOf<AssemblyPlan?>(null)
+    /** B1：用配方装配后的提示（成功/失败都清空重设）。 */
+    var recipeNote by mutableStateOf<String?>(null)
     var rawPlan by mutableStateOf<JsonObject?>(null)
     /** C3：模块候选（来自 core module-recall）；null = 还没召回，不是「没有候选」。 */
     var moduleRecall by mutableStateOf<dev.ninfenz.mobile.model.ModuleRecall?>(null)

@@ -2099,4 +2099,8 @@
     <string name="assets_tags_label">标签（逗号分隔）</string>
     <string name="assets_tags_save">保存标签</string>
     <string name="assets_tags_saved">已保存标签：%1$s</string>
+    <string name="delivery_recipe_title">配方装配</string>
+    <string name="delivery_recipe_applied">已按配方装配：%1$s</string>
+    <string name="delivery_recipe_pack_missing">配方引用的 Pack 未安装：%1$s</string>
+    <string name="delivery_recipe_pack_missing_fix">先安装该 Pack，或改用引用本机已装 Pack 的配方</string>
 </resources>

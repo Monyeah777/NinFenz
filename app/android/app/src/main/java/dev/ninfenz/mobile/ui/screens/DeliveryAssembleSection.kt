@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import dev.ninfenz.mobile.model.AssemblyPlan
 import dev.ninfenz.mobile.model.ReportModel
 import dev.ninfenz.mobile.model.ValidateReport
@@ -49,11 +50,36 @@ internal class DeliveryAssembleArgs(
     val onValidate: () -> Unit,
     val onShareFix: (ValidateReport) -> Unit,
     val onSign: (List<Pair<String, Boolean>>) -> Unit,
-    val onGoValidate: () -> Unit
+    val onGoValidate: () -> Unit,
+    val recipes: List<dev.ninfenz.mobile.data.RecipeStore.Recipe> = emptyList(),
+    val recipeNote: String? = null,
+    val onApplyRecipe: (dev.ninfenz.mobile.data.RecipeStore.Recipe) -> Unit = {}
 )
 
 @Composable
 internal fun DeliveryAssembleSection(a: DeliveryAssembleArgs) {
+    if (a.recipes.isNotEmpty() || a.recipeNote != null) {
+        NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {
+            Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                Text(stringResource(dev.ninfenz.mobile.R.string.delivery_recipe_title), style = NfType.itemTitle)
+                a.recipeNote?.let {
+                    Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
+                }
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.s),
+                    verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                ) {
+                    a.recipes.forEach { recipe ->
+                        TextButton(
+                            enabled = !a.busy,
+                            onClick = { a.onApplyRecipe(recipe) },
+                            modifier = Modifier.testTag("delivery_recipe_" + recipe.id)
+                        ) { Text(recipe.title.ifBlank { recipe.id }) }
+                    }
+                }
+            }
+        }
+    }
     if (a.needsRevalidate) {
         NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {
             Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
