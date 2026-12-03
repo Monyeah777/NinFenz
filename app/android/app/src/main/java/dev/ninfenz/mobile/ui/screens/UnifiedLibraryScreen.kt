@@ -56,7 +56,8 @@ fun UnifiedLibraryScreen(
     onBack: () -> Unit,
     onOpenEditor: (String) -> Unit = {},
     onOpenProject: (String) -> Unit = {},
-    itemsOverride: List<LibraryItem>? = null
+    itemsOverride: List<LibraryItem>? = null,
+    tagsOverride: Map<String, List<String>>? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -69,6 +70,9 @@ fun UnifiedLibraryScreen(
     var tagTarget by remember { mutableStateOf<LibraryItem?>(null) }
     var tagDraft by remember { mutableStateOf("") }
     var tagRevision by remember { mutableStateOf(0) }
+    var selectedTags by remember { mutableStateOf<Set<String>>(emptySet()) }
+    fun tagsOf(id: String): List<String> =
+        tagsOverride?.get(id) ?: library.tagsOf(id)
 
     fun openItem(item: LibraryItem) {
         when (item.openKind) {
@@ -89,10 +93,15 @@ fun UnifiedLibraryScreen(
         }
     }
 
-    val visible = remember(items, query, kind, favoritesOnly, favorites) {
+    val visible = remember(items, query, kind, favoritesOnly, favorites, selectedTags, tagsOverride, tagRevision) {
         val base = if (kind == null) items else items.filter { it.kind == kind }
         val filtered = if (favoritesOnly) base.filter { it.id in favorites } else base
-        library.search(filtered, query)
+        val tagged = dev.ninfenz.mobile.data.LibraryFilter.byTags(filtered, selectedTags) { tagsOf(it) }
+        library.search(tagged, query)
+    }
+
+    val knownTags = remember(items, tagsOverride, tagRevision) {
+        dev.ninfenz.mobile.data.LibraryFilter.allTags(items) { tagsOf(it) }
     }
 
     NfScaffold(title = stringResource(R.string.library_unified_title), onBack = onBack) {
@@ -122,6 +131,24 @@ fun UnifiedLibraryScreen(
                     onClick = { favoritesOnly = !favoritesOnly },
                     label = { Text(stringResource(R.string.library_unified_favorites)) }
                 )
+            }
+            if (knownTags.isNotEmpty()) {
+                Text(stringResource(R.string.library_unified_filter_tags), style = NfType.meta)
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                ) {
+                    knownTags.forEach { tag ->
+                        FilterChip(
+                            selected = tag in selectedTags,
+                            onClick = {
+                                selectedTags = if (tag in selectedTags) selectedTags - tag else selectedTags + tag
+                            },
+                            label = { Text(tag) },
+                            modifier = Modifier.testTag("library_filter_" + tag)
+                        )
+                    }
+                }
             }
             if (visible.isEmpty()) {
                 EmptyState(

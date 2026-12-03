@@ -1,0 +1,55 @@
+package dev.ninfenz.mobile.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class LibraryFilterTest {
+    private fun item(id: String) = LibraryItem(id, LibraryKind.DRAFT, id, "", 0L, "editor", id)
+
+    private val tags = mapOf(
+        "draft:a" to listOf("会议", "客户"),
+        "draft:b" to listOf("客户"),
+        "draft:c" to emptyList()
+    )
+
+    private fun tagsOf(id: String): List<String> = tags[id].orEmpty()
+
+    @Test
+    fun emptySelectionReturnsAll() {
+        val items = listOf(item("draft:a"), item("draft:b"))
+        assertEquals(items, LibraryFilter.byTags(items, emptySet(), ::tagsOf))
+    }
+
+    @Test
+    fun singleTagMatchesAnyTaggedItem() {
+        val items = listOf(item("draft:a"), item("draft:b"), item("draft:c"))
+        assertEquals(
+            listOf("draft:a", "draft:b"),
+            LibraryFilter.byTags(items, setOf("客户"), ::tagsOf).map { it.id }
+        )
+    }
+
+    @Test
+    fun multipleTagsActAsUnion() {
+        val items = listOf(item("draft:a"), item("draft:b"), item("draft:c"))
+        assertEquals(
+            listOf("draft:a", "draft:b"),
+            LibraryFilter.byTags(items, setOf("会议", "客户"), ::tagsOf).map { it.id }
+        )
+    }
+
+    @Test
+    fun blankSelectionEntriesAreIgnored() {
+        val items = listOf(item("draft:a"), item("draft:c"))
+        assertEquals(items, LibraryFilter.byTags(items, setOf("  "), ::tagsOf))
+    }
+
+    @Test
+    fun allTagsAreTrimmedDistinctAndSorted() {
+        val items = listOf(item("draft:a"), item("draft:b"), item("draft:c"), item("draft:d"))
+        assertEquals(
+            listOf("会议", "客户"),
+            LibraryFilter.allTags(items) { id -> tags[id].orEmpty() + if (id == "draft:d") listOf(" 客户 ") else emptyList() }
+        )
+    }
+}

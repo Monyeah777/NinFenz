@@ -44,7 +44,11 @@ class UnifiedLibraryScreenTest {
                     onBack = {},
                     onOpenEditor = onOpenEditor,
                     onOpenProject = onOpenProject,
-                    itemsOverride = items
+                    itemsOverride = items,
+                    tagsOverride = mapOf(
+                        "draft:d_a" to listOf("会议"),
+                        "project:proj" to listOf("客户")
+                    )
                 )
             }
         }
@@ -74,6 +78,26 @@ class UnifiedLibraryScreenTest {
         compose.waitForIdle()
         compose.onNodeWithText("素材甲").assertIsDisplayed()
         compose.onNodeWithText("项目一").assertDoesNotExist()
+    }
+
+    @Test
+    fun tagFilterNarrowsResultsAndCombines() {
+        render()
+        compose.onNodeWithText("按标签筛选").assertIsDisplayed()
+        compose.onNodeWithTag("library_filter_会议").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("阿尔法草稿").assertIsDisplayed()
+        compose.onNodeWithText("项目一").assertDoesNotExist()
+
+        compose.onNodeWithTag("library_filter_客户").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("项目一").assertIsDisplayed()
+
+        compose.onNodeWithTag("library_filter_会议").performClick()
+        compose.onNodeWithTag("library_filter_客户").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("阿尔法草稿").assertIsDisplayed()
+        compose.onNodeWithText("项目一").assertIsDisplayed()
     }
 
     @Test

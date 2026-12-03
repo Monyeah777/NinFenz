@@ -2182,4 +2182,5 @@
     <string name="find_sample_format">示例：%1$s → %2$s</string>
     <string name="find_replace_one">替换这一处</string>
     <string name="find_replaced_one">已替换 1 处</string>
+    <string name="library_unified_filter_tags">按标签筛选</string>
 </resources>
