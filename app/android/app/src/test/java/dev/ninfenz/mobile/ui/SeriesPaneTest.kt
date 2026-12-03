@@ -84,6 +84,7 @@ class SeriesPaneTest {
         }
         compose.onNodeWithTag("job_j_01").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("j_01 · 已完成 · 100%").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("job_progress_j_01").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("错误：第三份失败").performScrollTo().assertIsDisplayed()
     }
 

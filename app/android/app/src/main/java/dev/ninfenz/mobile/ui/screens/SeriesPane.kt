@@ -118,6 +118,10 @@ internal fun SeriesPane(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { job.progress.coerceIn(0, 100) / 100f },
+                        modifier = Modifier.fillMaxWidth().testTag("job_progress_" + job.id)
+                    )
                     val attempts = (job.json["attempts"] as? kotlinx.serialization.json.JsonPrimitive)
                         ?.content?.toIntOrNull() ?: 0
                     if (attempts > 0) {
