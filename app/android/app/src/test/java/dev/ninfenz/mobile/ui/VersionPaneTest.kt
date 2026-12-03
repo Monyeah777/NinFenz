@@ -1,6 +1,7 @@
 package dev.ninfenz.mobile.ui
 
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -120,6 +121,36 @@ class VersionPaneTest {
         compose.onNodeWithTag("versions_pair_compare_v_002").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals("v_001" to "v_002", pair)
+    }
+
+    @Test
+    fun pairDiffSupportsSideBySideToggle() {
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 3), version("v_002", 4)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    pairDiff = dev.ninfenz.mobile.data.DraftDiff(
+                        listOf(dev.ninfenz.mobile.data.DiffChange("changed", "b_01", "旧文", "新文"))
+                    ),
+                    pairTitle = "v_001 → v_002"
+                )
+            }
+        }
+        // 默认逐行列表：没有两列行 tag，旧文本也不出现
+        compose.onNodeWithTag("pair_diff_row_b_01").assertDoesNotExist()
+        compose.onAllNodesWithText("旧文").assertCountEquals(0)
+        compose.onNodeWithTag("pair_diff_mode").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("pair_diff_row_b_01").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("旧文").assertCountEquals(1)
+        compose.onAllNodesWithText("新文").assertCountEquals(1)
     }
 
     @Test

@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.DiffChange
 import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftVersion
 import dev.ninfenz.mobile.data.MergeResult
@@ -66,6 +67,7 @@ internal fun VersionPane(
     var renaming by remember { mutableStateOf<String?>(null) }
     var renameDraft by remember { mutableStateOf("") }
     var sideBySide by remember { mutableStateOf(false) }
+    var pairSideBySide by remember { mutableStateOf(false) }
     var pairA by remember { mutableStateOf<DraftVersion?>(null) }
     Column(
         modifier = Modifier
@@ -100,14 +102,18 @@ internal fun VersionPane(
                     ),
                     style = NfType.meta
                 )
-                pd.changes.take(8).forEach { change ->
+                TextButton(
+                    onClick = { pairSideBySide = !pairSideBySide },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("pair_diff_mode")
+                ) {
                     Text(
-                        "${change.op} · ${change.blockId} · "
-                            + (change.after ?: change.before ?: "").take(16),
-                        style = NfType.meta,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        stringResource(
+                            if (pairSideBySide) R.string.versions_side_by_side_off
+                            else R.string.versions_side_by_side
+                        )
                     )
                 }
+                DiffRows(pd.changes, pairSideBySide, "pair_diff_row_")
                 TextButton(
                     onClick = onClearPair,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("versions_pair_close")
@@ -226,32 +232,7 @@ internal fun VersionPane(
                             )
                         )
                     }
-                    if (sideBySide) {
-                        diff.changes.take(8).forEach { change ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().testTag("diff_pair_" + change.blockId),
-                                horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.versions_before), style = NfType.meta)
-                                    Text(change.before ?: "—", style = NfType.body)
-                                }
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.versions_after), style = NfType.meta)
-                                    Text(change.after ?: "—", style = NfType.body)
-                                }
-                            }
-                        }
-                    } else {
-                        diff.changes.take(8).forEach { change ->
-                            val text = change.after ?: change.before ?: ""
-                            Text(
-                                "${change.op} · ${change.blockId} · ${text.take(16)}",
-                                style = NfType.meta,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                    DiffRows(diff.changes, sideBySide, "diff_pair_")
                 }
             }
         }
@@ -341,6 +322,40 @@ private fun MergeCard(
         Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
             Button(onClick = onOpen) { Text(stringResource(R.string.versions_merge_open)) }
             TextButton(onClick = onClose) { Text(stringResource(R.string.versions_merge_close)) }
+        }
+    }
+}
+
+@Composable
+private fun DiffRows(
+    changes: List<DiffChange>,
+    sideBySide: Boolean,
+    rowTagPrefix: String
+) {
+    if (sideBySide) {
+        changes.take(8).forEach { change ->
+            Row(
+                modifier = Modifier.fillMaxWidth().testTag(rowTagPrefix + change.blockId),
+                horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.versions_before), style = NfType.meta)
+                    Text(change.before ?: "—", style = NfType.body)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.versions_after), style = NfType.meta)
+                    Text(change.after ?: "—", style = NfType.body)
+                }
+            }
+        }
+    } else {
+        changes.take(8).forEach { change ->
+            val text = change.after ?: change.before ?: ""
+            Text(
+                "${change.op} · ${change.blockId} · ${text.take(16)}",
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
