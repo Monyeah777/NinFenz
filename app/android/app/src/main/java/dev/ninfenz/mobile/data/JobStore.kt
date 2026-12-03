@@ -60,6 +60,8 @@ class JobStore(private val filesDir: File) {
     private fun parse(obj: JsonObject): Job? {
         val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return null
         val state = obj["state"]?.jsonPrimitive?.contentOrNull ?: return null
+        // 读侧同样校验：坏状态文件不该以「未知任务」的形态漏到 UI。
+        if (state !in STATES) return null
         return Job(
             id = id,
             state = state,

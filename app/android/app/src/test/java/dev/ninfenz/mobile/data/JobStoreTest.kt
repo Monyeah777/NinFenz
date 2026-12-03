@@ -59,6 +59,18 @@ class JobStoreTest {
     }
 
     @Test
+    fun badStateFileIsSkippedOnRead() {
+        val dir = Files.createTempDirectory("nf-jobs-5").toFile()
+        JobStore(dir).save(job("j_01"))
+        java.io.File(dir, "jobs/j_bad.json").writeText(
+            """{"schema":"nf-job/1","id":"j_bad","kind":"series_item","state":"weird","progress":0}"""
+        )
+        val list = JobStore(dir).list()
+        assertEquals(1, list.size)
+        assertEquals("j_01", list[0].id)
+    }
+
+    @Test
     fun unknownStateIsRejected() {
         val dir = Files.createTempDirectory("nf-jobs-4").toFile()
         val store = JobStore(dir)
