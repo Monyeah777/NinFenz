@@ -69,6 +69,15 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-edit",
     "nf-pack-set-lock",
     "nf-capability-grant",
+    "nf-block",
+    "nf-asset",
+    "nf-variant",
+    "nf-series",
+    "nf-job",
+    "nf-style",
+    "nf-reader",
+    "nf-reader-state",
+    "nf-quality-lite",
 ];
 
 macro_rules! embed_schemas {
@@ -145,6 +154,15 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-edit" => "../../schema/nf-edit.schema.json",
             "nf-pack-set-lock" => "../../schema/nf-pack-set-lock.schema.json",
             "nf-capability-grant" => "../../schema/nf-capability-grant.schema.json",
+            "nf-block" => "../../schema/nf-block.schema.json",
+            "nf-asset" => "../../schema/nf-asset.schema.json",
+            "nf-variant" => "../../schema/nf-variant.schema.json",
+            "nf-series" => "../../schema/nf-series.schema.json",
+            "nf-job" => "../../schema/nf-job.schema.json",
+            "nf-style" => "../../schema/nf-style.schema.json",
+            "nf-reader" => "../../schema/nf-reader.schema.json",
+            "nf-reader-state" => "../../schema/nf-reader-state.schema.json",
+            "nf-quality-lite" => "../../schema/nf-quality-lite.schema.json",
         )
     })
 }

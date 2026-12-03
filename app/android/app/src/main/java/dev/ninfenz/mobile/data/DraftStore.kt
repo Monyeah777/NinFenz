@@ -6,6 +6,8 @@ import dev.ninfenz.mobile.core.CoreResponse
 import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
@@ -75,6 +77,45 @@ class DraftStore(
 
     suspend fun assemble(draft: JsonObject): JsonObject =
         call("quick-assemble", buildJsonObject { put("draft", draft) })
+
+    /** 规则型大纲建议（不联网、不调模型）。 */
+    suspend fun suggestOutline(draft: JsonObject, maxSections: Int = 8): JsonObject =
+        call(
+            "outline-suggest",
+            buildJsonObject {
+                put("draft", draft)
+                put("max_sections", maxSections)
+            }
+        )
+
+    /** 应用大纲：写入 outline 并按大纲重排块，返回新 digest 的草稿并落盘。 */
+    suspend fun applyOutline(draft: JsonObject, outline: kotlinx.serialization.json.JsonArray, reorder: Boolean = true): JsonObject {
+        val result = call(
+            "outline-apply",
+            buildJsonObject {
+                put("draft", draft)
+                put("outline", outline)
+                put("reorder", reorder)
+            }
+        )
+        save(result)
+        return result
+    }
+
+    suspend fun qualityLite(draft: JsonObject): JsonObject =
+        call("quality-lite", buildJsonObject { put("draft", draft) })
+
+    suspend fun variantBuild(draft: JsonObject, forms: List<String>): JsonObject =
+        call(
+            "variant-build",
+            buildJsonObject {
+                put("draft", draft)
+                put("forms", buildJsonArray { forms.forEach { add(JsonPrimitive(it)) } })
+            }
+        )
+
+    suspend fun readerModel(draft: JsonObject): JsonObject =
+        call("reader-render", buildJsonObject { put("draft", draft) })
 
     private suspend fun call(op: String, payload: JsonObject): JsonObject {
         val response: CoreResponse = bridge.call(op, payload)

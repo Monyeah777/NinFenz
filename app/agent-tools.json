@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 142
+    "pro": 149
   },
   "daily": [
     {
@@ -930,6 +930,21 @@
     },
     {
       "effect": "read",
+      "name": "draft-merge",
+      "ops": [
+        "draft-merge"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "draft-merge"
+    },
+    {
+      "effect": "read",
       "name": "draft-to-spec",
       "ops": [
         "draft-to-spec"
@@ -1464,6 +1479,36 @@
       "title": "module-recall"
     },
     {
+      "effect": "read",
+      "name": "outline-apply",
+      "ops": [
+        "outline-apply"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "outline-apply"
+    },
+    {
+      "effect": "read",
+      "name": "outline-suggest",
+      "ops": [
+        "outline-suggest"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "outline-suggest"
+    },
+    {
       "effect": "network",
       "name": "outline_suggest",
       "ops": [],
@@ -1833,6 +1878,21 @@
     },
     {
       "effect": "read",
+      "name": "quality-lite",
+      "ops": [
+        "quality-lite"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "quality-lite"
+    },
+    {
+      "effect": "read",
       "name": "quality_check",
       "ops": [],
       "reversible": true,
@@ -1892,6 +1952,21 @@
         "draft"
       ],
       "title": "读取草稿"
+    },
+    {
+      "effect": "read",
+      "name": "reader-render",
+      "ops": [
+        "reader-render"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reader-render"
     },
     {
       "effect": "read",
@@ -2182,6 +2257,21 @@
       "title": "搜索"
     },
     {
+      "effect": "read",
+      "name": "series-plan",
+      "ops": [
+        "series-plan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "series-plan"
+    },
+    {
       "effect": "write",
       "name": "share_text",
       "ops": [],
@@ -2420,6 +2510,21 @@
         "pack"
       ],
       "title": "校验配方"
+    },
+    {
+      "effect": "read",
+      "name": "variant-build",
+      "ops": [
+        "variant-build"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "variant-build"
     },
     {
       "effect": "read",

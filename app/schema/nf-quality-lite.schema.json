@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-quality-lite.schema.json",
+  "title": "NF 轻量质量建议（nf-quality-lite/1）",
+  "description": "规则型写作质量建议：可读性/重复/术语/结构。只提示不阻断（blocking 恒 false），导出不被它拦截。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "issues", "counts", "blocking"],
+  "properties": {
+    "schema": { "const": "nf-quality-lite/1" },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "kind", "message"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^QL-[0-9]{3}$" },
+          "severity": { "enum": ["error", "warn", "info"] },
+          "kind": { "enum": ["readability", "duplicate", "term", "style", "structure"] },
+          "block_id": { "type": "string", "pattern": "^b_[a-z0-9][a-z0-9-]{0,31}$" },
+          "message": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error", "warn", "info"],
+      "properties": {
+        "error": { "type": "integer", "minimum": 0 },
+        "warn": { "type": "integer", "minimum": 0 },
+        "info": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "blocking": { "const": false }
+  }
+}

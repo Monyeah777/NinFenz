@@ -50,6 +50,7 @@ import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.EditorSaveState
 import dev.ninfenz.mobile.data.EditorState
 import dev.ninfenz.mobile.data.blockId
+import dev.ninfenz.mobile.data.level
 import dev.ninfenz.mobile.data.text
 import dev.ninfenz.mobile.data.type
 import dev.ninfenz.mobile.ui.components.NfTopAppBar
@@ -95,10 +96,14 @@ fun BlockEditorScreen(
     onDelete: (String) -> Unit,
     onMove: (String, Int) -> Unit,
     onChangeType: (String, String) -> Unit,
+    onSetLevel: (String, Int) -> Unit = { _, _ -> },
     onSlash: (String, String) -> Unit,
     onTextChange: (String, String) -> Unit,
     onBeginEdit: (String) -> Unit,
-    onEndEdit: () -> Unit
+    onEndEdit: () -> Unit,
+    showOutline: Boolean = false,
+    onToggleOutline: () -> Unit = {},
+    outlinePane: @Composable () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -119,9 +124,22 @@ fun BlockEditorScreen(
                     enabled = state.canRedo,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.editor_redo)) }
+                TextButton(
+                    onClick = onToggleOutline,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        stringResource(
+                            if (showOutline) R.string.editor_body else R.string.editor_outline
+                        )
+                    )
+                }
             }
         )
         EditorStatus(state)
+        if (showOutline) {
+            outlinePane()
+        } else {
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -140,6 +158,7 @@ fun BlockEditorScreen(
                     onInsert = onInsert,
                     onMove = onMove,
                     onChangeType = onChangeType,
+                    onSetLevel = onSetLevel,
                     onSlash = onSlash,
                     onTextChange = onTextChange,
                     onBeginEdit = onBeginEdit,
@@ -164,6 +183,7 @@ fun BlockEditorScreen(
                     modifier = Modifier.padding(vertical = NfSpacing.s)
                 )
             }
+        }
         }
     }
 }
@@ -203,6 +223,7 @@ private fun BlockRow(
     onInsert: (String, Int) -> Unit,
     onMove: (String, Int) -> Unit,
     onChangeType: (String, String) -> Unit,
+    onSetLevel: (String, Int) -> Unit,
     onSlash: (String, String) -> Unit,
     onTextChange: (String, String) -> Unit,
     onBeginEdit: (String) -> Unit,
@@ -238,6 +259,29 @@ private fun BlockRow(
                                 if (candidate != type) onChangeType(id, candidate)
                             }
                         )
+                    }
+                }
+            }
+            if (type == "heading") {
+                val level = block.level()
+                var levelMenu by remember(id) { mutableStateOf(false) }
+                Box {
+                    TextButton(
+                        onClick = { levelMenu = true },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(stringResource(R.string.editor_heading_level, level), style = NfType.label)
+                    }
+                    DropdownMenu(expanded = levelMenu, onDismissRequest = { levelMenu = false }) {
+                        (1..6).forEach { candidate ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_heading_level, candidate)) },
+                                onClick = {
+                                    levelMenu = false
+                                    if (candidate != level) onSetLevel(id, candidate)
+                                }
+                            )
+                        }
                     }
                 }
             }

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reader-state.schema.json",
+  "title": "NF 阅读状态（nf-reader-state/1）",
+  "description": "仅本地：位置、百分比、书签、字号、主题。不进导出/manifest；时间戳只在本对象允许。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "draft_id", "percent", "font_scale", "theme"],
+  "properties": {
+    "schema": { "const": "nf-reader-state/1" },
+    "draft_id": { "type": "string", "pattern": "^d_[a-z0-9][a-z0-9-]{1,62}$" },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "pattern": "^b_[a-z0-9][a-z0-9-]{0,31}$" },
+        "offset": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "bookmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["block_id"],
+        "properties": {
+          "block_id": { "type": "string", "pattern": "^b_[a-z0-9][a-z0-9-]{0,31}$" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "font_scale": { "type": "integer", "minimum": 85, "maximum": 200 },
+    "theme": { "enum": ["system", "light", "dark", "sepia"] },
+    "updated_at": { "type": "string" }
+  }
+}

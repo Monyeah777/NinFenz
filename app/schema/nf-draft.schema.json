@@ -21,6 +21,14 @@
       "type": "array",
       "items": { "$ref": "#/$defs/version" }
     },
+    "outline": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/outline_item" }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
     "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
   },
   "$defs": {
@@ -74,6 +82,32 @@
         "id": { "type": "string", "pattern": "^v_[a-z0-9][a-z0-9-]{0,31}$" },
         "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "label": { "type": "string" }
+      }
+    },
+    "outline_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^o_[a-z0-9][a-z0-9-]{0,31}$" },
+        "title": { "type": "string", "minLength": 1 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "block_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^b_[a-z0-9][a-z0-9-]{0,31}$" }
+        },
+        "words": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["text", "file", "image", "clipboard", "share", "import"] },
+        "ref": { "type": "string" },
+        "name": { "type": "string" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     }
   }

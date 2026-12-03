@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 115,
-  "documented_count": 99,
+  "count": 122,
+  "documented_count": 106,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 72,
+    "none": 79,
     "fs_write": 43,
     "unknown": 0
   },
@@ -587,6 +587,24 @@
       ]
     },
     {
+      "name": "draft-merge",
+      "documented": true,
+      "request_fields": [
+        "base",
+        "ours",
+        "theirs"
+      ],
+      "request": "`base`, `ours`, `theirs`（均 nf-draft/1）",
+      "result": "`{schema:nf-draft-merge/1, draft:nf-draft/1, conflicts[], stats}`",
+      "exit": "草稿非法 → 3；三方删空 → 2；冲突默认保留 ours 并逐条列出",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "draft-to-spec",
       "documented": true,
       "request_fields": [
@@ -1089,6 +1107,40 @@
       ]
     },
     {
+      "name": "outline-apply",
+      "documented": true,
+      "request_fields": [
+        "draft",
+        "reorder"
+      ],
+      "request": "`draft`: nf-draft/1, `outline[]`（`{title, level?, block_ids[]}`）, `reorder?`: bool（默认 true）",
+      "result": "`nf-draft/1`（outline 写入 + 按大纲重排块 + 新 digest）",
+      "exit": "空大纲/块不存在/块重复引用 → 2（NF-E-003）；草稿非法 → 3",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "outline-suggest",
+      "documented": true,
+      "request_fields": [
+        "draft",
+        "max_sections"
+      ],
+      "request": "`draft`: nf-draft/1, `max_sections?`: int（默认 8，截断 1–20）",
+      "result": "`{schema:nf-outline-suggest/1, source:rules, outline[], coverage:{blocks,covered,percent}}`",
+      "exit": "草稿非法 → 3；有标题按标题分节，无标题按段落聚类",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "overlay-apply",
       "documented": true,
       "request_fields": [
@@ -1489,6 +1541,23 @@
       ]
     },
     {
+      "name": "quality-lite",
+      "documented": true,
+      "request_fields": [
+        "draft",
+        "style"
+      ],
+      "request": "`draft`: nf-draft/1, `style?`: nf-style/1",
+      "result": "`nf-quality-lite/1`（可读性/重复/术语/结构；blocking 恒 false）",
+      "exit": "草稿/风格非法 → 3；只建议不阻断导出",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "quick-assemble",
       "documented": true,
       "request_fields": [
@@ -1497,6 +1566,22 @@
       "request": "`draft`: nf-draft/1",
       "result": "`{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎）",
       "exit": "草稿/投影/装配失败 → 1/2/3",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reader-render",
+      "documented": true,
+      "request_fields": [
+        "draft"
+      ],
+      "request": "`draft`: nf-draft/1",
+      "result": "`nf-reader/1`（目录+块+统计；只读）",
+      "exit": "草稿非法 → 3",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -1763,6 +1848,24 @@
       ]
     },
     {
+      "name": "series-plan",
+      "documented": true,
+      "request_fields": [
+        "title",
+        "recipe_id",
+        "output_preset"
+      ],
+      "request": "`title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`）",
+      "result": "`nf-series/1`（jobs 全 queued；只产计划不执行）",
+      "exit": "空/超 1000 条/values 非字符串 → 2（NF-E-003）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "source-add",
       "documented": false,
       "request_fields": [],
@@ -1961,6 +2064,23 @@
       ]
     },
     {
+      "name": "variant-build",
+      "documented": true,
+      "request_fields": [
+        "draft",
+        "forms"
+      ],
+      "request": "`draft`: nf-draft/1, `forms?`: [summary/qa/cards/report/outline/long]",
+      "result": "`nf-variant/1`（每个变体独立 digest；共享 base_digest）",
+      "exit": "草稿非法 → 3；未知形态/空 forms → 2（NF-E-003）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "zero-slice",
       "documented": true,
       "request_fields": [
@@ -1978,5 +2098,5 @@
       ]
     }
   ],
-  "digest": "529d4c53e8a7eeff65efd2d1f48c88927e59d0b321027df64842f9e6f797fa65"
+  "digest": "bc97e9dade664e0be1159a65b6b8a9dfb8aef0dbd7db1b492725b77b24daead2"
 }

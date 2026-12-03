@@ -40,7 +40,9 @@ data class EditorState(
     val save: EditorSaveState = EditorSaveState.Clean,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
-    val recovered: Boolean = false
+    val recovered: Boolean = false,
+    val outline: List<OutlineItem> = emptyList(),
+    val outlineDirty: Boolean = false
 )
 
 /**
@@ -113,6 +115,8 @@ class DraftEditorSession(
     private var journalJob: Job? = null
     private var recovered = false
     private var saveState: EditorSaveState = EditorSaveState.Clean
+    private var outlineItems: List<OutlineItem> = emptyList()
+    private var outlineDirty = false
     private val mutex = Mutex()
 
     /** 载入草稿；恢复日志优先于落盘文件（只差 digest 时视为已保存）。 */
@@ -134,11 +138,111 @@ class DraftEditorSession(
         }
         undo.clear()
         redo.clear()
+        outlineItems = OutlineOps.parse(draft)
+        outlineDirty = false
         emit()
         return true
     }
 
     fun block(id: String): JsonObject? = blockListOf(draft).firstOrNull { it.blockId() == id }
+
+    fun headingLevel(id: String): Int = block(id)?.let {
+        (it["level"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 2
+    } ?: 2
+
+    /** A4：改标题层级（1–6），进撤销栈。 */
+    fun setHeadingLevel(id: String, level: Int) {
+        val blocks = blockListOf(draft).toMutableList()
+        val pos = blocks.indexOfFirst { it.blockId() == id }
+        if (pos < 0 || blocks[pos].type() != "heading") return
+        val next = level.coerceIn(1, 6)
+        if (headingLevel(id) == next) return
+        pushUndo(draft)
+        blocks[pos] = JsonObject(blocks[pos].toMutableMap().apply { this["level"] = JsonPrimitive(next) })
+        replaceBlocks(blocks)
+    }
+
+    // ---- A3 大纲板：本地编辑，显式保存（outline-apply 重排块 + 重算 digest）----
+
+    fun outline(): List<OutlineItem> = outlineItems
+
+    fun moveOutline(index: Int, delta: Int) {
+        val next = if (delta < 0) {
+            OutlineOps.moveUp(outlineItems, index)
+        } else {
+            OutlineOps.moveDown(outlineItems, index)
+        }
+        setOutline(next)
+    }
+
+    fun renameOutline(index: Int, title: String) = setOutline(OutlineOps.rename(outlineItems, index, title))
+
+    fun mergeOutline(index: Int) = setOutline(OutlineOps.mergeWithNext(outlineItems, index))
+
+    fun splitOutline(index: Int) = setOutline(OutlineOps.split(outlineItems, index))
+
+    /** 删一章：块与大纲项一起删；至少保留 1 块，否则不动并返回 false。 */
+    fun deleteOutline(index: Int): Boolean {
+        val item = outlineItems.getOrNull(index) ?: return false
+        val blocks = blockListOf(draft)
+        if (blocks.size - item.blockIds.size < 1) return false
+        val nextBlocks = blocks.filterNot { it.blockId() in item.blockIds }
+        val nextOutline = OutlineOps.remove(outlineItems, index)
+        draft = JsonObject(draft.toMutableMap().apply { this["blocks"] = JsonArray(nextBlocks) })
+        outlineItems = nextOutline
+        outlineDirty = true
+        revision++
+        saveState = EditorSaveState.Dirty
+        journal()
+        emit()
+        return true
+    }
+
+    /** 规则型大纲建议；只进本地，保存后才落盘。返回错误文案（null=成功）。 */
+    suspend fun suggestOutline(): String? = try {
+        val suggested = store.suggestOutline(draft)
+        val items = OutlineOps.parse(suggested)
+        if (items.isEmpty()) {
+            "大纲建议为空"
+        } else {
+            outlineItems = items
+            outlineDirty = true
+            emit()
+            null
+        }
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
+    /** 保存大纲：outline-apply 重排块 + 重算 digest + 落盘；正文改动一并收敛。 */
+    suspend fun saveOutline(): String? = mutex.withLock {
+        if (outlineItems.isEmpty()) return@withLock "大纲为空"
+        saveState = EditorSaveState.Saving
+        emit()
+        try {
+            val updated = store.applyOutline(draft, OutlineOps.toJson(outlineItems), reorder = true)
+            draft = updated
+            base = updated
+            outlineItems = OutlineOps.parse(updated)
+            outlineDirty = false
+            revision++
+            undo.clear()
+            redo.clear()
+            markSaved()
+            null
+        } catch (t: Throwable) {
+            saveState = EditorSaveState.Failed(t.message ?: t.javaClass.simpleName)
+            emit()
+            t.message ?: t.javaClass.simpleName
+        }
+    }
+
+    private fun setOutline(next: List<OutlineItem>) {
+        if (next == outlineItems) return
+        outlineItems = next
+        outlineDirty = true
+        emit()
+    }
 
     /** 聚焦即登记一次撤销点；真正落撤销栈要等第一笔文字改动（避免空撤销）。 */
     fun beginTextEdit(id: String) {
@@ -221,6 +325,8 @@ class DraftEditorSession(
         if (undo.isEmpty()) return false
         redo.addLast(draft)
         draft = undo.removeLast()
+        outlineItems = OutlineOps.parse(draft)
+        outlineDirty = false
         revision++
         saveState = EditorSaveState.Dirty
         journal()
@@ -234,6 +340,8 @@ class DraftEditorSession(
         undo.addLast(draft)
         while (undo.size > historyLimit) undo.removeFirst()
         draft = redo.removeLast()
+        outlineItems = OutlineOps.parse(draft)
+        outlineDirty = false
         revision++
         saveState = EditorSaveState.Dirty
         journal()
@@ -244,6 +352,9 @@ class DraftEditorSession(
 
     /** 把本地 draft 收敛到已落盘状态：删除 → 插入/更新 → 排序；无差异时不调 core。 */
     suspend fun flush() {
+        // 大纲有未保存改动时，正文保存会让 base 与本地 outline 分叉；
+        // 统一等 saveOutline() 一次收敛（恢复日志仍保底）。
+        if (outlineDirty) return
         mutex.withLock {
             val target = draft
             if (sameContent(base, target)) {
@@ -345,7 +456,9 @@ class DraftEditorSession(
             save = saveState,
             canUndo = undo.isNotEmpty(),
             canRedo = redo.isNotEmpty(),
-            recovered = recovered
+            recovered = recovered,
+            outline = outlineItems.toList(),
+            outlineDirty = outlineDirty
         )
     }
 
@@ -392,6 +505,9 @@ internal fun JsonObject.blockId(): String = textOrNull("id").orEmpty()
 internal fun JsonObject.type(): String = textOrNull("type") ?: "paragraph"
 
 internal fun JsonObject.text(): String = textOrNull("text").orEmpty()
+
+internal fun JsonObject.level(): Int =
+    (this["level"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 2
 
 internal fun JsonObject.textOrNull(key: String): String? =
     (this[key] as? JsonPrimitive)?.contentOrNull

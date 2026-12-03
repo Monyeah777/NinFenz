@@ -1,0 +1,9 @@
+{
+  "schema": "nf-job/1",
+  "id": "j_01",
+  "kind": "assemble",
+  "state": "done-ish",
+  "progress": 0,
+  "attempts": 0,
+  "artifacts": []
+}

@@ -7,7 +7,7 @@
 
 ```
 app/
-  schema/      # 68 个共享格式 + limits/error_codes（A0 单一真源）
+  schema/      # 77 个共享格式 + limits/error_codes（A0 单一真源）
   docs/        # CONTRACT.md（契约冻结）/ CLI.md（op 面）/ ARB 架构 / ADR / THREAT_MODEL / QA / DoD
   core/        # Rust 共享核心 nf-app-core（参考实现；CLI + C ABI JSON；cargo test）
   cli/         # Python 控制面 nf_app（用户流：quick/draft/import/assemble/export/agent/dev/selftest；

@@ -27,6 +27,8 @@ import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.QuickState
 import dev.ninfenz.mobile.ui.components.MarkdownPreview
 import dev.ninfenz.mobile.ui.components.NfScaffold
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
 import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 
@@ -73,7 +75,17 @@ fun QuickScreen(
                 }
                 is QuickState.Done -> {
                     Text(stringResource(R.string.quick_done), style = NfType.meta)
-                    MarkdownPreview(markdown = state.markdown, modifier = Modifier.fillMaxWidth())
+                    if (state.outlineCount > 0) {
+                        Text(
+                            stringResource(R.string.quick_outline_done, state.outlineCount),
+                            style = NfType.itemTitle
+                        )
+                    }
+                    if (state.previewFailed) {
+                        Notice(stringResource(R.string.quick_preview_failed), Tone.WARN)
+                    } else {
+                        MarkdownPreview(markdown = state.markdown, modifier = Modifier.fillMaxWidth())
+                    }
                     Button(onClick = { onEdit(state.draft) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(stringResource(R.string.editor_open))
                     }

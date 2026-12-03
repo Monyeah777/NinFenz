@@ -24,7 +24,12 @@ class QuickScreenSnapshotTest {
     fun done() = paparazzi.snapshot {
         NfTheme {
             QuickScreen(
-                QuickState.Done(buildJsonObject { put("id", "d_01") }, "# 标题\n\n正文"),
+                QuickState.Done(
+                    buildJsonObject { put("id", "d_01") },
+                    "# 标题\n\n正文",
+                    outlineCount = 2,
+                    previewFailed = false
+                ),
                 onRun = {}, onReset = {}, onBack = {}
             )
         }

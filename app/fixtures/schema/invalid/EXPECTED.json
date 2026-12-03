@@ -70,6 +70,20 @@
       "schema": "nf-activity",
       "violated": "required/const/type/pattern/minItems"
     },
+    "invalid/nf-agent-plan/inv-bad-risk.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-plan",
+      "violated": "risk 必须在 R0..R4"
+    },
+    "invalid/nf-agent-plan/inv-empty-steps.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-plan",
+      "violated": "steps 至少 1 个"
+    },
     "invalid/nf-ai-run/inv-secret.json": {
       "codes": [
         "NF-AI-001"
@@ -126,6 +140,13 @@
       "schema": "nf-assembly-plan-v2",
       "violated": "顶层 required 缺 provenance"
     },
+    "invalid/nf-assembly-plan-v2/inv-ranker-version.json": {
+      "codes": [
+        "NF-E-003"
+      ],
+      "schema": "nf-assembly-plan-v2",
+      "violated": "settings.ranker_version 必须 ^ranker-v[0-9]+$（自由文本会让计划摘要不可复算）"
+    },
     "invalid/nf-assembly-plan/inv-digest-uppercase.json": {
       "codes": [
         "NF-ASM-001"
@@ -139,6 +160,20 @@
       ],
       "schema": "nf-assembly-plan",
       "violated": "step.id 必须 ^S[0-9]{2}$"
+    },
+    "invalid/nf-asset/inv-short-digest.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-asset",
+      "violated": "digest ^[0-9a-f]{64}$"
+    },
+    "invalid/nf-asset/inv-unknown-kind.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-asset",
+      "violated": "kind enum"
     },
     "invalid/nf-audit/bad-seq.json": {
       "codes": [
@@ -167,6 +202,34 @@
       ],
       "schema": "nf-backup",
       "violated": "tree 必须 64hex（备份清单不可校验）"
+    },
+    "invalid/nf-block-spec/inv-bad-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-block-spec",
+      "violated": "type 必须匹配小写 slug"
+    },
+    "invalid/nf-block-spec/inv-no-md.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-block-spec",
+      "violated": "exports.md 必填"
+    },
+    "invalid/nf-block/inv-missing-text.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-block",
+      "violated": "required text"
+    },
+    "invalid/nf-block/inv-unknown-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-block",
+      "violated": "type enum 白名单"
     },
     "invalid/nf-budget/bad-policy.json": {
       "codes": [
@@ -209,6 +272,20 @@
       ],
       "schema": "nf-build",
       "violated": "verdict 只允许 verified/unverified"
+    },
+    "invalid/nf-capability-grant/inv-grant-pattern.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-capability-grant",
+      "violated": "granted/denied 只认小写能力名或 *（大小写和标点会让匹配悄悄失效）"
+    },
+    "invalid/nf-capability-grant/inv-missing-actor.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-capability-grant",
+      "violated": "actor 必填（没有主体就没法归属「谁被授权」）"
     },
     "invalid/nf-claim-ledger/bad-hash.json": {
       "codes": [
@@ -279,6 +356,48 @@
       ],
       "schema": "nf-doc",
       "violated": "required blocks"
+    },
+    "invalid/nf-draft/inv-bad-slot-ref.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-draft",
+      "violated": "slot_ref 必须匹配 SLT-\\d{2,3}"
+    },
+    "invalid/nf-draft/inv-empty-blocks.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-draft",
+      "violated": "blocks 至少 1 个（空草稿不能落盘）"
+    },
+    "invalid/nf-edit/inv-missing-approval.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-edit",
+      "violated": "approval 必填（required/by/at 三键）——缺了就无法判断「要不要人批、谁批的」"
+    },
+    "invalid/nf-edit/inv-op-id-pattern.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-edit",
+      "violated": "op_id 必须 ^edit-[0-9]{4,8}$（大写/无序号会让日志无法排链）"
+    },
+    "invalid/nf-eval/inv-bad-threshold.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-eval",
+      "violated": "pass_threshold 0..100"
+    },
+    "invalid/nf-eval/inv-empty-tasks.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-eval",
+      "violated": "tasks 至少 1 个"
     },
     "invalid/nf-evidence/bad-artifact-sha.json": {
       "codes": [
@@ -385,6 +504,34 @@
       "schema": "nf-import",
       "violated": "suggested.mappings[] required rationale"
     },
+    "invalid/nf-job/inv-progress-overflow.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-job",
+      "violated": "progress maximum 100"
+    },
+    "invalid/nf-job/inv-unknown-state.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-job",
+      "violated": "state enum"
+    },
+    "invalid/nf-layout-spec/inv-font-size.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-layout-spec",
+      "violated": "font.size_pt 1..72"
+    },
+    "invalid/nf-layout-spec/inv-missing-margin.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-layout-spec",
+      "violated": "margins 四边必填"
+    },
     "invalid/nf-library/bad_tags.json": {
       "codes": [
         "NF-PRJ-001"
@@ -490,6 +637,20 @@
       "schema": "nf-pack-lock",
       "violated": "version 必须是 x.y.z"
     },
+    "invalid/nf-pack-set-lock/inv-missing-set-digest.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-pack-set-lock",
+      "violated": "set_digest 必填（没有摘要就没法判断锁是否被改过）"
+    },
+    "invalid/nf-pack-set-lock/inv-version-pattern.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-pack-set-lock",
+      "violated": "pack version 必须 x.y.z（'1.2' 这类缩写会让版本比大小失准）"
+    },
     "invalid/nf-pack-update/inv-breaking-string.json": {
       "codes": [
         "NF-PCK-001"
@@ -580,6 +741,20 @@
       ],
       "schema": "nf-pipeline-graph",
       "violated": "weights 值 0..100"
+    },
+    "invalid/nf-policy/inv-bad-decision.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-policy",
+      "violated": "decision 白名单"
+    },
+    "invalid/nf-policy/inv-empty-rules.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-policy",
+      "violated": "rules 至少 1 条"
     },
     "invalid/nf-portable/bad-manifest.json": {
       "codes": [
@@ -679,6 +854,62 @@
       "schema": "nf-protocol-pack",
       "violated": "rule.expr.op 不在白名单（未知 op fail-closed）"
     },
+    "invalid/nf-quality-lite/inv-blocking-true.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-quality-lite",
+      "violated": "blocking const false"
+    },
+    "invalid/nf-quality-lite/inv-unknown-severity.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-quality-lite",
+      "violated": "severity enum"
+    },
+    "invalid/nf-reader-state/inv-percent-overflow.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-reader-state",
+      "violated": "percent maximum 100"
+    },
+    "invalid/nf-reader-state/inv-unknown-theme.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-reader-state",
+      "violated": "theme enum"
+    },
+    "invalid/nf-reader/inv-empty-blocks.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-reader",
+      "violated": "blocks minItems 1"
+    },
+    "invalid/nf-reader/inv-toc-level.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-reader",
+      "violated": "toc.level maximum 6"
+    },
+    "invalid/nf-recipe/inv-bad-form.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-recipe",
+      "violated": "form 必须在白名单枚举内"
+    },
+    "invalid/nf-recipe/inv-missing-spec.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-recipe",
+      "violated": "refs.spec 必填（配方必须引用结构真源）"
+    },
     "invalid/nf-report/bad-kind.json": {
       "codes": [
         "NF-A11Y-001"
@@ -707,6 +938,27 @@
       "schema": "nf-review",
       "violated": "required/const/type/pattern/minItems"
     },
+    "invalid/nf-run-state/inv-step-missing-executor.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-run-state",
+      "violated": "steps[] required executor（状态里每一步都必须能指回执行面）"
+    },
+    "invalid/nf-run-state/inv-timestamp-field.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-run-state",
+      "violated": "状态是输入的确定性函数：顶层不接受时间戳（additionalProperties=false）；要记时间须升版 nf-run-state/2 并声明 x-digest-exclude"
+    },
+    "invalid/nf-run-state/inv-unknown-status.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-run-state",
+      "violated": "status 只认 stopped|awaiting_gate|completed（done 是 step 的状态，不是 run 的状态）"
+    },
     "invalid/nf-sdir/bad-block-type.json": {
       "codes": [
         "NF-SDIR-001"
@@ -720,6 +972,20 @@
       ],
       "schema": "nf-sdir",
       "violated": "required provenance 缺失（无溯源不能进 SDIR）"
+    },
+    "invalid/nf-series/inv-bad-job-state.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-series",
+      "violated": "job.state enum"
+    },
+    "invalid/nf-series/inv-empty-inputs.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-series",
+      "violated": "inputs minItems 1"
     },
     "invalid/nf-source-chain/inv-head.json": {
       "codes": [
@@ -763,6 +1029,34 @@
       "schema": "nf-style-template",
       "violated": "styles_xml 不能为空"
     },
+    "invalid/nf-style/inv-bad-person.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-style",
+      "violated": "person enum"
+    },
+    "invalid/nf-style/inv-extra-property.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-style",
+      "violated": "additionalProperties false"
+    },
+    "invalid/nf-suggestion/inv-confidence.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-suggestion",
+      "violated": "confidence 必须在 0..100"
+    },
+    "invalid/nf-suggestion/inv-empty-target.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-suggestion",
+      "violated": "target.block_ids 至少 1 个"
+    },
     "invalid/nf-template/inv-assets-missing-sha256.json": {
       "codes": [
         "NF-PCK-001"
@@ -776,6 +1070,34 @@
       ],
       "schema": "nf-template",
       "violated": "manifest.id pattern"
+    },
+    "invalid/nf-tool-spec/inv-bad-risk.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-tool-spec",
+      "violated": "risk 必须在 R0..R4"
+    },
+    "invalid/nf-tool-spec/inv-empty-ops.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-tool-spec",
+      "violated": "ops 至少 1 个"
+    },
+    "invalid/nf-transform/inv-bad-kind.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-transform",
+      "violated": "kind 白名单"
+    },
+    "invalid/nf-transform/inv-no-output.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-transform",
+      "violated": "output 必填"
     },
     "invalid/nf-trust-root/bad-key.json": {
       "codes": [
@@ -819,6 +1141,20 @@
       "schema": "nf-validation-policy",
       "violated": "block_export 必须是 boolean"
     },
+    "invalid/nf-variant/inv-bad-base-ref.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-variant",
+      "violated": "base_draft ^d_ 前缀"
+    },
+    "invalid/nf-variant/inv-empty-variants.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-variant",
+      "violated": "variants minItems 1"
+    },
     "invalid/nf-workflow/inv-missing-modules.json": {
       "codes": [
         "NF-PREF-001"
@@ -832,216 +1168,6 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
-    },
-    "invalid/nf-run-state/inv-unknown-status.json": {
-      "schema": "nf-run-state",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "status 只认 stopped|awaiting_gate|completed（done 是 step 的状态，不是 run 的状态）"
-    },
-    "invalid/nf-run-state/inv-step-missing-executor.json": {
-      "schema": "nf-run-state",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "steps[] required executor（状态里每一步都必须能指回执行面）"
-    },
-    "invalid/nf-run-state/inv-timestamp-field.json": {
-      "schema": "nf-run-state",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "状态是输入的确定性函数：顶层不接受时间戳（additionalProperties=false）；要记时间须升版 nf-run-state/2 并声明 x-digest-exclude"
-    },
-    "invalid/nf-assembly-plan-v2/inv-ranker-version.json": {
-      "schema": "nf-assembly-plan-v2",
-      "codes": [
-        "NF-E-003"
-      ],
-      "violated": "settings.ranker_version 必须 ^ranker-v[0-9]+$（自由文本会让计划摘要不可复算）"
-    },
-    "invalid/nf-edit/inv-op-id-pattern.json": {
-      "schema": "nf-edit",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "op_id 必须 ^edit-[0-9]{4,8}$（大写/无序号会让日志无法排链）"
-    },
-    "invalid/nf-edit/inv-missing-approval.json": {
-      "schema": "nf-edit",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "approval 必填（required/by/at 三键）——缺了就无法判断「要不要人批、谁批的」"
-    },
-    "invalid/nf-pack-set-lock/inv-missing-set-digest.json": {
-      "schema": "nf-pack-set-lock",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "set_digest 必填（没有摘要就没法判断锁是否被改过）"
-    },
-    "invalid/nf-pack-set-lock/inv-version-pattern.json": {
-      "schema": "nf-pack-set-lock",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "pack version 必须 x.y.z（'1.2' 这类缩写会让版本比大小失准）"
-    },
-    "invalid/nf-capability-grant/inv-missing-actor.json": {
-      "schema": "nf-capability-grant",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "actor 必填（没有主体就没法归属「谁被授权」）"
-    },
-    "invalid/nf-capability-grant/inv-grant-pattern.json": {
-      "schema": "nf-capability-grant",
-      "codes": [
-        "NF-E-002"
-      ],
-      "violated": "granted/denied 只认小写能力名或 *（大小写和标点会让匹配悄悄失效）"
-    },
-    "invalid/nf-draft/inv-empty-blocks.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-draft",
-      "violated": "blocks 至少 1 个（空草稿不能落盘）"
-    },
-    "invalid/nf-draft/inv-bad-slot-ref.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-draft",
-      "violated": "slot_ref 必须匹配 SLT-\\d{2,3}"
-    },
-    "invalid/nf-recipe/inv-missing-spec.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-recipe",
-      "violated": "refs.spec 必填（配方必须引用结构真源）"
-    },
-    "invalid/nf-recipe/inv-bad-form.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-recipe",
-      "violated": "form 必须在白名单枚举内"
-    },
-    "invalid/nf-suggestion/inv-confidence.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-suggestion",
-      "violated": "confidence 必须在 0..100"
-    },
-    "invalid/nf-suggestion/inv-empty-target.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-suggestion",
-      "violated": "target.block_ids 至少 1 个"
-    },
-    "invalid/nf-agent-plan/inv-empty-steps.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-agent-plan",
-      "violated": "steps 至少 1 个"
-    },
-    "invalid/nf-agent-plan/inv-bad-risk.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-agent-plan",
-      "violated": "risk 必须在 R0..R4"
-    },
-    "invalid/nf-tool-spec/inv-empty-ops.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-tool-spec",
-      "violated": "ops 至少 1 个"
-    },
-    "invalid/nf-tool-spec/inv-bad-risk.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-tool-spec",
-      "violated": "risk 必须在 R0..R4"
-    },
-    "invalid/nf-block-spec/inv-no-md.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-block-spec",
-      "violated": "exports.md 必填"
-    },
-    "invalid/nf-block-spec/inv-bad-type.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-block-spec",
-      "violated": "type 必须匹配小写 slug"
-    },
-    "invalid/nf-transform/inv-bad-kind.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-transform",
-      "violated": "kind 白名单"
-    },
-    "invalid/nf-transform/inv-no-output.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-transform",
-      "violated": "output 必填"
-    },
-    "invalid/nf-policy/inv-empty-rules.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-policy",
-      "violated": "rules 至少 1 条"
-    },
-    "invalid/nf-policy/inv-bad-decision.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-policy",
-      "violated": "decision 白名单"
-    },
-    "invalid/nf-layout-spec/inv-font-size.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-layout-spec",
-      "violated": "font.size_pt 1..72"
-    },
-    "invalid/nf-layout-spec/inv-missing-margin.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-layout-spec",
-      "violated": "margins 四边必填"
-    },
-    "invalid/nf-eval/inv-empty-tasks.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-eval",
-      "violated": "tasks 至少 1 个"
-    },
-    "invalid/nf-eval/inv-bad-threshold.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-eval",
-      "violated": "pass_threshold 0..100"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

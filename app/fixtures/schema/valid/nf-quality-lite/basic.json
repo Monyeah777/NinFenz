@@ -1,0 +1,15 @@
+{
+  "schema": "nf-quality-lite/1",
+  "issues": [
+    {
+      "code": "QL-001",
+      "severity": "warn",
+      "kind": "readability",
+      "block_id": "b_02",
+      "message": "句子偏长（68 字），建议拆成两句。",
+      "detail": "阈值 60 字。"
+    }
+  ],
+  "counts": { "error": 0, "warn": 1, "info": 0 },
+  "blocking": false
+}

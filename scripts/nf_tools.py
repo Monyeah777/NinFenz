@@ -38,6 +38,7 @@ READ_OPS = frozenset({
     "ai-plan", "ai-run-verify",
     "audit-verify", "block-plan", "budget-check", "build-plan", "build-why",
     "canonical", "claim-verify", "compose-validate", "contract-compile", "draft-create", "draft-block-op", "draft-diff", "draft-to-spec", "quick-assemble", "suggestion-apply",
+    "outline-suggest", "outline-apply", "variant-build", "draft-merge", "quality-lite", "reader-render", "series-plan",
     "contract-explain", "contract-solve",
     "evidence-verify", "evidence-verify-package",
     "extension-list", "extension-verify", "fragment-validate",

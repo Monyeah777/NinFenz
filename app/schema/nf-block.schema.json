@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-block.schema.json",
+  "title": "NF 正文块（nf-block/1）",
+  "description": "块的独立格式：既可内嵌在 nf-draft/1 blocks[] 里（不要求 schema 字段），也可单独落盘。结构真源仍是 nf-md-spec；块只承载正文与来源。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "text"],
+  "properties": {
+    "schema": { "const": "nf-block/1" },
+    "id": { "type": "string", "pattern": "^b_[a-z0-9][a-z0-9-]{0,31}$" },
+    "type": {
+      "enum": ["heading", "paragraph", "list", "quote", "code", "table", "image", "math", "diagram", "divider"]
+    },
+    "text": { "type": "string" },
+    "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+    "slot_ref": { "type": "string", "pattern": "^SLT-[0-9]{2,3}$" },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset_id", "digest"],
+        "properties": {
+          "asset_id": { "type": "string", "minLength": 1 },
+          "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "span": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["human", "ai", "import"] },
+        "model": { "type": "string" },
+        "prompt_id": { "type": "string" },
+        "suggestion_id": { "type": "string" }
+      }
+    }
+  }
+}

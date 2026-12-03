@@ -28,7 +28,10 @@ fn block_from_text(kind: &str, text: &str, index: usize) -> Value {
     block.insert("type".into(), json!(ty));
     block.insert("text".into(), json!(text));
     if ty == "heading" {
-        block.insert("level".into(), json!(2));
+        // Markdown 标题层级是显式信息：# 数决定 level；没有 # 的标题默认 2。
+        let hashes = text.chars().take_while(|c| *c == '#').count();
+        let level = if hashes == 0 { 2 } else { hashes.clamp(1, 6) };
+        block.insert("level".into(), json!(level));
     }
     Value::Object(block)
 }

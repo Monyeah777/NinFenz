@@ -3,16 +3,27 @@ package dev.ninfenz.mobile.data
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
-/** Quick 后端会话状态（无 UI）：素材 → 草稿 → Markdown。 */
+/** Quick 后端会话状态（无 UI）：素材 → 草稿 → 大纲 → Markdown 预览。 */
 sealed interface QuickState {
     data object Idle : QuickState
     data object Running : QuickState
-    data class Done(val draft: JsonObject, val markdown: String) : QuickState
+    data class Done(
+        val draft: JsonObject,
+        val markdown: String,
+        val outlineCount: Int,
+        val previewFailed: Boolean
+    ) : QuickState
     data class Failed(val message: String) : QuickState
 }
 
+/**
+ * 一键起稿会话：draft-create → outline-suggest → outline-apply → quick-assemble。
+ * 大纲是规则型建议，不联网；装配预览失败不回滚草稿（只标记 previewFailed）。
+ */
 class QuickSession(private val store: DraftStore) {
     private val _state = MutableStateFlow<QuickState>(QuickState.Idle)
     val state: StateFlow<QuickState> = _state.asStateFlow()
@@ -20,13 +31,28 @@ class QuickSession(private val store: DraftStore) {
     suspend fun run(title: String, text: String): QuickState {
         _state.value = QuickState.Running
         return try {
-            val draft = store.create(title, text)
-            val result = store.assemble(draft)
-            val md = result["markdown"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }.orEmpty()
-            QuickState.Done(draft, md).also { _state.value = it }
+            val created = store.create(title, text)
+            val withOutline = applySuggestedOutline(created)
+            val markdown = runCatching { store.assemble(withOutline) }
+                .map { it["markdown"]?.jsonPrimitive?.content.orEmpty() }
+                .getOrDefault("")
+            QuickState.Done(
+                draft = withOutline,
+                markdown = markdown,
+                outlineCount = OutlineOps.parse(withOutline).size,
+                previewFailed = markdown.isBlank()
+            ).also { _state.value = it }
         } catch (t: Throwable) {
             QuickState.Failed(t.message ?: t.javaClass.simpleName).also { _state.value = it }
         }
+    }
+
+    /** 大纲失败不阻断首稿：返回原草稿。 */
+    private suspend fun applySuggestedOutline(draft: JsonObject): JsonObject {
+        val suggested = runCatching { store.suggestOutline(draft) }.getOrNull() ?: return draft
+        val outline = suggested["outline"] as? JsonArray ?: return draft
+        if (outline.isEmpty()) return draft
+        return runCatching { store.applyOutline(draft, outline) }.getOrDefault(draft)
     }
 
     fun reset() {

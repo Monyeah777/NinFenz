@@ -41,6 +41,13 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `draft-block-op` | `draft`, `op`（insert/update/delete/move）, `block?`, `block_id?`, `index?` | `nf-draft/1`（新 digest） | 未知 op/块不存在/删到空 → 2（NF-E-003） |
 | `draft-diff` | `from`, `to`（均 nf-draft/1） | `{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved） | 草稿非法 → 3（NF-E-002） |
 | `draft-to-spec` | `draft`: nf-draft/1, `id?`, `title?` | `nf-md-spec/1`（按标题分节、按块建槽；不复制正文） | 草稿非法 → 3；投影非法 → 3（NF-E-002） |
+| `outline-suggest` | `draft`: nf-draft/1, `max_sections?`: int（默认 8，截断 1–20） | `{schema:nf-outline-suggest/1, source:rules, outline[], coverage:{blocks,covered,percent}}` | 草稿非法 → 3；有标题按标题分节，无标题按段落聚类 |
+| `outline-apply` | `draft`: nf-draft/1, `outline[]`（`{title, level?, block_ids[]}`）, `reorder?`: bool（默认 true） | `nf-draft/1`（outline 写入 + 按大纲重排块 + 新 digest） | 空大纲/块不存在/块重复引用 → 2（NF-E-003）；草稿非法 → 3 |
+| `variant-build` | `draft`: nf-draft/1, `forms?`: [summary/qa/cards/report/outline/long] | `nf-variant/1`（每个变体独立 digest；共享 base_digest） | 草稿非法 → 3；未知形态/空 forms → 2（NF-E-003） |
+| `draft-merge` | `base`, `ours`, `theirs`（均 nf-draft/1） | `{schema:nf-draft-merge/1, draft:nf-draft/1, conflicts[], stats}` | 草稿非法 → 3；三方删空 → 2；冲突默认保留 ours 并逐条列出 |
+| `quality-lite` | `draft`: nf-draft/1, `style?`: nf-style/1 | `nf-quality-lite/1`（可读性/重复/术语/结构；blocking 恒 false） | 草稿/风格非法 → 3；只建议不阻断导出 |
+| `reader-render` | `draft`: nf-draft/1 | `nf-reader/1`（目录+块+统计；只读） | 草稿非法 → 3 |
+| `series-plan` | `title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`） | `nf-series/1`（jobs 全 queued；只产计划不执行） | 空/超 1000 条/values 非字符串 → 2（NF-E-003） |
 | `quick-assemble` | `draft`: nf-draft/1 | `{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎） | 草稿/投影/装配失败 → 1/2/3 |
 | `suggestion-apply` | `draft`: nf-draft/1, `suggestion`: nf-suggestion/1 | `nf-draft/1`（新 digest） | 目标草稿不一致/块不存在/删到空 → 2；schema 非法 → 3 |
 | `protocol-validate` | `pack`: nf-protocol-pack/1 | `nf-validate-report/1` | 结构/引用 → 1 |

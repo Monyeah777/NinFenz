@@ -1,0 +1,17 @@
+{
+  "schema": "nf-quality-lite/1",
+  "issues": [
+    {
+      "code": "QL-001",
+      "severity": "fatal",
+      "kind": "readability",
+      "message": "x"
+    }
+  ],
+  "counts": {
+    "error": 0,
+    "warn": 0,
+    "info": 0
+  },
+  "blocking": false
+}

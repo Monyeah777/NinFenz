@@ -9,6 +9,7 @@ pub mod import_ops;
 pub mod license;
 pub mod pack;
 pub mod plan_replace;
+pub mod production;
 pub mod project;
 pub mod quick;
 pub mod recall;
@@ -212,6 +213,13 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "suggestion-apply" => draft::suggestion_apply(req),
         "draft-diff" => draft::draft_diff(req),
         "draft-to-spec" => draft::draft_to_spec(req),
+        "outline-suggest" => production::outline_suggest(req),
+        "outline-apply" => production::outline_apply(req),
+        "variant-build" => production::variant_build(req),
+        "draft-merge" => production::draft_merge(req),
+        "quality-lite" => production::quality_lite(req),
+        "reader-render" => production::reader_render(req),
+        "series-plan" => production::series_plan(req),
         "sdir-import" => crate::sdir::import_op(req),
         "layout-import" => crate::layout::layout_import_op(req),
         "sdir-validate" => maybe_fail(crate::sdir::validate_op(req)),
