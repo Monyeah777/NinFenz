@@ -2107,4 +2107,13 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="delivery_recipe_applied">Assembled with recipe: %1$s</string>
     <string name="delivery_recipe_pack_missing">Recipe references a Pack that is not installed: %1$s</string>
     <string name="delivery_recipe_pack_missing_fix">Install that Pack first, or use a recipe that references an installed Pack</string>
+    <string name="bilingual_pane">Bilingual</string>
+    <string name="bilingual_hint">No machine translation on device: source on the left, type the target on the right, then accept block by block.</string>
+    <string name="bilingual_lang_en">English</string>
+    <string name="bilingual_lang_ja">Japanese</string>
+    <string name="bilingual_empty">No body blocks to compare</string>
+    <string name="bilingual_terms">Terms: %1$s</string>
+    <string name="bilingual_target">Target text</string>
+    <string name="bilingual_accept">Accept</string>
+    <string name="bilingual_accepted">Inserted target paragraph: %1$s</string>
 </resources>

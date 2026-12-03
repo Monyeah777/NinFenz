@@ -2103,4 +2103,13 @@
     <string name="delivery_recipe_applied">已按配方装配：%1$s</string>
     <string name="delivery_recipe_pack_missing">配方引用的 Pack 未安装：%1$s</string>
     <string name="delivery_recipe_pack_missing_fix">先安装该 Pack，或改用引用本机已装 Pack 的配方</string>
+    <string name="bilingual_pane">双语对照</string>
+    <string name="bilingual_hint">本机不做机器翻译：左边源文、右边你输入目标文，逐块「接受」把目标段插到源段后。</string>
+    <string name="bilingual_lang_en">英语</string>
+    <string name="bilingual_lang_ja">日语</string>
+    <string name="bilingual_empty">没有可对照的正文块</string>
+    <string name="bilingual_terms">术语：%1$s</string>
+    <string name="bilingual_target">目标文</string>
+    <string name="bilingual_accept">接受</string>
+    <string name="bilingual_accepted">已插入目标段：%1$s</string>
 </resources>

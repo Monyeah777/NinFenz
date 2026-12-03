@@ -20,6 +20,7 @@ import dev.ninfenz.mobile.data.Asset
 import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.BilingualPlan
 import dev.ninfenz.mobile.data.GuidePrompts
 import dev.ninfenz.mobile.data.OutlineCoverageCalculator
 import dev.ninfenz.mobile.data.DraftVersion
@@ -45,6 +46,7 @@ import dev.ninfenz.mobile.ui.screens.AssetPane
 import dev.ninfenz.mobile.ui.screens.FindPane
 import dev.ninfenz.mobile.ui.screens.FindPaneState
 import dev.ninfenz.mobile.ui.screens.FindPaneStateSaver
+import dev.ninfenz.mobile.ui.screens.BilingualPane
 import dev.ninfenz.mobile.ui.screens.GuidePane
 import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.screens.SeriesPane
@@ -104,6 +106,10 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     }
     var suggestion by remember { mutableStateOf<SuggestionDraft?>(null) }
     var findState by rememberSaveable(draftId, stateSaver = FindPaneStateSaver) { mutableStateOf(FindPaneState()) }
+    var bilingualTargets by remember(draftId) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var bilingualLang by remember { mutableStateOf("en") }
+    var bilingualNotice by remember { mutableStateOf<String?>(null) }
+    var bilingualError by remember { mutableStateOf<String?>(null) }
     var guideNotice by remember { mutableStateOf<String?>(null) }
     var guideError by remember { mutableStateOf<String?>(null) }
     var suggestBusy by remember { mutableStateOf(false) }
@@ -186,6 +192,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                 versionMergeError = null
                 guideNotice = null
                 guideError = null
+                bilingualNotice = null
+                bilingualError = null
                 if (next == EditorPane.VERSIONS) versionList = session.versions()
                 if (next == EditorPane.SERIES) {
                     scope.launch {
@@ -462,6 +470,29 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                                 R.string.versions_renamed,
                                 label.trim().ifBlank { id }
                             )
+                        }
+                    }
+                )
+            },
+            bilingualPane = {
+                BilingualPane(
+                    rows = BilingualPlan.rows(current.blocks, selectedStyle?.glossary.orEmpty()),
+                    targets = bilingualTargets,
+                    lang = bilingualLang,
+                    notice = bilingualNotice,
+                    error = bilingualError,
+                    onLang = { bilingualLang = it },
+                    onTargetChange = { id, value ->
+                        bilingualTargets = bilingualTargets.toMutableMap().apply { put(id, value) }
+                    },
+                    onAccept = { row ->
+                        scope.launch {
+                            val failed = session.acceptBilingual(row.blockId, bilingualTargets[row.blockId].orEmpty())
+                            bilingualError = failed
+                            if (failed == null) {
+                                bilingualTargets = bilingualTargets - row.blockId
+                                bilingualNotice = context.getString(R.string.bilingual_accepted, row.blockId)
+                            }
                         }
                     }
                 )

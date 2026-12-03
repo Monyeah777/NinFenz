@@ -348,6 +348,29 @@ class DraftEditorSession(
         Pair(emptyList(), t.message ?: t.javaClass.simpleName)
     }
 
+    /** A10 双语：接受一行目标文，作为新段落插在源块之后（可撤销）。 */
+    suspend fun acceptBilingual(blockId: String, target: String): String? = try {
+        val text = target.trim()
+        if (text.isEmpty()) error("目标文为空")
+        val index = blockListOf(draft).indexOfFirst { it.blockId() == blockId }
+        if (index < 0) error("找不到块 $blockId")
+        pushUndo(draft)
+        val block = buildJsonObject {
+            put("type", "paragraph")
+            put("text", text)
+            put("origin", buildJsonObject { put("kind", "human") })
+        }
+        draft = store.blockOp(draft, "insert", block = block, index = index + 1)
+        base = draft
+        outlineItems = OutlineOps.parse(draft)
+        outlineDirty = false
+        revision++
+        markSaved()
+        null
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
     /** B7 一键修：术语统一 + 去重复块；返回改动处数（0 = 没有可自动修的）。 */
     fun applyQualityFix(style: StyleProfile?): Int {
         val result = QualityAutoFix.apply(blockListOf(draft), style)
