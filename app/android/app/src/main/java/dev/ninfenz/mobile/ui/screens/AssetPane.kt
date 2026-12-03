@@ -38,7 +38,8 @@ internal fun AssetPane(
     onSearch: (String) -> Unit,
     onInsert: (Asset) -> Unit,
     onSaveCurrent: () -> Unit = {},
-    onDelete: (Asset) -> Unit = {}
+    onDelete: (Asset) -> Unit = {},
+    isReferenced: (Asset) -> Boolean = { false }
 ) {
     var query by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<Asset?>(null) }
@@ -76,7 +77,14 @@ internal fun AssetPane(
             AlertDialog(
                 onDismissRequest = { pendingDelete = null },
                 title = { Text(stringResource(R.string.assets_delete)) },
-                text = { Text(stringResource(R.string.assets_delete_confirm, target.name)) },
+                text = {
+                    Column {
+                        Text(stringResource(R.string.assets_delete_confirm, target.name))
+                        if (isReferenced(target)) {
+                            Text(stringResource(R.string.assets_referenced_warning))
+                        }
+                    }
+                },
                 confirmButton = {
                     TextButton(onClick = { pendingDelete = null; onDelete(target) }) {
                         Text(stringResource(R.string.action_confirm))

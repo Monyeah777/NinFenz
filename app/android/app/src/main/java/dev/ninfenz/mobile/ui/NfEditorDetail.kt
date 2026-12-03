@@ -209,6 +209,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             assetList = withContext(Dispatchers.IO) { assetStore.search(query) }
                         }
                     },
+                    isReferenced = { asset -> assetStore.isReferenced(asset.id) },
                     onDelete = { asset ->
                         scope.launch {
                             withContext(Dispatchers.IO) { assetStore.delete(asset.id) }
