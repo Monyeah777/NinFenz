@@ -119,6 +119,7 @@ internal fun NfEditorDetail(
     var capturedSelection by remember(draftId) {
         mutableStateOf<CapturedSelection?>(null)
     }
+    var findForceOffline by rememberSaveable(draftId) { mutableStateOf(false) }
     var findState by rememberSaveable(draftId, stateSaver = FindPaneStateSaver) { mutableStateOf(FindPaneState()) }
     var crossResults by remember { mutableStateOf<dev.ninfenz.mobile.data.CrossDraftResult?>(null) }
     var crossBusy by remember { mutableStateOf(false) }
@@ -797,6 +798,8 @@ internal fun NfEditorDetail(
                     onStateChange = { findState = it },
                     crossResults = crossResults,
                     crossBusy = crossBusy,
+                    forceOffline = findForceOffline,
+                    onForceOfflineChange = { findForceOffline = it },
                     onSearchAll = { query, regex, ignoreCase, wholeWord ->
                         scope.launch {
                             crossBusy = true
@@ -811,11 +814,18 @@ internal fun NfEditorDetail(
                                     dev.ninfenz.mobile.data.CrossDraftDoc(summary.id, summary.title, blocks)
                                 }
                             }
+                            val offline = findForceOffline
                             crossResults = withContext(Dispatchers.Default) {
-                                dev.ninfenz.mobile.data.CrossDraftSearch.viaCore(
-                                    dev.ninfenz.mobile.core.Core.bridge,
-                                    docs, query, regex, ignoreCase, wholeWord
-                                )
+                                if (offline) {
+                                    dev.ninfenz.mobile.data.CrossDraftSearch.search(
+                                        docs, query, regex, ignoreCase, wholeWord
+                                    )
+                                } else {
+                                    dev.ninfenz.mobile.data.CrossDraftSearch.viaCore(
+                                        dev.ninfenz.mobile.core.Core.bridge,
+                                        docs, query, regex, ignoreCase, wholeWord
+                                    )
+                                }
                             }
                             crossBusy = false
                         }

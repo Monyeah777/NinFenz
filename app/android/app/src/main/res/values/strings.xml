@@ -2214,4 +2214,5 @@
     <string name="find_cross_empty">全部草稿里没有匹配</string>
     <string name="find_cross_hit">%1$s · %2$s</string>
     <string name="find_cross_offline">（离线查找）</string>
+    <string name="find_force_offline">强制离线查找</string>
 </resources>

@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -76,7 +77,9 @@ internal fun FindPane(
     crossResults: dev.ninfenz.mobile.data.CrossDraftResult? = null,
     crossBusy: Boolean = false,
     onSearchAll: ((query: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Unit)? = null,
-    onOpenHit: ((draftId: String, blockId: String) -> Unit)? = null
+    onOpenHit: ((draftId: String, blockId: String) -> Unit)? = null,
+    forceOffline: Boolean = false,
+    onForceOfflineChange: (Boolean) -> Unit = {}
 ) {
     var query by remember { mutableStateOf(initialState.query) }
     var replacement by remember { mutableStateOf(initialState.replacement) }
@@ -192,6 +195,12 @@ internal fun FindPane(
                 ) { Text(stringResource(if (crossBusy) R.string.find_searching else R.string.find_search_all)) }
             }
             if (crossScope) {
+                FilterChip(
+                    selected = forceOffline,
+                    onClick = { onForceOfflineChange(!forceOffline) },
+                    label = { Text(stringResource(R.string.find_force_offline)) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("find_force_offline")
+                )
                 val cross = crossResults
                 if (cross != null) {
                     val truncatedSuffix = if (cross.truncated) stringResource(R.string.find_cross_truncated) else ""

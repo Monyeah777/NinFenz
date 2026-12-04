@@ -2218,4 +2218,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_cross_empty">No hits in any draft</string>
     <string name="find_cross_hit">%1$s · %2$s</string>
     <string name="find_cross_offline"> (offline search)</string>
+    <string name="find_force_offline">Force offline search</string>
 </resources>

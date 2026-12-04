@@ -91,6 +91,31 @@ class FindPaneTest {
     }
 
     @Test
+    fun forceOfflineChipTogglesCallback() {
+        var forced: Boolean? = null
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "cat")),
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 },
+                    crossResults = null,
+                    onSearchAll = { _, _, _, _ -> },
+                    onOpenHit = { _, _ -> },
+                    forceOffline = false,
+                    onForceOfflineChange = { forced = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.onNodeWithTag("find_scope_all").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_force_offline").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        assertEquals(true, forced)
+    }
+
+    @Test
     fun offlineSourceIsMarkedInSummary() {
         val results = dev.ninfenz.mobile.data.CrossDraftResult(
             hits = listOf(
