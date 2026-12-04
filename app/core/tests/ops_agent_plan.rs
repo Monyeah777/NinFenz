@@ -102,6 +102,22 @@ fn r3_irreversible_is_reported() {
 }
 
 #[test]
+fn result_must_satisfy_plan_check_schema() {
+    let out = run_ok("agent-plan-check", &json!({"plan": plan()}));
+    let issues = nf_app_core::schema::validate("nf-agent-plan-check", &out);
+    assert!(issues.is_empty(), "真实结果必须过 schema: {:?}", issues);
+
+    // 删一个 summary 字段后必须被判违规（证明自检不是空跑）
+    let mut broken = out.clone();
+    broken["summary"]
+        .as_object_mut()
+        .expect("summary")
+        .remove("irreversible");
+    let issues = nf_app_core::schema::validate("nf-agent-plan-check", &broken);
+    assert!(!issues.is_empty(), "缺 summary.irreversible 必须被判违规");
+}
+
+#[test]
 fn schema_violation_is_hard_error() {
     let mut p = plan();
     p["steps"] = json!([]);

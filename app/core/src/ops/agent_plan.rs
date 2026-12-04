@@ -148,5 +148,13 @@ pub fn agent_plan_check(req: &Value) -> OpOutcome {
         },
         "issues": issues,
     });
+    if let Some(issue) = validate("nf-agent-plan-check", &result).first() {
+        return Err(CoreError::new("NF-E-002")
+            .with_message(format!(
+                "计划校验结果不满足 nf-agent-plan-check/1: {}",
+                issue.message
+            ))
+            .at(issue.path.clone()));
+    }
     Ok((0, result))
 }

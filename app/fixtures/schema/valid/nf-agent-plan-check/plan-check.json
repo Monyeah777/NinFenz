@@ -1,0 +1,11 @@
+{
+  "schema": "nf-agent-plan-check/1",
+  "verdict": "pass",
+  "summary": {
+    "steps": 1,
+    "risky": 0,
+    "irreversible": 0,
+    "scopes": 1
+  },
+  "issues": []
+}

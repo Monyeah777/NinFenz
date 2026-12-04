@@ -84,6 +84,20 @@
       "schema": "nf-agent-execute",
       "violated": "summary[] required failed"
     },
+    "invalid/nf-agent-plan-check/inv-bad-verdict.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-plan-check",
+      "violated": "verdict enum pass|fail"
+    },
+    "invalid/nf-agent-plan-check/inv-missing-summary-field.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-plan-check",
+      "violated": "summary required irreversible"
+    },
     "invalid/nf-agent-plan/inv-bad-risk.json": {
       "codes": [
         "NF-E-002"
