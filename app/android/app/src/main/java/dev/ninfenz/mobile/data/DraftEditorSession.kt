@@ -567,15 +567,35 @@ class DraftEditorSession(
     }
 
     /**
-     * A9 三路合并：base = 选定旧版，theirs = 另一版，ours = 当前草稿。
+     * A9 三路合并（ours = 当前草稿）：base = 选定旧版，theirs = 另一版。
      * 结果落成**新草稿**（当前不动），返回冲突清单；错误文案在 second。
      */
-    suspend fun mergeVersions(baseId: String, theirsId: String): Pair<MergeResult?, String?> = try {
+    suspend fun mergeVersions(baseId: String, theirsId: String): Pair<MergeResult?, String?> =
+        mergeVersionsFrom(null, baseId, theirsId)
+
+    /**
+     * A9 三路合并（可指定 ours）：`oursId = null` 表示当前草稿，否则取指定版本。
+     * 三个输入（ours/base/theirs）必须是不同版本；产物始终是新草稿，当前草稿不被覆盖。
+     */
+    suspend fun mergeVersionsFrom(
+        oursId: String?,
+        baseId: String,
+        theirsId: String
+    ): Pair<MergeResult?, String?> = try {
+        if (baseId == theirsId) error("基线与对方版本不能相同")
+        if (oursId != null && (oursId == baseId || oursId == theirsId)) {
+            error("三个版本必须不同")
+        }
         val baseDraft = versionStore.load(draftId, baseId)
             ?: error("版本不存在：$baseId")
         val theirsDraft = versionStore.load(draftId, theirsId)
             ?: error("版本不存在：$theirsId")
-        val result = MergeResult.parse(store.merge(baseDraft, draft, theirsDraft))
+        val oursDraft = if (oursId == null) {
+            draft
+        } else {
+            versionStore.load(draftId, oursId) ?: error("版本不存在：$oursId")
+        }
+        val result = MergeResult.parse(store.merge(baseDraft, oursDraft, theirsDraft))
         store.save(result.draft)
         Pair(result, null)
     } catch (t: Throwable) {

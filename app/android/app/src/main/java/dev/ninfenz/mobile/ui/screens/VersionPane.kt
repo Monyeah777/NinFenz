@@ -1,6 +1,7 @@
 package dev.ninfenz.mobile.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +12,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,7 +57,7 @@ internal fun VersionPane(
     merge: MergeResult? = null,
     mergeBusy: Boolean = false,
     mergeError: String? = null,
-    onMerge: (baseId: String, theirsId: String) -> Unit = { _, _ -> },
+    onMerge: (oursId: String?, baseId: String, theirsId: String) -> Unit = { _, _, _ -> },
     onOpenMerged: (String) -> Unit = {},
     onClearMerge: () -> Unit = {},
     onRename: (String, String) -> Unit = { _, _ -> },
@@ -64,6 +68,7 @@ internal fun VersionPane(
     onClearPair: () -> Unit = {}
 ) {
     var mergeBase by remember { mutableStateOf<DraftVersion?>(null) }
+    var mergeOurs by remember { mutableStateOf<String?>(null) }
     var renaming by remember { mutableStateOf<String?>(null) }
     var renameDraft by remember { mutableStateOf("") }
     var sideBySide by remember { mutableStateOf(false) }
@@ -208,7 +213,7 @@ internal fun VersionPane(
                     if (versions.size >= 2) {
                         TextButton(
                             enabled = !mergeBusy,
-                            onClick = { mergeBase = version },
+                            onClick = { mergeBase = version; mergeOurs = null },
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) { Text(stringResource(R.string.versions_merge)) }
                     }
@@ -239,19 +244,48 @@ internal fun VersionPane(
     }
 
     mergeBase?.let { base ->
-        val candidates = versions.filter { it.id != base.id }
+        var oursMenu by remember { mutableStateOf(false) }
+        val candidates = versions.filter { it.id != base.id && it.id != mergeOurs }
         AlertDialog(
             onDismissRequest = { mergeBase = null },
             title = { Text(stringResource(R.string.versions_merge_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
                     Text(stringResource(R.string.versions_merge_hint, base.id), style = NfType.meta)
+                    Box {
+                        OutlinedButton(
+                            onClick = { oursMenu = true },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("versions_merge_ours")
+                        ) {
+                            Text(
+                                stringResource(
+                                    R.string.versions_merge_ours,
+                                    mergeOurs ?: stringResource(R.string.versions_merge_ours_current)
+                                )
+                            )
+                        }
+                        DropdownMenu(expanded = oursMenu, onDismissRequest = { oursMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.versions_merge_ours_current)) },
+                                onClick = { mergeOurs = null; oursMenu = false }
+                            )
+                            versions.filter { it.id != base.id }.forEach { candidate ->
+                                DropdownMenuItem(
+                                    text = { Text(candidate.id) },
+                                    onClick = { mergeOurs = candidate.id; oursMenu = false }
+                                )
+                            }
+                        }
+                    }
+                    if (candidates.isEmpty()) {
+                        Text(stringResource(R.string.versions_merge_no_theirs), style = NfType.meta)
+                    }
                     candidates.forEach { other ->
                         Button(
                             enabled = !mergeBusy,
                             onClick = {
                                 mergeBase = null
-                                onMerge(base.id, other.id)
+                                onMerge(mergeOurs, base.id, other.id)
                             }
                         ) { Text(other.id) }
                     }

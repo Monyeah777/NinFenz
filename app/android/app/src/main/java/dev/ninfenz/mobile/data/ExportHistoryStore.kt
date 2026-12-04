@@ -24,7 +24,9 @@ class ExportHistoryStore(private val filesDir: File) {
         val message: String? = null,
         /** C7 导出中心：来源草稿 + 预设，用于「一键重导」；旧记录为 null。 */
         val draftId: String? = null,
-        val preset: String? = null
+        val preset: String? = null,
+        /** C7 两源合并：所属导出任务 id；旧记录没有这个键（只读文件记录）。 */
+        val jobId: String? = null
     )
 
     private fun file(): File = File(File(filesDir, "exports").apply { mkdirs() }, "history.json")
@@ -45,7 +47,8 @@ class ExportHistoryStore(private val filesDir: File) {
                     ok = o["ok"]?.jsonPrimitive?.content?.toBooleanStrictOrNull(),
                     message = o.optText("message"),
                     draftId = o.optText("draft_id"),
-                    preset = o.optText("preset")
+                    preset = o.optText("preset"),
+                    jobId = o.optText("job_id")
                 )
             }
         } catch (t: Throwable) {
@@ -60,11 +63,12 @@ class ExportHistoryStore(private val filesDir: File) {
         ok: Boolean? = null,
         message: String? = null,
         draftId: String? = null,
-        preset: String? = null
+        preset: String? = null,
+        jobId: String? = null
     ) {
         val name = file.name
         val entry = Entry(
-            format, name, file.absolutePath, sha256, System.currentTimeMillis(), file.length(), ok, message, draftId, preset
+            format, name, file.absolutePath, sha256, System.currentTimeMillis(), file.length(), ok, message, draftId, preset, jobId
         )
         val next = (listOf(entry) + load().filterNot { it.path == file.absolutePath }).take(20)
         val arr = buildJsonArray {
@@ -80,6 +84,7 @@ class ExportHistoryStore(private val filesDir: File) {
                     e.message?.let { put("message", it) }
                     e.draftId?.let { put("draft_id", it) }
                     e.preset?.let { put("preset", it) }
+                    e.jobId?.let { put("job_id", it) }
                 })
             }
         }
@@ -101,6 +106,7 @@ class ExportHistoryStore(private val filesDir: File) {
                     e.message?.let { put("message", it) }
                     e.draftId?.let { put("draft_id", it) }
                     e.preset?.let { put("preset", it) }
+                    e.jobId?.let { put("job_id", it) }
                 })
             }
         }

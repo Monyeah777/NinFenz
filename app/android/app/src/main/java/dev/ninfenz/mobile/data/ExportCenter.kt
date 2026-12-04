@@ -64,6 +64,8 @@ class ExportCenter(
     private val bridge: CoreBridge = Core.bridge,
     private val now: () -> Long = { System.currentTimeMillis() }
 ) {
+    private val jobStore = JobStore(filesDir)
+    private val recorder = ExportJobRecorder(jobStore)
     companion object {
         val PRESETS = listOf("longform", "report", "course")
     }
@@ -71,6 +73,9 @@ class ExportCenter(
     fun drafts(limit: Int = 50): List<DraftSummary> = DraftCatalog(filesDir).recent(limit)
 
     fun history(): List<ExportHistoryStore.Entry> = ExportHistoryStore(filesDir).load()
+
+    /** C7 两源合并：任务记录（JobStore）与文件记录一起供 UI 合成时间线。 */
+    fun jobs(): List<JobStore.Job> = jobStore.list()
 
     fun removeHistory(path: String) = ExportHistoryStore(filesDir).remove(path)
 
@@ -82,13 +87,32 @@ class ExportCenter(
         val store = DraftStore(filesDir, bridge)
         val draft = store.load(draftId) ?: return Pair(null, "草稿不存在：$draftId")
         val outDir = File(File(filesDir, "exports"), "center/$draftId-$preset-${now()}")
+        // C7：导出中心也留任务记录，并用 job_id 把文件记录挂到这次任务上（两源可合并）。
+        val jobId = recorder.start(draftId, now())
         return try {
             val result = store.exportPreset(draft, preset, outDir)
             val run = ExportRun.parse(result, draftId, preset)
-            record(run, outDir)
+            record(run, outDir, jobId)
+            val firstArtifact = run.artifacts
+                .firstOrNull { it.status == "ok" && it.files.isNotEmpty() }
+                ?.files?.firstOrNull()
+                ?.let { File(outDir, it).takeIf { file -> file.isFile }?.absolutePath }
+            // 只要有一个格式产出文件就算任务完成；全失败才记 failed（部分失败的格式仍能在文件行里看到原因）。
+            val produced = run.ok > 0
+            recorder.finish(
+                jobId,
+                ok = produced,
+                error = if (produced) null else (
+                    run.artifacts.firstOrNull { it.status != "ok" && !it.message.isNullOrBlank() }?.message
+                        ?: "导出未产出文件"
+                    ),
+                artifactPath = firstArtifact
+            )
             Pair(run, null)
         } catch (t: Throwable) {
-            Pair(null, t.message ?: t.javaClass.simpleName)
+            val message = t.message ?: t.javaClass.simpleName
+            recorder.finish(jobId, ok = false, error = message)
+            Pair(null, message)
         }
     }
 
@@ -98,7 +122,7 @@ class ExportCenter(
         return run(draftId, entry.preset ?: "longform")
     }
 
-    private fun record(run: ExportRun, outDir: File) {
+    private fun record(run: ExportRun, outDir: File, jobId: String) {
         val history = ExportHistoryStore(filesDir)
         run.artifacts.forEach { artifact ->
             if (artifact.status == "ok") {
@@ -111,7 +135,8 @@ class ExportCenter(
                             sha256 = sha256(file.readBytes()),
                             ok = true,
                             draftId = run.draftId,
-                            preset = run.preset
+                            preset = run.preset,
+                            jobId = jobId
                         )
                     }
                 }
@@ -126,7 +151,8 @@ class ExportCenter(
                     ok = false,
                     message = reason,
                     draftId = run.draftId,
-                    preset = run.preset
+                    preset = run.preset,
+                    jobId = jobId
                 )
             }
         }

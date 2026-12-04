@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -70,20 +71,47 @@ fun ExportCenterScreen(
     var preset by remember { mutableStateOf("longform") }
     var run by remember { mutableStateOf<ExportRun?>(null) }
     var history by remember { mutableStateOf<List<ExportHistoryStore.Entry>>(emptyList()) }
+    var jobList by remember { mutableStateOf(recentExports) }
+    var showAll by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var draftMenu by remember { mutableStateOf(false) }
 
-    LaunchedEffect(filesDir, draftsOverride) {
+    LaunchedEffect(filesDir, draftsOverride, recentExports) {
         if (draftsOverride == null) {
             drafts = withContext(Dispatchers.IO) { ops.drafts() }
         }
         history = withContext(Dispatchers.IO) { ops.history() }
+        if (recentExports.isEmpty()) {
+            jobList = withContext(Dispatchers.IO) { ops.jobs() }
+        }
     }
 
-    fun refreshHistory() {
+    fun refreshRecords() {
         history = ops.history()
+        jobList = ops.jobs()
+    }
+
+    fun rerunEntry(entry: ExportHistoryStore.Entry) {
+        scope.launch {
+            busy = true
+            error = null
+            notice = null
+            val (result, failed) = ops.rerun(entry)
+            run = result
+            error = failed
+            if (result != null) {
+                notice = context.getString(R.string.export_center_done, result.ok, result.failed)
+            }
+            refreshRecords()
+            busy = false
+        }
+    }
+
+    fun removeEntry(path: String) {
+        ops.removeHistory(path)
+        refreshRecords()
     }
 
     fun runExport() {
@@ -98,7 +126,7 @@ fun ExportCenterScreen(
             if (result != null) {
                 notice = context.getString(R.string.export_center_done, result.ok, result.failed)
             }
-            refreshHistory()
+            refreshRecords()
             busy = false
         }
     }
@@ -156,9 +184,10 @@ fun ExportCenterScreen(
             run?.let { result -> ExportRunCard(result) }
 
             Text(stringResource(R.string.export_recent_title), style = NfType.sectionTitle)
-            val recent = remember(recentExports) { recentExportJobs(recentExports) }
-            // 两套数据源口径不同（任务记录 vs 文件记录），必须说明，否则用户会以为重复或矛盾。
-            if (recent.isNotEmpty()) {
+            val timeline = remember(jobList, history) {
+                dev.ninfenz.mobile.data.ExportTimeline.build(jobList, history)
+            }
+            if (timeline.isNotEmpty()) {
                 Text(
                     stringResource(R.string.export_recent_scope_hint),
                     style = NfType.meta,
@@ -166,7 +195,7 @@ fun ExportCenterScreen(
                     modifier = Modifier.testTag("export_recent_scope_hint")
                 )
             }
-            val stats = remember(recentExports) { exportStats(recentExports) }
+            val stats = remember(jobList) { exportStats(jobList) }
             if (stats.total > 0) {
                 Text(
                     stringResource(
@@ -178,80 +207,117 @@ fun ExportCenterScreen(
                     modifier = Modifier.testTag("export_recent_stats")
                 )
             }
-            if (recent.isEmpty()) {
+            if (timeline.isEmpty()) {
                 EmptyState(stringResource(R.string.export_recent_empty))
             }
-            recent.forEach { job ->
-                CardBox(
-                    title = exportTimeLabel(job.id),
-                    modifier = Modifier.testTag("recent_export_" + job.id)
-                ) {
-                    Text(
-                        stringResource(exportStateLabel(job.state)),
-                        style = NfType.meta,
-                        color = if (job.state == "failed") {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+            val shown = if (showAll) timeline else timeline.take(5)
+            shown.forEach { record ->
+                if (record.source == dev.ninfenz.mobile.data.ExportRecordSource.JOB) {
+                    val job = record.job ?: return@forEach
+                    CardBox(
+                        title = exportTimeLabel(job.id),
+                        modifier = Modifier.testTag("recent_export_" + job.id)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(exportStateLabel(job.state)),
+                                style = NfType.meta,
+                                color = if (job.state == "failed") {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                stringResource(R.string.export_source_job),
+                                style = NfType.meta,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                    )
-                    jobErrorMessage(job)?.let { message ->
+                        jobErrorMessage(job)?.let { message ->
+                            Text(
+                                message,
+                                style = NfType.meta,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        record.files.forEach { entry ->
+                            ExportFileBlock(
+                                entry = entry,
+                                showTitle = true,
+                                busy = busy,
+                                onRerun = { rerunEntry(it) },
+                                onRemove = { removeEntry(it) }
+                            )
+                        }
+                    }
+                } else {
+                    val entry = record.orphanFile ?: return@forEach
+                    CardBox(title = entry.format + " · " + entry.name) {
                         Text(
-                            message,
+                            stringResource(R.string.export_source_file),
                             style = NfType.meta,
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        ExportFileBlock(
+                            entry = entry,
+                            showTitle = false,
+                            busy = busy,
+                            onRerun = { rerunEntry(it) },
+                            onRemove = { removeEntry(it) }
                         )
                     }
                 }
             }
-
-            Text(stringResource(R.string.export_center_history), style = NfType.sectionTitle)
-            if (history.isEmpty()) {
-                EmptyState(stringResource(R.string.export_center_history_empty))
-            }
-            history.forEach { entry ->
-                CardBox(title = "${entry.format} · ${entry.name}") {
+            if (timeline.size > 5) {
+                TextButton(
+                    onClick = { showAll = !showAll },
+                    modifier = Modifier.testTag("export_timeline_more")
+                ) {
                     Text(
-                        entry.message?.takeIf { it.isNotBlank() } ?: stringResource(R.string.export_center_history_ok),
-                        style = NfType.meta,
-                        color = if (entry.ok == false) {
-                            MaterialTheme.colorScheme.error
+                        if (showAll) {
+                            stringResource(R.string.export_timeline_less)
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            stringResource(R.string.export_timeline_more, timeline.size)
                         }
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
-                        if (entry.draftId != null) {
-                            TextButton(
-                                enabled = !busy,
-                                onClick = {
-                                    scope.launch {
-                                        busy = true
-                                        error = null
-                                        notice = null
-                                        val (result, failed) = ops.rerun(entry)
-                                        run = result
-                                        error = failed
-                                        if (result != null) {
-                                            notice = context.getString(
-                                                R.string.export_center_done, result.ok, result.failed
-                                            )
-                                        }
-                                        refreshHistory()
-                                        busy = false
-                                    }
-                                }
-                            ) { Text(stringResource(R.string.export_center_rerun)) }
-                        }
-                        TextButton(
-                            enabled = !busy,
-                            onClick = {
-                                ops.removeHistory(entry.path)
-                                refreshHistory()
-                            }
-                        ) { Text(stringResource(R.string.export_center_remove)) }
-                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExportFileBlock(
+    entry: ExportHistoryStore.Entry,
+    showTitle: Boolean,
+    busy: Boolean,
+    onRerun: (ExportHistoryStore.Entry) -> Unit,
+    onRemove: (String) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (showTitle) {
+            Text(entry.format + " · " + entry.name, style = NfType.itemTitle)
+        }
+        Text(
+            entry.message?.takeIf { it.isNotBlank() }
+                ?: stringResource(R.string.export_center_history_ok),
+            style = NfType.meta,
+            color = if (entry.ok == false) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+            if (entry.draftId != null) {
+                TextButton(enabled = !busy, onClick = { onRerun(entry) }) {
+                    Text(stringResource(R.string.export_center_rerun))
+                }
+            }
+            TextButton(enabled = !busy, onClick = { onRemove(entry.path) }) {
+                Text(stringResource(R.string.export_center_remove))
             }
         }
     }

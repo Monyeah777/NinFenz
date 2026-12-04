@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.core.CoreBridge
 import dev.ninfenz.mobile.core.CoreResponse
 import dev.ninfenz.mobile.data.ExportCenter
+import dev.ninfenz.mobile.data.ExportHistoryStore
 import dev.ninfenz.mobile.data.JobStore
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import java.io.File
@@ -164,7 +165,7 @@ class ExportCenterScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("最近导出").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("导出记录").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("最近导出成功 1 / 共 2（50%）").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("export_recent_scope_hint").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("失败").performScrollTo().assertIsDisplayed()
@@ -172,5 +173,29 @@ class ExportCenterScreenTest {
         compose.onNodeWithText("已完成").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("recent_export_j_export_d_1700000002000").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("recent_export_j_series_1700000003000").assertDoesNotExist()
+    }
+
+    @Test
+    fun legacyFileRecordIsLabelledAsFileRecord() {
+        val (dir, bridge) = fixture()
+        val center = ExportCenter(dir, bridge, now = { 42L })
+        val out = File(dir, "exports/legacy.md")
+        out.parentFile?.mkdirs()
+        out.writeText("# old", Charsets.UTF_8)
+        ExportHistoryStore(dir).record(format = "md", file = out, sha256 = "x", ok = true)
+
+        compose.setContent {
+            NfTheme {
+                ExportCenterScreen(
+                    filesDir = dir,
+                    onBack = {},
+                    center = center,
+                    draftsOverride = emptyList()
+                )
+            }
+        }
+        compose.onNodeWithText("导出记录").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("文件记录").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("md · legacy.md").performScrollTo().assertIsDisplayed()
     }
 }

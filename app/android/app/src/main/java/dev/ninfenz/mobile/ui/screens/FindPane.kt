@@ -81,7 +81,10 @@ internal fun FindPane(
     onStateChange: (FindPaneState) -> Unit = {},
     crossResults: dev.ninfenz.mobile.data.CrossDraftResult? = null,
     crossBusy: Boolean = false,
+    crossReplaceBusy: Boolean = false,
+    crossReplaceNotice: String? = null,
     onSearchAll: ((query: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Unit)? = null,
+    onReplaceAllDrafts: ((query: String, replacement: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Unit)? = null,
     onOpenHit: ((draftId: String, blockId: String) -> Unit)? = null,
     forceOffline: Boolean = false,
     onForceOfflineChange: (Boolean) -> Unit = {}
@@ -97,6 +100,10 @@ internal fun FindPane(
     var notice by remember { mutableStateOf<String?>(null) }
     var levelMenu by remember { mutableStateOf(false) }
     var crossScope by remember { mutableStateOf(false) }
+    var crossConfirm by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(query, replacement, crossScope) {
+        crossConfirm = false
+    }
     val context = LocalContext.current
     val matches = remember(blocks, query, regex, caseSensitive, wholeWord) {
         FindReplace.find(blocks, query, regex, ignoreCase = !caseSensitive, wholeWord = wholeWord)
@@ -240,6 +247,69 @@ internal fun FindPane(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("find_cross_summary")
                     )
+                    if (!cross.empty && replacement.isNotBlank() && onReplaceAllDrafts != null) {
+                        if (!crossConfirm) {
+                            OutlinedButton(
+                                onClick = { crossConfirm = true },
+                                enabled = !crossReplaceBusy,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("find_cross_replace_all")
+                            ) { Text(stringResource(R.string.find_cross_replace_all)) }
+                        } else {
+                            Text(
+                                stringResource(
+                                    R.string.find_cross_replace_confirm_hint,
+                                    cross.totalHits,
+                                    cross.draftCount
+                                ),
+                                style = NfType.meta
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                                OutlinedButton(
+                                    onClick = { crossConfirm = false },
+                                    enabled = !crossReplaceBusy,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("find_cross_replace_cancel")
+                                ) { Text(stringResource(R.string.find_cross_replace_cancel)) }
+                                Button(
+                                    onClick = {
+                                        crossConfirm = false
+                                        onReplaceAllDrafts(
+                                            query,
+                                            replacement,
+                                            regex,
+                                            !caseSensitive,
+                                            wholeWord
+                                        )
+                                    },
+                                    enabled = !crossReplaceBusy,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("find_cross_replace_confirm")
+                                ) { Text(stringResource(R.string.find_cross_replace_confirm)) }
+                            }
+                        }
+                    }
+                    if (crossReplaceBusy) {
+                        Text(
+                            stringResource(R.string.find_cross_replacing),
+                            style = NfType.meta,
+                            modifier = Modifier.testTag("find_cross_replacing")
+                        )
+                    }
+                    crossReplaceNotice?.let {
+                        Text(
+                            it,
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.testTag("find_cross_replace_notice")
+                        )
+                    }
                     cross.hits.take(20).forEach { hit ->
                         TextButton(
                             onClick = { onOpenHit?.invoke(hit.draftId, hit.blockId) },

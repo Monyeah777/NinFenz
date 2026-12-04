@@ -94,6 +94,24 @@ class ExportCenterTest {
     }
 
     @Test
+    fun runCreatesLinkedJobForTimeline() = runBlocking {
+        val (_, _, center) = fixture()
+        center.run("d_mine", "longform")
+
+        val jobs = center.jobs().filter { it.kind == "export" }
+        assertEquals(1, jobs.size)
+        assertEquals("done", jobs[0].state)
+        val history = center.history()
+        assertEquals(2, history.size)
+        assertTrue(history.all { it.jobId == jobs[0].id })
+
+        val timeline = ExportTimeline.build(center.jobs(), history)
+        assertEquals(1, timeline.size)
+        assertEquals(ExportRecordSource.JOB, timeline[0].source)
+        assertEquals(2, timeline[0].files.size)
+    }
+
+    @Test
     fun rerunUsesRecordedDraftAndPreset() = runBlocking {
         val (_, bridge, center) = fixture()
         center.run("d_mine", "report")

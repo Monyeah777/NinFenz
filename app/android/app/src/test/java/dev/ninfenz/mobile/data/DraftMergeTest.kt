@@ -120,6 +120,54 @@ class DraftMergeTest {
     }
 
     @Test
+    fun mergeFromSelectedOursUsesThatVersionAsOurs() = runBlocking {
+        val dir = Files.createTempDirectory("nf-merge-ours").toFile()
+        val bridge = MergeFakeBridge()
+        val store = DraftStore(dir, bridge)
+        store.save(seed())
+        val versions = DraftVersionStore(dir)
+        fun variant(text: String) = JsonObject(
+            seed().toMutableMap().apply {
+                this["blocks"] = JsonArray(listOf(
+                    buildJsonObject {
+                        put("id", "b_01")
+                        put("type", "paragraph")
+                        put("text", text)
+                    }
+                ))
+            }
+        )
+        versions.save(variant("base-text"))
+        versions.save(variant("ours-text"))
+        versions.save(variant("theirs-text"))
+
+        val session = DraftEditorSession(
+            store,
+            EditorRecoveryStore(dir),
+            CoroutineScope(Dispatchers.Unconfined),
+            debounceMs = 0,
+            journalDispatcher = Dispatchers.Unconfined
+        )
+        assertTrue(session.open("d_test"))
+        val (result, failed) = session.mergeVersionsFrom("v_002", "v_001", "v_003")
+        assertNull(failed)
+        assertNotNull(result)
+        val oursBlock = ((bridge.seenPayload!!["ours"] as JsonObject)["blocks"] as JsonArray)[0] as JsonObject
+        assertEquals("ours-text", oursBlock["text"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun mergeRejectsDuplicateOurs() = runBlocking {
+        val bridge = MergeFakeBridge()
+        val (session, _) = sessionOf(bridge)
+        session.saveVersion()
+        session.saveVersion()
+        val (result, failed) = session.mergeVersionsFrom("v_001", "v_001", "v_002")
+        assertNull(result)
+        assertTrue(failed!!.contains("三个版本必须不同"))
+    }
+
+    @Test
     fun mergeReportsMissingVersion() = runBlocking {
         val bridge = MergeFakeBridge()
         val (session, _) = sessionOf(bridge)

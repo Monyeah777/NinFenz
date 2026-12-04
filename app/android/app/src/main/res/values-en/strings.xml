@@ -2018,6 +2018,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="recipe_preset_course">Course delivery</string>
     <string name="versions_merge">Merge</string>
     <string name="versions_merge_title">Three-way merge</string>
+    <string name="versions_merge_ours">ours: %1$s</string>
+    <string name="versions_merge_ours_current">Current draft</string>
+    <string name="versions_merge_no_theirs">No other version to merge.</string>
     <string name="versions_merge_hint">Base %1$s: merge the other version into the current draft, producing a new draft (current stays untouched)</string>
     <string name="versions_merge_need_two">At least two versions are needed to merge</string>
     <string name="versions_merge_result">Merged draft %1$s</string>
@@ -2184,7 +2187,11 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="job_kind_series">Series job</string>
     <string name="assembly_skipped_sep">, </string>
     <string name="assembly_skipped_more"> etc.</string>
-    <string name="export_recent_title">Recent exports</string>
+    <string name="export_recent_title">Export records</string>
+    <string name="export_source_job">Job record</string>
+    <string name="export_source_file">File record</string>
+    <string name="export_timeline_more">Show all (%1$d)</string>
+    <string name="export_timeline_less">Collapse</string>
     <string name="export_recent_empty">No export jobs yet</string>
     <string name="export_recent_stats">Recent exports: %1$d ok / %2$d total (%3$d%%)</string>
     <string name="export_state_queued">Queued</string>
@@ -2246,6 +2253,14 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_cross_empty">No hits in any draft</string>
     <string name="find_cross_hit">%1$s · %2$s</string>
     <string name="find_cross_offline"> (offline search)</string>
+    <string name="find_cross_replace_all">Replace in all drafts</string>
+    <string name="find_cross_replace_confirm_hint">Will replace %1$d matches in %2$d drafts; versions are saved first (the open draft is excluded).</string>
+    <string name="find_cross_replace_confirm">Replace</string>
+    <string name="find_cross_replace_cancel">Cancel</string>
+    <string name="find_cross_replacing">Replacing…</string>
+    <string name="find_cross_replace_done">Replaced %1$d matches in %2$d drafts</string>
+    <string name="find_cross_replace_failed">Replaced %1$d matches in %2$d drafts; %3$d drafts failed</string>
+    <string name="find_cross_replace_error">Replace in all drafts failed: %1$s</string>
     <string name="find_force_offline">Force offline search</string>
     <string name="trace_title">Agent trace check</string>
     <string name="trace_hint">Only checks whether the trace is consistent with the plan (steps exist, no duplicates, order, missing steps, digest match). It does not verify that tools actually ran.</string>
@@ -2274,7 +2289,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="plan_copy">Copy plan result</string>
     <string name="plan_share">Share plan result</string>
     <string name="plan_summary">Steps %1$d · risky %2$d · irreversible %3$d · scopes %4$d</string>
-    <string name="export_recent_scope_hint">These are job records: only recent jobs are kept and older ones get pruned; file records are in the export history above</string>
+    <string name="export_recent_scope_hint">Job records lead: file records are grouped by job_id; legacy file-only records are labelled and kept read-only.</string>
     <string name="plan_execute">Run read-only plan</string>
     <string name="plan_execute_scope">Runs read-only tools only; write steps are refused and never executed</string>
     <string name="plan_execute_done">Executed %1$d · skipped %2$d · blocked %3$d</string>

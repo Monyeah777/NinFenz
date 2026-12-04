@@ -37,6 +37,7 @@ class VersionPaneTest {
     @Test
     fun mergeFlowPicksBaseAndTheirs() {
         var picked: Pair<String, String>? = null
+        var pickedOurs: String? = "unset"
         compose.setContent {
             NfTheme {
                 VersionPane(
@@ -48,7 +49,7 @@ class VersionPaneTest {
                     onSave = {},
                     onDiff = {},
                     onRestore = {},
-                    onMerge = { base, theirs -> picked = base to theirs }
+                    onMerge = { ours, base, theirs -> pickedOurs = ours; picked = base to theirs }
                 )
             }
         }
@@ -59,6 +60,39 @@ class VersionPaneTest {
         compose.onAllNodesWithText("v_001").onLast().performClick()
         compose.waitForIdle()
         assertEquals("v_002" to "v_001", picked)
+        assertEquals(null, pickedOurs)
+    }
+
+    @Test
+    fun mergeCanPickOursFromVersions() {
+        var picked: Pair<String, String>? = null
+        var pickedOurs: String? = "unset"
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1), version("v_002", 2), version("v_003", 3)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    onMerge = { ours, base, theirs -> pickedOurs = ours; picked = base to theirs }
+                )
+            }
+        }
+        // 版本倒序：v_003 在前；以 v_003 为基线。
+        compose.onAllNodesWithText("合并")[0].performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("versions_merge_ours").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("v_001").onLast().performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("v_002").onLast().performClick()
+        compose.waitForIdle()
+        assertEquals("v_001", pickedOurs)
+        assertEquals("v_003" to "v_002", picked)
     }
 
     @Test

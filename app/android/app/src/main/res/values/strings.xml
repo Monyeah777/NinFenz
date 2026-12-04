@@ -2014,6 +2014,9 @@
     <string name="recipe_preset_course">课程交付</string>
     <string name="versions_merge">合并</string>
     <string name="versions_merge_title">三路合并</string>
+    <string name="versions_merge_ours">合并稿（ours）：%1$s</string>
+    <string name="versions_merge_ours_current">当前草稿</string>
+    <string name="versions_merge_no_theirs">没有可选的对方版本。</string>
     <string name="versions_merge_hint">基线 %1$s：把选中的另一版合入当前草稿，生成新草稿（当前不动）</string>
     <string name="versions_merge_need_two">至少两个版本才能合并</string>
     <string name="versions_merge_result">合并稿 %1$s</string>
@@ -2180,7 +2183,11 @@
     <string name="job_kind_series">系列任务</string>
     <string name="assembly_skipped_sep">、</string>
     <string name="assembly_skipped_more">等</string>
-    <string name="export_recent_title">最近导出</string>
+    <string name="export_recent_title">导出记录</string>
+    <string name="export_source_job">任务记录</string>
+    <string name="export_source_file">文件记录</string>
+    <string name="export_timeline_more">展开全部（%1$d 条）</string>
+    <string name="export_timeline_less">收起</string>
     <string name="export_recent_empty">还没有导出任务</string>
     <string name="export_recent_stats">最近导出成功 %1$d / 共 %2$d（%3$d%%）</string>
     <string name="export_state_queued">排队中</string>
@@ -2242,6 +2249,14 @@
     <string name="find_cross_empty">全部草稿里没有匹配</string>
     <string name="find_cross_hit">%1$s · %2$s</string>
     <string name="find_cross_offline">（离线查找）</string>
+    <string name="find_cross_replace_all">全库替换</string>
+    <string name="find_cross_replace_confirm_hint">将替换 %1$d 处 · 涉及 %2$d 篇；替换前自动存版本（当前草稿不参与）。</string>
+    <string name="find_cross_replace_confirm">确认替换</string>
+    <string name="find_cross_replace_cancel">取消</string>
+    <string name="find_cross_replacing">替换中…</string>
+    <string name="find_cross_replace_done">已替换 %1$d 处 · %2$d 篇</string>
+    <string name="find_cross_replace_failed">已替换 %1$d 处 · %2$d 篇；%3$d 篇失败</string>
+    <string name="find_cross_replace_error">全库替换失败：%1$s</string>
     <string name="find_force_offline">强制离线查找</string>
     <string name="trace_title">轨迹校验</string>
     <string name="trace_hint">只校验轨迹与计划是否自洽（step 存在、不重复、顺序、缺失、digest 一致），不校验工具是否真的执行过。</string>
@@ -2270,7 +2285,7 @@
     <string name="plan_copy">复制计划结果</string>
     <string name="plan_share">分享计划结果</string>
     <string name="plan_summary">步骤 %1$d · 中高风险 %2$d · 不可逆 %3$d · 权限 %4$d</string>
-    <string name="export_recent_scope_hint">此处为任务记录：只保留最近任务，旧任务会被清理；文件记录见上方的导出历史</string>
+    <string name="export_recent_scope_hint">任务记录为主：文件记录按 job_id 归并；没有任务的旧文件记录单独标注（只读保留）。</string>
     <string name="plan_execute">执行只读计划</string>
     <string name="plan_execute_scope">仅执行只读工具；写操作步骤会被拒绝且不执行</string>
     <string name="plan_execute_done">已执行 %1$d 步 · 跳过 %2$d · 拒绝 %3$d</string>

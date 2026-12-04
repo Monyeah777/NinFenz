@@ -123,6 +123,11 @@ internal fun NfEditorDetail(
     var findState by rememberSaveable(draftId, stateSaver = FindPaneStateSaver) { mutableStateOf(FindPaneState()) }
     var crossResults by remember { mutableStateOf<dev.ninfenz.mobile.data.CrossDraftResult?>(null) }
     var crossBusy by remember { mutableStateOf(false) }
+    var crossReplaceBusy by remember { mutableStateOf(false) }
+    var crossReplaceNotice by remember { mutableStateOf<String?>(null) }
+    val crossReplaceService = remember {
+        dev.ninfenz.mobile.data.CrossDraftReplaceService(host.context.filesDir)
+    }
     var bilingualTargets by remember(draftId) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var bilingualLang by remember { mutableStateOf("en") }
     var bilingualNotice by remember { mutableStateOf<String?>(null) }
@@ -568,12 +573,12 @@ internal fun NfEditorDetail(
                     merge = versionMerge,
                     mergeBusy = versionMergeBusy,
                     mergeError = versionMergeError,
-                    onMerge = { baseId, theirsId ->
+                    onMerge = { oursId, baseId, theirsId ->
                         scope.launch {
                             versionMergeBusy = true
                             versionMergeError = null
                             versionMerge = null
-                            val (result, failed) = session.mergeVersions(baseId, theirsId)
+                            val (result, failed) = session.mergeVersionsFrom(oursId, baseId, theirsId)
                             versionMerge = result
                             versionMergeError = failed
                             versionMergeBusy = false
@@ -798,6 +803,46 @@ internal fun NfEditorDetail(
                     onStateChange = { findState = it },
                     crossResults = crossResults,
                     crossBusy = crossBusy,
+                    crossReplaceBusy = crossReplaceBusy,
+                    crossReplaceNotice = crossReplaceNotice,
+                    onReplaceAllDrafts = { query, replacement, regex, ignoreCase, wholeWord ->
+                        scope.launch {
+                            crossReplaceBusy = true
+                            crossReplaceNotice = null
+                            val outcome = runCatching {
+                                withContext(Dispatchers.IO) {
+                                    crossReplaceService.replaceAll(
+                                        query = query,
+                                        replacement = replacement,
+                                        regex = regex,
+                                        ignoreCase = ignoreCase,
+                                        wholeWord = wholeWord,
+                                        excludeDraftId = draftId
+                                    )
+                                }
+                            }
+                            crossReplaceBusy = false
+                            crossResults = null
+                            val run = outcome.getOrNull()
+                            crossReplaceNotice = when {
+                                run == null -> context.getString(
+                                    R.string.find_cross_replace_error,
+                                    outcome.exceptionOrNull()?.message ?: "unknown"
+                                )
+                                run.failures.isEmpty() -> context.getString(
+                                    R.string.find_cross_replace_done,
+                                    run.replaced,
+                                    run.draftCount
+                                )
+                                else -> context.getString(
+                                    R.string.find_cross_replace_failed,
+                                    run.replaced,
+                                    run.draftCount,
+                                    run.failures.size
+                                )
+                            }
+                        }
+                    },
                     forceOffline = findForceOffline,
                     onForceOfflineChange = { findForceOffline = it },
                     onSearchAll = { query, regex, ignoreCase, wholeWord ->
