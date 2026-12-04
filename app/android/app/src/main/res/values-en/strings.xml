@@ -1597,7 +1597,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="library_bulk_cancel">Exit selection</string>
     <string name="library_bulk_favorite">Favorite / unfavorite</string>
     <string name="library_bulk_archive">Archive selected</string>
-    <string name="library_bulk_selected">%1$d selected</string>
     <string name="ccos_queue_select_all">Select all</string>
     <string name="ccos_queue_select_none">Clear selection</string>
     <string name="ccos_queue_remove_selected">Delete selected</string>
@@ -2115,6 +2114,11 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="library_unified_favorites">Favorites</string>
     <string name="library_unified_empty">Nothing here yet</string>
     <string name="library_unified_no_match">No matching items</string>
+    <string name="library_bulk_selected">%1$d selected</string>
+    <string name="library_bulk_tag">Tag</string>
+    <string name="library_bulk_apply">Apply tag</string>
+    <string name="library_bulk_remove">Remove tag</string>
+    <string name="library_bulk_done">Updated %1$d items</string>
     <string name="library_unified_tags">Tags</string>
     <string name="library_unified_tag_add">Add tag</string>
     <string name="library_unified_tag_remove">Remove</string>

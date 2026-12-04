@@ -2111,6 +2111,10 @@
     <string name="library_unified_favorites">收藏</string>
     <string name="library_unified_empty">还没有内容</string>
     <string name="library_unified_no_match">没有匹配的条目</string>
+    <string name="library_bulk_tag">标签</string>
+    <string name="library_bulk_apply">应用标签</string>
+    <string name="library_bulk_remove">移除标签</string>
+    <string name="library_bulk_done">已更新 %1$d 项</string>
     <string name="library_unified_tags">标签</string>
     <string name="library_unified_tag_add">添加标签</string>
     <string name="library_unified_tag_remove">移除</string>

@@ -19,6 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -89,6 +90,10 @@ fun UnifiedLibraryScreen(
     var loadedCovers by remember { mutableStateOf<Map<String, ByteArray?>>(emptyMap()) }
     var firstImageId by remember { mutableStateOf<String?>(null) }
     var coverRevision by remember { mutableStateOf(0) }
+    var bulkMode by remember { mutableStateOf(false) }
+    var bulkSelected by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var bulkTag by remember { mutableStateOf("") }
+    var bulkNotice by remember { mutableStateOf<String?>(null) }
     fun tagsOf(id: String): List<String> =
         tagsOverride?.get(id) ?: library.tagsOf(id)
 
@@ -176,6 +181,60 @@ fun UnifiedLibraryScreen(
                     modifier = Modifier.testTag("library_filter_archived")
                 )
             }
+            TextButton(
+                onClick = {
+                    bulkMode = !bulkMode
+                    bulkSelected = emptySet()
+                    bulkNotice = null
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("library_bulk_toggle")
+            ) {
+                Text(
+                    stringResource(
+                        if (bulkMode) R.string.library_bulk_cancel else R.string.library_bulk_select
+                    )
+                )
+            }
+            if (bulkMode) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.library_bulk_selected, bulkSelected.size),
+                        style = NfType.meta,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                    OutlinedTextField(
+                        value = bulkTag,
+                        onValueChange = { bulkTag = it },
+                        label = { Text(stringResource(R.string.library_bulk_tag)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("library_bulk_tag")
+                    )
+                    val targetIds = bulkSelected.toList()
+                    TextButton(
+                        enabled = targetIds.isNotEmpty() && bulkTag.isNotBlank(),
+                        onClick = {
+                            targetIds.forEach { id -> library.addTag(id, bulkTag) }
+                            tagRevision++
+                            bulkNotice = context.getString(R.string.library_bulk_done, targetIds.size)
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("library_bulk_apply")
+                    ) { Text(stringResource(R.string.library_bulk_apply)) }
+                    TextButton(
+                        enabled = targetIds.isNotEmpty() && bulkTag.isNotBlank(),
+                        onClick = {
+                            targetIds.forEach { id -> library.removeTag(id, bulkTag) }
+                            tagRevision++
+                            bulkNotice = context.getString(R.string.library_bulk_done, targetIds.size)
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("library_bulk_remove")
+                    ) { Text(stringResource(R.string.library_bulk_remove)) }
+                }
+                bulkNotice?.let {
+                    Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
+                }
+            }
             if (knownTags.isNotEmpty()) {
                 Text(stringResource(R.string.library_unified_filter_tags), style = NfType.meta)
                 androidx.compose.foundation.layout.FlowRow(
@@ -261,6 +320,18 @@ fun UnifiedLibraryScreen(
             }
             visible.forEach { item ->
                 CardBox(title = item.title) {
+                    if (bulkMode) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = item.id in bulkSelected,
+                                onCheckedChange = { checked ->
+                                    bulkSelected = if (checked) bulkSelected + item.id else bulkSelected - item.id
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                                    .testTag("library_select_" + item.id)
+                            )
+                        }
+                    }
                     val coverAssetId = coverIds[item.id]
                     val coverBytes = coverAssetId?.let { id ->
                         coverBytesOverride?.invoke(id) ?: loadedCovers[id]

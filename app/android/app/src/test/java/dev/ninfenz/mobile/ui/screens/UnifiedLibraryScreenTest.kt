@@ -11,10 +11,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import dev.ninfenz.mobile.data.LibraryItem
+import dev.ninfenz.mobile.data.UnifiedLibrary
 import dev.ninfenz.mobile.data.LibraryKind
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -196,5 +198,33 @@ class UnifiedLibraryScreenTest {
         compose.onNodeWithText("阿尔法草稿").assertIsDisplayed()
         // 搜索框也被清空：摘要消失后两条都在，且再点无筛选的列表项仍可见
         compose.onNodeWithTag("library_clear_filters").assertDoesNotExist()
+    }
+
+    @Test
+    fun bulkApplyAndRemoveTag() {
+        val dir = Files.createTempDirectory("nf-bulk-tag").toFile()
+        compose.setContent {
+            NfTheme {
+                UnifiedLibraryScreen(
+                    filesDir = dir,
+                    onBack = {},
+                    itemsOverride = items
+                )
+            }
+        }
+        compose.onNodeWithTag("library_bulk_toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("library_select_draft:d_a").performScrollTo().performClick()
+        compose.onNodeWithTag("library_select_project:proj").performScrollTo().performClick()
+        compose.onNodeWithTag("library_bulk_tag").performTextInput("重点")
+        compose.onNodeWithTag("library_bulk_apply").performScrollTo().performClick()
+        compose.waitForIdle()
+
+        val library = UnifiedLibrary(dir)
+        assertTrue(library.tagsOf("draft:d_a").contains("重点"))
+        assertTrue(library.tagsOf("project:proj").contains("重点"))
+
+        compose.onNodeWithTag("library_bulk_remove").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertTrue(!UnifiedLibrary(dir).tagsOf("draft:d_a").contains("重点"))
     }
 }
