@@ -26,8 +26,10 @@ import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 
 /**
- * A10 双语对照：左边源文、右边用户输入的目标文，逐块「接受」把目标段插到源段后。
- * 本机不做机器翻译（无模型、离线），只提供对照与术语提示。
+ * A10 双语对照：左边源文、右边目标文，逐块「接受」把目标段插到源段后。
+ *
+ * 目标文默认由用户手填；`online=true`（online 变体且有可用模型）时额外提供
+ * 「机器翻译/翻译全部」，失败原因由宿主展示，离线时完全不出现这两个入口。
  */
 @Composable
 internal fun BilingualPane(
@@ -38,7 +40,11 @@ internal fun BilingualPane(
     error: String? = null,
     onLang: (String) -> Unit = {},
     onTargetChange: (String, String) -> Unit = { _, _ -> },
-    onAccept: (BilingualRow) -> Unit = {}
+    onAccept: (BilingualRow) -> Unit = {},
+    online: Boolean = false,
+    busy: Boolean = false,
+    onTranslate: (BilingualRow) -> Unit = {},
+    onTranslateAll: (List<BilingualRow>) -> Unit = { _ -> }
 ) {
     Column(
         modifier = Modifier
@@ -49,6 +55,13 @@ internal fun BilingualPane(
         verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
     ) {
         Text(stringResource(R.string.bilingual_hint), style = NfType.meta)
+        if (busy) {
+            Text(
+                stringResource(R.string.bilingual_translating),
+                style = NfType.meta,
+                modifier = Modifier.testTag("bilingual_translating")
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
             listOf("en" to R.string.bilingual_lang_en, "ja" to R.string.bilingual_lang_ja).forEach { (code, label) ->
                 FilterChip(
@@ -58,6 +71,13 @@ internal fun BilingualPane(
                     modifier = Modifier.heightIn(min = 48.dp)
                 )
             }
+        }
+        if (online && rows.isNotEmpty()) {
+            TextButton(
+                enabled = !busy,
+                onClick = { onTranslateAll(rows) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("bilingual_translate_all")
+            ) { Text(stringResource(R.string.bilingual_machine_all)) }
         }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
@@ -81,11 +101,21 @@ internal fun BilingualPane(
                     label = { Text(stringResource(R.string.bilingual_target)) },
                     modifier = Modifier.fillMaxWidth().testTag("bilingual_target_" + row.blockId)
                 )
-                TextButton(
-                    enabled = targets[row.blockId]?.isNotBlank() == true,
-                    onClick = { onAccept(row) },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("bilingual_accept_" + row.blockId)
-                ) { Text(stringResource(R.string.bilingual_accept)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                    if (online) {
+                        TextButton(
+                            enabled = !busy,
+                            onClick = { onTranslate(row) },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                                .testTag("bilingual_translate_" + row.blockId)
+                        ) { Text(stringResource(R.string.bilingual_machine)) }
+                    }
+                    TextButton(
+                        enabled = targets[row.blockId]?.isNotBlank() == true,
+                        onClick = { onAccept(row) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("bilingual_accept_" + row.blockId)
+                    ) { Text(stringResource(R.string.bilingual_accept)) }
+                }
             }
         }
     }

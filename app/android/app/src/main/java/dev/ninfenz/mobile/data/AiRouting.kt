@@ -42,7 +42,9 @@ data class AiModel(
 /** B8 任务类型：路由表按任务选**主**模型；失败后按模型池顺序回退。 */
 enum class AiTask(val key: String, val labelRes: Int) {
     CHAT("chat", R.string.ai_task_chat),
-    PROBE("probe", R.string.ai_task_probe);
+    PROBE("probe", R.string.ai_task_probe),
+    SUGGEST("suggest", R.string.ai_task_suggest),
+    TRANSLATE("translate", R.string.ai_task_translate);
 
     companion object {
         fun fromKey(key: String): AiTask? = values().firstOrNull { it.key == key }

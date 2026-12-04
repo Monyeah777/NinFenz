@@ -14,8 +14,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import dev.ninfenz.mobile.BuildConfig
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.AiBudgetLedger
+import dev.ninfenz.mobile.data.AiRouter
+import dev.ninfenz.mobile.data.AiStore
+import dev.ninfenz.mobile.data.AiSuggestion
+import dev.ninfenz.mobile.data.AiTranslate
 import dev.ninfenz.mobile.data.DraftEditorSession
+import dev.ninfenz.mobile.data.blockId
+import dev.ninfenz.mobile.data.textOrNull
 import dev.ninfenz.mobile.data.Asset
 import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.DraftDiff
@@ -74,6 +82,26 @@ internal fun NfEditorDetail(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // B8/A5/A10：在线模型只在 online 变体出现；模型池/预算台账读写本机 prefs，离线变体不构造路由器。
+    val aiPrefs = remember {
+        host.context.getSharedPreferences(AiStore.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+    }
+    val aiStore = remember { AiStore(aiPrefs) }
+    val aiLedger = remember { AiBudgetLedger(aiPrefs) }
+    fun aiRouterNow(): AiRouter? {
+        if (!BuildConfig.NF_AI_ENABLED) return null
+        val models = aiStore.models()
+        if (models.none { it.isConfigured }) return null
+        return AiRouter(
+            pool = models,
+            routes = aiStore.routes(models),
+            budget = aiStore.budget(),
+            ledger = aiLedger,
+            chat = { model, messages ->
+                dev.ninfenz.mobile.data.AiClient().chat(model.toConfig(), messages)
+            }
+        )
+    }
     val session = remember(draftId) {
         DraftEditorSession(
             store = DraftStore(host.context.filesDir),
@@ -132,6 +160,7 @@ internal fun NfEditorDetail(
     var bilingualLang by remember { mutableStateOf("en") }
     var bilingualNotice by remember { mutableStateOf<String?>(null) }
     var bilingualError by remember { mutableStateOf<String?>(null) }
+    var bilingualBusy by remember { mutableStateOf(false) }
     var guideNotice by remember { mutableStateOf<String?>(null) }
     var guideError by remember { mutableStateOf<String?>(null) }
     var suggestBusy by remember { mutableStateOf(false) }
@@ -623,15 +652,65 @@ internal fun NfEditorDetail(
                 )
             },
             bilingualPane = {
+                val rows = BilingualPlan.rows(current.blocks, selectedStyle?.glossary.orEmpty())
+                val router = aiRouterNow()
                 BilingualPane(
-                    rows = BilingualPlan.rows(current.blocks, selectedStyle?.glossary.orEmpty()),
+                    rows = rows,
                     targets = bilingualTargets,
                     lang = bilingualLang,
                     notice = bilingualNotice,
                     error = bilingualError,
+                    online = router != null,
+                    busy = bilingualBusy,
                     onLang = { bilingualLang = it },
                     onTargetChange = { id, value ->
                         bilingualTargets = bilingualTargets.toMutableMap().apply { put(id, value) }
+                    },
+                    onTranslate = { row ->
+                        if (router != null) {
+                            scope.launch {
+                                bilingualBusy = true
+                                bilingualError = null
+                                val result = AiTranslate.translate(router, row.source, bilingualLang)
+                                bilingualBusy = false
+                                if (result.text != null) {
+                                    bilingualTargets = bilingualTargets + (row.blockId to result.text)
+                                    bilingualNotice = context.getString(R.string.bilingual_translated, row.blockId)
+                                } else {
+                                    bilingualError = context.getString(
+                                        R.string.bilingual_translate_failed,
+                                        result.failure ?: ""
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    onTranslateAll = { all ->
+                        if (router != null) {
+                            scope.launch {
+                                bilingualBusy = true
+                                bilingualError = null
+                                var done = 0
+                                var failed = 0
+                                var collected = bilingualTargets
+                                for (row in all) {
+                                    val result = AiTranslate.translate(router, row.source, bilingualLang)
+                                    if (result.text != null) {
+                                        collected = collected + (row.blockId to result.text)
+                                        done++
+                                    } else {
+                                        failed++
+                                    }
+                                }
+                                bilingualTargets = collected
+                                bilingualBusy = false
+                                bilingualNotice = if (failed == 0) {
+                                    context.getString(R.string.bilingual_translated_all, done)
+                                } else {
+                                    context.getString(R.string.bilingual_translate_partial, done, failed)
+                                }
+                            }
+                        }
                     },
                     onAccept = { row ->
                         scope.launch {
@@ -674,18 +753,57 @@ internal fun NfEditorDetail(
                     error = suggestError,
                     notice = suggestNotice,
                     onGenerate = { blockId, action, selection ->
-                        when (val outcome = session.suggest(blockId, action, style = selectedStyle, selection = selection)) {
-                            is SuggestOutcome.Ready -> {
-                                suggestion = outcome.suggestion
+                        val block = current.blocks.firstOrNull { it.blockId() == blockId }
+                        fun offline(fallbackReason: String?) {
+                            when (val outcome = session.suggest(blockId, action, style = selectedStyle, selection = selection)) {
+                                is SuggestOutcome.Ready -> {
+                                    suggestion = outcome.suggestion
+                                    suggestError = null
+                                    suggestNotice = fallbackReason
+                                }
+                                is SuggestOutcome.Unavailable -> {
+                                    suggestion = null
+                                    suggestError = context.getString(
+                                        R.string.suggest_unavailable,
+                                        outcome.message
+                                    )
+                                    suggestNotice = null
+                                }
+                            }
+                        }
+                        val router = if (block == null) null else aiRouterNow()
+                        if (router == null || block == null) {
+                            offline(null)
+                        } else {
+                            scope.launch {
+                                suggestBusy = true
                                 suggestError = null
                                 suggestNotice = null
-                            }
-                            is SuggestOutcome.Unavailable -> {
-                                suggestion = null
-                                suggestError = context.getString(
-                                    R.string.suggest_unavailable,
-                                    outcome.message
+                                val full = block.textOrNull("text").orEmpty()
+                                val level = (block["level"] as? kotlinx.serialization.json.JsonPrimitive)
+                                    ?.content?.toIntOrNull()
+                                val result = AiSuggestion.suggest(
+                                    router = router,
+                                    draftId = draftId,
+                                    blockId = blockId,
+                                    blockType = block.textOrNull("type") ?: "paragraph",
+                                    level = level,
+                                    action = action,
+                                    full = full,
+                                    selection = selection,
+                                    style = selectedStyle
                                 )
+                                suggestBusy = false
+                                if (result.suggestion != null) {
+                                    suggestion = result.suggestion
+                                } else {
+                                    offline(
+                                        context.getString(
+                                            R.string.suggest_fallback_rules,
+                                            result.failure ?: ""
+                                        )
+                                    )
+                                }
                             }
                         }
                     },

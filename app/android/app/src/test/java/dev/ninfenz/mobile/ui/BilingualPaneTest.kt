@@ -27,6 +27,41 @@ class BilingualPaneTest {
     val compose = createComposeRule()
 
     @Test
+    fun onlineExposesMachineTranslateAndTranslateAll() {
+        val rows = listOf(BilingualRow("b_01", "hello", emptyList()))
+        var translated: String? = null
+        var all: Int? = null
+        compose.setContent {
+            NfTheme {
+                BilingualPane(
+                    rows = rows,
+                    targets = emptyMap(),
+                    lang = "en",
+                    online = true,
+                    onTranslate = { translated = it.blockId },
+                    onTranslateAll = { all = it.size }
+                )
+            }
+        }
+        compose.onNodeWithTag("bilingual_translate_b_01").performClick()
+        assertEquals("b_01", translated)
+        compose.onNodeWithTag("bilingual_translate_all").performClick()
+        assertEquals(1, all)
+    }
+
+    @Test
+    fun offlineHidesMachineTranslate() {
+        val rows = listOf(BilingualRow("b_01", "hello", emptyList()))
+        compose.setContent {
+            NfTheme {
+                BilingualPane(rows = rows, targets = emptyMap(), lang = "en", online = false)
+            }
+        }
+        compose.onNodeWithTag("bilingual_translate_b_01").assertDoesNotExist()
+        compose.onNodeWithTag("bilingual_translate_all").assertDoesNotExist()
+    }
+
+    @Test
     fun typingTargetEnablesAcceptAndReturnsRow() {
         val rows = listOf(BilingualRow("b_01", "男主走进酒馆。", listOf("主角")))
         var targets = emptyMap<String, String>()
