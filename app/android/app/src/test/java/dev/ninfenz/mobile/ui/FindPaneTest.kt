@@ -268,4 +268,51 @@ class FindPaneTest {
         compose.onNodeWithTag("find_query").assertTextContains("cat")
         compose.onNodeWithText("匹配 1 处").assertIsDisplayed()
     }
+
+    @Test
+    fun replaceOneReportsRemainingWhenCountDropsByOne() {
+        val blocksState = mutableStateOf(listOf(block("b_01", "cat cat")))
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = blocksState.value,
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 },
+                    onReplaceFirst = { _, _, _, _, _ ->
+                        blocksState.value = listOf(block("b_01", "cat dog"))
+                        true
+                    }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_replace_one").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("已替换 1 处（剩余 1 处）").assertIsDisplayed()
+    }
+
+    @Test
+    fun replaceOneFallsBackToNeutralWhenCountIsInconsistent() {
+        val blocksState = mutableStateOf(listOf(block("b_01", "cat cat")))
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = blocksState.value,
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 },
+                    onReplaceFirst = { _, _, _, _, _ ->
+                        // 替换文本与查询相同：正文变了但匹配数没减少，不能声称「剩余」
+                        blocksState.value = listOf(block("b_01", "cat cat "))
+                        true
+                    }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_replace_one").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("当前匹配 2 处").assertIsDisplayed()
+    }
 }

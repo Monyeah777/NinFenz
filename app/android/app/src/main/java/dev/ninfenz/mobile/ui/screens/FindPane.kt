@@ -101,6 +101,21 @@ internal fun FindPane(
     val matches = remember(blocks, query, regex, caseSensitive, wholeWord) {
         FindReplace.find(blocks, query, regex, ignoreCase = !caseSensitive, wholeWord = wholeWord)
     }
+    // A12：替换一处后给出「还剩多少处」。只有「替换返回 true 且新匹配数正好少 1」才敢报剩余，
+    // 否则（同时改了正文 / 替换文本与查询相同）只给中性的「当前匹配 N 处」，不去猜。
+    var pendingReplaceBefore by remember { mutableStateOf<Int?>(null) }
+    androidx.compose.runtime.LaunchedEffect(blocks) {
+        val before = pendingReplaceBefore ?: return@LaunchedEffect
+        pendingReplaceBefore = null
+        notice = context.getString(
+            if (matches.size == before - 1) {
+                R.string.find_replaced_one_remaining
+            } else {
+                R.string.find_remaining_current
+            },
+            matches.size
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -264,10 +279,15 @@ internal fun FindPane(
         }
         OutlinedButton(
             onClick = {
+                val before = matches.size
                 val replaced = onReplaceFirst(query, replacement, regex, !caseSensitive, wholeWord)
-                notice = context.getString(
-                    if (replaced) R.string.find_replaced_one else R.string.find_no_match
-                )
+                if (replaced) {
+                    pendingReplaceBefore = before
+                    notice = context.getString(R.string.find_replaced_one)
+                } else {
+                    pendingReplaceBefore = null
+                    notice = context.getString(R.string.find_no_match)
+                }
             },
             enabled = query.isNotBlank() && matches.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().height(48.dp).testTag("find_replace_one")

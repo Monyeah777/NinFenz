@@ -2182,6 +2182,8 @@
     <string name="find_sample_format">示例：%1$s → %2$s</string>
     <string name="find_replace_one">替换这一处</string>
     <string name="find_replaced_one">已替换 1 处</string>
+    <string name="find_replaced_one_remaining">已替换 1 处（剩余 %1$d 处）</string>
+    <string name="find_remaining_current">当前匹配 %1$d 处</string>
     <string name="library_unified_filter_tags">按标签筛选</string>
     <string name="library_unified_show_archived">显示归档</string>
     <string name="library_unified_archive">归档</string>
