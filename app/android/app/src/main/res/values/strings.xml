@@ -808,6 +808,17 @@
     <string name="author_save_spec">保存规格</string>
     <string name="author_saving_artifact">保存中…</string>
     <string name="author_saved_artifact">已保存 %1$s · sha %2$s…</string>
+    <string name="author_section_up">上移</string>
+    <string name="author_section_down">下移</string>
+    <string name="author_section_delete">删除章节</string>
+    <string name="author_section_add">添加章节</string>
+    <string name="author_section_add_slot">添加槽位</string>
+    <string name="author_slot_kind">类型</string>
+    <string name="author_slot_section">所属章节</string>
+    <string name="author_slot_min">最少字数</string>
+    <string name="author_slot_max">最多字数</string>
+    <string name="author_slot_pattern">正则约束</string>
+    <string name="author_slot_delete">删除槽位</string>
     <string name="author_section_title">章节标题</string>
     <string name="author_slot_name">槽位名称</string>
 

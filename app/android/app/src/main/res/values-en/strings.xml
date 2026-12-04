@@ -812,6 +812,17 @@
     <string name="author_save_spec">Save spec</string>
     <string name="author_saving_artifact">Saving…</string>
     <string name="author_saved_artifact">Saved %1$s · sha %2$s…</string>
+    <string name="author_section_up">Move up</string>
+    <string name="author_section_down">Move down</string>
+    <string name="author_section_delete">Delete section</string>
+    <string name="author_section_add">Add section</string>
+    <string name="author_section_add_slot">Add slot</string>
+    <string name="author_slot_kind">Kind</string>
+    <string name="author_slot_section">Section</string>
+    <string name="author_slot_min">Min chars</string>
+    <string name="author_slot_max">Max chars</string>
+    <string name="author_slot_pattern">Pattern</string>
+    <string name="author_slot_delete">Delete slot</string>
     <string name="author_section_title">Section title</string>
     <string name="author_slot_name">Slot name</string>
 
