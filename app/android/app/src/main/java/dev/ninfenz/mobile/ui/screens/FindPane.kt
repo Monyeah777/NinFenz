@@ -72,7 +72,11 @@ internal fun FindPane(
     onSetHeadingLevel: (level: Int) -> Int,
     onReplaceFirst: (query: String, replacement: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Boolean = { _, _, _, _, _ -> false },
     initialState: FindPaneState = FindPaneState(),
-    onStateChange: (FindPaneState) -> Unit = {}
+    onStateChange: (FindPaneState) -> Unit = {},
+    crossResults: dev.ninfenz.mobile.data.CrossDraftResult? = null,
+    crossBusy: Boolean = false,
+    onSearchAll: ((query: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Unit)? = null,
+    onOpenHit: ((draftId: String, blockId: String) -> Unit)? = null
 ) {
     var query by remember { mutableStateOf(initialState.query) }
     var replacement by remember { mutableStateOf(initialState.replacement) }
@@ -84,6 +88,7 @@ internal fun FindPane(
     }
     var notice by remember { mutableStateOf<String?>(null) }
     var levelMenu by remember { mutableStateOf(false) }
+    var crossScope by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val matches = remember(blocks, query, regex, caseSensitive, wholeWord) {
         FindReplace.find(blocks, query, regex, ignoreCase = !caseSensitive, wholeWord = wholeWord)
@@ -172,6 +177,51 @@ internal fun FindPane(
             }
         }
         notice?.let { Notice(it, Tone.INFO) }
+        if (onSearchAll != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = crossScope,
+                    onCheckedChange = { crossScope = it },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("find_scope_all")
+                )
+                Text(stringResource(R.string.find_scope_all), style = NfType.label)
+                TextButton(
+                    onClick = { onSearchAll(query, regex, !caseSensitive, wholeWord) },
+                    enabled = query.isNotBlank() && !crossBusy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("find_search_all")
+                ) { Text(stringResource(if (crossBusy) R.string.find_searching else R.string.find_search_all)) }
+            }
+            if (crossScope) {
+                val cross = crossResults
+                if (cross != null) {
+                    val suffix = if (cross.truncated) stringResource(R.string.find_cross_truncated) else ""
+                    Text(
+                        if (cross.empty) {
+                            stringResource(R.string.find_cross_empty)
+                        } else {
+                            stringResource(R.string.find_cross_summary, cross.hits.size, cross.draftCount) + suffix
+                        },
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("find_cross_summary")
+                    )
+                    cross.hits.take(20).forEach { hit ->
+                        TextButton(
+                            onClick = { onOpenHit?.invoke(hit.draftId, hit.blockId) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("find_cross_hit_" + hit.draftId + "_" + hit.blockId)
+                        ) {
+                            Text(
+                                stringResource(R.string.find_cross_hit, hit.draftTitle, hit.snippet),
+                                style = NfType.meta
+                            )
+                        }
+                    }
+                }
+            }
+        }
         matches.take(20).forEach { match ->
             Text(
                 "${match.blockId} · ${match.snippet}",

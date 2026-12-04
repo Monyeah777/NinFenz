@@ -116,6 +116,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
         mutableStateOf<CapturedSelection?>(null)
     }
     var findState by rememberSaveable(draftId, stateSaver = FindPaneStateSaver) { mutableStateOf(FindPaneState()) }
+    var crossResults by remember { mutableStateOf<dev.ninfenz.mobile.data.CrossDraftResult?>(null) }
+    var crossBusy by remember { mutableStateOf(false) }
     var bilingualTargets by remember(draftId) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var bilingualLang by remember { mutableStateOf("en") }
     var bilingualNotice by remember { mutableStateOf<String?>(null) }
@@ -779,7 +781,32 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                         session.replaceFirst(query, replacement, regex, ignoreCase, wholeWord)
                     },
                     initialState = findState,
-                    onStateChange = { findState = it }
+                    onStateChange = { findState = it },
+                    crossResults = crossResults,
+                    crossBusy = crossBusy,
+                    onSearchAll = { query, regex, ignoreCase, wholeWord ->
+                        scope.launch {
+                            crossBusy = true
+                            val docs = withContext(Dispatchers.IO) {
+                                val catalog = dev.ninfenz.mobile.data.DraftCatalog(host.context.filesDir)
+                                val reader = DraftStore(host.context.filesDir)
+                                catalog.recent(200).mapNotNull { summary ->
+                                    val draft = reader.load(summary.id) ?: return@mapNotNull null
+                                    val blocks = (draft["blocks"] as? kotlinx.serialization.json.JsonArray)
+                                        ?.mapNotNull { it as? kotlinx.serialization.json.JsonObject }
+                                        .orEmpty()
+                                    dev.ninfenz.mobile.data.CrossDraftDoc(summary.id, summary.title, blocks)
+                                }
+                            }
+                            crossResults = withContext(Dispatchers.Default) {
+                                dev.ninfenz.mobile.data.CrossDraftSearch.search(
+                                    docs, query, regex, ignoreCase, wholeWord
+                                )
+                            }
+                            crossBusy = false
+                        }
+                    },
+                    onOpenHit = { draftId, _ -> host.open(Detail.Editor(draftId)) }
                 )
             },
             assemblyPane = {

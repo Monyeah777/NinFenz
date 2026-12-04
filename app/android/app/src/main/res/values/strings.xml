@@ -2206,4 +2206,11 @@
     <string name="slot_group_collapse">折叠</string>
     <string name="slot_group_expand">展开</string>
     <string name="assembly_export_at_end">（%1$d 张图片未找到位置，已放在文末）</string>
+    <string name="find_scope_all">全库查找</string>
+    <string name="find_search_all">搜索全部草稿</string>
+    <string name="find_searching">搜索中…</string>
+    <string name="find_cross_summary">全库命中 %1$d 处 · %2$d 篇</string>
+    <string name="find_cross_truncated">（已截断）</string>
+    <string name="find_cross_empty">全部草稿里没有匹配</string>
+    <string name="find_cross_hit">%1$s · %2$s</string>
 </resources>

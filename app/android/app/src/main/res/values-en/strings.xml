@@ -2210,4 +2210,11 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="slot_group_collapse">Collapse</string>
     <string name="slot_group_expand">Expand</string>
     <string name="assembly_export_at_end"> (%1$d image(s) had no anchor and were placed at the end)</string>
+    <string name="find_scope_all">Search all drafts</string>
+    <string name="find_search_all">Search all drafts</string>
+    <string name="find_searching">Searching…</string>
+    <string name="find_cross_summary">%1$d hits · %2$d drafts</string>
+    <string name="find_cross_truncated"> (truncated)</string>
+    <string name="find_cross_empty">No hits in any draft</string>
+    <string name="find_cross_hit">%1$s · %2$s</string>
 </resources>
