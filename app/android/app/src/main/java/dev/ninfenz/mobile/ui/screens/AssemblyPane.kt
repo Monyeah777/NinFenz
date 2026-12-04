@@ -203,22 +203,37 @@ internal fun AssemblyPane(
                         )
                     }
                 }
-                result.fills.take(12).forEach { fill ->
-                    OutlinedTextField(
-                        value = slotValues[fill.slotId] ?: fill.text,
-                        onValueChange = { onSlotValueChange(fill.slotId, it) },
-                        label = {
+                // 按章分组渲染；跨组总量仍限制 12 条，保持原有可预期性。
+                var remaining = 12
+                dev.ninfenz.mobile.data.SlotGroups.group(slotSpec, result.fills)
+                    .forEachIndexed { index, group ->
+                        if (remaining <= 0) return@forEachIndexed
+                        val shown = group.fills.take(remaining)
+                        if (group.title != null) {
                             Text(
-                                stringResource(
-                                    R.string.assembly_fill_slot,
-                                    fill.slotName.ifBlank { fill.slotId },
-                                    fill.confidence
-                                )
+                                group.title,
+                                style = NfType.itemTitle,
+                                modifier = Modifier.testTag("slot_group_$index")
                             )
-                        },
-                        modifier = Modifier.fillMaxWidth().testTag("slot_edit_" + fill.slotId)
-                    )
-                }
+                        }
+                        shown.forEach { fill ->
+                            OutlinedTextField(
+                                value = slotValues[fill.slotId] ?: fill.text,
+                                onValueChange = { onSlotValueChange(fill.slotId, it) },
+                                label = {
+                                    Text(
+                                        stringResource(
+                                            R.string.assembly_fill_slot,
+                                            fill.slotName.ifBlank { fill.slotId },
+                                            fill.confidence
+                                        )
+                                    )
+                                },
+                                modifier = Modifier.fillMaxWidth().testTag("slot_edit_" + fill.slotId)
+                            )
+                        }
+                        remaining -= shown.size
+                    }
             }
         }
         Text(stringResource(R.string.assembly_pane), style = NfType.meta)

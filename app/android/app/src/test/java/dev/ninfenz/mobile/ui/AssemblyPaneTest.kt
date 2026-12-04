@@ -151,6 +151,54 @@ class AssemblyPaneTest {
     }
 
     @Test
+    fun fillsAreGroupedBySection() {
+        val spec = kotlinx.serialization.json.buildJsonObject {
+            put("schema", "nf-md-spec/1")
+            put("sections", kotlinx.serialization.json.JsonArray(listOf(
+                kotlinx.serialization.json.buildJsonObject {
+                    put("title", "第一章")
+                    put("slots", kotlinx.serialization.json.JsonArray(listOf(
+                        kotlinx.serialization.json.JsonPrimitive("SLT-01")
+                    )))
+                },
+                kotlinx.serialization.json.buildJsonObject {
+                    put("title", "第二章")
+                    put("slots", kotlinx.serialization.json.JsonArray(listOf(
+                        kotlinx.serialization.json.JsonPrimitive("SLT-02")
+                    )))
+                }
+            )))
+        }
+        compose.setContent {
+            NfTheme {
+                AssemblyPane(
+                    markdown = "# 成品",
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = {},
+                    onExport = {},
+                    fills = SlotFillResult(
+                        fills = listOf(
+                            SlotFill("SLT-01", "钩子", 90, "t", "一"),
+                            SlotFill("SLT-02", "转折", 80, "t", "二")
+                        ),
+                        coverage = 100,
+                        exceptions = 0
+                    ),
+                    slotSpec = spec
+                )
+            }
+        }
+        compose.onNodeWithTag("slot_group_0").assertExists()
+        compose.onNodeWithTag("slot_group_1").assertExists()
+        compose.onNodeWithText("第一章").assertExists()
+        compose.onNodeWithText("第二章").assertExists()
+        compose.onNodeWithTag("slot_edit_SLT-01").assertExists()
+        compose.onNodeWithTag("slot_edit_SLT-02").assertExists()
+    }
+
+    @Test
     fun emptyStateGenerates() {
         var generated = 0
         compose.setContent {
