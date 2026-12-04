@@ -1,0 +1,18 @@
+{
+  "schema": "nf-search/1",
+  "query": "全文搜索",
+  "hits": [
+    {
+      "id": "d_01",
+      "score": 3,
+      "snippet": "…本文介绍全文搜索的实现…"
+    },
+    {
+      "id": "d_02",
+      "score": 1,
+      "snippet": "…搜索框…"
+    }
+  ],
+  "total": 2,
+  "truncated": false
+}

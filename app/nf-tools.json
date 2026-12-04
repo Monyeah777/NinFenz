@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 123,
-  "documented_count": 107,
+  "count": 124,
+  "documented_count": 108,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 79,
+    "none": 80,
     "fs_write": 44,
     "unknown": 0
   },
@@ -899,6 +899,23 @@
       "request": "",
       "result": "",
       "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "fulltext-search",
+      "documented": true,
+      "request_fields": [
+        "query",
+        "limit"
+      ],
+      "request": "`documents[]`（`{id,title?,text?}`）, `query?`, `limit?`",
+      "result": "`nf-search/1`（AND 语义；中文按二元组；title 权重 2；snippet 首命中前后各 30 字）",
+      "exit": "documents 非数组/元素非对象/缺 id → 2（NF-E-003）",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -2117,5 +2134,5 @@
       ]
     }
   ],
-  "digest": "03ab47b0ec1d27c1fb7b81275c592d8eb0d28e9f40d1e3f8e60c0870f5c87ea8"
+  "digest": "351efc4d523064cb0c779ce483d9820b2063701a46554f54880f5ca6b67fc16d"
 }

@@ -1,0 +1,8 @@
+{
+  "schema": "nf-search/1",
+  "query": "a",
+  "hits": [],
+  "total": 0,
+  "truncated": false,
+  "debug": true
+}

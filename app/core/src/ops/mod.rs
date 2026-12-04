@@ -14,6 +14,7 @@ pub mod project;
 pub mod quick;
 pub mod recall;
 pub mod run;
+pub mod search;
 pub mod protocol;
 pub mod recipe;
 pub mod spec;
@@ -218,6 +219,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "variant-build" => production::variant_build(req),
         "draft-merge" => production::draft_merge(req),
         "quality-lite" => production::quality_lite(req),
+        "fulltext-search" => search::fulltext_search(req),
         "reader-render" => production::reader_render(req),
         "series-plan" => production::series_plan(req),
         "export-preset" => production::export_preset(req),

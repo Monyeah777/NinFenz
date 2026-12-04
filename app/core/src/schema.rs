@@ -78,6 +78,7 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-reader",
     "nf-reader-state",
     "nf-quality-lite",
+    "nf-search",
 ];
 
 macro_rules! embed_schemas {
@@ -163,6 +164,7 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-reader" => "../../schema/nf-reader.schema.json",
             "nf-reader-state" => "../../schema/nf-reader-state.schema.json",
             "nf-quality-lite" => "../../schema/nf-quality-lite.schema.json",
+            "nf-search" => "../../schema/nf-search.schema.json",
         )
     })
 }

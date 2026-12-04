@@ -973,6 +973,20 @@
       "schema": "nf-sdir",
       "violated": "required provenance 缺失（无溯源不能进 SDIR）"
     },
+    "invalid/nf-search/inv-extra-field.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-search",
+      "violated": "additionalProperties false（多出 debug）"
+    },
+    "invalid/nf-search/inv-score-zero.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-search",
+      "violated": "hits[].score minimum 1"
+    },
     "invalid/nf-series/inv-bad-job-state.json": {
       "codes": [
         "NF-E-002"
