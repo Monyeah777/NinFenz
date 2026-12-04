@@ -85,4 +85,38 @@ class QualityAutoFixTest {
         assertEquals(0, result.termFixes)
         assertTrue(result.changed == 1)
     }
+
+    @Test
+    fun splitsLongSentencesWhenStyleHasMax() {
+        val style = StyleProfile(id = "s", name = "短句", maxSentence = 10)
+        val long = "这是第一句比较长的正文内容，这是第二句同样很长的正文内容。"
+        val result = QualityAutoFix.apply(listOf(block("b_01", "paragraph", long)), style)
+        assertTrue(result.sentencesSplit >= 1)
+        assertTrue(text(result.blocks[0]).contains("。"))
+    }
+
+    @Test
+    fun removesBannedWordsAndSkipsCode() {
+        val style = StyleProfile(id = "s", name = "禁词", banned = listOf("嗯"))
+        val blocks = listOf(
+            block("b_01", "paragraph", "嗯，好的。"),
+            block("b_02", "code", "嗯，代码里的保留。")
+        )
+        val result = QualityAutoFix.apply(blocks, style)
+        assertEquals(1, result.bannedRemoved)
+        assertEquals("好的。", text(result.blocks[0]))
+        assertEquals("嗯，代码里的保留。", text(result.blocks[1]))
+    }
+
+    @Test
+    fun longSentenceDoesNotTouchMathOrCode() {
+        val style = StyleProfile(id = "s", name = "短句", maxSentence = 5)
+        val blocks = listOf(
+            block("b_01", "code", "aaaa，bbbb，cccc"),
+            block("b_02", "math", "aaaa，bbbb，cccc")
+        )
+        val result = QualityAutoFix.apply(blocks, style)
+        assertEquals(0, result.sentencesSplit)
+        assertEquals(blocks, result.blocks)
+    }
 }

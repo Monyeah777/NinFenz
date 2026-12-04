@@ -47,6 +47,7 @@ object StyleApplier {
                 text = text
                     .replace(Regex("[ \\t]{2,}"), " ")
                     .replace(Regex(" +([，。！？；：,.!?;:])"), "$1")
+                    .trimStart('，', '、', '；', ',', ';', ' ')
                     .trim()
             }
             profile.glossary.forEach { (term, aliases) ->

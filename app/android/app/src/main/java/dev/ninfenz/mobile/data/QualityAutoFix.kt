@@ -4,42 +4,45 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * B7 一键修：只做两份**确定性、可撤销**的修复——
- * QL-004 术语不一致（按风格档案 glossary 把别名替换成标准词）、
- * QL-002 重复块（正文块规范化后相同则保留第一处）。
- * 禁词/长句/标题跳级不自动改（语义改动大），仍只提示。
+ * B7 一键修：确定性、可撤销的修复——禁词删除、术语统一（复用 [StyleApplier]）、
+ * 长句拆分（风格档案有 maxSentence 时）、重复块去重（保留第一处）。
+ * 所有改动都只依赖文本规则，不调模型；语义改写仍只提示。
  */
 object QualityAutoFix {
     data class Result(
         val blocks: List<JsonObject>,
         val termFixes: Int,
-        val duplicatesRemoved: Int
+        val duplicatesRemoved: Int,
+        val bannedRemoved: Int = 0,
+        val sentencesSplit: Int = 0
     ) {
-        val changed: Int get() = termFixes + duplicatesRemoved
+        val changed: Int get() = termFixes + duplicatesRemoved + bannedRemoved + sentencesSplit
     }
 
     fun apply(blocks: List<JsonObject>, style: StyleProfile?): Result {
-        var termFixes = 0
-        val replaced = blocks.map { block ->
-            val text = block.textOrNull("text") ?: return@map block
-            var next = text
-            style?.glossary?.forEach { (term, aliases) ->
-                aliases.filter { it.isNotBlank() && it != term }
-                    .sortedByDescending { it.length }
-                    .forEach { alias ->
-                        val count = Regex(Regex.escape(alias)).findAll(next).count()
-                        if (count > 0) {
-                            next = next.replace(alias, term)
-                            termFixes += count
-                        }
-                    }
+        val styled = StyleApplier.apply(blocks, style)
+        val sentenceMax = style?.maxSentence
+        var sentencesSplit = 0
+        val split = if (sentenceMax != null && sentenceMax > 0) {
+            styled.blocks.map { block ->
+                val type = block.textOrNull("type") ?: "paragraph"
+                if (type !in setOf("paragraph", "quote", "list")) return@map block
+                val text = block.textOrNull("text") ?: return@map block
+                val (next, count) = LongSentence.split(text, sentenceMax)
+                if (count == 0) {
+                    block
+                } else {
+                    sentencesSplit += count
+                    JsonObject(block.toMutableMap().apply { this["text"] = JsonPrimitive(next) })
+                }
             }
-            if (next == text) block else JsonObject(block.toMutableMap().apply { this["text"] = JsonPrimitive(next) })
+        } else {
+            styled.blocks
         }
         val seen = mutableSetOf<String>()
         val deduped = mutableListOf<JsonObject>()
         var removed = 0
-        replaced.forEach { block ->
+        split.forEach { block ->
             val type = block.textOrNull("type") ?: "paragraph"
             val text = block.textOrNull("text").orEmpty()
             if (type != "heading" && text.isNotBlank()) {
@@ -53,7 +56,13 @@ object QualityAutoFix {
             }
             deduped += block
         }
-        return Result(deduped, termFixes, removed)
+        return Result(
+            blocks = deduped,
+            termFixes = styled.glossaryFixed,
+            duplicatesRemoved = removed,
+            bannedRemoved = styled.bannedRemoved,
+            sentencesSplit = sentencesSplit
+        )
     }
 
     private fun normalize(text: String): String =
