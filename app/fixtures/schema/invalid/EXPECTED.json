@@ -70,6 +70,20 @@
       "schema": "nf-activity",
       "violated": "required/const/type/pattern/minItems"
     },
+    "invalid/nf-agent-execute/inv-bad-verdict.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-execute",
+      "violated": "verdict 只能是 pass/fail"
+    },
+    "invalid/nf-agent-execute/inv-summary-missing-failed.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-execute",
+      "violated": "summary[] required failed"
+    },
     "invalid/nf-agent-plan/inv-bad-risk.json": {
       "codes": [
         "NF-E-002"
@@ -83,6 +97,20 @@
       ],
       "schema": "nf-agent-plan",
       "violated": "steps 至少 1 个"
+    },
+    "invalid/nf-agent-trace/inv-bad-status.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-trace",
+      "violated": "status 只能是 ok/failed/skipped"
+    },
+    "invalid/nf-agent-trace/inv-extra-field.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-trace",
+      "violated": "additionalProperties false（不接受 debug 字段）"
     },
     "invalid/nf-ai-run/inv-secret.json": {
       "codes": [
@@ -1182,20 +1210,6 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
-    },
-    "invalid/nf-agent-trace/inv-extra-field.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-agent-trace",
-      "violated": "additionalProperties false（不接受 debug 字段）"
-    },
-    "invalid/nf-agent-trace/inv-bad-status.json": {
-      "codes": [
-        "NF-E-002"
-      ],
-      "schema": "nf-agent-trace",
-      "violated": "status 只能是 ok/failed/skipped"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

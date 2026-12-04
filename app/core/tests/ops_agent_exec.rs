@@ -230,3 +230,30 @@ fn invalid_plan_is_a_hard_error() {
         "NF-E-002",
     );
 }
+
+/// 契约强度：真实结果必须过 nf-agent-execute/1 自检；把必需字段改坏后必须被拒。
+#[test]
+fn result_must_satisfy_execute_schema() {
+    let out = run_ok(
+        "agent-plan-execute",
+        &json!({"plan": plan(
+            json!([step("s1", "canonical", json!({"value": {"a": 1}}), "R0")]),
+            3
+        )}),
+    );
+    assert!(
+        nf_app_core::schema::validate("nf-agent-execute", &out).is_empty(),
+        "真实执行结果必须满足 nf-agent-execute/1"
+    );
+
+    let mut broken = out.clone();
+    broken["summary"]
+        .as_object_mut()
+        .unwrap()
+        .remove("failed");
+    let issues = nf_app_core::schema::validate("nf-agent-execute", &broken);
+    assert!(
+        !issues.is_empty(),
+        "缺 summary.failed 必须被判违规（否则 schema 没有约束力）"
+    );
+}

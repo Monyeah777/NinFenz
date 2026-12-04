@@ -1,0 +1,21 @@
+{
+  "schema": "nf-agent-execute/1",
+  "verdict": "unknown",
+  "trace": {
+    "schema": "nf-agent-trace/1",
+    "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "events": []
+  },
+  "summary": {
+    "steps": 0,
+    "executed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "failed": 0
+  },
+  "check": {
+    "schema": "nf-agent-trace-check/1",
+    "verdict": "fail"
+  },
+  "issues": []
+}

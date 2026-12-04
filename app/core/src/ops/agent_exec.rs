@@ -268,5 +268,14 @@ pub fn agent_plan_execute(req: &Value) -> OpOutcome {
         "check": check,
         "issues": issues,
     });
+    // 契约自检：结果必须满足 nf-agent-execute/1（与 export/manifest 等同类 op 一致）。
+    if let Some(issue) = validate("nf-agent-execute", &result).first() {
+        return Err(CoreError::new("NF-E-002")
+            .with_message(format!(
+                "执行结果不满足 nf-agent-execute/1: {}",
+                issue.message
+            ))
+            .at(issue.path.clone()));
+    }
     Ok((0, result))
 }

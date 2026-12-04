@@ -38,7 +38,7 @@ def test_valid_fixture_passes_schema(stem: str, path: Path) -> None:
 
 def test_every_schema_has_valid_fixture() -> None:
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 79, stems  # + nf-module/nf-run-state/nf-edit/nf-pack-set-lock/nf-capability-grant + v1 生产线 9 个（block/asset/variant/series/job/style/reader/reader-state/quality-lite）
+    assert len(stems) == 80, stems  # + nf-module/nf-run-state/nf-edit/nf-pack-set-lock/nf-capability-grant + v1 生产线 9 个（block/asset/variant/series/job/style/reader/reader-state/quality-lite）
     for stem in stems:
         docs = list((VALID_DIR / stem).glob("*.json"))
         assert docs, f"{stem} 缺正样例"
