@@ -22,11 +22,13 @@ private class ExportFakeBridge : CoreBridge {
     override fun abiVersion() = "nf-app-core/1"
     var calls = 0
     var lastPayload: JsonObject? = null
+    var onCall: (() -> Unit)? = null
 
     override suspend fun call(op: String, payload: JsonObject): CoreResponse {
         if (op != "export-preset") return CoreResponse.failure("NF-E-003", "unexpected $op", "fix")
         calls++
         lastPayload = payload
+        onCall?.invoke()
         val outDir = File(payload["out_dir"]!!.jsonPrimitive.content)
         outDir.mkdirs()
         File(outDir, "result.md").writeText("# 导出结果\n")
@@ -94,6 +96,18 @@ class ExportCenterTest {
         assertEquals("docx", failedRow.format)
         assertEquals("字体缺失", failedRow.message)
         assertEquals("d_mine", failedRow.draftId)
+    }
+
+    @Test
+    fun jobIsRunningWhileCoreExportsThenDone() = runBlocking {
+        val (dir, bridge, center) = fixture()
+        var during = ""
+        bridge.onCall = {
+            during = JobStore(dir).list().first { it.kind == "export" }.state
+        }
+        center.run("d_mine", "longform")
+        assertEquals("running", during)
+        assertEquals("done", JobStore(dir).list().first { it.kind == "export" }.state)
     }
 
     @Test

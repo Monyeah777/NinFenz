@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.data
 
 import java.nio.file.Files
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
@@ -114,4 +115,34 @@ class RecipeStoreTest {
     }
 
     private fun store(dir: java.io.File) = RecipeStore(dir)
+
+    @Test
+    fun rejectsInvalidOverrides() {
+        val base = buildJsonObject {
+            put("schema", "nf-recipe/1")
+            put("id", "rcp-demo")
+            put("title", "演示")
+            put("version", "1.0.0")
+            put("form", "longform")
+            put("output_presets", kotlinx.serialization.json.JsonArray(
+                listOf(kotlinx.serialization.json.JsonPrimitive("longform"))
+            ))
+            put("refs", buildJsonObject {
+                put("pack", buildJsonObject {
+                    put("id", "demo-pack"); put("version", "1.0.0"); put("tree", "0".repeat(64))
+                })
+                put("graph", buildJsonObject { put("id", "g"); put("digest", "0".repeat(64)) })
+                put("spec", buildJsonObject { put("id", "s"); put("digest", "0".repeat(64)) })
+            })
+        }
+        val bad = JsonObject(base.toMutableMap().apply {
+            this["overrides"] = buildJsonObject {
+                put("weights", buildJsonObject { put("pace", 200) })
+                put("bogus", buildJsonObject { })
+            }
+        })
+        val issues = RecipeStore.validate(bad)
+        assertTrue(issues.any { it.path.contains("/overrides/weights/pace") })
+        assertTrue(issues.any { it.path == "/overrides/bogus" })
+    }
 }

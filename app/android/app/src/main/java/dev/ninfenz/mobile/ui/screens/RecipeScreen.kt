@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -58,7 +59,9 @@ private data class RecipeDraft(
     val form: String,
     val packIndex: Int,
     val presets: Set<String>,
-    val styleId: String
+    val styleId: String,
+    val weights: List<Pair<String, String>> = emptyList(),
+    val params: List<Pair<String, String>> = emptyList()
 )
 
 /**
@@ -103,13 +106,16 @@ fun RecipeScreen(
                 val json: JsonObject = if (d.existing == null) {
                     val pack = packs.getOrNull(d.packIndex)
                         ?: throw IllegalStateException(context.getString(R.string.recipe_no_packs))
-                    factory.fromPack(
-                        pack = pack,
-                        title = d.title.trim(),
-                        form = d.form,
-                        presets = d.presets.sorted(),
-                        styleId = d.styleId.trim().takeIf { it.isNotEmpty() },
-                        id = d.id
+                    dev.ninfenz.mobile.data.RecipeOverridesCodec.apply(
+                        factory.fromPack(
+                            pack = pack,
+                            title = d.title.trim(),
+                            form = d.form,
+                            presets = d.presets.sorted(),
+                            styleId = d.styleId.trim().takeIf { it.isNotEmpty() },
+                            id = d.id
+                        ),
+                        overridesOf(d)
                     )
                 } else {
                     editFields(d.existing.json, d)
@@ -258,7 +264,11 @@ fun RecipeScreen(
                                         form = recipe.form,
                                         packIndex = -1,
                                         presets = presetsOf(recipe.json),
-                                        styleId = J.optString(recipe.json, "style_id").orEmpty()
+                                        styleId = J.optString(recipe.json, "style_id").orEmpty(),
+                                        weights = dev.ninfenz.mobile.data.RecipeOverridesCodec
+                                            .parse(recipe.json).weights.map { it.first to it.second.toString() },
+                                        params = dev.ninfenz.mobile.data.RecipeOverridesCodec
+                                            .parse(recipe.json).params
                                     )
                                 }
                             ) { Text(stringResource(R.string.recipe_edit)) }
@@ -428,9 +438,92 @@ private fun DraftForm(
                 onValueChange = { onChange(draft.copy(styleId = it)) },
                 modifier = Modifier.fillMaxWidth()
             )
+            Text(stringResource(R.string.recipe_overrides_title), style = NfType.sectionTitle)
+            Text(stringResource(R.string.recipe_weights_title), style = NfType.label)
+            draft.weights.forEachIndexed { index, (key, value) ->
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                    OutlinedTextField(
+                        value = key,
+                        onValueChange = { next ->
+                            onChange(draft.copy(weights = draft.weights.toMutableList().apply {
+                                this[index] = next to this[index].second
+                            }))
+                        },
+                        label = { Text(stringResource(R.string.recipe_override_key)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("recipe_weight_key_$index")
+                    )
+                    OutlinedTextField(
+                        value = value,
+                        onValueChange = { next ->
+                            onChange(draft.copy(weights = draft.weights.toMutableList().apply {
+                                this[index] = this[index].first to next.filter { ch -> ch.isDigit() }
+                            }))
+                        },
+                        label = { Text(stringResource(R.string.recipe_override_value)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("recipe_weight_value_$index")
+                    )
+                    TextButton(
+                        onClick = {
+                            onChange(draft.copy(weights = draft.weights.filterIndexed { i, _ -> i != index }))
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("recipe_weight_delete_$index")
+                    ) { Text(stringResource(R.string.recipe_override_delete)) }
+                }
+            }
+            TextButton(
+                onClick = { onChange(draft.copy(weights = draft.weights + ("" to ""))) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("recipe_add_weight")
+            ) { Text(stringResource(R.string.recipe_add_weight)) }
+            Text(stringResource(R.string.recipe_params_title), style = NfType.label)
+            draft.params.forEachIndexed { index, (key, value) ->
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                    OutlinedTextField(
+                        value = key,
+                        onValueChange = { next ->
+                            onChange(draft.copy(params = draft.params.toMutableList().apply {
+                                this[index] = next to this[index].second
+                            }))
+                        },
+                        label = { Text(stringResource(R.string.recipe_override_key)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("recipe_param_key_$index")
+                    )
+                    OutlinedTextField(
+                        value = value,
+                        onValueChange = { next ->
+                            onChange(draft.copy(params = draft.params.toMutableList().apply {
+                                this[index] = this[index].first to next
+                            }))
+                        },
+                        label = { Text(stringResource(R.string.recipe_override_value)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("recipe_param_value_$index")
+                    )
+                    TextButton(
+                        onClick = {
+                            onChange(draft.copy(params = draft.params.filterIndexed { i, _ -> i != index }))
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("recipe_param_delete_$index")
+                    ) { Text(stringResource(R.string.recipe_override_delete)) }
+                }
+            }
+            TextButton(
+                onClick = { onChange(draft.copy(params = draft.params + ("" to ""))) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("recipe_add_param")
+            ) { Text(stringResource(R.string.recipe_add_param)) }
+            if (weightInvalid(draft)) {
+                Text(
+                    stringResource(R.string.recipe_override_weight_invalid),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
                 Button(
-                    enabled = !busy && draft.id.isNotBlank() && draft.title.isNotBlank() && draft.presets.isNotEmpty(),
+                    enabled = !busy && draft.id.isNotBlank() && draft.title.isNotBlank() &&
+                        draft.presets.isNotEmpty() && !weightInvalid(draft),
                     onClick = onSave
                 ) { Text(stringResource(R.string.recipe_save)) }
                 TextButton(enabled = !busy, onClick = onCancel) {
@@ -441,13 +534,31 @@ private fun DraftForm(
     }
 }
 
+private fun overridesOf(draft: RecipeDraft): dev.ninfenz.mobile.data.RecipeOverrides =
+    dev.ninfenz.mobile.data.RecipeOverrides(
+        weights = draft.weights.mapNotNull { (key, value) ->
+            val clean = key.trim()
+            val number = value.trim().toIntOrNull()
+            if (clean.isEmpty() || number == null) null else clean to number
+        },
+        params = draft.params.mapNotNull { (key, value) ->
+            key.trim().takeIf { it.isNotEmpty() }?.let { it to value }
+        }
+    )
+
+private fun weightInvalid(draft: RecipeDraft): Boolean = draft.weights.any { (key, value) ->
+    if (key.isBlank() && value.isBlank()) return@any false
+    val number = value.trim().toIntOrNull()
+    number == null || number !in 0..100
+}
+
 private fun editFields(original: JsonObject, draft: RecipeDraft): JsonObject {
     val fields = original.toMutableMap()
     fields["title"] = JsonPrimitive(draft.title.trim())
     fields["form"] = JsonPrimitive(draft.form)
     fields["output_presets"] = JsonArray(draft.presets.sorted().map { JsonPrimitive(it) })
     if (draft.styleId.isBlank()) fields.remove("style_id") else fields["style_id"] = JsonPrimitive(draft.styleId.trim())
-    return JsonObject(fields)
+    return dev.ninfenz.mobile.data.RecipeOverridesCodec.apply(JsonObject(fields), overridesOf(draft))
 }
 
 private fun toggle(set: Set<String>, value: String): Set<String> =

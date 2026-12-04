@@ -93,6 +93,7 @@ class ExportCenter(
         val outDir = File(File(filesDir, "exports"), "center/$draftId-$preset-${now()}")
         // C7：导出中心也留任务记录，并用 job_id 把文件记录挂到这次任务上（两源可合并）。
         val jobId = recorder.start(draftId, now())
+        recorder.markRunning(jobId)
         return try {
             val exportDraft = pkg?.let { ExportPackageWriter.applyTitle(draft, it) } ?: draft
             val result = store.exportPreset(exportDraft, preset, outDir)

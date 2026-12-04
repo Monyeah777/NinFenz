@@ -4,8 +4,11 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.core.CoreBridge
 import dev.ninfenz.mobile.core.CoreResponse
@@ -16,8 +19,12 @@ import dev.ninfenz.mobile.data.RecipeStore
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import java.nio.file.Files
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -137,5 +144,24 @@ class RecipeScreenTest {
             compose.onAllNodesWithText("编译成功：0 步 / 2 槽位").fetchSemanticsNodes().isNotEmpty()
         }
         assert(bridge.ops.contains("recipe-compile"))
+    }
+
+    @Test
+    fun editsAndSavesOverrides() {
+        val dir = Files.createTempDirectory("nf-recipe-ui-overrides").toFile()
+        RecipeStore(dir).save(recipe("rcp-demo", "演示配方"))
+        render(dir, emptyList())
+        compose.onNodeWithText("编辑配方").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("recipe_add_weight").performScrollTo().performClick()
+        compose.onNodeWithTag("recipe_weight_key_0").performScrollTo().performTextInput("pace")
+        compose.onNodeWithTag("recipe_weight_value_0").performTextInput("80")
+        compose.onNodeWithText("保存").performScrollTo().performClick()
+        compose.waitUntil(5_000) {
+            RecipeStore(dir).get("rcp-demo")?.json?.containsKey("overrides") == true
+        }
+        val overrides = RecipeStore(dir).get("rcp-demo")!!.json["overrides"]!!.jsonObject
+        val pace = (overrides["weights"]!!.jsonObject["pace"]!! as JsonPrimitive).content.toInt()
+        assertEquals(80, pace)
     }
 }

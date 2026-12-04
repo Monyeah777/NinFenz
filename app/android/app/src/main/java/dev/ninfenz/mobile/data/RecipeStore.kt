@@ -135,6 +135,31 @@ class RecipeStore(private val filesDir: File) {
             } else if (presets.any { (it as JsonPrimitive).content.isBlank() }) {
                 issue("/output_presets", "预设不能为空")
             }
+            val overrides = json["overrides"]
+            if (overrides != null) {
+                if (overrides !is JsonObject) {
+                    issue("/overrides", "应为 object")
+                } else {
+                    overrides.keys.filter { it !in setOf("weights", "params") }
+                        .forEach { issue("/overrides/$it", "只允许 weights/params") }
+                    val weights = overrides["weights"]
+                    if (weights != null && weights !is JsonObject) {
+                        issue("/overrides/weights", "应为 object")
+                    } else if (weights is JsonObject) {
+                        weights.forEach { (key, value) ->
+                            val number = (value as? JsonPrimitive)?.content?.toIntOrNull()
+                            if (key.isBlank()) issue("/overrides/weights", "键不能为空")
+                            if (number == null || number !in 0..100) {
+                                issue("/overrides/weights/$key", "应为 0..100 整数")
+                            }
+                        }
+                    }
+                    val params = overrides["params"]
+                    if (params != null && params !is JsonObject) {
+                        issue("/overrides/params", "应为 object")
+                    }
+                }
+            }
             val style = json["style_id"]
             if (style != null && (style !is JsonPrimitive || !style.isString || style.content.isBlank())) {
                 issue("/style_id", "风格 id 不能为空")

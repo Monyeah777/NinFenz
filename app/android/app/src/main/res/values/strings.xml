@@ -2019,6 +2019,15 @@
     <string name="recipe_field_form">形态</string>
     <string name="recipe_field_pack">引用 Pack</string>
     <string name="recipe_field_presets">输出预设</string>
+    <string name="recipe_overrides_title">参数覆盖</string>
+    <string name="recipe_weights_title">权重（0–100）</string>
+    <string name="recipe_params_title">参数</string>
+    <string name="recipe_add_weight">＋权重</string>
+    <string name="recipe_add_param">＋参数</string>
+    <string name="recipe_override_key">键</string>
+    <string name="recipe_override_value">值</string>
+    <string name="recipe_override_delete">删除</string>
+    <string name="recipe_override_weight_invalid">权重需为 0–100 的整数</string>
     <string name="recipe_field_style">风格档案 ID（可选）</string>
     <string name="recipe_refs_line">Pack %1$s@%2$s · Graph %3$s</string>
     <string name="recipe_spec_line">Spec %1$s</string>

@@ -2023,6 +2023,15 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="recipe_field_form">Form</string>
     <string name="recipe_field_pack">Referenced Pack</string>
     <string name="recipe_field_presets">Output presets</string>
+    <string name="recipe_overrides_title">Overrides</string>
+    <string name="recipe_weights_title">Weights (0–100)</string>
+    <string name="recipe_params_title">Params</string>
+    <string name="recipe_add_weight">+ Weight</string>
+    <string name="recipe_add_param">+ Param</string>
+    <string name="recipe_override_key">Key</string>
+    <string name="recipe_override_value">Value</string>
+    <string name="recipe_override_delete">Delete</string>
+    <string name="recipe_override_weight_invalid">Weights must be integers 0–100</string>
     <string name="recipe_field_style">Style profile ID (optional)</string>
     <string name="recipe_refs_line">Pack %1$s@%2$s · Graph %3$s</string>
     <string name="recipe_spec_line">Spec %1$s</string>

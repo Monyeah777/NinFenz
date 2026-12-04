@@ -31,6 +31,11 @@ class ExportJobRecorder(private val jobs: JobStore) {
         return id
     }
 
+    /** B1 阶段进度：开始真正导出时把任务从 queued 推到 running（完成/失败仍由 [finish] 落终态）。 */
+    fun markRunning(id: String, progress: Int = 10) {
+        jobs.update(id, "running", progress.coerceIn(0, 99))
+    }
+
     fun finish(
         id: String,
         ok: Boolean,
