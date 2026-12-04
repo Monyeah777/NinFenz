@@ -44,6 +44,11 @@ private fun NfLibraryDestination(host: NfShellHost) {
             host.open(Detail.Import)
         },
         onQuickDraft = { host.open(Detail.Quick) },
+        onOpenRecent = { id ->
+            host.projects.firstOrNull { it.project.id == id }?.let { host.open(Detail.Project(id)) }
+                ?: host.open(Detail.Quick)
+        },
+        onTemplates = { host.open(Detail.Templates) },
         onDailyText = { text ->
             ImportSeed.put(text)
             host.quickPasteImport = false

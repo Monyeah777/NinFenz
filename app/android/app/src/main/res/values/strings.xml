@@ -116,6 +116,12 @@
     <string name="new_project_cancel">取消</string>
 
     <string name="library_import">导入内容</string>
+    <string name="home_start_title">打开就知道做什么</string>
+    <string name="home_start_write">写点什么</string>
+    <string name="home_start_source">从素材开始</string>
+    <string name="home_start_continue">继续上次</string>
+    <string name="home_start_templates">模板</string>
+    <string name="home_start_recent">最近</string>
     <string name="library_quick_title">有现成内容？</string>
     <string name="library_quick_body">粘贴一段文字，直接进入导入预览。</string>
     <string name="library_quick_paste">粘贴开始</string>

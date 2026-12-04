@@ -151,6 +151,8 @@ internal class LibraryHomeState(
     var onImport: () -> Unit,
     var onQuickPaste: () -> Unit,
     var onQuickDraft: () -> Unit = {},
+    var onOpenRecent: (String) -> Unit = {},
+    var onTemplates: () -> Unit = {},
     var onDailyText: (String) -> Unit,
     var onNewProject: () -> Unit,
     var onOpenPack: (PackEntry) -> Unit,
