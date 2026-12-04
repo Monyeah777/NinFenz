@@ -83,6 +83,8 @@ class FindPaneTest {
         compose.onNodeWithTag("find_scope_all").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("全库命中 1 处 · 1 篇").assertIsDisplayed()
+        // 高亮是 AnnotatedString 的 SpanStyle，不改变文本内容：这里断言文本仍然完整（含 snippet）
+        compose.onNodeWithText("甲稿 · …cat…", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("find_cross_hit_d_01_b_02").performClick()
         compose.waitForIdle()
         assertEquals("d_01" to "b_02", opened)

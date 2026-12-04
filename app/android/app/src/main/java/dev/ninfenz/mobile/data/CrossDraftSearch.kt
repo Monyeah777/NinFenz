@@ -155,6 +155,35 @@ object CrossDraftSearch {
         )
     }
 
+    /**
+     * D2 命中高亮：复用 [FindReplace.pattern]，保证高亮位置与查找语义完全一致。
+     * 返回**闭区间**列表（首尾均含）；重叠区间合并，相邻但不相交的不合并；空 query 返回空。
+     */
+    fun highlightRanges(
+        snippet: String,
+        query: String,
+        regex: Boolean = false,
+        ignoreCase: Boolean = true,
+        wholeWord: Boolean = false
+    ): List<IntRange> {
+        val re = FindReplace.pattern(query, regex, ignoreCase, wholeWord) ?: return emptyList()
+        val raw = re.findAll(snippet)
+            .filter { it.range.last >= it.range.first }
+            .map { it.range.first..it.range.last }
+            .toList()
+        if (raw.isEmpty()) return emptyList()
+        val merged = mutableListOf<IntRange>()
+        for (range in raw) {
+            val last = merged.lastOrNull()
+            if (last != null && range.first <= last.last) {
+                merged[merged.lastIndex] = last.first..maxOf(last.last, range.last)
+            } else {
+                merged += range
+            }
+        }
+        return merged
+    }
+
     /** core 的命中只有文档级定位；块级 id/snippet 在这里用同一 substring 语义补齐。 */
     private fun firstLocalHit(doc: CrossDraftDoc, query: String): CrossDraftHit? {
         val re = FindReplace.pattern(query, false, true, false) ?: return null

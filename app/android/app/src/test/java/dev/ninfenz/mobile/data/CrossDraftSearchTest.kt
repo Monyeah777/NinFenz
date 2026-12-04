@@ -34,6 +34,32 @@ class CrossDraftSearchTest {
         assertFalse(result.truncated)
     }
 
+    @Test
+    fun highlightRangesCoverSingleMatch() {
+        val ranges = CrossDraftSearch.highlightRanges("abc cat def", "cat")
+        assertEquals(listOf(4..6), ranges)
+        val text = "abc cat def"
+        assertEquals("cat", text.substring(ranges[0].first, ranges[0].last + 1))
+    }
+
+    @Test
+    fun highlightRangesRespectCaseAndWholeWord() {
+        val ins = CrossDraftSearch.highlightRanges("Cat cat CATALOG", "cat", ignoreCase = true, wholeWord = true)
+        // 整词只命中前两个独立词，CATALOG 不算
+        assertEquals(2, ins.size)
+        assertEquals("Cat", "Cat cat CATALOG".substring(ins[0].first, ins[0].last + 1))
+        val regex = CrossDraftSearch.highlightRanges("a1 b2 c3", "\\d", regex = true)
+        assertEquals(3, regex.size)
+    }
+
+    @Test
+    fun highlightRangesKeepAdjacentMatchesSeparateAndIgnoreEmptyQuery() {
+        // "aaaa" 上找 "aa"：findAll 是非重叠的，得到 [0..1] 与 [2..3]，相邻但不相交，不合并
+        assertEquals(listOf(0..1, 2..3), CrossDraftSearch.highlightRanges("aaaa", "aa"))
+        assertTrue(CrossDraftSearch.highlightRanges("abc", "").isEmpty())
+        assertTrue(CrossDraftSearch.highlightRanges("abc", "zzz").isEmpty())
+    }
+
     private class FakeBridge(private val response: CoreResponse) : CoreBridge {
         override val backendName = "fake"
         override fun abiVersion() = "nf-app-core/1"

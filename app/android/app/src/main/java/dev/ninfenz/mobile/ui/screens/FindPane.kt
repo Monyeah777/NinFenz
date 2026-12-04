@@ -29,8 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.CrossDraftSearch
 import dev.ninfenz.mobile.data.FindReplace
 import dev.ninfenz.mobile.ui.components.Notice
 import dev.ninfenz.mobile.ui.components.Tone
@@ -228,8 +233,21 @@ internal fun FindPane(
                                 .heightIn(min = 48.dp)
                                 .testTag("find_cross_hit_" + hit.draftId + "_" + hit.blockId)
                         ) {
+                            val line = stringResource(R.string.find_cross_hit, hit.draftTitle, hit.snippet)
+                            val offset = line.indexOf(hit.snippet)
+                            val ranges = if (offset >= 0) {
+                                CrossDraftSearch.highlightRanges(
+                                    hit.snippet,
+                                    query,
+                                    regex = regex,
+                                    ignoreCase = !caseSensitive,
+                                    wholeWord = wholeWord
+                                ).map { (it.first + offset)..(it.last + offset) }
+                            } else {
+                                emptyList()
+                            }
                             Text(
-                                stringResource(R.string.find_cross_hit, hit.draftTitle, hit.snippet),
+                                highlightRanges(line, ranges, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
                                 style = NfType.meta
                             )
                         }
@@ -292,3 +310,14 @@ internal fun FindPane(
         }
     }
 }
+
+/** 把闭区间列表画成底色高亮；区间越界自动裁剪，不改变文本内容。 */
+private fun highlightRanges(text: String, ranges: List<IntRange>, color: Color): AnnotatedString =
+    buildAnnotatedString {
+        append(text)
+        ranges.forEach { range ->
+            val start = range.first.coerceIn(0, text.length)
+            val end = (range.last + 1).coerceIn(start, text.length)
+            if (end > start) addStyle(SpanStyle(background = color), start, end)
+        }
+    }
