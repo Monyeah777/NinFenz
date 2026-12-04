@@ -2,10 +2,12 @@ package dev.ninfenz.mobile.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextClearance
@@ -192,6 +194,8 @@ class AssemblyPaneTest {
         }
         compose.onNodeWithTag("slot_group_0").assertExists()
         compose.onNodeWithTag("slot_group_1").assertExists()
+        compose.onNodeWithTag("slot_group_coverage_0").assertExists()
+        compose.onAllNodesWithText("已填 1/1（100%）").assertCountEquals(2)
         compose.onNodeWithText("第一章").assertExists()
         compose.onNodeWithText("第二章").assertExists()
         compose.onNodeWithTag("slot_edit_SLT-01").assertExists()

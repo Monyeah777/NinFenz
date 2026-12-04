@@ -29,6 +29,46 @@ class SlotGroupsTest {
     }
 
     @Test
+    fun coverageCountsSpecSlotsNotFills() {
+        val s = spec("第一章" to listOf("SLT-01", "SLT-02", "SLT-03"))
+        val stats = SlotGroups.stats(s, listOf(fill("SLT-01")), emptyMap())
+        assertEquals(1, stats.size)
+        assertEquals(3, stats[0].total)
+        assertEquals(1, stats[0].filled)
+        assertEquals(33, stats[0].percent)
+    }
+
+    @Test
+    fun coverageHalfRoundsUp() {
+        val s = spec("第一章" to listOf("SLT-01", "SLT-02"))
+        val stats = SlotGroups.stats(s, listOf(fill("SLT-01")), emptyMap())
+        assertEquals(1, stats[0].filled)
+        assertEquals(50, stats[0].percent)
+    }
+
+    @Test
+    fun coverageUsesEditedValuesAndBlankAsUnfilled() {
+        val s = spec("第一章" to listOf("SLT-01", "SLT-02"))
+        val fills = listOf(fill("SLT-01"), fill("SLT-02"))
+        val stats = SlotGroups.stats(s, fills, mapOf("SLT-01" to "改过", "SLT-02" to "   "))
+        assertEquals(2, stats[0].total)
+        assertEquals(1, stats[0].filled)
+        assertEquals(50, stats[0].percent)
+    }
+
+    @Test
+    fun coverageOfUngroupedAndEmptyIsZero() {
+        val s = spec("第一章" to listOf("SLT-01"))
+        val ungrouped = SlotGroups.stats(s, listOf(fill("SLT-99")), emptyMap())
+        assertEquals(1, ungrouped.size)
+        assertNull(ungrouped[0].title)
+        assertEquals(1, ungrouped[0].total)
+        assertEquals(1, ungrouped[0].filled)
+        assertEquals(0, SlotGroups.stats(s, emptyList(), emptyMap()).size)
+        assertEquals(0, SlotGroups.stats(null, emptyList(), emptyMap()).size)
+    }
+
+    @Test
     fun singleSectionKeepsItsFills() {
         val groups = SlotGroups.group(spec("第一章" to listOf("SLT-01")), listOf(fill("SLT-01")))
         assertEquals(1, groups.size)

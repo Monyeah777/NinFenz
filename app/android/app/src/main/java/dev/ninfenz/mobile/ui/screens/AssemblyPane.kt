@@ -205,17 +205,26 @@ internal fun AssemblyPane(
                 }
                 // 按章分组渲染；跨组总量仍限制 12 条，保持原有可预期性。
                 var remaining = 12
-                dev.ninfenz.mobile.data.SlotGroups.group(slotSpec, result.fills)
+                dev.ninfenz.mobile.data.SlotGroups.stats(slotSpec, result.fills, slotValues)
                     .forEachIndexed { index, group ->
                         if (remaining <= 0) return@forEachIndexed
                         val shown = group.fills.take(remaining)
-                        if (group.title != null) {
-                            Text(
-                                group.title,
-                                style = NfType.itemTitle,
-                                modifier = Modifier.testTag("slot_group_$index")
-                            )
-                        }
+                        Text(
+                            group.title ?: stringResource(R.string.slot_group_ungrouped),
+                            style = NfType.itemTitle,
+                            modifier = Modifier.testTag("slot_group_$index")
+                        )
+                        Text(
+                            stringResource(
+                                R.string.slot_group_coverage,
+                                group.filled,
+                                group.total,
+                                group.percent
+                            ),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("slot_group_coverage_$index")
+                        )
                         shown.forEach { fill ->
                             OutlinedTextField(
                                 value = slotValues[fill.slotId] ?: fill.text,
