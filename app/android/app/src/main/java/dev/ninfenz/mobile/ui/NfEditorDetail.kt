@@ -242,6 +242,45 @@ internal fun NfEditorDetail(
     }
     var seriesNotice by remember { mutableStateOf<String?>(null) }
     var seriesError by remember { mutableStateOf<String?>(null) }
+    var seriesImported by remember { mutableStateOf<List<String>>(emptyList()) }
+    val seriesCsvPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val text = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use {
+                            it.readBytes().toString(Charsets.UTF_8)
+                        }
+                    }.getOrNull()
+                }
+                val labels = text?.let { dev.ninfenz.mobile.data.CsvInput.labels(it) }
+                seriesImported = labels.orEmpty()
+                seriesError = when {
+                    text == null -> context.getString(R.string.series_import_failed, "read")
+                    labels == null -> context.getString(R.string.series_import_failed, "CSV")
+                    labels.isEmpty() -> context.getString(R.string.series_import_empty)
+                    else -> null
+                }
+            }
+        }
+    }
+    val seriesFilesPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            val names = uris.map { uri -> uri.lastPathSegment ?: uri.toString() }
+            val labels = dev.ninfenz.mobile.data.CsvInput.fileLabels(names)
+            seriesImported = labels
+            seriesError = if (labels.isEmpty()) {
+                context.getString(R.string.series_import_empty)
+            } else {
+                null
+            }
+        }
+    }
+
     // B7 实时提示：面板打开时，正文/风格变化后防抖 800ms 自动检查一次；关掉面板即停。
     LiveQualityEffect(
         enabled = pane == EditorPane.QUALITY,
@@ -408,6 +447,10 @@ internal fun NfEditorDetail(
                         null
                     },
                     onPause = { seriesCancel = true },
+                    importedLabels = seriesImported,
+                    onImportConsumed = { seriesImported = emptyList() },
+                    onPickCsv = { seriesCsvPicker.launch("*/*") },
+                    onPickFiles = { seriesFilesPicker.launch("text/*") },
                     jobs = seriesJobs,
                     onResetJob = { jobId ->
                         scope.launch {

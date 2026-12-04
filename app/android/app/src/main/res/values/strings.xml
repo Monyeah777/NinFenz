@@ -2161,6 +2161,12 @@
     <string name="series_create_title">新建系列</string>
     <string name="series_create_name">系列名</string>
     <string name="series_create_inputs">输入（一行一个）</string>
+    <string name="series_pick_csv">导入 CSV</string>
+    <string name="series_pick_files">从文件导入</string>
+    <string name="series_imported">已导入 %1$d 条标签</string>
+    <string name="series_apply_import">填入输入框</string>
+    <string name="series_import_empty">没有可导入的标签</string>
+    <string name="series_import_failed">导入失败：%1$s</string>
     <string name="series_create">创建系列</string>
     <string name="series_created">已创建系列：%1$s（%2$d 个任务）</string>
     <string name="outline_coverage">覆盖率：已写 %1$d/%2$d 节（%3$d%%）</string>

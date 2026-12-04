@@ -50,7 +50,11 @@ internal fun SeriesPane(
     onPause: () -> Unit = {},
     onCreate: (title: String, labels: List<String>) -> Unit = { _, _ -> },
     jobs: List<JobStore.Job> = emptyList(),
-    onResetJob: (String) -> Unit = {}
+    onResetJob: (String) -> Unit = {},
+    importedLabels: List<String> = emptyList(),
+    onImportConsumed: () -> Unit = {},
+    onPickCsv: (() -> Unit)? = null,
+    onPickFiles: (() -> Unit)? = null
 ) {
     var showAll by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
@@ -78,6 +82,38 @@ internal fun SeriesPane(
                 onValueChange = { inputsText = it },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp).testTag("series_create_inputs")
             )
+            if (onPickCsv != null || onPickFiles != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                    onPickCsv?.let { pick ->
+                        TextButton(
+                            onClick = pick,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("series_pick_csv")
+                        ) { Text(stringResource(R.string.series_pick_csv)) }
+                    }
+                    onPickFiles?.let { pick ->
+                        TextButton(
+                            onClick = pick,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("series_pick_files")
+                        ) { Text(stringResource(R.string.series_pick_files)) }
+                    }
+                }
+            }
+            if (importedLabels.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.series_imported, importedLabels.size),
+                        style = NfType.meta,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = {
+                            inputsText = importedLabels.joinToString("\n")
+                            onImportConsumed()
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("series_apply_import")
+                    ) { Text(stringResource(R.string.series_apply_import)) }
+                }
+            }
             Button(
                 onClick = {
                     val labels = inputsText.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
