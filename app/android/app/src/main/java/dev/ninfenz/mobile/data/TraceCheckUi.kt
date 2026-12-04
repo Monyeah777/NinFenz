@@ -24,6 +24,8 @@ data class TraceCheckUi(
     val missing: Int,
     val unexpected: Int,
     val outOfOrder: Int,
+    /** D1：事件 tool 与计划 step tool 不一致的条数（core ≥ §162 才返回；缺字段按 0）。 */
+    val toolMismatch: Int = 0,
     val issues: List<TraceIssue>
 ) {
     val passed: Boolean get() = verdict.equals("pass", ignoreCase = true)
@@ -60,6 +62,7 @@ data class TraceCheckUi(
                 missing = count(summary, "missing"),
                 unexpected = count(summary, "unexpected"),
                 outOfOrder = count(summary, "out_of_order"),
+                toolMismatch = count(summary, "tool_mismatch"),
                 issues = issues
             )
         }

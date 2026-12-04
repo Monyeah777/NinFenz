@@ -110,6 +110,14 @@ private fun TraceCheckResultBlock(result: TraceCheckUi) {
         style = NfType.meta,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+    if (result.toolMismatch > 0) {
+        Text(
+            stringResource(R.string.trace_tool_mismatch, result.toolMismatch),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("trace_tool_mismatch")
+        )
+    }
     if (result.issues.isNotEmpty()) {
         Text(stringResource(R.string.trace_issues_title), style = NfType.label)
         result.issues.take(10).forEachIndexed { index, issue ->

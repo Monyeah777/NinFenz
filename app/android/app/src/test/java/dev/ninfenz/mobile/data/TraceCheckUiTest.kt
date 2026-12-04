@@ -40,6 +40,18 @@ class TraceCheckUiTest {
     }
 
     @Test
+    fun parsesToolMismatchCount() {
+        val ui = parse(
+            """{"schema":"nf-agent-trace-check/1","verdict":"fail",
+                "summary":{"steps":2,"ok":1,"failed":0,"skipped":0,"missing":0,"unexpected":0,"out_of_order":0,"tool_mismatch":2},
+                "issues":[{"code":"NF-AGENT-005","message":"工具不一致","step_id":"s2"}]}"""
+        )
+        assertEquals(2, ui!!.toolMismatch)
+        // 缺字段（旧 core）按 0，不崩
+        assertEquals(0, parse("""{"schema":"nf-agent-trace-check/1","verdict":"pass"}""")!!.toolMismatch)
+    }
+
+    @Test
     fun missingSummaryFieldsDefaultToZero() {
         val ui = parse("""{"schema":"nf-agent-trace-check/1","verdict":"pass"}""")
         assertEquals(0, ui!!.steps)

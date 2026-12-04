@@ -47,6 +47,37 @@ class AgentTraceCheckCardTest {
     }
 
     @Test
+    fun rendersToolMismatchCount() {
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "{}",
+                    traceText = "{}",
+                    checking = false,
+                    result = TraceCheckUi(
+                        verdict = "fail",
+                        steps = 2,
+                        ok = 1,
+                        failed = 0,
+                        skipped = 0,
+                        missing = 0,
+                        unexpected = 0,
+                        outOfOrder = 0,
+                        toolMismatch = 2,
+                        issues = listOf(TraceIssue("NF-AGENT-005", "工具不一致", "s2"))
+                    ),
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("trace_tool_mismatch").assertIsDisplayed()
+        compose.onNodeWithText("工具不一致 2 处").assertIsDisplayed()
+    }
+
+    @Test
     fun rendersFailVerdictAndIssues() {
         compose.setContent {
             NfTheme {

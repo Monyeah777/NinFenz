@@ -2231,4 +2231,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="trace_issues_title">Issues</string>
     <string name="trace_invalid_json">Plan or trace is not a valid JSON object</string>
     <string name="trace_result_unreadable">Core result could not be parsed as a trace check</string>
+    <string name="trace_tool_mismatch">Tool mismatch %1$d</string>
 </resources>

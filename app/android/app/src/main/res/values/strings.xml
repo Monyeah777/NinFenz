@@ -2227,4 +2227,5 @@
     <string name="trace_issues_title">问题</string>
     <string name="trace_invalid_json">计划或轨迹不是合法的 JSON 对象</string>
     <string name="trace_result_unreadable">核心返回无法解析为轨迹校验结果</string>
+    <string name="trace_tool_mismatch">工具不一致 %1$d 处</string>
 </resources>
