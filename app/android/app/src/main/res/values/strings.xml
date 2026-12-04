@@ -2245,4 +2245,7 @@
     <string name="plan_share">分享计划结果</string>
     <string name="plan_summary">步骤 %1$d · 中高风险 %2$d · 不可逆 %3$d · 权限 %4$d</string>
     <string name="export_recent_scope_hint">此处为任务记录：只保留最近任务，旧任务会被清理；文件记录见上方的导出历史</string>
+    <string name="plan_execute">执行只读计划</string>
+    <string name="plan_execute_scope">仅执行只读工具；写操作步骤会被拒绝且不执行</string>
+    <string name="plan_execute_done">已执行 %1$d 步 · 跳过 %2$d · 拒绝 %3$d</string>
 </resources>

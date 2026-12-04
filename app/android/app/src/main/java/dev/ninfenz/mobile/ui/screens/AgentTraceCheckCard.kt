@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.foundation.layout.Row
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.core.CoreResponse
+import dev.ninfenz.mobile.data.ExecuteResult
 import dev.ninfenz.mobile.data.PlanCheckUi
 import dev.ninfenz.mobile.data.TraceCheckUi
 import dev.ninfenz.mobile.data.TraceFileLoader
@@ -74,7 +75,8 @@ internal fun AgentTraceCheckCard(
     planResult: PlanCheckUi? = null,
     onPlanCheck: () -> Unit = {},
     onPlanCopy: () -> Unit = {},
-    onPlanShare: () -> Unit = {}
+    onPlanShare: () -> Unit = {},
+    onPlanExecute: () -> Unit = {}
 ) {
     CardBox(title = stringResource(R.string.trace_title)) {
         Text(
@@ -143,6 +145,22 @@ internal fun AgentTraceCheckCard(
                 modifier = Modifier.heightIn(min = 48.dp).testTag("trace_export")
             ) { Text(stringResource(R.string.trace_export)) }
         }
+        // 执行器入口单独一行放在卡片末尾：与上面两个按钮挤一行会在 360dp 下溢出。
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+        ) {
+            TextButton(
+                onClick = onPlanExecute,
+                enabled = !checking && planText.isNotBlank(),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("plan_execute")
+            ) { Text(stringResource(R.string.plan_execute)) }
+        }
+        Text(
+            stringResource(R.string.plan_execute_scope),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -300,6 +318,7 @@ internal fun SettingsAgentTraceCard() {
     val importFailed = stringResource(R.string.trace_import_failed)
     val exportFailed = stringResource(R.string.trace_export_failed)
     val exportedTemplate = stringResource(R.string.trace_export_done)
+    val executedTemplate = stringResource(R.string.plan_execute_done)
 
     fun readPicked(uri: android.net.Uri): String? = runCatching {
         context.contentResolver.openInputStream(uri)?.use { TraceFileLoader.decode(it.readBytes()) }
@@ -381,6 +400,43 @@ internal fun SettingsAgentTraceCard() {
                         !response.ok -> error = coreErrorText(response, unreadable)
                         parsed == null -> error = unreadable
                         else -> planResult = parsed
+                    }
+                }
+                checking = false
+            }
+        },
+        onPlanExecute = {
+            scope.launch {
+                checking = true
+                error = null
+                planResult = null
+                notice = null
+                val plan = parseObject(planText)
+                if (plan == null) {
+                    error = invalidJson
+                } else {
+                    val response = safeCall(
+                        "agent-plan-execute",
+                        buildJsonObject {
+                            put("plan", plan)
+                            put("max_steps", 50)
+                            put("start_at_ms", 0)
+                        }
+                    )
+                    val parsed = if (response.ok) ExecuteResult.from(response.resultObject()) else null
+                    val trace = parsed?.traceText()
+                    when {
+                        !response.ok -> error = coreErrorText(response, unreadable)
+                        parsed == null || trace == null -> error = unreadable
+                        else -> {
+                            traceText = trace
+                            notice = String.format(
+                                executedTemplate,
+                                parsed.executed,
+                                parsed.skipped,
+                                parsed.blocked
+                            )
+                        }
                     }
                 }
                 checking = false

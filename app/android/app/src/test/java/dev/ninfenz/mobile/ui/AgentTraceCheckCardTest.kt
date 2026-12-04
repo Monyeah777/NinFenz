@@ -288,4 +288,47 @@ class AgentTraceCheckCardTest {
         compose.onNodeWithTag("trace_export").assertIsNotEnabled()
     }
 
+    @Test
+    fun planExecuteDisabledWithoutPlan() {
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "",
+                    traceText = "",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("plan_execute").assertIsNotEnabled()
+    }
+
+    @Test
+    fun planExecuteRunsWithPlanAndShowsSafetyHint() {
+        var executed = 0
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = """{"schema":"nf-agent-plan/1"}""",
+                    traceText = "",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {},
+                    onPlanExecute = { executed++ }
+                )
+            }
+        }
+        // 卡片在 640dp 下超出视口，提示位于卡片最末尾；真实设置页有滚动容器，这里只断言存在。
+        compose.onNodeWithText("仅执行只读工具；写操作步骤会被拒绝且不执行").assertExists()
+        compose.onNodeWithTag("plan_execute").performClick()
+        assertEquals(1, executed)
+    }
+
 }
