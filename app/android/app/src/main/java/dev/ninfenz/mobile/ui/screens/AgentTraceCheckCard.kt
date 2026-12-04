@@ -39,6 +39,7 @@ import dev.ninfenz.mobile.data.ExecuteOutcome
 import dev.ninfenz.mobile.data.ExecuteResult
 import dev.ninfenz.mobile.data.PanelResponse
 import dev.ninfenz.mobile.data.PlanCheckUi
+import dev.ninfenz.mobile.data.CheckOutcome
 import dev.ninfenz.mobile.data.TraceCheckUi
 import dev.ninfenz.mobile.data.TraceFileLoader
 import dev.ninfenz.mobile.ui.components.CardBox
@@ -393,17 +394,15 @@ internal fun SettingsAgentTraceCard() {
                 error = null
                 planResult = null
                 notice = null
-                val plan = parseObject(planText)
-                if (plan == null) {
-                    error = invalidJson
-                } else {
+                val outcome = TracePanelModel.checkPlan(planText) { plan ->
                     val response = safeCall("agent-plan-check", buildJsonObject { put("plan", plan) })
-                    val parsed = if (response.ok) PlanCheckUi.from(response.resultObject()) else null
-                    when {
-                        !response.ok -> error = coreErrorText(response, unreadable)
-                        parsed == null -> error = unreadable
-                        else -> planResult = parsed
-                    }
+                    PanelResponse(response.ok, response.resultObject(), coreErrorText(response, unreadable))
+                }
+                when (outcome) {
+                    CheckOutcome.InvalidInput -> error = invalidJson
+                    is CheckOutcome.CoreFailed -> error = outcome.error ?: unreadable
+                    CheckOutcome.Unreadable -> error = unreadable
+                    is CheckOutcome.Done -> planResult = outcome.value
                 }
                 checking = false
             }
@@ -463,11 +462,7 @@ internal fun SettingsAgentTraceCard() {
                 checking = true
                 error = null
                 result = null
-                val plan = parseObject(planText)
-                val trace = parseObject(traceText)
-                if (plan == null || trace == null) {
-                    error = invalidJson
-                } else {
+                val outcome = TracePanelModel.checkTrace(planText, traceText) { plan, trace ->
                     val response = safeCall(
                         "agent-trace-check",
                         buildJsonObject {
@@ -475,13 +470,13 @@ internal fun SettingsAgentTraceCard() {
                             put("trace", trace)
                         }
                     )
-                    val body = response.resultObject()
-                    val parsed = if (response.ok) TraceCheckUi.from(body) else null
-                    when {
-                        !response.ok -> error = coreErrorText(response, unreadable)
-                        parsed == null -> error = unreadable
-                        else -> result = parsed
-                    }
+                    PanelResponse(response.ok, response.resultObject(), coreErrorText(response, unreadable))
+                }
+                when (outcome) {
+                    CheckOutcome.InvalidInput -> error = invalidJson
+                    is CheckOutcome.CoreFailed -> error = outcome.error ?: unreadable
+                    CheckOutcome.Unreadable -> error = unreadable
+                    is CheckOutcome.Done -> result = outcome.value
                 }
                 checking = false
             }

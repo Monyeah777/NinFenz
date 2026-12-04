@@ -56,4 +56,41 @@ object TracePanelModel {
             blocked = parsed.blocked
         )
     }
+
+    /** `agent-plan-check` 的宿主逻辑；非法文本**不调用** core。 */
+    suspend fun checkPlan(
+        planText: String,
+        call: suspend (JsonObject) -> PanelResponse
+    ): CheckOutcome<PlanCheckUi> {
+        val plan = parseObject(planText) ?: return CheckOutcome.InvalidInput
+        val response = call(plan)
+        if (!response.ok) return CheckOutcome.CoreFailed(response.error)
+        val parsed = PlanCheckUi.from(response.result) ?: return CheckOutcome.Unreadable
+        return CheckOutcome.Done(parsed)
+    }
+
+    /** `agent-trace-check` 的宿主逻辑；plan 或 trace 任一非法都**不调用** core。 */
+    suspend fun checkTrace(
+        planText: String,
+        traceText: String,
+        call: suspend (JsonObject, JsonObject) -> PanelResponse
+    ): CheckOutcome<TraceCheckUi> {
+        val plan = parseObject(planText) ?: return CheckOutcome.InvalidInput
+        val trace = parseObject(traceText) ?: return CheckOutcome.InvalidInput
+        val response = call(plan, trace)
+        if (!response.ok) return CheckOutcome.CoreFailed(response.error)
+        val parsed = TraceCheckUi.from(response.result) ?: return CheckOutcome.Unreadable
+        return CheckOutcome.Done(parsed)
+    }
+}
+
+/** 校验类 op 的宿主结果；[InvalidInput] 表示**根本没有调 core**。 */
+sealed interface CheckOutcome<out T> {
+    data object InvalidInput : CheckOutcome<Nothing>
+
+    data object Unreadable : CheckOutcome<Nothing>
+
+    data class CoreFailed(val error: String?) : CheckOutcome<Nothing>
+
+    data class Done<T>(val value: T) : CheckOutcome<T>
 }
