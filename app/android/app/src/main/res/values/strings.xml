@@ -2215,4 +2215,16 @@
     <string name="find_cross_hit">%1$s · %2$s</string>
     <string name="find_cross_offline">（离线查找）</string>
     <string name="find_force_offline">强制离线查找</string>
+    <string name="trace_title">轨迹校验</string>
+    <string name="trace_hint">只校验轨迹与计划是否自洽（step 存在、不重复、顺序、缺失、digest 一致），不校验工具是否真的执行过。</string>
+    <string name="trace_plan_label">计划 JSON（nf-agent-plan/1）</string>
+    <string name="trace_trace_label">轨迹 JSON（nf-agent-trace/1）</string>
+    <string name="trace_check">校验轨迹</string>
+    <string name="trace_checking">校验中…</string>
+    <string name="trace_verdict_pass">通过</string>
+    <string name="trace_verdict_fail">未通过</string>
+    <string name="trace_summary">步骤 %1$d · 成功 %2$d · 失败 %3$d · 跳过 %4$d · 缺失 %5$d · 多余 %6$d · 乱序 %7$d</string>
+    <string name="trace_issues_title">问题</string>
+    <string name="trace_invalid_json">计划或轨迹不是合法的 JSON 对象</string>
+    <string name="trace_result_unreadable">核心返回无法解析为轨迹校验结果</string>
 </resources>

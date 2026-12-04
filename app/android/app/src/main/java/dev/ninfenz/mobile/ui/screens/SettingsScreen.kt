@@ -133,6 +133,7 @@ fun SettingsScreen(
             SettingsStyleSection()
         }
         SettingsSelfCheckCard(s)
+        SettingsAgentTraceCard()
         SettingsWorkspaceCard(s, nav)
         SettingsStorageCard(s, nav, pickers)
         SettingsPrivacySection()

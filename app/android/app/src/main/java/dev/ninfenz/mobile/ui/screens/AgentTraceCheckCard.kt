@@ -1,0 +1,191 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.core.CoreResponse
+import dev.ninfenz.mobile.data.TraceCheckUi
+import dev.ninfenz.mobile.ui.components.CardBox
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.safeCall
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+
+/**
+ * D1 轨迹校验卡片（无状态）：粘贴 plan / trace → 校验 → 展示 verdict、计数、issues。
+ *
+ * 文案明确说明只校验轨迹与计划是否自洽，不校验工具是否真的执行过——没有执行器时不假装有。
+ */
+@Composable
+internal fun AgentTraceCheckCard(
+    planText: String,
+    traceText: String,
+    checking: Boolean,
+    result: TraceCheckUi?,
+    error: String?,
+    onPlanChange: (String) -> Unit,
+    onTraceChange: (String) -> Unit,
+    onCheck: () -> Unit
+) {
+    CardBox(title = stringResource(R.string.trace_title)) {
+        Text(
+            stringResource(R.string.trace_hint),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        OutlinedTextField(
+            value = planText,
+            onValueChange = onPlanChange,
+            label = { Text(stringResource(R.string.trace_plan_label)) },
+            minLines = 6,
+            modifier = Modifier.fillMaxWidth().testTag("trace_plan_input")
+        )
+        OutlinedTextField(
+            value = traceText,
+            onValueChange = onTraceChange,
+            label = { Text(stringResource(R.string.trace_trace_label)) },
+            minLines = 6,
+            modifier = Modifier.fillMaxWidth().testTag("trace_input")
+        )
+        Button(
+            onClick = onCheck,
+            enabled = !checking && planText.isNotBlank() && traceText.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("trace_check")
+        ) {
+            Text(
+                stringResource(if (checking) R.string.trace_checking else R.string.trace_check)
+            )
+        }
+        error?.let { Notice(it, Tone.ERROR) }
+        result?.let { TraceCheckResultBlock(it) }
+    }
+}
+
+@Composable
+private fun TraceCheckResultBlock(result: TraceCheckUi) {
+    Text(
+        stringResource(if (result.passed) R.string.trace_verdict_pass else R.string.trace_verdict_fail),
+        style = NfType.itemTitle,
+        color = if (result.passed) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.error
+        },
+        modifier = Modifier.testTag("trace_verdict")
+    )
+    Text(
+        stringResource(
+            R.string.trace_summary,
+            result.steps,
+            result.ok,
+            result.failed,
+            result.skipped,
+            result.missing,
+            result.unexpected,
+            result.outOfOrder
+        ),
+        style = NfType.meta,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    if (result.issues.isNotEmpty()) {
+        Text(stringResource(R.string.trace_issues_title), style = NfType.label)
+        result.issues.take(10).forEachIndexed { index, issue ->
+            val head = if (issue.stepId.isNullOrBlank()) issue.code else issue.code + " · " + issue.stepId
+            Text(
+                head + " · " + issue.message,
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("trace_issue_" + index)
+            )
+        }
+    }
+}
+
+/**
+ * 设置页里的宿主：持有输入与结果，校验走统一桥调用 `agent-trace-check`。
+ * 只读 op，不需要能力闸；失败原样显示 core 错误码与文案。
+ */
+@Composable
+internal fun SettingsAgentTraceCard() {
+    var planText by remember { mutableStateOf("") }
+    var traceText by remember { mutableStateOf("") }
+    var checking by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<TraceCheckUi?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val invalidJson = stringResource(R.string.trace_invalid_json)
+    val unreadable = stringResource(R.string.trace_result_unreadable)
+
+    AgentTraceCheckCard(
+        planText = planText,
+        traceText = traceText,
+        checking = checking,
+        result = result,
+        error = error,
+        onPlanChange = { planText = it },
+        onTraceChange = { traceText = it },
+        onCheck = {
+            scope.launch {
+                checking = true
+                error = null
+                result = null
+                val plan = parseObject(planText)
+                val trace = parseObject(traceText)
+                if (plan == null || trace == null) {
+                    error = invalidJson
+                } else {
+                    val response = safeCall(
+                        "agent-trace-check",
+                        buildJsonObject {
+                            put("plan", plan)
+                            put("trace", trace)
+                        }
+                    )
+                    val body = response.resultObject()
+                    val parsed = if (response.ok) TraceCheckUi.from(body) else null
+                    when {
+                        !response.ok -> error = coreErrorText(response, unreadable)
+                        parsed == null -> error = unreadable
+                        else -> result = parsed
+                    }
+                }
+                checking = false
+            }
+        }
+    )
+}
+
+private fun parseObject(text: String): JsonObject? =
+    runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull()
+
+private fun coreErrorText(response: CoreResponse, fallback: String): String {
+    val error = response.error
+    return when {
+        error == null -> fallback
+        error.message.isBlank() -> error.code
+        else -> error.code + "：" + error.message
+    }
+}

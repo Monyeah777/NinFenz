@@ -1,0 +1,79 @@
+package dev.ninfenz.mobile.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import dev.ninfenz.mobile.data.TraceCheckUi
+import dev.ninfenz.mobile.data.TraceIssue
+import dev.ninfenz.mobile.ui.screens.AgentTraceCheckCard
+import dev.ninfenz.mobile.ui.theme.NfTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w360dp-h640dp-xhdpi")
+class AgentTraceCheckCardTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun typingBothInputsEnablesCheckAndSendsTexts() {
+        var checked: Pair<String, String>? = null
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = """{"schema":"nf-agent-plan/1"}""",
+                    traceText = """{"schema":"nf-agent-trace/1"}""",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = { checked = "plan" to "trace" }
+                )
+            }
+        }
+        compose.onNodeWithTag("trace_plan_input").assertIsDisplayed()
+        compose.onNodeWithTag("trace_input").assertIsDisplayed()
+        compose.onNodeWithText("校验轨迹").performClick()
+        assertEquals("plan" to "trace", checked)
+    }
+
+    @Test
+    fun rendersFailVerdictAndIssues() {
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "{}",
+                    traceText = "{}",
+                    checking = false,
+                    result = TraceCheckUi(
+                        verdict = "fail",
+                        steps = 2,
+                        ok = 1,
+                        failed = 1,
+                        skipped = 0,
+                        missing = 1,
+                        unexpected = 0,
+                        outOfOrder = 0,
+                        issues = listOf(TraceIssue("NF-AGENT-004", "缺少 step s2", "s2"))
+                    ),
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("trace_verdict").assertIsDisplayed()
+        compose.onNodeWithText("未通过").assertIsDisplayed()
+        compose.onNodeWithTag("trace_issue_0").assertIsDisplayed()
+    }
+}

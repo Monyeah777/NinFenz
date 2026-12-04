@@ -2219,4 +2219,16 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_cross_hit">%1$s · %2$s</string>
     <string name="find_cross_offline"> (offline search)</string>
     <string name="find_force_offline">Force offline search</string>
+    <string name="trace_title">Agent trace check</string>
+    <string name="trace_hint">Only checks whether the trace is consistent with the plan (steps exist, no duplicates, order, missing steps, digest match). It does not verify that tools actually ran.</string>
+    <string name="trace_plan_label">Plan JSON (nf-agent-plan/1)</string>
+    <string name="trace_trace_label">Trace JSON (nf-agent-trace/1)</string>
+    <string name="trace_check">Check trace</string>
+    <string name="trace_checking">Checking…</string>
+    <string name="trace_verdict_pass">Pass</string>
+    <string name="trace_verdict_fail">Fail</string>
+    <string name="trace_summary">Steps %1$d · ok %2$d · failed %3$d · skipped %4$d · missing %5$d · unexpected %6$d · out of order %7$d</string>
+    <string name="trace_issues_title">Issues</string>
+    <string name="trace_invalid_json">Plan or trace is not a valid JSON object</string>
+    <string name="trace_result_unreadable">Core result could not be parsed as a trace check</string>
 </resources>
