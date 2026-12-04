@@ -278,6 +278,7 @@ internal fun NfEditorDetail(
                 imageTargetBlock = blockId
                 pane = EditorPane.ASSETS
             },
+            styleBanned = selectedStyle?.banned.orEmpty(),
             pane = pane,
             onRewriteRequest = { blockId ->
                 suggestPreset = blockId
@@ -898,6 +899,27 @@ internal fun NfEditorDetail(
                     onJump = { blockId ->
                         scrollTarget = blockId
                         pane = EditorPane.BODY
+                    },
+                    onApplyStyle = {
+                        val profile = selectedStyle
+                        qualityCheckedBlocks = null
+                        if (profile == null) {
+                            qualityError = null
+                            qualityNotice = context.getString(R.string.quality_apply_none)
+                        } else {
+                            val applied = session.applyStyleToDraft(profile)
+                            qualityError = null
+                            qualityNotice = if (applied.total > 0) {
+                                context.getString(
+                                    R.string.quality_applied,
+                                    applied.total,
+                                    applied.bannedRemoved,
+                                    applied.glossaryFixed
+                                )
+                            } else {
+                                context.getString(R.string.quality_apply_none)
+                            }
+                        }
                     },
                     onAutoFix = {
                         val changed = session.applyQualityFix(selectedStyle)

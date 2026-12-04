@@ -895,6 +895,16 @@ class DraftEditorSession(
         replaceBlocks(blocks)
     }
 
+    /** A7 套用整篇：按风格档案删禁词/统一术语；有改动才进撤销栈并触发保存。 */
+    fun applyStyleToDraft(profile: StyleProfile): StyleApplyResult {
+        val result = StyleApplier.apply(blockListOf(draft), profile)
+        if (result.changed) {
+            pushUndo(draft)
+            replaceBlocks(result.blocks)
+        }
+        return result
+    }
+
     fun insertBlock(type: String, index: Int) {
         val blocks = blockListOf(draft).toMutableList()
         val at = index.coerceIn(0, blocks.size)

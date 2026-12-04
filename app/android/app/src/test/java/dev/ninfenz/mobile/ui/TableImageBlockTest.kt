@@ -58,6 +58,36 @@ class TableImageBlockTest {
     }
 
     @Test
+    fun bannedWordHintShowsInlineWhileEditing() {
+        val state = EditorState(
+            draftId = "d_01",
+            title = "草稿",
+            blocks = listOf(block("b_01", "paragraph", "这里含禁词")),
+            save = EditorSaveState.Saved
+        )
+        compose.setContent {
+            NfTheme {
+                BlockEditorScreen(
+                    state = state,
+                    onBack = {},
+                    onUndo = {},
+                    onRedo = {},
+                    onInsert = { _, _ -> },
+                    onDelete = {},
+                    onMove = { _, _ -> },
+                    onChangeType = { _, _ -> },
+                    onSlash = { _, _ -> },
+                    onTextChange = { _, _ -> },
+                    onBeginEdit = {},
+                    onEndEdit = {},
+                    styleBanned = listOf("禁词")
+                )
+            }
+        }
+        compose.onNodeWithTag("block_style_hint_b_01").assertIsDisplayed()
+    }
+
+    @Test
     fun tableBlockUsesGridEditorInsteadOfRawField() {
         val state = EditorState(
             draftId = "d_01",

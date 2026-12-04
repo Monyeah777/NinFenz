@@ -55,6 +55,7 @@ internal fun QualityPane(
     onSaveStyle: (StyleProfile) -> Unit,
     onJump: (String) -> Unit = {},
     onAutoFix: () -> Unit = {},
+    onApplyStyle: () -> Unit = {},
     stale: Boolean = false
 ) {
     var styleMenu by remember { mutableStateOf(false) }
@@ -110,6 +111,19 @@ internal fun QualityPane(
                     stringResource(if (busy) R.string.quality_checking else R.string.quality_check)
                 )
             }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(
+                onClick = onApplyStyle,
+                enabled = selected != null && !busy,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("quality_apply_style")
+            ) { Text(stringResource(R.string.quality_apply_style)) }
+            Text(
+                stringResource(R.string.quality_apply_hint),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = NfSpacing.s).weight(1f)
+            )
         }
         if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp))
         error?.let { Notice(it, Tone.ERROR) }

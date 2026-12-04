@@ -124,6 +124,7 @@ fun BlockEditorScreen(
     onRewriteRequest: (String) -> Unit = {},
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
     onPickImage: (String) -> Unit = {},
+    styleBanned: List<String> = emptyList(),
     scrollToBlockId: String? = null,
     onScrollConsumed: () -> Unit = {}
 ) {
@@ -282,7 +283,8 @@ fun BlockEditorScreen(
                     onBeginEdit = onBeginEdit,
                     onEndEdit = onEndEdit,
                     onSelectionCaptured = onSelectionCaptured,
-                    onPickImage = onPickImage
+                    onPickImage = onPickImage,
+                    banned = styleBanned
                 )
             }
             item {
@@ -350,7 +352,8 @@ private fun BlockRow(
     onBeginEdit: (String) -> Unit,
     onEndEdit: () -> Unit,
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
-    onPickImage: (String) -> Unit = {}
+    onPickImage: (String) -> Unit = {},
+    banned: List<String> = emptyList()
 ) {
     val id = block.blockId()
     val type = block.type()
@@ -531,6 +534,19 @@ private fun BlockRow(
                     stringResource(R.string.table_fallback_hint),
                     style = NfType.meta,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (type != "divider") {
+            val hits = remember(text, banned) {
+                banned.filter { it.isNotBlank() && text.contains(it, ignoreCase = true) }
+            }
+            if (hits.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.editor_banned_hint, hits.joinToString("、")),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("block_style_hint_$id")
                 )
             }
         }

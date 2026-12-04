@@ -1,11 +1,14 @@
 package dev.ninfenz.mobile.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import dev.ninfenz.mobile.data.StyleProfile
 import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import org.junit.Assert.assertEquals
@@ -90,5 +93,48 @@ class QualityPaneTest {
         compose.onNodeWithText("已修 2 处（可撤销）").assertIsDisplayed()
         compose.onNodeWithTag("quality_auto_fix").performScrollTo().assertIsDisplayed().performClick()
         assertEquals(1, fixed)
+    }
+
+    @Test
+    fun applyStyleRequiresSelection() {
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = emptyList(),
+                    selected = null,
+                    issues = emptyList(),
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onSelect = {},
+                    onCheck = {},
+                    onSaveStyle = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("quality_apply_style").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun applyStyleCallsBackWithSelectedProfile() {
+        var applied = 0
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = emptyList(),
+                    selected = StyleProfile("s1", "风格", banned = listOf("bad")),
+                    issues = emptyList(),
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onSelect = {},
+                    onCheck = {},
+                    onSaveStyle = {},
+                    onApplyStyle = { applied++ }
+                )
+            }
+        }
+        compose.onNodeWithTag("quality_apply_style").performScrollTo().assertIsEnabled().performClick()
+        assertEquals(1, applied)
     }
 }
