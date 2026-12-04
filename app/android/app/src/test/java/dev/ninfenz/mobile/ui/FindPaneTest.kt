@@ -62,7 +62,8 @@ class FindPaneTest {
             ),
             draftCount = 1,
             totalHits = 1,
-            truncated = false
+            truncated = false,
+            source = dev.ninfenz.mobile.data.SearchSource.CORE
         )
         var opened: Pair<String, String>? = null
         var searched = 0
@@ -87,6 +88,34 @@ class FindPaneTest {
         assertEquals("d_01" to "b_02", opened)
         compose.onNodeWithTag("find_search_all").performClick()
         assertEquals(1, searched)
+    }
+
+    @Test
+    fun offlineSourceIsMarkedInSummary() {
+        val results = dev.ninfenz.mobile.data.CrossDraftResult(
+            hits = listOf(
+                dev.ninfenz.mobile.data.CrossDraftHit("d_01", "甲稿", "b_02", "…cat…", 1)
+            ),
+            draftCount = 1,
+            totalHits = 1,
+            truncated = false,
+            source = dev.ninfenz.mobile.data.SearchSource.OFFLINE
+        )
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "cat")),
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 },
+                    crossResults = results,
+                    onSearchAll = { _, _, _, _ -> }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.onNodeWithTag("find_scope_all").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("全库命中 1 处 · 1 篇（离线查找）").assertIsDisplayed()
     }
 
     @Test

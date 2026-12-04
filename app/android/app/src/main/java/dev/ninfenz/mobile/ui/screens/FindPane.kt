@@ -194,7 +194,13 @@ internal fun FindPane(
             if (crossScope) {
                 val cross = crossResults
                 if (cross != null) {
-                    val suffix = if (cross.truncated) stringResource(R.string.find_cross_truncated) else ""
+                    val truncatedSuffix = if (cross.truncated) stringResource(R.string.find_cross_truncated) else ""
+                    val sourceSuffix = if (cross.source == dev.ninfenz.mobile.data.SearchSource.OFFLINE) {
+                        stringResource(R.string.find_cross_offline)
+                    } else {
+                        ""
+                    }
+                    val suffix = truncatedSuffix + sourceSuffix
                     Text(
                         if (cross.empty) {
                             stringResource(R.string.find_cross_empty)

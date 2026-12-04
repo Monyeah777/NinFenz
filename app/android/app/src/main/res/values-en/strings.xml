@@ -2217,4 +2217,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_cross_truncated"> (truncated)</string>
     <string name="find_cross_empty">No hits in any draft</string>
     <string name="find_cross_hit">%1$s · %2$s</string>
+    <string name="find_cross_offline"> (offline search)</string>
 </resources>

@@ -812,7 +812,8 @@ internal fun NfEditorDetail(
                                 }
                             }
                             crossResults = withContext(Dispatchers.Default) {
-                                dev.ninfenz.mobile.data.CrossDraftSearch.search(
+                                dev.ninfenz.mobile.data.CrossDraftSearch.viaCore(
+                                    dev.ninfenz.mobile.core.Core.bridge,
                                     docs, query, regex, ignoreCase, wholeWord
                                 )
                             }
