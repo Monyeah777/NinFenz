@@ -2248,4 +2248,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="plan_copy">Copy plan result</string>
     <string name="plan_share">Share plan result</string>
     <string name="plan_summary">Steps %1$d · risky %2$d · irreversible %3$d · scopes %4$d</string>
+    <string name="export_recent_scope_hint">These are job records: only recent jobs are kept and older ones get pruned; file records are in the export history above</string>
 </resources>

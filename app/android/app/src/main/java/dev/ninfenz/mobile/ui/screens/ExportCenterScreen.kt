@@ -157,6 +157,15 @@ fun ExportCenterScreen(
 
             Text(stringResource(R.string.export_recent_title), style = NfType.sectionTitle)
             val recent = remember(recentExports) { recentExportJobs(recentExports) }
+            // 两套数据源口径不同（任务记录 vs 文件记录），必须说明，否则用户会以为重复或矛盾。
+            if (recent.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.export_recent_scope_hint),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("export_recent_scope_hint")
+                )
+            }
             val stats = remember(recentExports) { exportStats(recentExports) }
             if (stats.total > 0) {
                 Text(

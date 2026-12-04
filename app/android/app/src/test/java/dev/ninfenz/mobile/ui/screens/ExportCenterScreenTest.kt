@@ -111,6 +111,24 @@ class ExportCenterScreenTest {
     }
 
     @Test
+    fun recentScopeHintHiddenWithoutJobRecords() {
+        val (dir, bridge) = fixture()
+        val center = ExportCenter(dir, bridge, now = { 42L })
+        compose.setContent {
+            NfTheme {
+                ExportCenterScreen(
+                    filesDir = dir,
+                    onBack = {},
+                    center = center,
+                    draftsOverride = emptyList(),
+                    recentExports = emptyList()
+                )
+            }
+        }
+        compose.onNodeWithTag("export_recent_scope_hint").assertDoesNotExist()
+    }
+
+    @Test
     fun showsRecentExportsWithStateAndError() {
         val (dir, bridge) = fixture()
         val center = ExportCenter(dir, bridge, now = { 42L })
@@ -148,6 +166,7 @@ class ExportCenterScreenTest {
         }
         compose.onNodeWithText("最近导出").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("最近导出成功 1 / 共 2（50%）").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("export_recent_scope_hint").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("失败").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("导出未产出文件").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("已完成").performScrollTo().assertIsDisplayed()
