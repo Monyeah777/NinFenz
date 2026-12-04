@@ -123,4 +123,60 @@ class DraftExportTest {
         assertTrue(out.contains("图A.png") && out.contains("图B.png"))
         assertTrue(out.indexOf("图A.png") < out.indexOf("图B.png"))
     }
+    @Test
+    fun placesImageRightAfterAnchorParagraph() {
+        val store = store()
+        val (asset, _) = store.putBytes("图.png", "image/png", byteArrayOf(7))
+        val blocks = listOf(
+            paragraph("b_30", "第一段正文"),
+            imageBlock("b_31", asset),
+            paragraph("b_32", "第二段正文")
+        )
+        val markdown = "# 标题\n\n第一段正文\n\n第二段正文"
+        val result = DraftExport.expandWithPlacement(markdown, blocks, store)
+        assertEquals(1, result.inline)
+        assertEquals(0, result.appendedAtEnd)
+        val imageAt = result.markdown.indexOf("data:image/png;base64,")
+        val firstAt = result.markdown.indexOf("第一段正文")
+        val secondAt = result.markdown.indexOf("第二段正文")
+        assertTrue("图片应在第一段之后", imageAt > firstAt)
+        assertTrue("图片应在第二段之前", imageAt < secondAt)
+    }
+
+    @Test
+    fun fallsBackToEndWhenAnchorIsMissing() {
+        val store = store()
+        val (asset, _) = store.putBytes("图.png", "image/png", byteArrayOf(8))
+        val blocks = listOf(
+            paragraph("b_33", "装配稿里没有这句话"),
+            imageBlock("b_34", asset)
+        )
+        val result = DraftExport.expandWithPlacement("# 标题\n\n正文", blocks, store)
+        assertEquals(0, result.inline)
+        assertEquals(1, result.appendedAtEnd)
+        assertTrue(
+            result.markdown.startsWith(
+                "# 标题\n\n正文\n\n![图.png](data:image/png;base64,"
+            )
+        )
+    }
+
+    @Test
+    fun noImagesLeavesCountsAtZero() {
+        val store = store()
+        val result = DraftExport.expandWithPlacement(
+            "# 标题\n\n正文",
+            listOf(paragraph("b_35", "正文")),
+            store
+        )
+        assertEquals("# 标题\n\n正文", result.markdown)
+        assertEquals(0, result.inline)
+        assertEquals(0, result.appendedAtEnd)
+        assertEquals(0, result.skipped)
+    }
+
+    private fun paragraph(id: String, text: String) = buildJsonObject {
+        put("id", id); put("type", "paragraph"); put("text", text)
+    }
+
 }
