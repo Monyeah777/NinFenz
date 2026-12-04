@@ -1,5 +1,6 @@
 //! Op 分派与请求/响应公共工具。
 
+pub mod agent_exec;
 pub mod agent_plan;
 pub mod agent_trace;
 pub mod assemble;
@@ -223,6 +224,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "quality-lite" => production::quality_lite(req),
         "fulltext-search" => search::fulltext_search(req),
         "agent-plan-check" => agent_plan::agent_plan_check(req),
+        "agent-plan-execute" => agent_exec::agent_plan_execute(req),
         "agent-trace-check" => agent_trace::agent_trace_check(req),
         "reader-render" => production::reader_render(req),
         "series-plan" => production::series_plan(req),

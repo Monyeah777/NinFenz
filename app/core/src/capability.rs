@@ -115,6 +115,13 @@ pub fn capability_list(_req: &Value) -> OpOutcome {
     ))
 }
 
+/// 该 op 的写能力名；**读 op 不在注册表里，返回 `None`**。
+///
+/// 供只读执行器（`agent-plan-execute`）做"双重判定"：白名单之外，只要注册表里有能力就拒绝。
+pub fn capability_of(op: &str) -> Option<String> {
+    registry().ok().and_then(|r| r.by_op.get(op).cloned())
+}
+
 pub fn cap_check(req: &Value) -> OpOutcome {
     let grant = req_value(req, "grant")?;
     let capability = req_str(req, "capability")?;

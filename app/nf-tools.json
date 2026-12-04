@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 126,
-  "documented_count": 110,
+  "count": 127,
+  "documented_count": 111,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,7 +28,7 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 82,
+    "none": 83,
     "fs_write": 44,
     "unknown": 0
   },
@@ -41,6 +41,24 @@
       ],
       "request": "`plan`（`nf-agent-plan/1`）",
       "result": "`nf-agent-plan-check/1`（verdict + summary{steps,risky,irreversible,scopes} + issues；step 重复/工具空白/预算不足/scope 重复/R3 不可逆 都记为 issue）",
+      "exit": "计划不合 schema → 3（NF-E-002）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "agent-plan-execute",
+      "documented": true,
+      "request_fields": [
+        "plan",
+        "max_steps",
+        "start_at_ms"
+      ],
+      "request": "`plan`（`nf-agent-plan/1`）, `max_steps?`, `start_at_ms?`",
+      "result": "`nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50）",
       "exit": "计划不合 schema → 3（NF-E-002）",
       "side_effect": "none",
       "ends": [
@@ -2167,5 +2185,5 @@
       ]
     }
   ],
-  "digest": "5e1a3d3294310fa3ac17b1d6eeec105a8d7695b152dc529fdd2df3d66a9a364c"
+  "digest": "56c12b0bb70b3e8119cdcf84d8e77b24b85a268bd5e843994f270b42446977d9"
 }
