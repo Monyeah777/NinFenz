@@ -81,6 +81,7 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-quality-lite",
     "nf-search",
     "nf-agent-trace",
+    "nf-agent-trace-check",
     "nf-agent-execute",
 ];
 
@@ -170,6 +171,7 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-quality-lite" => "../../schema/nf-quality-lite.schema.json",
             "nf-search" => "../../schema/nf-search.schema.json",
             "nf-agent-trace" => "../../schema/nf-agent-trace.schema.json",
+            "nf-agent-trace-check" => "../../schema/nf-agent-trace-check.schema.json",
             "nf-agent-execute" => "../../schema/nf-agent-execute.schema.json",
         )
     })

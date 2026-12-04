@@ -188,5 +188,13 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
         },
         "issues": issues,
     });
+    if let Some(issue) = validate("nf-agent-trace-check", &result).first() {
+        return Err(CoreError::new("NF-E-002")
+            .with_message(format!(
+                "轨迹校验结果不满足 nf-agent-trace-check/1: {}",
+                issue.message
+            ))
+            .at(issue.path.clone()));
+    }
     Ok((0, result))
 }

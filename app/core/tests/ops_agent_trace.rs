@@ -50,6 +50,26 @@ fn event_tool(step: &str, tool: &str, status: &str) -> Value {
 }
 
 #[test]
+fn result_must_satisfy_trace_check_schema() {
+    let plan = plan();
+    let out = run_ok(
+        "agent-trace-check",
+        &json!({"plan": plan, "trace": trace(&plan, json!([event("s1","ok"), event("s2","ok"), event("s3","ok")]))}),
+    );
+    // 结果必须满足 nf-agent-trace-check/1（自检通过才会返回）。
+    let mut broken = out.clone();
+    broken["summary"]
+        .as_object_mut()
+        .expect("summary 是对象")
+        .remove("tool_mismatch");
+    let issues = nf_app_core::schema::validate("nf-agent-trace-check", &broken);
+    assert!(
+        issues.iter().any(|i| i.path.contains("tool_mismatch")),
+        "删除 summary.tool_mismatch 必须被判违规：{issues:?}"
+    );
+}
+
+#[test]
 fn all_ok_passes() {
     let plan = plan();
     let out = run_ok(

@@ -112,6 +112,20 @@
       "schema": "nf-agent-plan",
       "violated": "steps 至少 1 个"
     },
+    "invalid/nf-agent-trace-check/inv-bad-verdict.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-trace-check",
+      "violated": "verdict enum pass|fail"
+    },
+    "invalid/nf-agent-trace-check/inv-missing-tool-mismatch.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-trace-check",
+      "violated": "summary required tool_mismatch"
+    },
     "invalid/nf-agent-trace/inv-bad-status.json": {
       "codes": [
         "NF-E-002"
