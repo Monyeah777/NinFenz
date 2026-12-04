@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.foundation.layout.Row
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.core.CoreResponse
+import dev.ninfenz.mobile.data.PlanCheckUi
 import dev.ninfenz.mobile.data.TraceCheckUi
 import dev.ninfenz.mobile.data.TraceFileLoader
 import dev.ninfenz.mobile.ui.components.CardBox
@@ -67,7 +68,9 @@ internal fun AgentTraceCheckCard(
     onCopy: () -> Unit = {},
     onShare: () -> Unit = {},
     notice: String? = null,
-    onExport: () -> Unit = {}
+    onExport: () -> Unit = {},
+    planResult: PlanCheckUi? = null,
+    onPlanCheck: () -> Unit = {}
 ) {
     CardBox(title = stringResource(R.string.trace_title)) {
         Text(
@@ -116,11 +119,20 @@ internal fun AgentTraceCheckCard(
         }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
+        planResult?.let { PlanCheckResultBlock(it) }
         result?.let {
             TraceCheckResultBlock(it, onCopy = onCopy, onShare = onShare)
         }
         // 导出行放在卡片最末尾：放在 verdict/issues 上方会把结果区挤出 640dp 屏幕（已连续踩过两次）。
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+        ) {
+            TextButton(
+                onClick = onPlanCheck,
+                enabled = !checking && planText.isNotBlank(),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("plan_check")
+            ) { Text(stringResource(R.string.plan_check)) }
             TextButton(
                 onClick = onExport,
                 enabled = !checking && traceText.isNotBlank(),
@@ -212,6 +224,36 @@ private fun TraceCheckResultBlock(
     }
 }
 
+/** 计划预校验结果：只报计划自身的结构与风险问题，不涉及是否执行过。 */
+@Composable
+private fun PlanCheckResultBlock(result: PlanCheckUi) {
+    Text(
+        stringResource(if (result.passed) R.string.trace_verdict_pass else R.string.trace_verdict_fail),
+        style = NfType.itemTitle,
+        color = if (result.passed) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.error
+        },
+        modifier = Modifier.testTag("plan_verdict")
+    )
+    Text(
+        stringResource(R.string.plan_summary, result.steps, result.risky, result.irreversible, result.scopes),
+        style = NfType.meta,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("plan_summary")
+    )
+    result.issues.take(5).forEachIndexed { index, issue ->
+        val head = if (issue.stepId.isNullOrBlank()) issue.code else issue.code + " · " + issue.stepId
+        Text(
+            head + " · " + issue.message,
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("plan_issue_" + index)
+        )
+    }
+}
+
 /**
  * 设置页里的宿主：持有输入与结果，校验走统一桥调用 `agent-trace-check`。
  * 只读 op，不需要能力闸；失败原样显示 core 错误码与文案。
@@ -224,6 +266,7 @@ internal fun SettingsAgentTraceCard() {
     var result by remember { mutableStateOf<TraceCheckUi?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var planResult by remember { mutableStateOf<PlanCheckUi?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -269,6 +312,7 @@ internal fun SettingsAgentTraceCard() {
         traceText = traceText,
         checking = checking,
         result = result,
+        planResult = planResult,
         error = error,
         notice = notice,
         onPlanChange = { planText = it },
@@ -296,6 +340,27 @@ internal fun SettingsAgentTraceCard() {
                     notice = null
                     error = exportFailed
                 }
+            }
+        },
+        onPlanCheck = {
+            scope.launch {
+                checking = true
+                error = null
+                planResult = null
+                notice = null
+                val plan = parseObject(planText)
+                if (plan == null) {
+                    error = invalidJson
+                } else {
+                    val response = safeCall("agent-plan-check", buildJsonObject { put("plan", plan) })
+                    val parsed = if (response.ok) PlanCheckUi.from(response.resultObject()) else null
+                    when {
+                        !response.ok -> error = coreErrorText(response, unreadable)
+                        parsed == null -> error = unreadable
+                        else -> planResult = parsed
+                    }
+                }
+                checking = false
             }
         },
         onCopy = { clipboard.setText(AnnotatedString(report)) },

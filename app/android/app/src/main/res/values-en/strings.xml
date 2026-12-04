@@ -2244,4 +2244,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="trace_export">Export trace</string>
     <string name="trace_export_done">Exported: %1$s</string>
     <string name="trace_export_failed">Export failed (cannot write to cache)</string>
+    <string name="plan_check">Check plan</string>
+    <string name="plan_summary">Steps %1$d · risky %2$d · irreversible %3$d · scopes %4$d</string>
 </resources>

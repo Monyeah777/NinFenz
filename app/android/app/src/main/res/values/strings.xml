@@ -2240,4 +2240,6 @@
     <string name="trace_export">导出轨迹</string>
     <string name="trace_export_done">已导出：%1$s</string>
     <string name="trace_export_failed">导出失败（无法写入缓存目录）</string>
+    <string name="plan_check">先校验计划</string>
+    <string name="plan_summary">步骤 %1$d · 中高风险 %2$d · 不可逆 %3$d · 权限 %4$d</string>
 </resources>

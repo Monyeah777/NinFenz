@@ -48,6 +48,49 @@ class AgentTraceCheckCardTest {
     }
 
     @Test
+    fun planCheckButtonEnabledOnlyWithPlanAndCallsBack() {
+        var checks = 0
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "",
+                    traceText = "",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {},
+                    onPlanCheck = { checks++ }
+                )
+            }
+        }
+        compose.onNodeWithTag("plan_check").assertIsNotEnabled()
+    }
+
+    @Test
+    fun planCheckRunsWithNonBlankPlan() {
+        var checks = 0
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = """{"schema":"nf-agent-plan/1"}""",
+                    traceText = "",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {},
+                    onPlanCheck = { checks++ }
+                )
+            }
+        }
+        compose.onNodeWithTag("plan_check").performClick()
+        assertEquals(1, checks)
+    }
+
+    @Test
     fun importButtonsCallBack() {
         var importedPlan = 0
         var importedTrace = 0
