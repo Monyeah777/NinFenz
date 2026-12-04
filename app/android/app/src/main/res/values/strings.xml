@@ -2198,4 +2198,7 @@
     <string name="series_job_artifacts">产物 %1$d 个（%2$s）</string>
     <string name="quality_stale">正文已变更，结果可能过期</string>
     <string name="quality_recheck">重新检查</string>
+    <string name="assembly_slot_conflict_summary">槽位冲突 %1$d 处（超长 %2$d、必填为空 %3$d）</string>
+    <string name="assembly_slot_conflict_over">%1$s 超出字数预算 %2$d（当前 %3$d）</string>
+    <string name="assembly_slot_conflict_missing">%1$s 必填但为空</string>
 </resources>

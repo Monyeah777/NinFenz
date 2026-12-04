@@ -700,8 +700,13 @@ class DraftEditorSession(
     }
 
     /** B2：草稿投影成 spec 后跑 zero-slice，得到自动填槽结果。 */
+    /** 最近一次填槽用的 spec（B2 槽位冲突提示要用 spec 的 required/budget）。 */
+    var lastSlotSpec: JsonObject? = null
+        private set
+
     suspend fun autoFillSlots(): Pair<SlotFillResult?, String?> = try {
         val spec = store.draftToSpec(draft)
+        lastSlotSpec = spec
         Pair(SlotFiller().fill(blockListOf(draft), spec), null)
     } catch (t: Throwable) {
         Pair(null, t.message ?: t.javaClass.simpleName)

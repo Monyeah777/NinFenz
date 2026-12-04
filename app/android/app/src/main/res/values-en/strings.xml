@@ -2202,4 +2202,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_job_artifacts">%1$d artifact(s) (%2$s)</string>
     <string name="quality_stale">Draft changed since the last check</string>
     <string name="quality_recheck">Check again</string>
+    <string name="assembly_slot_conflict_summary">Slot conflicts: %1$d (oversized %2$d, required empty %3$d)</string>
+    <string name="assembly_slot_conflict_over">%1$s exceeds the %2$d-char budget (currently %3$d)</string>
+    <string name="assembly_slot_conflict_missing">%1$s is required but empty</string>
 </resources>

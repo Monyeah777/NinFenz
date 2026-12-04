@@ -17,6 +17,7 @@ import dev.ninfenz.mobile.data.SlotFillResult
 import dev.ninfenz.mobile.data.SectionDiff
 import dev.ninfenz.mobile.ui.screens.AssemblyPane
 import dev.ninfenz.mobile.ui.theme.NfTheme
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -110,6 +111,43 @@ class AssemblyPaneTest {
         compose.onNodeWithTag("slot_edit_SLT-01").performTextInput("手改")
         compose.waitForIdle()
         assertEquals("SLT-01" to "手改", edited)
+    }
+
+    @Test
+    fun showsSlotConflictsFromSpecBudget() {
+        val spec = kotlinx.serialization.json.buildJsonObject {
+            put("schema", "nf-md-spec/1")
+            put("slots", kotlinx.serialization.json.JsonArray(listOf(
+                kotlinx.serialization.json.buildJsonObject {
+                    put("id", "SLT-01"); put("name", "钩子"); put("section", "SEC-01")
+                    put("kind", "text"); put("required", true)
+                    put("constraints", kotlinx.serialization.json.JsonArray(emptyList()))
+                    put("examples", kotlinx.serialization.json.JsonArray(emptyList()))
+                    put("acceptance", kotlinx.serialization.json.JsonArray(emptyList()))
+                    put("budget", kotlinx.serialization.json.buildJsonObject { put("max_chars", 3) })
+                }
+            )))
+        }
+        compose.setContent {
+            NfTheme {
+                AssemblyPane(
+                    markdown = "# 成品",
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = {},
+                    onExport = {},
+                    fills = SlotFillResult(
+                        fills = listOf(SlotFill("SLT-01", "钩子", 90, "t", "这是一段超过预算的填充文本")),
+                        coverage = 100,
+                        exceptions = 0
+                    ),
+                    slotSpec = spec
+                )
+            }
+        }
+        compose.onNodeWithTag("slot_conflict_summary").assertIsDisplayed()
+        compose.onNodeWithTag("slot_conflict_SLT-01").assertIsDisplayed()
     }
 
     @Test

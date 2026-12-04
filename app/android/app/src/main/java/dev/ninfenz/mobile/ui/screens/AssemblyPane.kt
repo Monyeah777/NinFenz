@@ -48,6 +48,7 @@ internal fun AssemblyPane(
     onInsertFills: () -> Unit = {},
     slotValues: Map<String, String> = emptyMap(),
     onSlotValueChange: (String, String) -> Unit = { _, _ -> },
+    slotSpec: kotlinx.serialization.json.JsonObject? = null,
     sections: List<Pair<String, String>> = emptyList(),
     sectionResult: String? = null,
     sectionDiff: List<dev.ninfenz.mobile.data.DiffSegment> = emptyList(),
@@ -171,6 +172,37 @@ internal fun AssemblyPane(
                 if (result.accepted) {
                     Text(stringResource(R.string.assembly_fill_ok), style = NfType.meta)
                 }
+                val conflicts = SlotConflicts.check(slotSpec, result.fills, slotValues)
+                if (conflicts.isNotEmpty()) {
+                    val oversized = conflicts.count { it.kind == SlotConflicts.OVERSIZED }
+                    val missing = conflicts.count { it.kind == SlotConflicts.MISSING }
+                    Text(
+                        stringResource(R.string.assembly_slot_conflict_summary, conflicts.size, oversized, missing),
+                        style = NfType.itemTitle,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("slot_conflict_summary")
+                    )
+                    conflicts.forEach { conflict ->
+                        Text(
+                            if (conflict.kind == SlotConflicts.MISSING) {
+                                stringResource(
+                                    R.string.assembly_slot_conflict_missing,
+                                    conflict.slotName.ifBlank { conflict.slotId }
+                                )
+                            } else {
+                                stringResource(
+                                    R.string.assembly_slot_conflict_over,
+                                    conflict.slotName.ifBlank { conflict.slotId },
+                                    conflict.maxChars,
+                                    conflict.actual
+                                )
+                            },
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("slot_conflict_" + conflict.slotId)
+                        )
+                    }
+                }
                 result.fills.take(12).forEach { fill ->
                     OutlinedTextField(
                         value = slotValues[fill.slotId] ?: fill.text,
@@ -201,6 +233,48 @@ internal fun AssemblyPane(
                 modifier = Modifier.fillMaxWidth().height(48.dp)
             ) {
                 Text(stringResource(label))
+            }
+        }
+    }
+}
+
+/** B2 槽位冲突：只用 spec 里已有的 required 与 budget.max_chars，不自造阈值。 */
+internal object SlotConflicts {
+    const val OVERSIZED = "oversized"
+    const val MISSING = "missing"
+
+    data class Conflict(
+        val slotId: String,
+        val slotName: String,
+        val kind: String,
+        val maxChars: Int = 0,
+        val actual: Int = 0
+    )
+
+    fun check(
+        spec: kotlinx.serialization.json.JsonObject?,
+        fills: List<dev.ninfenz.mobile.data.SlotFill>,
+        values: Map<String, String>
+    ): List<Conflict> {
+        spec ?: return emptyList()
+        val slots = (spec["slots"] as? kotlinx.serialization.json.JsonArray) ?: return emptyList()
+        val byId = slots.mapNotNull { it as? kotlinx.serialization.json.JsonObject }
+            .associateBy {
+                (it["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+            }
+        return fills.mapNotNull { fill ->
+            val slot = byId[fill.slotId] ?: return@mapNotNull null
+            val text = values[fill.slotId] ?: fill.text
+            val required = (slot["required"] as? kotlinx.serialization.json.JsonPrimitive)
+                ?.content?.toBoolean() ?: false
+            val maxChars = ((slot["budget"] as? kotlinx.serialization.json.JsonObject)
+                ?.get("max_chars") as? kotlinx.serialization.json.JsonPrimitive)
+                ?.content?.toIntOrNull() ?: 0
+            val len = text.codePointCount(0, text.length)
+            when {
+                required && text.isBlank() -> Conflict(fill.slotId, fill.slotName, MISSING)
+                maxChars > 0 && len > maxChars -> Conflict(fill.slotId, fill.slotName, OVERSIZED, maxChars, len)
+                else -> null
             }
         }
     }

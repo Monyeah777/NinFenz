@@ -822,6 +822,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     },
                     fills = slotFills,
                     slotValues = slotEdits,
+                    slotSpec = session.lastSlotSpec,
                     onSlotValueChange = { slotId, value ->
                         slotEdits = slotEdits.toMutableMap().apply { put(slotId, value) }
                     },
