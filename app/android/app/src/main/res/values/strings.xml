@@ -2228,4 +2228,8 @@
     <string name="trace_invalid_json">计划或轨迹不是合法的 JSON 对象</string>
     <string name="trace_result_unreadable">核心返回无法解析为轨迹校验结果</string>
     <string name="trace_tool_mismatch">工具不一致 %1$d 处</string>
+    <string name="trace_import_plan">导入计划文件</string>
+    <string name="trace_import_trace">导入轨迹文件</string>
+    <string name="trace_import_failed">无法读取该文件（需要 UTF-8 文本，≤512KB，且不是二进制）</string>
+    <string name="trace_import_short">导入</string>
 </resources>

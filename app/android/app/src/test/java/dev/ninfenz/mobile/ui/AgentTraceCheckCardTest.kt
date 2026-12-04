@@ -47,6 +47,32 @@ class AgentTraceCheckCardTest {
     }
 
     @Test
+    fun importButtonsCallBack() {
+        var importedPlan = 0
+        var importedTrace = 0
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "",
+                    traceText = "",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {},
+                    onImportPlan = { importedPlan++ },
+                    onImportTrace = { importedTrace++ }
+                )
+            }
+        }
+        compose.onNodeWithTag("trace_import_plan").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("trace_import_trace").assertIsDisplayed().performClick()
+        assertEquals(1, importedPlan)
+        assertEquals(1, importedTrace)
+    }
+
+    @Test
     fun rendersToolMismatchCount() {
         compose.setContent {
             NfTheme {

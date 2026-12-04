@@ -8,6 +8,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,12 +18,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.core.CoreResponse
 import dev.ninfenz.mobile.data.TraceCheckUi
+import dev.ninfenz.mobile.data.TraceFileLoader
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.Notice
 import dev.ninfenz.mobile.ui.components.Tone
@@ -48,7 +55,9 @@ internal fun AgentTraceCheckCard(
     error: String?,
     onPlanChange: (String) -> Unit,
     onTraceChange: (String) -> Unit,
-    onCheck: () -> Unit
+    onCheck: () -> Unit,
+    onImportPlan: () -> Unit = {},
+    onImportTrace: () -> Unit = {}
 ) {
     CardBox(title = stringResource(R.string.trace_title)) {
         Text(
@@ -61,14 +70,30 @@ internal fun AgentTraceCheckCard(
             onValueChange = onPlanChange,
             label = { Text(stringResource(R.string.trace_plan_label)) },
             minLines = 6,
-            modifier = Modifier.fillMaxWidth().testTag("trace_plan_input")
+            modifier = Modifier.fillMaxWidth().testTag("trace_plan_input"),
+            trailingIcon = {
+                ImportButton(
+                    label = stringResource(R.string.trace_import_plan),
+                    tag = "trace_import_plan",
+                    enabled = !checking,
+                    onClick = onImportPlan
+                )
+            }
         )
         OutlinedTextField(
             value = traceText,
             onValueChange = onTraceChange,
             label = { Text(stringResource(R.string.trace_trace_label)) },
             minLines = 6,
-            modifier = Modifier.fillMaxWidth().testTag("trace_input")
+            modifier = Modifier.fillMaxWidth().testTag("trace_input"),
+            trailingIcon = {
+                ImportButton(
+                    label = stringResource(R.string.trace_import_trace),
+                    tag = "trace_import_trace",
+                    enabled = !checking,
+                    onClick = onImportTrace
+                )
+            }
         )
         Button(
             onClick = onCheck,
@@ -81,6 +106,23 @@ internal fun AgentTraceCheckCard(
         }
         error?.let { Notice(it, Tone.ERROR) }
         result?.let { TraceCheckResultBlock(it) }
+    }
+}
+
+/**
+ * 字段尾部的「导入」按钮：放在 trailingIcon 里是为了**不增加卡片高度**
+ * （结果区在 640dp 高度下已经贴底，再加一整行按钮会把 verdict/issues 挤出屏幕）。
+ */
+@Composable
+private fun ImportButton(label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .testTag(tag)
+            .semantics { contentDescription = label }
+    ) {
+        Text(stringResource(R.string.trace_import_short))
     }
 }
 
@@ -144,8 +186,39 @@ internal fun SettingsAgentTraceCard() {
     var result by remember { mutableStateOf<TraceCheckUi?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val invalidJson = stringResource(R.string.trace_invalid_json)
     val unreadable = stringResource(R.string.trace_result_unreadable)
+    val importFailed = stringResource(R.string.trace_import_failed)
+
+    fun readPicked(uri: android.net.Uri): String? = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { TraceFileLoader.decode(it.readBytes()) }
+    }.getOrNull()
+
+    // 用 */* 而不是 application/json：不少文件提供方把 .json 标成 text/plain 或 octet-stream，
+    // 只按 mime 过滤会让用户看不到自己的文件。内容合法性由 TraceFileLoader 与 JSON 解析兜底。
+    val planPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val text = readPicked(uri)
+            if (text == null) {
+                error = importFailed
+            } else {
+                planText = text
+                error = null
+            }
+        }
+    }
+    val tracePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val text = readPicked(uri)
+            if (text == null) {
+                error = importFailed
+            } else {
+                traceText = text
+                error = null
+            }
+        }
+    }
 
     AgentTraceCheckCard(
         planText = planText,
@@ -155,6 +228,8 @@ internal fun SettingsAgentTraceCard() {
         error = error,
         onPlanChange = { planText = it },
         onTraceChange = { traceText = it },
+        onImportPlan = { planPicker.launch("*/*") },
+        onImportTrace = { tracePicker.launch("*/*") },
         onCheck = {
             scope.launch {
                 checking = true
