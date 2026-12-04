@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 125,
-  "documented_count": 109,
+  "count": 126,
+  "documented_count": 110,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -28,11 +28,27 @@
     "source-verify"
   ],
   "side_effects": {
-    "none": 81,
+    "none": 82,
     "fs_write": 44,
     "unknown": 0
   },
   "ops": [
+    {
+      "name": "agent-plan-check",
+      "documented": true,
+      "request_fields": [
+        "plan"
+      ],
+      "request": "`plan`（`nf-agent-plan/1`）",
+      "result": "`nf-agent-plan-check/1`（verdict + summary{steps,risky,irreversible,scopes} + issues；step 重复/工具空白/预算不足/scope 重复/R3 不可逆 都记为 issue）",
+      "exit": "计划不合 schema → 3（NF-E-002）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
     {
       "name": "agent-trace-check",
       "documented": true,
@@ -2151,5 +2167,5 @@
       ]
     }
   ],
-  "digest": "3d76981546b3b4c3d279352d07be9860663ec68bd741f1ae53004ea073c933ed"
+  "digest": "5e1a3d3294310fa3ac17b1d6eeec105a8d7695b152dc529fdd2df3d66a9a364c"
 }

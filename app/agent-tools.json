@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 152
+    "pro": 153
   },
   "daily": [
     {
@@ -381,6 +381,21 @@
     }
   ],
   "pro": [
+    {
+      "effect": "read",
+      "name": "agent-plan-check",
+      "ops": [
+        "agent-plan-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "agent-plan-check"
+    },
     {
       "effect": "read",
       "name": "agent-trace-check",
