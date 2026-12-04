@@ -184,6 +184,40 @@ class AgentTraceCheckCardTest {
     }
 
     @Test
+    fun planCopyAndShareButtonsCallBackOnlyWhenPlanResultExists() {
+        var copied = 0
+        var shared = 0
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "{}",
+                    traceText = "",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    planResult = dev.ninfenz.mobile.data.PlanCheckUi(
+                        verdict = "pass",
+                        steps = 2,
+                        risky = 1,
+                        irreversible = 0,
+                        scopes = 1,
+                        issues = emptyList()
+                    ),
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {},
+                    onPlanCopy = { copied++ },
+                    onPlanShare = { shared++ }
+                )
+            }
+        }
+        compose.onNodeWithTag("plan_copy").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("plan_share").assertIsDisplayed().performClick()
+        assertEquals(1, copied)
+        assertEquals(1, shared)
+    }
+
+    @Test
     fun rendersFailVerdictAndIssues() {
         compose.setContent {
             NfTheme {

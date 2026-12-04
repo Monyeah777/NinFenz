@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.share.ShareExporter
+import dev.ninfenz.mobile.data.PlanReport
+import dev.ninfenz.mobile.data.PlanReportLine
 import dev.ninfenz.mobile.data.TraceReportLine
 import dev.ninfenz.mobile.data.TraceReport
 import androidx.compose.ui.text.AnnotatedString
@@ -70,7 +72,9 @@ internal fun AgentTraceCheckCard(
     notice: String? = null,
     onExport: () -> Unit = {},
     planResult: PlanCheckUi? = null,
-    onPlanCheck: () -> Unit = {}
+    onPlanCheck: () -> Unit = {},
+    onPlanCopy: () -> Unit = {},
+    onPlanShare: () -> Unit = {}
 ) {
     CardBox(title = stringResource(R.string.trace_title)) {
         Text(
@@ -119,7 +123,7 @@ internal fun AgentTraceCheckCard(
         }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
-        planResult?.let { PlanCheckResultBlock(it) }
+        planResult?.let { PlanCheckResultBlock(it, onPlanCopy, onPlanShare) }
         result?.let {
             TraceCheckResultBlock(it, onCopy = onCopy, onShare = onShare)
         }
@@ -226,7 +230,11 @@ private fun TraceCheckResultBlock(
 
 /** 计划预校验结果：只报计划自身的结构与风险问题，不涉及是否执行过。 */
 @Composable
-private fun PlanCheckResultBlock(result: PlanCheckUi) {
+private fun PlanCheckResultBlock(
+    result: PlanCheckUi,
+    onCopy: () -> Unit = {},
+    onShare: () -> Unit = {}
+) {
     Text(
         stringResource(if (result.passed) R.string.trace_verdict_pass else R.string.trace_verdict_fail),
         style = NfType.itemTitle,
@@ -252,6 +260,20 @@ private fun PlanCheckResultBlock(result: PlanCheckUi) {
             modifier = Modifier.testTag("plan_issue_" + index)
         )
     }
+    // 复制/分享放计划结果块末尾：这张卡已三次因「往结果区上方塞按钮」把 640dp 下的内容挤出屏幕。
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+    ) {
+        TextButton(
+            onClick = onCopy,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("plan_copy")
+        ) { Text(stringResource(R.string.plan_copy)) }
+        TextButton(
+            onClick = onShare,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("plan_share")
+        ) { Text(stringResource(R.string.plan_share)) }
+    }
 }
 
 /**
@@ -272,6 +294,7 @@ internal fun SettingsAgentTraceCard() {
     val clipboard = LocalClipboardManager.current
     val reportTitle = stringResource(R.string.trace_title)
     val report = result?.let { traceReportText(it) }.orEmpty()
+    val planReport = planResult?.let { planReportText(it) }.orEmpty()
     val invalidJson = stringResource(R.string.trace_invalid_json)
     val unreadable = stringResource(R.string.trace_result_unreadable)
     val importFailed = stringResource(R.string.trace_import_failed)
@@ -363,6 +386,14 @@ internal fun SettingsAgentTraceCard() {
                 checking = false
             }
         },
+        onPlanCopy = { clipboard.setText(AnnotatedString(planReport)) },
+        onPlanShare = {
+            ShareExporter.launchChooser(
+                context,
+                ShareExporter.shareTextIntent(planReport, reportTitle),
+                reportTitle
+            )
+        },
         onCopy = { clipboard.setText(AnnotatedString(report)) },
         onShare = {
             ShareExporter.launchChooser(
@@ -427,6 +458,33 @@ private fun traceReportText(result: TraceCheckUi): String {
                 head + " · " + line.message
             }
             TraceReportLine.NoIssues -> noIssues
+        }
+    }
+    return body.joinToString("\n")
+}
+
+/** 把计划校验报告行拼成纯文本；文案全部走字符串资源。 */
+@Composable
+private fun planReportText(result: PlanCheckUi): String {
+    val verdict = stringResource(
+        if (result.passed) R.string.trace_verdict_pass else R.string.trace_verdict_fail
+    )
+    val noIssues = stringResource(R.string.trace_report_no_issues)
+    val body = PlanReport.lines(result).mapNotNull { line ->
+        when (line) {
+            is PlanReportLine.Verdict -> verdict
+            is PlanReportLine.Counts -> stringResource(
+                R.string.plan_summary,
+                line.steps,
+                line.risky,
+                line.irreversible,
+                line.scopes
+            )
+            is PlanReportLine.Issue -> {
+                val head = if (line.stepId.isNullOrBlank()) line.code else line.code + " · " + line.stepId
+                head + " · " + line.message
+            }
+            PlanReportLine.NoIssues -> noIssues
         }
     }
     return body.joinToString("\n")
