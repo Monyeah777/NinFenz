@@ -203,6 +203,57 @@ class AssemblyPaneTest {
     }
 
     @Test
+    fun collapsingAGroupHidesItsEditorsButKeepsCoverage() {
+        val spec = kotlinx.serialization.json.buildJsonObject {
+            put("schema", "nf-md-spec/1")
+            put("sections", kotlinx.serialization.json.JsonArray(listOf(
+                kotlinx.serialization.json.buildJsonObject {
+                    put("title", "第一章")
+                    put("slots", kotlinx.serialization.json.JsonArray(listOf(
+                        kotlinx.serialization.json.JsonPrimitive("SLT-01")
+                    )))
+                },
+                kotlinx.serialization.json.buildJsonObject {
+                    put("title", "第二章")
+                    put("slots", kotlinx.serialization.json.JsonArray(listOf(
+                        kotlinx.serialization.json.JsonPrimitive("SLT-02")
+                    )))
+                }
+            )))
+        }
+        compose.setContent {
+            NfTheme {
+                AssemblyPane(
+                    markdown = "# 成品",
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = {},
+                    onExport = {},
+                    fills = SlotFillResult(
+                        fills = listOf(
+                            SlotFill("SLT-01", "钩子", 90, "t", "一"),
+                            SlotFill("SLT-02", "转折", 80, "t", "二")
+                        ),
+                        coverage = 100,
+                        exceptions = 0
+                    ),
+                    slotSpec = spec
+                )
+            }
+        }
+        compose.onNodeWithTag("slot_group_toggle_0").performClick()
+        compose.waitForIdle()
+        // 折叠只隐藏该组编辑行；覆盖率与其它组不受影响。
+        compose.onNodeWithTag("slot_edit_SLT-01").assertDoesNotExist()
+        compose.onNodeWithTag("slot_group_coverage_0").assertExists()
+        compose.onNodeWithTag("slot_edit_SLT-02").assertExists()
+        compose.onNodeWithText("展开").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("slot_edit_SLT-01").assertExists()
+    }
+
+    @Test
     fun emptyStateGenerates() {
         var generated = 0
         compose.setContent {

@@ -2207,4 +2207,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_slot_conflict_missing">%1$s is required but empty</string>
     <string name="slot_group_coverage">%1$d/%2$d filled (%3$d%%)</string>
     <string name="slot_group_ungrouped">Ungrouped</string>
+    <string name="slot_group_collapse">Collapse</string>
+    <string name="slot_group_expand">Expand</string>
 </resources>

@@ -2203,4 +2203,6 @@
     <string name="assembly_slot_conflict_missing">%1$s 必填但为空</string>
     <string name="slot_group_coverage">已填 %1$d/%2$d（%3$d%%）</string>
     <string name="slot_group_ungrouped">未分组</string>
+    <string name="slot_group_collapse">折叠</string>
+    <string name="slot_group_expand">展开</string>
 </resources>

@@ -2,8 +2,10 @@ package dev.ninfenz.mobile.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -15,8 +17,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
@@ -55,6 +62,8 @@ internal fun AssemblyPane(
     sectionOutsideUnchanged: Boolean = true,
     onRecomputeSection: (String) -> Unit = {}
 ) {
+    // 折叠的组（按组 index）；只影响组内编排，不影响覆盖率与跨组配额。
+    var collapsedGroups by remember { mutableStateOf(emptySet<Int>()) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -204,16 +213,36 @@ internal fun AssemblyPane(
                     }
                 }
                 // 按章分组渲染；跨组总量仍限制 12 条，保持原有可预期性。
+                // 折叠状态只影响该组槽位编辑行，覆盖率与标题始终可见。
                 var remaining = 12
                 dev.ninfenz.mobile.data.SlotGroups.stats(slotSpec, result.fills, slotValues)
                     .forEachIndexed { index, group ->
                         if (remaining <= 0) return@forEachIndexed
                         val shown = group.fills.take(remaining)
-                        Text(
-                            group.title ?: stringResource(R.string.slot_group_ungrouped),
-                            style = NfType.itemTitle,
-                            modifier = Modifier.testTag("slot_group_$index")
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                group.title ?: stringResource(R.string.slot_group_ungrouped),
+                                style = NfType.itemTitle,
+                                modifier = Modifier.weight(1f).testTag("slot_group_$index")
+                            )
+                            TextButton(
+                                onClick = {
+                                    collapsedGroups = if (index in collapsedGroups) {
+                                        collapsedGroups - index
+                                    } else {
+                                        collapsedGroups + index
+                                    }
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("slot_group_toggle_$index")
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (index in collapsedGroups) R.string.slot_group_expand
+                                        else R.string.slot_group_collapse
+                                    )
+                                )
+                            }
+                        }
                         Text(
                             stringResource(
                                 R.string.slot_group_coverage,
@@ -225,7 +254,7 @@ internal fun AssemblyPane(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("slot_group_coverage_$index")
                         )
-                        shown.forEach { fill ->
+                        if (index !in collapsedGroups) shown.forEach { fill ->
                             OutlinedTextField(
                                 value = slotValues[fill.slotId] ?: fill.text,
                                 onValueChange = { onSlotValueChange(fill.slotId, it) },
@@ -241,6 +270,7 @@ internal fun AssemblyPane(
                                 modifier = Modifier.fillMaxWidth().testTag("slot_edit_" + fill.slotId)
                             )
                         }
+                        // 折叠组仍占用跨组配额：折叠不应让后续组多出槽位。
                         remaining -= shown.size
                     }
             }
