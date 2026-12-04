@@ -65,7 +65,9 @@ internal fun AgentTraceCheckCard(
     onImportPlan: () -> Unit = {},
     onImportTrace: () -> Unit = {},
     onCopy: () -> Unit = {},
-    onShare: () -> Unit = {}
+    onShare: () -> Unit = {},
+    notice: String? = null,
+    onExport: () -> Unit = {}
 ) {
     CardBox(title = stringResource(R.string.trace_title)) {
         Text(
@@ -113,8 +115,17 @@ internal fun AgentTraceCheckCard(
             )
         }
         error?.let { Notice(it, Tone.ERROR) }
+        notice?.let { Notice(it, Tone.INFO) }
         result?.let {
             TraceCheckResultBlock(it, onCopy = onCopy, onShare = onShare)
+        }
+        // 导出行放在卡片最末尾：放在 verdict/issues 上方会把结果区挤出 640dp 屏幕（已连续踩过两次）。
+        Row(modifier = Modifier.fillMaxWidth()) {
+            TextButton(
+                onClick = onExport,
+                enabled = !checking && traceText.isNotBlank(),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("trace_export")
+            ) { Text(stringResource(R.string.trace_export)) }
         }
     }
 }
@@ -212,6 +223,7 @@ internal fun SettingsAgentTraceCard() {
     var checking by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<TraceCheckUi?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -220,6 +232,8 @@ internal fun SettingsAgentTraceCard() {
     val invalidJson = stringResource(R.string.trace_invalid_json)
     val unreadable = stringResource(R.string.trace_result_unreadable)
     val importFailed = stringResource(R.string.trace_import_failed)
+    val exportFailed = stringResource(R.string.trace_export_failed)
+    val exportedTemplate = stringResource(R.string.trace_export_done)
 
     fun readPicked(uri: android.net.Uri): String? = runCatching {
         context.contentResolver.openInputStream(uri)?.use { TraceFileLoader.decode(it.readBytes()) }
@@ -256,10 +270,34 @@ internal fun SettingsAgentTraceCard() {
         checking = checking,
         result = result,
         error = error,
+        notice = notice,
         onPlanChange = { planText = it },
         onTraceChange = { traceText = it },
         onImportPlan = { planPicker.launch("*/*") },
         onImportTrace = { tracePicker.launch("*/*") },
+        onExport = {
+            val bytes = TraceFileLoader.encode(traceText)
+            if (bytes.isEmpty()) {
+                error = exportFailed
+                notice = null
+            } else {
+                val target = java.io.File(
+                    ShareExporter.sharedDir(context),
+                    TraceFileLoader.suggestName("trace", System.currentTimeMillis())
+                )
+                val written = runCatching {
+                    target.parentFile?.mkdirs()
+                    target.writeBytes(bytes)
+                }.isSuccess
+                if (written) {
+                    error = null
+                    notice = String.format(exportedTemplate, target.absolutePath)
+                } else {
+                    notice = null
+                    error = exportFailed
+                }
+            }
+        },
         onCopy = { clipboard.setText(AnnotatedString(report)) },
         onShare = {
             ShareExporter.launchChooser(

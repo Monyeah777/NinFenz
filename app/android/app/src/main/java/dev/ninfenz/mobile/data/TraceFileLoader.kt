@@ -39,6 +39,24 @@ object TraceFileLoader {
         return text
     }
 
+    /** 导出用：UTF-8 编码并补末尾换行；空文本返回空数组（不产出只有一个换行的文件）。 */
+    fun encode(text: String): ByteArray {
+        if (text.isEmpty()) return ByteArray(0)
+        val body = if (text.endsWith("\n")) text else text + "\n"
+        return body.toByteArray(StandardCharsets.UTF_8)
+    }
+
+    /**
+     * 导出文件名建议：`<kind>-yyyyMMdd-HHmmss.json`（UTC，便于测试确定）。
+     * kind 只保留字母数字与 `-`，其余替换为 `-`；空则回落 "trace"。
+     */
+    fun suggestName(kind: String, epochMillis: Long): String {
+        val safe = kind.replace(Regex("[^A-Za-z0-9-]"), "-").trim('-').ifBlank { "trace" }
+        val format = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
+        format.timeZone = java.util.TimeZone.getTimeZone("UTC")
+        return safe + "-" + format.format(java.util.Date(epochMillis)) + ".json"
+    }
+
     private fun hasBom(bytes: ByteArray): Boolean =
         bytes.size >= BOM.size &&
             bytes[0] == BOM[0] && bytes[1] == BOM[1] && bytes[2] == BOM[2]

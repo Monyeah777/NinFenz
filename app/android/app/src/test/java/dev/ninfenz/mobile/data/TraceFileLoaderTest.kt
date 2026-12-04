@@ -35,4 +35,18 @@ class TraceFileLoaderTest {
         // 控制字符占比过高 → 视为误选的二进制文件。
         assertNull(TraceFileLoader.decode(ByteArray(40) { 0x01 }))
     }
+    @Test
+    fun encodeAppendsTrailingNewline() {
+        val encoded = TraceFileLoader.encode("{\"a\":1}")
+        assertEquals("{\"a\":1}" + "\n", String(encoded, StandardCharsets.UTF_8))
+        assertEquals(0, TraceFileLoader.encode("").size)
+    }
+
+    @Test
+    fun suggestNameUsesUtcTimestampAndSanitizesKind() {
+        assertEquals("trace-19700101-000000.json", TraceFileLoader.suggestName("trace", 0L))
+        assertEquals("a-b-c-19700101-000000.json", TraceFileLoader.suggestName("a b/c", 0L))
+        assertEquals("trace-19700101-000000.json", TraceFileLoader.suggestName("  ", 0L))
+    }
+
 }

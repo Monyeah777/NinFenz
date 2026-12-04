@@ -1,6 +1,7 @@
 package dev.ninfenz.mobile.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -169,4 +170,45 @@ class AgentTraceCheckCardTest {
         compose.onNodeWithText("未通过").assertIsDisplayed()
         compose.onNodeWithTag("trace_issue_0").assertIsDisplayed()
     }
+    @Test
+    fun exportEnabledOnlyWithTraceText() {
+        var exported = 0
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "{}",
+                    traceText = "{}",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {},
+                    onExport = { exported++ }
+                )
+            }
+        }
+        compose.onNodeWithTag("trace_export").performClick()
+        assertEquals(1, exported)
+    }
+
+    @Test
+    fun exportDisabledWithoutTraceText() {
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "{}",
+                    traceText = "",
+                    checking = false,
+                    result = null,
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("trace_export").assertIsNotEnabled()
+    }
+
 }

@@ -2235,4 +2235,7 @@
     <string name="trace_copy">复制结果</string>
     <string name="trace_share">分享结果</string>
     <string name="trace_report_no_issues">无问题</string>
+    <string name="trace_export">导出轨迹</string>
+    <string name="trace_export_done">已导出：%1$s</string>
+    <string name="trace_export_failed">导出失败（无法写入缓存目录）</string>
 </resources>
