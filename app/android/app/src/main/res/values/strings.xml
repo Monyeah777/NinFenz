@@ -2122,6 +2122,13 @@
     <string name="library_unified_unfavorite">取消收藏</string>
     <string name="library_unified_open">打开</string>
     <string name="library_unified_path">路径：%1$s</string>
+    <string name="reader_bookmarks">书签（%1$d）</string>
+    <string name="reader_bookmarks_title">书签</string>
+    <string name="reader_bookmark_add">加书签：当前位置</string>
+    <string name="reader_bookmark_remove">移除当前位置书签</string>
+    <string name="reader_bookmark_empty">还没有书签</string>
+    <string name="reader_bookmark_item">第 %1$d 处（%2$d%%）</string>
+    <string name="reader_bookmark_current">当前位置：第 %1$d 处</string>
     <string name="reader_toc">目录</string>
     <string name="reader_toc_empty">文中没有标题</string>
     <string name="reader_theme_system">跟随系统</string>

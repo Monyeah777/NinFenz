@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.ninfenz.mobile.data.ReaderState
 import dev.ninfenz.mobile.ui.screens.ReaderScreen
 import dev.ninfenz.mobile.ui.theme.NfTheme
@@ -199,5 +200,43 @@ class ReaderScreenTest {
             }
         }
         compose.onAllNodesWithText("已读", substring = true).onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun bookmarkToggleReportsPositions() {
+        var saved: List<Int>? = null
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {},
+                    onBookmarks = { saved = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("reader_bookmarks_chip").performScrollTo().performClick()
+        compose.onNodeWithTag("reader_bookmark_toggle").performClick()
+        assertEquals(listOf(0), saved)
+    }
+
+    @Test
+    fun bookmarkedPositionsAreListedAndJumpable() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01", bookmarks = listOf(2)),
+                    onFontScale = {},
+                    onBack = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("reader_bookmarks_chip").performScrollTo().performClick()
+        compose.onNodeWithTag("reader_bookmark_item_2").assertIsDisplayed().performClick()
+        // 点击后对话框关闭（书签入口仍在）。
+        compose.waitForIdle()
+        compose.onNodeWithTag("reader_bookmarks_chip").assertExists()
     }
 }

@@ -48,6 +48,10 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
                 prefs = prefs.copy(theme = theme)
                 states.save(prefs)
             },
+            onBookmarks = { list ->
+                prefs = prefs.copy(bookmarks = list)
+                states.save(prefs)
+            },
             onPosition = { index, total ->
                 val percent = ((index + 1) * 100 / total.coerceAtLeast(1)).coerceIn(0, 100)
                 if (prefs.position != index || prefs.percent != percent) {

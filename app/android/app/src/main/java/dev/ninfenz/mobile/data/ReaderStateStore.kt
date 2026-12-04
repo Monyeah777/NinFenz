@@ -2,6 +2,8 @@ package dev.ninfenz.mobile.data
 
 import java.io.File
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -15,7 +17,9 @@ data class ReaderState(
     val position: Int = 0,
     val percent: Int = 0,
     val fontScale: Int = 100,
-    val theme: String = "system"
+    val theme: String = "system",
+    /** 书签按「元素下标」存（App 阅读器只有 markdown 元素，没有块 id）。 */
+    val bookmarks: List<Int> = emptyList()
 )
 
 class ReaderStateStore(private val filesDir: File) {
@@ -32,7 +36,10 @@ class ReaderStateStore(private val filesDir: File) {
                 position = o["position"]?.jsonPrimitive?.intOrNull ?: 0,
                 percent = o["percent"]?.jsonPrimitive?.intOrNull ?: 0,
                 fontScale = o["font_scale"]?.jsonPrimitive?.intOrNull ?: 100,
-                theme = o["theme"]?.jsonPrimitive?.contentOrNull ?: "system"
+                theme = o["theme"]?.jsonPrimitive?.contentOrNull ?: "system",
+                bookmarks = (o["bookmark_positions"] as? JsonArray)?.mapNotNull {
+                    (it as? JsonPrimitive)?.intOrNull
+                }.orEmpty()
             )
         }.getOrNull()
     }
@@ -44,6 +51,9 @@ class ReaderStateStore(private val filesDir: File) {
             put("percent", state.percent.coerceIn(0, 100))
             put("font_scale", state.fontScale.coerceIn(80, 200))
             put("theme", state.theme)
+            put("bookmark_positions", JsonArray(
+                state.bookmarks.distinct().sorted().map { JsonPrimitive(it) }
+            ))
         }
         AtomicFiles.writeText(file(state.draftId), obj.toString())
     }

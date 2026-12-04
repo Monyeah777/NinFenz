@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -68,7 +70,8 @@ fun ReaderScreen(
     onTheme: (String) -> Unit = {},
     onPosition: (Int, Int) -> Unit = { _, _ -> },
     onShareText: ((dev.ninfenz.mobile.data.ShareTextPreset, Int) -> Unit)? = null,
-    onShareCard: (() -> Unit)? = null
+    onShareCard: (() -> Unit)? = null,
+    onBookmarks: (List<Int>) -> Unit = {}
 ) {
     val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
     val headings = remember(elements) { MarkdownOutline.headings(elements) }
@@ -79,6 +82,9 @@ fun ReaderScreen(
     var showShare by remember { mutableStateOf(false) }
     var shareLimit by remember { mutableStateOf(false) }
     var focus by remember { mutableStateOf(false) }
+    var showBookmarks by remember { mutableStateOf(false) }
+    var bookmarks by remember(state.bookmarks) { mutableStateOf(state.bookmarks) }
+    LaunchedEffect(state.bookmarks) { bookmarks = state.bookmarks }
 
     BackHandler(enabled = focus) { focus = false }
     LaunchedEffect(listState, total) {
@@ -165,6 +171,14 @@ fun ReaderScreen(
                             label = { Text(stringResource(R.string.reader_toc)) }
                         )
                     }
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = { showBookmarks = true },
+                            label = { Text(stringResource(R.string.reader_bookmarks, bookmarks.size)) },
+                            modifier = Modifier.testTag("reader_bookmarks_chip")
+                        )
+                    }
                     if (onShareText != null || onShareCard != null) {
                         item {
                             FilterChip(
@@ -219,6 +233,74 @@ fun ReaderScreen(
             }
         }
 
+        if (showBookmarks) {
+            AlertDialog(
+                onDismissRequest = { showBookmarks = false },
+                title = { Text(stringResource(R.string.reader_bookmarks_title)) },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                    ) {
+                        val current = listState.firstVisibleItemIndex.coerceIn(0, total - 1)
+                        Text(
+                            stringResource(R.string.reader_bookmark_current, current + 1),
+                            style = NfType.meta
+                        )
+                        TextButton(
+                            onClick = {
+                                val next = if (current in bookmarks) {
+                                    bookmarks - current
+                                } else {
+                                    (bookmarks + current).distinct().sorted()
+                                }
+                                bookmarks = next
+                                onBookmarks(next)
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("reader_bookmark_toggle")
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (current in bookmarks) R.string.reader_bookmark_remove
+                                    else R.string.reader_bookmark_add
+                                )
+                            )
+                        }
+                        if (bookmarks.isEmpty()) {
+                            Text(
+                                stringResource(R.string.reader_bookmark_empty),
+                                style = NfType.meta,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        bookmarks.forEach { position ->
+                            TextButton(
+                                onClick = {
+                                    showBookmarks = false
+                                    scope.launch {
+                                        listState.scrollToItem(position.coerceIn(0, total - 1))
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().testTag("reader_bookmark_item_$position")
+                            ) {
+                                Text(
+                                    stringResource(
+                                        R.string.reader_bookmark_item,
+                                        position + 1,
+                                        ((position + 1) * 100 / total).coerceIn(0, 100)
+                                    )
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showBookmarks = false }) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                }
+            )
+        }
         if (showShare) {
             AlertDialog(
                 onDismissRequest = { showShare = false },

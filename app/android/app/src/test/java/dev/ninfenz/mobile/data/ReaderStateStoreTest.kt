@@ -18,4 +18,12 @@ class ReaderStateStoreTest {
         assertEquals(200, got.fontScale)
         assertEquals("dark", got.theme)
     }
+
+    @Test
+    fun bookmarksRoundTrip() {
+        val dir = Files.createTempDirectory("nf-reader-bm").toFile()
+        val store = ReaderStateStore(dir)
+        store.save(ReaderState("d_01", bookmarks = listOf(3, 1, 3)))
+        assertEquals(listOf(1, 3), store.load("d_01")!!.bookmarks)
+    }
 }
