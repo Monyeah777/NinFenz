@@ -28,13 +28,16 @@ import dev.ninfenz.mobile.share.ShareExporter
 import dev.ninfenz.mobile.data.PlanReport
 import dev.ninfenz.mobile.data.PlanReportLine
 import dev.ninfenz.mobile.data.TraceReportLine
+import dev.ninfenz.mobile.data.TracePanelModel
 import dev.ninfenz.mobile.data.TraceReport
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.foundation.layout.Row
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.core.CoreResponse
+import dev.ninfenz.mobile.data.ExecuteOutcome
 import dev.ninfenz.mobile.data.ExecuteResult
+import dev.ninfenz.mobile.data.PanelResponse
 import dev.ninfenz.mobile.data.PlanCheckUi
 import dev.ninfenz.mobile.data.TraceCheckUi
 import dev.ninfenz.mobile.data.TraceFileLoader
@@ -411,10 +414,7 @@ internal fun SettingsAgentTraceCard() {
                 error = null
                 planResult = null
                 notice = null
-                val plan = parseObject(planText)
-                if (plan == null) {
-                    error = invalidJson
-                } else {
+                val outcome = TracePanelModel.executePlan(planText) { plan ->
                     val response = safeCall(
                         "agent-plan-execute",
                         buildJsonObject {
@@ -423,20 +423,20 @@ internal fun SettingsAgentTraceCard() {
                             put("start_at_ms", 0)
                         }
                     )
-                    val parsed = if (response.ok) ExecuteResult.from(response.resultObject()) else null
-                    val trace = parsed?.traceText()
-                    when {
-                        !response.ok -> error = coreErrorText(response, unreadable)
-                        parsed == null || trace == null -> error = unreadable
-                        else -> {
-                            traceText = trace
-                            notice = String.format(
-                                executedTemplate,
-                                parsed.executed,
-                                parsed.skipped,
-                                parsed.blocked
-                            )
-                        }
+                    PanelResponse(response.ok, response.resultObject(), coreErrorText(response, unreadable))
+                }
+                when (outcome) {
+                    ExecuteOutcome.InvalidPlan -> error = invalidJson
+                    is ExecuteOutcome.CoreFailed -> error = outcome.error ?: unreadable
+                    ExecuteOutcome.Unreadable -> error = unreadable
+                    is ExecuteOutcome.Done -> {
+                        traceText = outcome.traceText
+                        notice = String.format(
+                            executedTemplate,
+                            outcome.executed,
+                            outcome.skipped,
+                            outcome.blocked
+                        )
                     }
                 }
                 checking = false
