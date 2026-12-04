@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -150,5 +151,29 @@ class TracePanelModelTest {
         assertEquals(2, done.value.steps)
         assertEquals(2, done.value.ok)
         assertTrue(!done.value.passed)
+    }
+
+    @Test
+    fun importTargetsPlanField() {
+        val outcome = TracePanelIo.importOutcome(TraceField.PLAN, "{}")
+        assertEquals(ImportOutcome.Target(TraceField.PLAN, "{}"), outcome)
+    }
+
+    @Test
+    fun importTargetsTraceFieldAndRejectsBlank() {
+        assertEquals(ImportOutcome.Target(TraceField.TRACE, "x"), TracePanelIo.importOutcome(TraceField.TRACE, "x"))
+        assertEquals(ImportOutcome.Invalid, TracePanelIo.importOutcome(TraceField.TRACE, "   "))
+    }
+
+    @Test
+    fun exportIsNullWhenTraceBlank() {
+        assertNull(TracePanelIo.exportRequest("", 0L))
+        assertNull(TracePanelIo.exportRequest("   ", 0L))
+    }
+
+    @Test
+    fun copyTargetIsNullWhenReportBlank() {
+        assertNull(TracePanelIo.copyTarget(""))
+        assertEquals("report", TracePanelIo.copyTarget("report"))
     }
 }

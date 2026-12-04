@@ -84,6 +84,36 @@ object TracePanelModel {
     }
 }
 
+/** D1 卡片里可导入的两个输入框。 */
+enum class TraceField { PLAN, TRACE }
+
+/** 导入结果的落点：解码失败/空文本 → [Invalid]；否则给出目标字段与文本。 */
+sealed interface ImportOutcome {
+    data object Invalid : ImportOutcome
+
+    data class Target(val field: TraceField, val text: String) : ImportOutcome
+}
+
+/** 导出请求：文件名（含时间戳）与要写入的字节。 */
+data class ExportRequest(val fileName: String, val bytes: ByteArray)
+
+object TracePanelIo {
+    /** 决定导入内容落到哪个输入框；空文本视为无效（不覆盖用户已有内容）。 */
+    fun importOutcome(field: TraceField, decoded: String?): ImportOutcome =
+        if (decoded.isNullOrBlank()) ImportOutcome.Invalid else ImportOutcome.Target(field, decoded)
+
+    /** trace 为空（编码后无字节）时返回 null，宿主不应写空文件。 */
+    fun exportRequest(traceText: String, nowMillis: Long): ExportRequest? {
+        if (traceText.isBlank()) return null
+        val bytes = TraceFileLoader.encode(traceText)
+        if (bytes.isEmpty()) return null
+        return ExportRequest(TraceFileLoader.suggestName("trace", nowMillis), bytes)
+    }
+
+    /** 空报告不复制（避免把空串塞进剪贴板）。 */
+    fun copyTarget(reportText: String): String? = reportText.ifBlank { null }
+}
+
 /** 校验类 op 的宿主结果；[InvalidInput] 表示**根本没有调 core**。 */
 sealed interface CheckOutcome<out T> {
     data object InvalidInput : CheckOutcome<Nothing>

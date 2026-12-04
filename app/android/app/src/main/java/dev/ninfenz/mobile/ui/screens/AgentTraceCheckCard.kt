@@ -29,6 +29,9 @@ import dev.ninfenz.mobile.data.PlanReport
 import dev.ninfenz.mobile.data.PlanReportLine
 import dev.ninfenz.mobile.data.TraceReportLine
 import dev.ninfenz.mobile.data.TracePanelModel
+import dev.ninfenz.mobile.data.TracePanelIo
+import dev.ninfenz.mobile.data.TraceField
+import dev.ninfenz.mobile.data.ImportOutcome
 import dev.ninfenz.mobile.data.TraceReport
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -332,23 +335,23 @@ internal fun SettingsAgentTraceCard() {
     // 只按 mime 过滤会让用户看不到自己的文件。内容合法性由 TraceFileLoader 与 JSON 解析兜底。
     val planPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
-            val text = readPicked(uri)
-            if (text == null) {
-                error = importFailed
-            } else {
-                planText = text
-                error = null
+            when (val outcome = TracePanelIo.importOutcome(TraceField.PLAN, readPicked(uri))) {
+                ImportOutcome.Invalid -> error = importFailed
+                is ImportOutcome.Target -> {
+                    planText = outcome.text
+                    error = null
+                }
             }
         }
     }
     val tracePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
-            val text = readPicked(uri)
-            if (text == null) {
-                error = importFailed
-            } else {
-                traceText = text
-                error = null
+            when (val outcome = TracePanelIo.importOutcome(TraceField.TRACE, readPicked(uri))) {
+                ImportOutcome.Invalid -> error = importFailed
+                is ImportOutcome.Target -> {
+                    traceText = outcome.text
+                    error = null
+                }
             }
         }
     }
@@ -366,18 +369,15 @@ internal fun SettingsAgentTraceCard() {
         onImportPlan = { planPicker.launch("*/*") },
         onImportTrace = { tracePicker.launch("*/*") },
         onExport = {
-            val bytes = TraceFileLoader.encode(traceText)
-            if (bytes.isEmpty()) {
+            val request = TracePanelIo.exportRequest(traceText, System.currentTimeMillis())
+            if (request == null) {
                 error = exportFailed
                 notice = null
             } else {
-                val target = java.io.File(
-                    ShareExporter.sharedDir(context),
-                    TraceFileLoader.suggestName("trace", System.currentTimeMillis())
-                )
+                val target = java.io.File(ShareExporter.sharedDir(context), request.fileName)
                 val written = runCatching {
                     target.parentFile?.mkdirs()
-                    target.writeBytes(bytes)
+                    target.writeBytes(request.bytes)
                 }.isSuccess
                 if (written) {
                     error = null
@@ -441,7 +441,7 @@ internal fun SettingsAgentTraceCard() {
                 checking = false
             }
         },
-        onPlanCopy = { clipboard.setText(AnnotatedString(planReport)) },
+        onPlanCopy = { TracePanelIo.copyTarget(planReport)?.let { clipboard.setText(AnnotatedString(it)) } },
         onPlanShare = {
             ShareExporter.launchChooser(
                 context,
@@ -449,7 +449,7 @@ internal fun SettingsAgentTraceCard() {
                 reportTitle
             )
         },
-        onCopy = { clipboard.setText(AnnotatedString(report)) },
+        onCopy = { TracePanelIo.copyTarget(report)?.let { clipboard.setText(AnnotatedString(it)) } },
         onShare = {
             ShareExporter.launchChooser(
                 context,
