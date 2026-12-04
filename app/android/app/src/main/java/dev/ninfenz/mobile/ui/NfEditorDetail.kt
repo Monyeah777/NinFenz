@@ -51,6 +51,7 @@ import dev.ninfenz.mobile.ui.screens.FindPane
 import dev.ninfenz.mobile.ui.screens.FindPaneState
 import dev.ninfenz.mobile.ui.screens.FindPaneStateSaver
 import dev.ninfenz.mobile.ui.screens.BilingualPane
+import dev.ninfenz.mobile.ui.screens.LiveQualityEffect
 import dev.ninfenz.mobile.ui.screens.GuidePane
 import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.screens.SeriesPane
@@ -174,9 +175,12 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     }
     var seriesNotice by remember { mutableStateOf<String?>(null) }
     var seriesError by remember { mutableStateOf<String?>(null) }
-    // B7 实时提示：每次打开「质量」面板（或换风格）先自动检查一次，不用再手点。
-    LaunchedEffect(pane, selectedStyle) {
-        if (pane == EditorPane.QUALITY && !qualityBusy) {
+    // B7 实时提示：面板打开时，正文/风格变化后防抖 800ms 自动检查一次；关掉面板即停。
+    LiveQualityEffect(
+        enabled = pane == EditorPane.QUALITY,
+        key = current?.blocks,
+    ) {
+        if (!qualityBusy) {
             qualityBusy = true
             val (issues, failed) = session.qualityCheck(selectedStyle)
             qualityIssues = issues
