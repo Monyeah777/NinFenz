@@ -306,15 +306,17 @@ class DraftEditorSession(
     ): Pair<String?, String?> = try {
         lastExportSkippedImages = 0
         lastExportSkippedNames = emptyList()
+        lastExportImagesAtEnd = 0
         val (markdown, failed) = assemblePreview()
         if (markdown == null) {
             Pair(null, failed)
         } else {
-            val expanded = DraftExport.expandWithStats(markdown, blockListOf(draft), assetStore)
-            lastExportSkippedImages = expanded.skipped
-            lastExportSkippedNames = expanded.skippedNames
+            val placed = DraftExport.expandWithPlacement(markdown, blockListOf(draft), assetStore)
+            lastExportSkippedImages = placed.skipped
+            lastExportSkippedNames = placed.skippedNames
+            lastExportImagesAtEnd = placed.appendedAtEnd
             val title = draft.textOrNull("title") ?: "草稿"
-            exportDirOrError(store.exportMarkdown(expanded.markdown, title, outDir), outDir)
+            exportDirOrError(store.exportMarkdown(placed.markdown, title, outDir), outDir)
         }
     } catch (t: Throwable) {
         Pair(null, t.message ?: t.javaClass.simpleName)
@@ -329,6 +331,10 @@ class DraftEditorSession(
 
     /** 最近一次带图导出里被跳过的图片名（素材缺失/超限/空字节），去重保序。 */
     var lastExportSkippedNames: List<String> = emptyList()
+        private set
+
+    /** 最近一次带图导出里，因找不到锚点而退回文末追加的图片数。 */
+    var lastExportImagesAtEnd: Int = 0
         private set
 
     /** core export 只有在 manifest.files 非空时才算真的产出了文件。 */

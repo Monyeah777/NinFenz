@@ -859,7 +859,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             exportJobs.finish(exportJob, failed == null, failed, artifactPath)
                             seriesJobs = withContext(Dispatchers.IO) { jobStore.list() }
                             assemblyNotice = dir?.let {
-                                if (session.lastExportSkippedImages > 0) {
+                                val base = if (session.lastExportSkippedImages > 0) {
                                     val names = session.lastExportSkippedNames
                                     val shown = names.take(3).joinToString(
                                         context.getString(R.string.assembly_skipped_sep)
@@ -876,6 +876,14 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                                     )
                                 } else {
                                     context.getString(R.string.assembly_pane_exported, it)
+                                }
+                                if (session.lastExportImagesAtEnd > 0) {
+                                    base + context.getString(
+                                        R.string.assembly_export_at_end,
+                                        session.lastExportImagesAtEnd
+                                    )
+                                } else {
+                                    base
                                 }
                             }
                             assemblyError = failed

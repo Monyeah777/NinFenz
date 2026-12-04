@@ -2205,4 +2205,5 @@
     <string name="slot_group_ungrouped">未分组</string>
     <string name="slot_group_collapse">折叠</string>
     <string name="slot_group_expand">展开</string>
+    <string name="assembly_export_at_end">（%1$d 张图片未找到位置，已放在文末）</string>
 </resources>

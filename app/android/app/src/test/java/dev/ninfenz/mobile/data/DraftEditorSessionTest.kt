@@ -30,6 +30,9 @@ private class EditorFakeBridge : CoreBridge {
     override fun abiVersion() = "nf-app-core/1"
     val calls = mutableListOf<String>()
 
+    /** 测试可改装配稿，用于覆盖「锚点命中 → 就近插入」与「未命中 → 退回文末」两条路径。 */
+    var assembleMarkdown: String = "# 测试正文"
+
     /** 模拟 core「成功但一个文件都没产出」的响应。 */
     var emptyExportFiles = false
 
@@ -40,7 +43,7 @@ private class EditorFakeBridge : CoreBridge {
             "draft-block-op" -> CoreResponse.ok(blockOp(payload))
             "quick-assemble" -> CoreResponse.ok(buildJsonObject {
                 put("schema", "nf-quick-assemble/1")
-                put("markdown", "# 测试正文")
+                put("markdown", assembleMarkdown)
             })
             "export" -> {
                 val dir = java.io.File(payload["out_dir"]!!.jsonPrimitive.content).apply { mkdirs() }
@@ -485,6 +488,11 @@ class DraftEditorSessionTest {
         assertTrue("导出应保留装配稿：$markdown", markdown.startsWith("# 测试正文"))
         assertTrue("导出应含图片 data URI：$markdown", markdown.contains("data:image/png;base64,"))
         assertEquals(0, session.lastExportSkippedImages)
+        assertEquals(
+            "锚点（上一块「第二章」）不在装配稿里 → 图片退回文末，数量要带回",
+            1,
+            session.lastExportImagesAtEnd
+        )
 
         // 素材被删：引用图解析失败 → 导出仍成功，但 skipped 要如实报出来
         val (ghost, _) = assets.putBytes("缺图.png", "image/png", byteArrayOf(7, 7))
@@ -501,6 +509,26 @@ class DraftEditorSessionTest {
         )
         val skippedMd = java.io.File(outDir, "result.md").readText(Charsets.UTF_8)
         assertTrue("缺图不应写进导出", !skippedMd.contains("缺图.png"))
+    }
+
+    @Test
+    fun exportPlacesImageInlineWhenAnchorMatches() = runBlocking {
+        val (store, recovery, bridge) = fixture()
+        seedDraft(store)
+        bridge.assembleMarkdown = "# 测试正文\n\n第二章\n\n正文段落"
+        val session = sessionOf(store, recovery)
+        val assets = AssetStore(store.root)
+        val outDir = Files.createTempDirectory("nf-export-inline").toFile()
+        val (asset, _) = assets.putBytes("内联.png", "image/png", byteArrayOf(1, 2, 3))
+        assertNull(session.insertImageAssetBlock(asset, "内联"))
+        val (dir, failed) = session.exportMarkdownWithImages(assets, outDir)
+        assertNull(failed)
+        assertNotNull(dir)
+        assertEquals("锚点命中时不应退回文末", 0, session.lastExportImagesAtEnd)
+        val markdown = java.io.File(outDir, "result.md").readText(Charsets.UTF_8)
+        val anchorAt = markdown.indexOf("第二章")
+        val imageAt = markdown.indexOf("data:image/png;base64,")
+        assertTrue("图应插在锚点段之后：$markdown", anchorAt >= 0 && imageAt > anchorAt)
     }
 
     @Test

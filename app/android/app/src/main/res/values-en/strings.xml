@@ -2209,4 +2209,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="slot_group_ungrouped">Ungrouped</string>
     <string name="slot_group_collapse">Collapse</string>
     <string name="slot_group_expand">Expand</string>
+    <string name="assembly_export_at_end"> (%1$d image(s) had no anchor and were placed at the end)</string>
 </resources>
