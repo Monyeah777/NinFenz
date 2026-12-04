@@ -2318,6 +2318,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="library_filter_archived">With archived</string>
     <string name="library_filter_query">Search "%1$s"</string>
     <string name="library_clear_filters">Clear all</string>
+    <string name="library_cover_pick">Pick cover</string>
+    <string name="library_cover_none_images">No image assets yet; import one in the assets panel first</string>
+    <string name="library_cover_none">No cover</string>
     <string name="library_set_cover">Set cover</string>
     <string name="library_clear_cover">Clear cover</string>
     <string name="series_job_artifacts">%1$d artifact(s) (%2$s)</string>

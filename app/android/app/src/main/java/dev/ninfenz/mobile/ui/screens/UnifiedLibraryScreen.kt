@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -88,7 +90,8 @@ fun UnifiedLibraryScreen(
     var showArchived by remember { mutableStateOf(false) }
     var coverIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var loadedCovers by remember { mutableStateOf<Map<String, ByteArray?>>(emptyMap()) }
-    var firstImageId by remember { mutableStateOf<String?>(null) }
+    var imageAssets by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.Asset>()) }
+    var coverTarget by remember { mutableStateOf<LibraryItem?>(null) }
     var coverRevision by remember { mutableStateOf(0) }
     var bulkMode by remember { mutableStateOf(false) }
     var bulkSelected by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -126,8 +129,8 @@ fun UnifiedLibraryScreen(
                     runCatching { assets.bytes(assetId) }.getOrNull()
                 }
             }
-            firstImageId = withContext(Dispatchers.IO) {
-                assets.list().firstOrNull { it.kind == "image" }?.id
+            imageAssets = withContext(Dispatchers.IO) {
+                assets.list().filter { it.kind == "image" }
             }
         }
     }
@@ -373,10 +376,13 @@ fun UnifiedLibraryScreen(
                         ) { Text(stringResource(R.string.library_unified_tags)) }
                         TextButton(
                             onClick = {
-                                scope.launch {
-                                    val next = if (coverIds.containsKey(item.id)) null else firstImageId
-                                    library.setCover(item.id, next)
-                                    coverRevision++
+                                if (coverIds.containsKey(item.id)) {
+                                    scope.launch {
+                                        library.setCover(item.id, null)
+                                        coverRevision++
+                                    }
+                                } else {
+                                    coverTarget = item
                                 }
                             },
                             modifier = Modifier.heightIn(min = 48.dp).testTag("library_set_cover_" + item.id)
@@ -428,6 +434,49 @@ fun UnifiedLibraryScreen(
         }
     }
 
+    coverTarget?.let { item ->
+        AlertDialog(
+            onDismissRequest = { coverTarget = null },
+            title = { Text(stringResource(R.string.library_cover_pick)) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                ) {
+                    if (imageAssets.isEmpty()) {
+                        Text(
+                            stringResource(R.string.library_cover_none_images),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    imageAssets.take(20).forEach { asset ->
+                        TextButton(
+                            onClick = {
+                                library.setCover(item.id, asset.id)
+                                coverTarget = null
+                                coverRevision++
+                            },
+                            modifier = Modifier.fillMaxWidth().testTag("library_cover_option_" + asset.id)
+                        ) { Text(asset.name) }
+                    }
+                    TextButton(
+                        onClick = {
+                            library.setCover(item.id, null)
+                            coverTarget = null
+                            coverRevision++
+                        },
+                        modifier = Modifier.testTag("library_cover_none")
+                    ) { Text(stringResource(R.string.library_cover_none)) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { coverTarget = null }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
     tagTarget?.let { item ->
         AlertDialog(
             onDismissRequest = { tagTarget = null },

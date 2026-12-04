@@ -2314,6 +2314,9 @@
     <string name="library_filter_archived">含归档</string>
     <string name="library_filter_query">搜索「%1$s」</string>
     <string name="library_clear_filters">清空全部</string>
+    <string name="library_cover_pick">选择封面</string>
+    <string name="library_cover_none_images">素材库还没有图片，先到素材面板导入图片</string>
+    <string name="library_cover_none">无封面</string>
     <string name="library_set_cover">设为封面</string>
     <string name="library_clear_cover">清除封面</string>
     <string name="series_job_artifacts">产物 %1$d 个（%2$s）</string>

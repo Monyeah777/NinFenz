@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.LibraryItem
 import dev.ninfenz.mobile.data.UnifiedLibrary
 import dev.ninfenz.mobile.data.LibraryKind
@@ -226,5 +228,27 @@ class UnifiedLibraryScreenTest {
         compose.onNodeWithTag("library_bulk_remove").performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue(!UnifiedLibrary(dir).tagsOf("draft:d_a").contains("重点"))
+    }
+
+    @Test
+    fun coverPickerChoosesImageAsset() {
+        val dir = Files.createTempDirectory("nf-cover-pick").toFile()
+        val asset = AssetStore(dir).putBytes("封面.png", "image/png", byteArrayOf(1, 2, 3)).first
+        compose.setContent {
+            NfTheme {
+                UnifiedLibraryScreen(
+                    filesDir = dir,
+                    onBack = {},
+                    itemsOverride = items
+                )
+            }
+        }
+        compose.onNodeWithTag("library_set_cover_draft:d_a").performScrollTo().performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTag("library_cover_option_" + asset.id).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("library_cover_option_" + asset.id).performClick()
+        compose.waitForIdle()
+        assertEquals(asset.id, UnifiedLibrary(dir).coverId("draft:d_a"))
     }
 }
