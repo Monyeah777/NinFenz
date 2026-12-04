@@ -3,11 +3,14 @@ package dev.ninfenz.mobile.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -30,7 +33,10 @@ internal fun GuidePane(
     cards: List<GuideCard>,
     notice: String? = null,
     error: String? = null,
-    onInsert: (String) -> Unit = {}
+    onInsert: (String) -> Unit = {},
+    opens: Int = 0,
+    inserts: Int = 0,
+    onDisable: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -41,6 +47,20 @@ internal fun GuidePane(
         verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
     ) {
         Text(stringResource(R.string.guide_hint), style = NfType.meta)
+        if (opens > 0 || inserts > 0) {
+            Text(
+                stringResource(R.string.guide_stats, opens, inserts),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("guide_stats")
+            )
+        }
+        if (onDisable != null) {
+            TextButton(
+                onClick = onDisable,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("guide_disable")
+            ) { Text(stringResource(R.string.guide_disable)) }
+        }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
         cards.forEach { card ->

@@ -3,6 +3,7 @@ package dev.ninfenz.mobile.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.ninfenz.mobile.data.GuideCard
@@ -40,5 +41,23 @@ class GuidePaneTest {
         compose.onNodeWithText("已追加").assertIsDisplayed()
         compose.onAllNodesWithText("用这句开头")[0].performClick()
         assertEquals("先写一句你最想让读者记住的话。", inserted)
+    }
+
+    @Test
+    fun showsStatsAndDisableEntry() {
+        var disabled = 0
+        compose.setContent {
+            NfTheme {
+                GuidePane(
+                    cards = emptyList(),
+                    opens = 3,
+                    inserts = 2,
+                    onDisable = { disabled++ }
+                )
+            }
+        }
+        compose.onNodeWithText("打开 3 次 · 插入 2 段").assertIsDisplayed()
+        compose.onNodeWithTag("guide_disable").performClick()
+        assertEquals(1, disabled)
     }
 }

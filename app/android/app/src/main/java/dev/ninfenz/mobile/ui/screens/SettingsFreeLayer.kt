@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -126,6 +127,29 @@ fun SettingsFreeLayer(
         }) { Text(stringResource(R.string.settings_workflow_save_user)) }
 
         Text(stringResource(R.string.settings_modules), style = NfType.sectionTitle)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = NfSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_guide_title), style = NfType.body)
+                Text(
+                    stringResource(R.string.settings_guide_desc),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            val guide = remember { dev.ninfenz.mobile.data.GuidePrefs(context) }
+            var guideOn by remember { mutableStateOf(guide.enabled()) }
+            Switch(
+                checked = guideOn,
+                onCheckedChange = { enabled ->
+                    guide.setEnabled(enabled)
+                    guideOn = enabled
+                },
+                modifier = Modifier.testTag("settings_guide_switch")
+            )
+        }
         Capability.entries.forEach { cap ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = NfSpacing.xs),

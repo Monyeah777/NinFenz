@@ -206,6 +206,10 @@ internal fun NfEditorDetail(
     }
     var mergeBusy by remember { mutableStateOf(false) }
     var mergeError by remember { mutableStateOf<String?>(null) }
+    val guidePrefs = remember { dev.ninfenz.mobile.data.GuidePrefs(host.context) }
+    var guideEnabled by remember { mutableStateOf(guidePrefs.enabled()) }
+    var guideOpens by remember { mutableStateOf(guidePrefs.opens()) }
+    var guideInserts by remember { mutableStateOf(guidePrefs.inserts()) }
     val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetContent()
     ) { uri ->
@@ -336,6 +340,7 @@ internal fun NfEditorDetail(
                 scrollTarget = id
                 pane = EditorPane.BODY
             },
+            guideEnabled = guideEnabled,
             onJumpBlock = { target -> scrollTarget = target },
             onMergeDrafts = {
                 mergeError = null
@@ -357,6 +362,10 @@ internal fun NfEditorDetail(
             onScrollConsumed = { scrollTarget = null },
             onPaneChange = { next ->
                 pane = next
+                if (next == EditorPane.GUIDE) {
+                    guidePrefs.recordOpen()
+                    guideOpens = guidePrefs.opens()
+                }
                 outlineNotice = null
                 outlineError = null
                 variantNotice = null
@@ -826,10 +835,21 @@ internal fun NfEditorDetail(
                     cards = GuidePrompts.cards(current.blocks),
                     notice = guideNotice,
                     error = guideError,
+                    opens = guideOpens,
+                    inserts = guideInserts,
+                    onDisable = {
+                        guidePrefs.setEnabled(false)
+                        guideEnabled = false
+                        pane = EditorPane.BODY
+                    },
                     onInsert = { text ->
                         scope.launch {
                             val failed = session.insertGuidedText(text)
                             guideError = failed
+                            if (failed == null) {
+                                guidePrefs.recordInsert()
+                                guideInserts = guidePrefs.inserts()
+                            }
                             guideNotice = if (failed == null) {
                                 context.getString(R.string.guide_inserted)
                             } else {

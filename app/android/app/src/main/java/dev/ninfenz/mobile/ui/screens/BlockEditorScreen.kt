@@ -127,6 +127,7 @@ fun BlockEditorScreen(
     onPickImage: (String) -> Unit = {},
     onContinue: () -> Unit = {},
     onMergeDrafts: (() -> Unit)? = null,
+    guideEnabled: Boolean = true,
     onJumpBlock: (String) -> Unit = {},
     styleBanned: List<String> = emptyList(),
     scrollToBlockId: String? = null,
@@ -215,7 +216,7 @@ fun BlockEditorScreen(
                                 onClick = { paneMenu = false; onPaneChange(EditorPane.SUGGEST) }
                             )
                         }
-                        if (pane != EditorPane.GUIDE) {
+                        if (pane != EditorPane.GUIDE && guideEnabled) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.guide_pane)) },
                                 onClick = { paneMenu = false; onPaneChange(EditorPane.GUIDE) }

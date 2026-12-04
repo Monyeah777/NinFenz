@@ -2162,6 +2162,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="search_kind_asset">Asset</string>
     <string name="search_kind_product">Product</string>
     <string name="guide_pane">Guide</string>
+    <string name="settings_guide_title">Guided writing</string>
+    <string name="settings_guide_desc">Question cards, examples and opening lines; hide the guide entry when off</string>
+    <string name="guide_stats">Opened %1$d times · %2$d inserts</string>
+    <string name="guide_disable">Turn off guide</string>
     <string name="guide_hint">Rule-generated question cards, offline; insert one line and get back to writing.</string>
     <string name="guide_use">Use this opening</string>
     <string name="guide_inserted">Added the opening line to the end of the draft</string>

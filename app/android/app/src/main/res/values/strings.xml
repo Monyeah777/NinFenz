@@ -2158,6 +2158,10 @@
     <string name="search_kind_asset">素材</string>
     <string name="search_kind_product">成品</string>
     <string name="guide_pane">引导</string>
+    <string name="settings_guide_title">引导式写作</string>
+    <string name="settings_guide_desc">问题卡/示例/开头句；关闭后编辑器不显示引导入口</string>
+    <string name="guide_stats">打开 %1$d 次 · 插入 %2$d 段</string>
+    <string name="guide_disable">关闭引导</string>
     <string name="guide_hint">规则生成的问题卡，不联网、不替代你自己写；插一句就切走。</string>
     <string name="guide_use">用这句开头</string>
     <string name="guide_inserted">已把引导句追加到正文末尾</string>
