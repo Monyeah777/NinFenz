@@ -2001,6 +2001,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_hint">Run the series job by job; one failure does not block the rest, rerun only fills gaps.</string>
     <string name="series_empty">No series yet</string>
     <string name="series_run">Run</string>
+    <string name="series_resume">Resume (%1$d/%2$d done)</string>
+    <string name="series_all_done">All done</string>
     <string name="series_jobs">%1$d jobs</string>
     <string name="series_result">%1$d done · %2$d failed · %3$d skipped</string>
     <string name="editor_rewrite_block">Rewrite this block</string>

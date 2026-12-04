@@ -206,6 +206,14 @@ internal fun SeriesPane(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.testTag("job_artifacts_" + job.id)
                         )
+                                            artifacts.take(5).forEachIndexed { index, path ->
+                            Text(
+                                "· " + path.substringAfterLast('/').substringAfterLast('\\'),
+                                style = NfType.meta,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("job_artifact_" + job.id + "_" + index)
+                            )
+                        }
                     }
                     val message = (job.json["error"] as? kotlinx.serialization.json.JsonObject)
                         ?.get("message")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
@@ -264,14 +272,32 @@ internal fun SeriesPane(
                     style = NfType.meta,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                val done = seriesDoneCount(item, jobs)
                 Button(
                     onClick = { onRun(item) },
-                    enabled = !busy && item.jobs > 0,
-                    modifier = Modifier.fillMaxWidth().height(48.dp)
-                ) { Text(stringResource(R.string.series_run)) }
+                    enabled = !busy && item.jobs > 0 && done < item.jobs,
+                    modifier = Modifier.fillMaxWidth().height(48.dp).testTag("series_run_" + item.id)
+                ) {
+                    Text(
+                        when {
+                            done >= item.jobs -> stringResource(R.string.series_all_done)
+                            done > 0 -> stringResource(R.string.series_resume, done, item.jobs)
+                            else -> stringResource(R.string.series_run)
+                        }
+                    )
+                }
             }
         }
     }
+}
+
+/** B9 续跑：按系列 json 的 jobs 列表统计已完成数量（缺 job 的按未完成算）。 */
+internal fun seriesDoneCount(series: SeriesStore.Series, jobs: List<JobStore.Job>): Int {
+    val ids = (series.json["jobs"] as? kotlinx.serialization.json.JsonArray)
+        ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+        .orEmpty()
+    val done = jobs.filter { it.state == "done" }.map { it.id }.toSet()
+    return ids.count { it in done }
 }
 
 private fun jobStateLabel(state: String): Int = when (state) {
