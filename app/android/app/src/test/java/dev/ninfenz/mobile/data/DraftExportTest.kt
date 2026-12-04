@@ -27,6 +27,50 @@ class DraftExportTest {
     }
 
     @Test
+    fun placementsInsertExactlyAfterSlot() {
+        val store = store()
+        val (asset, _) = store.putBytes("图.png", "image/png", byteArrayOf(7, 7, 7))
+        val blocks = listOf(
+            buildJsonObject { put("id", "b_01"); put("type", "paragraph"); put("text", "正文甲") },
+            buildJsonObject {
+                put("id", "b_02"); put("type", "image"); put("text", "alt")
+                put("source_refs", JsonArray(listOf(buildJsonObject {
+                    put("asset_id", asset.id); put("digest", asset.digest)
+                })))
+            },
+            buildJsonObject { put("id", "b_03"); put("type", "paragraph"); put("text", "正文乙") }
+        )
+        val markdown = "# T\n\n正文甲\n\n正文乙"
+        val end = markdown.indexOf("正文甲") + "正文甲".length
+        val result = DraftExport.expandWithPlacement(
+            markdown = markdown,
+            blocks = blocks,
+            store = store,
+            slotByBlock = mapOf(1 to "SLT-02"),
+            placements = listOf(DraftExport.Placement("SLT-02", start = 0, end = end))
+        )
+        assertEquals(1, result.inline)
+        assertEquals(0, result.appendedAtEnd)
+        val imageAt = result.markdown.indexOf("data:image/png;base64,")
+        val yiAt = result.markdown.indexOf("正文乙")
+        assertTrue("图应在两句之间：${result.markdown}", imageAt > end && imageAt < yiAt)
+    }
+
+    @Test
+    fun placementsParseSkipsMalformedEntries() {
+        val json = buildJsonObject {
+            put("placements", JsonArray(listOf(
+                buildJsonObject { put("slot", "SLT-01"); put("start", 0); put("end", 5) },
+                buildJsonObject { put("slot", "SLT-02"); put("start", 9); put("end", 3) },
+                buildJsonObject { put("start", 0); put("end", 5) }
+            )))
+        }
+        val parsed = DraftExport.parsePlacements(json)
+        assertEquals(1, parsed.size)
+        assertEquals("SLT-01", parsed[0].slot)
+    }
+
+    @Test
     fun noImagesLeavesMarkdownUntouched() {
         val store = store()
         val para = buildJsonObject { put("id", "b_02"); put("type", "paragraph"); put("text", "正文") }

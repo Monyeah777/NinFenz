@@ -32,6 +32,8 @@ private class EditorFakeBridge : CoreBridge {
 
     /** 测试可改装配稿，用于覆盖「锚点命中 → 就近插入」与「未命中 → 退回文末」两条路径。 */
     var assembleMarkdown: String = "# 测试正文"
+    var assemblePlacements: kotlinx.serialization.json.JsonArray? = null
+    var specSlotIds: List<String> = emptyList()
 
     /** 模拟 core「成功但一个文件都没产出」的响应。 */
     var emptyExportFiles = false
@@ -44,6 +46,13 @@ private class EditorFakeBridge : CoreBridge {
             "quick-assemble" -> CoreResponse.ok(buildJsonObject {
                 put("schema", "nf-quick-assemble/1")
                 put("markdown", assembleMarkdown)
+                assemblePlacements?.let { put("placements", it) }
+            })
+            "draft-to-spec" -> CoreResponse.ok(buildJsonObject {
+                put("schema", "nf-md-spec/1")
+                put("slots", kotlinx.serialization.json.JsonArray(
+                    specSlotIds.map { buildJsonObject { put("id", it) } }
+                ))
             })
             "export" -> {
                 val dir = java.io.File(payload["out_dir"]!!.jsonPrimitive.content).apply { mkdirs() }
@@ -529,6 +538,35 @@ class DraftEditorSessionTest {
         val anchorAt = markdown.indexOf("第二章")
         val imageAt = markdown.indexOf("data:image/png;base64,")
         assertTrue("图应插在锚点段之后：$markdown", anchorAt >= 0 && imageAt > anchorAt)
+    }
+
+    @Test
+    fun exportUsesPlacementsForExactImagePosition() = runBlocking {
+        val (store, recovery, bridge) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        val assets = AssetStore(store.root)
+        val outDir = Files.createTempDirectory("nf-export-exact").toFile()
+        val (asset, _) = assets.putBytes("精确.png", "image/png", byteArrayOf(4, 5, 6))
+        assertNull(session.insertImageAssetBlock(asset, "精确"))
+        val markdown = "# 测试正文\n\n正文段落\n\n第二段"
+        val end = markdown.indexOf("正文段落") + "正文段落".length
+        bridge.assembleMarkdown = markdown
+        bridge.specSlotIds = listOf("SLT-01", "SLT-02")
+        bridge.assemblePlacements = kotlinx.serialization.json.JsonArray(listOf(
+            buildJsonObject {
+                put("slot", "SLT-02"); put("section", "SEC-01")
+                put("start", 0); put("end", end)
+            }
+        ))
+        val (dir, failed) = session.exportMarkdownWithImages(assets, outDir)
+        assertNull(failed)
+        assertNotNull(dir)
+        assertEquals("有 placements 时不应退回文末", 0, session.lastExportImagesAtEnd)
+        val saved = java.io.File(outDir, "result.md").readText(Charsets.UTF_8)
+        val imageAt = saved.indexOf("data:image/png;base64,")
+        val nextAt = saved.indexOf("第二段")
+        assertTrue("图应精确插在槽位结束处、下一段之前：$saved", imageAt > end && imageAt < nextAt)
     }
 
     @Test

@@ -307,11 +307,24 @@ class DraftEditorSession(
         lastExportSkippedImages = 0
         lastExportSkippedNames = emptyList()
         lastExportImagesAtEnd = 0
-        val (markdown, failed) = assemblePreview()
-        if (markdown == null) {
-            Pair(null, failed)
+        val assembled = store.assemble(draft)
+        val markdown = assembled["markdown"]?.jsonPrimitive?.contentOrNull
+        if (markdown.isNullOrBlank()) {
+            Pair(null, "成品为空")
         } else {
-            val placed = DraftExport.expandWithPlacement(markdown, blockListOf(draft), assetStore)
+            val placements = DraftExport.parsePlacements(assembled)
+            val slotByBlock = if (placements.isEmpty()) {
+                emptyMap()
+            } else {
+                // 槽位顺序与 core quick_assemble 的直填顺序一致：只查一次 spec，导出路径才付这个成本。
+                val slots = (store.draftToSpec(draft)["slots"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonObject)?.get("id")?.let { id -> (id as? JsonPrimitive)?.content } }
+                    ?: emptyList()
+                SlotBlockMapping.assign(blockListOf(draft), slots)
+            }
+            val placed = DraftExport.expandWithPlacement(
+                markdown, blockListOf(draft), assetStore, slotByBlock, placements
+            )
             lastExportSkippedImages = placed.skipped
             lastExportSkippedNames = placed.skippedNames
             lastExportImagesAtEnd = placed.appendedAtEnd
