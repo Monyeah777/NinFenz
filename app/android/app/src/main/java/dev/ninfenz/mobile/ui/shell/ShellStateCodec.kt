@@ -55,6 +55,7 @@ object ShellStateCodec {
         }
         val arg2 = when (d) {
             is Detail.Pack -> d.version
+            is Detail.Editor -> d.blockId ?: ""
             else -> ""
         }
         return listOf(state.destination.name, type, arg1, arg2)
@@ -88,7 +89,9 @@ object ShellStateCodec {
             "NfDocMerge" -> Detail.NfDocMerge
             "Quick" -> Detail.Quick
             "Reader" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Reader(it) }
-            "Editor" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Editor(it) }
+            "Editor" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { id ->
+                Detail.Editor(id, values.getOrNull(3)?.takeIf { it.isNotBlank() })
+            }
             "Pro" -> Detail.Pro
             "Patch" -> Detail.Patch(values.getOrNull(2)?.takeIf { it.isNotBlank() })
             "Project" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Project(it) }

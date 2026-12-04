@@ -67,7 +67,11 @@ import kotlinx.coroutines.withContext
 
 /** A4 块编辑器 + A3 大纲板 + B4 变体面板：draft → 本地编辑 → core 收敛。 */
 @Composable
-internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
+internal fun NfEditorDetail(
+    host: NfShellHost,
+    draftId: String,
+    initialBlockId: String? = null
+) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val session = remember(draftId) {
@@ -128,6 +132,15 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var suggestError by remember { mutableStateOf<String?>(null) }
     var suggestNotice by remember { mutableStateOf<String?>(null) }
     var scrollTarget by remember { mutableStateOf<String?>(null) }
+    // A12 跨草稿命中：路由带进来的块要等草稿加载出 blocks 后才能滚，先挂起再消费。
+    var pendingBlock by remember(draftId) { mutableStateOf(initialBlockId) }
+    LaunchedEffect(current) {
+        val target = pendingBlock
+        if (target != null && current != null && current.blocks.isNotEmpty()) {
+            pendingBlock = null
+            scrollTarget = target
+        }
+    }
     var suggestPreset by remember { mutableStateOf<String?>(null) }
     var versionList by remember { mutableStateOf(emptyList<DraftVersion>()) }
     var versionDiff by remember { mutableStateOf<DraftDiff?>(null) }
@@ -806,7 +819,9 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             crossBusy = false
                         }
                     },
-                    onOpenHit = { draftId, _ -> host.open(Detail.Editor(draftId)) }
+                    onOpenHit = { hitDraftId, hitBlockId ->
+                        host.open(Detail.Editor(hitDraftId, hitBlockId))
+                    }
                 )
             },
             assemblyPane = {

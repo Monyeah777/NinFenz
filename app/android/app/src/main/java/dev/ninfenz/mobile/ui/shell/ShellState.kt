@@ -32,7 +32,8 @@ sealed interface Detail {
     data object NfDocMerge : Detail
     data object Quick : Detail
     data class Reader(val draftId: String) : Detail
-    data class Editor(val draftId: String) : Detail
+    /** blockId 非空时打开后滚动定位到该块（A12 跨草稿命中跳转用）。 */
+    data class Editor(val draftId: String, val blockId: String? = null) : Detail
     data object Pro : Detail
     data class Patch(val projectId: String? = null) : Detail
     data class Project(val id: String) : Detail

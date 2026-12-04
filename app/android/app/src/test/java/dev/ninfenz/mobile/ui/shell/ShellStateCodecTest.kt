@@ -20,6 +20,20 @@ class ShellStateCodecTest {
     }
 
     @Test
+    fun editorBlockIdSurvivesRoundTrip() {
+        val state = ShellState(TopDestination.LIBRARY, Detail.Editor("d_01", "b_07"))
+        val decoded = ShellStateCodec.decode(ShellStateCodec.encode(state))
+        assertEquals(state, decoded)
+        assertEquals("b_07", (decoded.detail as Detail.Editor).blockId)
+    }
+
+    @Test
+    fun editorWithoutBlockIdStaysNull() {
+        val decoded = ShellStateCodec.decode(ShellStateCodec.encode(ShellState(detail = Detail.Editor("d_01"))))
+        assertNull((decoded.detail as Detail.Editor).blockId)
+    }
+
+    @Test
     fun malformedOrMissingDetailFallsBackGracefully() {
         assertEquals(ShellState(), ShellStateCodec.decode(emptyList()))
         assertEquals(ShellState(), ShellStateCodec.decode(listOf("NOPE", "Project")))
