@@ -24,7 +24,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 
 @Composable
-internal fun NfQuickDetail(host: NfShellHost) {
+internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
     val session = remember { QuickSession(DraftStore(host.context.filesDir)) }
     val state by session.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -51,6 +51,11 @@ internal fun NfQuickDetail(host: NfShellHost) {
         recentDrafts = recent,
         onOpenDraft = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Editor(id)) },
         onStartFromSource = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Import) },
+        onRead = {
+            recent.firstOrNull()?.let { host.open(dev.ninfenz.mobile.ui.shell.Detail.Reader(it.id)) }
+                ?: host.select(dev.ninfenz.mobile.ui.shell.TopDestination.LIBRARY)
+        },
+        onPublish = { host.open(dev.ninfenz.mobile.ui.shell.Detail.ExportCenter) },
         mode = mode,
         onCycleMode = {
             mode = when (mode) {
@@ -64,7 +69,7 @@ internal fun NfQuickDetail(host: NfShellHost) {
                 host.select(dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(mode, host.shell.destination))
             }
         },
-        onBack = { host.back() }
+        onBack = if (topLevel) null else ({ host.back() })
     )
 }
 

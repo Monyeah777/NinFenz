@@ -171,6 +171,7 @@ private fun NfRail(
 }
 
 private fun destinationIcon(destination: TopDestination) = when (destination) {
+    TopDestination.QUICK -> Icons.Filled.Edit
     TopDestination.LIBRARY -> Icons.Filled.Home
     TopDestination.FLOW -> Icons.Filled.PlayArrow
     TopDestination.CREATE -> Icons.Filled.Edit

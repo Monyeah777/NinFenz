@@ -1,6 +1,7 @@
 package dev.ninfenz.mobile.ui.shell
 
 enum class TopDestination(val labelRes: Int) {
+    QUICK(dev.ninfenz.mobile.R.string.nav_quick),
     LIBRARY(dev.ninfenz.mobile.R.string.nav_library),
     FLOW(dev.ninfenz.mobile.R.string.nav_flow),
     CREATE(dev.ninfenz.mobile.R.string.nav_create),

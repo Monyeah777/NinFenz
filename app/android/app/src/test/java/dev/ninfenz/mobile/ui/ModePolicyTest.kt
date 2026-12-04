@@ -11,7 +11,7 @@ class ModePolicyTest {
     @Test
     fun quickHidesStudioAndExpertSurfaces() {
         val quick = ModePolicy.destinations(AppMode.QUICK)
-        assertEquals(listOf(TopDestination.LIBRARY, TopDestination.ME), quick)
+        assertEquals(listOf(TopDestination.QUICK, TopDestination.LIBRARY, TopDestination.ME), quick)
         assertTrue(TopDestination.FLOW !in quick)
         assertTrue(TopDestination.CREATE !in quick)
         assertTrue(TopDestination.DELIVER !in quick)
@@ -33,7 +33,7 @@ class ModePolicyTest {
     @Test
     fun fallbackWhenDestinationHidden() {
         assertEquals(
-            TopDestination.LIBRARY,
+            TopDestination.QUICK,
             ModePolicy.fallback(AppMode.QUICK, TopDestination.FLOW)
         )
         assertEquals(

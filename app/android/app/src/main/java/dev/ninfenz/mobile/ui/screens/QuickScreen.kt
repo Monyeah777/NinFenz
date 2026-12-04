@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,7 +52,9 @@ fun QuickScreen(
     mode: dev.ninfenz.mobile.data.AppMode = dev.ninfenz.mobile.data.AppMode.QUICK,
     onCycleMode: () -> Unit = {},
     onStartFromSource: () -> Unit = {},
-    onBack: () -> Unit
+    onRead: () -> Unit = {},
+    onPublish: () -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
@@ -87,17 +90,30 @@ fun QuickScreen(
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.quick_action_write)) }
                             TextButton(
-                                onClick = onStartFromSource,
+                                onClick = onRead,
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                            ) { Text(stringResource(R.string.quick_action_source)) }
+                                    .testTag("quick_action_read")
+                            ) { Text(stringResource(R.string.quick_action_read)) }
                             TextButton(
-                                onClick = {
-                                    recentDrafts.firstOrNull()?.let { onOpenDraft(it.id) }
-                                },
-                                enabled = recentDrafts.isNotEmpty(),
+                                onClick = onPublish,
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                            ) { Text(stringResource(R.string.quick_action_continue)) }
+                                    .testTag("quick_action_publish")
+                            ) { Text(stringResource(R.string.quick_action_publish)) }
                         }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+                    ) {
+                        TextButton(
+                            onClick = onStartFromSource,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text(stringResource(R.string.quick_action_source)) }
+                        TextButton(
+                            onClick = { recentDrafts.firstOrNull()?.let { onOpenDraft(it.id) } },
+                            enabled = recentDrafts.isNotEmpty(),
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text(stringResource(R.string.quick_action_continue)) }
                     }
                     Text(stringResource(R.string.quick_hint), style = NfType.meta)
                     OutlinedTextField(
@@ -105,7 +121,7 @@ fun QuickScreen(
                         onValueChange = { text = it },
                         modifier = Modifier.fillMaxWidth().focusRequester(inputFocus),
                         label = { Text(stringResource(R.string.quick_input)) },
-                        minLines = 6
+                        minLines = 4
                     )
                     TextButton(
                         onClick = {

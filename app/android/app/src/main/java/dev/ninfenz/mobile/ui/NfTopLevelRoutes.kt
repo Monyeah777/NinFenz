@@ -15,6 +15,7 @@ internal fun NfTopLevelContent(host: NfShellHost) {
     // 模式隐藏了当前目的地（例如进程死亡恢复出 FLOW 但已是 QUICK）时回落库页，
     // 避免渲染一个导航上已不可达的界面。
     when (dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(host.appMode, host.shell.destination)) {
+        TopDestination.QUICK -> NfQuickDetail(host, topLevel = true)
         TopDestination.LIBRARY -> NfLibraryDestination(host)
         TopDestination.FLOW -> NfFlowDestination(host)
         TopDestination.CREATE -> NfCreateDestination(host)
