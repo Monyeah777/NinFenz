@@ -71,7 +71,8 @@ fun ReaderScreen(
     onPosition: (Int, Int) -> Unit = { _, _ -> },
     onShareText: ((dev.ninfenz.mobile.data.ShareTextPreset, Int) -> Unit)? = null,
     onShareCard: (() -> Unit)? = null,
-    onBookmarks: (List<Int>) -> Unit = {}
+    onBookmarks: (List<Int>) -> Unit = {},
+    onShareFile: (() -> Unit)? = null
 ) {
     val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
     val headings = remember(elements) { MarkdownOutline.headings(elements) }
@@ -179,7 +180,7 @@ fun ReaderScreen(
                             modifier = Modifier.testTag("reader_bookmarks_chip")
                         )
                     }
-                    if (onShareText != null || onShareCard != null) {
+                    if (onShareText != null || onShareCard != null || onShareFile != null) {
                         item {
                             FilterChip(
                                 selected = false,
@@ -335,6 +336,13 @@ fun ReaderScreen(
                                 onClick = { showShare = false; action() },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.reader_share_card)) }
+                        }
+                        onShareFile?.let { action ->
+                            Button(
+                                onClick = { showShare = false; action() },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .testTag("reader_share_file")
+                            ) { Text(stringResource(R.string.reader_share_file)) }
                         }
                     }
                 },

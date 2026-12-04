@@ -239,4 +239,24 @@ class ReaderScreenTest {
         compose.waitForIdle()
         compose.onNodeWithTag("reader_bookmarks_chip").assertExists()
     }
+
+    @Test
+    fun shareDialogOffersMarkdownFile() {
+        var shared = 0
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {},
+                    onShareFile = { shared++ }
+                )
+            }
+        }
+        compose.onNodeWithText("分享").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("reader_share_file").performClick()
+        assertEquals(1, shared)
+    }
 }

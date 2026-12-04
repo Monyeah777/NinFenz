@@ -72,6 +72,26 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
                     host.context.getString(dev.ninfenz.mobile.R.string.reader_share)
                 )
             },
+            onShareFile = {
+                val safe = ShareRedactor.redact(markdown ?: "")
+                val file = ShareExporter.writeSharedFile(
+                    host.context,
+                    "nf-reader-" + draftId,
+                    "md",
+                    safe
+                )
+                val intent = ShareExporter.shareFileIntent(
+                    host.context,
+                    file,
+                    "text/markdown",
+                    draftTitle
+                )
+                ShareExporter.launchChooser(
+                    host.context,
+                    intent,
+                    host.context.getString(dev.ninfenz.mobile.R.string.reader_share)
+                )
+            },
             onShareCard = {
                 val safe = ShareRedactor.redact(markdown ?: "")
                 val heading = MarkdownOutline.headings(safe).firstOrNull()?.title
