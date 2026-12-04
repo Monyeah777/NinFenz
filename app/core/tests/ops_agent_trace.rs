@@ -31,8 +31,22 @@ fn trace(plan: &Value, events: Value) -> Value {
     json!({"schema": "nf-agent-trace/1", "plan_digest": digest(plan), "events": events})
 }
 
+/// 计划里每个步骤对应的工具（与 `plan()` 保持一致），避免测试自己写出不一致的轨迹。
+fn tool_for(step: &str) -> &'static str {
+    match step {
+        "s1" => "draft-diff",
+        "s2" => "draft-block-op",
+        "s3" => "quality-lite",
+        _ => "x",
+    }
+}
+
 fn event(step: &str, status: &str) -> Value {
-    json!({"step_id": step, "tool": "x", "status": status, "at": 1700000000000u64})
+    event_tool(step, tool_for(step), status)
+}
+
+fn event_tool(step: &str, tool: &str, status: &str) -> Value {
+    json!({"step_id": step, "tool": tool, "status": status, "at": 1700000000000u64})
 }
 
 #[test]
@@ -111,4 +125,41 @@ fn unknown_step_id_is_unexpected() {
     );
     assert_eq!(out["verdict"], "fail");
     assert_eq!(out["summary"]["unexpected"], 1);
+}
+
+#[test]
+fn matching_tools_produce_no_tool_issue() {
+    let plan = plan();
+    let out = run_ok(
+        "agent-trace-check",
+        &json!({"plan": plan, "trace": trace(&plan, json!([event("s1","ok"), event("s2","ok"), event("s3","ok")]))}),
+    );
+    assert_eq!(out["verdict"], "pass");
+    assert_eq!(out["summary"]["tool_mismatch"], 0);
+    let issues = out["issues"].as_array().unwrap();
+    assert!(!issues.iter().any(|i| i["code"] == "NF-AGENT-005"));
+}
+
+#[test]
+fn tool_mismatch_is_counted_and_fails() {
+    let plan = plan();
+    let out = run_ok(
+        "agent-trace-check",
+        &json!({"plan": plan, "trace": trace(&plan, json!([
+            event("s1","ok"),
+            event_tool("s2", "quality-lite", "ok"),
+            event("s3","ok")
+        ]))}),
+    );
+    assert_eq!(out["verdict"], "fail");
+    assert_eq!(out["summary"]["tool_mismatch"], 1);
+    let issues = out["issues"].as_array().unwrap();
+    let mismatch = issues
+        .iter()
+        .find(|i| i["code"] == "NF-AGENT-005")
+        .expect("应有 NF-AGENT-005");
+    assert_eq!(mismatch["step_id"], "s2");
+    let message = mismatch["message"].as_str().unwrap_or_default();
+    assert!(message.contains("quality-lite"), "message={message}");
+    assert!(message.contains("draft-block-op"), "message={message}");
 }

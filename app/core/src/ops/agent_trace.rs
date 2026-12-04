@@ -4,6 +4,7 @@
 //! - `trace.plan_digest` 必须等于 plan 的 canonical 摘要；不一致直接 `NF-E-002`（轨迹可能来自别的计划）；
 //! - 事件里的 `step_id` 必须存在于 plan.steps，且**不得重复**（重复意味着同一步被执行两次，轨迹不可信）；
 //! - 事件顺序必须与 plan.steps 顺序**单调不减**（乱序同样判 fail）；
+//! - 事件的 `tool` 必须与对应计划步骤的 `tool` 一致（不一致记 `NF-AGENT-005`，说明"计划说要调 A、实际调了 B"）；
 //! - 计划里没有事件覆盖的 step 记为 `missing`；`failed` 事件不会让 op 报错（失败是合法轨迹的一部分），
 //!   但会让 `verdict=fail`；
 //! - 结果 `nf-agent-trace-check/1` 给出 summary 与 issues，便于 UI 逐条展示。
@@ -57,6 +58,7 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
         .and_then(|v| v.as_array())
         .ok_or_else(|| usage("plan.steps 必须是数组"))?;
     let mut order: BTreeMap<String, usize> = BTreeMap::new();
+    let mut tools: BTreeMap<String, String> = BTreeMap::new();
     let mut step_ids: Vec<String> = Vec::new();
     for (index, step) in steps.iter().enumerate() {
         let Value::Object(map) = step else {
@@ -68,7 +70,13 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .ok_or_else(|| usage(format!("plan.steps[{index}] 缺 id")))?;
+        let tool = map
+            .get("tool")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_string();
         order.insert(id.clone(), index);
+        tools.insert(id.clone(), tool);
         step_ids.push(id);
     }
 
@@ -77,6 +85,7 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
     let mut skipped = 0u32;
     let mut unexpected = 0u32;
     let mut out_of_order = 0u32;
+    let mut tool_mismatch = 0u32;
     let mut issues: Vec<Value> = Vec::new();
     let mut seen: BTreeSet<String> = BTreeSet::new();
     let mut last_index: Option<usize> = None;
@@ -123,6 +132,21 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
             ));
             continue;
         }
+        // 工具交叉校验：计划说调 A、轨迹说调了 B，说明执行与计划不符。
+        // 放在重复判定之后，避免同一步的重复事件把同一个工具问题报两遍。
+        if let Some(expected) = tools.get(&step_id) {
+            let actual = map.get("tool").and_then(|v| v.as_str()).unwrap_or_default();
+            if actual != expected {
+                tool_mismatch += 1;
+                issues.push(issue(
+                    "NF-AGENT-005",
+                    format!(
+                        "步骤 {step_id} 轨迹工具 {actual} 与计划工具 {expected} 不一致"
+                    ),
+                    Some(&step_id),
+                ));
+            }
+        }
         if let Some(prev) = last_index {
             if position < prev {
                 out_of_order += 1;
@@ -160,6 +184,7 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
             "missing": missing,
             "unexpected": unexpected,
             "out_of_order": out_of_order,
+            "tool_mismatch": tool_mismatch,
         },
         "issues": issues,
     });
