@@ -36,7 +36,8 @@ data class PortablePreview(
 data class PortableImportResult(
     val imported: Int,
     val skipped: List<String>,
-    val overwritten: List<String>
+    val overwritten: List<String>,
+    val packFilesRestored: Int = 0
 )
 
 /**
@@ -57,11 +58,26 @@ class PortableTransfer(
     fun currentProjectIds(): List<String> =
         projectFiles().map { it.name.removeSuffix(".nfproject.json") }
 
+    /** C9：portable 要带上已安装 Pack（library/packs/<id>/<version>/…），相对路径统一成 `packs/...`。 */
+    fun installedPackFiles(): List<Pair<String, File>> {
+        val root = File(filesDir, "library/packs")
+        if (!root.isDirectory) return emptyList()
+        return root.walkTopDown()
+            .filter { it.isFile }
+            .sortedBy { it.path }
+            .map { file ->
+                "packs/" + file.relativeTo(root).invariantSeparatorsPath to file
+            }
+            .toList()
+    }
+
     suspend fun export(): Pair<PortableExport?, String?> {
         val files = projectFiles()
-        val entries = files.map { file ->
+        val projectEntries = files.map { file ->
             "projects/" + file.name to file.readBytes()
         }
+        val packEntries = installedPackFiles().map { (path, file) -> path to file.readBytes() }
+        val entries = projectEntries + packEntries
         val prefs = runCatching {
             Json.parseToJsonElement(File(filesDir, "nf-prefs.json").readText(Charsets.UTF_8)).jsonObject
         }.getOrElse { JsonObject(emptyMap()) }
@@ -77,7 +93,13 @@ class PortableTransfer(
                 }
             }))
             put("prefs", prefs)
-            put("packs", JsonArray(emptyList()))
+            put("packs", JsonArray(packEntries.map { (path, bytes) ->
+                buildJsonObject {
+                    put("path", path)
+                    put("sha256", sha256(bytes))
+                    put("bytes", bytes.size)
+                }
+            }))
             put("out_path", zip.absolutePath)
             put("contents", JsonArray(entries.map { (path, bytes) ->
                 buildJsonObject {
@@ -136,7 +158,8 @@ class PortableTransfer(
             ?.let { runCatching { Json.parseToJsonElement(it.decodeToString()).jsonObject }.getOrNull() }
             ?: return Pair(null, "zip 缺 portable.json")
         val projects = (portable["projects"] as? JsonArray).orEmpty()
-        if (projects.isEmpty()) return Pair(null, "便携包没有项目")
+        val packs = (portable["packs"] as? JsonArray).orEmpty()
+        if (projects.isEmpty() && packs.isEmpty()) return Pair(null, "便携包没有项目或 Pack")
         val planned = mutableListOf<Pair<String, ByteArray>>()
         for (element in projects) {
             val obj = element as? JsonObject ?: return Pair(null, "项目条目不是对象")
@@ -164,7 +187,22 @@ class PortableTransfer(
             AtomicFiles.writeBytes(target, bytes)
             imported++
         }
-        return Pair(PortableImportResult(imported, skipped, overwritten), null)
+        var packFilesRestored = 0
+        for (element in packs) {
+            val obj = element as? JsonObject ?: return Pair(null, "Pack 条目不是对象")
+            val path = obj["path"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val want = obj["sha256"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            if (!path.startsWith("packs/") || path.contains("..")) {
+                return Pair(null, "Pack 路径不合法：$path")
+            }
+            val bytes = entries[path] ?: return Pair(null, "zip 缺 Pack 文件：$path")
+            if (sha256(bytes) != want) return Pair(null, "Pack 摘要不符：$path")
+            val target = File(filesDir, path)
+            if (target.exists()) continue
+            AtomicFiles.writeBytes(target, bytes)
+            packFilesRestored++
+        }
+        return Pair(PortableImportResult(imported, skipped, overwritten, packFilesRestored), null)
     }
 
     private fun readZip(zip: File): Map<String, ByteArray> {

@@ -97,12 +97,18 @@ class PortableTransferTest {
     }
 
     /** 构造一个 manifest 正确的便携 zip（projects 里的 sha256 按实际字节算）。 */
-    private fun zip(root: File, files: Map<String, String>): File {
-        val entries = files.mapValues { it.value.toByteArray(Charsets.UTF_8) }
+    private fun zip(
+        root: File,
+        files: Map<String, String>,
+        packs: Map<String, String> = emptyMap()
+    ): File {
+        val entries = files.mapValues { it.value.toByteArray(Charsets.UTF_8) } + 
+            packs.mapValues { it.value.toByteArray(Charsets.UTF_8) }
         val portable = buildJsonObject {
             put("schema", "nf-portable/1")
             put("created_at", "2026-12-03T00:00:00Z")
-            put("projects", JsonArray(entries.map { (path, bytes) ->
+            put("projects", JsonArray(files.map { (path, text) ->
+                val bytes = text.toByteArray(Charsets.UTF_8)
                 buildJsonObject {
                     put("path", path)
                     put("sha256", PortableTransfer.sha256(bytes))
@@ -110,7 +116,13 @@ class PortableTransferTest {
                 }
             }))
             put("prefs", buildJsonObject { })
-            put("packs", JsonArray(emptyList()))
+            put("packs", JsonArray(packs.map { (path, bytes) ->
+                buildJsonObject {
+                    put("path", path)
+                    put("sha256", PortableTransfer.sha256(bytes.toByteArray(Charsets.UTF_8)))
+                    put("bytes", bytes.toByteArray(Charsets.UTF_8).size)
+                }
+            }))
             put("trust", kotlinx.serialization.json.JsonNull)
             put("audit", kotlinx.serialization.json.JsonNull)
             put("manifest_sha256", MANIFEST)
@@ -201,5 +213,50 @@ class PortableTransferTest {
         assertNull(result)
         assertTrue(failed!!.contains("摘要不符"))
         assertTrue(File(root, "projects/proj-a.nfproject.json").readText().contains("甲"))
+    }
+
+    @Test
+    fun exportIncludesInstalledPacks() = runBlocking {
+        val root = Files.createTempDirectory("nf-portable-packs").toFile()
+        seedProject(root, "proj-a", project("proj-a", "甲"))
+        val packDir = File(root, "library/packs/pk-demo/1.0.0").apply { mkdirs() }
+        File(packDir, "nf-pack.json").writeText("""{"schema":"nf-pack/1","id":"pk-demo","version":"1.0.0"}""")
+
+        val bridge = PortableFakeBridge()
+        PortableTransfer(root, bridge, now = { 1_700_000_000_000L }).export()
+
+        val payload = bridge.exportPayload!!
+        val packs = payload["packs"]!!.jsonArray
+        assertEquals(1, packs.size)
+        val path = packs[0].jsonObject["path"]!!.jsonPrimitive.content
+        assertEquals("packs/pk-demo/1.0.0/nf-pack.json", path)
+        val contents = payload["contents"]!!.jsonArray.map { it.jsonObject["path"]!!.jsonPrimitive.content }
+        assertTrue(path in contents)
+    }
+
+    @Test
+    fun importRestoresPackFilesWithoutOverwrite() = runBlocking {
+        val root = Files.createTempDirectory("nf-portable-packs-import").toFile()
+        val packPath = "packs/pk-demo/1.0.0/nf-pack.json"
+        val existing = File(root, packPath).apply { parentFile!!.mkdirs() }
+        existing.writeText("old")
+        val zip = zip(
+            root,
+            mapOf("projects/proj-a.nfproject.json" to project("proj-a", "甲")),
+            packs = mapOf(packPath to """{"schema":"nf-pack/1","id":"pk-demo","version":"1.0.0"}""")
+        )
+        val (result, failed) = PortableTransfer(root, PortableFakeBridge()).import(zip, overwrite = true)
+        assertNull(failed)
+        assertEquals(1, result!!.imported)
+        assertEquals(0, result.packFilesRestored)
+        assertEquals("old", existing.readText())
+
+        val freshRoot = Files.createTempDirectory("nf-portable-packs-fresh").toFile()
+        val zip2 = zip(freshRoot, mapOf("projects/proj-a.nfproject.json" to project("proj-a", "甲")),
+            packs = mapOf(packPath to """{"schema":"nf-pack/1","id":"pk-demo","version":"1.0.0"}"""))
+        val (result2, failed2) = PortableTransfer(freshRoot, PortableFakeBridge()).import(zip2, overwrite = true)
+        assertNull(failed2)
+        assertEquals(1, result2!!.packFilesRestored)
+        assertTrue(File(freshRoot, packPath).isFile)
     }
 }
