@@ -71,7 +71,7 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
     }
 
     let (exit, mut result) = crate::ops::assemble::assemble(&json!({
-        "plan": plan.clone(), "spec": spec.clone(), "inputs": inputs
+        "plan": plan.clone(), "spec": spec.clone(), "inputs": inputs, "with_spans": true
     }))?;
     if exit != 0 {
         return Ok((exit, result));
@@ -79,6 +79,12 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
     if !result.is_object() {
         return Err(usage("assemble 返回值不是对象"));
     }
+    // A6：把「槽位在 markdown 中的位置」以 placements 暴露给 Android（UTF-16 code unit 偏移），
+    // 便于把图片精确插到对应块之后，而不是靠文本近似匹配。
+    if let Some(spans) = result.get("spans").cloned() {
+        result["placements"] = spans;
+    }
+    result.as_object_mut().map(|m| m.remove("spans"));
     result["spec"] = spec;
     result["plan"] = plan;
     Ok((0, result))

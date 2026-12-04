@@ -108,3 +108,50 @@ fn quick_assemble_is_deterministic() {
     assert_eq!(one["markdown"], two["markdown"]);
     assert_eq!(one["meta"]["digest"], two["meta"]["digest"]);
 }
+
+/// A6：quick-assemble 必须把「槽位在 markdown 里的位置」以 placements 暴露出来，
+/// 且切出来的子串就是该槽位渲染后的内容（UTF-16 口径，供 Android 直接 String 索引）。
+#[test]
+fn quick_assemble_exposes_slot_placements() {
+    let d = run_ok(
+        "draft-create",
+        &json!({
+            "title": "定位",
+            "blocks": [
+                {"id": "b_01", "type": "heading", "text": "开篇", "level": 1},
+                {"id": "b_02", "type": "paragraph", "text": "正文甲"},
+                {"id": "b_03", "type": "quote", "text": "引用一"}
+            ]
+        }),
+    );
+    let out = run_ok("quick-assemble", &json!({"draft": d}));
+    let markdown = out["markdown"].as_str().unwrap();
+    let units: Vec<u16> = markdown.encode_utf16().collect();
+    let placements = out["placements"]
+        .as_array()
+        .expect("quick-assemble 必须返回 placements");
+    assert!(!placements.is_empty(), "placements 不该为空");
+
+    // 至少能按 block 的渲染结果对上：正文甲、"> 引用一" 必须能被某个 span 精确切出。
+    let slices: Vec<String> = placements
+        .iter()
+        .map(|p| {
+            let start = p["start"].as_u64().unwrap() as usize;
+            let end = p["end"].as_u64().unwrap() as usize;
+            assert!(end <= units.len(), "placement 越界：{start}..{end}");
+            String::from_utf16(&units[start..end]).unwrap()
+        })
+        .collect();
+    assert!(slices.iter().any(|s| s == "正文甲"), "缺「正文甲」的 span：{slices:?}");
+    assert!(
+        slices.iter().any(|s| s == "> 引用一"),
+        "quote 渲染结果缺 span：{slices:?}"
+    );
+
+    // 每个 placement 都要落在 markdown 里，且 start<end、section/slot 字段齐全。
+    for p in placements {
+        assert!(p["start"].as_u64().unwrap() < p["end"].as_u64().unwrap());
+        assert!(p["slot"].as_str().unwrap().starts_with("SLT-"));
+        assert!(p["section"].as_str().unwrap().starts_with("SEC-"));
+    }
+}

@@ -397,3 +397,52 @@ fn assemble_accepts_plan_v2() {
     assert!(r["markdown"].as_str().unwrap().contains("法师"));
     assert_eq!(r["meta"]["plan_digest"], plan["digest"]);
 }
+
+/// A6：`with_spans` 给出的槽位位置必须能精确切出该槽位的渲染结果。
+/// 偏移口径是 UTF-16 code unit（Kotlin String 索引），所以用 u16 切片验证而不是字节切片。
+#[test]
+fn assemble_with_spans_locates_each_slot_exactly() {
+    let plan = plan();
+    let r = run_ok(
+        "assemble",
+        &json!({
+            "plan": plan,
+            "spec": fixtures::spec(),
+            "inputs": inputs_full(),
+            "with_spans": true
+        }),
+    );
+    let markdown = r["markdown"].as_str().unwrap();
+    let units: Vec<u16> = markdown.encode_utf16().collect();
+    let spans = r["spans"].as_array().expect("with_spans 必须返回 spans");
+    assert_eq!(spans.len(), 3, "三个槽位各一条：{spans:?}");
+
+    let expected = [
+        ("SLT-01", "法师"),
+        ("SLT-02", "塔"),
+        // SLT-03 是 code 槽位，渲染成围栏块——span 切出来必须是围栏后的结果。
+        ("SLT-03", "```text\n正文内容。\n```"),
+    ];
+    for (slot, want) in expected {
+        let span = spans
+            .iter()
+            .find(|s| s["slot"] == slot)
+            .unwrap_or_else(|| panic!("缺 span：{slot}"));
+        let start = span["start"].as_u64().unwrap() as usize;
+        let end = span["end"].as_u64().unwrap() as usize;
+        assert!(start < end, "{slot} 区间为空：{start}..{end}");
+        assert!(end <= units.len(), "{slot} 超出 markdown 长度");
+        assert_eq!(String::from_utf16(&units[start..end]).unwrap(), want, "{slot}");
+    }
+}
+
+/// 不传 `with_spans` 时不能凭空多出字段（旧的 assemble 契约保持不变）。
+#[test]
+fn assemble_without_spans_keeps_old_shape() {
+    let plan = plan();
+    let r = run_ok(
+        "assemble",
+        &json!({"plan": plan, "spec": fixtures::spec(), "inputs": inputs_full()}),
+    );
+    assert!(r.get("spans").is_none());
+}

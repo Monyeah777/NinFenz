@@ -199,6 +199,9 @@ pub(crate) struct RenderedSection {
     pub(crate) body: String,
     pub(crate) slots: Vec<Value>,
     pub(crate) missing: Vec<String>,
+    /// (slot_id, 在 body 中的字节起始偏移, 字节长度)。正文由各槽位渲染结果以空行连接，
+    /// 供 quick-assemble 回填「槽位在 markdown 里的位置」，Android 侧做精确图文插入。
+    pub(crate) part_spans: Vec<(String, usize, usize)>,
 }
 
 pub(crate) fn section_slot_ids(sec: &Value) -> Vec<String> {
@@ -234,6 +237,7 @@ pub(crate) fn render_section(
     let heading = format!("{} {}", "#".repeat(level), title);
     let mut parts: Vec<String> = Vec::new();
     let mut slots: Vec<Value> = Vec::new();
+    let mut part_spans: Vec<(String, usize, usize)> = Vec::new();
     let mut missing: Vec<String> = Vec::new();
     for slot_id in section_slot_ids(sec) {
         let slot = match slot_map.get(&slot_id) {
@@ -253,6 +257,12 @@ pub(crate) fn render_section(
                         "section": sid,
                         "chars": text.chars().count() as u64,
                     }));
+                    let offset = if parts.is_empty() {
+                        0
+                    } else {
+                        parts.iter().map(|p| p.len()).sum::<usize>() + 2 * parts.len()
+                    };
+                    part_spans.push((slot_id.clone(), offset, text.len()));
                     parts.push(text);
                 }
                 Err(msg) => {
@@ -288,6 +298,7 @@ pub(crate) fn render_section(
         body: parts.join("\n\n"),
         slots,
         missing,
+        part_spans,
     })
 }
 
