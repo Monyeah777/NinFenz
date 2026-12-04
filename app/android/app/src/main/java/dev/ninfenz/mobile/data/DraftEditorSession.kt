@@ -905,6 +905,22 @@ class DraftEditorSession(
         return result
     }
 
+    /** B6 续写：在当前稿末尾追加一个空段落，返回新块 id（宿主可滚动/聚焦到它）。 */
+    fun appendParagraph(): String {
+        val blocks = blockListOf(draft).toMutableList()
+        val block = newBlock("paragraph", blocks)
+        pushUndo(draft)
+        blocks.add(block)
+        replaceBlocks(blocks)
+        return block.blockId()
+    }
+
+    /** B6 多稿合并：与另一份草稿合并成新草稿（base 为空占位，冲突显式），当前稿不动。 */
+    suspend fun mergeWithOtherDraft(otherId: String): Pair<MergeResult?, String?> {
+        val theirs = store.load(otherId) ?: return Pair(null, "草稿不存在：$otherId")
+        return DraftMerger.merge(store, draft, theirs)
+    }
+
     fun insertBlock(type: String, index: Int) {
         val blocks = blockListOf(draft).toMutableList()
         val at = index.coerceIn(0, blocks.size)

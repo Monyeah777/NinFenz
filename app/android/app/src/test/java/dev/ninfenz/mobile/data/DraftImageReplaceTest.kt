@@ -89,6 +89,17 @@ class DraftImageReplaceTest {
     }
 
     @Test
+    fun appendParagraphAddsEmptyParagraphAtEnd() = runBlocking {
+        val session = session()
+        val id = session.appendParagraph()
+        val blocks = session.state.value!!.blocks
+        assertEquals(3, blocks.size)
+        assertEquals(id, blocks.last().blockId())
+        assertEquals("paragraph", blocks.last().type())
+        assertEquals("", blocks.last().text())
+    }
+
+    @Test
     fun rejectsNonImageOrMissingBlock() = runBlocking {
         val session = session()
         val notImage = session.replaceImageAssetBlock("b_02", asset, "x")

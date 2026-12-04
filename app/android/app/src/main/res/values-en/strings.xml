@@ -1814,6 +1814,13 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assets_replace_hint">Replacing image block %1$s: pick an image asset to finish.</string>
     <string name="assets_replace_done">Image replaced: %1$s</string>
     <string name="assets_replace_cancel">Cancel replace</string>
+    <string name="editor_continue">Continue</string>
+    <string name="editor_merge_drafts">Merge another draft</string>
+    <string name="editor_duplicate_hint">Duplicates block %1$s</string>
+    <string name="editor_jump">Jump</string>
+    <string name="merge_pick_title">Pick a draft to merge</string>
+    <string name="merge_pick_empty">No other drafts to merge</string>
+    <string name="merge_failed">Merge failed: %1$s</string>
     <string name="editor_add_block">Add paragraph</string>
     <string name="editor_slash_hint">Type / to pick a block type</string>
     <string name="editor_block_actions">Block actions</string>

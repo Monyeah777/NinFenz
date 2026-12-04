@@ -1810,6 +1810,13 @@
     <string name="assets_replace_hint">正在替换图片块 %1$s：选一张素材图片完成替换。</string>
     <string name="assets_replace_done">已替换图片：%1$s</string>
     <string name="assets_replace_cancel">取消替换</string>
+    <string name="editor_continue">续写</string>
+    <string name="editor_merge_drafts">合并其他草稿</string>
+    <string name="editor_duplicate_hint">与块 %1$s 内容重复</string>
+    <string name="editor_jump">定位</string>
+    <string name="merge_pick_title">选择要合并的草稿</string>
+    <string name="merge_pick_empty">没有其他草稿可合并</string>
+    <string name="merge_failed">合并失败：%1$s</string>
     <string name="editor_add_block">添加段落</string>
     <string name="editor_slash_hint">输入 / 选择块类型</string>
     <string name="editor_block_actions">块操作</string>

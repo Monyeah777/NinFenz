@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
@@ -122,5 +123,79 @@ class TableImageBlockTest {
         compose.onNodeWithTag("block_text_b_01").assertDoesNotExist()
         compose.onNodeWithTag("image_pick_b_02").performClick()
         assertEquals("b_02", picked)
+    }
+
+    @Test
+    fun duplicateHintJumpsToFirstBlockAndContinueWorks() {
+        val long = "这是一段足够长的正文内容用来测试重复检测"
+        val state = EditorState(
+            draftId = "d_01",
+            title = "草稿",
+            blocks = listOf(
+                block("b_01", "paragraph", long),
+                block("b_02", "paragraph", long)
+            ),
+            save = EditorSaveState.Saved
+        )
+        var jumped: String? = null
+        var continued = 0
+        compose.setContent {
+            NfTheme {
+                BlockEditorScreen(
+                    state = state,
+                    onBack = {},
+                    onUndo = {},
+                    onRedo = {},
+                    onInsert = { _, _ -> },
+                    onDelete = {},
+                    onMove = { _, _ -> },
+                    onChangeType = { _, _ -> },
+                    onSlash = { _, _ -> },
+                    onTextChange = { _, _ -> },
+                    onBeginEdit = {},
+                    onEndEdit = {},
+                    onContinue = { continued++ },
+                    onJumpBlock = { jumped = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("block_duplicate_b_02").assertIsDisplayed()
+        compose.onNodeWithTag("block_duplicate_jump_b_02").performClick()
+        assertEquals("b_01", jumped)
+        compose.onNodeWithTag("editor_continue").performClick()
+        assertEquals(1, continued)
+    }
+
+    @Test
+    fun mergeDraftsEntryCallsBack() {
+        val state = EditorState(
+            draftId = "d_01",
+            title = "草稿",
+            blocks = listOf(block("b_01", "paragraph", "正文")),
+            save = EditorSaveState.Saved
+        )
+        var merged = 0
+        compose.setContent {
+            NfTheme {
+                BlockEditorScreen(
+                    state = state,
+                    onBack = {},
+                    onUndo = {},
+                    onRedo = {},
+                    onInsert = { _, _ -> },
+                    onDelete = {},
+                    onMove = { _, _ -> },
+                    onChangeType = { _, _ -> },
+                    onSlash = { _, _ -> },
+                    onTextChange = { _, _ -> },
+                    onBeginEdit = {},
+                    onEndEdit = {},
+                    onMergeDrafts = { merged++ }
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("切换面板").performClick()
+        compose.onNodeWithTag("editor_merge_drafts").performClick()
+        assertEquals(1, merged)
     }
 }

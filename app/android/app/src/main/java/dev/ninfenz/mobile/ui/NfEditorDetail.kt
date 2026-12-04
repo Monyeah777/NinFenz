@@ -1,7 +1,14 @@
 package dev.ninfenz.mobile.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -12,7 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.BuildConfig
 import dev.ninfenz.mobile.R
@@ -192,6 +201,11 @@ internal fun NfEditorDetail(
     var assetNotice by remember { mutableStateOf<String?>(null) }
     var assetError by remember { mutableStateOf<String?>(null) }
     var imageTargetBlock by remember { mutableStateOf<String?>(null) }
+    var mergeCandidates by remember {
+        mutableStateOf<List<dev.ninfenz.mobile.data.DraftSummary>?>(null)
+    }
+    var mergeBusy by remember { mutableStateOf(false) }
+    var mergeError by remember { mutableStateOf<String?>(null) }
     val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetContent()
     ) { uri ->
@@ -277,6 +291,22 @@ internal fun NfEditorDetail(
             onPickImage = { blockId ->
                 imageTargetBlock = blockId
                 pane = EditorPane.ASSETS
+            },
+            onContinue = {
+                val id = session.appendParagraph()
+                scrollTarget = id
+                pane = EditorPane.BODY
+            },
+            onJumpBlock = { target -> scrollTarget = target },
+            onMergeDrafts = {
+                mergeError = null
+                scope.launch {
+                    mergeCandidates = withContext(Dispatchers.IO) {
+                        dev.ninfenz.mobile.data.DraftCatalog(host.context.filesDir)
+                            .recent(30)
+                            .filter { it.id != draftId }
+                    }
+                }
             },
             styleBanned = selectedStyle?.banned.orEmpty(),
             pane = pane,
@@ -1211,5 +1241,50 @@ internal fun NfEditorDetail(
                 )
             }
         )
+        mergeCandidates?.let { candidates ->
+            AlertDialog(
+                onDismissRequest = { mergeCandidates = null },
+                title = { Text(stringResource(R.string.merge_pick_title)) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        mergeError?.let {
+                            Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error)
+                        }
+                        if (candidates.isEmpty()) {
+                            Text(stringResource(R.string.merge_pick_empty))
+                        }
+                        candidates.forEach { summary ->
+                            TextButton(
+                                enabled = !mergeBusy,
+                                onClick = {
+                                    mergeCandidates = null
+                                    scope.launch {
+                                        mergeBusy = true
+                                        val (result, failed) = session.mergeWithOtherDraft(summary.id)
+                                        mergeBusy = false
+                                        if (result != null) {
+                                            host.open(Detail.Editor(result.draftId))
+                                        } else {
+                                            mergeError = context.getString(
+                                                R.string.merge_failed,
+                                                failed ?: ""
+                                            )
+                                        }
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("merge_pick_" + summary.id)
+                            ) { Text(summary.title + " · " + summary.id) }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { mergeCandidates = null }) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                }
+            )
+        }
     }
 }

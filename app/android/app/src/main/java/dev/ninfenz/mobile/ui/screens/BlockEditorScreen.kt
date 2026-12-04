@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.CapturedSelection
+import dev.ninfenz.mobile.data.DuplicateParagraphs
 import dev.ninfenz.mobile.data.MarkdownTable
 import dev.ninfenz.mobile.data.EditorSaveState
 import dev.ninfenz.mobile.data.EditorState
@@ -124,11 +125,15 @@ fun BlockEditorScreen(
     onRewriteRequest: (String) -> Unit = {},
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
     onPickImage: (String) -> Unit = {},
+    onContinue: () -> Unit = {},
+    onMergeDrafts: (() -> Unit)? = null,
+    onJumpBlock: (String) -> Unit = {},
     styleBanned: List<String> = emptyList(),
     scrollToBlockId: String? = null,
     onScrollConsumed: () -> Unit = {}
 ) {
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val duplicates = remember(state.blocks) { DuplicateParagraphs.duplicates(state.blocks) }
     androidx.compose.runtime.LaunchedEffect(scrollToBlockId, pane) {
         val target = scrollToBlockId
         if (target != null && pane == EditorPane.BODY) {
@@ -240,6 +245,13 @@ fun BlockEditorScreen(
                                 onClick = { paneMenu = false; onPaneChange(EditorPane.SERIES) }
                             )
                         }
+                        if (onMergeDrafts != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_merge_drafts)) },
+                                onClick = { paneMenu = false; onMergeDrafts() },
+                                modifier = Modifier.testTag("editor_merge_drafts")
+                            )
+                        }
                     }
                 }
             }
@@ -284,17 +296,25 @@ fun BlockEditorScreen(
                     onEndEdit = onEndEdit,
                     onSelectionCaptured = onSelectionCaptured,
                     onPickImage = onPickImage,
+                    duplicateOf = duplicates[block.blockId()],
+                    onJumpBlock = onJumpBlock,
                     banned = styleBanned
                 )
             }
             item {
-                TextButton(
-                    onClick = { onInsert("paragraph", state.blocks.size) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = null)
-                    Spacer(Modifier.width(NfSpacing.s))
-                    Text(stringResource(R.string.editor_add_block))
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    TextButton(
+                        onClick = { onInsert("paragraph", state.blocks.size) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Spacer(Modifier.width(NfSpacing.s))
+                        Text(stringResource(R.string.editor_add_block))
+                    }
+                    TextButton(
+                        onClick = onContinue,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("editor_continue")
+                    ) { Text(stringResource(R.string.editor_continue)) }
                 }
             }
             item {
@@ -353,6 +373,8 @@ private fun BlockRow(
     onEndEdit: () -> Unit,
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
     onPickImage: (String) -> Unit = {},
+    duplicateOf: String? = null,
+    onJumpBlock: (String) -> Unit = {},
     banned: List<String> = emptyList()
 ) {
     val id = block.blockId()
@@ -548,6 +570,20 @@ private fun BlockRow(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("block_style_hint_$id")
                 )
+            }
+        }
+        if (type != "divider" && duplicateOf != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.editor_duplicate_hint, duplicateOf),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.weight(1f).testTag("block_duplicate_$id")
+                )
+                TextButton(
+                    onClick = { onJumpBlock(duplicateOf) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("block_duplicate_jump_$id")
+                ) { Text(stringResource(R.string.editor_jump)) }
             }
         }
     }
