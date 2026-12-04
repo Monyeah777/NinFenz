@@ -93,7 +93,12 @@ object DraftExport {
         }
         var out = markdown
         // 从后往前插，避免前一次插入把后一次的位置推走。
-        exact.sortedByDescending { it.third.end }.forEach { (_, image, placement) ->
+        // 同一槽位（同一 end）多图时，按块序号**倒序**插入：后插入的落在更靠前的位置，
+        // 于是最终文档顺序与块顺序一致（倒序插入是「从后往前」策略在等偏移下的必然结果）。
+        exact.sortedWith(
+            compareByDescending<Triple<Int, String, Placement>> { it.third.end }
+                .thenByDescending { it.first }
+        ).forEach { (_, image, placement) ->
             out = insertAtOffset(out, placement.end, image)
         }
         var inline = exact.size

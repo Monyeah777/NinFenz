@@ -57,6 +57,71 @@ class DraftExportTest {
     }
 
     @Test
+    fun sameSlotImagesKeepBlockOrder() {
+        val store = store()
+        val (a1, _) = store.putBytes("图甲.png", "image/png", byteArrayOf(1, 1, 1))
+        val (a2, _) = store.putBytes("图乙.png", "image/png", byteArrayOf(2, 2, 2))
+        fun img(id: String, asset: dev.ninfenz.mobile.data.Asset) = buildJsonObject {
+            put("id", id); put("type", "image"); put("text", "alt")
+            put("source_refs", JsonArray(listOf(buildJsonObject {
+                put("asset_id", asset.id); put("digest", asset.digest)
+            })))
+        }
+        val blocks = listOf(
+            buildJsonObject { put("id", "b_01"); put("type", "paragraph"); put("text", "正文甲") },
+            img("b_02", a1),
+            img("b_03", a2)
+        )
+        val markdown = "# T\n\n正文甲"
+        val end = markdown.length
+        val result = DraftExport.expandWithPlacement(
+            markdown = markdown,
+            blocks = blocks,
+            store = store,
+            slotByBlock = mapOf(1 to "SLT-02", 2 to "SLT-02"),
+            placements = listOf(DraftExport.Placement("SLT-02", start = 0, end = end))
+        )
+        assertEquals(2, result.inline)
+        assertEquals(0, result.appendedAtEnd)
+        val first = result.markdown.indexOf("图甲.png")
+        val second = result.markdown.indexOf("图乙.png")
+        assertTrue("两张图都应出现", first >= 0 && second >= 0)
+        assertTrue("同槽多图应按块顺序（甲在乙前）：${result.markdown}", first < second)
+    }
+
+    @Test
+    fun sameSlotThreeImagesKeepBlockOrder() {
+        val store = store()
+        val assets = listOf("甲", "乙", "丙").map { name ->
+            store.putBytes("$name.png", "image/png", byteArrayOf(name.hashCode().toByte())).first
+        }
+        fun img(id: String, asset: dev.ninfenz.mobile.data.Asset) = buildJsonObject {
+            put("id", id); put("type", "image"); put("text", "alt")
+            put("source_refs", JsonArray(listOf(buildJsonObject {
+                put("asset_id", asset.id); put("digest", asset.digest)
+            })))
+        }
+        val blocks = listOf(
+            buildJsonObject { put("id", "b_01"); put("type", "paragraph"); put("text", "正文甲") },
+            img("b_02", assets[0]),
+            img("b_03", assets[1]),
+            img("b_04", assets[2])
+        )
+        val markdown = "# T\n\n正文甲"
+        val result = DraftExport.expandWithPlacement(
+            markdown = markdown,
+            blocks = blocks,
+            store = store,
+            slotByBlock = mapOf(1 to "SLT-02", 2 to "SLT-02", 3 to "SLT-02"),
+            placements = listOf(DraftExport.Placement("SLT-02", start = 0, end = markdown.length))
+        )
+        assertEquals(3, result.inline)
+        val positions = listOf("甲", "乙", "丙").map { result.markdown.indexOf("$it.png") }
+        assertTrue("三张图都应出现：${result.markdown}", positions.all { it >= 0 })
+        assertTrue("应按块顺序：$positions", positions == positions.sorted())
+    }
+
+    @Test
     fun placementsParseSkipsMalformedEntries() {
         val json = buildJsonObject {
             put("placements", JsonArray(listOf(
