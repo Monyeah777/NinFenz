@@ -2232,4 +2232,7 @@
     <string name="trace_import_trace">导入轨迹文件</string>
     <string name="trace_import_failed">无法读取该文件（需要 UTF-8 文本，≤512KB，且不是二进制）</string>
     <string name="trace_import_short">导入</string>
+    <string name="trace_copy">复制结果</string>
+    <string name="trace_share">分享结果</string>
+    <string name="trace_report_no_issues">无问题</string>
 </resources>

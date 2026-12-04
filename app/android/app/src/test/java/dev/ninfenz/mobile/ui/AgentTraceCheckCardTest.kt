@@ -104,6 +104,42 @@ class AgentTraceCheckCardTest {
     }
 
     @Test
+    fun copyAndShareButtonsCallBackOnlyWhenResultExists() {
+        var copied = 0
+        var shared = 0
+        compose.setContent {
+            NfTheme {
+                AgentTraceCheckCard(
+                    planText = "{}",
+                    traceText = "{}",
+                    checking = false,
+                    result = TraceCheckUi(
+                        verdict = "pass",
+                        steps = 1,
+                        ok = 1,
+                        failed = 0,
+                        skipped = 0,
+                        missing = 0,
+                        unexpected = 0,
+                        outOfOrder = 0,
+                        issues = emptyList()
+                    ),
+                    error = null,
+                    onPlanChange = {},
+                    onTraceChange = {},
+                    onCheck = {},
+                    onCopy = { copied++ },
+                    onShare = { shared++ }
+                )
+            }
+        }
+        compose.onNodeWithTag("trace_copy").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("trace_share").assertIsDisplayed().performClick()
+        assertEquals(1, copied)
+        assertEquals(1, shared)
+    }
+
+    @Test
     fun rendersFailVerdictAndIssues() {
         compose.setContent {
             NfTheme {

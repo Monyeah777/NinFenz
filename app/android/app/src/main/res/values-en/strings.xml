@@ -2236,4 +2236,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="trace_import_trace">Import trace file</string>
     <string name="trace_import_failed">Could not read that file (UTF-8 text, ≤512KB, not binary)</string>
     <string name="trace_import_short">Import</string>
+    <string name="trace_copy">Copy result</string>
+    <string name="trace_share">Share result</string>
+    <string name="trace_report_no_issues">No issues</string>
 </resources>

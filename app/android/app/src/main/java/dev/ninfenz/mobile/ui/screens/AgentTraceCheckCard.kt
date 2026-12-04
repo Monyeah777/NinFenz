@@ -24,6 +24,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.share.ShareExporter
+import dev.ninfenz.mobile.data.TraceReportLine
+import dev.ninfenz.mobile.data.TraceReport
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.foundation.layout.Row
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.core.CoreResponse
 import dev.ninfenz.mobile.data.TraceCheckUi
@@ -57,7 +63,9 @@ internal fun AgentTraceCheckCard(
     onTraceChange: (String) -> Unit,
     onCheck: () -> Unit,
     onImportPlan: () -> Unit = {},
-    onImportTrace: () -> Unit = {}
+    onImportTrace: () -> Unit = {},
+    onCopy: () -> Unit = {},
+    onShare: () -> Unit = {}
 ) {
     CardBox(title = stringResource(R.string.trace_title)) {
         Text(
@@ -105,7 +113,9 @@ internal fun AgentTraceCheckCard(
             )
         }
         error?.let { Notice(it, Tone.ERROR) }
-        result?.let { TraceCheckResultBlock(it) }
+        result?.let {
+            TraceCheckResultBlock(it, onCopy = onCopy, onShare = onShare)
+        }
     }
 }
 
@@ -127,7 +137,11 @@ private fun ImportButton(label: String, tag: String, enabled: Boolean, onClick: 
 }
 
 @Composable
-private fun TraceCheckResultBlock(result: TraceCheckUi) {
+private fun TraceCheckResultBlock(
+    result: TraceCheckUi,
+    onCopy: () -> Unit = {},
+    onShare: () -> Unit = {}
+) {
     Text(
         stringResource(if (result.passed) R.string.trace_verdict_pass else R.string.trace_verdict_fail),
         style = NfType.itemTitle,
@@ -171,6 +185,19 @@ private fun TraceCheckResultBlock(result: TraceCheckUi) {
                 modifier = Modifier.testTag("trace_issue_" + index)
             )
         }
+    }    // 复制/分享放在结果块末尾：放在 verdict 同一行会把这行撑到 48dp，640dp 下会把 issues 挤出屏幕。
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+    ) {
+        TextButton(
+            onClick = onCopy,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("trace_copy")
+        ) { Text(stringResource(R.string.trace_copy)) }
+        TextButton(
+            onClick = onShare,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("trace_share")
+        ) { Text(stringResource(R.string.trace_share)) }
     }
 }
 
@@ -187,6 +214,9 @@ internal fun SettingsAgentTraceCard() {
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val reportTitle = stringResource(R.string.trace_title)
+    val report = result?.let { traceReportText(it) }.orEmpty()
     val invalidJson = stringResource(R.string.trace_invalid_json)
     val unreadable = stringResource(R.string.trace_result_unreadable)
     val importFailed = stringResource(R.string.trace_import_failed)
@@ -230,6 +260,14 @@ internal fun SettingsAgentTraceCard() {
         onTraceChange = { traceText = it },
         onImportPlan = { planPicker.launch("*/*") },
         onImportTrace = { tracePicker.launch("*/*") },
+        onCopy = { clipboard.setText(AnnotatedString(report)) },
+        onShare = {
+            ShareExporter.launchChooser(
+                context,
+                ShareExporter.shareTextIntent(report, reportTitle),
+                reportTitle
+            )
+        },
         onCheck = {
             scope.launch {
                 checking = true
@@ -259,6 +297,36 @@ internal fun SettingsAgentTraceCard() {
             }
         }
     )
+}
+
+/** 把结构化报告行拼成可复制/可分享的纯文本；文案全部走字符串资源。 */
+@Composable
+private fun traceReportText(result: TraceCheckUi): String {
+    val verdict = stringResource(
+        if (result.passed) R.string.trace_verdict_pass else R.string.trace_verdict_fail
+    )
+    val noIssues = stringResource(R.string.trace_report_no_issues)
+    val body = TraceReport.lines(result).mapNotNull { line ->
+        when (line) {
+            is TraceReportLine.Verdict -> verdict
+            is TraceReportLine.Counts -> stringResource(
+                R.string.trace_summary,
+                line.steps,
+                line.ok,
+                line.failed,
+                line.skipped,
+                line.missing,
+                line.unexpected,
+                line.outOfOrder
+            )
+            is TraceReportLine.Issue -> {
+                val head = if (line.stepId.isNullOrBlank()) line.code else line.code + " · " + line.stepId
+                head + " · " + line.message
+            }
+            TraceReportLine.NoIssues -> noIssues
+        }
+    }
+    return body.joinToString("\n")
 }
 
 private fun parseObject(text: String): JsonObject? =
