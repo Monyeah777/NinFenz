@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.core.CoreBridge
 import dev.ninfenz.mobile.core.CoreResponse
@@ -25,6 +26,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -109,6 +111,36 @@ class ExportCenterScreenTest {
         compose.onAllNodesWithText("重导").onFirst().performScrollTo().performClick()
         compose.waitUntil(20_000) { bridge.calls == 2 }
         assertEquals(2, bridge.calls)
+    }
+
+    @Test
+    fun packageFieldsWriteSidecarOnExport() {
+        val (dir, bridge) = fixture()
+        val center = ExportCenter(dir, bridge, now = { 42L })
+        val drafts = center.drafts()
+        compose.setContent {
+            NfTheme {
+                ExportCenterScreen(
+                    filesDir = dir,
+                    onBack = {},
+                    center = center,
+                    draftsOverride = drafts
+                )
+            }
+        }
+        compose.onNodeWithTag("export_package_toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("export_package_name").performScrollTo()
+            .performTextInput("交付包名")
+        compose.onNodeWithText("选择草稿").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("导出草稿 · 1").performClick()
+        compose.onNodeWithText("导出").performScrollTo().performClick()
+        compose.waitUntil(20_000) {
+            java.io.File(dir, "exports").walk().any { it.isFile && it.name == "package.json" }
+        }
+        val sidecar = java.io.File(dir, "exports").walk()
+            .first { it.isFile && it.name == "package.json" }
+        assertTrue(sidecar.readText().contains("交付包名"))
     }
 
     @Test

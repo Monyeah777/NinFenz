@@ -2076,6 +2076,13 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="export_center_artifact">%1$s · %2$s</string>
     <string name="export_center_platform">Handled on-device: %1$s</string>
     <string name="export_center_manifest">Manifest: %1$s</string>
+    <string name="export_package_title">Package info (name / cover / metadata)</string>
+    <string name="export_package_name">Package name (used for file names)</string>
+    <string name="export_package_author">Author</string>
+    <string name="export_package_desc">Description</string>
+    <string name="export_package_cover">Cover</string>
+    <string name="export_package_no_cover">No cover</string>
+    <string name="export_package_hint">The name overrides file names for this export; the cover is copied from assets; metadata is written to package.json.</string>
     <string name="export_center_history">Export history</string>
     <string name="export_center_history_empty">No exports yet</string>
     <string name="export_center_history_ok">Succeeded</string>

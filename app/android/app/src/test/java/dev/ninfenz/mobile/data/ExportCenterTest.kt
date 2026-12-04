@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
@@ -20,10 +21,12 @@ private class ExportFakeBridge : CoreBridge {
     override val backendName = "fake"
     override fun abiVersion() = "nf-app-core/1"
     var calls = 0
+    var lastPayload: JsonObject? = null
 
     override suspend fun call(op: String, payload: JsonObject): CoreResponse {
         if (op != "export-preset") return CoreResponse.failure("NF-E-003", "unexpected $op", "fix")
         calls++
+        lastPayload = payload
         val outDir = File(payload["out_dir"]!!.jsonPrimitive.content)
         outDir.mkdirs()
         File(outDir, "result.md").writeText("# 导出结果\n")
@@ -91,6 +94,26 @@ class ExportCenterTest {
         assertEquals("docx", failedRow.format)
         assertEquals("字体缺失", failedRow.message)
         assertEquals("d_mine", failedRow.draftId)
+    }
+
+    @Test
+    fun packageNameOverridesTitleAndWritesSidecar() = runBlocking {
+        val (dir, bridge, center) = fixture()
+        center.run(
+            "d_mine",
+            "longform",
+            ExportPackage(name = "交付包", author = "作者", description = "描述")
+        )
+        val title = ((bridge.lastPayload!!["draft"] as JsonObject)["title"]!!)
+            .jsonPrimitive.content
+        assertEquals("交付包", title)
+        val sidecar = java.io.File(dir, "exports").walk()
+            .firstOrNull { it.isFile && it.name == "package.json" }
+        assertNotNull(sidecar)
+        val json = kotlinx.serialization.json.Json
+            .parseToJsonElement(sidecar!!.readText()).jsonObject
+        assertEquals("交付包", json["name"]!!.jsonPrimitive.content)
+        assertEquals("作者", json["author"]!!.jsonPrimitive.content)
     }
 
     @Test

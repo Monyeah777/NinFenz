@@ -82,7 +82,11 @@ class ExportCenter(
     fun clearHistory(): Boolean = ExportHistoryStore(filesDir).clear()
 
     /** 导出一次；成功/失败格式都写历史，返回运行结果与错误文案。 */
-    suspend fun run(draftId: String, preset: String): Pair<ExportRun?, String?> {
+    suspend fun run(
+        draftId: String,
+        preset: String,
+        pkg: ExportPackage? = null
+    ): Pair<ExportRun?, String?> {
         if (preset !in PRESETS) return Pair(null, "未知交付预设：$preset（longform/report/course）")
         val store = DraftStore(filesDir, bridge)
         val draft = store.load(draftId) ?: return Pair(null, "草稿不存在：$draftId")
@@ -90,9 +94,11 @@ class ExportCenter(
         // C7：导出中心也留任务记录，并用 job_id 把文件记录挂到这次任务上（两源可合并）。
         val jobId = recorder.start(draftId, now())
         return try {
-            val result = store.exportPreset(draft, preset, outDir)
+            val exportDraft = pkg?.let { ExportPackageWriter.applyTitle(draft, it) } ?: draft
+            val result = store.exportPreset(exportDraft, preset, outDir)
             val run = ExportRun.parse(result, draftId, preset)
             record(run, outDir, jobId)
+            pkg?.let { ExportPackageWriter.write(filesDir, outDir, it, preset) }
             val firstArtifact = run.artifacts
                 .firstOrNull { it.status == "ok" && it.files.isNotEmpty() }
                 ?.files?.firstOrNull()

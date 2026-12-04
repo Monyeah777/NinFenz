@@ -2072,6 +2072,13 @@
     <string name="export_center_artifact">%1$s · %2$s</string>
     <string name="export_center_platform">端上导出器负责：%1$s</string>
     <string name="export_center_manifest">manifest：%1$s</string>
+    <string name="export_package_title">包信息（命名 / 封面 / 元数据）</string>
+    <string name="export_package_name">交付包名（用于文件名）</string>
+    <string name="export_package_author">作者</string>
+    <string name="export_package_desc">描述</string>
+    <string name="export_package_cover">封面</string>
+    <string name="export_package_no_cover">无封面</string>
+    <string name="export_package_hint">命名会覆盖本次导出的文件名；封面从素材库复制到包目录；元数据写入 package.json。</string>
     <string name="export_center_history">导出历史</string>
     <string name="export_center_history_empty">还没有导出记录</string>
     <string name="export_center_history_ok">成功</string>

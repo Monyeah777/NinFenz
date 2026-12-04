@@ -14,6 +14,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,6 +74,12 @@ fun ExportCenterScreen(
     var history by remember { mutableStateOf<List<ExportHistoryStore.Entry>>(emptyList()) }
     var jobList by remember { mutableStateOf(recentExports) }
     var showAll by remember { mutableStateOf(false) }
+    var pkg by remember { mutableStateOf(dev.ninfenz.mobile.data.ExportPackage()) }
+    var showPackage by remember { mutableStateOf(false) }
+    var imageAssets by remember {
+        mutableStateOf(emptyList<dev.ninfenz.mobile.data.Asset>())
+    }
+    var coverMenu by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -83,6 +90,9 @@ fun ExportCenterScreen(
             drafts = withContext(Dispatchers.IO) { ops.drafts() }
         }
         history = withContext(Dispatchers.IO) { ops.history() }
+        imageAssets = withContext(Dispatchers.IO) {
+            dev.ninfenz.mobile.data.AssetStore(filesDir).list().filter { it.kind == "image" }
+        }
         if (recentExports.isEmpty()) {
             jobList = withContext(Dispatchers.IO) { ops.jobs() }
         }
@@ -120,7 +130,8 @@ fun ExportCenterScreen(
             busy = true
             error = null
             notice = null
-            val (result, failed) = ops.run(draft.id, preset)
+            val image = pkg.takeIf { !it.isEmpty }
+            val (result, failed) = ops.run(draft.id, preset, image)
             run = result
             error = failed
             if (result != null) {
@@ -170,6 +181,72 @@ fun ExportCenterScreen(
                 }
             }
 
+            TextButton(
+                onClick = { showPackage = !showPackage },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("export_package_toggle")
+            ) {
+                Text(
+                    if (showPackage) {
+                        stringResource(R.string.ai_settings_close)
+                    } else {
+                        stringResource(R.string.export_package_title)
+                    }
+                )
+            }
+            if (showPackage) {
+                CardBox(title = stringResource(R.string.export_package_title)) {
+                    OutlinedTextField(
+                        value = pkg.name,
+                        onValueChange = { pkg = pkg.copy(name = it) },
+                        label = { Text(stringResource(R.string.export_package_name)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("export_package_name")
+                    )
+                    OutlinedTextField(
+                        value = pkg.author,
+                        onValueChange = { pkg = pkg.copy(author = it) },
+                        label = { Text(stringResource(R.string.export_package_author)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("export_package_author")
+                    )
+                    OutlinedTextField(
+                        value = pkg.description,
+                        onValueChange = { pkg = pkg.copy(description = it) },
+                        label = { Text(stringResource(R.string.export_package_desc)) },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth().testTag("export_package_desc")
+                    )
+                    Box {
+                        TextButton(
+                            onClick = { coverMenu = true },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("export_package_cover")
+                        ) {
+                            val coverName = imageAssets.firstOrNull { it.id == pkg.coverAssetId }?.name
+                            Text(
+                                stringResource(R.string.export_package_cover) + "：" +
+                                    (coverName ?: stringResource(R.string.export_package_no_cover))
+                            )
+                        }
+                        DropdownMenu(expanded = coverMenu, onDismissRequest = { coverMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.export_package_no_cover)) },
+                                onClick = { coverMenu = false; pkg = pkg.copy(coverAssetId = null) }
+                            )
+                            imageAssets.forEach { asset ->
+                                DropdownMenuItem(
+                                    text = { Text(asset.name) },
+                                    onClick = { coverMenu = false; pkg = pkg.copy(coverAssetId = asset.id) }
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.export_package_hint),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             Button(
                 enabled = !busy && selected != null,
                 onClick = { runExport() },
