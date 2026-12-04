@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.CapturedSelection
+import dev.ninfenz.mobile.data.MarkdownTable
 import dev.ninfenz.mobile.data.EditorSaveState
 import dev.ninfenz.mobile.data.EditorState
 import dev.ninfenz.mobile.data.blockId
@@ -122,6 +123,7 @@ fun BlockEditorScreen(
     seriesPane: @Composable () -> Unit = {},
     onRewriteRequest: (String) -> Unit = {},
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
+    onPickImage: (String) -> Unit = {},
     scrollToBlockId: String? = null,
     onScrollConsumed: () -> Unit = {}
 ) {
@@ -279,7 +281,8 @@ fun BlockEditorScreen(
                     onTextChange = onTextChange,
                     onBeginEdit = onBeginEdit,
                     onEndEdit = onEndEdit,
-                    onSelectionCaptured = onSelectionCaptured
+                    onSelectionCaptured = onSelectionCaptured,
+                    onPickImage = onPickImage
                 )
             }
             item {
@@ -346,7 +349,8 @@ private fun BlockRow(
     onTextChange: (String, String) -> Unit,
     onBeginEdit: (String) -> Unit,
     onEndEdit: () -> Unit,
-    onSelectionCaptured: (CapturedSelection) -> Unit = {}
+    onSelectionCaptured: (CapturedSelection) -> Unit = {},
+    onPickImage: (String) -> Unit = {}
 ) {
     val id = block.blockId()
     val type = block.type()
@@ -454,6 +458,12 @@ private fun BlockRow(
                     .padding(vertical = NfSpacing.s)
                     .semantics { contentDescription = dividerLabel }
             )
+        } else if (type == "table" && MarkdownTable.parse(text) != null) {
+            val grid = MarkdownTable.parse(text)!!
+            TableBlockEditor(
+                grid = grid,
+                onChange = { next -> onTextChange(id, MarkdownTable.render(next)) }
+            )
         } else {
             Box {
                 val hint = when (type) {
@@ -509,6 +519,19 @@ private fun BlockRow(
                         )
                     }
                 }
+            }
+            if (type == "image") {
+                TextButton(
+                    onClick = { onPickImage(id) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("image_pick_$id")
+                ) { Text(stringResource(R.string.image_pick)) }
+            }
+            if (type == "table") {
+                Text(
+                    stringResource(R.string.table_fallback_hint),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

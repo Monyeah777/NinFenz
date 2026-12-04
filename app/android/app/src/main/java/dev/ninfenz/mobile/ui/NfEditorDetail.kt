@@ -191,6 +191,7 @@ internal fun NfEditorDetail(
     var assetList by remember { mutableStateOf(emptyList<Asset>()) }
     var assetNotice by remember { mutableStateOf<String?>(null) }
     var assetError by remember { mutableStateOf<String?>(null) }
+    var imageTargetBlock by remember { mutableStateOf<String?>(null) }
     val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetContent()
     ) { uri ->
@@ -273,6 +274,10 @@ internal fun NfEditorDetail(
             onTextChange = { id, text -> session.setText(id, text) },
             onBeginEdit = { id -> session.beginTextEdit(id) },
             onEndEdit = { session.endTextEdit() },
+            onPickImage = { blockId ->
+                imageTargetBlock = blockId
+                pane = EditorPane.ASSETS
+            },
             pane = pane,
             onRewriteRequest = { blockId ->
                 suggestPreset = blockId
@@ -508,20 +513,38 @@ internal fun NfEditorDetail(
                     },
                     onInsert = { asset ->
                         scope.launch {
+                            val target = imageTargetBlock
                             val failed = if (asset.kind == "image") {
-                                session.insertImageAssetBlock(asset, asset.name)
+                                if (target != null) {
+                                    session.replaceImageAssetBlock(target, asset, asset.name)
+                                } else {
+                                    session.insertImageAssetBlock(asset, asset.name)
+                                }
                             } else {
                                 val text = withContext(Dispatchers.IO) { assetStore.text(asset.id) }.orEmpty()
                                 session.insertAssetBlock(asset, text)
                             }
                             assetError = failed
+                            if (failed == null && target != null && asset.kind == "image") {
+                                imageTargetBlock = null
+                                pane = EditorPane.BODY
+                            }
                             assetNotice = if (failed == null) {
-                                context.getString(R.string.assets_inserted, asset.name)
+                                context.getString(
+                                    if (target != null && asset.kind == "image") {
+                                        R.string.assets_replace_done
+                                    } else {
+                                        R.string.assets_inserted
+                                    },
+                                    asset.name
+                                )
                             } else {
                                 null
                             }
                         }
                     },
+                    replaceTarget = imageTargetBlock,
+                    onCancelReplace = { imageTargetBlock = null },
                     onPickImage = { imagePicker.launch("image/*") },
                     onEmbedImage = { asset ->
                         scope.launch {

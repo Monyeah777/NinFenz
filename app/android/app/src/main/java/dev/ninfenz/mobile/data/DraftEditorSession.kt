@@ -677,6 +677,32 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
+    /**
+     * A4 图片块专用控件：把已有 image 块的图片来源换成选定素材（text=alt，source_refs 指回新素材）。
+     * 走撤销栈与自动保存；块不存在/不是 image 块都明确报错，不静默改别的块。
+     */
+    suspend fun replaceImageAssetBlock(blockId: String, asset: Asset, alt: String): String? = try {
+        val blocks = blockListOf(draft)
+        val pos = blocks.indexOfFirst { it.blockId() == blockId }
+        if (pos < 0) error("块不存在：$blockId")
+        if (blocks[pos].type() != "image") error("目标块不是图片块：$blockId")
+        val updated = JsonObject(
+            blocks[pos].toMutableMap().apply {
+                this["text"] = JsonPrimitive(alt.ifBlank { asset.name })
+                this["source_refs"] = JsonArray(listOf(buildJsonObject {
+                    put("asset_id", asset.id)
+                    put("digest", asset.digest)
+                }))
+            }
+        )
+        pushUndo(draft)
+        val next = blocks.toMutableList().apply { this[pos] = updated }
+        replaceBlocks(next)
+        null
+    } catch (t: Throwable) {
+        t.message ?: t.javaClass.simpleName
+    }
+
     /** C10 引导：把问题卡给出的开头作为一段正文追加到末尾。 */
     suspend fun insertGuidedText(text: String): String? = try {
         insertHumanBlock(buildJsonObject {

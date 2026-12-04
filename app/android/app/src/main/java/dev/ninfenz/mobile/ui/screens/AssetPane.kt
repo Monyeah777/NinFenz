@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -43,7 +44,9 @@ internal fun AssetPane(
     isReferenced: (Asset) -> Boolean = { false },
     onSetTags: (Asset, List<String>) -> Unit = { _, _ -> },
     onPickImage: () -> Unit = {},
-    onEmbedImage: (Asset) -> Unit = {}
+    onEmbedImage: (Asset) -> Unit = {},
+    replaceTarget: String? = null,
+    onCancelReplace: () -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<Asset?>(null) }
@@ -58,6 +61,19 @@ internal fun AssetPane(
         verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
     ) {
         Text(stringResource(R.string.assets_hint), style = NfType.meta)
+        if (replaceTarget != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.assets_replace_hint, replaceTarget),
+                    style = NfType.meta,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(
+                    onClick = onCancelReplace,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("asset_replace_cancel")
+                ) { Text(stringResource(R.string.assets_replace_cancel)) }
+            }
+        }
         OutlinedTextField(
             value = query,
             onValueChange = { query = it; onSearch(it) },
