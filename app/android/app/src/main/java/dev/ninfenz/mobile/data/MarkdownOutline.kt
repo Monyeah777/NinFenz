@@ -7,6 +7,13 @@ package dev.ninfenz.mobile.data
 sealed interface MarkdownElement {
     data class Single(val block: PdfMarkdown.Block) : MarkdownElement
     data class Table(val rows: List<PdfMarkdown.Block>) : MarkdownElement
+
+    /** 连续的多行围栏块（math/mermaid）要合成一个源文本再渲染。 */
+    data class Fenced(val kind: Kind, val blocks: List<PdfMarkdown.Block>) : MarkdownElement {
+        enum class Kind { MATH, DIAGRAM }
+
+        val text: String get() = blocks.joinToString("\n") { it.text }
+    }
 }
 
 object MarkdownOutline {
@@ -18,7 +25,15 @@ object MarkdownOutline {
         var i = 0
         while (i < blocks.size) {
             val block = blocks[i]
-            if (block.table) {
+            if (block.math || block.diagram) {
+                val kind = if (block.math) MarkdownElement.Fenced.Kind.MATH else MarkdownElement.Fenced.Kind.DIAGRAM
+                val same = mutableListOf<PdfMarkdown.Block>()
+                while (i < blocks.size && blocks[i].math == block.math && blocks[i].diagram == block.diagram) {
+                    same += blocks[i]
+                    i++
+                }
+                out += MarkdownElement.Fenced(kind, same)
+            } else if (block.table) {
                 val rows = mutableListOf<PdfMarkdown.Block>()
                 while (i < blocks.size && blocks[i].table) {
                     rows += blocks[i]

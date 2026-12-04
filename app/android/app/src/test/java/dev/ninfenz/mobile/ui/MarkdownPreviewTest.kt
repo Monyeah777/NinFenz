@@ -3,6 +3,7 @@ package dev.ninfenz.mobile.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import dev.ninfenz.mobile.ui.components.MarkdownPreview
 import dev.ninfenz.mobile.ui.theme.NfTheme
@@ -38,9 +39,10 @@ class MarkdownPreviewTest {
                 )
             }
         }
-        compose.onNodeWithText("E=mc^2").assertIsDisplayed()
-        compose.onNodeWithText("graph TD").assertIsDisplayed()
-        compose.onNodeWithText("A-->B").assertIsDisplayed()
+        // A11：数学/图表现在走自研渲染器（Canvas），语义上仍保留源文本。
+        compose.onNodeWithTag("math_formula").assertExists()
+        compose.onNodeWithContentDescription("E=mc^2").assertExists()
+        compose.onNodeWithTag("diagram_canvas").assertExists()
     }
 
     @Test
