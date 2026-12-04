@@ -1,5 +1,6 @@
 //! Op 分派与请求/响应公共工具。
 
+pub mod agent_trace;
 pub mod assemble;
 pub mod ccos;
 pub mod draft;
@@ -220,6 +221,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "draft-merge" => production::draft_merge(req),
         "quality-lite" => production::quality_lite(req),
         "fulltext-search" => search::fulltext_search(req),
+        "agent-trace-check" => agent_trace::agent_trace_check(req),
         "reader-render" => production::reader_render(req),
         "series-plan" => production::series_plan(req),
         "export-preset" => production::export_preset(req),

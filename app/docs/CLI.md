@@ -48,6 +48,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `quality-lite` | `draft`: nf-draft/1, `style?`: nf-style/1 | `nf-quality-lite/1`（可读性/重复/术语/结构；blocking 恒 false） | 草稿/风格非法 → 3；只建议不阻断导出 |
 | `reader-render` | `draft`: nf-draft/1 | `nf-reader/1`（目录+块+统计；只读） | 草稿非法 → 3 |
 | `fulltext-search` | `documents[]`（`{id,title?,text?}`）, `query?`, `limit?` | `nf-search/1`（AND 语义；中文按二元组；title 权重 2；snippet 首命中前后各 30 字） | documents 非数组/元素非对象/缺 id → 2（NF-E-003） |
+| `agent-trace-check` | `plan`（`nf-agent-plan/1`）, `trace`（`nf-agent-trace/1`） | `nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue） | plan_digest 与计划摘要不一致 → 3（NF-E-002）；trace 不合 schema → 3（NF-E-002） |
 | `series-plan` | `title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`） | `nf-series/1`（jobs 全 queued；只产计划不执行） | 空/超 1000 条/values 非字符串 → 2（NF-E-003） |
 | `export-preset` | `draft`: nf-draft/1, `preset?`: longform/report/course, `out_dir` | `{schema:nf-export-preset/1, preset, files[], platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform） | 未知预设/空装配 → 2；草稿非法 → 3；单格式失败逐项记 failed 不中断 |
 | `quick-assemble` | `draft`: nf-draft/1, `inputs?`: {slot: str}（覆盖按块直填；未知槽位 → 2） | `{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎） | 草稿/投影/装配失败 → 1/2/3 |

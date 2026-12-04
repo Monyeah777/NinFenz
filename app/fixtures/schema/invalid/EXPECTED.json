@@ -1182,6 +1182,20 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-agent-trace/inv-extra-field.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-trace",
+      "violated": "additionalProperties false（不接受 debug 字段）"
+    },
+    "invalid/nf-agent-trace/inv-bad-status.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-trace",
+      "violated": "status 只能是 ok/failed/skipped"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-agent-trace.schema.json",
+  "title": "NF Agent 执行轨迹（nf-agent-trace/1）",
+  "description": "白箱 Agent 的一次执行轨迹：绑定计划摘要，逐事件记录 step 的成败与时间。轨迹只描述「发生了什么」，合法性由 agent-trace-check 判定（step 是否存在/重复/乱序/缺失）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "plan_digest", "events"],
+  "properties": {
+    "schema": { "const": "nf-agent-trace/1" },
+    "plan_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "tool", "status", "at"],
+      "properties": {
+        "step_id": { "type": "string", "pattern": "^s[0-9]{1,3}$" },
+        "tool": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["ok", "failed", "skipped"] },
+        "at": { "type": "integer", "minimum": 0 },
+        "error": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
