@@ -22,6 +22,53 @@ class QualityPaneTest {
     val compose = createComposeRule()
 
     @Test
+    fun staleMarkerShowsAndRechecks() {
+        var checks = 0
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = emptyList(),
+                    selected = null,
+                    issues = emptyList(),
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onSelect = {},
+                    onCheck = { checks++ },
+                    onSaveStyle = {},
+                    stale = true
+                )
+            }
+        }
+        compose.onNodeWithTag("quality_stale").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("正文已变更，结果可能过期").assertIsDisplayed()
+        compose.onNodeWithTag("quality_recheck").performScrollTo().performClick()
+        assertEquals(1, checks)
+    }
+
+    @Test
+    fun freshResultShowsNoStaleMarker() {
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = emptyList(),
+                    selected = null,
+                    issues = emptyList(),
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onSelect = {},
+                    onCheck = {},
+                    onSaveStyle = {},
+                    stale = false
+                )
+            }
+        }
+        compose.onNodeWithText("正文已变更，结果可能过期").assertDoesNotExist()
+        compose.onNodeWithTag("quality_recheck").assertDoesNotExist()
+    }
+
+    @Test
     fun autoFixButtonCallsBack() {
         var fixed = 0
         compose.setContent {

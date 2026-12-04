@@ -2196,4 +2196,6 @@
     <string name="library_set_cover">设为封面</string>
     <string name="library_clear_cover">清除封面</string>
     <string name="series_job_artifacts">产物 %1$d 个（%2$s）</string>
+    <string name="quality_stale">正文已变更，结果可能过期</string>
+    <string name="quality_recheck">重新检查</string>
 </resources>

@@ -104,6 +104,8 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
     var selectedStyle by remember { mutableStateOf<StyleProfile?>(null) }
     var qualityIssues by remember { mutableStateOf(emptyList<QualityIssue>()) }
     var qualityBusy by remember { mutableStateOf(false) }
+    // B7：记录「上次检查时的正文块」；与当前块内容比较即知结果是否过期。
+    var qualityCheckedBlocks by remember { mutableStateOf<List<kotlinx.serialization.json.JsonObject>?>(null) }
     var qualityError by remember { mutableStateOf<String?>(null) }
     var qualityNotice by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
@@ -185,6 +187,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
             val (issues, failed) = session.qualityCheck(selectedStyle)
             qualityIssues = issues
             qualityError = failed
+            qualityCheckedBlocks = session.state.value?.blocks
             qualityBusy = false
         }
     }
@@ -714,6 +717,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                     selected = selectedStyle,
                     issues = qualityIssues,
                     busy = qualityBusy,
+                    stale = qualityCheckedBlocks != null && qualityCheckedBlocks != current?.blocks,
                     error = qualityError,
                     notice = qualityNotice,
                     onSelect = { selectedStyle = it },
@@ -725,6 +729,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                             val (issues, failed) = session.qualityCheck(selectedStyle)
                             qualityIssues = issues
                             qualityError = failed
+                            qualityCheckedBlocks = session.state.value?.blocks
                             qualityBusy = false
                         }
                     },
@@ -746,6 +751,7 @@ internal fun NfEditorDetail(host: NfShellHost, draftId: String) {
                                 val (issues, failed) = session.qualityCheck(selectedStyle)
                                 qualityIssues = issues
                                 qualityError = failed
+                                qualityCheckedBlocks = session.state.value?.blocks
                             }
                         }
                     },

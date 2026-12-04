@@ -2200,4 +2200,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="library_set_cover">Set cover</string>
     <string name="library_clear_cover">Clear cover</string>
     <string name="series_job_artifacts">%1$d artifact(s) (%2$s)</string>
+    <string name="quality_stale">Draft changed since the last check</string>
+    <string name="quality_recheck">Check again</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -53,7 +54,8 @@ internal fun QualityPane(
     onCheck: () -> Unit,
     onSaveStyle: (StyleProfile) -> Unit,
     onJump: (String) -> Unit = {},
-    onAutoFix: () -> Unit = {}
+    onAutoFix: () -> Unit = {},
+    stale: Boolean = false
 ) {
     var styleMenu by remember { mutableStateOf(false) }
     var name by remember(selected) { mutableStateOf(selected?.name.orEmpty()) }
@@ -112,6 +114,24 @@ internal fun QualityPane(
         if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp))
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
+        if (stale) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().testTag("quality_stale")
+            ) {
+                Text(
+                    stringResource(R.string.quality_stale),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(
+                    onClick = onCheck,
+                    enabled = !busy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("quality_recheck")
+                ) { Text(stringResource(R.string.quality_recheck)) }
+            }
+        }
         if (issues.isEmpty()) {
             Text(
                 stringResource(R.string.quality_empty),
