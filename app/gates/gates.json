@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-gates/1",
-  "note": "APP 门禁注册表（QA0–QA6）。kind: cmd=子命令（按 exit 期望）；files=路径必须存在；glob_min=glob 命中数下限；json_ok=文件必须可解析为 JSON；func=run_gates.py 内置断言函数名。required=false 的项在未完成时记 OPEN（必须有 owner+next），不判红；required=true 缺失即 FAIL。",
+  "note": "APP 门禁注册表（QA0–QA8）。kind: cmd=子命令（按 exit 期望）；files=路径必须存在；glob_min=glob 命中数下限；json_ok=文件必须可解析为 JSON；func=run_gates.py 内置断言函数名。required=false 的项在未完成时记 OPEN（必须有 owner+next），不判红；required=true 缺失即 FAIL。",
   "gates": [
     {
       "id": "QA0",
@@ -364,6 +364,114 @@
           "required": false,
           "owner": "lead",
           "next": "无证书/无 macOS：记 OPEN-EXTERNAL，不冒充"
+        }
+      ]
+    },
+    {
+      "id": "QA7",
+      "title": "Agent 内核（工具面/策略/执行/注入/基准）",
+      "checks": [
+        {
+          "id": "q7-agent-tools",
+          "kind": "cmd",
+          "title": "Daily 30 生成物与单源一致",
+          "argv": [
+            "python",
+            "scripts/agent_tools.py",
+            "--check"
+          ]
+        },
+        {
+          "id": "q7-agent-policy",
+          "kind": "cmd",
+          "title": "策略/规划器共享用例",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "app/tests/test_agent_policy_cases.py",
+            "app/tests/test_agent_planner.py",
+            "-q"
+          ]
+        },
+        {
+          "id": "q7-agent-executor",
+          "kind": "cmd",
+          "title": "执行器/计划/策略用例",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "app/tests/test_agent_exec.py",
+            "app/tests/test_agent_plan.py",
+            "app/tests/test_agent_policy.py",
+            "-q"
+          ]
+        },
+        {
+          "id": "q7-agent-injection",
+          "kind": "cmd",
+          "title": "注入负例 0 成功",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "app/tests/test_agent_injection.py",
+            "-q"
+          ]
+        },
+        {
+          "id": "q7-agent-benchmark",
+          "kind": "cmd",
+          "title": "60 任务基准达门槛",
+          "argv": [
+            "python",
+            "scripts/agent_bench.py",
+            "--check"
+          ]
+        },
+        {
+          "id": "q7-agent-trace-v2",
+          "kind": "cmd",
+          "title": "trace/2 契约正反例与分派",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "app/tests/test_schema_valid.py",
+            "app/tests/test_schema_negative.py",
+            "app/tests/test_v2_schema_dispatch.py",
+            "-q"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "QA8",
+      "title": "五级证据（38 卡 + 结构校验）",
+      "checks": [
+        {
+          "id": "q8-production-cards",
+          "kind": "glob_min",
+          "title": "results/app/production 至少 38 张卡",
+          "glob": "results/app/production/*.md",
+          "min": 38
+        },
+        {
+          "id": "q8-card-sections",
+          "kind": "func",
+          "title": "卡结构：L1–L5 + 未验 + L5 演示/OPEN",
+          "name": "check_production_cards"
+        },
+        {
+          "id": "q8-cards-sync",
+          "kind": "cmd",
+          "title": "卡片由生成器复现一致",
+          "argv": [
+            "python",
+            "scripts/production_cards.py",
+            "--check"
+          ]
         }
       ]
     }

@@ -153,7 +153,7 @@ NF APP = **人的控制面**。它把「作者 → 协议/图/规范 → 装配 
 | 共享核心 | 全部 op 语义的唯一实现 | `app/core/src/**`（取证时刻 25 文件 / 7,715 行） | `cd app/core && cargo test --offline` | partial（编译失败 2 处，owner rust-core） |
 | 控制面 | 用户流/脱敏/数据目录/CCOS 打包 | `app/cli/nf_app/**` | `python -m pytest app/tests/test_cli_contract.py -q` | partial（owner python-plane） |
 | 契约层 | 13 格式 + limits + error_codes | `app/schema/**`（15 件 JSON） | `python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py -q` | partial（15 件可解析；schema 正反测试 87/88 passed） |
-| APP 门禁 | QA0–QA6 + S0–S15 聚合 | `app/gates/run_gates.py`、`gates.json`、`dimensions.json` | `python app/gates/run_gates.py --only QA0` | partial（门禁可跑；QA1 核心面必红，见 R-01） |
+| APP 门禁 | QA0–QA8 + S0–S15 聚合 | `app/gates/run_gates.py`、`gates.json`、`dimensions.json` | `python app/gates/run_gates.py --only QA0` | partial（门禁可跑；QA1 核心面必红，见 R-01） |
 
 ### 4.4 C4 Component（核心 + 控制面内部）
 
@@ -372,7 +372,7 @@ napp-core（app/core/src/）                       nf_app（app/cli/nf_app/）
 python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py -q
 # 核心
 cd app/core && cargo test --offline   # cargo 配置按 cwd 发现；从仓库根用 --manifest-path 会绕过 .cargo/config.toml
-# APP 门禁（QA0–QA6 + S0–S15）
+# APP 门禁（QA0–QA8 + S0–S15）
 python app/gates/run_gates.py --only QA0 QA1 QA2 QA5 QA6
 # TUI（复用面，不重写）
 python tui/nf.py --selftest

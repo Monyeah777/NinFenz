@@ -16,7 +16,7 @@ app/
   desktop/     # Compose Multiplatform NF Studio（完整作者/Graph/DSL/Pack/评审/打印/TUI 集成）
   tests/       # pytest：schema/契约/安全负例/golden/E2E 首闭环
   fixtures/    # schema 正反样例 / sample-pack / golden
-  gates/       # QA0–QA6 + S0–S15 自审计（机器门禁）
+  gates/       # QA0–QA8 + S0–S15 自审计（机器门禁）
   scripts/     # Android/Desktop 构建、Windows MSIX、macOS 公证、发布清单
   results/     # APP 侧证据（GATES.json / SELF_AUDIT.json / TOOLCHAIN.md）
 results/app/   # 基线 / 结果 / DoD（与仓库 results/ 同级登记）
@@ -31,7 +31,7 @@ python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.p
 cd app/core && cargo test
 # 控制面 + 首闭环
 python -m pytest app/tests -q
-# APP 门禁（QA0–QA6 + S0–S15 聚合）
+# APP 门禁（QA0–QA8 + S0–S15 聚合）
 python app/gates/run_gates.py
 # TUI（既有，不重写）
 python tui/nf.py --selftest

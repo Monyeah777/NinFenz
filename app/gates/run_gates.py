@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NF APP 门禁（QA0–QA6 + S0–S15 自审计）——APP 侧的唯一机检入口。
+"""NF APP 门禁（QA0–QA8 + S0–S15 自审计）——APP 侧的唯一机检入口。
 
 设计纪律（与仓库 verify.sh 同一套）：
 - **判据只增不减**：gates.json 里的 check id 一旦入册不得删除（改口径要写进文档并保留旧 id）。
@@ -135,6 +135,31 @@ def check_encoding() -> tuple:
     return (not bad, "坏件 %d" % len(bad), bad[:20])
 
 
+
+def check_production_cards() -> tuple:
+    """QA8：38 张五级证据卡结构 + L1–L5 齐全 + L5 有演示/OPEN + 不写 TODO。"""
+    prod = ROOT / "results" / "app" / "production"
+    files = sorted(prod.glob("*.md")) if prod.is_dir() else []
+    missing = ["## L1 基础", "## L2 借鉴", "## L3 工业级", "## L4 创新", "## L5 演示点", "## 未验（作者）"]
+    bad: list[str] = []
+    if len(files) != 38:
+        bad.append("卡片数 %d（应为 38）" % len(files))
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        for head in missing:
+            if head not in text:
+                bad.append("%s 缺 %s" % (path.name, head))
+        if "## L5 演示点" in text:
+            l5 = text.split("## L5 演示点", 1)[1].split("## ", 1)[0]
+            if "演示" not in l5 and "OPEN" not in l5:
+                bad.append("%s：L5 既无演示也无 OPEN" % path.name)
+        if "TODO" in text:
+            bad.append("%s：含 TODO" % path.name)
+        l1 = text.split("## L1 基础", 1)[1].split("## L2", 1)[0]
+        if l1.count("\n- ") < 3:
+            bad.append("%s：L1 证据少于 3 条" % path.name)
+    return (not bad, "卡片 %d/38，问题 %d" % (len(files), len(bad)), bad[:20])
+
 def check_no_machine_paths() -> tuple:
     """app/{schema,core,cli,tests,fixtures,gates} 不得硬编码本机绝对路径/用户名。"""
     pats = re.compile(r"C:\\Users|C:/Users|D:\\NinFenz|D:/NinFenz|D:\\tmp|/d/NinFenz|mon_7")
@@ -203,7 +228,8 @@ def _registry_checks(reg: dict, only: list[str]) -> tuple[list[dict], list[dict]
                         r["detail"] = "exit=%d（期望 %d），日志 %s" % (code, chk.get("expect_exit", 0), log)
                 elif chk["kind"] == "func":
                     fn = {"check_encoding": check_encoding,
-                          "check_no_machine_paths": check_no_machine_paths}.get(chk["name"])
+                          "check_no_machine_paths": check_no_machine_paths,
+                          "check_production_cards": check_production_cards}.get(chk["name"])
                     if fn is None:
                         raise KeyError("未注册的 func：%s" % chk.get("name"))
                     ok, detail, ev = fn()
@@ -259,7 +285,7 @@ def _dimensions(dim: dict, gate_results: list[dict]) -> tuple[list[dict], list[d
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="NF APP 门禁（QA0–QA6 + S0–S15）")
+    ap = argparse.ArgumentParser(description="NF APP 门禁（QA0–QA8 + S0–S15）")
     ap.add_argument("--only", nargs="*", default=None, help="只跑指定 gate id（如 QA0 QA2）")
     ap.add_argument("--json", action="store_true", help="stdout 输出机器面摘要")
     args = ap.parse_args(argv)
@@ -281,7 +307,7 @@ def main(argv=None) -> int:
             "covered": len([d for d in dims if d["status"] == "covered"]),
             "gap": len(gaps), "open": len(opens),
             "p0": p0, "p1": p1,
-            "stop_condition": "QA0–QA6 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）",
+            "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）",
         },
         "results": gate_results,
         "dimensions": dims,
