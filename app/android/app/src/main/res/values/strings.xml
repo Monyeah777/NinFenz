@@ -2207,6 +2207,7 @@
     <string name="quality_apply_hint">按风格档案删禁词、统一术语（可撤销，不动代码/表格/公式）</string>
     <string name="quality_applied">已套用风格：%1$d 处（禁词 %2$d、术语 %3$d）</string>
     <string name="quality_apply_none">没有可套用的改动</string>
+    <string name="editor_style_hints">写作提示：%1$s</string>
     <string name="editor_banned_hint">含禁词：%1$s</string>
     <string name="quality_auto_fix">一键修（术语/重复）</string>
     <string name="quality_fixed">已修 %1$d 处（可撤销）</string>

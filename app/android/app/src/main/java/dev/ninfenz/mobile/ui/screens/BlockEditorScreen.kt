@@ -133,6 +133,7 @@ fun BlockEditorScreen(
     guideEnabled: Boolean = true,
     onJumpBlock: (String) -> Unit = {},
     styleBanned: List<String> = emptyList(),
+    styleProfile: dev.ninfenz.mobile.data.StyleProfile? = null,
     scrollToBlockId: String? = null,
     onScrollConsumed: () -> Unit = {}
 ) {
@@ -303,7 +304,8 @@ fun BlockEditorScreen(
                     onPickImage = onPickImage,
                     duplicateOf = duplicates[block.blockId()],
                     onJumpBlock = onJumpBlock,
-                    banned = styleBanned
+                    banned = styleBanned,
+                    styleProfile = styleProfile
                 )
             }
             item {
@@ -381,7 +383,8 @@ private fun BlockRow(
     onPickImage: (String) -> Unit = {},
     duplicateOf: String? = null,
     onJumpBlock: (String) -> Unit = {},
-    banned: List<String> = emptyList()
+    banned: List<String> = emptyList(),
+    styleProfile: dev.ninfenz.mobile.data.StyleProfile? = null
 ) {
     val id = block.blockId()
     val type = block.type()
@@ -700,12 +703,26 @@ private fun BlockRow(
             }
         }
         if (type != "divider") {
-            val hits = remember(text, banned) {
-                banned.filter { it.isNotBlank() && text.contains(it, ignoreCase = true) }
+            // A7 写作提示：输入停顿 250ms 后再算，避免每键扫描术语表。
+            var debouncedText by remember(id) { mutableStateOf(text) }
+            androidx.compose.runtime.LaunchedEffect(text) {
+                kotlinx.coroutines.delay(250)
+                debouncedText = text
             }
-            if (hits.isNotEmpty()) {
+            val hints = remember(debouncedText, type, banned, styleProfile) {
+                if (styleProfile != null) {
+                    dev.ninfenz.mobile.data.StyleHints.forBlock(type, debouncedText, styleProfile)
+                } else {
+                    banned.filter { it.isNotBlank() && debouncedText.contains(it, ignoreCase = true) }
+                        .map { dev.ninfenz.mobile.data.StyleHint(it) }
+                }
+            }
+            if (hints.isNotEmpty()) {
+                val text = hints.joinToString("、") { hint ->
+                    hint.canonical?.let { hint.term + "→" + it } ?: hint.term
+                }
                 Text(
-                    stringResource(R.string.editor_banned_hint, hits.joinToString("、")),
+                    stringResource(R.string.editor_style_hints, text),
                     style = NfType.meta,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("block_style_hint_$id")

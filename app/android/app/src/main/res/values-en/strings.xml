@@ -2211,6 +2211,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quality_apply_hint">Remove banned words and unify glossary terms from the style profile (undoable; code/table/math untouched)</string>
     <string name="quality_applied">Style applied: %1$d changes (%2$d banned, %3$d terms)</string>
     <string name="quality_apply_none">No changes to apply</string>
+    <string name="editor_style_hints">Style hints: %1$s</string>
     <string name="editor_banned_hint">Banned words: %1$s</string>
     <string name="quality_auto_fix">Quick fix (terms/dupes)</string>
     <string name="quality_fixed">Fixed %1$d place(s) (undoable)</string>
