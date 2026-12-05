@@ -461,6 +461,9 @@
     <string name="delivery_step_slots">2 · 槽位</string>
     <string name="delivery_step_assemble">3 · 装配</string>
     <string name="delivery_step_export">4 · 导出</string>
+    <string name="delivery_simple_view">简化视图</string>
+    <string name="delivery_full_view">完整视图</string>
+    <string name="delivery_simple_note">简化视图只留生成/导出；切回完整视图仍能看到计划、槽位与校验。</string>
     <string name="delivery_compile">编译 graph-compile</string>
     <string name="delivery_compiling">编译中…</string>
     <string name="delivery_plan_summary">plan：steps %1$d · slots %2$d</string>
@@ -1889,6 +1892,10 @@
     <string name="pro_run_risk">高风险操作：需二次确认</string>
     <string name="pro_run_high_confirm">确认执行（高风险）</string>
     <string name="pro_filter">过滤 op/能力</string>
+    <string name="pro_filter_all">全部</string>
+    <string name="pro_filter_audit">审计/证据</string>
+    <string name="pro_filter_pack">Pack/配方</string>
+    <string name="pro_filter_agent">Agent/轨迹</string>
     <string name="pro_no_match">没有匹配项</string>
     <string name="quick_outline_done">首稿已生成：%1$d 章</string>
     <string name="quick_preview_failed">装配预览失败，草稿已保留，可直接编辑或导出。</string>

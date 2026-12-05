@@ -107,6 +107,20 @@ internal fun DeliveryUiState.TopBarMenuItems1() {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @androidx.compose.runtime.Composable
 internal fun DeliveryUiState.TopBarMenuItems1b() {
+    DropdownMenuItem(
+        text = {
+            Text(
+                stringResource(
+                    if (simpleView) dev.ninfenz.mobile.R.string.delivery_full_view
+                    else dev.ninfenz.mobile.R.string.delivery_simple_view
+                )
+            )
+        },
+        onClick = {
+            deliveryMenu = false
+            toggleSimpleView()
+        }
+    )
     if (plan != null || inputs.isNotEmpty() || markdown != null || report != null) {
         DropdownMenuItem(
             text = { Text(stringResource(dev.ninfenz.mobile.R.string.delivery_reset)) },
@@ -190,7 +204,19 @@ internal fun DeliveryUiState.Body() {
         BodyStatusLines()
         ValidateEffect()
         CompileEffect()
-        StepContent()
+        val current = artifacts
+        if (simpleView && current != null) {
+            Text(
+                stringResource(dev.ninfenz.mobile.R.string.delivery_simple_note),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = NfSpacing.page)
+            )
+            AssembleStep(current)
+            ExportStep(current)
+        } else {
+            StepContent()
+        }
     }
 }
 

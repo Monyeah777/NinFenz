@@ -9,7 +9,7 @@
       "evidence": "app/tests/test_e2e_first_loop.py；JVM ProjectCompatTest / ProjectDetailMountTest",
       "ran": true,
       "exit": 0,
-      "tail": "6 passed in 43.48s",
+      "tail": "6 passed in 42.21s",
       "ok": true
     },
     {
@@ -19,7 +19,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_quick_and_expert_share_one_project；JVM QuickProjectEnvelopeTest",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 4.66s",
+      "tail": "1 passed, 17 deselected in 4.41s",
       "ok": true
     },
     {
@@ -29,7 +29,7 @@
       "evidence": "app/tests/test_v3_contracts.py（同一 draft 文件读回）；JVM LinkedDraftResolverTest",
       "ran": true,
       "exit": 0,
-      "tail": "2 passed, 16 deselected in 4.69s",
+      "tail": "2 passed, 16 deselected in 4.97s",
       "ok": true
     },
     {
@@ -49,7 +49,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_pack_update_keeps_draft_and_overlay",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 3.92s",
+      "tail": "1 passed, 17 deselected in 3.71s",
       "ok": true
     },
     {
@@ -59,7 +59,7 @@
       "evidence": "app/tests/test_e2e_first_loop.py（zip 逐字节）；JVM ExportVerifierTest",
       "ran": true,
       "exit": 0,
-      "tail": "6 passed in 43.67s",
+      "tail": "6 passed in 42.42s",
       "ok": true
     },
     {
@@ -87,16 +87,18 @@
       "evidence": "app/tests/test_v3_contracts.py::test_daily_is_thirty_pro_covers_every_op",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.13s",
+      "tail": "1 passed, 17 deselected in 0.12s",
       "ok": true
     },
     {
       "id": "9.1-10",
-      "clause": "Pro 审计/离线、Daily 不可见",
-      "status": "author",
-      "evidence": "CLI dev audit/schema/tool 已本地可跑；Android 审计台/飞行模式仍需真机/作者触发",
-      "ran": false,
-      "exit": null
+      "clause": "Pro 审计/离线、Daily 不可见（代码侧）",
+      "status": "code",
+      "evidence": "CLI dev audit list（19 个审计/证据/CCOS op）；Android Pro 控制台审计/Pack/Agent 过滤；Desktop Local API（--local-api，仅 127.0.0.1）。真机飞行模式仍为 AUTHOR。",
+      "ran": true,
+      "exit": 0,
+      "tail": "{\"error\":null,\"exit\":0,\"ok\":true,\"result\":{\"count\":19,\"ops\":[\"audit-append\",\"audit-verify\",\"ccos-build-task\",\"ccos-import-result\",\"claim-add\",\"claim-verify\",\"contract-compile\",\"contract-explain\",\"contract-solve\",\"evidence-create\",\"evidence-freeze\",\"evidence-keygen\",\"evidence-pack\",\"evidence-verify\",\"evidence-verify-package\",\"trust-root-add\",\"trust-root-revoke\",\"trust-root-rotate\",\"trust-root-verify\"],\"schema\":\"nf-dev-audit/1\"}}",
+      "ok": true
     },
     {
       "id": "9.3-1",
@@ -105,7 +107,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_draft_schema_has_no_structure_tree",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.18s",
+      "tail": "1 passed, 17 deselected in 0.17s",
       "ok": true
     },
     {
@@ -115,7 +117,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_draft_and_recipe_writers_do_not_touch_structure_dirs",
       "ran": true,
       "exit": 0,
-      "tail": "11 passed, 7 deselected in 0.12s",
+      "tail": "11 passed, 7 deselected in 0.11s",
       "ok": true
     },
     {
@@ -125,7 +127,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_text_edit_does_not_change_spec_structure",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.26s",
+      "tail": "1 passed, 17 deselected in 0.25s",
       "ok": true
     },
     {
@@ -135,14 +137,14 @@
       "evidence": "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.24s",
+      "tail": "1 passed, 17 deselected in 0.25s",
       "ok": true
     }
   ],
   "summary": {
     "pass": 12,
-    "code": 1,
-    "author": 1,
+    "code": 2,
+    "author": 0,
     "failed": 0
   }
 }

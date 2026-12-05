@@ -227,6 +227,14 @@ val file = dev.ninfenz.mobile.data.ProjectPaths.zeroSlice(context.filesDir, proj
         )
     var busy by mutableStateOf(false)
     var deliveryMenu by mutableStateOf(false)
+
+    /** v3 §7.3：交付页简化视图——只留生成/导出，不隐藏底层对象（随时切回）。 */
+    var simpleView by mutableStateOf(false)
+
+    fun toggleSimpleView() {
+        simpleView = !simpleView
+        if (simpleView && activeStep < 2) activeStep = 2
+    }
     var showMacros by mutableStateOf(false)
     var macroItems by mutableStateOf(emptyList<MacroStore.Macro>())
     var macroResult by mutableStateOf<MacroRunResult?>(null)

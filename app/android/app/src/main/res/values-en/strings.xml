@@ -465,6 +465,9 @@
     <string name="delivery_step_slots">2 · Slots</string>
     <string name="delivery_step_assemble">3 · Assemble</string>
     <string name="delivery_step_export">4 · Export</string>
+    <string name="delivery_simple_view">Simple view</string>
+    <string name="delivery_full_view">Full view</string>
+    <string name="delivery_simple_note">Simple view keeps generate/export only; switch back for plan, slots and validation.</string>
     <string name="delivery_compile">Compile graph-compile</string>
     <string name="delivery_compiling">Compiling…</string>
     <string name="delivery_plan_summary">plan: steps %1$d · slots %2$d</string>
@@ -1892,6 +1895,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="pro_run_risk">High-risk op: confirm twice</string>
     <string name="pro_run_high_confirm">Confirm run (high risk)</string>
     <string name="pro_filter">Filter op/capability</string>
+    <string name="pro_filter_all">All</string>
+    <string name="pro_filter_audit">Audit/evidence</string>
+    <string name="pro_filter_pack">Pack/recipe</string>
+    <string name="pro_filter_agent">Agent/trace</string>
     <string name="pro_no_match">No match</string>
     <string name="quick_outline_done">First draft ready: %1$d chapters</string>
     <string name="quick_preview_failed">Assembly preview failed. The draft is kept; edit or export directly.</string>

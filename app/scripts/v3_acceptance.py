@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -92,10 +93,11 @@ CHECKS: list[dict] = [
     },
     {
         "id": "9.1-10",
-        "clause": "Pro 审计/离线、Daily 不可见",
-        "status": "author",
-        "evidence": "CLI dev audit/schema/tool 已本地可跑；Android 审计台/飞行模式仍需真机/作者触发",
-        "argv": None,
+        "clause": "Pro 审计/离线、Daily 不可见（代码侧）",
+        "status": "code",
+        "evidence": "CLI dev audit list（19 个审计/证据/CCOS op）；Android Pro 控制台审计/Pack/Agent 过滤；"
+                    "Desktop Local API（--local-api，仅 127.0.0.1）。真机飞行模式仍为 AUTHOR。",
+        "argv": [sys.executable, "-m", "nf_app", "--json", "dev", "audit", "list"],
     },
     {
         "id": "9.3-1",
@@ -133,7 +135,10 @@ CHECKS: list[dict] = [
 
 
 def _run(argv: list[str]) -> tuple[int, str]:
-    proc = subprocess.run(argv, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT / "app" / "cli") + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    proc = subprocess.run(argv, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          env=env, check=False)
     out = proc.stdout.decode("utf-8", errors="replace")
     return proc.returncode, out.strip().splitlines()[-1] if out.strip() else ""
 
@@ -169,8 +174,7 @@ def main() -> int:
         },
     }
     RESULT.parent.mkdir(parents=True, exist_ok=True)
-    RESULT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8", newline="
-")
+    RESULT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     print(json.dumps(payload["summary"], ensure_ascii=False, sort_keys=True))
     return 0 if failed == 0 else 1
 

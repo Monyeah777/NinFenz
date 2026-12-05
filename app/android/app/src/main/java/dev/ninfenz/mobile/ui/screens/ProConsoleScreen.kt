@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +37,7 @@ fun ProConsoleScreen(
     onBack: () -> Unit
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf("all") }
     NfScaffold(title = stringResource(R.string.pro_title), onBack = onBack) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(NfSpacing.page),
@@ -54,8 +57,33 @@ fun ProConsoleScreen(
                 label = { Text(stringResource(R.string.pro_filter)) },
                 singleLine = true
             )
-            val visible = ops.filter {
-                query.isBlank() || it.name.contains(query, ignoreCase = true) || it.capability.contains(query, ignoreCase = true)
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                listOf(
+                    "all" to R.string.pro_filter_all,
+                    "audit" to R.string.pro_filter_audit,
+                    "pack" to R.string.pro_filter_pack,
+                    "agent" to R.string.pro_filter_agent
+                ).forEach { (key, label) ->
+                    FilterChip(
+                        selected = filter == key,
+                        onClick = { filter = key },
+                        label = { Text(stringResource(label)) }
+                    )
+                }
+            }
+            val visible = ops.filter { op ->
+                val kindOk = when (filter) {
+                    "audit" -> op.name.startsWith("audit-") || op.name.startsWith("evidence-") ||
+                        op.name.startsWith("claim-") || op.name.startsWith("trust-root-") ||
+                        op.name.startsWith("contract-") || op.name.startsWith("ccos-")
+                    "pack" -> op.name.startsWith("pack-") || op.name.startsWith("overlay-") ||
+                        op.name.startsWith("recipe-") || op.name.startsWith("module-")
+                    "agent" -> op.name.startsWith("agent-") || op.name.startsWith("ai-plan") ||
+                        op.name.startsWith("budget-")
+                    else -> true
+                }
+                kindOk && (query.isBlank() || op.name.contains(query, ignoreCase = true) ||
+                    op.capability.contains(query, ignoreCase = true))
             }
             if (visible.isEmpty()) Text(stringResource(R.string.pro_no_match), style = NfType.meta)
             visible.sortedWith(compareBy({ it.capability }, { it.name })).forEach { op ->

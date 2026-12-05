@@ -90,6 +90,19 @@ class DeliveryCompileTest {
         )
     }
 
+
+    @Test
+    fun simpleViewTogglesAndKeepsDeepObjects() {
+        val s = state(FakeCoreBridge())
+        s.activeStep = 0
+        s.toggleSimpleView()
+        assertTrue(s.simpleView)
+        assertEquals(2, s.activeStep)
+        s.toggleSimpleView()
+        org.junit.Assert.assertFalse(s.simpleView)
+        assertEquals(2, s.activeStep)
+    }
+
     /** 闸第一次调用会先取注册表（空表 = 全是只读 op），所以队列第一条是它。 */
     private fun registry() = buildJsonObject {
         put("schema", "nf-capabilities/1")
