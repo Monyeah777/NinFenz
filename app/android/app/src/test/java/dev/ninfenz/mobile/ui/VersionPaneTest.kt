@@ -322,4 +322,29 @@ class VersionPaneTest {
         compose.waitForIdle()
         compose.onNodeWithTag("diff_pair_b_2").assertDoesNotExist()
     }
+
+    @Test
+    fun diffRowJumpsToBlockEditor() {
+        var jumped: String? = null
+        val diff = DraftDiff(listOf(DiffChange("changed", "b_7", "旧", "新")))
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1)),
+                    diff = diff,
+                    diffTarget = "v_001",
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    onEditBlock = { jumped = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("versions_diff_mode").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("diff_pair_b_7").performScrollTo().performClick()
+        assertEquals("b_7", jumped)
+    }
 }

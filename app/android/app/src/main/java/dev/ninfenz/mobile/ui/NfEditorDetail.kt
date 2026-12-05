@@ -698,6 +698,9 @@ internal fun NfEditorDetail(
                         versionPairDiff = null
                         versionPairTitle = null
                     },
+                    onEditBlock = { blockId ->
+                        host.open(dev.ninfenz.mobile.ui.shell.Detail.Editor(draftId, blockId))
+                    },
                     onRestore = { id ->
                         val failed = session.restoreVersion(id)
                         versionError = failed

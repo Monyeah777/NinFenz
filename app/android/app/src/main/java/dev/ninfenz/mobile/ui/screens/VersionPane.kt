@@ -1,5 +1,6 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +66,9 @@ internal fun VersionPane(
     pairDiff: DraftDiff? = null,
     pairTitle: String? = null,
     onDiffPair: (String, String) -> Unit = { _, _ -> },
-    onClearPair: () -> Unit = {}
+    onClearPair: () -> Unit = {},
+    /** A9：从 diff 行跳到该块编辑器（最小“diff 内编辑”路径）。 */
+    onEditBlock: ((String) -> Unit)? = null
 ) {
     var mergeBase by remember { mutableStateOf<DraftVersion?>(null) }
     var mergeOurs by remember { mutableStateOf<String?>(null) }
@@ -118,7 +121,7 @@ internal fun VersionPane(
                         )
                     )
                 }
-                DiffRows(pd.changes, pairSideBySide, "pair_diff_row_")
+                DiffRows(pd.changes, pairSideBySide, "pair_diff_row_", onEditBlock = onEditBlock)
                 TextButton(
                     onClick = onClearPair,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("versions_pair_close")
@@ -264,7 +267,8 @@ internal fun VersionPane(
                         filteredChanges,
                         sideBySide,
                         "diff_pair_",
-                        limit = if (showAllDiff || diffFilter != null) Int.MAX_VALUE else 8
+                        limit = if (showAllDiff || diffFilter != null) Int.MAX_VALUE else 8,
+                        onEditBlock = onEditBlock
                     )
                     if (diffFilter == null && filteredChanges.size > 8) {
                         TextButton(
@@ -407,12 +411,19 @@ private fun DiffRows(
     changes: List<DiffChange>,
     sideBySide: Boolean,
     rowTagPrefix: String,
-    limit: Int = 8
+    limit: Int = 8,
+    onEditBlock: ((String) -> Unit)? = null
 ) {
+    fun open(change: DiffChange) {
+        if (onEditBlock != null && change.blockId.isNotBlank()) onEditBlock.invoke(change.blockId)
+    }
     if (sideBySide) {
         changes.take(limit).forEach { change ->
             Row(
-                modifier = Modifier.fillMaxWidth().testTag(rowTagPrefix + change.blockId),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (onEditBlock != null) Modifier.clickable { open(change) } else Modifier)
+                    .testTag(rowTagPrefix + change.blockId),
                 horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -431,7 +442,12 @@ private fun DiffRows(
             Text(
                 "${change.op} · ${change.blockId} · ${text.take(16)}",
                 style = NfType.meta,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = if (onEditBlock != null) {
+                    Modifier.fillMaxWidth().clickable { open(change) }
+                } else {
+                    Modifier
+                }
             )
         }
     }
