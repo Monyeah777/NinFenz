@@ -31,7 +31,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.QualityFilter
 import dev.ninfenz.mobile.data.QualityIssue
+import dev.ninfenz.mobile.data.key
 import dev.ninfenz.mobile.data.StyleProfile
 import dev.ninfenz.mobile.ui.components.Notice
 import dev.ninfenz.mobile.ui.components.Tone
@@ -57,6 +59,9 @@ internal fun QualityPane(
     onAutoFix: () -> Unit = {},
     onApplyStyle: () -> Unit = {},
     onDeleteStyle: ((StyleProfile) -> Unit)? = null,
+    ignored: Set<String> = emptySet(),
+    onIgnore: (QualityIssue) -> Unit = {},
+    onRestore: (QualityIssue) -> Unit = {},
     stale: Boolean = false
 ) {
     var styleMenu by remember { mutableStateOf(false) }
@@ -73,6 +78,10 @@ internal fun QualityPane(
     var tone by remember(selected) { mutableStateOf(selected?.tone.orEmpty()) }
     var person by remember(selected) { mutableStateOf(selected?.person.orEmpty()) }
     val defaultName = stringResource(R.string.quality_default_name)
+    var showIgnored by remember { mutableStateOf(false) }
+    val visibleIssues = remember(issues, ignored, showIgnored) {
+        QualityFilter.visible(issues, ignored, showIgnored)
+    }
 
     Column(
         modifier = Modifier
@@ -149,33 +158,61 @@ internal fun QualityPane(
                 ) { Text(stringResource(R.string.quality_recheck)) }
             }
         }
-        if (issues.isEmpty()) {
+        if (ignored.isNotEmpty()) {
+            TextButton(
+                onClick = { showIgnored = !showIgnored },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("quality_toggle_ignored")
+            ) {
+                Text(
+                    stringResource(
+                        if (showIgnored) R.string.quality_hide_ignored
+                        else R.string.quality_show_ignored,
+                        ignored.size
+                    )
+                )
+            }
+        }
+        if (visibleIssues.isEmpty()) {
             Text(
                 stringResource(R.string.quality_empty),
                 style = NfType.meta,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            Text(stringResource(R.string.quality_issues, issues.size), style = NfType.itemTitle)
-            issues.take(30).forEach { issue ->
-                Text(
-                    "${issue.code} · ${issue.blockId ?: "-"} · ${issue.message}",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (issue.blockId != null) {
-                                Modifier.clickable { onJump(issue.blockId) }
-                            } else {
-                                Modifier
-                            }
-                        ),
-                    style = NfType.meta,
-                    color = if (issue.severity == "error") {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+            Text(stringResource(R.string.quality_issues, visibleIssues.size), style = NfType.itemTitle)
+            visibleIssues.take(30).forEach { issue ->
+                val key = issue.key()
+                val isIgnored = key in ignored
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "${issue.code} · ${issue.blockId ?: "-"} · ${issue.message}",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (issue.blockId != null) {
+                                    Modifier.clickable { onJump(issue.blockId) }
+                                } else {
+                                    Modifier
+                                }
+                            ),
+                        style = NfType.meta,
+                        color = when {
+                            isIgnored -> MaterialTheme.colorScheme.onSurfaceVariant
+                            issue.severity == "error" -> MaterialTheme.colorScheme.error
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                    TextButton(
+                        onClick = { if (isIgnored) onRestore(issue) else onIgnore(issue) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("quality_ignore_" + key)
+                    ) {
+                        Text(
+                            stringResource(
+                                if (isIgnored) R.string.quality_restore else R.string.quality_ignore
+                            )
+                        )
                     }
-                )
+                }
             }
         }
         Text(stringResource(R.string.quality_style), style = NfType.itemTitle)

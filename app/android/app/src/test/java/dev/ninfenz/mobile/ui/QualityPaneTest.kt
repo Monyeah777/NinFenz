@@ -8,7 +8,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import dev.ninfenz.mobile.data.QualityIssue
 import dev.ninfenz.mobile.data.StyleProfile
+import dev.ninfenz.mobile.data.key
 import dev.ninfenz.mobile.ui.screens.QualityPane
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import org.junit.Assert.assertEquals
@@ -173,5 +175,30 @@ class QualityPaneTest {
 
         compose.onNodeWithTag("quality_delete_style").performScrollTo().performClick()
         assertEquals(selected, deleted)
+    }
+
+    @Test
+    fun issueCanBeIgnoredAndHidden() {
+        val issue = QualityIssue("QL-001", "warn", "readability", "b_01", "句子偏长")
+        var ignored: QualityIssue? = null
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = emptyList(),
+                    selected = null,
+                    issues = listOf(issue),
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onSelect = {},
+                    onCheck = {},
+                    onSaveStyle = {},
+                    onIgnore = { ignored = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("quality_ignore_" + issue.key())
+            .performScrollTo().performClick()
+        assertEquals(issue, ignored)
     }
 }

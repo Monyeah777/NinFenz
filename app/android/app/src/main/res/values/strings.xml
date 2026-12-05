@@ -1948,6 +1948,10 @@
     <string name="find_heading_menu">统一标题层级</string>
     <string name="quality_pane">质量</string>
     <string name="quality_hint">规则型检查：长句/重复/术语/禁词/标题层级。只提示，不阻断导出。</string>
+    <string name="quality_ignore">忽略</string>
+    <string name="quality_restore">恢复</string>
+    <string name="quality_show_ignored">显示已忽略（%1$d）</string>
+    <string name="quality_hide_ignored">隐藏已忽略</string>
     <string name="quality_check">检查</string>
     <string name="quality_checking">检查中…</string>
     <string name="quality_style">风格</string>

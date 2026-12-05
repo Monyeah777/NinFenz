@@ -145,6 +145,11 @@ internal fun NfEditorDetail(
     var selectedStyle by remember { mutableStateOf<StyleProfile?>(null) }
     var qualityIssues by remember { mutableStateOf(emptyList<QualityIssue>()) }
     var stylePreview by remember { mutableStateOf<dev.ninfenz.mobile.data.StyleApplyResult?>(null) }
+    val qualityIgnoreStore = remember { dev.ninfenz.mobile.data.QualityIgnoreStore(host.context.filesDir) }
+    var qualityIgnored by remember { mutableStateOf<Set<String>>(emptySet()) }
+    androidx.compose.runtime.LaunchedEffect(draftId) {
+        qualityIgnored = withContext(Dispatchers.IO) { qualityIgnoreStore.load(draftId) }
+    }
     var qualityBusy by remember { mutableStateOf(false) }
     // B7：记录「上次检查时的正文块」；与当前块内容比较即知结果是否过期。
     var qualityCheckedBlocks by remember { mutableStateOf<List<kotlinx.serialization.json.JsonObject>?>(null) }
@@ -994,6 +999,13 @@ internal fun NfEditorDetail(
                     onJump = { blockId ->
                         scrollTarget = blockId
                         pane = EditorPane.BODY
+                    },
+                    ignored = qualityIgnored,
+                    onIgnore = { issue ->
+                        qualityIgnored = qualityIgnoreStore.ignore(draftId, issue)
+                    },
+                    onRestore = { issue ->
+                        qualityIgnored = qualityIgnoreStore.restore(draftId, issue)
                     },
                     onApplyStyle = {
                         val profile = selectedStyle

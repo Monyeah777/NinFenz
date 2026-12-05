@@ -1951,6 +1951,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_heading_menu">Unify heading level</string>
     <string name="quality_pane">Quality</string>
     <string name="quality_hint">Rule-based checks: long sentences, duplicates, terms, banned words, heading jumps. Advisory only; export is never blocked.</string>
+    <string name="quality_ignore">Ignore</string>
+    <string name="quality_restore">Restore</string>
+    <string name="quality_show_ignored">Show ignored (%1$d)</string>
+    <string name="quality_hide_ignored">Hide ignored</string>
     <string name="quality_check">Check</string>
     <string name="quality_checking">Checking…</string>
     <string name="quality_style">Style</string>
