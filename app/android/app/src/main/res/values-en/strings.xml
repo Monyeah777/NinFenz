@@ -1924,6 +1924,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quick_card_structure_meta">%1$d sections · %2$s</string>
     <string name="quick_card_pipeline">Pipeline</string>
     <string name="quick_card_pipeline_meta">%1$d steps · %2$d modules</string>
+    <string name="quick_card_modules">Modules</string>
     <string name="quick_card_assets">Assets</string>
     <string name="quick_card_assets_meta">%1$d items</string>
     <string name="quick_card_open">Open in Expert</string>

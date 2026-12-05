@@ -233,9 +233,18 @@ private fun QuickCardsSection(
         QuickCardRow(
             label = stringResource(R.string.quick_card_pipeline),
             meta = stringResource(R.string.quick_card_pipeline_meta, cards.steps, cards.modules),
+            detail = cards.stepTitles.joinToString(" → ").ifBlank { null },
             action = stringResource(R.string.quick_card_open_pipeline),
             onClick = onOpenGraph
         )
+        if (cards.moduleTitles.isNotEmpty()) {
+            QuickCardRow(
+                label = stringResource(R.string.quick_card_modules),
+                meta = cards.moduleTitles.joinToString(" · "),
+                action = stringResource(R.string.quick_card_open),
+                onClick = onOpenModules
+            )
+        }
         QuickCardRow(
             label = stringResource(R.string.quick_card_assets),
             meta = stringResource(R.string.quick_card_assets_meta, cards.assets),
@@ -249,7 +258,13 @@ private fun QuickCardsSection(
 }
 
 @Composable
-private fun QuickCardRow(label: String, meta: String, action: String, onClick: () -> Unit) {
+private fun QuickCardRow(
+    label: String,
+    meta: String,
+    detail: String? = null,
+    action: String,
+    onClick: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -261,6 +276,7 @@ private fun QuickCardRow(label: String, meta: String, action: String, onClick: (
         Column(modifier = Modifier.weight(1f)) {
             Text(label, style = NfType.itemTitle)
             Text(meta, style = NfType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            detail?.let { Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         Text(action, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
     }

@@ -162,8 +162,23 @@ def main() -> int:
             failed += 1
         results.append(row)
 
+    by_id = {row["id"]: row for row in results}
+    def ok(check_id: str) -> bool:
+        row = by_id.get(check_id)
+        return bool(row and row.get("exit") == 0)
+
+    metrics = {
+        "old_project_open_rate": 1.0 if ok("9.1-1") else None,
+        "quick_expert_roundtrip_rate": 1.0 if ok("9.1-2") and ok("9.1-3") else None,
+        "offline_tasks_core": "11/11" if ok("9.1-4") else None,
+        "pack_overlay_preserved_rate": 1.0 if ok("9.1-5") else None,
+        "export_bytes_equal_rate": 1.0 if ok("9.1-6") else None,
+        "duplicate_source_count": 0 if ok("9.3-1") and ok("9.3-2") else None,
+        "quick_first_draft_3min_5clicks": "AUTHOR（用户计时，agent 不代签）",
+    }
     payload = {
         "schema": "nf-v3-acceptance/1",
+        "metrics": metrics,
         "source": ".nf-logs/research/NF-APP-生产优先大方案-v3-融合式系统-2026-12-02.md §9",
         "checks": results,
         "summary": {

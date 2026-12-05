@@ -22,7 +22,11 @@ data class QuickCards(
     val sections: Int,
     val steps: Int,
     val modules: Int,
-    val assets: Int
+    val assets: Int,
+    /** §4.3 步骤条：Graph 节点标题（按图内顺序），只做投影。 */
+    val stepTitles: List<String> = emptyList(),
+    /** §4.2 模块卡：Graph 引用的模块标题（读 Pack 的 modules 目录），回退 id。 */
+    val moduleTitles: List<String> = emptyList()
 )
 
 object QuickCardsLoader {
@@ -37,9 +41,14 @@ object QuickCardsLoader {
         val graph = read(File(pack.dir, "pipeline/main.nfg.json")) ?: return null
         val sections = spec["sections"]?.jsonArray ?: return null
         val nodes = graph["nodes"]?.jsonArray ?: return null
-        val modules = nodes.mapNotNull { node ->
+        val stepTitles = nodes.mapNotNull { node ->
+            val row = node.jsonObject
+            row["title"]?.jsonPrimitive?.contentOrNull ?: row["id"]?.jsonPrimitive?.contentOrNull
+        }
+        val moduleIds = nodes.mapNotNull { node ->
             node.jsonObject["module_ref"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull
-        }.toSet().size
+        }.distinct()
+        val moduleTitles = moduleIds.map { id -> moduleTitle(pack, id) }
         val assets = runCatching { AssetStore(filesDir).list().size }.getOrDefault(0)
         return QuickCards(
             projectId = projectId,
@@ -49,9 +58,17 @@ object QuickCardsLoader {
             specTitle = spec["title"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             sections = sections.size,
             steps = nodes.size,
-            modules = modules,
-            assets = assets
+            modules = moduleIds.size,
+            assets = assets,
+            stepTitles = stepTitles,
+            moduleTitles = moduleTitles
         )
+    }
+
+    private fun moduleTitle(pack: PackEntry, id: String): String {
+        val file = File(File(pack.dir, "modules"), "$id.json")
+        val obj = read(file) ?: return id
+        return obj["title"]?.jsonPrimitive?.contentOrNull ?: id
     }
 
     private fun read(file: File) =

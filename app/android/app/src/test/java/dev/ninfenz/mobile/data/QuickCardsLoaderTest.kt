@@ -22,6 +22,8 @@ class QuickCardsLoaderTest {
                 "\"sections\":[{\"id\":\"SEC-01\",\"title\":\"开篇\",\"order\":1,\"required\":true,\"slots\":[]}," +
                 "{\"id\":\"SEC-02\",\"title\":\"方法\",\"order\":2,\"required\":true,\"slots\":[]}],\"slots\":[]}"
         )
+        write(File(pack, "modules/mod-slice.json"), "{\"id\":\"mod-slice\",\"title\":\"切片模块\"}")
+        write(File(pack, "modules/mod-longform.json"), "{\"id\":\"mod-longform\",\"title\":\"写作模块\"}")
         write(
             File(pack, "pipeline/main.nfg.json"),
             "{\"schema\":\"nf-pipeline-graph/2\",\"id\":\"g\",\"version\":\"1.0.0\",\"nodes\":[" +
@@ -52,6 +54,8 @@ class QuickCardsLoaderTest {
         assertEquals(3, cards?.steps)
         assertEquals(2, cards?.modules)
         assertEquals("长文规格", cards?.specTitle)
+        assertEquals(listOf("素材", "切片", "写作"), cards?.stepTitles)
+        assertEquals(listOf("切片模块", "写作模块"), cards?.moduleTitles)
         assertEquals("creator-pack", cards?.packId)
         assertEquals(0, cards?.assets)
     }

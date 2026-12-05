@@ -1,5 +1,14 @@
 {
   "schema": "nf-v3-acceptance/1",
+  "metrics": {
+    "old_project_open_rate": 1.0,
+    "quick_expert_roundtrip_rate": 1.0,
+    "offline_tasks_core": "11/11",
+    "pack_overlay_preserved_rate": 1.0,
+    "export_bytes_equal_rate": 1.0,
+    "duplicate_source_count": 0,
+    "quick_first_draft_3min_5clicks": "AUTHOR（用户计时，agent 不代签）"
+  },
   "source": ".nf-logs/research/NF-APP-生产优先大方案-v3-融合式系统-2026-12-02.md §9",
   "checks": [
     {
@@ -9,7 +18,7 @@
       "evidence": "app/tests/test_e2e_first_loop.py；JVM ProjectCompatTest / ProjectDetailMountTest",
       "ran": true,
       "exit": 0,
-      "tail": "6 passed in 42.21s",
+      "tail": "6 passed in 42.25s",
       "ok": true
     },
     {
@@ -19,7 +28,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_quick_and_expert_share_one_project；JVM QuickProjectEnvelopeTest",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 4.41s",
+      "tail": "1 passed, 17 deselected in 4.40s",
       "ok": true
     },
     {
@@ -29,7 +38,7 @@
       "evidence": "app/tests/test_v3_contracts.py（同一 draft 文件读回）；JVM LinkedDraftResolverTest",
       "ran": true,
       "exit": 0,
-      "tail": "2 passed, 16 deselected in 4.97s",
+      "tail": "2 passed, 16 deselected in 4.47s",
       "ok": true
     },
     {
@@ -49,7 +58,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_pack_update_keeps_draft_and_overlay",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 3.71s",
+      "tail": "1 passed, 17 deselected in 3.68s",
       "ok": true
     },
     {
@@ -59,7 +68,7 @@
       "evidence": "app/tests/test_e2e_first_loop.py（zip 逐字节）；JVM ExportVerifierTest",
       "ran": true,
       "exit": 0,
-      "tail": "6 passed in 42.42s",
+      "tail": "6 passed in 42.10s",
       "ok": true
     },
     {
@@ -107,7 +116,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_draft_schema_has_no_structure_tree",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.17s",
+      "tail": "1 passed, 17 deselected in 0.18s",
       "ok": true
     },
     {
@@ -137,7 +146,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.25s",
+      "tail": "1 passed, 17 deselected in 0.26s",
       "ok": true
     }
   ],
