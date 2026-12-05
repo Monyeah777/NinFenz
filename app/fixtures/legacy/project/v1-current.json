@@ -1,0 +1,14 @@
+{
+  "schema": "nf-project/1",
+  "id": "legacy-current",
+  "title": "当前格式项目",
+  "refs": {
+    "base_pack": { "id": "demo-pack", "version": "1.0.0" },
+    "protocol": { "id": "demo-protocol", "version": "1.0.0", "digest": "9999999999999999999999999999999999999999999999999999999999999999" },
+    "graph": { "id": "demo-pipeline", "version": "1.0.0", "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+    "spec": { "id": "demo-spec", "version": "1.0.0", "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+  },
+  "status": "exported",
+  "review": { "state": "approved" },
+  "history": []
+}

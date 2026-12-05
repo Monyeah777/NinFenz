@@ -1,0 +1,14 @@
+{
+  "schema": "nf-project/1",
+  "id": "legacy-bom",
+  "title": "旧项目：BOM 变体（读取层去 BOM）",
+  "refs": {
+    "base_pack": { "id": "demo-pack", "version": "1.0.0" },
+    "protocol": { "id": "demo-protocol", "version": "1.0.0", "digest": "6666666666666666666666666666666666666666666666666666666666666666" },
+    "graph": { "id": "demo-pipeline", "version": "1.0.0", "digest": "7777777777777777777777777777777777777777777777777777777777777777" },
+    "spec": { "id": "demo-spec", "version": "1.0.0", "digest": "8888888888888888888888888888888888888888888888888888888888888888" }
+  },
+  "status": "assembled",
+  "review": { "state": "pending" },
+  "history": []
+}
