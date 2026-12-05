@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -491,32 +492,53 @@ private fun BlockRow(
                 onChange = { next -> onTextChange(id, MarkdownTable.render(next)) }
             )
         } else {
+            val hint = when (type) {
+                "code" -> stringResource(R.string.editor_hint_code)
+                "table" -> stringResource(R.string.editor_hint_table)
+                "image" -> stringResource(R.string.editor_hint_image)
+                "math" -> stringResource(R.string.editor_hint_math)
+                "diagram" -> stringResource(R.string.editor_hint_diagram)
+                else -> null
+            }
+            var fieldValue by remember(id) {
+                mutableStateOf(TextFieldValue(text, TextRange(text.length)))
+            }
+            androidx.compose.runtime.LaunchedEffect(text) {
+                // A4 IME 保护：组合输入期间不用外部文本回写打断选区/候选。
+                if (fieldValue.composition != null) return@LaunchedEffect
+                if (text != fieldValue.text) {
+                    val start = fieldValue.selection.start.coerceIn(0, text.length)
+                    val end = fieldValue.selection.end.coerceIn(0, text.length)
+                    fieldValue = TextFieldValue(text, TextRange(start, end))
+                }
+            }
             Box {
-                val hint = when (type) {
-                    "code" -> stringResource(R.string.editor_hint_code)
-                    "table" -> stringResource(R.string.editor_hint_table)
-                    "image" -> stringResource(R.string.editor_hint_image)
-                    "math" -> stringResource(R.string.editor_hint_math)
-                    "diagram" -> stringResource(R.string.editor_hint_diagram)
-                    else -> null
-                }
-                var fieldValue by remember(id) {
-                    mutableStateOf(TextFieldValue(text, TextRange(text.length)))
-                }
-                androidx.compose.runtime.LaunchedEffect(text) {
-                    if (text != fieldValue.text) {
-                        val start = fieldValue.selection.start.coerceIn(0, text.length)
-                        val end = fieldValue.selection.end.coerceIn(0, text.length)
-                        fieldValue = TextFieldValue(text, TextRange(start, end))
-                    }
-                }
                 OutlinedTextField(
                     value = fieldValue,
                     onValueChange = { next ->
-                        fieldValue = next
-                        if (next.text != text) onTextChange(id, next.text)
-                        CapturedSelection.of(id, next.text, next.selection.start, next.selection.end)
-                            ?.let(onSelectionCaptured)
+                        // A4 输入规则：组合态不触发；仅“标记刚敲完”的一瞬转块。
+                        val rule = if (next.composition == null && next.selection.collapsed &&
+                            next.text != text
+                        ) {
+                            dev.ninfenz.mobile.data.MarkdownInputRules
+                                .apply(next.text, next.selection.end)
+                        } else {
+                            null
+                        }
+                        if (rule != null) {
+                            rule.headingLevel?.let { level -> onSetLevel(id, level) }
+                            onChangeType(id, rule.type)
+                            val stripped = TextFieldValue(rule.text, TextRange(rule.cursor))
+                            fieldValue = stripped
+                            onTextChange(id, rule.text)
+                        } else {
+                            fieldValue = next
+                            if (next.text != text) onTextChange(id, next.text)
+                            if (next.composition == null) {
+                                CapturedSelection.of(id, next.text, next.selection.start, next.selection.end)
+                                    ?.let(onSelectionCaptured)
+                            }
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -544,6 +566,85 @@ private fun BlockRow(
                             onClick = { onSlash(id, candidate) }
                         )
                     }
+                }
+            }
+            val inlineAllowed = type !in setOf("code", "table", "math", "diagram", "image", "divider")
+            if (inlineAllowed && !fieldValue.selection.collapsed) {
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                    TextButton(
+                        onClick = {
+                            val edit = dev.ninfenz.mobile.data.MarkdownInline.toggle(
+                                fieldValue.text,
+                                fieldValue.selection.start,
+                                fieldValue.selection.end,
+                                dev.ninfenz.mobile.data.MarkdownInline.BOLD
+                            )
+                            if (edit != null) {
+                                fieldValue = TextFieldValue(
+                                    edit.text,
+                                    TextRange(edit.selectionStart, edit.selectionEnd)
+                                )
+                                onTextChange(id, edit.text)
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("inline_bold")
+                    ) { Text(stringResource(R.string.editor_inline_bold)) }
+                    TextButton(
+                        onClick = {
+                            val edit = dev.ninfenz.mobile.data.MarkdownInline.toggle(
+                                fieldValue.text,
+                                fieldValue.selection.start,
+                                fieldValue.selection.end,
+                                dev.ninfenz.mobile.data.MarkdownInline.ITALIC
+                            )
+                            if (edit != null) {
+                                fieldValue = TextFieldValue(
+                                    edit.text,
+                                    TextRange(edit.selectionStart, edit.selectionEnd)
+                                )
+                                onTextChange(id, edit.text)
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("inline_italic")
+                    ) { Text(stringResource(R.string.editor_inline_italic)) }
+                    TextButton(
+                        onClick = {
+                            val edit = dev.ninfenz.mobile.data.MarkdownInline.toggle(
+                                fieldValue.text,
+                                fieldValue.selection.start,
+                                fieldValue.selection.end,
+                                dev.ninfenz.mobile.data.MarkdownInline.CODE
+                            )
+                            if (edit != null) {
+                                fieldValue = TextFieldValue(
+                                    edit.text,
+                                    TextRange(edit.selectionStart, edit.selectionEnd)
+                                )
+                                onTextChange(id, edit.text)
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("inline_code")
+                    ) { Text(stringResource(R.string.editor_inline_code)) }
+                    TextButton(
+                        onClick = {
+                            // 插入 [文本](url) 并把占位 url 选中，直接覆盖输入；不弹窗，少一次打断。
+                            val edit = dev.ninfenz.mobile.data.MarkdownInline.link(
+                                fieldValue.text,
+                                fieldValue.selection.start,
+                                fieldValue.selection.end,
+                                "url"
+                            )
+                            if (edit != null) {
+                                val urlStart = edit.text.lastIndexOf("(url)") + 1
+                                fieldValue = TextFieldValue(
+                                    edit.text,
+                                    TextRange(urlStart, urlStart + 3)
+                                )
+                                onTextChange(id, edit.text)
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("inline_link")
+                    ) { Text(stringResource(R.string.editor_inline_link)) }
                 }
             }
             if (type == "image") {

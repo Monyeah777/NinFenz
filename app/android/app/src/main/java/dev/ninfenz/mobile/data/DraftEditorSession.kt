@@ -98,7 +98,11 @@ class DraftEditorSession(
     private val debounceMs: Long = 600,
     private val historyLimit: Int = 100,
     /** 恢复日志写盘用 IO；测试可换 Unconfined 以获得确定性。 */
-    private val journalDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val journalDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /** 撤销分簇时钟；测试注入假时钟。 */
+    private val now: () -> Long = { System.currentTimeMillis() },
+    /** 连续输入超过该间隔才另起一个撤销单元。 */
+    private val burstMs: Long = 1_200
 ) {
     private val _state = MutableStateFlow<EditorState?>(null)
     val state: StateFlow<EditorState?> = _state.asStateFlow()
@@ -110,7 +114,8 @@ class DraftEditorSession(
     private val redo = ArrayDeque<JsonObject>()
     private var revision = 0
     private var editBlock: String? = null
-    private var editStart: JsonObject? = null
+    private var burstOpen = false
+    private var lastUndoAt = 0L
     private var saveJob: Job? = null
     private var journalJob: Job? = null
     private var recovered = false
@@ -869,16 +874,18 @@ class DraftEditorSession(
         emit()
     }
 
-    /** 聚焦即登记一次撤销点；真正落撤销栈要等第一笔文字改动（避免空撤销）。 */
+    /** 聚焦时重置分簇；真正落撤销栈仍等第一笔文字改动（避免空撤销）。 */
     fun beginTextEdit(id: String) {
         if (editBlock == id) return
         editBlock = id
-        editStart = draft
+        burstOpen = false
+        lastUndoAt = 0L
     }
 
     fun endTextEdit() {
         editBlock = null
-        editStart = null
+        burstOpen = false
+        lastUndoAt = 0L
     }
 
     fun setText(id: String, text: String) {
@@ -887,9 +894,14 @@ class DraftEditorSession(
         if (pos < 0) return
         val current = blocks[pos]
         if (current.text() == text) return
-        if (editBlock == id && editStart != null) {
-            pushUndo(editStart!!)
-            editStart = null
+        // A4 撤销分簇：一次停顿（>burstMs）一个撤销单元，连续输入不碎。
+        if (editBlock == id) {
+            val at = now()
+            if (!burstOpen || at - lastUndoAt >= burstMs) {
+                pushUndo(draft)
+                lastUndoAt = at
+                burstOpen = true
+            }
         }
         blocks[pos] = JsonObject(current.toMutableMap().apply { this["text"] = JsonPrimitive(text) })
         replaceBlocks(blocks)
@@ -1059,7 +1071,8 @@ class DraftEditorSession(
         saveJob?.cancel()
         journalJob?.cancel()
         editBlock = null
-        editStart = null
+        burstOpen = false
+        lastUndoAt = 0L
     }
 
     private fun replaceBlocks(blocks: List<JsonObject>) {

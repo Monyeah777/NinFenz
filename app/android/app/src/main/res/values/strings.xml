@@ -1835,6 +1835,13 @@
     <string name="editor_type_label">块类型：%1$s</string>
     <string name="editor_empty">草稿不存在或已损坏</string>
     <string name="editor_empty_hint">回到库页重新起稿。</string>
+    <string name="editor_inline_bold">粗体</string>
+    <string name="editor_inline_italic">斜体</string>
+    <string name="editor_inline_code">行内代码</string>
+    <string name="editor_inline_link">链接</string>
+    <string name="editor_link_title">插入链接</string>
+    <string name="editor_link_url">链接地址</string>
+    <string name="editor_link_confirm">插入</string>
     <string name="editor_hint_code">代码</string>
     <string name="editor_hint_table">| 列 1 | 列 2 |</string>
     <string name="editor_hint_image">图片路径或说明</string>

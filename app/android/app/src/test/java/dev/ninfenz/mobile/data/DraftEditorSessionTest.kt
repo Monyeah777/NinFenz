@@ -459,6 +459,34 @@ class DraftEditorSessionTest {
     }
 
     @Test
+    fun undoGroupsTypingIntoBursts() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        var clock = 0L
+        val session = DraftEditorSession(
+            store,
+            recovery,
+            CoroutineScope(Dispatchers.Unconfined),
+            debounceMs = 0,
+            journalDispatcher = Dispatchers.Unconfined,
+            now = { clock },
+            burstMs = 1_200
+        )
+        assertTrue(session.open("d_test"))
+        val original = session.state.value!!.blocks[0].text()
+        session.beginTextEdit("b_01")
+        session.setText("b_01", "a")
+        clock = 100
+        session.setText("b_01", "ab")
+        clock = 5_000
+        session.setText("b_01", "abc")
+        session.undo()
+        assertEquals("ab", session.state.value!!.blocks[0].text())
+        session.undo()
+        assertEquals(original, session.state.value!!.blocks[0].text())
+    }
+
+    @Test
     fun missingDraftOpenFails() {
         val (store, recovery, _) = fixture()
         val session = DraftEditorSession(

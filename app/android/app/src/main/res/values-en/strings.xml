@@ -1838,6 +1838,13 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="editor_type_label">Block type: %1$s</string>
     <string name="editor_empty">Draft missing or unreadable</string>
     <string name="editor_empty_hint">Go back to the library and start again.</string>
+    <string name="editor_inline_bold">Bold</string>
+    <string name="editor_inline_italic">Italic</string>
+    <string name="editor_inline_code">Inline code</string>
+    <string name="editor_inline_link">Link</string>
+    <string name="editor_link_title">Insert link</string>
+    <string name="editor_link_url">URL</string>
+    <string name="editor_link_confirm">Insert</string>
     <string name="editor_hint_code">Code</string>
     <string name="editor_hint_table">| Column 1 | Column 2 |</string>
     <string name="editor_hint_image">Image path or caption</string>
