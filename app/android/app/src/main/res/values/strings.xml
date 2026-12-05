@@ -2279,6 +2279,9 @@
     <string name="bilingual_lang_en">英语</string>
     <string name="bilingual_lang_ja">日语</string>
     <string name="bilingual_empty">没有可对照的正文块</string>
+    <string name="bilingual_progress">已译 %1$d/%2$d 块</string>
+    <string name="bilingual_reject">清空译文</string>
+    <string name="bilingual_missing_terms">术语未出现：%1$s</string>
     <string name="bilingual_terms">术语：%1$s</string>
     <string name="bilingual_target">目标文</string>
     <string name="bilingual_machine">机器翻译</string>

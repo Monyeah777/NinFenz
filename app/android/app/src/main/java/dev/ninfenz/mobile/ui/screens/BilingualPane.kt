@@ -115,6 +115,22 @@ internal fun BilingualPane(
                         onClick = { onAccept(row) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("bilingual_accept_" + row.blockId)
                     ) { Text(stringResource(R.string.bilingual_accept)) }
+                    TextButton(
+                        enabled = targets[row.blockId]?.isNotBlank() == true,
+                        onClick = { onTargetChange(row.blockId, "") },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("bilingual_reject_" + row.blockId)
+                    ) { Text(stringResource(R.string.bilingual_reject)) }
+                    val missing = dev.ninfenz.mobile.data.BilingualCheck.missingTerms(
+                        targets[row.blockId].orEmpty(), row.glossaryTerms
+                    )
+                    if (missing.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.bilingual_missing_terms, missing.joinToString("、")),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("bilingual_missing_" + row.blockId)
+                        )
+                    }
                 }
             }
         }

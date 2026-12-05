@@ -2283,6 +2283,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="bilingual_lang_en">English</string>
     <string name="bilingual_lang_ja">Japanese</string>
     <string name="bilingual_empty">No body blocks to compare</string>
+    <string name="bilingual_progress">%1$d/%2$d blocks translated</string>
+    <string name="bilingual_reject">Clear target</string>
+    <string name="bilingual_missing_terms">Terms missing: %1$s</string>
     <string name="bilingual_terms">Terms: %1$s</string>
     <string name="bilingual_target">Target text</string>
     <string name="bilingual_machine">Machine translate</string>
