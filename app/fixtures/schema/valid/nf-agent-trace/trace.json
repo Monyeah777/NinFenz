@@ -1,0 +1,19 @@
+{
+  "schema": "nf-agent-trace/1",
+  "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "events": [
+    {
+      "step_id": "s1",
+      "tool": "draft-create",
+      "status": "ok",
+      "at": 1700000000000
+    },
+    {
+      "step_id": "s2",
+      "tool": "draft-block-op",
+      "status": "failed",
+      "at": 1700000001200,
+      "error": "块 id 已存在"
+    }
+  ]
+}

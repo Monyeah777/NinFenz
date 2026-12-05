@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""生成 app/agent-tools.json（跨端 Agent 工具注册表）。
+"""生成跨端 Agent 工具注册表（单源：app/cli/nf_app/agent_policy.py）。
 
-真源：app/cli/nf_app/agent_policy.py（Daily 30 + Pro 全量）。
-python scripts/agent_tools.py --write|--check
+产物：
+- app/agent-tools.json（契约/CLI 面）
+- app/android/app/src/main/java/dev/ninfenz/mobile/data/AgentToolRegistry.kt（Android 常量，生成物）
+
+用法：python scripts/agent_tools.py --write|--check
 """
 
 from __future__ import annotations
@@ -18,6 +21,20 @@ sys.path.insert(0, str(ROOT / "app" / "cli"))
 from nf_app.agent_policy import DAILY_TOOLS, pro_tools  # noqa: E402
 
 OUT = ROOT / "app" / "agent-tools.json"
+KOTLIN_OUT = (
+    ROOT
+    / "app"
+    / "android"
+    / "app"
+    / "src"
+    / "main"
+    / "java"
+    / "dev"
+    / "ninfenz"
+    / "mobile"
+    / "data"
+    / "AgentToolRegistry.kt"
+)
 SCHEMA = "nf-agent-tools/1"
 
 
@@ -29,7 +46,8 @@ def _row(name: str, t) -> dict:
         "effect": t.effect,
         "risk": t.risk,
         "scopes": list(t.scopes),
-        "reversible": t.reversible
+        "reversible": t.reversible,
+        "default": t.default,
     }
 
 
@@ -40,7 +58,7 @@ def build() -> dict:
         "schema": SCHEMA,
         "daily": daily,
         "pro": pro,
-        "counts": {"daily": len(daily), "pro": len(pro)}
+        "counts": {"daily": len(daily), "pro": len(pro)},
     }
 
 
@@ -48,22 +66,87 @@ def render(payload: dict) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
+KOTLIN_HEADER = """package dev.ninfenz.mobile.data
+
+// 生成物：python scripts/agent_tools.py --write；不要手改。
+// 单源 = app/cli/nf_app/agent_policy.py（Daily 30 = v2 §3 目录减 run_op/set_permission）。
+
+/** 一个 Daily 工具：effect/risk/scope 由注册表声明，计划不得自报。 */
+data class AgentToolSpec(
+    val id: String,
+    val effect: String,
+    val risk: String,
+    val scopes: Set<String>,
+    val reversible: Boolean = true,
+    val needsOnline: Boolean = false
+)
+
+object AgentToolRegistry {
+
+    /** Daily 30：读 7 / 草稿 5 / 素材 2 / 装配 5 / 导出 2 / 批量 3 / AI 4 / 系统 2。 */
+    val TOOLS: List<AgentToolSpec> = listOf(
+"""
+
+KOTLIN_FOOTER = """    )
+
+    fun find(id: String): AgentToolSpec? = TOOLS.firstOrNull { it.id == id }
+
+    fun ids(): Set<String> = TOOLS.mapTo(mutableSetOf()) { it.id }
+}
+"""
+
+
+def _kotlin_literal(value: str) -> str:
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def render_kotlin(payload: dict) -> str:
+    lines = [KOTLIN_HEADER]
+    for row in payload["daily"]:
+        scopes = ", ".join(_kotlin_literal(s) for s in row["scopes"])
+        scopes_set = f"setOf({scopes})"
+        needs_online = "true" if row["effect"] == "network" else "false"
+        lines.append(
+            "        AgentToolSpec(\n"
+            f"            {_kotlin_literal(row['name'])},\n"
+            f"            {_kotlin_literal(row['effect'])},\n"
+            f"            {_kotlin_literal(row['risk'])},\n"
+            f"            {scopes_set},\n"
+            f"            reversible = {'true' if row['reversible'] else 'false'},\n"
+            f"            needsOnline = {needs_online}\n"
+            "        ),\n"
+        )
+    lines.append(KOTLIN_FOOTER)
+    return "".join(lines)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    want = render(build())
+    payload = build()
+    want_json = render(payload)
+    want_kotlin = render_kotlin(payload)
+    summary = f"daily={payload['counts']['daily']} pro={payload['counts']['pro']}"
     if args.write:
-        OUT.write_text(want, encoding="utf-8", newline="\n")
-        print(f"== agent-tools --write == {OUT}（daily={build()['counts']['daily']} pro={build()['counts']['pro']}）")
+        OUT.write_text(want_json, encoding="utf-8", newline="\n")
+        KOTLIN_OUT.parent.mkdir(parents=True, exist_ok=True)
+        KOTLIN_OUT.write_text(want_kotlin, encoding="utf-8", newline="\n")
+        print(f"== agent-tools --write == {OUT} + {KOTLIN_OUT}（{summary}）")
         return 0
     if args.check:
-        got = OUT.read_text(encoding="utf-8") if OUT.is_file() else ""
-        if got != want:
-            print("== agent-tools --check == 不一致（跑 --write）", file=sys.stderr)
+        problems: list[str] = []
+        got_json = OUT.read_text(encoding="utf-8") if OUT.is_file() else ""
+        if got_json != want_json:
+            problems.append(str(OUT))
+        got_kotlin = KOTLIN_OUT.read_text(encoding="utf-8") if KOTLIN_OUT.is_file() else ""
+        if got_kotlin != want_kotlin:
+            problems.append(str(KOTLIN_OUT))
+        if problems:
+            print("== agent-tools --check == 不一致（跑 --write）：" + "、".join(problems), file=sys.stderr)
             return 1
-        print(f"== agent-tools --check == 一致（daily={build()['counts']['daily']} pro={build()['counts']['pro']}）")
+        print(f"== agent-tools --check == 一致（{summary}）")
         return 0
     print("用法：--write 或 --check", file=sys.stderr)
     return 2

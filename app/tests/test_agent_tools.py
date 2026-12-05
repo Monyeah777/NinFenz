@@ -17,6 +17,18 @@ def test_agent_tools_regenerable() -> None:
     assert p.returncode == 0, p.stderr.decode("utf-8", errors="replace")
 
 
+DAILY_NAMES = {
+    "list_drafts", "read_draft", "search", "read_asset", "inspect_pack", "validate", "diff",
+    "create_draft", "apply_outline", "edit_block", "apply_suggestion", "set_meta",
+    "import_asset", "tag_asset",
+    "compile_recipe", "recall_modules", "replace_step", "assemble", "resume_job",
+    "export", "export_all",
+    "plan_series", "run_series", "pause_job",
+    "suggest_outline", "suggest_text", "translate", "quality_check",
+    "delete_draft", "restore_version",
+}
+
+
 def test_daily_and_pro_counts() -> None:
     d = json.loads(OUT.read_text(encoding="utf-8"))
     assert d["schema"] == "nf-agent-tools/1"
@@ -24,3 +36,23 @@ def test_daily_and_pro_counts() -> None:
     assert d["counts"]["pro"] >= 115
     assert any(t["name"] == "audit-append" for t in d["pro"])
     assert not any(t["name"] == "audit-append" for t in d["daily"])
+
+
+def test_daily_matches_v2_catalog() -> None:
+    """v2 §3：Daily 30 = 32 行减 run_op/set_permission；名单逐字对齐。"""
+    d = json.loads(OUT.read_text(encoding="utf-8"))
+    assert {t["name"] for t in d["daily"]} == DAILY_NAMES
+    assert not {"run_op", "set_permission"} & DAILY_NAMES
+    for t in d["daily"]:
+        assert t["default"] in {"allow", "ask", "deny"}
+        assert t["effect"] in {"read", "write", "network"}
+        assert t["risk"] in {"R0", "R1", "R2", "R3", "R4"}
+        assert t["scopes"]
+
+
+def test_android_registry_is_generated_from_same_source() -> None:
+    """Kotlin 注册表是生成物；--check 已保证与单源一致，这里再确认文件没被手改丢字段。"""
+    p = ROOT / "app" / "android" / "app" / "src" / "main" / "java" / "dev" / "ninfenz" / "mobile" / "data" / "AgentToolRegistry.kt"
+    text = p.read_text(encoding="utf-8")
+    assert "生成物" in text
+    assert "val TOOLS: List<AgentToolSpec>" in text

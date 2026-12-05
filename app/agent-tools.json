@@ -1,10 +1,25 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 154
+    "pro": 163
   },
   "daily": [
     {
+      "default": "allow",
+      "effect": "write",
+      "name": "apply_outline",
+      "ops": [
+        "outline-apply"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "应用大纲"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "apply_suggestion",
       "ops": [
@@ -18,6 +33,7 @@
       "title": "应用建议"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "assemble",
       "ops": [
@@ -32,6 +48,7 @@
       "title": "装配"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "compile_recipe",
       "ops": [
@@ -46,6 +63,7 @@
       "title": "编译配方"
     },
     {
+      "default": "allow",
       "effect": "write",
       "name": "create_draft",
       "ops": [
@@ -59,6 +77,19 @@
       "title": "新建草稿"
     },
     {
+      "default": "deny",
+      "effect": "write",
+      "name": "delete_draft",
+      "ops": [],
+      "reversible": false,
+      "risk": "R3",
+      "scopes": [
+        "draft"
+      ],
+      "title": "删除草稿"
+    },
+    {
+      "default": "allow",
       "effect": "read",
       "name": "diff",
       "ops": [
@@ -72,19 +103,7 @@
       "title": "对比版本"
     },
     {
-      "effect": "write",
-      "name": "draft_to_spec",
-      "ops": [
-        "draft-to-spec"
-      ],
-      "reversible": true,
-      "risk": "R1",
-      "scopes": [
-        "draft"
-      ],
-      "title": "生成结构"
-    },
-    {
+      "default": "allow",
       "effect": "write",
       "name": "edit_block",
       "ops": [
@@ -98,6 +117,7 @@
       "title": "编辑块"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "export",
       "ops": [
@@ -111,6 +131,7 @@
       "title": "导出"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "export_all",
       "ops": [
@@ -124,6 +145,7 @@
       "title": "导出全部"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "import_asset",
       "ops": [
@@ -137,6 +159,7 @@
       "title": "导入素材"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "inspect_pack",
       "ops": [
@@ -150,19 +173,7 @@
       "title": "检查 Pack"
     },
     {
-      "effect": "read",
-      "name": "inspect_run",
-      "ops": [
-        "assemble-inspect"
-      ],
-      "reversible": true,
-      "risk": "R0",
-      "scopes": [
-        "draft"
-      ],
-      "title": "查看运行"
-    },
-    {
+      "default": "allow",
       "effect": "read",
       "name": "list_drafts",
       "ops": [],
@@ -174,31 +185,7 @@
       "title": "列出草稿"
     },
     {
-      "effect": "read",
-      "name": "map_suggest",
-      "ops": [
-        "map-suggest"
-      ],
-      "reversible": true,
-      "risk": "R0",
-      "scopes": [
-        "library"
-      ],
-      "title": "映射建议"
-    },
-    {
-      "effect": "network",
-      "name": "outline_suggest",
-      "ops": [],
-      "reversible": true,
-      "risk": "R4",
-      "scopes": [
-        "draft",
-        "network"
-      ],
-      "title": "大纲建议"
-    },
-    {
+      "default": "allow",
       "effect": "write",
       "name": "pause_job",
       "ops": [],
@@ -210,31 +197,35 @@
       "title": "暂停任务"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "plan_series",
+      "ops": [
+        "series-plan"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft"
+      ],
+      "title": "系列计划"
+    },
+    {
+      "default": "allow",
       "effect": "read",
       "name": "quality_check",
-      "ops": [],
+      "ops": [
+        "quality-lite"
+      ],
       "reversible": true,
-      "risk": "R1",
+      "risk": "R2",
       "scopes": [
         "draft"
       ],
       "title": "质量建议"
     },
     {
-      "effect": "write",
-      "name": "quick_assemble",
-      "ops": [
-        "quick-assemble"
-      ],
-      "reversible": true,
-      "risk": "R2",
-      "scopes": [
-        "draft",
-        "export"
-      ],
-      "title": "一键装配"
-    },
-    {
+      "default": "allow",
       "effect": "read",
       "name": "read_asset",
       "ops": [],
@@ -246,6 +237,7 @@
       "title": "读取素材"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "read_draft",
       "ops": [],
@@ -257,6 +249,7 @@
       "title": "读取草稿"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "recall_modules",
       "ops": [
@@ -270,6 +263,7 @@
       "title": "召回模块"
     },
     {
+      "default": "allow",
       "effect": "write",
       "name": "replace_step",
       "ops": [
@@ -283,6 +277,19 @@
       "title": "替换步骤"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "restore_version",
+      "ops": [],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "draft"
+      ],
+      "title": "恢复版本"
+    },
+    {
+      "default": "ask",
       "effect": "write",
       "name": "resume_job",
       "ops": [
@@ -296,19 +303,20 @@
       "title": "续跑"
     },
     {
+      "default": "ask",
       "effect": "write",
-      "name": "rollback_run",
-      "ops": [
-        "assemble-rollback"
-      ],
+      "name": "run_series",
+      "ops": [],
       "reversible": true,
       "risk": "R3",
       "scopes": [
-        "draft"
+        "draft",
+        "export"
       ],
-      "title": "回滚"
+      "title": "运行系列"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "search",
       "ops": [],
@@ -320,17 +328,45 @@
       "title": "搜索"
     },
     {
+      "default": "allow",
       "effect": "write",
-      "name": "share_text",
+      "name": "set_meta",
       "ops": [],
       "reversible": true,
       "risk": "R1",
       "scopes": [
-        "export"
+        "draft"
       ],
-      "title": "分享文本"
+      "title": "设置元信息"
     },
     {
+      "default": "ask",
+      "effect": "network",
+      "name": "suggest_outline",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "大纲建议"
+    },
+    {
+      "default": "ask",
+      "effect": "network",
+      "name": "suggest_text",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "文本建议"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "tag_asset",
       "ops": [],
@@ -342,8 +378,9 @@
       "title": "素材标签"
     },
     {
+      "default": "ask",
       "effect": "network",
-      "name": "text_suggest",
+      "name": "translate",
       "ops": [],
       "reversible": true,
       "risk": "R4",
@@ -351,9 +388,10 @@
         "draft",
         "network"
       ],
-      "title": "文本建议"
+      "title": "翻译"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "validate",
       "ops": [
@@ -365,23 +403,11 @@
         "draft"
       ],
       "title": "校验"
-    },
-    {
-      "effect": "read",
-      "name": "validate_recipe",
-      "ops": [
-        "recipe-validate"
-      ],
-      "reversible": true,
-      "risk": "R0",
-      "scopes": [
-        "pack"
-      ],
-      "title": "校验配方"
     }
   ],
   "pro": [
     {
+      "default": "allow",
       "effect": "read",
       "name": "agent-plan-check",
       "ops": [
@@ -397,6 +423,7 @@
       "title": "agent-plan-check"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "agent-plan-execute",
       "ops": [
@@ -412,6 +439,7 @@
       "title": "agent-plan-execute"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "agent-trace-check",
       "ops": [
@@ -427,6 +455,7 @@
       "title": "agent-trace-check"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "ai-plan",
       "ops": [
@@ -442,6 +471,7 @@
       "title": "ai-plan"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "ai-run-verify",
       "ops": [
@@ -457,6 +487,21 @@
       "title": "ai-run-verify"
     },
     {
+      "default": "allow",
+      "effect": "write",
+      "name": "apply_outline",
+      "ops": [
+        "outline-apply"
+      ],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "应用大纲"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "apply_suggestion",
       "ops": [
@@ -470,6 +515,7 @@
       "title": "应用建议"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "assemble",
       "ops": [
@@ -484,6 +530,7 @@
       "title": "装配"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "assemble-inspect",
       "ops": [
@@ -499,6 +546,7 @@
       "title": "assemble-inspect"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "assemble-resume",
       "ops": [
@@ -514,6 +562,7 @@
       "title": "assemble-resume"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "assemble-rollback",
       "ops": [
@@ -529,6 +578,7 @@
       "title": "assemble-rollback"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "assemble-run",
       "ops": [
@@ -544,6 +594,7 @@
       "title": "assemble-run"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "audit-append",
       "ops": [
@@ -559,6 +610,7 @@
       "title": "audit-append"
     },
     {
+      "default": "ask",
       "effect": "read",
       "name": "audit-verify",
       "ops": [
@@ -574,6 +626,7 @@
       "title": "audit-verify"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "block-incremental",
       "ops": [
@@ -589,6 +642,7 @@
       "title": "block-incremental"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "block-plan",
       "ops": [
@@ -604,6 +658,7 @@
       "title": "block-plan"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "budget-check",
       "ops": [
@@ -619,6 +674,7 @@
       "title": "budget-check"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "build-incremental",
       "ops": [
@@ -634,6 +690,7 @@
       "title": "build-incremental"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "build-journal",
       "ops": [
@@ -649,6 +706,7 @@
       "title": "build-journal"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "build-plan",
       "ops": [
@@ -664,6 +722,7 @@
       "title": "build-plan"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "build-run",
       "ops": [
@@ -679,6 +738,7 @@
       "title": "build-run"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "build-why",
       "ops": [
@@ -694,6 +754,7 @@
       "title": "build-why"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "canonical",
       "ops": [
@@ -709,6 +770,7 @@
       "title": "canonical"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "cap-check",
       "ops": [
@@ -724,6 +786,7 @@
       "title": "cap-check"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "capability-list",
       "ops": [
@@ -739,6 +802,7 @@
       "title": "capability-list"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "ccos-build-task",
       "ops": [
@@ -754,6 +818,7 @@
       "title": "ccos-build-task"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "ccos-import-result",
       "ops": [
@@ -769,6 +834,7 @@
       "title": "ccos-import-result"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "claim-add",
       "ops": [
@@ -784,6 +850,7 @@
       "title": "claim-add"
     },
     {
+      "default": "ask",
       "effect": "read",
       "name": "claim-verify",
       "ops": [
@@ -799,6 +866,7 @@
       "title": "claim-verify"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "compile_recipe",
       "ops": [
@@ -813,6 +881,7 @@
       "title": "编译配方"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "compose-render",
       "ops": [
@@ -828,6 +897,7 @@
       "title": "compose-render"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "compose-run",
       "ops": [
@@ -843,6 +913,7 @@
       "title": "compose-run"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "compose-validate",
       "ops": [
@@ -858,6 +929,7 @@
       "title": "compose-validate"
     },
     {
+      "default": "ask",
       "effect": "read",
       "name": "contract-compile",
       "ops": [
@@ -873,6 +945,7 @@
       "title": "contract-compile"
     },
     {
+      "default": "ask",
       "effect": "read",
       "name": "contract-explain",
       "ops": [
@@ -888,6 +961,7 @@
       "title": "contract-explain"
     },
     {
+      "default": "ask",
       "effect": "read",
       "name": "contract-solve",
       "ops": [
@@ -903,6 +977,7 @@
       "title": "contract-solve"
     },
     {
+      "default": "allow",
       "effect": "write",
       "name": "create_draft",
       "ops": [
@@ -916,6 +991,19 @@
       "title": "新建草稿"
     },
     {
+      "default": "deny",
+      "effect": "write",
+      "name": "delete_draft",
+      "ops": [],
+      "reversible": false,
+      "risk": "R3",
+      "scopes": [
+        "draft"
+      ],
+      "title": "删除草稿"
+    },
+    {
+      "default": "allow",
       "effect": "read",
       "name": "diff",
       "ops": [
@@ -929,6 +1017,7 @@
       "title": "对比版本"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "draft-block-op",
       "ops": [
@@ -944,6 +1033,7 @@
       "title": "draft-block-op"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "draft-create",
       "ops": [
@@ -959,6 +1049,7 @@
       "title": "draft-create"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "draft-diff",
       "ops": [
@@ -974,6 +1065,7 @@
       "title": "draft-diff"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "draft-merge",
       "ops": [
@@ -989,6 +1081,7 @@
       "title": "draft-merge"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "draft-to-spec",
       "ops": [
@@ -1004,6 +1097,7 @@
       "title": "draft-to-spec"
     },
     {
+      "default": "allow",
       "effect": "write",
       "name": "draft_to_spec",
       "ops": [
@@ -1017,6 +1111,7 @@
       "title": "生成结构"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "edit-append",
       "ops": [
@@ -1032,6 +1127,7 @@
       "title": "edit-append"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "edit-replay",
       "ops": [
@@ -1047,6 +1143,7 @@
       "title": "edit-replay"
     },
     {
+      "default": "allow",
       "effect": "write",
       "name": "edit_block",
       "ops": [
@@ -1060,6 +1157,7 @@
       "title": "编辑块"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "evidence-create",
       "ops": [
@@ -1075,6 +1173,7 @@
       "title": "evidence-create"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "evidence-freeze",
       "ops": [
@@ -1090,6 +1189,7 @@
       "title": "evidence-freeze"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "evidence-keygen",
       "ops": [
@@ -1105,6 +1205,7 @@
       "title": "evidence-keygen"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "evidence-pack",
       "ops": [
@@ -1120,6 +1221,7 @@
       "title": "evidence-pack"
     },
     {
+      "default": "ask",
       "effect": "read",
       "name": "evidence-verify",
       "ops": [
@@ -1135,6 +1237,7 @@
       "title": "evidence-verify"
     },
     {
+      "default": "ask",
       "effect": "read",
       "name": "evidence-verify-package",
       "ops": [
@@ -1150,6 +1253,7 @@
       "title": "evidence-verify-package"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "export",
       "ops": [
@@ -1163,6 +1267,7 @@
       "title": "导出"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "export-accessible",
       "ops": [
@@ -1178,6 +1283,7 @@
       "title": "export-accessible"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "export-preset",
       "ops": [
@@ -1193,6 +1299,7 @@
       "title": "export-preset"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "export-profile",
       "ops": [
@@ -1208,6 +1315,7 @@
       "title": "export-profile"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "export_all",
       "ops": [
@@ -1221,6 +1329,7 @@
       "title": "导出全部"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "extension-apply",
       "ops": [
@@ -1236,6 +1345,7 @@
       "title": "extension-apply"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "extension-list",
       "ops": [
@@ -1251,6 +1361,7 @@
       "title": "extension-list"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "extension-verify",
       "ops": [
@@ -1266,6 +1377,7 @@
       "title": "extension-verify"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "fragment-validate",
       "ops": [
@@ -1281,6 +1393,7 @@
       "title": "fragment-validate"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "fulltext-search",
       "ops": [
@@ -1296,6 +1409,7 @@
       "title": "fulltext-search"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "graph-compile",
       "ops": [
@@ -1311,6 +1425,7 @@
       "title": "graph-compile"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "graph-typecheck",
       "ops": [
@@ -1326,6 +1441,7 @@
       "title": "graph-typecheck"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "graph-validate",
       "ops": [
@@ -1341,6 +1457,7 @@
       "title": "graph-validate"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "import",
       "ops": [
@@ -1356,6 +1473,7 @@
       "title": "import"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "import-sniff",
       "ops": [
@@ -1371,6 +1489,7 @@
       "title": "import-sniff"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "import_asset",
       "ops": [
@@ -1384,6 +1503,7 @@
       "title": "导入素材"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "inspect_pack",
       "ops": [
@@ -1397,6 +1517,7 @@
       "title": "检查 Pack"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "inspect_run",
       "ops": [
@@ -1410,6 +1531,7 @@
       "title": "查看运行"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "layout-import",
       "ops": [
@@ -1425,6 +1547,7 @@
       "title": "layout-import"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "license-verify",
       "ops": [
@@ -1440,6 +1563,7 @@
       "title": "license-verify"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "list_drafts",
       "ops": [],
@@ -1451,6 +1575,7 @@
       "title": "列出草稿"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "macro-plan",
       "ops": [
@@ -1466,6 +1591,7 @@
       "title": "macro-plan"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "macro-validate",
       "ops": [
@@ -1481,6 +1607,7 @@
       "title": "macro-validate"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "map-suggest",
       "ops": [
@@ -1496,6 +1623,7 @@
       "title": "map-suggest"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "map_suggest",
       "ops": [
@@ -1509,6 +1637,7 @@
       "title": "映射建议"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "migrate-apply",
       "ops": [
@@ -1524,6 +1653,7 @@
       "title": "migrate-apply"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "migrate-plan",
       "ops": [
@@ -1539,6 +1669,7 @@
       "title": "migrate-plan"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "module-recall",
       "ops": [
@@ -1554,6 +1685,7 @@
       "title": "module-recall"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "outline-apply",
       "ops": [
@@ -1569,6 +1701,7 @@
       "title": "outline-apply"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "outline-suggest",
       "ops": [
@@ -1584,6 +1717,7 @@
       "title": "outline-suggest"
     },
     {
+      "default": "ask",
       "effect": "network",
       "name": "outline_suggest",
       "ops": [],
@@ -1596,6 +1730,7 @@
       "title": "大纲建议"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "overlay-apply",
       "ops": [
@@ -1611,6 +1746,7 @@
       "title": "overlay-apply"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "pack-diff",
       "ops": [
@@ -1626,6 +1762,7 @@
       "title": "pack-diff"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "pack-hash",
       "ops": [
@@ -1641,6 +1778,7 @@
       "title": "pack-hash"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "pack-lock-verify",
       "ops": [
@@ -1656,6 +1794,7 @@
       "title": "pack-lock-verify"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "pack-merge",
       "ops": [
@@ -1671,6 +1810,7 @@
       "title": "pack-merge"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "pack-release-create",
       "ops": [
@@ -1686,6 +1826,7 @@
       "title": "pack-release-create"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "pack-release-freeze",
       "ops": [
@@ -1701,6 +1842,7 @@
       "title": "pack-release-freeze"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "pack-release-verify",
       "ops": [
@@ -1716,6 +1858,7 @@
       "title": "pack-release-verify"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "pack-resolve",
       "ops": [
@@ -1731,6 +1874,7 @@
       "title": "pack-resolve"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "pack-update",
       "ops": [
@@ -1746,6 +1890,7 @@
       "title": "pack-update"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "pack-verify",
       "ops": [
@@ -1761,6 +1906,7 @@
       "title": "pack-verify"
     },
     {
+      "default": "allow",
       "effect": "write",
       "name": "pause_job",
       "ops": [],
@@ -1772,6 +1918,7 @@
       "title": "暂停任务"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "plan-explain",
       "ops": [
@@ -1787,6 +1934,7 @@
       "title": "plan-explain"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "plan-replace",
       "ops": [
@@ -1802,6 +1950,7 @@
       "title": "plan-replace"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "plan-solve",
       "ops": [
@@ -1817,6 +1966,21 @@
       "title": "plan-solve"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "plan_series",
+      "ops": [
+        "series-plan"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "draft"
+      ],
+      "title": "系列计划"
+    },
+    {
+      "default": "allow",
       "effect": "read",
       "name": "portable-exit",
       "ops": [
@@ -1832,6 +1996,7 @@
       "title": "portable-exit"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "portable-export",
       "ops": [
@@ -1847,6 +2012,7 @@
       "title": "portable-export"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "portable-import",
       "ops": [
@@ -1862,6 +2028,7 @@
       "title": "portable-import"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "preset-apply",
       "ops": [
@@ -1877,6 +2044,7 @@
       "title": "preset-apply"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "preset-list",
       "ops": [
@@ -1892,6 +2060,7 @@
       "title": "preset-list"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "project-validate",
       "ops": [
@@ -1907,6 +2076,7 @@
       "title": "project-validate"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "prompt-compile",
       "ops": [
@@ -1922,6 +2092,7 @@
       "title": "prompt-compile"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "protocol-render",
       "ops": [
@@ -1937,6 +2108,7 @@
       "title": "protocol-render"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "protocol-validate",
       "ops": [
@@ -1952,6 +2124,7 @@
       "title": "protocol-validate"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "quality-lite",
       "ops": [
@@ -1967,17 +2140,21 @@
       "title": "quality-lite"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "quality_check",
-      "ops": [],
+      "ops": [
+        "quality-lite"
+      ],
       "reversible": true,
-      "risk": "R1",
+      "risk": "R2",
       "scopes": [
         "draft"
       ],
       "title": "质量建议"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "quick-assemble",
       "ops": [
@@ -1993,6 +2170,7 @@
       "title": "quick-assemble"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "quick_assemble",
       "ops": [
@@ -2007,6 +2185,7 @@
       "title": "一键装配"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "read_asset",
       "ops": [],
@@ -2018,6 +2197,7 @@
       "title": "读取素材"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "read_draft",
       "ops": [],
@@ -2029,6 +2209,7 @@
       "title": "读取草稿"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "reader-render",
       "ops": [
@@ -2044,6 +2225,7 @@
       "title": "reader-render"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "recall_modules",
       "ops": [
@@ -2057,6 +2239,7 @@
       "title": "召回模块"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "recipe-compile",
       "ops": [
@@ -2072,6 +2255,7 @@
       "title": "recipe-compile"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "recipe-validate",
       "ops": [
@@ -2087,6 +2271,7 @@
       "title": "recipe-validate"
     },
     {
+      "default": "allow",
       "effect": "write",
       "name": "replace_step",
       "ops": [
@@ -2100,6 +2285,7 @@
       "title": "替换步骤"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "report-a11y",
       "ops": [
@@ -2115,6 +2301,7 @@
       "title": "report-a11y"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "report-fidelity",
       "ops": [
@@ -2130,6 +2317,19 @@
       "title": "report-fidelity"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "restore_version",
+      "ops": [],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "draft"
+      ],
+      "title": "恢复版本"
+    },
+    {
+      "default": "ask",
       "effect": "write",
       "name": "resume_job",
       "ops": [
@@ -2143,6 +2343,7 @@
       "title": "续跑"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "reuse-impact",
       "ops": [
@@ -2158,6 +2359,7 @@
       "title": "reuse-impact"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "reuse-index",
       "ops": [
@@ -2173,6 +2375,7 @@
       "title": "reuse-index"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "rollback_run",
       "ops": [
@@ -2186,6 +2389,20 @@
       "title": "回滚"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "run_series",
+      "ops": [],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "draft",
+        "export"
+      ],
+      "title": "运行系列"
+    },
+    {
+      "default": "allow",
       "effect": "read",
       "name": "schema-induce",
       "ops": [
@@ -2201,6 +2418,7 @@
       "title": "schema-induce"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "sdir-diff",
       "ops": [
@@ -2216,6 +2434,7 @@
       "title": "sdir-diff"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "sdir-export",
       "ops": [
@@ -2231,6 +2450,7 @@
       "title": "sdir-export"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "sdir-fuse",
       "ops": [
@@ -2246,6 +2466,7 @@
       "title": "sdir-fuse"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "sdir-import",
       "ops": [
@@ -2261,6 +2482,7 @@
       "title": "sdir-import"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "sdir-load",
       "ops": [
@@ -2276,6 +2498,7 @@
       "title": "sdir-load"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "sdir-merge",
       "ops": [
@@ -2291,6 +2514,7 @@
       "title": "sdir-merge"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "sdir-repair",
       "ops": [
@@ -2306,6 +2530,7 @@
       "title": "sdir-repair"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "sdir-validate",
       "ops": [
@@ -2321,6 +2546,7 @@
       "title": "sdir-validate"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "search",
       "ops": [],
@@ -2332,6 +2558,7 @@
       "title": "搜索"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "series-plan",
       "ops": [
@@ -2347,6 +2574,19 @@
       "title": "series-plan"
     },
     {
+      "default": "allow",
+      "effect": "write",
+      "name": "set_meta",
+      "ops": [],
+      "reversible": true,
+      "risk": "R1",
+      "scopes": [
+        "draft"
+      ],
+      "title": "设置元信息"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "share_text",
       "ops": [],
@@ -2358,6 +2598,7 @@
       "title": "分享文本"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "source-add",
       "ops": [
@@ -2373,6 +2614,7 @@
       "title": "source-add"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "source-chain-build",
       "ops": [
@@ -2388,6 +2630,7 @@
       "title": "source-chain-build"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "source-chain-verify",
       "ops": [
@@ -2403,6 +2646,7 @@
       "title": "source-chain-verify"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "source-verify",
       "ops": [
@@ -2418,6 +2662,7 @@
       "title": "source-verify"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "spec-validate",
       "ops": [
@@ -2433,6 +2678,33 @@
       "title": "spec-validate"
     },
     {
+      "default": "ask",
+      "effect": "network",
+      "name": "suggest_outline",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "大纲建议"
+    },
+    {
+      "default": "ask",
+      "effect": "network",
+      "name": "suggest_text",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "文本建议"
+    },
+    {
+      "default": "allow",
       "effect": "read",
       "name": "suggestion-apply",
       "ops": [
@@ -2448,6 +2720,7 @@
       "title": "suggestion-apply"
     },
     {
+      "default": "allow",
       "effect": "write",
       "name": "tag_asset",
       "ops": [],
@@ -2459,6 +2732,7 @@
       "title": "素材标签"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "template-induce",
       "ops": [
@@ -2474,6 +2748,7 @@
       "title": "template-induce"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "template-migrate",
       "ops": [
@@ -2489,6 +2764,7 @@
       "title": "template-migrate"
     },
     {
+      "default": "ask",
       "effect": "network",
       "name": "text_suggest",
       "ops": [],
@@ -2501,6 +2777,20 @@
       "title": "文本建议"
     },
     {
+      "default": "ask",
+      "effect": "network",
+      "name": "translate",
+      "ops": [],
+      "reversible": true,
+      "risk": "R4",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "title": "翻译"
+    },
+    {
+      "default": "ask",
       "effect": "write",
       "name": "trust-root-add",
       "ops": [
@@ -2516,6 +2806,7 @@
       "title": "trust-root-add"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "trust-root-revoke",
       "ops": [
@@ -2531,6 +2822,7 @@
       "title": "trust-root-revoke"
     },
     {
+      "default": "ask",
       "effect": "write",
       "name": "trust-root-rotate",
       "ops": [
@@ -2546,6 +2838,7 @@
       "title": "trust-root-rotate"
     },
     {
+      "default": "ask",
       "effect": "read",
       "name": "trust-root-verify",
       "ops": [
@@ -2561,6 +2854,7 @@
       "title": "trust-root-verify"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "validate",
       "ops": [
@@ -2574,6 +2868,7 @@
       "title": "校验"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "validate_recipe",
       "ops": [
@@ -2587,6 +2882,7 @@
       "title": "校验配方"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "variant-build",
       "ops": [
@@ -2602,6 +2898,7 @@
       "title": "variant-build"
     },
     {
+      "default": "allow",
       "effect": "read",
       "name": "zero-slice",
       "ops": [

@@ -43,6 +43,8 @@ pub fn auto_name(name: &str, instance: &Value) -> Option<&'static str> {
         ("nf-pipeline-graph", false) => Some("nf-pipeline-graph"),
         ("nf-assembly-plan", true) => Some("nf-assembly-plan-v2"),
         ("nf-assembly-plan", false) => Some("nf-assembly-plan"),
+        ("nf-agent-trace", true) => Some("nf-agent-trace-v2"),
+        ("nf-agent-trace", false) => Some("nf-agent-trace"),
         _ => None,
     }
 }

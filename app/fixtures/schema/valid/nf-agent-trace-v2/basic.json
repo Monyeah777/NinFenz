@@ -1,0 +1,12 @@
+{
+  "schema": "nf-agent-trace/2",
+  "plan_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "events": [
+    { "type": "plan_created", "at": 0, "detail": "co_pilot" },
+    { "type": "step_start", "at": 0, "step_id": "s1", "tool": "read_draft" },
+    { "type": "tool_result", "at": 0, "step_id": "s1", "tool": "read_draft", "status": "ok" },
+    { "type": "approval", "at": 1000, "step_id": "s2", "detail": "once" },
+    { "type": "tool_result", "at": 1000, "step_id": "s2", "tool": "edit_block", "status": "ok" },
+    { "type": "artifact", "at": 2000, "detail": "draft:ap_demo", "digest": "0000000000000000000000000000000000000000000000000000000000000000" }
+  ]
+}

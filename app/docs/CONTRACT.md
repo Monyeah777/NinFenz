@@ -32,6 +32,8 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-recipe/1` | `recipes/*.nfrecipe.json` | 配方引用（Pack/Graph/Spec/Module/Asset）+ overrides + 输出预设 |
 | `nf-suggestion/1` | 建议 JSON（运行时/本地） | AI 建议：目标草稿/块 + 结构化 patch + 理由/置信度 |
 | `nf-agent-plan/1` | Agent 计划 JSON（运行时/本地） | 白箱任务计划：步骤/工具/风险/预算/能力范围 |
+| `nf-agent-trace/1` | Agent 轨迹 JSON（运行时/本地） | 计划校验轨迹（step 事件 + plan_digest；v1 读取面） |
+| `nf-agent-trace/2` | Agent 轨迹 JSON（运行时/本地） | 真实执行轨迹（plan_created/step_start/tool_call/tool_result/approval/error/artifact/undo） |
 | `nf-tool-spec/1` | 工具声明 JSON（Pro/本地） | 组合既有 op 成工具；不写代码 |
 | `nf-block-spec/1` | 块声明 JSON（Pro/本地） | 自定义块模板/导出/a11y；不覆盖内置块 |
 | `nf-transform/1` | 变换声明 JSON（Pro/本地） | 文本变换；只产 `nf-suggestion/1` |

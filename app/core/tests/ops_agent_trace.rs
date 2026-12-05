@@ -183,3 +183,54 @@ fn tool_mismatch_is_counted_and_fails() {
     assert!(message.contains("quality-lite"), "message={message}");
     assert!(message.contains("draft-block-op"), "message={message}");
 }
+
+fn trace_v2(plan: &Value, events: Value) -> Value {
+    json!({"schema": "nf-agent-trace/2", "plan_digest": digest(plan), "events": events})
+}
+
+fn v2_event(step: &str, status: &str) -> Value {
+    json!({"type": "tool_result", "at": 0, "step_id": step, "tool": tool_for(step), "status": status})
+}
+
+#[test]
+fn v2_tool_results_pass() {
+    let plan = plan();
+    let out = run_ok(
+        "agent-trace-check",
+        &json!({"plan": plan, "trace": trace_v2(&plan, json!([
+            {"type": "plan_created", "at": 0},
+            v2_event("s1", "ok"),
+            v2_event("s2", "ok"),
+            v2_event("s3", "ok")
+        ]))}),
+    );
+    assert_eq!(out["verdict"], "pass");
+    assert_eq!(out["summary"]["missing"], 0);
+}
+
+#[test]
+fn v2_step_start_alone_is_missing() {
+    let plan = plan();
+    let out = run_ok(
+        "agent-trace-check",
+        &json!({"plan": plan, "trace": trace_v2(&plan, json!([
+            {"type": "step_start", "at": 0, "step_id": "s1", "tool": "draft-diff"}
+        ]))}),
+    );
+    assert_eq!(out["verdict"], "fail");
+    assert_eq!(out["summary"]["missing"], 3);
+}
+
+#[test]
+fn v2_tool_result_requires_tool_and_status() {
+    let plan = plan();
+    let bad = trace_v2(&plan, json!([{"type": "tool_result", "at": 0, "step_id": "s1"}]));
+    run_err("agent-trace-check", &json!({"plan": plan, "trace": bad}), 2, "NF-E-003");
+}
+
+#[test]
+fn v2_unknown_event_type_is_rejected_by_schema() {
+    let plan = plan();
+    let bad = trace_v2(&plan, json!([{"type": "chat", "at": 0}]));
+    run_err("agent-trace-check", &json!({"plan": plan, "trace": bad}), 3, "NF-E-002");
+}

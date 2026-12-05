@@ -39,7 +39,7 @@ def validator(stem: str) -> Draft202012Validator:
 
 #: 双版本族：`<stem>/2` 走 `<stem>-v2` 文件（与核心 `schema::auto_name` 同一张映射表：
 #: Rust 侧是手写关键字子集、Python 侧是真 jsonschema，版本选件必须由代码钉死，不能各写一套）。
-V2_FAMILIES = frozenset({"nf-pipeline-graph", "nf-assembly-plan"})
+V2_FAMILIES = frozenset({"nf-pipeline-graph", "nf-assembly-plan", "nf-agent-trace"})
 
 
 def resolve_stem(stem: str, doc: Any) -> str:

@@ -74,8 +74,8 @@
         "plan",
         "trace"
       ],
-      "request": "`plan`（`nf-agent-plan/1`）, `trace`（`nf-agent-trace/1`）",
-      "result": "`nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue）",
+      "request": "`plan`（`nf-agent-plan/1`）, `trace`（`nf-agent-trace/1` 或 `nf-agent-trace/2`）",
+      "result": "`nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue；v2 只以 `tool_result` 计步骤覆盖，`step_start` 不算完成）",
       "exit": "plan_digest 与计划摘要不一致 → 3（NF-E-002）；trace 不合 schema → 3（NF-E-002）",
       "side_effect": "none",
       "ends": [
@@ -2185,5 +2185,5 @@
       ]
     }
   ],
-  "digest": "56c12b0bb70b3e8119cdcf84d8e77b24b85a268bd5e843994f270b42446977d9"
+  "digest": "223ce783353c32e4a32f81472c85ee7ace86c8df24ebade4ebebdef08c889f3e"
 }

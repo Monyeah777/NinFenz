@@ -28,12 +28,17 @@ def test_edition_boundary() -> None:
 def test_risk_levels() -> None:
     assert evaluate("read_draft", "daily", ("draft",)) == ALLOW
     assert evaluate("create_draft", "daily", ("draft",)) == ALLOW
-    assert evaluate("quick_assemble", "daily", ("draft", "export")) == ASK
-    assert evaluate("quick_assemble", "daily", ("draft", "export"), approved=True) == ALLOW
+    assert evaluate("quality_check", "daily", ("draft",)) == ALLOW
+    assert evaluate("import_asset", "daily", ("library",)) == ASK
+    assert evaluate("assemble", "daily", ("draft", "export")) == ASK
+    assert evaluate("assemble", "daily", ("draft", "export"), approved=True) == ALLOW
     assert evaluate("export_all", "daily", ("export",), approved=False) == ASK
     assert evaluate("export_all", "daily", ("export",), approved=True) == ALLOW
+    assert evaluate("delete_draft", "daily", ("draft",), approved=True) == DENY
 
 
 def test_scope_boundary() -> None:
     assert evaluate("read_draft", "daily", ()) == DENY
-    assert evaluate("quick_assemble", "daily", ("draft",)) == ASK
+    assert evaluate("assemble", "daily", ("draft",)) == ASK
+    assert evaluate("suggest_outline", "daily", ("draft",)) == ASK
+    assert evaluate("outline_suggest", "daily", ("draft", "network")) == ASK

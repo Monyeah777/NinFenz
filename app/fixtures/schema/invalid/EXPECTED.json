@@ -126,6 +126,20 @@
       "schema": "nf-agent-trace-check",
       "violated": "summary required tool_mismatch"
     },
+    "invalid/nf-agent-trace-v2/inv-extra-field.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-trace-v2",
+      "violated": "event additionalProperties false（不许塞调试字段）"
+    },
+    "invalid/nf-agent-trace-v2/inv-unknown-event-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-agent-trace-v2",
+      "violated": "event.type 枚举外（不许任意事件名）"
+    },
     "invalid/nf-agent-trace/inv-bad-status.json": {
       "codes": [
         "NF-E-002"

@@ -63,6 +63,7 @@
         "risk": { "enum": ["R0", "R1", "R2", "R3", "R4"] },
         "reversible": { "type": "boolean" },
         "expected": { "type": "string" },
+        "granularity": { "enum": ["module", "paragraph", "slot"] },
         "status": { "enum": ["pending", "running", "done", "failed", "skipped"] }
       }
     }

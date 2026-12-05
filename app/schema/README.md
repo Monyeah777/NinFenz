@@ -28,6 +28,8 @@
 | `nf-recipe.schema.json` | `nf-recipe/1` | 配方引用（Pack/Graph/Spec/Module/Asset）+ overrides + 输出预设；不复制结构/正文 |
 | `nf-suggestion.schema.json` | `nf-suggestion/1` | AI 建议（目标草稿/块 + 结构化 patch + 理由/置信度）；应用由 suggestion-apply 落盘 |
 | `nf-agent-plan.schema.json` | `nf-agent-plan/1` | Agent 任务计划（步骤/工具/风险/预算/能力范围）；白箱可预览 |
+| `nf-agent-trace.schema.json` | `nf-agent-trace/1` | 计划校验轨迹（step 事件 + plan_digest）；v1 读取面 |
+| `nf-agent-trace-v2.schema.json` | `nf-agent-trace/2` | 真实执行轨迹（步骤/工具结果/审批/错误/产物/撤销事件） |
 | `nf-tool-spec.schema.json` | `nf-tool-spec/1` | Pro 声明式组合既有 op 成工具（不写代码） |
 | `nf-block-spec.schema.json` | `nf-block-spec/1` | Pro 声明式自定义块（模板/导出/a11y；不覆盖内置块） |
 | `nf-transform.schema.json` | `nf-transform/1` | Pro 声明式文本变换（只产 suggestion） |

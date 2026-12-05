@@ -12,7 +12,7 @@
 use crate::canonical::digest_value;
 use crate::error::{CoreError, OpOutcome};
 use crate::ops::usage;
-use crate::schema::validate;
+use crate::schema::{validate, validate_auto};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -30,15 +30,49 @@ fn issue(code: &str, message: String, step_id: Option<&str>) -> Value {
     }
 }
 
+
+/// v2 事件 → 步骤执行事件：只有 `tool_result` 算「这一步有结果」；
+/// 计划里没有 tool_result 的步骤仍会被判 missing（不许拿 step_start 冒充完成）。
+fn normalize_v2_events(events: &[Value]) -> Result<Vec<Value>, CoreError> {
+    let mut out: Vec<Value> = Vec::new();
+    for (index, event) in events.iter().enumerate() {
+        let Value::Object(map) = event else {
+            return Err(usage(format!("trace.events[{index}] 必须是 object")));
+        };
+        if map.get("type").and_then(|v| v.as_str()) != Some("tool_result") {
+            continue;
+        }
+        let step_id = map.get("step_id").cloned().unwrap_or(Value::Null);
+        if !step_id.is_string() {
+            return Err(usage(format!("trace.events[{index}].tool_result 缺 step_id")));
+        }
+        let tool = map.get("tool").cloned().unwrap_or(Value::Null);
+        if !tool.is_string() {
+            return Err(usage(format!("trace.events[{index}].tool_result 缺 tool")));
+        }
+        let status = map.get("status").cloned().unwrap_or(Value::Null);
+        if !status.is_string() {
+            return Err(usage(format!("trace.events[{index}].tool_result 缺 status")));
+        }
+        out.push(json!({"step_id": step_id, "tool": tool, "status": status}));
+    }
+    Ok(out)
+}
+
 pub fn agent_trace_check(req: &Value) -> OpOutcome {
     let plan = obj(req, "plan")?;
     let trace = obj(req, "trace")?;
     let plan_value = Value::Object(plan.clone());
     let trace_value = Value::Object(trace.clone());
 
-    if let Some(first) = validate("nf-agent-trace", &trace_value).first() {
+    let schema = trace
+        .get("schema")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default();
+    let v2 = schema == "nf-agent-trace/2";
+    if let Some(first) = validate_auto("nf-agent-trace", &trace_value).first() {
         return Err(CoreError::new("NF-E-002")
-            .with_message(format!("轨迹不满足 nf-agent-trace/1: {}", first.message))
+            .with_message(format!("轨迹不满足 {schema}: {}", first.message))
             .at(first.path.clone()));
     }
 
@@ -90,11 +124,12 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
     let mut seen: BTreeSet<String> = BTreeSet::new();
     let mut last_index: Option<usize> = None;
 
-    let empty: Vec<Value> = Vec::new();
-    let events = trace
+    let raw_events = trace
         .get("events")
         .and_then(|v| v.as_array())
-        .unwrap_or(&empty);
+        .cloned()
+        .unwrap_or_default();
+    let events = if v2 { normalize_v2_events(&raw_events)? } else { raw_events };
     for (index, event) in events.iter().enumerate() {
         let Value::Object(map) = event else {
             return Err(usage(format!("trace.events[{index}] 必须是 object")));

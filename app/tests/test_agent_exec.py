@@ -27,7 +27,7 @@ def test_executes_draft_create() -> None:
 
 
 def test_ask_stops_without_approval() -> None:
-    plan = _plan("quick_assemble", {"draft": {"schema": "nf-draft/1"}}, risk="R2", scopes=("draft", "export"))
+    plan = _plan("assemble", {}, risk="R2", scopes=("draft", "export"))
     out = run(plan)
     assert out["ok"] is False
     assert out["stopped"] == "awaiting_approval"
