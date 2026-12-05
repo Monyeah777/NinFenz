@@ -1,8 +1,8 @@
 {
   "approved_at": "2026-12-05",
   "approved_by": "Monyeah777",
-  "note": "v2 Agent 内核（Daily 30/策略/执行器/trace2/工作台/60 任务）+ 38 张五级证据卡；QA0–QA8",
+  "note": "v2 收口文档（AGENT_V2_RESULTS/RESULTS 链接）后重算",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
-  "subject_digest": "6d24aaf5124af9d6159b5e6d8521fb0cb585ebbac2d7bc7d6579390dc82dbb5c"
+  "subject_digest": "333d438f8622a7fff327fef0efc708a259c372314ae3634cb16538719d40e458"
 }
