@@ -121,10 +121,23 @@ object OutlineOps {
 }
 
 /** A3 大纲覆盖率：逐节已写标记 + 汇总（常驻在编辑器大纲面板）。 */
-data class OutlineCoverage(val writtenFlags: List<Boolean>) {
+data class OutlineCoverage(
+    val writtenFlags: List<Boolean>,
+    /** 每节正文字数权重；缺省时按节数等权。 */
+    val weights: List<Int> = emptyList()
+) {
     val total: Int get() = writtenFlags.size
     val written: Int get() = writtenFlags.count { it }
     val percent: Int get() = if (total == 0) 0 else (written * 100 / total).coerceIn(0, 100)
+    /** A3 字数加权覆盖率：已写节的正文字数 / 全部节的正文字数。 */
+    val weightedPercent: Int
+        get() {
+            if (total == 0) return 0
+            if (weights.size != total || weights.sum() <= 0) return percent
+            val covered = writtenFlags.indices.filter { writtenFlags[it] }
+                .sumOf { weights.getOrElse(it) { 1 } }
+            return (covered * 100 / weights.sum()).coerceIn(0, 100)
+        }
     val complete: Boolean get() = total > 0 && written == total
 }
 
@@ -137,26 +150,30 @@ object OutlineCoverageCalculator {
         if (items.isEmpty()) return OutlineCoverage(emptyList())
         val byId = blocks.associateBy { it.blockId() }
         val flags = mutableListOf<Boolean>()
+        val weights = mutableListOf<Int>()
         items.forEach { item ->
-            val direct = item.blockIds.mapNotNull { byId[it] }
-                .filter { it.type() != "heading" }
-                .any { it.text().isNotBlank() }
-            if (direct) {
-                flags += true
-                return@forEach
-            }
-            if (item.blockIds.isEmpty()) {
-                val start = blocks.indexOfFirst { it.type() == "heading" && it.text().trim() == item.title }
-                if (start >= 0) {
-                    val hasBody = blocks.drop(start + 1)
-                        .takeWhile { !(it.type() == "heading" && (it["level"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 2) <= item.level) }
-                        .any { it.text().isNotBlank() }
-                    flags += hasBody
-                    return@forEach
-                }
-            }
-            flags += false
+            val body = bodyBlocks(item, blocks, byId)
+            val text = body.filter { it.type() != "heading" }.joinToString("") { it.text() }
+            flags += text.isNotBlank()
+            weights += text.length.coerceAtLeast(1)
         }
-        return OutlineCoverage(flags)
+        return OutlineCoverage(flags, weights)
+    }
+
+    private fun bodyBlocks(
+        item: OutlineItem,
+        blocks: List<JsonObject>,
+        byId: Map<String, JsonObject>
+    ): List<JsonObject> {
+        val direct = item.blockIds.mapNotNull { byId[it] }
+        if (direct.isNotEmpty()) return direct
+        if (item.blockIds.isNotEmpty()) return emptyList()
+        val start = blocks.indexOfFirst { it.type() == "heading" && it.text().trim() == item.title }
+        if (start < 0) return emptyList()
+        return blocks.drop(start + 1)
+            .takeWhile {
+                !(it.type() == "heading" &&
+                    (it["level"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 2) <= item.level)
+            }
     }
 }

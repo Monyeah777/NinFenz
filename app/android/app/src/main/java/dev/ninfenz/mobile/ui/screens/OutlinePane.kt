@@ -109,6 +109,14 @@ internal fun OutlinePane(
                 color = if (cov.complete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("outline_coverage")
             )
+            if (cov.weightedPercent != cov.percent) {
+                Text(
+                    stringResource(R.string.outline_coverage_weighted, cov.weightedPercent),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("outline_coverage_weighted")
+                )
+            }
         }
         if (items.isEmpty()) {
             Text(stringResource(R.string.outline_empty), style = NfType.itemTitle)

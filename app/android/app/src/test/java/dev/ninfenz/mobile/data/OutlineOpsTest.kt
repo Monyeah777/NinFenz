@@ -100,4 +100,14 @@ class OutlineOpsTest {
         assertTrue(OutlineOps.same(sample(), sample()))
         assertFalse(OutlineOps.same(sample(), OutlineOps.moveUp(sample(), 1)))
     }
+
+    @Test
+    fun movingTenChaptersKeepsEverySection() {
+        var items = (1..10).map { OutlineItem("o_$it", "第${it}章", 1) }
+        for (i in 9 downTo 1) { items = OutlineOps.moveUp(items, i) }
+        assertEquals(10, items.size)
+        assertEquals("第10章", items.first().title)
+        assertEquals("第9章", items.last().title)
+        assertEquals((1..9).map { "第${it}章" }, items.drop(1).map { it.title })
+    }
 }

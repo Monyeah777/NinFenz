@@ -2237,6 +2237,7 @@
     <string name="series_import_failed">导入失败：%1$s</string>
     <string name="series_create">创建系列</string>
     <string name="series_created">已创建系列：%1$s（%2$d 个任务）</string>
+    <string name="outline_coverage_weighted">按字数：%1$d%%</string>
     <string name="outline_coverage">覆盖率：已写 %1$d/%2$d 节（%3$d%%）</string>
     <string name="assets_tags">标签</string>
     <string name="assets_tags_label">标签（逗号分隔）</string>

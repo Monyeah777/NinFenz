@@ -73,4 +73,23 @@ class OutlineCoverageTest {
         assertTrue(coverage.complete)
         assertEquals(100, coverage.percent)
     }
+
+    @Test
+    fun weightedPercentReflectsBodyLength() {
+        val items = listOf(
+            OutlineItem("o_1", "一", 1, listOf("b_01", "b_02")),
+            OutlineItem("o_2", "二", 1, listOf("b_03")),
+            OutlineItem("o_3", "三", 1, listOf("b_04"))
+        )
+        val blocks = listOf(
+            block("b_01", "heading", "一", 1),
+            block("b_02", "paragraph", "十个字正文内容在这里"),
+            block("b_03", "paragraph", ""),
+            block("b_04", "paragraph", " ")
+        )
+        val coverage = OutlineCoverageCalculator.compute(items, blocks)
+        assertEquals(33, coverage.percent)
+        assertTrue("weighted=${coverage.weightedPercent}", coverage.weightedPercent > 33)
+        assertEquals(3, coverage.weights.size)
+    }
 }
