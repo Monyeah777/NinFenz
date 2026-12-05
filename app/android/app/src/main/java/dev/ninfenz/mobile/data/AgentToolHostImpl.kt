@@ -52,11 +52,20 @@ class AgentToolHostImpl(
     }
 
     private fun readDraft(args: JsonObject): AgentToolResult {
-        val id = args["draft_id"]?.jsonPrimitive?.contentOrNull
-            ?: return AgentToolResult.fail("NF-E-003", "read_draft 缺 draft_id", "传 draft_id")
+        val id = safeDraftId(args["draft_id"]?.jsonPrimitive?.contentOrNull)
+            ?: return AgentToolResult.fail("NF-E-003", "read_draft 缺 draft_id 或 id 非法", "传名称字符组成的 draft_id")
         val draft = drafts.load(id)
             ?: return AgentToolResult.fail("NF-E-004", "草稿不存在：$id", "先 list_drafts 选一个有效 id")
         return AgentToolResult.ok(draft)
+    }
+
+    /** 草稿 id 只允许名称字符：挡住 `..`/分隔符/绝对路径（核心 op 会拒绝，但宿主先挡更便宜）。 */
+    private fun safeDraftId(raw: String?): String? {
+        val id = raw?.trim().orEmpty()
+        if (id.isEmpty() || id.length > 96) return null
+        if (!id.matches(Regex("[A-Za-z0-9._-]+"))) return null
+        if (id == "." || id == "..") return null
+        return id
     }
 
     private fun listDrafts(): AgentToolResult {
@@ -161,8 +170,8 @@ class AgentToolHostImpl(
         args: JsonObject,
         block: suspend (JsonObject) -> AgentToolResult
     ): AgentToolResult {
-        val id = args["draft_id"]?.jsonPrimitive?.contentOrNull
-            ?: return AgentToolResult.fail("NF-E-003", "工具缺 draft_id", "传 draft_id")
+        val id = safeDraftId(args["draft_id"]?.jsonPrimitive?.contentOrNull)
+            ?: return AgentToolResult.fail("NF-E-003", "工具缺 draft_id 或 id 非法", "传名称字符组成的 draft_id")
         val draft = drafts.load(id)
             ?: return AgentToolResult.fail("NF-E-004", "草稿不存在：$id", "先 list_drafts 选一个有效 id")
         return block(draft)
