@@ -44,7 +44,8 @@ class BlockEditorInlineTest {
         type: String = "paragraph",
         value: String = "第一段",
         onChangeType: (String, String) -> Unit = { _, _ -> },
-        onSetLevel: (String, Int) -> Unit = { _, _ -> }
+        onSetLevel: (String, Int) -> Unit = { _, _ -> },
+        onPasteBlocks: (String, List<dev.ninfenz.mobile.data.PastedBlock>) -> Unit = { _, _ -> }
     ): () -> EditorState {
         var current by mutableStateOf(
             EditorState(
@@ -104,7 +105,8 @@ class BlockEditorInlineTest {
                         )
                     },
                     onBeginEdit = {},
-                    onEndEdit = {}
+                    onEndEdit = {},
+                    onPasteBlocks = onPasteBlocks
                 )
             }
         }
@@ -162,5 +164,15 @@ class BlockEditorInlineTest {
         compose.onNodeWithTag("block_text_b_01").performTextInput("- ")
         compose.waitForIdle()
         assertEquals("list", changedType)
+    }
+
+    @Test
+    fun multiParagraphPasteSplitsIntoBlocks() {
+        val captured = mutableListOf<dev.ninfenz.mobile.data.PastedBlock>()
+        render(type = "paragraph", value = "", onPasteBlocks = { _, blocks -> captured += blocks })
+        compose.onNodeWithTag("block_text_b_01").performTextInput("第一段\n\n第二段")
+        compose.waitForIdle()
+        assertEquals(2, captured.size)
+        assertEquals("第一段", captured[0].text)
     }
 }

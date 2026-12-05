@@ -125,6 +125,7 @@ fun BlockEditorScreen(
     seriesPane: @Composable () -> Unit = {},
     onRewriteRequest: (String) -> Unit = {},
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
+    onPasteBlocks: (String, List<dev.ninfenz.mobile.data.PastedBlock>) -> Unit = { _, _ -> },
     onPickImage: (String) -> Unit = {},
     onContinue: () -> Unit = {},
     onMergeDrafts: (() -> Unit)? = null,
@@ -297,6 +298,7 @@ fun BlockEditorScreen(
                     onBeginEdit = onBeginEdit,
                     onEndEdit = onEndEdit,
                     onSelectionCaptured = onSelectionCaptured,
+                    onPasteBlocks = onPasteBlocks,
                     onPickImage = onPickImage,
                     duplicateOf = duplicates[block.blockId()],
                     onJumpBlock = onJumpBlock,
@@ -374,6 +376,7 @@ private fun BlockRow(
     onBeginEdit: (String) -> Unit,
     onEndEdit: () -> Unit,
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
+    onPasteBlocks: (String, List<dev.ninfenz.mobile.data.PastedBlock>) -> Unit = { _, _ -> },
     onPickImage: (String) -> Unit = {},
     duplicateOf: String? = null,
     onJumpBlock: (String) -> Unit = {},
@@ -516,27 +519,40 @@ private fun BlockRow(
                 OutlinedTextField(
                     value = fieldValue,
                     onValueChange = { next ->
-                        // A4 输入规则：组合态不触发；仅“标记刚敲完”的一瞬转块。
-                        val rule = if (next.composition == null && next.selection.collapsed &&
-                            next.text != text
+                        // A4 粘贴拆分：空块粘贴多段 Markdown → 拆成多块（回调由宿主落盘）。
+                        val pasted = if (next.composition == null && text.isEmpty() &&
+                            next.text.contains("\n\n")
                         ) {
-                            dev.ninfenz.mobile.data.MarkdownInputRules
-                                .apply(next.text, next.selection.end)
+                            dev.ninfenz.mobile.data.BlockPaste.split(next.text)
                         } else {
-                            null
+                            emptyList()
                         }
-                        if (rule != null) {
-                            rule.headingLevel?.let { level -> onSetLevel(id, level) }
-                            onChangeType(id, rule.type)
-                            val stripped = TextFieldValue(rule.text, TextRange(rule.cursor))
-                            fieldValue = stripped
-                            onTextChange(id, rule.text)
+                        if (pasted.isNotEmpty()) {
+                            fieldValue = TextFieldValue("", TextRange(0))
+                            onPasteBlocks(id, pasted)
                         } else {
-                            fieldValue = next
-                            if (next.text != text) onTextChange(id, next.text)
-                            if (next.composition == null) {
-                                CapturedSelection.of(id, next.text, next.selection.start, next.selection.end)
-                                    ?.let(onSelectionCaptured)
+                            // A4 输入规则：组合态不触发；仅“标记刚敲完”的一瞬转块。
+                            val rule = if (next.composition == null && next.selection.collapsed &&
+                                next.text != text
+                            ) {
+                                dev.ninfenz.mobile.data.MarkdownInputRules
+                                    .apply(next.text, next.selection.end)
+                            } else {
+                                null
+                            }
+                            if (rule != null) {
+                                rule.headingLevel?.let { level -> onSetLevel(id, level) }
+                                onChangeType(id, rule.type)
+                                val stripped = TextFieldValue(rule.text, TextRange(rule.cursor))
+                                fieldValue = stripped
+                                onTextChange(id, rule.text)
+                            } else {
+                                fieldValue = next
+                                if (next.text != text) onTextChange(id, next.text)
+                                if (next.composition == null) {
+                                    CapturedSelection.of(id, next.text, next.selection.start, next.selection.end)
+                                        ?.let(onSelectionCaptured)
+                                }
                             }
                         }
                     },

@@ -341,6 +341,7 @@ internal fun NfEditorDetail(
                 pane = EditorPane.BODY
             },
             guideEnabled = guideEnabled,
+            onPasteBlocks = { id, blocks -> session.replaceBlockWithBlocks(id, blocks) },
             onJumpBlock = { target -> scrollTarget = target },
             onMergeDrafts = {
                 mergeError = null

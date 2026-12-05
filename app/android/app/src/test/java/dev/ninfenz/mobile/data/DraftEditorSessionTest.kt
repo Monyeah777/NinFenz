@@ -459,6 +459,29 @@ class DraftEditorSessionTest {
     }
 
     @Test
+    fun pasteReplacesBlockWithSplitBlocks() = runBlocking {
+        val (store, recovery, _) = fixture()
+        seedDraft(store)
+        val session = sessionOf(store, recovery)
+        val first = session.replaceBlockWithBlocks(
+            "b_01",
+            listOf(
+                PastedBlock("heading", "新标题", 2),
+                PastedBlock("paragraph", "新正文")
+            )
+        )
+        assertNotNull(first)
+        val blocks = session.state.value!!.blocks
+        assertEquals(3, blocks.size)
+        assertEquals("heading", blocks[0].type())
+        assertEquals("新标题", blocks[0].text())
+        assertEquals(2, (blocks[0]["level"] as JsonPrimitive).content.toInt())
+        assertEquals("新正文", blocks[1].text())
+        session.undo()
+        assertEquals("paragraph", session.state.value!!.blocks[0].type())
+    }
+
+    @Test
     fun undoGroupsTypingIntoBursts() = runBlocking {
         val (store, recovery, _) = fixture()
         seedDraft(store)

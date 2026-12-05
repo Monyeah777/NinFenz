@@ -933,6 +933,27 @@ class DraftEditorSession(
         return DraftMerger.merge(store, draft, theirs)
     }
 
+    /** A4 粘贴拆分：用多块替换当前块（粘贴多段 Markdown 时不再塞进一个段落）。 */
+    fun replaceBlockWithBlocks(id: String, pasted: List<PastedBlock>): String? {
+        if (pasted.isEmpty()) return null
+        val blocks = blockListOf(draft).toMutableList()
+        val pos = blocks.indexOfFirst { it.blockId() == id }
+        if (pos < 0) return null
+        pushUndo(draft)
+        blocks.removeAt(pos)
+        val created = pasted.map { item ->
+            val base = newBlock(item.type, blocks)
+            val fields = base.toMutableMap().apply {
+                this["text"] = JsonPrimitive(item.text)
+                item.level?.let { this["level"] = JsonPrimitive(it) }
+            }
+            JsonObject(fields)
+        }
+        blocks.addAll(pos, created)
+        replaceBlocks(blocks)
+        return created.firstOrNull()?.blockId()
+    }
+
     fun insertBlock(type: String, index: Int) {
         val blocks = blockListOf(draft).toMutableList()
         val at = index.coerceIn(0, blocks.size)
