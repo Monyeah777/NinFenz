@@ -1,0 +1,158 @@
+{
+  "schema": "nf-agent-planner-cases/1",
+  "cases": [
+    {
+      "name": "export docx",
+      "goal": "把这份草稿导出成 docx",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "read_draft",
+        "export"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "translate",
+      "goal": "翻译成英文",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "read_draft",
+        "translate"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "quality",
+      "goal": "帮我看看质量",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "read_draft",
+        "quality_check"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "report",
+      "goal": "整理成 3000 字报告",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "read_draft",
+        "suggest_outline",
+        "create_draft",
+        "apply_outline",
+        "assemble",
+        "export"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "shorten",
+      "goal": "把这段改短一点",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "read_draft",
+        "suggest_text"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "outline",
+      "goal": "给我 3 个大纲",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "read_draft",
+        "suggest_outline",
+        "apply_outline"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "validate",
+      "goal": "校验一下这份稿子",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "read_draft",
+        "validate"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "search",
+      "goal": "搜索关键词“排版”",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "search"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "series",
+      "goal": "批量生成 10 份",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "plan_series"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "diff",
+      "goal": "对比两个版本",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [
+        "read_draft",
+        "diff"
+      ],
+      "expected_kind": "plan"
+    },
+    {
+      "name": "unknown",
+      "goal": "今天天气怎么样",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [],
+      "expected_kind": "clarify"
+    },
+    {
+      "name": "empty",
+      "goal": "   ",
+      "context": {
+        "draft_id": "d1",
+        "selection": "这段"
+      },
+      "expected_tools": [],
+      "expected_kind": "clarify"
+    }
+  ]
+}
