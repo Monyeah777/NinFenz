@@ -180,7 +180,7 @@ private fun SearchEffects(
 ) {
     LaunchedEffect(Unit) {
         ui.all = withContext(Dispatchers.IO) { index.build() }
-        withContext(Dispatchers.IO) { fts.rebuild(ui.all) }
+        withContext(Dispatchers.IO) { fts.refresh(ui.all) }
     }
     LaunchedEffect(ui.query, ui.all) {
         ui.ftsResults = if (ui.query.isBlank()) emptyList() else withContext(Dispatchers.IO) {

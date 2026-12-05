@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.data
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,6 +48,27 @@ class SearchIndexStoreTest {
         assertTrue(results.all { it.draftId != null })
         assertTrue(results.first().draftId!!.startsWith("d_"))
         assertTrue("10k 命中查询耗时 ${elapsedMs}ms", elapsedMs < 3000)
+        store.close()
+    }
+
+    @Test
+    fun refreshSkipsUnchangedKindsAndReplacesChangedOnes() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = SearchIndexStore(context, "search-refresh-" + System.nanoTime() + ".db")
+        val alpha = listOf(
+            SearchHit(SearchKind.DRAFT, "Alpha", "d_1", body = "needle", draftId = "d_1")
+        )
+        assertTrue(store.refresh(alpha))
+        assertFalse("同样的命中不应重写索引", store.refresh(alpha))
+        assertTrue(store.search("needle").any { it.title == "Alpha" })
+
+        val beta = listOf(
+            SearchHit(SearchKind.DRAFT, "Beta", "d_1", body = "needle", draftId = "d_1")
+        )
+        assertTrue(store.refresh(beta))
+        val results = store.search("needle")
+        assertTrue(results.any { it.title == "Beta" })
+        assertFalse(results.any { it.title == "Alpha" })
         store.close()
     }
 }

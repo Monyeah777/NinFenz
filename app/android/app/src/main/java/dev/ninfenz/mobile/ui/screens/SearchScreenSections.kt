@@ -261,7 +261,7 @@ internal fun SearchResultsArea(args: SearchResultsAreaArgs) = with(args) {
                 val hit = row.hit
                 when {
                     kind != null -> SectionLabel(kindLabel(kind))
-                    hit != null -> ResultRow(hit, selected == row.flatIndex) { onOpenHit(hit) }
+                    hit != null -> ResultRow(hit, selected == row.flatIndex, query) { onOpenHit(hit) }
                 }
             }
             if (filtered.size > visibleCount) {

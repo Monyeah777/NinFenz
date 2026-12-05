@@ -35,24 +35,80 @@ class SearchIndexStore(
         try {
             db.delete("hits_flat", null, null)
             runCatching { db.delete("hits_fts", null, null) }
-            for (hit in hits) {
-                val values = ContentValues().apply {
-                    put("kind", hit.kind.name)
-                    put("title", hit.title)
-                    put("detail", hit.detail)
-                    put("pack_id", hit.packId)
-                    put("pack_version", hit.packVersion)
-                    put("project_id", hit.projectId)
-                    put("body", hit.body)
-                    put("draft_id", hit.draftId)
-                }
-                db.insert("hits_flat", null, values)
-                if (ftsAvailable) runCatching { db.insert("hits_fts", null, values) }
+            db.execSQL("CREATE TABLE IF NOT EXISTS index_meta (kind TEXT PRIMARY KEY, digest TEXT)")
+            db.delete("index_meta", null, null)
+            insertRows(db, hits)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    /**
+     * D2 增量刷新：按 kind 算摘要，摘要没变的 kind 不重写；只替换变化的 kind。
+     * 返回是否真的写了库（全量未变时 false，调用方无需刷新结果）。
+     */
+    fun refresh(hits: List<SearchHit>): Boolean {
+        val db = helper.writableDatabase
+        db.execSQL("CREATE TABLE IF NOT EXISTS index_meta (kind TEXT PRIMARY KEY, digest TEXT)")
+        var changed = false
+        db.beginTransaction()
+        try {
+            hits.groupBy { it.kind }.forEach { (kind, group) ->
+                val digest = digestOf(group)
+                val old = db.rawQuery(
+                    "SELECT digest FROM index_meta WHERE kind=?",
+                    arrayOf(kind.name)
+                ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                if (old == digest) return@forEach
+                db.delete("hits_flat", "kind=?", arrayOf(kind.name))
+                if (ftsAvailable) runCatching { db.delete("hits_fts", "kind=?", arrayOf(kind.name)) }
+                insertRows(db, group)
+                db.execSQL(
+                    "INSERT OR REPLACE INTO index_meta(kind,digest) VALUES(?,?)",
+                    arrayOf(kind.name, digest)
+                )
+                changed = true
             }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
+        return changed
+    }
+
+    private fun insertRows(db: SQLiteDatabase, hits: List<SearchHit>) {
+        for (hit in hits) {
+            val values = ContentValues().apply {
+                put("kind", hit.kind.name)
+                put("title", hit.title)
+                put("detail", hit.detail)
+                put("pack_id", hit.packId)
+                put("pack_version", hit.packVersion)
+                put("project_id", hit.projectId)
+                put("body", hit.body)
+                put("draft_id", hit.draftId)
+            }
+            db.insert("hits_flat", null, values)
+            if (ftsAvailable) runCatching { db.insert("hits_fts", null, values) }
+        }
+    }
+
+    private fun digestOf(hits: List<SearchHit>): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        hits.sortedWith(compareBy({ it.kind.name }, { it.title }, { it.detail })).forEach { hit ->
+            md.update(hit.kind.name.toByteArray())
+            md.update(0)
+            md.update(hit.title.toByteArray())
+            md.update(0)
+            md.update(hit.detail.toByteArray())
+            md.update(0)
+            md.update(hit.body.toByteArray())
+            md.update(0)
+            md.update((hit.draftId ?: "").toByteArray())
+            md.update(0)
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
     }
 
     fun search(query: String, limit: Int = 200): List<SearchHit> {
