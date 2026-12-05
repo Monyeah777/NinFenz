@@ -15,6 +15,7 @@ sealed interface Detail {
     data object Search : Detail
     data object NewProject : Detail
     data object Settings : Detail
+    data object Agent : Detail
     data object DesignSystem : Detail
     data object DecisionLog : Detail
     data object ErrorCodes : Detail

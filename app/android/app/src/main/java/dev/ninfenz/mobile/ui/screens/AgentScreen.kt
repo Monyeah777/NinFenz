@@ -1,0 +1,389 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.core.Core
+import dev.ninfenz.mobile.data.AgentApprovalKind
+import dev.ninfenz.mobile.data.AgentApprovalLedger
+import dev.ninfenz.mobile.data.AgentApprovalStore
+import dev.ninfenz.mobile.data.AgentContext
+import dev.ninfenz.mobile.data.AgentPlanner
+import dev.ninfenz.mobile.data.AgentPlannerOutcome
+import dev.ninfenz.mobile.data.AgentPlanEditor
+import dev.ninfenz.mobile.data.AgentPolicy
+import dev.ninfenz.mobile.data.AgentRunOutcome
+import dev.ninfenz.mobile.data.AgentRunRequest
+import dev.ninfenz.mobile.data.AgentRunner
+import dev.ninfenz.mobile.data.AgentSession
+import dev.ninfenz.mobile.data.AgentSessionState
+import dev.ninfenz.mobile.data.AgentTaskStore
+import dev.ninfenz.mobile.data.AgentToolHostImpl
+import dev.ninfenz.mobile.data.DraftCatalog
+import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.DraftSummary
+import dev.ninfenz.mobile.ui.components.NfScaffold
+import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.ui.theme.NfSpacing
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+/**
+ * Agent 工作台（v2 §1.1 四界面）：
+ * ① Agent Bar（目标/模式/草稿）② Plan Card（步骤/风险/判定/跳过）
+ * ③ Activity Stream（trace 事件）④ Artifacts（产物 + 整任务撤销）。
+ *
+ * 审批走页内卡片而不是弹窗：Dialog 里放 TextField 在 Robolectric 会空转，且弹窗会遮住 diff 上下文。
+ */
+@Composable
+internal fun AgentScreen(
+    filesDir: File,
+    onBack: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val drafts = remember { DraftStore(filesDir) }
+    val catalog = remember { DraftCatalog(filesDir) }
+    val approvalStore = remember { AgentApprovalStore(filesDir) }
+    val ledger = remember {
+        AgentApprovalLedger({ System.currentTimeMillis() }).also { approvalStore.restoreInto(it) }
+    }
+    val tasks = remember { AgentTaskStore(filesDir) }
+    val host = remember { AgentToolHostImpl(drafts, Core.bridge, File(filesDir, "exports/agent")) }
+    val bridge = Core.bridge
+    val cancelFlag = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    val runner = remember {
+        AgentRunner(
+            host = host,
+            now = { System.currentTimeMillis() },
+            digestPlan = { plan ->
+                val response = bridge.call("canonical", buildJsonObject { put("value", plan) })
+                response.resultObject()?.get("digest")?.jsonPrimitive?.contentOrNull.orEmpty()
+            },
+            isCancelled = { cancelFlag.get() },
+            restoreSnapshot = { snapshot -> snapshot.forEach { (_, draft) -> drafts.save(draft) } }
+        )
+    }
+
+    var goal by rememberSaveable { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf("co_pilot") }
+    var draftId by rememberSaveable { mutableStateOf("") }
+    var recent by remember { mutableStateOf(emptyList<DraftSummary>()) }
+    var session by remember { mutableStateOf(AgentSessionState()) }
+    var clarify by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var snapshot by remember { mutableStateOf<Map<String, JsonObject>>(emptyMap()) }
+    val undoDoneText = stringResource(R.string.agent_undo_done)
+    val runFailedText = stringResource(R.string.agent_run_failed)
+
+    LaunchedEffect(Unit) {
+        recent = withContext(Dispatchers.IO) { catalog.recent() }
+        if (draftId.isBlank()) draftId = recent.firstOrNull()?.id.orEmpty()
+    }
+
+    fun applyMode(plan: JsonObject, next: String): JsonObject {
+        val permissions = plan["permissions"] as? JsonObject ?: JsonObject(emptyMap())
+        return JsonObject(
+            plan + ("mode" to JsonPrimitive(next)) +
+                ("permissions" to JsonObject(permissions + ("profile" to JsonPrimitive(next))))
+        )
+    }
+
+    fun capture(plan: JsonObject): Map<String, JsonObject> {
+        val ids = mutableSetOf<String>()
+        (plan["context"] as? JsonObject)?.get("draft_id")?.jsonPrimitive?.contentOrNull?.let { ids += it }
+        (plan["steps"] as? JsonArray)?.forEach { element ->
+            val args = (element as? JsonObject)?.get("args") as? JsonObject ?: return@forEach
+            args["draft_id"]?.jsonPrimitive?.contentOrNull?.let { ids += it }
+        }
+        return ids.mapNotNull { id -> drafts.load(id)?.let { id to it } }.toMap()
+    }
+
+    fun planId(plan: JsonObject?): String? =
+        plan?.get("id")?.jsonPrimitive?.contentOrNull
+
+    fun statusFor(outcome: AgentRunOutcome): String = when (outcome) {
+        is AgentRunOutcome.Completed -> "done"
+        is AgentRunOutcome.AwaitingApproval -> "awaiting"
+        is AgentRunOutcome.Paused -> "paused"
+        is AgentRunOutcome.Denied -> "failed"
+        is AgentRunOutcome.Failed -> "failed"
+        is AgentRunOutcome.BudgetExceeded -> "paused"
+        is AgentRunOutcome.Cancelled -> "idle"
+    }
+
+    fun run(resumeFrom: Int, approvals: Map<String, AgentApprovalKind>) {
+        val plan = session.plan ?: return
+        val id = planId(plan) ?: return
+        scope.launch {
+            busy = true
+            cancelFlag.set(false)
+            val snap = if (snapshot.isEmpty()) capture(plan) else snapshot
+            val outcome = runCatching {
+                runner.run(
+                    AgentRunRequest(
+                        plan = plan,
+                        profile = AgentPolicy.profileOf(plan),
+                        scopes = AgentPolicy.scopesOf(plan),
+                        approvals = approvals,
+                        resumeFrom = resumeFrom,
+                        snapshot = snap
+                    )
+                )
+            }.getOrElse {
+                busy = false
+                session = AgentSession.note(session, it.message ?: runFailedText)
+                return@launch
+            }
+            snapshot = snap
+            session = AgentSession.applied(session, outcome)
+            runCatching {
+                tasks.start(plan, snap, System.currentTimeMillis())
+                tasks.saveTrace(id, outcome.trace)
+                tasks.finish(id, statusFor(outcome))
+                tasks.prune()
+            }
+            busy = false
+        }
+    }
+
+    NfScaffold(title = stringResource(R.string.agent_title), onBack = onBack) { padding ->
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+        ) {
+            // ① Agent Bar
+            OutlinedTextField(
+                value = goal,
+                onValueChange = { goal = it },
+                label = { Text(stringResource(R.string.agent_goal_label)) },
+                singleLine = false,
+                modifier = Modifier.fillMaxWidth().testTag("agent_goal")
+            )
+            Text(
+                stringResource(R.string.agent_draft_label) + ": " +
+                    draftId.ifBlank { stringResource(R.string.agent_draft_none) },
+                style = NfType.meta
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                recent.take(3).forEach { draft ->
+                    TextButton(
+                        onClick = { draftId = draft.id },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("agent_pick_${draft.id}")
+                    ) { Text(draft.title.ifBlank { draft.id }, maxLines = 1) }
+                }
+            }
+            Text(stringResource(R.string.agent_mode), style = NfType.meta)
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                listOf("suggest", "co_pilot", "autopilot", "custom").forEach { candidate ->
+                    FilterChip(
+                        selected = mode == candidate,
+                        onClick = {
+                            mode = candidate
+                            session.plan?.let { current ->
+                                val edited = applyMode(current, candidate)
+                                session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active()))
+                            }
+                        },
+                        label = { Text(candidate) },
+                        modifier = Modifier.testTag("agent_mode_$candidate")
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            busy = true
+                            clarify = null
+                            when (val planned = AgentPlanner.plan(goal, AgentContext(draftId = draftId.ifBlank { null }))) {
+                                is AgentPlannerOutcome.Clarify -> {
+                                    clarify = planned.question
+                                    session = AgentSessionState()
+                                }
+                                is AgentPlannerOutcome.Plan -> {
+                                    val plan = applyMode(planned.plan, mode)
+                                    snapshot = capture(plan)
+                                    session = AgentSession.planned(plan, AgentPolicy.decisions(plan, ledger.active()))
+                                }
+                            }
+                            busy = false
+                        }
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("agent_plan")
+                ) { Text(stringResource(R.string.agent_plan_action)) }
+                TextButton(
+                    onClick = { run(resumeFrom = 0, approvals = ledger.active()) },
+                    enabled = session.canRun && !busy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("agent_run")
+                ) { Text(stringResource(R.string.agent_run_action)) }
+                TextButton(
+                    onClick = { cancelFlag.set(true) },
+                    enabled = busy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("agent_cancel")
+                ) { Text(stringResource(R.string.agent_cancel)) }
+                TextButton(
+                    onClick = {
+                        val id = planId(session.plan) ?: return@TextButton
+                        val task = tasks.load(id) ?: return@TextButton
+                        task.snapshot.forEach { (_, draft) -> drafts.save(draft) }
+                        session = AgentSession.note(session, undoDoneText)
+                    },
+                    enabled = session.plan != null && !busy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("agent_undo")
+                ) { Text(stringResource(R.string.agent_undo_action)) }
+            }
+
+            clarify?.let {
+                Text(stringResource(R.string.agent_clarify) + ": " + it, style = NfType.meta)
+            }
+            session.message?.let {
+                Text(stringResource(R.string.agent_status, it), style = NfType.meta)
+            }
+
+            // 审批卡（页内，不弹窗）
+            val pendingApproval = session.pending
+            if (pendingApproval != null) {
+                val deniedMessage = stringResource(R.string.agent_denied, pendingApproval.tool)
+                OutlinedCard(modifier = Modifier.fillMaxWidth().testTag("agent_approval")) {
+                    Column(Modifier.padding(NfSpacing.s), verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                        Text(
+                            stringResource(R.string.agent_approval) + ": " + pendingApproval.tool,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        val approvalSpec = dev.ninfenz.mobile.data.AgentToolRegistry.find(pendingApproval.tool)
+                        if (approvalSpec != null) {
+                            Text(
+                                stringResource(
+                                    R.string.agent_approval_detail,
+                                    approvalSpec.risk,
+                                    approvalSpec.effect
+                                ),
+                                style = NfType.meta
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                            approvalButton("once", R.string.agent_approve_once, pendingApproval.tool, ledger, approvalStore) {
+                                run(pendingApproval.stepIndex, ledger.active())
+                            }
+                            approvalButton("session", R.string.agent_approve_session, pendingApproval.tool, ledger, approvalStore) {
+                                run(pendingApproval.stepIndex, ledger.active())
+                            }
+                            approvalButton("always", R.string.agent_approve_always, pendingApproval.tool, ledger, approvalStore) {
+                                run(pendingApproval.stepIndex, ledger.active())
+                            }
+                            approvalButton("deny", R.string.agent_approve_deny, pendingApproval.tool, ledger, approvalStore) {
+                                session = AgentSession.note(session, deniedMessage)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ② Plan Card
+            val currentPlan = session.plan
+            if (currentPlan == null) {
+                Text(stringResource(R.string.agent_no_plan), style = NfType.meta)
+            } else {
+                Text(stringResource(R.string.agent_steps), style = MaterialTheme.typography.titleSmall)
+                val steps = currentPlan["steps"] as? JsonArray ?: JsonArray(emptyList())
+                val decisions = session.decisions.associateBy { it.id }
+                steps.forEach { element ->
+                    val step = element as? JsonObject ?: return@forEach
+                    val id = step["id"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    val tool = step["tool"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    val risk = step["risk"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    val decision = decisions[id]?.decision?.name?.lowercase() ?: "allow"
+                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                        Text(
+                            stringResource(R.string.agent_step_line, id, tool, risk, decision),
+                            style = NfType.meta,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = {
+                                val edited = AgentPlanEditor.setStatus(currentPlan, id, "skipped") ?: return@TextButton
+                                session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active()))
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_skip_$id")
+                        ) { Text(stringResource(R.string.agent_skip)) }
+                    }
+                }
+            }
+
+            // ③ Activity Stream
+            Text(stringResource(R.string.agent_activity), style = MaterialTheme.typography.titleSmall)
+            val events = (session.trace?.get("events") as? JsonArray)?.toList().orEmpty()
+            if (events.isEmpty()) {
+                Text(stringResource(R.string.agent_empty_activity), style = NfType.meta)
+            } else {
+                events.takeLast(20).forEach { element ->
+                    val event = element as? JsonObject ?: return@forEach
+                    val type = event["type"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    val step = event["step_id"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    val status = event["status"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    Text(listOf(type, step, status).filter { it.isNotBlank() }.joinToString(" · "), style = NfType.meta)
+                }
+            }
+
+            // ④ Artifacts
+            Text(stringResource(R.string.agent_artifacts), style = MaterialTheme.typography.titleSmall)
+            if (session.artifacts.isEmpty()) {
+                Text(stringResource(R.string.agent_empty_artifacts), style = NfType.meta)
+            } else {
+                session.artifacts.forEach { Text(it, style = NfType.meta) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun approvalButton(
+    kind: String,
+    labelRes: Int,
+    tool: String,
+    ledger: AgentApprovalLedger,
+    store: AgentApprovalStore,
+    onDecided: () -> Unit
+) {
+    TextButton(
+        onClick = {
+            val parsed = dev.ninfenz.mobile.data.AgentApprovalActions.parse(kind) ?: return@TextButton
+            ledger.grant(tool, parsed)
+            store.persistFrom(ledger)
+            onDecided()
+        },
+        modifier = Modifier.heightIn(min = 48.dp).testTag("agent_approve_$kind")
+    ) { Text(stringResource(labelRes)) }
+}

@@ -56,6 +56,7 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
                 ?: host.select(dev.ninfenz.mobile.ui.shell.TopDestination.LIBRARY)
         },
         onPublish = { host.open(dev.ninfenz.mobile.ui.shell.Detail.ExportCenter) },
+        onAgent = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Agent) },
         mode = mode,
         onCycleMode = {
             mode = when (mode) {

@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.ui.components.NfEmptyState
+import dev.ninfenz.mobile.ui.screens.AgentScreen
 import dev.ninfenz.mobile.ui.screens.AssemblyScreen
 import dev.ninfenz.mobile.ui.screens.AuthorScreen
 import dev.ninfenz.mobile.ui.screens.CcosScreen
@@ -53,6 +54,7 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         is Detail.DesignSystem -> DesignSystemScreen(onBack = host::back)
         is Detail.DecisionLog -> DecisionLogScreen(onBack = host::back)
         is Detail.Settings -> NfSettingsDetail(host)
+        is Detail.Agent -> AgentScreen(host.context.filesDir, onBack = host::back)
         is Detail.ErrorCodes -> ErrorCodesScreen(onBack = host::back)
         is Detail.Extensions -> ExtensionCenterScreen(onBack = host::back)
         is Detail.Templates -> NfTemplatesDetail(host)

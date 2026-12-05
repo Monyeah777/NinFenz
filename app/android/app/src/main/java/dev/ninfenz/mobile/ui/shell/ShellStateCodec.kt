@@ -11,6 +11,7 @@ object ShellStateCodec {
             Detail.Search -> "Search"
             Detail.NewProject -> "NewProject"
             Detail.Settings -> "Settings"
+            Detail.Agent -> "Agent"
             Detail.DesignSystem -> "DesignSystem"
             Detail.DecisionLog -> "DecisionLog"
             Detail.ErrorCodes -> "ErrorCodes"
@@ -71,6 +72,7 @@ object ShellStateCodec {
             "Search" -> Detail.Search
             "NewProject" -> Detail.NewProject
             "Settings" -> Detail.Settings
+            "Agent" -> Detail.Agent
             "DesignSystem" -> Detail.DesignSystem
             "DecisionLog" -> Detail.DecisionLog
             "ErrorCodes" -> Detail.ErrorCodes

@@ -137,6 +137,20 @@ fun SettingsFreeLayer(
             onClick = { showAgentPlan = true },
             modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_plan")
         ) { Text(stringResource(R.string.agent_plan_title)) }
+        var agentRevoked by remember { mutableStateOf(false) }
+        TextButton(
+            onClick = {
+                dev.ninfenz.mobile.data.AgentApprovalStore(context.filesDir).save(emptyList())
+                agentRevoked = true
+            },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_revoke")
+        ) {
+            Text(
+                stringResource(
+                    if (agentRevoked) R.string.settings_agent_revoked else R.string.settings_agent_revoke
+                )
+            )
+        }
         TextButton(
             onClick = {
                 agentTraces = dev.ninfenz.mobile.data.AgentTraceStore(context.filesDir).list()

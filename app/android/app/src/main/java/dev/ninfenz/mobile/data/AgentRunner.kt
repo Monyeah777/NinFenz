@@ -110,6 +110,11 @@ class AgentRunner(
             val step = steps[index]
             val stepId = step["id"]?.jsonPrimitive?.contentOrNull.orEmpty()
             val toolId = step["tool"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            if (step["status"]?.jsonPrimitive?.contentOrNull == "skipped") {
+                trace.toolResult(stepId, toolId, "skipped", now())
+                index += 1
+                continue
+            }
             val tool = AgentToolRegistry.find(toolId)
                 ?: return AgentRunOutcome.Failed(trace.toJson(), index, "NF-AG-007", "未知工具：$toolId")
 

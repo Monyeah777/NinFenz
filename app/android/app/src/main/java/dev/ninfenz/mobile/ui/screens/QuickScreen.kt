@@ -54,6 +54,7 @@ fun QuickScreen(
     onStartFromSource: () -> Unit = {},
     onRead: () -> Unit = {},
     onPublish: () -> Unit = {},
+    onAgent: () -> Unit = {},
     onBack: (() -> Unit)? = null
 ) {
     var text by rememberSaveable { mutableStateOf("") }
@@ -63,6 +64,10 @@ fun QuickScreen(
         title = stringResource(R.string.quick_title),
         onBack = onBack,
         actions = {
+            TextButton(
+                onClick = onAgent,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("quick_agent")
+            ) { Text(stringResource(R.string.agent_title)) }
             TextButton(onClick = onCycleMode, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(mode.name)
             }
