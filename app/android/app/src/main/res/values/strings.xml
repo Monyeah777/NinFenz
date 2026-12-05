@@ -1951,6 +1951,14 @@
     <string name="find_heading_changed">已调整 %1$d 个标题</string>
     <string name="find_no_match">无匹配</string>
     <string name="find_heading_menu">统一标题层级</string>
+    <string name="agent_plan_title">Agent 计划</string>
+    <string name="agent_plan_goal">目标</string>
+    <string name="agent_plan_scopes">权限范围</string>
+    <string name="agent_plan_steps">步骤</string>
+    <string name="agent_plan_tool">工具</string>
+    <string name="agent_plan_add_step">添加步骤</string>
+    <string name="agent_plan_incomplete">目标、步骤、权限范围都要填</string>
+    <string name="agent_plan_save">校验并生成轨迹</string>
     <string name="agent_trace_title">Agent 轨迹回放</string>
     <string name="agent_trace_empty">还没有待回放的计划。先在 Agent 计划里生成一次校验。</string>
     <string name="agent_trace_pick">计划 %1$s · 共 %2$d 条轨迹</string>

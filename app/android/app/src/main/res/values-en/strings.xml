@@ -1954,6 +1954,14 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_heading_changed">Adjusted %1$d headings</string>
     <string name="find_no_match">No matches</string>
     <string name="find_heading_menu">Unify heading level</string>
+    <string name="agent_plan_title">Agent plan</string>
+    <string name="agent_plan_goal">Goal</string>
+    <string name="agent_plan_scopes">Scopes</string>
+    <string name="agent_plan_steps">Steps</string>
+    <string name="agent_plan_tool">Tool</string>
+    <string name="agent_plan_add_step">Add step</string>
+    <string name="agent_plan_incomplete">Goal, steps and scopes are required</string>
+    <string name="agent_plan_save">Validate and trace</string>
     <string name="agent_trace_title">Agent trace replay</string>
     <string name="agent_trace_empty">No plans to replay yet. Validate a plan first.</string>
     <string name="agent_trace_pick">Plan %1$s · %2$d traces</string>

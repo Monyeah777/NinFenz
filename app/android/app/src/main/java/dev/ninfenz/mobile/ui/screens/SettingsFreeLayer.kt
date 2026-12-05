@@ -129,9 +129,14 @@ fun SettingsFreeLayer(
 
         Text(stringResource(R.string.settings_modules), style = NfType.sectionTitle)
         var showAgentTrace by remember { mutableStateOf(false) }
+        var showAgentPlan by remember { mutableStateOf(false) }
         var agentTraces by remember {
             mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentTrace>())
         }
+        TextButton(
+            onClick = { showAgentPlan = true },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_plan")
+        ) { Text(stringResource(R.string.agent_plan_title)) }
         TextButton(
             onClick = {
                 agentTraces = dev.ninfenz.mobile.data.AgentTraceStore(context.filesDir).list()
@@ -139,6 +144,18 @@ fun SettingsFreeLayer(
             },
             modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_trace")
         ) { Text(stringResource(R.string.agent_trace_title)) }
+        if (showAgentPlan) {
+            AgentPlanDialog(
+                onDismiss = { showAgentPlan = false },
+                onSaved = { trace ->
+                    val store = dev.ninfenz.mobile.data.AgentTraceStore(context.filesDir)
+                    store.save(trace)
+                    agentTraces = store.list()
+                    showAgentPlan = false
+                    showAgentTrace = true
+                }
+            )
+        }
         if (showAgentTrace) {
             AgentTraceDialog(traces = agentTraces, onDismiss = { showAgentTrace = false })
         }
