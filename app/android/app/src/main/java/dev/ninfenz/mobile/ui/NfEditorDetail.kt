@@ -144,6 +144,7 @@ internal fun NfEditorDetail(
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
     var selectedStyle by remember { mutableStateOf<StyleProfile?>(null) }
     var qualityIssues by remember { mutableStateOf(emptyList<QualityIssue>()) }
+    var stylePreview by remember { mutableStateOf<dev.ninfenz.mobile.data.StyleApplyResult?>(null) }
     var qualityBusy by remember { mutableStateOf(false) }
     // B7：记录「上次检查时的正文块」；与当前块内容比较即知结果是否过期。
     var qualityCheckedBlocks by remember { mutableStateOf<List<kotlinx.serialization.json.JsonObject>?>(null) }
@@ -1001,17 +1002,12 @@ internal fun NfEditorDetail(
                             qualityError = null
                             qualityNotice = context.getString(R.string.quality_apply_none)
                         } else {
-                            val applied = session.applyStyleToDraft(profile)
+                            val preview = dev.ninfenz.mobile.data.StyleApplier.apply(current.blocks, profile)
                             qualityError = null
-                            qualityNotice = if (applied.total > 0) {
-                                context.getString(
-                                    R.string.quality_applied,
-                                    applied.total,
-                                    applied.bannedRemoved,
-                                    applied.glossaryFixed
-                                )
+                            if (preview.changed) {
+                                stylePreview = preview
                             } else {
-                                context.getString(R.string.quality_apply_none)
+                                qualityNotice = context.getString(R.string.quality_apply_none)
                             }
                         }
                     },
@@ -1031,6 +1027,13 @@ internal fun NfEditorDetail(
                                 qualityError = failed
                                 qualityCheckedBlocks = session.state.value?.blocks
                             }
+                        }
+                    },
+                    onDeleteStyle = { profile ->
+                        scope.launch {
+                            withContext(Dispatchers.IO) { styleStore.delete(profile.id) }
+                            styles = withContext(Dispatchers.IO) { styleStore.list() }
+                            selectedStyle = null
                         }
                     },
                     onSaveStyle = { profile ->
@@ -1305,6 +1308,48 @@ internal fun NfEditorDetail(
                 )
             }
         )
+        stylePreview?.let { preview ->
+            AlertDialog(
+                onDismissRequest = { stylePreview = null },
+                title = { Text(stringResource(R.string.quality_apply_preview_title)) },
+                text = {
+                    Text(
+                        stringResource(
+                            R.string.quality_apply_preview_body,
+                            preview.bannedRemoved,
+                            preview.glossaryFixed
+                        )
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val profile = selectedStyle
+                            stylePreview = null
+                            if (profile != null) {
+                                val applied = session.applyStyleToDraft(profile)
+                                qualityNotice = if (applied.total > 0) {
+                                    context.getString(
+                                        R.string.quality_applied,
+                                        applied.total,
+                                        applied.bannedRemoved,
+                                        applied.glossaryFixed
+                                    )
+                                } else {
+                                    context.getString(R.string.quality_apply_none)
+                                }
+                            }
+                        },
+                        modifier = Modifier.testTag("quality_apply_confirm")
+                    ) { Text(stringResource(R.string.quality_apply_confirm)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { stylePreview = null }) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                }
+            )
+        }
         mergeCandidates?.let { candidates ->
             AlertDialog(
                 onDismissRequest = { mergeCandidates = null },

@@ -1955,6 +1955,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quality_checking">Checking…</string>
     <string name="quality_style">Style</string>
     <string name="quality_style_default">Default (no style)</string>
+    <string name="quality_style_tone">Tone</string>
+    <string name="quality_style_person">Person</string>
+    <string name="quality_delete_style">Delete profile</string>
     <string name="quality_style_name">Style name</string>
     <string name="quality_banned">Banned words (comma separated)</string>
     <string name="quality_glossary">Glossary (one per line: term=alias1,alias2)</string>
@@ -2202,6 +2205,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="variant_export">Export</string>
     <string name="variant_exported">Exported: %1$s</string>
     <string name="quality_apply_style">Apply to draft</string>
+    <string name="quality_apply_preview_title">Apply style?</string>
+    <string name="quality_apply_preview_body">Removes %1$d banned words and unifies %2$d terms; undoable.</string>
+    <string name="quality_apply_confirm">Apply</string>
     <string name="quality_apply_hint">Remove banned words and unify glossary terms from the style profile (undoable; code/table/math untouched)</string>
     <string name="quality_applied">Style applied: %1$d changes (%2$d banned, %3$d terms)</string>
     <string name="quality_apply_none">No changes to apply</string>

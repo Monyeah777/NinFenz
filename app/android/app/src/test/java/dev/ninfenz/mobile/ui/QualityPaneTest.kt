@@ -137,4 +137,41 @@ class QualityPaneTest {
         compose.onNodeWithTag("quality_apply_style").performScrollTo().assertIsEnabled().performClick()
         assertEquals(1, applied)
     }
+
+    @Test
+    fun editingStylePreservesTonePersonAndId() {
+        val selected = StyleProfile(
+            id = "st-keep",
+            name = "我的风格",
+            tone = "冷静",
+            person = "第一人称",
+            maxSentence = 30
+        )
+        var saved: StyleProfile? = null
+        var deleted: StyleProfile? = null
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = listOf(selected),
+                    selected = selected,
+                    issues = emptyList(),
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onSelect = {},
+                    onCheck = {},
+                    onSaveStyle = { saved = it },
+                    onDeleteStyle = { deleted = it }
+                )
+            }
+        }
+        compose.onNodeWithText("保存风格").performScrollTo().performClick()
+        assertEquals("st-keep", saved!!.id)
+        assertEquals("冷静", saved!!.tone)
+        assertEquals("第一人称", saved!!.person)
+        assertEquals(30, saved!!.maxSentence)
+
+        compose.onNodeWithTag("quality_delete_style").performScrollTo().performClick()
+        assertEquals(selected, deleted)
+    }
 }

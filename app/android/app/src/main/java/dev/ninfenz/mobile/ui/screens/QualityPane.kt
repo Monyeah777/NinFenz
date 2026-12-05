@@ -56,6 +56,7 @@ internal fun QualityPane(
     onJump: (String) -> Unit = {},
     onAutoFix: () -> Unit = {},
     onApplyStyle: () -> Unit = {},
+    onDeleteStyle: ((StyleProfile) -> Unit)? = null,
     stale: Boolean = false
 ) {
     var styleMenu by remember { mutableStateOf(false) }
@@ -69,6 +70,8 @@ internal fun QualityPane(
         )
     }
     var maxSentence by remember(selected) { mutableStateOf(selected?.maxSentence?.toString() ?: "") }
+    var tone by remember(selected) { mutableStateOf(selected?.tone.orEmpty()) }
+    var person by remember(selected) { mutableStateOf(selected?.person.orEmpty()) }
     val defaultName = stringResource(R.string.quality_default_name)
 
     Column(
@@ -184,6 +187,20 @@ internal fun QualityPane(
             modifier = Modifier.fillMaxWidth().testTag("quality_style_name")
         )
         OutlinedTextField(
+            value = tone,
+            onValueChange = { tone = it },
+            label = { Text(stringResource(R.string.quality_style_tone)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("quality_style_tone")
+        )
+        OutlinedTextField(
+            value = person,
+            onValueChange = { person = it },
+            label = { Text(stringResource(R.string.quality_style_person)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("quality_style_person")
+        )
+        OutlinedTextField(
             value = banned,
             onValueChange = { banned = it },
             label = { Text(stringResource(R.string.quality_banned)) },
@@ -206,8 +223,11 @@ internal fun QualityPane(
             onClick = {
                 onSaveStyle(
                     StyleProfile(
-                        id = StyleProfile.styleId(name.trim().ifEmpty { defaultName }),
+                        // 编辑已有档案时保留 id，改名不等于新建；新档案才生成 id。
+                        id = selected?.id ?: StyleProfile.styleId(name.trim().ifEmpty { defaultName }),
                         name = name.trim().ifEmpty { defaultName },
+                        tone = tone.trim(),
+                        person = person.trim(),
                         maxSentence = maxSentence.toIntOrNull(),
                         banned = parseList(banned),
                         glossary = parseGlossary(glossary)
@@ -218,6 +238,12 @@ internal fun QualityPane(
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
             Text(stringResource(R.string.quality_save_style))
+        }
+        if (selected != null && onDeleteStyle != null) {
+            TextButton(
+                onClick = { onDeleteStyle.invoke(selected) },
+                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("quality_delete_style")
+            ) { Text(stringResource(R.string.quality_delete_style)) }
         }
     }
 }
