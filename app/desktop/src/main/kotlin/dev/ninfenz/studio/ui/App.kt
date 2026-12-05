@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.ninfenz.studio.ui.screens.AgentScreen
 import dev.ninfenz.studio.ui.screens.AuthorScreen
 import dev.ninfenz.studio.ui.screens.PackManagerScreen
 import dev.ninfenz.studio.ui.screens.PrintScreen
@@ -32,6 +33,7 @@ enum class StudioScreen(val title: String) {
     REVIEW("评审"),
     VALIDATION("校验"),
     TUI("TUI"),
+    AGENT("Agent"),
     PRINT("打印")
 }
 
@@ -58,6 +60,7 @@ fun NfStudioApp() {
                 StudioScreen.REVIEW -> ReviewScreen()
                 StudioScreen.VALIDATION -> ValidationPanelScreen()
                 StudioScreen.TUI -> TuiTerminalScreen()
+                StudioScreen.AGENT -> AgentScreen()
                 StudioScreen.PRINT -> PrintScreen()
             }
         }

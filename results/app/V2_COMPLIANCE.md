@@ -7,7 +7,7 @@
 | 条款 | 状态 | 落点/证据 |
 |---|---|---|
 | §0.4 默认只读+草稿写、写经 draft/suggestion、计划先行、快照撤销 | DONE | 策略表、`AgentRunner`、`AgentPlanStore`、`AgentTaskStore`、`test_agent_policy_cases` |
-| §1.1 四界面 | DONE | `AgentScreen`（Bar/Plan/Activity/Artifacts） |
+| §1.1 四界面 | DONE（桌面为只读面） | Android `AgentScreen` 四区；Desktop `AgentScreen` 计划校验/只读执行 |
 | §1.2 一句话 / 选中动作 / 计划编辑 / 干预 / 验收 | DONE（BOUNDED） | 规划器、选区入口、上移/下移/换工具/锁/参数/删/跳过、单步/取消、diff/产物/撤销；建议采纳仍走 A5 面板 |
 | §1.3 Suggest / Co-pilot / Autopilot / Custom | DONE | 模式 chips + `AgentToolOverrides`（逐工具） |
 | §1.4 生命周期 | DONE | 规划→审批→执行→验证→产物→撤销 |
@@ -39,6 +39,6 @@
 | §8 真实模型/人工评测 | AUTHOR | 需在线端点与真实用户 |
 | §11 十件 | DONE | 工具表/权限/计划卡/只读/回放/写/审批/注入/基准/模式 |
 | 真机验收 | AUTHOR | `.nf-logs/research/device-checklist.md` |
-| 桌面 Agent 面 | BOUNDED | 控制面 = Android + core + CLI；desktop 无 Agent 页 |
+| 桌面 Agent 面 | DONE（只读） | `app/desktop/.../AgentScreen.kt`：计划校验 + 只读执行；写/规划留 Android/CLI |
 
 **结论**：v2 原文的**代码侧条款**已闭环；标 AUTHOR 的三类只能由作者触发/验收，标 BOUNDED 的是写明边界的实现（卡片与结果件同步登记），不冒充“已达标”。
