@@ -32,6 +32,9 @@ class AgentScreenTest {
         compose.waitForIdle()
         compose.onNodeWithText("read_draft", substring = true).assertExists()
         compose.onNodeWithText("export", substring = true).assertExists()
+        compose.onNodeWithTag("agent_move_down_s1").assertExists()
+        compose.onNodeWithTag("agent_cycle_tool_s2").assertExists()
+        compose.onNodeWithTag("agent_step_once").assertExists()
     }
 
     @Test

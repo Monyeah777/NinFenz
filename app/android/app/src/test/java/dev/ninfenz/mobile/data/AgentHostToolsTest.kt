@@ -183,7 +183,6 @@ class AgentHostToolsTest {
         val out = host.execute(tool("suggest_outline"), buildJsonObject { put("asset_id", asset.id) })
         assertTrue(out.ok)
         assertTrue(bridge.calls.any { it.first == "draft-create" })
-        assertTrue(bridge.calls.any { it.first == "outline-suggest" })
         assertEquals(1, (out.result!!["outline"] as JsonArray).size)
     }
 

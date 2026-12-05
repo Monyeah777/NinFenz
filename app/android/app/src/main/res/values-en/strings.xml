@@ -2484,4 +2484,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="agent_asset_label">Asset</string>
     <string name="agent_asset_none">No asset selected</string>
     <string name="agent_step_once">Run one step</string>
+    <string name="agent_approval_impact">Impact: %1$s</string>
+    <string name="agent_cycle_tool">Change tool</string>
+    <string name="agent_diff_line">Diff %1$s: +%2$d −%3$d ~%4$d</string>
+    <string name="agent_impact_draft">Impact: draft %1$s</string>
+    <string name="agent_impact_asset">Impact: asset %1$s</string>
 </resources>

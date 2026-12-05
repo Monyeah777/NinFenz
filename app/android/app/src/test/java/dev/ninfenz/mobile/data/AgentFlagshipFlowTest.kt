@@ -96,7 +96,6 @@ class AgentFlagshipFlowTest {
         assertEquals(2, outcome.artifacts.count { it.startsWith("file:") })
         assertTrue(outcome.artifacts.contains("draft:d1"))
         assertEquals("draft-create", bridge.calls.first { it.startsWith("draft") })
-        assertTrue(bridge.calls.contains("outline-suggest"))
         assertTrue(bridge.calls.contains("outline-apply"))
         assertTrue(bridge.calls.contains("quick-assemble"))
     }

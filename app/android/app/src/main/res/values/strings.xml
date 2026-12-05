@@ -2480,4 +2480,9 @@
     <string name="agent_asset_label">素材</string>
     <string name="agent_asset_none">未选素材</string>
     <string name="agent_step_once">执行一步</string>
+    <string name="agent_approval_impact">影响：%1$s</string>
+    <string name="agent_cycle_tool">换工具</string>
+    <string name="agent_diff_line">差异 %1$s：+%2$d −%3$d ~%4$d</string>
+    <string name="agent_impact_draft">影响：草稿 %1$s</string>
+    <string name="agent_impact_asset">影响：素材 %1$s</string>
 </resources>

@@ -108,6 +108,7 @@ internal fun AgentScreen(
     var clarify by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var snapshot by remember { mutableStateOf<Map<String, JsonObject>>(emptyMap()) }
+    var diffs by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentDraftDiff>()) }
     val undoDoneText = stringResource(R.string.agent_undo_done)
     val runFailedText = stringResource(R.string.agent_run_failed)
 
@@ -148,6 +149,22 @@ internal fun AgentScreen(
         is AgentRunOutcome.Cancelled -> "idle"
     }
 
+    fun impactLabel(step: JsonObject): String? {
+        val args = step["args"] as? JsonObject ?: return null
+        fun label(element: kotlinx.serialization.json.JsonElement?): String? = when (element) {
+            is kotlinx.serialization.json.JsonPrimitive -> element.contentOrNull
+            is JsonObject -> element["\$from_step"]?.jsonPrimitive?.contentOrNull?.let { "←" + it }
+            else -> null
+        }
+        val draft = label(args["draft_id"])
+        val asset = label(args["asset_id"])
+        return when {
+            draft != null -> "draft|" + draft
+            asset != null -> "asset|" + asset
+            else -> null
+        }
+    }
+
     fun run(resumeFrom: Int, approvals: Map<String, AgentApprovalKind>, stopAfter: Int? = null) {
         val plan = session.plan ?: return
         val id = planId(plan) ?: return
@@ -179,6 +196,9 @@ internal fun AgentScreen(
                 tasks.saveTrace(id, outcome.trace)
                 tasks.finish(id, statusFor(outcome))
                 tasks.prune()
+            }
+            diffs = snap.mapNotNull { (draftId, before) ->
+                drafts.load(draftId)?.let { after -> dev.ninfenz.mobile.data.AgentDiffs.summarize(bridge, draftId, before, after) }
             }
             busy = false
         }
@@ -307,6 +327,19 @@ internal fun AgentScreen(
                             stringResource(R.string.agent_approval) + ": " + pendingApproval.tool,
                             style = MaterialTheme.typography.titleSmall
                         )
+                        val pendingStep = (session.plan?.get("steps") as? JsonArray)
+                            ?.getOrNull(pendingApproval.stepIndex) as? JsonObject
+                        val impact = pendingStep?.let { impactLabel(it) }
+                        if (impact != null) {
+                            val text = when {
+                                impact.startsWith("draft|") ->
+                                    stringResource(R.string.agent_impact_draft, impact.removePrefix("draft|"))
+                                impact.startsWith("asset|") ->
+                                    stringResource(R.string.agent_impact_asset, impact.removePrefix("asset|"))
+                                else -> impact
+                            }
+                            Text(text, style = NfType.meta)
+                        }
                         val approvalSpec = dev.ninfenz.mobile.data.AgentToolRegistry.find(pendingApproval.tool)
                         if (approvalSpec != null) {
                             Text(
@@ -350,6 +383,11 @@ internal fun AgentScreen(
                     val tool = step["tool"]?.jsonPrimitive?.contentOrNull.orEmpty()
                     val risk = step["risk"]?.jsonPrimitive?.contentOrNull.orEmpty()
                     val decision = decisions[id]?.decision?.name?.lowercase() ?: "allow"
+                    fun applyEdited(edited: JsonObject?) {
+                        if (edited != null) {
+                            session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active()))
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
                         Text(
                             stringResource(R.string.agent_step_line, id, tool, risk, decision),
@@ -357,9 +395,26 @@ internal fun AgentScreen(
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(
+                            onClick = { applyEdited(AgentPlanEditor.move(currentPlan, id, (steps.indexOf(element)) - 1)) },
+                            enabled = steps.indexOf(element) > 0,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_move_up_$id")
+                        ) { Text("↑") }
+                        TextButton(
+                            onClick = { applyEdited(AgentPlanEditor.move(currentPlan, id, steps.indexOf(element) + 1)) },
+                            enabled = steps.indexOf(element) < steps.size - 1,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_move_down_$id")
+                        ) { Text("↓") }
+                        TextButton(
                             onClick = {
-                                val edited = AgentPlanEditor.setStatus(currentPlan, id, "skipped") ?: return@TextButton
-                                session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active()))
+                                val ids = dev.ninfenz.mobile.data.AgentToolRegistry.TOOLS.map { it.id }
+                                val next = ids[(ids.indexOf(tool) + 1).mod(ids.size)]
+                                applyEdited(AgentPlanEditor.replaceTool(currentPlan, id, next))
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_cycle_tool_$id")
+                        ) { Text(stringResource(R.string.agent_cycle_tool)) }
+                        TextButton(
+                            onClick = {
+                                applyEdited(AgentPlanEditor.setStatus(currentPlan, id, "skipped"))
                             },
                             modifier = Modifier.heightIn(min = 48.dp).testTag("agent_skip_$id")
                         ) { Text(stringResource(R.string.agent_skip)) }
@@ -384,10 +439,16 @@ internal fun AgentScreen(
 
             // ④ Artifacts
             Text(stringResource(R.string.agent_artifacts), style = MaterialTheme.typography.titleSmall)
-            if (session.artifacts.isEmpty()) {
+            if (session.artifacts.isEmpty() && diffs.isEmpty()) {
                 Text(stringResource(R.string.agent_empty_artifacts), style = NfType.meta)
             } else {
                 session.artifacts.forEach { Text(it, style = NfType.meta) }
+                diffs.forEach { diff ->
+                    Text(
+                        stringResource(R.string.agent_diff_line, diff.draftId, diff.added, diff.removed, diff.changed),
+                        style = NfType.meta
+                    )
+                }
             }
         }
     }

@@ -51,6 +51,7 @@ class AgentSessionTest {
             AgentRunOutcome.AwaitingApproval(trace(), 1, "s2", "export")
         )
         assertEquals("awaiting", state.status)
+        assertEquals(1, state.nextStep)
         assertFalse(state.canRun)
         assertEquals("export", state.pending?.tool)
     }
@@ -84,7 +85,9 @@ class AgentSessionTest {
         assertEquals("failed", AgentSession.applied(base, AgentRunOutcome.Denied(trace(), 0, "s1", "delete_draft", "NF-AG-008", "x")).status)
         assertEquals("failed", AgentSession.applied(base, AgentRunOutcome.Failed(trace(), 0, "NF-EXEC-005", "x")).status)
         assertEquals("paused", AgentSession.applied(base, AgentRunOutcome.BudgetExceeded(trace(), "超预算")).status)
-        assertEquals("paused", AgentSession.applied(base, AgentRunOutcome.Paused(trace(), 1)).status)
+        val paused = AgentSession.applied(base, AgentRunOutcome.Paused(trace(), 1))
+        assertEquals("paused", paused.status)
+        assertEquals(1, paused.nextStep)
         assertEquals("idle", AgentSession.applied(base, AgentRunOutcome.Cancelled(trace(), 1)).status)
     }
 

@@ -1016,6 +1016,27 @@
       "exit": 3,
       "message": "工具需要在线模型但未配置",
       "fix": "在设置里配置模型后重试，或改用离线工具"
+    },
+    {
+      "code": "NF-SLOT-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "必填槽位为空",
+      "fix": "补内容，或把该槽位改为非必填"
+    },
+    {
+      "code": "NF-SLOT-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "槽位内容超过长度上限",
+      "fix": "删减到上限内，或调高该槽位 max_chars"
+    },
+    {
+      "code": "NF-SLOT-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "槽位内容不匹配约束",
+      "fix": "按约束格式重写"
     }
   ]
 }

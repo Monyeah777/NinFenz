@@ -1142,7 +1142,17 @@ pub fn export_preset(req: &Value) -> OpOutcome {
                             .collect()
                     })
                     .unwrap_or_default();
-                files.push(json!({"format": fmt, "status": "ok", "files": names}));
+                let hashes: serde_json::Map<String, Value> = names
+                    .iter()
+                    .filter_map(|name| {
+                        std::fs::read(std::path::Path::new(out_dir).join(name)).ok()
+                            .map(|bytes| (name.clone(), json!(crate::canonical::sha256_hex(&bytes))))
+                    })
+                    .collect();
+                files.push(json!({
+                    "format": fmt, "status": "ok",
+                    "files": names, "sha256": Value::Object(hashes),
+                }));
             }
             Ok((4, _)) => {
                 files.push(json!({"format": fmt, "status": "unsupported"}));

@@ -867,7 +867,7 @@
         "out_dir"
       ],
       "request": "`draft`: nf-draft/1, `preset?`: longform/report/course, `out_dir`",
-      "result": "`{schema:nf-export-preset/1, preset, files[], platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform）",
+      "result": "`{schema:nf-export-preset/1, preset, files[](format/status/files/sha256), platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform；每个成功格式带逐文件 sha256）",
       "exit": "未知预设/空装配 → 2；草稿非法 → 3；单格式失败逐项记 failed 不中断",
       "side_effect": "fs_write",
       "ends": [
@@ -2185,5 +2185,5 @@
       ]
     }
   ],
-  "digest": "223ce783353c32e4a32f81472c85ee7ace86c8df24ebade4ebebdef08c889f3e"
+  "digest": "1c4bab299dc2860988762fb990486d75796df5f335f9d56643bdc54eb8f28067"
 }

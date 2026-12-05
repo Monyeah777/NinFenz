@@ -201,10 +201,27 @@ class AgentToolHostImpl(
             }
         }
         val limit = args["limit"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 10
-        return coreCall("fulltext-search", buildJsonObject {
+        val response = coreCall("fulltext-search", buildJsonObject {
             put("documents", JsonArray(documents))
             put("query", query)
             put("limit", limit)
+        })
+        if (!response.ok) return response
+        val coreResult = response.result ?: JsonObject(emptyMap())
+        val ftsIds = (coreResult["hits"] as? JsonArray).orEmpty().mapNotNull { hit ->
+            (hit as? JsonObject)?.get("id")?.jsonPrimitive?.contentOrNull
+        }
+        val texts = documents.mapNotNull { doc ->
+            val id = doc["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            id to (doc["text"]?.jsonPrimitive?.contentOrNull.orEmpty())
+        }
+        val vectorIds = LocalVectors.rank(texts, query, limit).map { it.first }
+        val fused = LocalVectors.rrf(ftsIds, vectorIds, limit = limit)
+        return AgentToolResult.ok(buildJsonObject {
+            put("schema", "nf-agent-search/1")
+            put("query", query)
+            put("core", coreResult)
+            put("hybrid", JsonArray(fused.map { JsonPrimitive(it) }))
         })
     }
 
@@ -372,9 +389,28 @@ class AgentToolHostImpl(
             draft = created.result ?: return AgentToolResult.fail("NF-E-002", "临时草稿创建失败", "重试")
         }
         val maxSections = args["max_sections"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 8
-        return coreCall("outline-suggest", buildJsonObject {
-            put("draft", draft)
-            put("max_sections", maxSections)
+        val blocks = (draft["blocks"] as? JsonArray).orEmpty().mapNotNull { element ->
+            val block = element as? JsonObject ?: return@mapNotNull null
+            val id = block["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            id to block["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        }
+        if (blocks.isEmpty()) return AgentToolResult.fail("NF-E-003", "草稿没有可切分的块", "先写入正文")
+        val sections = OutlineSolver.solve(blocks, OutlineSolver.Constraints(maxSections = maxSections))
+        val total = blocks.sumOf { it.second.length }
+        val covered = sections.sumOf { section -> section.blockIds.sumOf { id -> blocks.first { it.first == id }.second.length } }
+        return AgentToolResult.ok(buildJsonObject {
+            put("schema", "nf-outline-suggest/1")
+            put("source", "rules-solver")
+            put("outline", buildJsonArray {
+                sections.forEach { section ->
+                    add(buildJsonObject {
+                        put("title", section.title)
+                        put("level", 1)
+                        put("block_ids", JsonArray(section.blockIds.map { JsonPrimitive(it) }))
+                    })
+                }
+            })
+            put("coverage", if (total == 0) 100 else covered * 100 / total)
         })
     }
 
