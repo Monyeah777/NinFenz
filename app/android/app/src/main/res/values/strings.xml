@@ -1360,6 +1360,9 @@
     <string name="import_preserve_no_read">归档未授予只读权限</string>
     <string name="settings_mode_title">界面模式</string>
     <string name="settings_mode_desc">只改呈现密度与默认动作，不改数据、不改路由目标。</string>
+    <string name="settings_developer_title">开发者工具</string>
+    <string name="settings_developer_desc">Pro 档：Op Explorer、Schema Lab、轨迹与审计面都在这里；Daily 不显示。</string>
+    <string name="settings_developer_open">打开 Pro 控制台</string>
     <string name="settings_manual_title">手动模式</string>
     <string name="settings_manual_desc">关闭 AI/Agent 建议；写作、装配、导出全部可用，不联网。</string>
     <string name="quick_manual_note">手动模式：AI/Agent 建议已关闭。</string>
@@ -1900,6 +1903,13 @@
     <string name="pro_filter_pack">Pack/配方</string>
     <string name="pro_filter_agent">Agent/轨迹</string>
     <string name="pro_no_match">没有匹配项</string>
+    <string name="pro_tab_ops">Ops</string>
+    <string name="pro_tab_schema">Schema</string>
+    <string name="pro_tab_trace">轨迹</string>
+    <string name="pro_schema_missing">读不到这份 schema</string>
+    <string name="pro_schema_empty">没有可用 schema（构建期复制缺失）</string>
+    <string name="pro_schema_back">返回列表</string>
+    <string name="pro_trace_empty">还没有本地 Agent 任务</string>
     <string name="quick_outline_done">首稿已生成：%1$d 章</string>
     <string name="quick_preview_failed">装配预览失败，草稿已保留，可直接编辑或导出。</string>
     <string name="quick_outline">大纲</string>

@@ -91,7 +91,8 @@ fun SettingsScreen(
     onLanguageMode: (LanguageMode) -> Unit = {},
     onDynamicColor: (Boolean) -> Unit = {},
     mode: dev.ninfenz.mobile.data.AppMode = dev.ninfenz.mobile.data.AppMode.QUICK,
-    onModeChange: (dev.ninfenz.mobile.data.AppMode) -> Unit = {}
+    onModeChange: (dev.ninfenz.mobile.data.AppMode) -> Unit = {},
+    onPro: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -126,6 +127,7 @@ fun SettingsScreen(
         SettingsCoreDiagCard(s, nav)
         SettingsModeCard(mode, onModeChange)
         SettingsManualCard()
+        SettingsDeveloperCard(onPro)
         SettingsUpgradeChainCards(s, nav, pickers)
         SettingsTierCard(s)
         SettingsLicenseCard(s)

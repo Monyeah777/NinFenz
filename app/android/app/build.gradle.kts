@@ -165,11 +165,25 @@ tasks.named("preBuild") {
     }
 }
 
-// 错误码单一真源：把 app/schema/error_codes.json 复制进 build/generated（android.sourceSets.main.resources 已登记该目录）
-val errorCodeFile = rootProject.projectDir.toPath().resolve("../schema/error_codes.json").normalize().toFile()
+// schema 单一真源：把 app/schema/*.json 复制进 build/generated（android.sourceSets.main.resources 已登记该目录）。
+// 同时生成 index.json，供 Pro Schema Lab 枚举（Android 不能可靠列 Java 资源目录）。
+val schemaRoot = rootProject.projectDir.toPath().resolve("../schema").normalize().toFile()
 val copyErrorCatalog = tasks.register<Copy>("copyErrorCatalog") {
-    from(errorCodeFile)
+    outputs.upToDateWhen { false } // index.json 必须每次生成
+    from(schemaRoot) { include("*.json") }
     into(layout.buildDirectory.dir("generated/schema-resources/schema"))
+    doLast {
+        val outDir = layout.buildDirectory.dir("generated/schema-resources/schema").get().asFile
+        val names = (schemaRoot.listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: emptyArray())
+            .map { it.name }
+            .sorted()
+        val index = buildString {
+            append("{\"schema\":\"nf-schema-index/1\",\"names\":[")
+            append(names.joinToString(",") { "\"" + it + "\"" })
+            append("]}")
+        }
+        outDir.resolve("index.json").writeText(index, Charsets.UTF_8)
+    }
 }
 tasks.matching { it.name.startsWith("process") && it.name.endsWith("JavaRes") }.configureEach {
     dependsOn(copyErrorCatalog)

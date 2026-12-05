@@ -206,7 +206,8 @@ private fun NfSettingsDetail(host: NfShellHost) {
         onLanguageMode = host.onLanguageMode,
         onDynamicColor = host.onDynamicColor,
         mode = host.appMode,
-        onModeChange = { host.setMode(it) }
+        onModeChange = { host.setMode(it) },
+        onPro = { host.open(Detail.Pro) }
     )
 }
 

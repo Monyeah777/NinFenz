@@ -16,14 +16,19 @@ import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.core.Core
 import dev.ninfenz.mobile.core.CoreResponse
 import dev.ninfenz.mobile.ui.screens.ProConsoleScreen
+import dev.ninfenz.mobile.ui.screens.ProTrace
 import dev.ninfenz.mobile.ui.screens.ProOp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 @Composable
@@ -35,6 +40,8 @@ internal fun NfProDetail(host: NfShellHost) {
     var result by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var highRiskConfirm by remember { mutableStateOf(false) }
+    var schemas by remember { mutableStateOf<List<String>>(emptyList()) }
+    var traces by remember { mutableStateOf<List<ProTrace>>(emptyList()) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         val res: CoreResponse = Core.bridge.call("capability-list", buildJsonObject {})
@@ -45,6 +52,23 @@ internal fun NfProDetail(host: NfShellHost) {
             val name = ro["op"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
             ProOp(name, ro["capability"]?.jsonPrimitive?.contentOrNull.orEmpty())
         }.orEmpty()
+        schemas = dev.ninfenz.mobile.data.SchemaCatalog.names()
+        traces = withContext(Dispatchers.IO) {
+            val store = dev.ninfenz.mobile.data.AgentTaskStore(host.context.filesDir)
+            store.list().map { task ->
+                val trace = store.trace(task.planId)
+                val lines = trace?.get("events")?.jsonArray?.mapNotNull { event ->
+                    val ev = event as? JsonObject ?: return@mapNotNull null
+                    listOf(
+                        ev["type"]?.jsonPrimitive?.contentOrNull,
+                        ev["step"]?.jsonPrimitive?.contentOrNull,
+                        ev["tool"]?.jsonPrimitive?.contentOrNull,
+                        ev["status"]?.jsonPrimitive?.contentOrNull
+                    ).filterNotNull().joinToString(" · ")
+                }.orEmpty()
+                ProTrace(task.planId, task.status, lines)
+            }
+        }
     }
     val diag = Core.diagnostics()
     ProConsoleScreen(
@@ -52,6 +76,8 @@ internal fun NfProDetail(host: NfShellHost) {
         abi = diag.abiVersion,
         capabilities = caps,
         ops = ops,
+        schemas = schemas,
+        traces = traces,
         onOp = { selected = it; input = "{}"; result = null; error = null; highRiskConfirm = false },
         onBack = { host.back() }
     )

@@ -198,6 +198,21 @@ internal fun SettingsModeCard(mode: dev.ninfenz.mobile.data.AppMode, onModeChang
 }
 
 @Composable
+internal fun SettingsDeveloperCard(onOpenPro: () -> Unit) {
+    if (!dev.ninfenz.mobile.data.FeatureGate.allows("dev.op_explorer")) return
+    CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_developer_title)) {
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.settings_developer_desc),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Button(onClick = onOpenPro, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(dev.ninfenz.mobile.R.string.settings_developer_open))
+        }
+    }
+}
+
+@Composable
 internal fun SettingsManualCard() {
     val context = LocalContext.current
     val prefs = remember { dev.ninfenz.mobile.data.AppPrefs(context) }
