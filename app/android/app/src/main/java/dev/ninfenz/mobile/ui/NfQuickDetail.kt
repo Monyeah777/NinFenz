@@ -15,7 +15,11 @@ import dev.ninfenz.mobile.data.AppPrefs
 import dev.ninfenz.mobile.data.DraftCatalog
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.DraftSummary
+import dev.ninfenz.mobile.data.QuickCards
+import dev.ninfenz.mobile.data.QuickCardsLoader
+import dev.ninfenz.mobile.data.QuickProjectEnvelope
 import dev.ninfenz.mobile.data.QuickSession
+import dev.ninfenz.mobile.data.QuickState
 import dev.ninfenz.mobile.ui.screens.QuickScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -25,15 +29,25 @@ import kotlinx.serialization.json.contentOrNull
 
 @Composable
 internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
-    val session = remember { QuickSession(DraftStore(host.context.filesDir)) }
+    val session = remember {
+        QuickSession(
+            DraftStore(host.context.filesDir),
+            envelope = QuickProjectEnvelope(host.context.filesDir, packs = { host.packs.packs })
+        )
+    }
     val state by session.state.collectAsState()
     val scope = rememberCoroutineScope()
     val library = remember { DraftCatalog(host.context.filesDir) }
     val prefs = remember { AppPrefs(host.context) }
     var mode by remember { mutableStateOf(prefs.appMode) }
     var recent by remember { mutableStateOf(emptyList<DraftSummary>()) }
+    var cards by remember { mutableStateOf<QuickCards?>(null) }
     LaunchedEffect(state) {
         recent = withContext(Dispatchers.IO) { library.recent() }
+        val projectId = (state as? QuickState.Done)?.projectId
+        cards = if (projectId == null) null else withContext(Dispatchers.IO) {
+            QuickCardsLoader.load(host.context.filesDir, projectId, host.packs.packs)
+        }
     }
     val defaultTitle = stringResource(R.string.quick_default_title)
     QuickScreen(
@@ -57,6 +71,14 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
         },
         onPublish = { host.open(dev.ninfenz.mobile.ui.shell.Detail.ExportCenter) },
         onAgent = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Agent) },
+        cards = cards,
+        onOpenProject = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Project(id)) },
+        onOpenSpec = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Author(id)) },
+        onOpenGraph = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Graph) },
+        onOpenModules = {
+            cards?.let { host.open(dev.ninfenz.mobile.ui.shell.Detail.Pack(it.packId, it.packVersion)) }
+        },
+        onOpenAssets = { host.open(dev.ninfenz.mobile.ui.shell.Detail.UnifiedLibrary) },
         mode = mode,
         onCycleMode = {
             mode = when (mode) {
@@ -64,11 +86,7 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
                 AppMode.STUDIO -> AppMode.EXPERT
                 AppMode.EXPERT -> AppMode.QUICK
             }
-            prefs.appMode = mode
-            host.appMode = mode
-            if (dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(mode, host.shell.destination) != host.shell.destination) {
-                host.select(dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(mode, host.shell.destination))
-            }
+            host.setMode(mode)
         },
         onBack = if (topLevel) null else ({ host.back() })
     )

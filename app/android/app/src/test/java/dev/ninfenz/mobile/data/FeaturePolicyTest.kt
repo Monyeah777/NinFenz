@@ -42,6 +42,19 @@ class FeaturePolicyTest {
         assertTrue(FeaturePolicy.allows("future.feature", FeaturePolicy.Tier.PRO))
     }
 
+
+    @Test
+    fun devCapabilitiesAreProOnly() {
+        for (feature in listOf(
+            "dev.op_explorer", "dev.run_op", "dev.audit_console", "dev.trace",
+            "dev.replay", "dev.pack_lab", "dev.recipe_lab", "dev.local_api"
+        )) {
+            assertFalse(FeaturePolicy.allows(feature, FeaturePolicy.Tier.FREE))
+            assertTrue(FeaturePolicy.allows(feature, FeaturePolicy.Tier.PRO))
+            assertTrue(FeaturePolicy.allows(feature, FeaturePolicy.Tier.CCOS))
+        }
+    }
+
     @Test
     fun gateDelegatesByTier() {
         assertTrue(FeatureGate.allows("import", FeatureGate.Tier.FREE))

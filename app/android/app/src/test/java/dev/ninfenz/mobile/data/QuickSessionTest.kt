@@ -2,12 +2,14 @@ package dev.ninfenz.mobile.data
 
 import dev.ninfenz.mobile.core.CoreBridge
 import dev.ninfenz.mobile.core.CoreResponse
+import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -32,7 +34,7 @@ private class QuickFakeBridge(
             "draft-create" -> if (failCreate) {
                 CoreResponse.failure("NF-E-003", "创建失败", "fix")
             } else {
-                CoreResponse.ok(draft(withOutline = false))
+                CoreResponse.ok(draft(withOutline = false, projectId = payload["project_id"]?.jsonPrimitive?.contentOrNull))
             }
             "outline-suggest" -> if (failOutline) {
                 CoreResponse.failure("NF-E-002", "建议失败", "fix")
@@ -66,9 +68,10 @@ private class QuickFakeBridge(
             }
         })
 
-    private fun draft(withOutline: Boolean) = buildJsonObject {
+    private fun draft(withOutline: Boolean, projectId: String? = null) = buildJsonObject {
         put("schema", "nf-draft/1")
         put("id", "d_quick")
+        if (projectId != null) put("project_id", projectId)
         put("title", "快速草稿")
         put("lang", "zh")
         put("blocks", JsonArray(listOf(
@@ -129,6 +132,39 @@ class QuickSessionTest {
         state as QuickState.Done
         assertEquals(0, state.outlineCount)
         assertFalse(bridge.calls.contains("outline-apply"))
+    }
+
+
+    @Test
+    fun runBindsQuickDraftToRealProject() = runBlocking {
+        val root = Files.createTempDirectory("nf-quick-envelope-session").toFile()
+        val pack = File(root, "library/packs/creator-pack/1.0.0").also { dir ->
+            dir.mkdirs()
+            dir.resolve("nf-pack.json").writeText("{\"id\":\"creator-pack\",\"version\":\"1.0.0\"}")
+            dir.resolve("protocol").mkdirs()
+            dir.resolve("protocol/nf-protocol-pack.json").writeText("{\"id\":\"p\",\"version\":\"1.0.0\"}")
+            dir.resolve("pipeline").mkdirs()
+            dir.resolve("pipeline/main.nfg.json").writeText("{\"id\":\"g\",\"version\":\"1.0.0\"}")
+            dir.resolve("spec").mkdirs()
+            dir.resolve("spec/main.nfspec.json").writeText("{\"id\":\"s\",\"version\":\"1.0.0\"}")
+        }
+        val hex = "0123456789abcdef".repeat(4)
+        val projectBridge = dev.ninfenz.mobile.FakeCoreBridge()
+            .enqueue(CoreResponse.ok(buildJsonObject { put("digest", hex) }))
+            .enqueue(CoreResponse.ok(buildJsonObject { put("digest", hex) }))
+            .enqueue(CoreResponse.ok(buildJsonObject { put("digest", hex) }))
+            .enqueue(CoreResponse.ok(buildJsonObject { put("verdict", "pass") }))
+        val entry = PackEntry("creator-pack", "1.0.0", "示例", "d", 3, hex, pack)
+        val envelope = QuickProjectEnvelope(root, packs = { listOf(entry) }) { dir -> ProjectCreator(dir, projectBridge) }
+        val bridge = QuickFakeBridge()
+        val session = QuickSession(DraftStore(root, bridge), envelope = envelope)
+
+        val state = session.run("快速草稿", "素材第一段")
+        state as QuickState.Done
+        val projectId = state.projectId
+        assertTrue(projectId != null && projectId.isNotBlank())
+        assertEquals(projectId, state.draft["project_id"]!!.jsonPrimitive.content)
+        assertEquals("d_quick", DraftIndex(root).load()[projectId]?.draftId)
     }
 
     @Test

@@ -18,7 +18,10 @@ object FeaturePolicy {
         "audit.preservation", "audit.repro", "audit.pdfua", "audit.decision",
         "audit.pack.trust", "audit.pack.studio", "audit.ccos",
         "graph.author", "batch.assemble", "contract.sign", "policy.code",
-        "capability.share", "prompt.compile", "cross.corpus", "audit.trace"
+        "capability.share", "prompt.compile", "cross.corpus", "audit.trace",
+        // v3 §12.5 开发者能力键：Pro = 开发者档，Daily 不显示。
+        "dev.op_explorer", "dev.run_op", "dev.audit_console", "dev.trace",
+        "dev.replay", "dev.pack_lab", "dev.recipe_lab", "dev.local_api"
     )
 
     private val ccos = setOf(

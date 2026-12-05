@@ -31,7 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.DraftSummary
+import dev.ninfenz.mobile.data.QuickCards
 import dev.ninfenz.mobile.data.QuickState
+import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.MarkdownPreview
 import dev.ninfenz.mobile.ui.components.NfScaffold
 import dev.ninfenz.mobile.ui.components.Notice
@@ -55,6 +57,12 @@ fun QuickScreen(
     onRead: () -> Unit = {},
     onPublish: () -> Unit = {},
     onAgent: () -> Unit = {},
+    cards: QuickCards? = null,
+    onOpenProject: (String) -> Unit = {},
+    onOpenSpec: (String) -> Unit = {},
+    onOpenGraph: () -> Unit = {},
+    onOpenModules: () -> Unit = {},
+    onOpenAssets: () -> Unit = {},
     onBack: (() -> Unit)? = null
 ) {
     var text by rememberSaveable { mutableStateOf("") }
@@ -146,6 +154,19 @@ fun QuickScreen(
                 }
                 is QuickState.Done -> {
                     Text(stringResource(R.string.quick_done), style = NfType.meta)
+                    state.projectId?.let { projectId ->
+                        Text(
+                            stringResource(R.string.quick_project_bound, projectId),
+                            style = NfType.meta,
+                            modifier = Modifier.testTag("quick_project")
+                        )
+                    }
+                    state.envelopeNote?.let { note ->
+                        Notice(stringResource(R.string.quick_project_unbound, note), Tone.WARN)
+                    }
+                    cards?.let {
+                        QuickCardsSection(it, onOpenProject, onOpenSpec, onOpenGraph, onOpenModules, onOpenAssets)
+                    }
                     if (state.reused) {
                         Notice(stringResource(R.string.quick_reused), Tone.INFO)
                     }
@@ -178,6 +199,64 @@ fun QuickScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun QuickCardsSection(
+    cards: QuickCards,
+    onOpenProject: (String) -> Unit,
+    onOpenSpec: (String) -> Unit,
+    onOpenGraph: () -> Unit,
+    onOpenModules: () -> Unit,
+    onOpenAssets: () -> Unit
+) {
+    CardBox(title = stringResource(R.string.quick_cards_title)) {
+        QuickCardRow(
+            label = stringResource(R.string.quick_card_project),
+            meta = stringResource(R.string.quick_card_project_meta, cards.projectTitle),
+            action = stringResource(R.string.quick_card_open),
+            onClick = { onOpenProject(cards.projectId) }
+        )
+        QuickCardRow(
+            label = stringResource(R.string.quick_card_structure),
+            meta = stringResource(R.string.quick_card_structure_meta, cards.sections, cards.specTitle),
+            action = stringResource(R.string.quick_card_open_structure),
+            onClick = { onOpenSpec(cards.projectId) }
+        )
+        QuickCardRow(
+            label = stringResource(R.string.quick_card_pipeline),
+            meta = stringResource(R.string.quick_card_pipeline_meta, cards.steps, cards.modules),
+            action = stringResource(R.string.quick_card_open_pipeline),
+            onClick = onOpenGraph
+        )
+        QuickCardRow(
+            label = stringResource(R.string.quick_card_assets),
+            meta = stringResource(R.string.quick_card_assets_meta, cards.assets),
+            action = stringResource(R.string.quick_card_open_assets),
+            onClick = onOpenAssets
+        )
+        TextButton(onClick = onOpenModules, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.quick_card_open) + " · " + cards.packId)
+        }
+    }
+}
+
+@Composable
+private fun QuickCardRow(label: String, meta: String, action: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .padding(vertical = NfSpacing.xs),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, style = NfType.itemTitle)
+            Text(meta, style = NfType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(action, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
     }
 }
 

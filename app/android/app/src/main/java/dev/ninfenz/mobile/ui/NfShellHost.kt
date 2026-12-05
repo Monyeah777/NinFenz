@@ -100,6 +100,20 @@ internal class NfShellHost(
     var abi by mutableStateOf<String?>(null)
 
     var appMode by mutableStateOf(prefs.appMode)
+
+    /**
+     * §7.1 界面模式：切换只改呈现密度/默认动作，不改数据与路由目标；
+     * 当前目的地被新模式隐藏时按 ModePolicy 回落，不丢当前明细与选择。
+     */
+    fun setMode(next: dev.ninfenz.mobile.data.AppMode) {
+        if (appMode == next) return
+        appMode = next
+        prefs.appMode = next
+        // 详情（编辑器/项目/交付）不因模式切换被清掉；只处理被隐藏的顶层目的地。
+        if (shell.detail != null) return
+        val fallback = dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(next, shell.destination)
+        if (fallback != shell.destination) select(fallback)
+    }
     var themeMode: ThemeMode = ThemeMode.SYSTEM
     var onThemeMode: (ThemeMode) -> Unit = {}
     var languageMode: LanguageMode = LanguageMode.SYSTEM

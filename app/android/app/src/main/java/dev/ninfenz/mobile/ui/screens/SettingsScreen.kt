@@ -89,7 +89,9 @@ fun SettingsScreen(
     onRecipes: () -> Unit = {},
     onThemeMode: (ThemeMode) -> Unit = {},
     onLanguageMode: (LanguageMode) -> Unit = {},
-    onDynamicColor: (Boolean) -> Unit = {}
+    onDynamicColor: (Boolean) -> Unit = {},
+    mode: dev.ninfenz.mobile.data.AppMode = dev.ninfenz.mobile.data.AppMode.QUICK,
+    onModeChange: (dev.ninfenz.mobile.data.AppMode) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -122,6 +124,7 @@ fun SettingsScreen(
 
     NfScaffold(title = stringResource(dev.ninfenz.mobile.R.string.settings_title), onBack = onBack) {
         SettingsCoreDiagCard(s, nav)
+        SettingsModeCard(mode, onModeChange)
         SettingsUpgradeChainCards(s, nav, pickers)
         SettingsTierCard(s)
         SettingsLicenseCard(s)

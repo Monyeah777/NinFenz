@@ -172,6 +172,31 @@ internal fun SettingsUpgradeChainCards(s: SettingsUiState, nav: SettingsNav, pic
 }
 
 @Composable
+internal fun SettingsModeCard(mode: dev.ninfenz.mobile.data.AppMode, onModeChange: (dev.ninfenz.mobile.data.AppMode) -> Unit) {
+    CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_mode_title)) {
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.settings_mode_desc),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+            dev.ninfenz.mobile.data.AppMode.values().forEach { option ->
+                val label = when (option) {
+                    dev.ninfenz.mobile.data.AppMode.QUICK -> dev.ninfenz.mobile.R.string.mode_quick
+                    dev.ninfenz.mobile.data.AppMode.STUDIO -> dev.ninfenz.mobile.R.string.mode_studio
+                    dev.ninfenz.mobile.data.AppMode.EXPERT -> dev.ninfenz.mobile.R.string.mode_expert
+                }
+                FilterChip(
+                    selected = mode == option,
+                    onClick = { onModeChange(option) },
+                    label = { Text(stringResource(label)) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
 internal fun SettingsTierCard(s: SettingsUiState) {
         CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_tier_title)) {
             val proCount = FeaturePolicy.rules.values.count { it.minTier == FeaturePolicy.Tier.PRO }

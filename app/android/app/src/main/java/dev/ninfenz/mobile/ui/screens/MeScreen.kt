@@ -404,7 +404,7 @@ fun MeScreen(
                     onClick = onSettings
                 )
             }
-            if (dev.ninfenz.mobile.data.FeatureGate.isProEnabled()) {
+            if (dev.ninfenz.mobile.data.FeatureGate.allows("dev.op_explorer")) {
                 item {
                     NfListRow(
                         title = stringResource(dev.ninfenz.mobile.R.string.pro_title),

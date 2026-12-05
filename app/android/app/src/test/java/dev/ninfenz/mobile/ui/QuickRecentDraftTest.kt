@@ -7,9 +7,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.ninfenz.mobile.data.DraftSummary
+import dev.ninfenz.mobile.data.QuickCards
 import dev.ninfenz.mobile.data.QuickState
 import dev.ninfenz.mobile.ui.screens.QuickScreen
 import dev.ninfenz.mobile.ui.theme.NfTheme
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +45,48 @@ class QuickRecentDraftTest {
         compose.onNodeWithText("上次的草稿").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("上次的草稿").performScrollTo().performClick()
         assertEquals("d_01", opened)
+    }
+
+
+    @Test
+    fun quickCardsOpenTheSameProject() {
+        var project: String? = null
+        var assets = 0
+        val done = QuickState.Done(
+            buildJsonObject { put("id", "d_01") },
+            "# 首稿",
+            outlineCount = 2,
+            previewFailed = false,
+            projectId = "p_01"
+        )
+        compose.setContent {
+            NfTheme {
+                QuickScreen(
+                    state = done,
+                    onRun = {},
+                    onReset = {},
+                    cards = QuickCards(
+                        projectId = "p_01",
+                        projectTitle = "演示项目",
+                        packId = "creator-pack",
+                        packVersion = "1.0.0",
+                        specTitle = "长文规格",
+                        sections = 2,
+                        steps = 3,
+                        modules = 2,
+                        assets = 1
+                    ),
+                    onOpenProject = { project = it },
+                    onOpenAssets = { assets++ },
+                    onBack = null
+                )
+            }
+        }
+        compose.onNodeWithText("同一套对象").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("演示项目").performScrollTo().performClick()
+        assertEquals("p_01", project)
+        compose.onNodeWithText("素材来源").performScrollTo().performClick()
+        assertEquals(1, assets)
     }
 
     @Test

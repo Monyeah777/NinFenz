@@ -151,6 +151,7 @@ fun ProjectDetailScreen(
     onExportTemplatePackage: () -> Unit = {},
     onDelete: () -> Unit = {},
     onFlow: () -> Unit = {},
+    onOpenDraft: (String) -> Unit = {},
     compareCandidates: List<ProjectEntry> = emptyList()
 ) {
     val context = LocalContext.current
@@ -186,7 +187,9 @@ fun ProjectDetailScreen(
     s.onExportTemplatePackage = onExportTemplatePackage
     s.onDelete = onDelete
     s.onFlow = onFlow
+    s.onOpenDraft = onOpenDraft
     if (s.projectId != project.id) s.resetForProject(project)
+    LaunchedEffect(project.id) { s.refreshLinkedDraft(force = true) }
     val diffPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: android.net.Uri? ->
         s.onDiffPicked(uri)
     }

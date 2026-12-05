@@ -202,7 +202,9 @@ private fun NfSettingsDetail(host: NfShellHost) {
         onRecipes = { host.open(Detail.Recipe) },
         onThemeMode = host.onThemeMode,
         onLanguageMode = host.onLanguageMode,
-        onDynamicColor = host.onDynamicColor
+        onDynamicColor = host.onDynamicColor,
+        mode = host.appMode,
+        onModeChange = { host.setMode(it) }
     )
 }
 
@@ -328,6 +330,7 @@ private fun NfProjectDetail(host: NfShellHost, id: String) {
             onAssembly = { host.open(Detail.Delivery(entry.project.id)) },
             onFlow = { host.open(Detail.Flow(entry.project.id)) },
             onReviewBlocks = { host.open(Detail.Review(entry.project.id)) },
+            onOpenDraft = { draftId -> host.open(Detail.Editor(draftId)) },
             onFavoriteChanged = { host.refresh() },
             compareCandidates = host.projects,
             onShare = { host.shareProject(entry) },

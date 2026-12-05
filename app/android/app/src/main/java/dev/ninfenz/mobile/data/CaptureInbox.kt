@@ -42,10 +42,10 @@ class CaptureInbox(private val filesDir: File) {
         return null
     }
 
-    /** 捕获：命中已有内容则复用，否则新建草稿。 */
-    suspend fun capture(store: DraftStore, title: String, text: String): Capture {
+    /** 捕获：命中已有内容则复用，否则新建草稿（带项目信封时写 project_id）。 */
+    suspend fun capture(store: DraftStore, title: String, text: String, projectId: String? = null): Capture {
         findExisting(text)?.let { return Capture(it, reused = true) }
-        val draft = store.create(title, text)
+        val draft = store.create(title, text, projectId)
         return Capture(draft.textOrNull("id").orEmpty(), reused = false)
     }
 
