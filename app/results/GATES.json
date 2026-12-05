@@ -25,7 +25,7 @@
       "owner": null,
       "probes": {
         "hits": [],
-        "scanned_files": 146,
+        "scanned_files": 151,
         "void_hits": 0
       },
       "status": "covered",
@@ -282,7 +282,7 @@
       "pass": 3
     }
   },
-  "head": "b3e00e1d9dac3550b1a6c5e5d9388ef7b8c8a3c0",
+  "head": "903fb75ffcfa712a6a71c9c21d07ae69dc23b2a2",
   "open_items": [
     {
       "id": "S3",
@@ -312,22 +312,22 @@
         "app/schema/ccos-task.schema.json",
         "app/schema/nf-action-policy.schema.json",
         "app/schema/nf-activity.schema.json",
+        "app/schema/nf-agent-execute.schema.json",
+        "app/schema/nf-agent-plan-check.schema.json",
         "app/schema/nf-agent-plan.schema.json",
+        "app/schema/nf-agent-trace-check.schema.json",
+        "app/schema/nf-agent-trace.schema.json",
         "app/schema/nf-ai-run.schema.json",
         "app/schema/nf-assemble-result.schema.json",
         "app/schema/nf-assembly-plan-v2.schema.json",
         "app/schema/nf-assembly-plan.schema.json",
+        "app/schema/nf-asset.schema.json",
         "app/schema/nf-audit.schema.json",
         "app/schema/nf-backup.schema.json",
         "app/schema/nf-block-spec.schema.json",
+        "app/schema/nf-block.schema.json",
         "app/schema/nf-budget.schema.json",
-        "app/schema/nf-build-graph.schema.json",
-        "app/schema/nf-build.schema.json",
-        "app/schema/nf-capability-grant.schema.json",
-        "app/schema/nf-claim-ledger.schema.json",
-        "app/schema/nf-composition.schema.json",
-        "app/schema/nf-contract-ir.schema.json",
-        "app/schema/nf-contract-result.schema.json"
+        "app/schema/nf-build-graph.schema.json"
       ],
       "gate": "QA0",
       "kind": "glob_json",
@@ -347,20 +347,20 @@
         "app/schema/limits.json",
         "app/schema/nf-action-policy.schema.json",
         "app/schema/nf-activity.schema.json",
+        "app/schema/nf-agent-execute.schema.json",
+        "app/schema/nf-agent-plan-check.schema.json",
         "app/schema/nf-agent-plan.schema.json",
+        "app/schema/nf-agent-trace-check.schema.json",
+        "app/schema/nf-agent-trace.schema.json",
         "app/schema/nf-ai-run.schema.json",
         "app/schema/nf-assemble-result.schema.json",
         "app/schema/nf-assembly-plan-v2.schema.json",
         "app/schema/nf-assembly-plan.schema.json",
+        "app/schema/nf-asset.schema.json",
         "app/schema/nf-audit.schema.json",
         "app/schema/nf-backup.schema.json",
         "app/schema/nf-block-spec.schema.json",
-        "app/schema/nf-budget.schema.json",
-        "app/schema/nf-build-graph.schema.json",
-        "app/schema/nf-build.schema.json",
-        "app/schema/nf-capability-grant.schema.json",
-        "app/schema/nf-claim-ledger.schema.json",
-        "app/schema/nf-composition.schema.json"
+        "app/schema/nf-block.schema.json"
       ],
       "gate": "QA0",
       "kind": "glob_json",
@@ -448,7 +448,7 @@
           "collected": null,
           "errors": null,
           "failed": null,
-          "passed": 380
+          "passed": 450
         }
       },
       "gate": "QA0",
@@ -528,10 +528,10 @@
         "exit": 0,
         "log": "app/results/logs/cargo_test.log",
         "summary": {
-          "collected": 13,
+          "collected": 15,
           "errors": null,
           "failed": 0,
-          "passed": 13
+          "passed": 15
         }
       },
       "gate": "QA1",
@@ -897,19 +897,19 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/ModelParsingTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/StateMachineTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/core/ErrorCodeFilterTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlanDraftTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPolicyTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentTraceTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiBudgetLedgerTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiClientTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiConfigStoreTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRunStoreTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AppPrefsTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssemblyPresetStoreTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AtomicFilesTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AuthorArtifactStoreTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AuthorArtifactsLoaderTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AuthorOverlayStoreTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BackupRestoreServiceTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BackupServiceTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CapabilityGrantStoreTest.kt"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiStoreTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AppModeTest.kt"
       ],
       "gate": "QA5",
       "kind": "glob_min",
