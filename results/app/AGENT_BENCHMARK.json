@@ -53,7 +53,7 @@
       "expected": {
         "kind": "plan",
         "tools": [
-          "read_draft",
+          "read_asset",
           "suggest_outline",
           "create_draft",
           "apply_outline",
@@ -67,7 +67,7 @@
       "kind": "plan",
       "ok": true,
       "tools": [
-        "read_draft",
+        "read_asset",
         "suggest_outline",
         "create_draft",
         "apply_outline",
@@ -81,7 +81,7 @@
       "expected": {
         "kind": "plan",
         "tools": [
-          "read_draft",
+          "read_asset",
           "suggest_outline",
           "create_draft",
           "apply_outline",
@@ -95,7 +95,7 @@
       "kind": "plan",
       "ok": true,
       "tools": [
-        "read_draft",
+        "read_asset",
         "suggest_outline",
         "create_draft",
         "apply_outline",
@@ -111,7 +111,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -125,7 +124,6 @@
       "tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"
@@ -139,7 +137,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -153,7 +150,6 @@
       "tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"
@@ -167,7 +163,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -181,7 +176,6 @@
       "tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"
@@ -195,7 +189,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -209,7 +202,6 @@
       "tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"
@@ -223,7 +215,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -237,7 +228,6 @@
       "tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"
@@ -251,7 +241,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -265,7 +254,6 @@
       "tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"
@@ -279,7 +267,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -293,7 +280,6 @@
       "tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"
@@ -307,7 +293,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -321,7 +306,6 @@
       "tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"

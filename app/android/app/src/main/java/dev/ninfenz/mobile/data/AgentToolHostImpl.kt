@@ -26,6 +26,11 @@ class AgentToolHostImpl(
     private val exportDir: File
 ) : AgentToolHost {
 
+    private val assets = AssetStore(drafts.root)
+    private val jobs = JobStore(drafts.root)
+    private val catalog = DraftCatalog(drafts.root)
+    private val versions = DraftVersionStore(drafts.root)
+
     override suspend fun execute(tool: AgentToolSpec, args: JsonObject): AgentToolResult = when (tool.id) {
         "read_draft" -> readDraft(args)
         "list_drafts" -> listDrafts()
@@ -38,6 +43,22 @@ class AgentToolHostImpl(
         "quality_check" -> quality(args)
         "assemble" -> assembleDraft(args)
         "export" -> exportDraft(args)
+        "search" -> searchLibrary(args)
+        "read_asset" -> readAsset(args)
+        "import_asset" -> importAsset(args)
+        "tag_asset" -> tagAsset(args)
+        "set_meta" -> setMeta(args)
+        "pause_job" -> pauseJob(args)
+        "delete_draft" -> deleteDraft(args)
+        "restore_version" -> restoreVersion(args)
+        "export_all" -> exportAll(args)
+        "run_series" -> runSeries(args)
+        "suggest_outline" -> suggestOutline(args)
+        "suggest_text", "translate" -> AgentToolResult.fail(
+            "NF-AG-012",
+            "工具 ${tool.id} 需要在线模型；当前未配置模型",
+            "在设置里配置模型后重试，或改用离线质量/大纲工具"
+        )
         "inspect_pack" -> passthrough("pack-verify", args)
         "recall_modules" -> passthrough("module-recall", args)
         "replace_step" -> passthrough("plan-replace", args)
@@ -162,6 +183,199 @@ class AgentToolHostImpl(
             .getOrElse { return@withDraft AgentToolResult.fail("NF-E-002", it.message ?: "导出失败", "检查 preset/out_dir") }
         val files = (result["files"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }
         AgentToolResult.ok(result, artifacts = files.map { "file:$it" })
+    }
+
+    private suspend fun searchLibrary(args: JsonObject): AgentToolResult {
+        val query = args["query"]?.jsonPrimitive?.contentOrNull
+            ?: args["q"]?.jsonPrimitive?.contentOrNull
+            ?: return AgentToolResult.fail("NF-E-003", "search 缺 query", "传 query")
+        val documents = catalog.recent(Int.MAX_VALUE).mapNotNull { summary ->
+            val draft = drafts.load(summary.id) ?: return@mapNotNull null
+            val text = (draft["blocks"] as? JsonArray).orEmpty().joinToString("\n") { block ->
+                (block as? JsonObject)?.get("text")?.jsonPrimitive?.contentOrNull.orEmpty()
+            }
+            buildJsonObject {
+                put("id", summary.id)
+                put("title", summary.title)
+                put("text", text)
+            }
+        }
+        val limit = args["limit"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 10
+        return coreCall("fulltext-search", buildJsonObject {
+            put("documents", JsonArray(documents))
+            put("query", query)
+            put("limit", limit)
+        })
+    }
+
+    private fun readAsset(args: JsonObject): AgentToolResult {
+        val id = safeDraftId(args["asset_id"]?.jsonPrimitive?.contentOrNull)
+            ?: return AgentToolResult.fail("NF-E-003", "read_asset 缺 asset_id 或 id 非法", "传 asset_id")
+        val asset = assets.get(id)
+            ?: return AgentToolResult.fail("NF-E-004", "素材不存在：$id", "先 search 素材")
+        val text = assets.text(id)
+        return AgentToolResult.ok(buildJsonObject {
+            put("schema", "nf-asset/1")
+            put("id", asset.id)
+            put("kind", asset.kind)
+            put("name", asset.name)
+            put("digest", asset.digest)
+            put("size", asset.size)
+            if (text != null) put("text", text)
+        })
+    }
+
+    private fun importAsset(args: JsonObject): AgentToolResult {
+        val name = args["name"]?.jsonPrimitive?.contentOrNull ?: "素材"
+        val text = args["text"]?.jsonPrimitive?.contentOrNull
+            ?: return AgentToolResult.fail("NF-E-003", "import_asset 缺 text", "传 name/text（文本素材）")
+        val tags = (args["tags"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }
+        val (asset, _) = assets.putText(name, text, tags)
+        return AgentToolResult.ok(asset.toJson(), artifacts = listOf("asset:${asset.id}"))
+    }
+
+    private fun tagAsset(args: JsonObject): AgentToolResult {
+        val id = safeDraftId(args["asset_id"]?.jsonPrimitive?.contentOrNull)
+            ?: return AgentToolResult.fail("NF-E-003", "tag_asset 缺 asset_id 或 id 非法", "传 asset_id/tags")
+        val tags = (args["tags"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }
+        return if (assets.updateTags(id, tags)) {
+            AgentToolResult.ok(assets.get(id)?.toJson() ?: buildJsonObject { put("id", id) })
+        } else {
+            AgentToolResult.fail("NF-E-004", "素材不存在：$id", "先 read_asset 确认")
+        }
+    }
+
+    private suspend fun setMeta(args: JsonObject): AgentToolResult = withDraft(args) { draft ->
+        val id = args["draft_id"]!!.jsonPrimitive.contentOrNull.orEmpty()
+        var updated = draft
+        args["title"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }?.let { title ->
+            updated = JsonObject(updated + ("title" to JsonPrimitive(title)))
+        }
+        args["lang"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }?.let { lang ->
+            updated = JsonObject(updated + ("lang" to JsonPrimitive(lang)))
+        }
+        drafts.recomputeDigest(updated)?.let { digest ->
+            updated = JsonObject(updated + ("digest" to JsonPrimitive(digest)))
+        }
+        drafts.save(updated)
+        AgentToolResult.ok(updated, artifacts = listOf("draft:$id"))
+    }
+
+    private fun pauseJob(args: JsonObject): AgentToolResult {
+        val id = safeDraftId(args["job_id"]?.jsonPrimitive?.contentOrNull)
+            ?: return AgentToolResult.fail("NF-E-003", "pause_job 缺 job_id", "传 job_id")
+        val job = jobs.get(id) ?: return AgentToolResult.fail("NF-E-004", "任务不存在：$id", "先看任务列表")
+        return if (jobs.update(id, "paused", job.progress) != null) {
+            AgentToolResult.ok(buildJsonObject { put("id", id); put("state", "paused") })
+        } else {
+            AgentToolResult.fail("NF-E-002", "暂停失败", "重试或检查任务状态")
+        }
+    }
+
+    private fun deleteDraft(args: JsonObject): AgentToolResult {
+        val id = safeDraftId(args["draft_id"]?.jsonPrimitive?.contentOrNull)
+            ?: return AgentToolResult.fail("NF-E-003", "delete_draft 缺 draft_id 或 id 非法", "传 draft_id")
+        val dir = File(File(drafts.root, "drafts"), id)
+        if (!dir.isDirectory) return AgentToolResult.fail("NF-E-004", "草稿不存在：$id", "确认 draft_id")
+        if (!dir.deleteRecursively()) return AgentToolResult.fail("NF-E-002", "删除失败：$id", "检查文件权限")
+        return AgentToolResult.ok(buildJsonObject { put("deleted", true); put("id", id) })
+    }
+
+    private fun restoreVersion(args: JsonObject): AgentToolResult {
+        val id = safeDraftId(args["draft_id"]?.jsonPrimitive?.contentOrNull)
+            ?: return AgentToolResult.fail("NF-E-003", "restore_version 缺 draft_id", "传 draft_id/version_id")
+        val versionId = args["version_id"]?.jsonPrimitive?.contentOrNull
+            ?: return AgentToolResult.fail("NF-E-003", "restore_version 缺 version_id", "传 version_id")
+        val version = versions.load(id, versionId)
+            ?: return AgentToolResult.fail("NF-E-004", "版本不存在：$versionId", "先列出该草稿版本")
+        drafts.save(version)
+        return AgentToolResult.ok(version, artifacts = listOf("draft:$id"))
+    }
+
+    private suspend fun exportAll(args: JsonObject): AgentToolResult {
+        val preset = args["preset"]?.jsonPrimitive?.contentOrNull ?: "longform"
+        val files = mutableListOf<String>()
+        val failed = mutableListOf<String>()
+        for (summary in catalog.recent(50)) {
+            val draft = drafts.load(summary.id) ?: continue
+            val dir = File(exportDir, safeDraftId(summary.id) ?: "draft")
+            runCatching { drafts.exportPreset(draft, preset, dir) }
+                .onSuccess { result ->
+                    (result["files"] as? JsonArray).orEmpty().mapNotNullTo(files) {
+                        it.jsonPrimitive.contentOrNull
+                    }
+                }
+                .onFailure { failed += summary.id }
+        }
+        return AgentToolResult.ok(
+            buildJsonObject {
+                put("count", files.size)
+                put("files", JsonArray(files.map { JsonPrimitive(it) }))
+                put("failed", JsonArray(failed.map { JsonPrimitive(it) }))
+            },
+            artifacts = files.map { "file:$it" }
+        )
+    }
+
+    private suspend fun runSeries(args: JsonObject): AgentToolResult {
+        val inputs = (args["inputs"] as? JsonArray).orEmpty()
+        if (inputs.isEmpty()) {
+            return AgentToolResult.fail("NF-E-003", "run_series 缺 inputs", "传 inputs[]（字符串或 {label,text}）")
+        }
+        val preset = args["preset"]?.jsonPrimitive?.contentOrNull ?: "longform"
+        val files = mutableListOf<String>()
+        val failed = mutableListOf<String>()
+        inputs.take(20).forEachIndexed { index, element ->
+            val label = (element as? JsonObject)?.get("label")?.jsonPrimitive?.contentOrNull ?: "系列 ${index + 1}"
+            val text = (element as? JsonObject)?.get("text")?.jsonPrimitive?.contentOrNull
+                ?: (element as? JsonPrimitive)?.contentOrNull
+            if (text.isNullOrBlank()) {
+                failed += label
+            } else {
+                runCatching {
+                    val draft = drafts.create(label, text)
+                    val id = draft["id"]!!.jsonPrimitive.contentOrNull.orEmpty()
+                    val result = drafts.exportPreset(draft, preset, File(exportDir, safeDraftId(id) ?: "series"))
+                    (result["files"] as? JsonArray).orEmpty().mapNotNullTo(files) {
+                        it.jsonPrimitive.contentOrNull
+                    }
+                }.onFailure { failed += label }
+            }
+        }
+        return AgentToolResult.ok(
+            buildJsonObject {
+                put("count", files.size)
+                put("files", JsonArray(files.map { JsonPrimitive(it) }))
+                put("failed", JsonArray(failed.map { JsonPrimitive(it) }))
+            },
+            artifacts = files.map { "file:$it" }
+        )
+    }
+
+    private suspend fun suggestOutline(args: JsonObject): AgentToolResult {
+        var draft: JsonObject? = args["draft_id"]?.jsonPrimitive?.contentOrNull?.let { id ->
+            safeDraftId(id)?.let { drafts.load(it) }
+        }
+        if (draft == null) {
+            val assetId = safeDraftId(args["asset_id"]?.jsonPrimitive?.contentOrNull)
+                ?: return AgentToolResult.fail(
+                    "NF-E-003",
+                    "suggest_outline 缺 draft_id/asset_id",
+                    "传 draft_id 或 asset_id"
+                )
+            val asset = assets.get(assetId)
+                ?: return AgentToolResult.fail("NF-E-004", "素材不存在：$assetId", "先 read_asset")
+            val text = assets.text(assetId)
+                ?: return AgentToolResult.fail("NF-E-004", "素材无文本层：$assetId", "换文本素材或先导入")
+            val created = coreCall("draft-create", buildJsonObject { put("title", asset.name); put("text", text) })
+            if (!created.ok) return created
+            draft = created.result ?: return AgentToolResult.fail("NF-E-002", "临时草稿创建失败", "重试")
+        }
+        val maxSections = args["max_sections"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 8
+        return coreCall("outline-suggest", buildJsonObject {
+            put("draft", draft)
+            put("max_sections", maxSections)
+        })
     }
 
     private suspend fun passthrough(op: String, args: JsonObject): AgentToolResult = coreCall(op, args)

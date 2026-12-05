@@ -2481,4 +2481,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="settings_agent_revoked">All Agent approvals revoked</string>
     <string name="agent_run_failed">Run failed</string>
     <string name="agent_approval_detail">%1$s · %2$s</string>
+    <string name="agent_asset_label">Asset</string>
+    <string name="agent_asset_none">No asset selected</string>
+    <string name="agent_step_once">Run one step</string>
 </resources>

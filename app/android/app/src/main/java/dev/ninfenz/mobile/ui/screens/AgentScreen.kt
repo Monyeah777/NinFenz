@@ -41,6 +41,8 @@ import dev.ninfenz.mobile.data.AgentSession
 import dev.ninfenz.mobile.data.AgentSessionState
 import dev.ninfenz.mobile.data.AgentTaskStore
 import dev.ninfenz.mobile.data.AgentToolHostImpl
+import dev.ninfenz.mobile.data.Asset
+import dev.ninfenz.mobile.data.AssetStore
 import dev.ninfenz.mobile.data.DraftCatalog
 import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.DraftSummary
@@ -74,6 +76,7 @@ internal fun AgentScreen(
     val scope = rememberCoroutineScope()
     val drafts = remember { DraftStore(filesDir) }
     val catalog = remember { DraftCatalog(filesDir) }
+    val assets = remember { AssetStore(filesDir) }
     val approvalStore = remember { AgentApprovalStore(filesDir) }
     val ledger = remember {
         AgentApprovalLedger({ System.currentTimeMillis() }).also { approvalStore.restoreInto(it) }
@@ -98,7 +101,9 @@ internal fun AgentScreen(
     var goal by rememberSaveable { mutableStateOf("") }
     var mode by rememberSaveable { mutableStateOf("co_pilot") }
     var draftId by rememberSaveable { mutableStateOf("") }
+    var assetId by rememberSaveable { mutableStateOf("") }
     var recent by remember { mutableStateOf(emptyList<DraftSummary>()) }
+    var assetList by remember { mutableStateOf(emptyList<Asset>()) }
     var session by remember { mutableStateOf(AgentSessionState()) }
     var clarify by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -108,6 +113,7 @@ internal fun AgentScreen(
 
     LaunchedEffect(Unit) {
         recent = withContext(Dispatchers.IO) { catalog.recent() }
+        assetList = withContext(Dispatchers.IO) { assets.list() }
         if (draftId.isBlank()) draftId = recent.firstOrNull()?.id.orEmpty()
     }
 
@@ -142,7 +148,7 @@ internal fun AgentScreen(
         is AgentRunOutcome.Cancelled -> "idle"
     }
 
-    fun run(resumeFrom: Int, approvals: Map<String, AgentApprovalKind>) {
+    fun run(resumeFrom: Int, approvals: Map<String, AgentApprovalKind>, stopAfter: Int? = null) {
         val plan = session.plan ?: return
         val id = planId(plan) ?: return
         scope.launch {
@@ -157,6 +163,7 @@ internal fun AgentScreen(
                         scopes = AgentPolicy.scopesOf(plan),
                         approvals = approvals,
                         resumeFrom = resumeFrom,
+                        stopAfterStep = stopAfter,
                         snapshot = snap
                     )
                 )
@@ -203,6 +210,19 @@ internal fun AgentScreen(
                     ) { Text(draft.title.ifBlank { draft.id }, maxLines = 1) }
                 }
             }
+            Text(
+                stringResource(R.string.agent_asset_label) + ": " +
+                    (assetList.firstOrNull { it.id == assetId }?.name ?: stringResource(R.string.agent_asset_none)),
+                style = NfType.meta
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                assetList.take(3).forEach { asset ->
+                    TextButton(
+                        onClick = { assetId = asset.id },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("agent_asset_${asset.id}")
+                    ) { Text(asset.name.ifBlank { asset.id }, maxLines = 1) }
+                }
+            }
             Text(stringResource(R.string.agent_mode), style = NfType.meta)
             Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
                 listOf("suggest", "co_pilot", "autopilot", "custom").forEach { candidate ->
@@ -226,7 +246,7 @@ internal fun AgentScreen(
                         scope.launch {
                             busy = true
                             clarify = null
-                            when (val planned = AgentPlanner.plan(goal, AgentContext(draftId = draftId.ifBlank { null }))) {
+                            when (val planned = AgentPlanner.plan(goal, AgentContext(draftId = draftId.ifBlank { null }, assetId = assetId.ifBlank { null }))) {
                                 is AgentPlannerOutcome.Clarify -> {
                                     clarify = planned.question
                                     session = AgentSessionState()
@@ -244,10 +264,15 @@ internal fun AgentScreen(
                     modifier = Modifier.heightIn(min = 48.dp).testTag("agent_plan")
                 ) { Text(stringResource(R.string.agent_plan_action)) }
                 TextButton(
-                    onClick = { run(resumeFrom = 0, approvals = ledger.active()) },
+                    onClick = { run(resumeFrom = session.nextStep, approvals = ledger.active()) },
                     enabled = session.canRun && !busy,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("agent_run")
                 ) { Text(stringResource(R.string.agent_run_action)) }
+                TextButton(
+                    onClick = { run(resumeFrom = session.nextStep, approvals = ledger.active(), stopAfter = 1) },
+                    enabled = session.plan != null && !busy && session.pending == null,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("agent_step_once")
+                ) { Text(stringResource(R.string.agent_step_once)) }
                 TextButton(
                     onClick = { cancelFlag.set(true) },
                     enabled = busy,

@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "6f4a9e5b3f4224c3f79c8e3291dc414dc5d8066b",
+  "head": "be8d5ef8a2fc17a47418068e6a0d4853af2aab81",
   "open_items": [
     {
       "id": "S3",
@@ -910,6 +910,9 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/StateMachineTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/core/ErrorCodeFilterTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentArgsResolverTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentFlagshipFlowTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlanDraftTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlanEditorTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlannerTest.kt",
@@ -918,10 +921,7 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentRunnerTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSecurityTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSessionTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentTaskStoreTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolHostTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentTraceTest.kt"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentTaskStoreTest.kt"
       ],
       "gate": "QA5",
       "kind": "glob_min",

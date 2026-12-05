@@ -11,7 +11,8 @@ from typing import Any
 from .agent_policy import DAILY_TOOLS
 
 
-def tools_for(goal: str) -> list[str] | None:
+def tools_for(goal: str, context: dict[str, Any] | None = None) -> list[str] | None:
+    context = context or {}
     lower = goal.lower()
 
     def has(*words: str) -> bool:
@@ -32,7 +33,11 @@ def tools_for(goal: str) -> list[str] | None:
     if has("缩短", "扩写", "改写", "润色", "重写", "改短", "精简", "rewrite", "shorten", "expand"):
         return ["read_draft", "suggest_text"]
     if has("报告", "起稿", "整理", "report", "draft"):
-        return ["read_draft", "suggest_outline", "create_draft", "apply_outline", "assemble", "export"]
+        if context.get("asset_id"):
+            return ["read_asset", "suggest_outline", "create_draft", "apply_outline", "assemble", "export"]
+        if context.get("draft_id"):
+            return ["read_draft", "suggest_outline", "apply_outline", "assemble", "export"]
+        return []
     if has("校验", "validate"):
         return ["read_draft", "validate"]
     if has("搜索", "查找", "search", "find"):
@@ -40,17 +45,54 @@ def tools_for(goal: str) -> list[str] | None:
     return None
 
 
-def _args_for(tool_id: str, context: dict[str, Any]) -> dict[str, Any]:
-    if tool_id not in {
-        "read_draft", "edit_block", "apply_suggestion", "apply_outline", "set_meta",
-        "validate", "diff", "quality_check", "assemble", "export",
-    }:
-        return {}
+def _ref(step_id: str, path: str | None = None) -> dict[str, Any]:
+    ref: dict[str, Any] = {"$from_step": step_id}
+    if path:
+        ref["path"] = path
+    return ref
+
+
+def _args_for(
+    tool_id: str,
+    context: dict[str, Any],
+    anchor_step: str | None,
+    read_asset_step: str | None,
+    outline_step: str | None,
+) -> dict[str, Any]:
+    draft_ref: Any = None
+    if anchor_step:
+        draft_ref = _ref(anchor_step, "id")
+    elif context.get("draft_id"):
+        draft_ref = context["draft_id"]
     args: dict[str, Any] = {}
-    if context.get("draft_id"):
+    if tool_id == "read_draft" and context.get("draft_id"):
         args["draft_id"] = context["draft_id"]
-    if tool_id == "suggest_text" and context.get("selection"):
-        args["selection"] = context["selection"]
+    elif tool_id == "read_asset" and context.get("asset_id"):
+        args["asset_id"] = context["asset_id"]
+    elif tool_id == "suggest_outline":
+        if context.get("asset_id"):
+            args["asset_id"] = context["asset_id"]
+        elif context.get("draft_id"):
+            args["draft_id"] = context["draft_id"]
+    elif tool_id == "create_draft":
+        args["title"] = context.get("project_id") or "Agent 草稿"
+        if read_asset_step:
+            args["text"] = _ref(read_asset_step, "text")
+    elif tool_id == "apply_outline":
+        if draft_ref:
+            args["draft_id"] = draft_ref
+        if outline_step:
+            args["outline"] = _ref(outline_step, "outline")
+    elif tool_id in {"assemble", "export", "validate", "quality_check", "diff"}:
+        if draft_ref:
+            args["draft_id"] = draft_ref
+    elif tool_id in {"edit_block", "apply_suggestion", "set_meta"} and context.get("draft_id"):
+        args["draft_id"] = context["draft_id"]
+    elif tool_id == "suggest_text":
+        if context.get("draft_id"):
+            args["draft_id"] = context["draft_id"]
+        if context.get("selection"):
+            args["selection"] = context["selection"]
     return args
 
 
@@ -59,7 +101,9 @@ def plan(goal: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
     clean = goal.strip()
     if not clean:
         return {"kind": "clarify", "question": "你想让我做什么？例如：把这份草稿导出成 docx。", "tools": []}
-    tools = tools_for(clean)
+    tools = tools_for(clean, context)
+    if tools == []:
+        return {"kind": "clarify", "question": "先选一份草稿或素材，我才能起稿成报告。", "tools": []}
     if tools is None:
         return {
             "kind": "clarify",
@@ -68,11 +112,20 @@ def plan(goal: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
         }
     specs = [DAILY_TOOLS[t] for t in tools if t in DAILY_TOOLS]
     scopes = sorted({scope for spec in specs for scope in spec.scopes})
+    step_ids = [f"s{index + 1}" for index in range(len(specs))]
+
+    def id_of(tool_name: str) -> str | None:
+        index = next((i for i, spec in enumerate(specs) if spec.name == tool_name), None)
+        return step_ids[index] if index is not None else None
+
+    anchor_step = id_of("create_draft")
+    read_asset_step = id_of("read_asset")
+    outline_step = id_of("suggest_outline")
     steps = [
         {
-            "id": f"s{index + 1}",
+            "id": step_ids[index],
             "tool": spec.name,
-            "args": _args_for(spec.name, context),
+            "args": _args_for(spec.name, context, anchor_step, read_asset_step, outline_step),
             "effect": spec.effect,
             "risk": spec.risk,
             "reversible": spec.reversible,

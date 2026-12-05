@@ -1002,6 +1002,20 @@
       "exit": 1,
       "message": "步骤执行失败",
       "fix": "查看 trace 里的 error，按 fix 重试或改计划"
+    },
+    {
+      "code": "NF-EXEC-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "跨步结果引用无法解析",
+      "fix": "确认被引用步骤已成功、路径存在；或改计划传静态参数"
+    },
+    {
+      "code": "NF-AG-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "工具需要在线模型但未配置",
+      "fix": "在设置里配置模型后重试，或改用离线工具"
     }
   ]
 }

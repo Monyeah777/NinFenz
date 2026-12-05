@@ -94,6 +94,7 @@ class AgentRunner(
             .mapIndexedNotNull { _, element -> element as? JsonObject }
         val budget = budgetOf(request, steps.size)
         val artifacts = mutableListOf<String>()
+        val stepResults = mutableMapOf<String, JsonObject>()
         var index = request.resumeFrom.coerceIn(0, steps.size)
         var executed = 0
 
@@ -133,7 +134,14 @@ class AgentRunner(
 
             val at = now()
             trace.stepStart(stepId, toolId, at)
-            val args = step["args"] as? JsonObject ?: JsonObject(emptyMap())
+            val rawArgs = step["args"] as? JsonObject ?: JsonObject(emptyMap())
+            val resolved = AgentArgsResolver.resolve(rawArgs, stepResults)
+            if (resolved.missing.isNotEmpty()) {
+                val detail = "跨步引用无法解析：${resolved.missing.joinToString(", ")}"
+                trace.toolResult(stepId, toolId, "failed", now(), detail)
+                return AgentRunOutcome.Failed(trace.toJson(), index, "NF-EXEC-006", detail)
+            }
+            val args = resolved.args
             trace.toolCall(stepId, toolId, null, at)
 
             var attempt = 0
@@ -149,6 +157,7 @@ class AgentRunner(
             budget.spendStep(outcome.tokens)
 
             if (outcome.ok) {
+                if (outcome.result != null) stepResults[stepId] = outcome.result
                 trace.toolResult(stepId, toolId, "ok", now())
                 outcome.artifacts.forEach {
                     artifacts += it

@@ -11,6 +11,7 @@ import kotlinx.serialization.json.put
 /** 规划器吃的工作上下文（v2 §2.7）：当前草稿/选区/项目；不塞整篇内容。 */
 data class AgentContext(
     val draftId: String? = null,
+    val assetId: String? = null,
     val selection: String? = null,
     val projectId: String? = null
 )
@@ -34,14 +35,17 @@ object AgentPlanner {
     fun plan(goal: String, context: AgentContext = AgentContext()): AgentPlannerOutcome {
         val clean = goal.trim()
         if (clean.isEmpty()) return AgentPlannerOutcome.Clarify("你想让我做什么？例如：把这份草稿导出成 docx。")
-        val tools = toolsFor(clean)
+        val tools = toolsFor(clean, context)
             ?: return AgentPlannerOutcome.Clarify(
                 "这个目标我还不能确定步骤。是要「整理成报告 / 改写 / 翻译 / 导出 / 查质量」中的哪一种？"
             )
+        if (tools.isEmpty()) {
+            return AgentPlannerOutcome.Clarify("先选一份草稿或素材，我才能起稿成报告。")
+        }
         return AgentPlannerOutcome.Plan(buildPlan(clean, tools, context), tools)
     }
 
-    fun toolsFor(goal: String): List<String>? {
+    fun toolsFor(goal: String, context: AgentContext = AgentContext()): List<String>? {
         val lower = goal.lowercase()
         fun has(vararg words: String): Boolean = words.any { lower.contains(it) }
         return when {
@@ -53,8 +57,15 @@ object AgentPlanner {
             has("大纲", "提纲", "outline") -> listOf("read_draft", "suggest_outline", "apply_outline")
             has("缩短", "扩写", "改写", "润色", "重写", "改短", "精简", "rewrite", "shorten", "expand") ->
                 listOf("read_draft", "suggest_text")
-            has("报告", "起稿", "整理", "report", "draft") ->
-                listOf("read_draft", "suggest_outline", "create_draft", "apply_outline", "assemble", "export")
+            has("报告", "起稿", "整理", "report", "draft") -> when {
+                context.assetId != null -> listOf(
+                    "read_asset", "suggest_outline", "create_draft", "apply_outline", "assemble", "export"
+                )
+                context.draftId != null -> listOf(
+                    "read_draft", "suggest_outline", "apply_outline", "assemble", "export"
+                )
+                else -> emptyList()
+            }
             has("校验", "validate") -> listOf("read_draft", "validate")
             has("搜索", "查找", "search", "find") -> listOf("search")
             else -> null
@@ -65,6 +76,15 @@ object AgentPlanner {
         val specs = tools.mapNotNull { AgentToolRegistry.find(it) }
         val scopes = specs.flatMap { it.scopes }.toSortedSet()
         val id = "ap_" + goal.hashCode().toUInt().toString(16).padStart(8, '0')
+        val stepIds = specs.mapIndexed { index, _ -> "s" + (index + 1) }
+        fun idOf(tool: String): String? {
+            val index = specs.indexOfFirst { it.id == tool }
+            return if (index >= 0) stepIds[index] else null
+        }
+        val createStep = idOf("create_draft")
+        val readAssetStep = idOf("read_asset")
+        val outlineStep = idOf("suggest_outline")
+        val anchorDraft = createStep
         return buildJsonObject {
             put("schema", "nf-agent-plan/1")
             put("id", id)
@@ -72,6 +92,7 @@ object AgentPlanner {
             put("mode", "co_pilot")
             put("context", buildJsonObject {
                 context.draftId?.let { put("draft_id", it) }
+                context.assetId?.let { put("asset_id", it) }
                 context.selection?.let { put("selection", it) }
                 context.projectId?.let { put("project_id", it) }
             })
@@ -87,9 +108,9 @@ object AgentPlanner {
             put("steps", buildJsonArray {
                 specs.forEachIndexed { index, spec ->
                     add(buildJsonObject {
-                        put("id", "s" + (index + 1))
+                        put("id", stepIds[index])
                         put("tool", spec.id)
-                        put("args", argsFor(spec.id, context))
+                        put("args", argsFor(spec.id, context, anchorDraft, readAssetStep, outlineStep))
                         put("effect", spec.effect)
                         put("risk", spec.risk)
                         put("reversible", spec.reversible)
@@ -100,10 +121,41 @@ object AgentPlanner {
         }
     }
 
-    private fun argsFor(toolId: String, context: AgentContext): JsonObject = buildJsonObject {
-        if (toolId in DRAFT_TOOLS) {
-            context.draftId?.let { put("draft_id", it) }
-            if (toolId == "suggest_text") context.selection?.let { put("selection", it) }
+    private fun argsFor(
+        toolId: String,
+        context: AgentContext,
+        anchorDraftStep: String?,
+        readAssetStep: String?,
+        outlineStep: String?
+    ): JsonObject = buildJsonObject {
+        val draftRef: JsonElement? = when {
+            anchorDraftStep != null -> ref(anchorDraftStep, "id")
+            context.draftId != null -> JsonPrimitive(context.draftId!!)
+            else -> null
+        }
+        when (toolId) {
+            "read_draft" -> context.draftId?.let { put("draft_id", it) }
+            "read_asset" -> context.assetId?.let { put("asset_id", it) }
+            "suggest_outline" -> {
+                context.assetId?.let { put("asset_id", it) }
+                if (context.assetId == null) context.draftId?.let { put("draft_id", it) }
+            }
+            "create_draft" -> {
+                put("title", context.projectId ?: "Agent 草稿")
+                if (readAssetStep != null) put("text", ref(readAssetStep, "text"))
+            }
+            "apply_outline" -> {
+                draftRef?.let { put("draft_id", it) }
+                outlineStep?.let { put("outline", ref(it, "outline")) }
+            }
+            "assemble", "export", "validate", "quality_check" -> draftRef?.let { put("draft_id", it) }
+            "diff" -> draftRef?.let { put("draft_id", it) }
+            "edit_block", "apply_suggestion", "set_meta" ->
+                context.draftId?.let { put("draft_id", it) }
+            "suggest_text" -> {
+                context.draftId?.let { put("draft_id", it) }
+                context.selection?.let { put("selection", it) }
+            }
         }
     }
 

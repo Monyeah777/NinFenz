@@ -6,13 +6,13 @@
       "category": "capture_draft",
       "goal": "整理成 3000 字报告",
       "context": {
-        "draft_id": "d1",
+        "asset_id": "a_abc123",
         "selection": "第一段"
       },
       "expect": {
         "kind": "plan",
         "tools": [
-          "read_draft",
+          "read_asset",
           "suggest_outline",
           "create_draft",
           "apply_outline",
@@ -26,13 +26,13 @@
       "category": "capture_draft",
       "goal": "把素材起稿成报告",
       "context": {
-        "draft_id": "d1",
+        "asset_id": "a_abc123",
         "selection": "第一段"
       },
       "expect": {
         "kind": "plan",
         "tools": [
-          "read_draft",
+          "read_asset",
           "suggest_outline",
           "create_draft",
           "apply_outline",
@@ -54,7 +54,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -74,7 +73,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -94,7 +92,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -114,7 +111,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -134,7 +130,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -154,7 +149,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -174,7 +168,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"
@@ -194,7 +187,6 @@
         "tools": [
           "read_draft",
           "suggest_outline",
-          "create_draft",
           "apply_outline",
           "assemble",
           "export"

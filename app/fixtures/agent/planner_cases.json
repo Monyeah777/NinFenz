@@ -50,7 +50,6 @@
       "expected_tools": [
         "read_draft",
         "suggest_outline",
-        "create_draft",
         "apply_outline",
         "assemble",
         "export"

@@ -113,7 +113,8 @@ class AgentToolHostTest {
         val root = Files.createTempDirectory("nf-host-unsupported").toFile()
         val bridge = FakeBridge { _, _ -> CoreResponse.ok(null) }
         val host = AgentToolHostImpl(DraftStore(root, bridge), bridge, root)
-        val out = host.execute(spec("search"), buildJsonObject { put("q", "x") })
+        val unknown = AgentToolSpec("unknown_tool", "read", "R0", setOf("draft"))
+        val out = host.execute(unknown, buildJsonObject { put("q", "x") })
         assertFalse(out.ok)
         assertEquals("NF-AG-011", out.errorCode)
     }

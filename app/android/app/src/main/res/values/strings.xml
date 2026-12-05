@@ -2477,4 +2477,7 @@
     <string name="settings_agent_revoked">已撤销全部 Agent 授权</string>
     <string name="agent_run_failed">执行失败</string>
     <string name="agent_approval_detail">%1$s · %2$s</string>
+    <string name="agent_asset_label">素材</string>
+    <string name="agent_asset_none">未选素材</string>
+    <string name="agent_step_once">执行一步</string>
 </resources>

@@ -11,7 +11,9 @@ data class AgentSessionState(
     val artifacts: List<String> = emptyList(),
     val pending: AgentRunOutcome.AwaitingApproval? = null,
     val message: String? = null,
-    val executedSteps: Int = 0
+    val executedSteps: Int = 0,
+    /** 下一个待执行步骤下标（断点/单步后 UI 用它续跑）。 */
+    val nextStep: Int = 0
 ) {
     val planId: String? get() = plan?.get("id")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
     val canRun: Boolean get() = plan != null && status != "running" && pending == null
@@ -29,25 +31,29 @@ object AgentSession {
             trace = outcome.trace,
             artifacts = outcome.artifacts,
             pending = null,
-            message = "完成"
+            message = "完成",
+            nextStep = 0
         )
         is AgentRunOutcome.AwaitingApproval -> state.copy(
             status = "awaiting",
             trace = outcome.trace,
             pending = outcome,
-            message = "等待审批：${outcome.tool}"
+            message = "等待审批：${outcome.tool}",
+            nextStep = outcome.stepIndex
         )
         is AgentRunOutcome.Paused -> state.copy(
             status = "paused",
             trace = outcome.trace,
             pending = null,
-            message = "已暂停，可从第 ${outcome.nextStep + 1} 步继续"
+            message = "已暂停，可从第 ${outcome.nextStep + 1} 步继续",
+            nextStep = outcome.nextStep
         )
         is AgentRunOutcome.Denied -> state.copy(
             status = "failed",
             trace = outcome.trace,
             pending = null,
-            message = "${outcome.code}：${outcome.message}"
+            message = "${outcome.code}：${outcome.message}",
+            nextStep = outcome.stepIndex
         )
         is AgentRunOutcome.Failed -> state.copy(
             status = "failed",
