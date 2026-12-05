@@ -988,6 +988,20 @@
       "exit": 1,
       "message": "工具默认拒绝，需显式授权",
       "fix": "在权限设置里显式允许该工具/范围"
+    },
+    {
+      "code": "NF-AG-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "工具尚未接入当前宿主",
+      "fix": "等宿主接入后再执行，或跳过该步"
+    },
+    {
+      "code": "NF-EXEC-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "步骤执行失败",
+      "fix": "查看 trace 里的 error，按 fix 重试或改计划"
     }
   ]
 }

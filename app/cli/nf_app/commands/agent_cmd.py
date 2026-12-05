@@ -36,7 +36,16 @@ def cmd_run(args) -> Outcome:
     plan = read_json(Path(args.plan))
     approved = {s for s in (args.approve or "").split(",") if s}
     policy = read_json(Path(args.policy)) if getattr(args, "policy", None) else None
-    result = run(plan, edition=args.edition, approved=approved, dry_run=args.dry_run, policy=policy)
+    result = run(
+        plan,
+        edition=args.edition,
+        approved=approved,
+        dry_run=args.dry_run,
+        policy=policy,
+        max_steps=getattr(args, "max_steps", None),
+        stop_after=getattr(args, "stop_after", None),
+        resume_from=int(getattr(args, "resume_from", 0) or 0),
+    )
     human = format_human(
         "Agent 计划执行",
         [

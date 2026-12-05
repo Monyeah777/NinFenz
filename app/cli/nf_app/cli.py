@@ -288,6 +288,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
     p.add_argument("--dry-run", action="store_true", help="只判定，不调用 op")
     p.add_argument("--policy", help="nf-policy/1（只能收紧）")
+    p.add_argument("--max-steps", type=int, help="本次最多执行几步（默认取计划预算，硬上限 50）")
+    p.add_argument("--stop-after", type=int, help="执行若干步后暂停（断点续跑用）")
+    p.add_argument("--resume-from", type=int, default=0, help="从第 N 步继续（0 基）")
 
     # ---------------------------------------------------------------- dev (Pro)
     dev = sub.add_parser("dev", help="Pro 开发者面：Op Explorer / run_op（Daily 不显示）")
