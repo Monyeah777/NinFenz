@@ -443,6 +443,14 @@
             "app/tests/test_v2_schema_dispatch.py",
             "-q"
           ]
+        },
+        {
+          "id": "q7-agent-exec-benchmark-report",
+          "kind": "files",
+          "paths": [
+            "results/app/AGENT_EXECUTION_BENCHMARK.md"
+          ],
+          "title": "60 任务执行基准报告在场（Mock 工具面）"
         }
       ]
     },

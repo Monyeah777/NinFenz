@@ -282,10 +282,10 @@
       "pass": 3
     },
     "QA7": {
-      "checks": 6,
+      "checks": 7,
       "fail": 0,
       "open": 0,
-      "pass": 6
+      "pass": 7
     },
     "QA8": {
       "checks": 3,
@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "6c14fa17906c78ac24087b930a53c72e2610d4c7",
+  "head": "ae8b10a3c59dbb8bb10ebd814b847df38b98eae2",
   "open_items": [
     {
       "id": "S3",
@@ -916,12 +916,12 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentArgsResolverTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentDiffsTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentExecutionBenchTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentFlagshipFlowTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentMemoryTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentOverridesPolicyTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlanDraftTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlanEditorTest.kt"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlanDraftTest.kt"
       ],
       "gate": "QA5",
       "kind": "glob_min",
@@ -1164,6 +1164,20 @@
       "required": true,
       "status": "PASS",
       "title": "trace/2 契约正反例与分派"
+    },
+    {
+      "check": "q7-agent-exec-benchmark-report",
+      "detail": null,
+      "evidence": [
+        "results/app/AGENT_EXECUTION_BENCHMARK.md"
+      ],
+      "gate": "QA7",
+      "kind": "files",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "60 任务执行基准报告在场（Mock 工具面）"
     },
     {
       "check": "q8-production-cards",
