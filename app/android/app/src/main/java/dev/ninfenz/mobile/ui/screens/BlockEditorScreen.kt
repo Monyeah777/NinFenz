@@ -127,6 +127,7 @@ fun BlockEditorScreen(
     seriesPane: @Composable () -> Unit = {},
     onRewriteRequest: (String) -> Unit = {},
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
+    onAgentSelection: (CapturedSelection) -> Unit = {},
     onPasteBlocks: (String, List<dev.ninfenz.mobile.data.PastedBlock>) -> Unit = { _, _ -> },
     onPickImage: (String) -> Unit = {},
     onContinue: () -> Unit = {},
@@ -301,6 +302,7 @@ fun BlockEditorScreen(
                     onBeginEdit = onBeginEdit,
                     onEndEdit = onEndEdit,
                     onSelectionCaptured = onSelectionCaptured,
+                    onAgentSelection = onAgentSelection,
                     onPasteBlocks = onPasteBlocks,
                     onPickImage = onPickImage,
                     duplicateOf = duplicates[block.blockId()],
@@ -380,6 +382,7 @@ private fun BlockRow(
     onBeginEdit: (String) -> Unit,
     onEndEdit: () -> Unit,
     onSelectionCaptured: (CapturedSelection) -> Unit = {},
+    onAgentSelection: (CapturedSelection) -> Unit = {},
     onPasteBlocks: (String, List<dev.ninfenz.mobile.data.PastedBlock>) -> Unit = { _, _ -> },
     onPickImage: (String) -> Unit = {},
     duplicateOf: String? = null,
@@ -687,6 +690,16 @@ private fun BlockRow(
                         },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("inline_link")
                     ) { Text(stringResource(R.string.editor_inline_link)) }
+                    val selected = CapturedSelection.of(
+                        id,
+                        fieldValue.text,
+                        fieldValue.selection.start,
+                        fieldValue.selection.end
+                    )
+                    TextButton(
+                        onClick = { selected?.let(onAgentSelection) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("inline_agent")
+                    ) { Text(stringResource(R.string.agent_title)) }
                 }
             }
             if (type == "image") {

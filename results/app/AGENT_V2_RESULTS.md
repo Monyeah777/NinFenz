@@ -16,13 +16,17 @@
 | P6 | 注入与路径防护（`<data>` 包裹 + 指令扫描、draft_id 白名单、安全负例） | `a9c45f671` |
 | P7 | 60 任务基准（7 类）+ 指标报告 + pytest 门槛/确定性 | `f3234978b` |
 | P8 | 38 张五级证据卡 + 生成器 + QA7/QA8 门禁 | `6f4a9e5b3` |
+| P10 | 13 个未接工具全接宿主、跨步结果引用、旗舰闭环（素材→报告）、素材选择/单步 | `a5cf6fb95` |
+| P11 | 接管（上移/下移/换工具/单步）、审批影响、块级差异 | `d0a12a151` |
+| P12 | L5：Merkle/句级 diff/本地向量+RRF/约束切分/槽位求解/Pareto/manifest 哈希/同源复现 | `d0a12a151` |
+| P13 | 本地记忆 + 持久命令日志 + 编辑器选区进 Agent | 本轮 |
 
 ## 2. 门禁实测（2026-12-05）
 
 | 门禁 | 结果 |
 |---|---|
-| Android JVM（全量） | **1678 / 0** |
-| Python `pytest app/tests`（全量） | **1399 / 0** |
+| Android JVM（全量） | **1721 / 0** |
+| Python `pytest app/tests`（全量） | **1403 / 0** |
 | Rust core `cargo test` | **422 passed** |
 | a11y gate | **PASS** |
 | APP 门禁 `run_gates`（QA0–QA8） | **39/39 PASS，P0=0，P1=3（带 owner）** |
@@ -51,12 +55,11 @@
 
 - **真机未验（作者）**：工作台流程/审批手感/640dp 布局/TalkBack、导出目录打开、杀进程续跑；清单见 `.nf-logs/research/device-checklist.md`。
 - **真实模型未验**：在线建议/翻译与 LLM 规划器未接（离线规则先行）；B8 真实端点回退无端到端。
-- **桌面端 Agent UI 未做**：`app/desktop` 无 Agent 面（本轮范围 = Android + core + CLI）。
-- **跨步结果引用未做**：计划 `args` 是静态对象，第 2 步不能直接引用第 1 步产物；P5/P7 未补引用语法。
-- **未接宿主工具**：`search/read_asset/tag_asset/set_meta/pause_job/delete_draft/restore_version/run_series/AI*` 返回 `NF-AG-011`（明示未接入），不是假装成功。
+- **桌面端 Agent UI 未做**：`app/desktop` 无 Agent 面（当前控制面 = Android + core + CLI）。
+- **AI 文本工具**：`suggest_text/translate` 已接宿主但需要配置在线模型；未配置时 `NF-AG-012`（离线不生成文本）。
 - **审批不放宽 deny 默认工具**：`delete_draft` 只能靠设置页逐工具覆盖开启（当前暴露在 Pro 面），审批卡不能开启。
-- **L5 部分为「可演示 + 边界」**：Merkle DAG、语义句级 diff、本地 embedding、完整排版引擎、Pareto 学习等按 v2 原意仍属后续纵深；卡片已写明边界，未标「已达标」。
-- **单步执行/接管编辑/diff 采纳 UI**：runner 支持 `stopAfterStep` 但工作台未暴露按钮；审批卡只显示 risk/effect，不做真实 diff 预览。
+- **L5 边界**：块级 Merkle、句级 diff、本地确定性向量、约束切分/槽位/Pareto 规则版、manifest 哈希、同源渲染已落地；完整排版引擎、语义模型 embedding、学习型 Pareto、操作级逆命令等仍按卡片边界标注。
+- **审批 diff 预览**：审批卡显示影响对象与 risk/effect；真实改动 diff 在任务后按 `draft-diff` 展示，审批前不预演。
 
 ## 6. 设计偏差（相对方案）
 

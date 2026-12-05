@@ -115,7 +115,8 @@ internal fun NfEditorDetail(
         DraftEditorSession(
             store = DraftStore(host.context.filesDir),
             recovery = EditorRecoveryStore(host.context.filesDir),
-            scope = scope
+            scope = scope,
+            commandLog = dev.ninfenz.mobile.data.DraftCommandLog(host.context.filesDir)
         ).also { it.open(draftId) }
     }
     DisposableEffect(session) {
@@ -320,6 +321,10 @@ internal fun NfEditorDetail(
         BlockEditorScreen(
             state = current,
             onSelectionCaptured = { captured -> capturedSelection = captured },
+            onAgentSelection = { captured ->
+                dev.ninfenz.mobile.data.AgentSeed.put(draftId, captured.text)
+                host.open(dev.ninfenz.mobile.ui.shell.Detail.Agent)
+            },
             onBack = {
                 scope.launch {
                     if (current.outlineDirty) session.saveOutline() else session.flush()

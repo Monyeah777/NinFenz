@@ -77,6 +77,7 @@ internal fun AgentScreen(
     val drafts = remember { DraftStore(filesDir) }
     val catalog = remember { DraftCatalog(filesDir) }
     val assets = remember { AssetStore(filesDir) }
+    val memoryLine = remember { dev.ninfenz.mobile.data.AgentMemory(filesDir).summary() }
     val approvalStore = remember { AgentApprovalStore(filesDir) }
     val ledger = remember {
         AgentApprovalLedger({ System.currentTimeMillis() }).also { approvalStore.restoreInto(it) }
@@ -104,6 +105,8 @@ internal fun AgentScreen(
     var assetId by rememberSaveable { mutableStateOf("") }
     var recent by remember { mutableStateOf(emptyList<DraftSummary>()) }
     var assetList by remember { mutableStateOf(emptyList<Asset>()) }
+    val seeded = remember { dev.ninfenz.mobile.data.AgentSeed.take() }
+    var selection by remember { mutableStateOf(seeded.second.orEmpty()) }
     var session by remember { mutableStateOf(AgentSessionState()) }
     var clarify by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -115,7 +118,7 @@ internal fun AgentScreen(
     LaunchedEffect(Unit) {
         recent = withContext(Dispatchers.IO) { catalog.recent() }
         assetList = withContext(Dispatchers.IO) { assets.list() }
-        if (draftId.isBlank()) draftId = recent.firstOrNull()?.id.orEmpty()
+        if (draftId.isBlank()) draftId = seeded.first ?: recent.firstOrNull()?.id.orEmpty()
     }
 
     fun applyMode(plan: JsonObject, next: String): JsonObject {
@@ -210,6 +213,9 @@ internal fun AgentScreen(
             verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
         ) {
             // ① Agent Bar
+            if (memoryLine.isNotBlank()) {
+                Text(stringResource(R.string.agent_memory_line, memoryLine), style = NfType.meta)
+            }
             OutlinedTextField(
                 value = goal,
                 onValueChange = { goal = it },
@@ -266,7 +272,7 @@ internal fun AgentScreen(
                         scope.launch {
                             busy = true
                             clarify = null
-                            when (val planned = AgentPlanner.plan(goal, AgentContext(draftId = draftId.ifBlank { null }, assetId = assetId.ifBlank { null }))) {
+                            when (val planned = AgentPlanner.plan(goal, AgentContext(draftId = draftId.ifBlank { null }, assetId = assetId.ifBlank { null }, selection = selection.ifBlank { null }))) {
                                 is AgentPlannerOutcome.Clarify -> {
                                     clarify = planned.question
                                     session = AgentSessionState()

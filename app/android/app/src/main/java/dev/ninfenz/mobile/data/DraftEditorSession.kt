@@ -102,7 +102,9 @@ class DraftEditorSession(
     /** 撤销分簇时钟；测试注入假时钟。 */
     private val now: () -> Long = { System.currentTimeMillis() },
     /** 连续输入超过该间隔才另起一个撤销单元。 */
-    private val burstMs: Long = 1_200
+    private val burstMs: Long = 1_200,
+    /** A4 命令日志：每次块变更追加一条（默认关闭，NfEditor 注入）。 */
+    private val commandLog: DraftCommandLog? = null
 ) {
     private val _state = MutableStateFlow<EditorState?>(null)
     val state: StateFlow<EditorState?> = _state.asStateFlow()
@@ -198,6 +200,12 @@ class DraftEditorSession(
         outlineDirty = true
         revision++
         saveState = EditorSaveState.Dirty
+        val blocksSnapshot = draft["blocks"] as? JsonArray ?: JsonArray(emptyList())
+        commandLog?.let { log ->
+            val id = draftId
+            val seq = revision
+            scope.launch(journalDispatcher) { runCatching { log.append(id, seq, blocksSnapshot) } }
+        }
         journal()
         emit()
         return true
@@ -1013,6 +1021,12 @@ class DraftEditorSession(
         outlineDirty = false
         revision++
         saveState = EditorSaveState.Dirty
+        val blocksSnapshot = draft["blocks"] as? JsonArray ?: JsonArray(emptyList())
+        commandLog?.let { log ->
+            val id = draftId
+            val seq = revision
+            scope.launch(journalDispatcher) { runCatching { log.append(id, seq, blocksSnapshot) } }
+        }
         journal()
         emit()
         flush()
@@ -1028,6 +1042,12 @@ class DraftEditorSession(
         outlineDirty = false
         revision++
         saveState = EditorSaveState.Dirty
+        val blocksSnapshot = draft["blocks"] as? JsonArray ?: JsonArray(emptyList())
+        commandLog?.let { log ->
+            val id = draftId
+            val seq = revision
+            scope.launch(journalDispatcher) { runCatching { log.append(id, seq, blocksSnapshot) } }
+        }
         journal()
         emit()
         flush()
@@ -1100,6 +1120,12 @@ class DraftEditorSession(
         draft = JsonObject(draft.toMutableMap().apply { this["blocks"] = JsonArray(blocks) })
         revision++
         saveState = EditorSaveState.Dirty
+        val blocksSnapshot = draft["blocks"] as? JsonArray ?: JsonArray(emptyList())
+        commandLog?.let { log ->
+            val id = draftId
+            val seq = revision
+            scope.launch(journalDispatcher) { runCatching { log.append(id, seq, blocksSnapshot) } }
+        }
         journal()
         scheduleSave()
         emit()
