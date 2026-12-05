@@ -42,6 +42,7 @@ import dev.ninfenz.mobile.ui.components.Tone
 import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 import kotlinx.serialization.json.JsonObject
+import androidx.compose.ui.text.withStyle
 
 /**
  * A5 行内建议面板：选块 → 选动作 → 生成建议 → 原文/建议 diff → 采纳/拒绝。
@@ -185,12 +186,20 @@ internal fun SuggestPane(
         notice?.let { Notice(it, Tone.INFO) }
         if (suggestion == null) return@Column
         Text(stringResource(R.string.suggest_before), style = NfType.itemTitle)
-        Text(suggestion.before, style = NfType.body)
+        val (leftSpans, rightSpans) = remember(suggestion.before, suggestion.after) {
+            dev.ninfenz.mobile.data.WordDiff.diff(suggestion.before, suggestion.after)
+        }
+        Text(
+            diffText(suggestion.before, leftSpans, removed = true),
+            style = NfType.body,
+            modifier = Modifier.testTag("suggest_diff_before")
+        )
         Text(stringResource(R.string.suggest_after), style = NfType.itemTitle)
         Text(
-            suggestion.after,
+            diffText(suggestion.after, rightSpans, removed = false),
             style = NfType.body,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag("suggest_diff_after")
         )
         Text(suggestion.rationale, style = NfType.meta)
         Row(
@@ -216,6 +225,36 @@ internal fun SuggestPane(
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("suggest_accept_fragment")
             ) { Text(stringResource(R.string.suggest_accept_fragment)) }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun diffText(
+    text: String,
+    spans: List<dev.ninfenz.mobile.data.DiffSpan>,
+    removed: Boolean
+): androidx.compose.ui.text.AnnotatedString = androidx.compose.runtime.remember(text, spans, removed) {
+    androidx.compose.ui.text.buildAnnotatedString {
+        val highlight = androidx.compose.ui.text.SpanStyle(
+            background = if (removed) {
+                androidx.compose.ui.graphics.Color(0x33F44336)
+            } else {
+                androidx.compose.ui.graphics.Color(0x333F51B5)
+            },
+            textDecoration = if (removed) {
+                androidx.compose.ui.text.style.TextDecoration.LineThrough
+            } else {
+                null
+            },
+            fontWeight = if (removed) null else androidx.compose.ui.text.font.FontWeight.SemiBold
+        )
+        spans.forEach { span ->
+            if (span.kind == dev.ninfenz.mobile.data.DiffKind.SAME) {
+                append(span.text)
+            } else {
+                withStyle(highlight) { append(span.text) }
+            }
         }
     }
 }
