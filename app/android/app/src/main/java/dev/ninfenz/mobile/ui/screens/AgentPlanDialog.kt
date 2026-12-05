@@ -115,7 +115,7 @@ internal fun AgentPlanDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    val plan = AgentPlanDraft.build(goal, steps, scopes.toList())
+                    val plan = AgentPlanDraft.build(goal, steps, scopes.toList(), mode = "co_pilot")
                     if (plan == null) {
                         error = incomplete
                     } else {

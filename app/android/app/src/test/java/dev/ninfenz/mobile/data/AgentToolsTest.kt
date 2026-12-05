@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** D1 v2 Daily 30：名单、默认决策、显式覆盖。 */
+/** D1 v2 Daily 30：名单、默认决策、模式与审批。 */
 class AgentToolsTest {
 
     @Test
@@ -23,27 +23,59 @@ class AgentToolsTest {
     }
 
     @Test
-    fun defaultsAreReadAllowWriteAskExportNetworkDeny() {
-        val read = AgentToolRegistry.find("read_draft")!!
-        assertEquals(AgentDecision.ALLOW, AgentCapabilities.decision(read, setOf("draft")))
-        val write = AgentToolRegistry.find("edit_block")!!
-        assertEquals(AgentDecision.ASK, AgentCapabilities.decision(write, setOf("draft")))
-        val export = AgentToolRegistry.find("export")!!
-        assertEquals(AgentDecision.DENY, AgentCapabilities.decision(export, setOf("export")))
-        val net = AgentToolRegistry.find("suggest_outline")!!
-        assertEquals(AgentDecision.DENY, AgentCapabilities.decision(net, setOf("draft", "network")))
+    fun defaultsFollowCatalog() {
+        assertEquals(AgentDecision.ALLOW, AgentCapabilities.decision(tool("read_draft"), setOf("draft")))
+        assertEquals(AgentDecision.ALLOW, AgentCapabilities.decision(tool("edit_block"), setOf("draft")))
+        assertEquals(AgentDecision.ASK, AgentCapabilities.decision(tool("export"), setOf("export")))
+        assertEquals(AgentDecision.ASK, AgentCapabilities.decision(tool("import_asset"), setOf("library")))
+        assertEquals(AgentDecision.ALLOW, AgentCapabilities.decision(tool("quality_check"), setOf("draft")))
+        assertEquals(AgentDecision.DENY, AgentCapabilities.decision(tool("delete_draft"), setOf("draft")))
+        assertEquals(AgentDecision.ASK, AgentCapabilities.decision(tool("suggest_outline"), setOf("draft", "network")))
+    }
+
+    @Test
+    fun suggestModeIsReadOnly() {
+        assertEquals(AgentDecision.ALLOW, AgentCapabilities.decision(tool("read_draft"), setOf("draft"), "suggest"))
+        assertEquals(AgentDecision.DENY, AgentCapabilities.decision(tool("edit_block"), setOf("draft"), "suggest"))
+        assertEquals(AgentDecision.DENY, AgentCapabilities.decision(tool("export"), setOf("export"), "suggest"))
+    }
+
+    @Test
+    fun autopilotAutoApprovesR2ButNotR3() {
+        assertEquals(AgentDecision.ALLOW, AgentCapabilities.decision(tool("export"), setOf("export"), "autopilot"))
+        assertEquals(AgentDecision.ASK, AgentCapabilities.decision(tool("export_all"), setOf("export"), "autopilot"))
+    }
+
+    @Test
+    fun approvalRelaxesAskButNotDeny() {
+        assertEquals(
+            AgentDecision.ALLOW,
+            AgentCapabilities.decision(tool("export"), setOf("export"), approvals = mapOf("export" to AgentApprovalKind.ONCE))
+        )
+        assertEquals(
+            AgentDecision.DENY,
+            AgentCapabilities.decision(tool("delete_draft"), setOf("draft"), approvals = mapOf("delete_draft" to AgentApprovalKind.ALWAYS))
+        )
+        assertEquals(
+            AgentDecision.DENY,
+            AgentCapabilities.decision(tool("export"), setOf("export"), approvals = mapOf("export" to AgentApprovalKind.DENY))
+        )
     }
 
     @Test
     fun outOfScopeIsDeniedEvenForRead() {
-        val read = AgentToolRegistry.find("read_asset")!!
-        assertEquals(AgentDecision.DENY, AgentCapabilities.decision(read, setOf("draft")))
+        assertEquals(AgentDecision.DENY, AgentCapabilities.decision(tool("read_asset"), setOf("draft")))
+        assertEquals(AgentDecision.ASK, AgentCapabilities.decision(tool("edit_block"), setOf("pack")))
     }
 
     @Test
     fun explicitOverrideCanGrantNetwork() {
-        val net = AgentToolRegistry.find("suggest_outline")!!
         val overrides = AgentCapabilities.withOverride(emptyMap(), "suggest_outline", AgentDecision.ASK)
-        assertEquals(AgentDecision.ASK, AgentCapabilities.decision(net, setOf("draft", "network"), overrides))
+        assertEquals(
+            AgentDecision.ASK,
+            AgentCapabilities.decision(tool("suggest_outline"), setOf("draft", "network"), overrides = overrides)
+        )
     }
+
+    private fun tool(id: String): AgentToolSpec = AgentToolRegistry.find(id)!!
 }

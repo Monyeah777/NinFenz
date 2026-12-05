@@ -30,14 +30,15 @@ class AgentPlanDraftTest {
     }
 
     @Test
-    fun networkStepWithoutScopeIsDeniedByPolicy() {
+    fun networkStepWithoutScopeAsksForApproval() {
         val plan = AgentPlanDraft.build(
             goal = "联网",
             steps = listOf(AgentStepInput("suggest_outline")),
-            scopes = listOf("draft")
+            scopes = listOf("draft"),
+            mode = "co_pilot"
         )!!
-        val issues = AgentPolicy.validate(plan)
-        assertTrue(issues.joinToString { it.code }, issues.any { it.code == "NF-AG-006" })
+        assertTrue(AgentPolicy.validate(plan).isEmpty())
+        assertEquals(listOf("s1"), AgentPolicy.approvals(plan))
     }
 
     @Test

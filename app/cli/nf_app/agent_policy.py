@@ -140,7 +140,19 @@ def canonical(tool: str) -> str:
     return ALIASES.get(tool, tool)
 
 
-def evaluate(tool: str, edition: str = "daily", scopes: tuple[str, ...] = (), approved: bool = False) -> str:
+def evaluate(
+    tool: str,
+    edition: str = "daily",
+    scopes: tuple[str, ...] = (),
+    approved: bool = False,
+    profile: str = "co_pilot",
+    approval: str | None = None,
+) -> str:
+    """v2 决策表：scope → suggest → deny → default → 审批 → 风险。
+
+    `approved` 是「本步已批准」的旧入口（等价 once）；`approval` 是 once/session/always/deny。
+    两者都只是放宽 ASK，不能开启 default=deny 的工具。
+    """
     name = canonical(tool)
     table = pro_tools() if edition == "pro" else DAILY_TOOLS
     spec = table.get(name)
@@ -148,12 +160,21 @@ def evaluate(tool: str, edition: str = "daily", scopes: tuple[str, ...] = (), ap
         return DENY
     if edition != "pro" and name not in DAILY_TOOLS:
         return DENY
-    if not set(spec.scopes).issubset(set(scopes)):
-        return ASK if spec.risk in ("R2", "R3", "R4") else DENY
+    in_scope = set(spec.scopes).issubset(set(scopes))
+    if not in_scope:
+        return DENY if spec.effect == "read" else ASK
+    if profile == "suggest" and spec.effect != "read":
+        return DENY
+    if approval == "deny":
+        return DENY
     if spec.default == DENY:
         return DENY
     if spec.effect == "read":
-        return spec.default
-    if spec.risk in ("R0", "R1"):
-        return spec.default
-    return ALLOW if approved else ASK
+        return ALLOW
+    if approval in ("once", "session", "always") or approved:
+        return ALLOW if spec.reversible else ASK
+    if spec.default == ASK:
+        if profile == "autopilot" and spec.risk == "R2" and spec.reversible:
+            return ALLOW
+        return ASK
+    return ALLOW if spec.reversible else ASK

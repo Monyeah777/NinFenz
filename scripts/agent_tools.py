@@ -78,7 +78,8 @@ data class AgentToolSpec(
     val risk: String,
     val scopes: Set<String>,
     val reversible: Boolean = true,
-    val needsOnline: Boolean = false
+    val needsOnline: Boolean = false,
+    val default: String = "allow"
 )
 
 object AgentToolRegistry {
@@ -113,7 +114,8 @@ def render_kotlin(payload: dict) -> str:
             f"            {_kotlin_literal(row['risk'])},\n"
             f"            {scopes_set},\n"
             f"            reversible = {'true' if row['reversible'] else 'false'},\n"
-            f"            needsOnline = {needs_online}\n"
+            f"            needsOnline = {needs_online},\n"
+            f"            default = {_kotlin_literal(row['default'])}\n"
             "        ),\n"
         )
     lines.append(KOTLIN_FOOTER)

@@ -10,7 +10,8 @@ data class AgentToolSpec(
     val risk: String,
     val scopes: Set<String>,
     val reversible: Boolean = true,
-    val needsOnline: Boolean = false
+    val needsOnline: Boolean = false,
+    val default: String = "allow"
 )
 
 object AgentToolRegistry {
@@ -23,7 +24,8 @@ object AgentToolRegistry {
             "R1",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "apply_suggestion",
@@ -31,7 +33,8 @@ object AgentToolRegistry {
             "R1",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "assemble",
@@ -39,7 +42,8 @@ object AgentToolRegistry {
             "R2",
             setOf("draft", "export"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "compile_recipe",
@@ -47,7 +51,8 @@ object AgentToolRegistry {
             "R2",
             setOf("draft", "pack"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "create_draft",
@@ -55,7 +60,8 @@ object AgentToolRegistry {
             "R1",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "delete_draft",
@@ -63,7 +69,8 @@ object AgentToolRegistry {
             "R3",
             setOf("draft"),
             reversible = false,
-            needsOnline = false
+            needsOnline = false,
+            default = "deny"
         ),
         AgentToolSpec(
             "diff",
@@ -71,7 +78,8 @@ object AgentToolRegistry {
             "R0",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "edit_block",
@@ -79,7 +87,8 @@ object AgentToolRegistry {
             "R1",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "export",
@@ -87,7 +96,8 @@ object AgentToolRegistry {
             "R2",
             setOf("export"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "export_all",
@@ -95,7 +105,8 @@ object AgentToolRegistry {
             "R3",
             setOf("export"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "import_asset",
@@ -103,7 +114,8 @@ object AgentToolRegistry {
             "R1",
             setOf("library"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "inspect_pack",
@@ -111,7 +123,8 @@ object AgentToolRegistry {
             "R0",
             setOf("pack"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "list_drafts",
@@ -119,7 +132,8 @@ object AgentToolRegistry {
             "R0",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "pause_job",
@@ -127,7 +141,8 @@ object AgentToolRegistry {
             "R1",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "plan_series",
@@ -135,7 +150,8 @@ object AgentToolRegistry {
             "R2",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "quality_check",
@@ -143,7 +159,8 @@ object AgentToolRegistry {
             "R2",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "read_asset",
@@ -151,7 +168,8 @@ object AgentToolRegistry {
             "R0",
             setOf("library"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "read_draft",
@@ -159,7 +177,8 @@ object AgentToolRegistry {
             "R0",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "recall_modules",
@@ -167,7 +186,8 @@ object AgentToolRegistry {
             "R0",
             setOf("pack"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "replace_step",
@@ -175,7 +195,8 @@ object AgentToolRegistry {
             "R1",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "restore_version",
@@ -183,7 +204,8 @@ object AgentToolRegistry {
             "R3",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "resume_job",
@@ -191,7 +213,8 @@ object AgentToolRegistry {
             "R2",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "run_series",
@@ -199,7 +222,8 @@ object AgentToolRegistry {
             "R3",
             setOf("draft", "export"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "ask"
         ),
         AgentToolSpec(
             "search",
@@ -207,7 +231,8 @@ object AgentToolRegistry {
             "R0",
             setOf("library"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "set_meta",
@@ -215,7 +240,8 @@ object AgentToolRegistry {
             "R1",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "suggest_outline",
@@ -223,7 +249,8 @@ object AgentToolRegistry {
             "R4",
             setOf("draft", "network"),
             reversible = true,
-            needsOnline = true
+            needsOnline = true,
+            default = "ask"
         ),
         AgentToolSpec(
             "suggest_text",
@@ -231,7 +258,8 @@ object AgentToolRegistry {
             "R4",
             setOf("draft", "network"),
             reversible = true,
-            needsOnline = true
+            needsOnline = true,
+            default = "ask"
         ),
         AgentToolSpec(
             "tag_asset",
@@ -239,7 +267,8 @@ object AgentToolRegistry {
             "R1",
             setOf("library"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
         AgentToolSpec(
             "translate",
@@ -247,7 +276,8 @@ object AgentToolRegistry {
             "R4",
             setOf("draft", "network"),
             reversible = true,
-            needsOnline = true
+            needsOnline = true,
+            default = "ask"
         ),
         AgentToolSpec(
             "validate",
@@ -255,7 +285,8 @@ object AgentToolRegistry {
             "R0",
             setOf("draft"),
             reversible = true,
-            needsOnline = false
+            needsOnline = false,
+            default = "allow"
         ),
     )
 

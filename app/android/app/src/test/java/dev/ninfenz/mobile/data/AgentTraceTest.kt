@@ -47,7 +47,7 @@ class AgentTraceTest {
         assertEquals(0, allowed.denied)
         assertTrue(allowed.ok)
 
-        val denied = AgentTraceBuilder.build(plan(listOf("draft"), tool = "suggest_outline"))
+        val denied = AgentTraceBuilder.build(plan(listOf("draft"), tool = "delete_draft"))
         assertEquals(0, denied.allowed)
         assertEquals(2, denied.denied)
         assertFalse(denied.ok)
