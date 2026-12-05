@@ -282,7 +282,7 @@
       "pass": 3
     }
   },
-  "head": "aed90471e25dff88d67d10fbc4a04c73deb1098a",
+  "head": "e0c13da4e3d459c96790c93ada6425fb52dc4924",
   "open_items": [
     {
       "id": "S3",
@@ -897,7 +897,9 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/ModelParsingTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/StateMachineTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/core/ErrorCodeFilterTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlanDraftTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPolicyCasesTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPolicyTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentTraceTest.kt",
@@ -907,9 +909,7 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRunStoreTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiStoreTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AppModeTest.kt"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt"
       ],
       "gate": "QA5",
       "kind": "glob_min",
