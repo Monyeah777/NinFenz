@@ -125,6 +125,7 @@ fun SettingsScreen(
     NfScaffold(title = stringResource(dev.ninfenz.mobile.R.string.settings_title), onBack = onBack) {
         SettingsCoreDiagCard(s, nav)
         SettingsModeCard(mode, onModeChange)
+        SettingsManualCard()
         SettingsUpgradeChainCards(s, nav, pickers)
         SettingsTierCard(s)
         SettingsLicenseCard(s)

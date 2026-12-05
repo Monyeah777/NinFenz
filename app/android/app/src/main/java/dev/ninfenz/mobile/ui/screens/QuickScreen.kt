@@ -57,6 +57,7 @@ fun QuickScreen(
     onRead: () -> Unit = {},
     onPublish: () -> Unit = {},
     onAgent: () -> Unit = {},
+    manualMode: Boolean = false,
     cards: QuickCards? = null,
     onOpenProject: (String) -> Unit = {},
     onOpenSpec: (String) -> Unit = {},
@@ -72,10 +73,12 @@ fun QuickScreen(
         title = stringResource(R.string.quick_title),
         onBack = onBack,
         actions = {
-            TextButton(
-                onClick = onAgent,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("quick_agent")
-            ) { Text(stringResource(R.string.agent_title)) }
+            if (!manualMode) {
+                TextButton(
+                    onClick = onAgent,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("quick_agent")
+                ) { Text(stringResource(R.string.agent_title)) }
+            }
             TextButton(onClick = onCycleMode, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(mode.name)
             }
@@ -129,6 +132,9 @@ fun QuickScreen(
                         ) { Text(stringResource(R.string.quick_action_continue)) }
                     }
                     Text(stringResource(R.string.quick_hint), style = NfType.meta)
+                    if (manualMode) {
+                        Text(stringResource(R.string.quick_manual_note), style = NfType.meta)
+                    }
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },

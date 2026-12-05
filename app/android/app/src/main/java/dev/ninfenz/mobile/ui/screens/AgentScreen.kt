@@ -77,7 +77,8 @@ import kotlinx.serialization.json.put
 @Composable
 internal fun AgentScreen(
     filesDir: File,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    manualMode: Boolean = false
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -88,7 +89,7 @@ internal fun AgentScreen(
     val aiLedger = remember { dev.ninfenz.mobile.data.AiBudgetLedger(aiPrefs) }
     val agentAi = remember {
         val models = aiStore.models()
-        if (!BuildConfig.NF_AI_ENABLED || models.none { it.isConfigured }) {
+        if (manualMode || !BuildConfig.NF_AI_ENABLED || models.none { it.isConfigured }) {
             null
         } else {
             val router = dev.ninfenz.mobile.data.AiRouter(

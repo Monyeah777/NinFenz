@@ -98,6 +98,8 @@ internal fun NfEditorDetail(
     val aiStore = remember { AiStore(aiPrefs) }
     val aiLedger = remember { AiBudgetLedger(aiPrefs) }
     fun aiRouterNow(): AiRouter? {
+        // v3 §2.5：手动模式关闭 AI 建议（规则建议仍可用）。
+        if (host.prefs.manualMode) return null
         if (!BuildConfig.NF_AI_ENABLED) return null
         val models = aiStore.models()
         if (models.none { it.isConfigured }) return null

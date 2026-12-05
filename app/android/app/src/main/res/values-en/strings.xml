@@ -1364,6 +1364,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="import_preserve_no_read">Archive does not grant read capability</string>
     <string name="settings_mode_title">Interface mode</string>
     <string name="settings_mode_desc">Changes presentation density and default actions only; data and routes stay the same.</string>
+    <string name="settings_manual_title">Manual mode</string>
+    <string name="settings_manual_desc">Turns off AI/Agent suggestions; writing, assembly and export stay available offline.</string>
+    <string name="quick_manual_note">Manual mode: AI/Agent suggestions are off.</string>
     <string name="mode_quick">Quick</string>
     <string name="mode_studio">Studio</string>
     <string name="mode_expert">Expert</string>

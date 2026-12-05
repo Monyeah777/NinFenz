@@ -71,6 +71,7 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
         },
         onPublish = { host.open(dev.ninfenz.mobile.ui.shell.Detail.ExportCenter) },
         onAgent = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Agent) },
+        manualMode = prefs.manualMode,
         cards = cards,
         onOpenProject = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Project(id)) },
         onOpenSpec = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Author(id)) },

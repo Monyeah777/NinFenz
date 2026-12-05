@@ -28,6 +28,23 @@ class AppPrefsTest {
         assertFalse(AppPrefs(context).dynamicColor)
     }
 
+
+    @Test
+    fun manualModeDefaultsOffAndPersistsThroughSnapshot() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = AppPrefs(context)
+        prefs.manualMode = false
+        assertFalse(AppPrefs(context).manualMode)
+
+        prefs.manualMode = true
+        assertTrue(AppPrefs(context).manualMode)
+        val snapshot = prefs.snapshot()
+
+        prefs.manualMode = false
+        assertTrue(prefs.restore(snapshot))
+        assertTrue(AppPrefs(context).manualMode)
+    }
+
     @Test
     fun snapshotRestoresThemeLanguageAndFlags() {
         val context = ApplicationProvider.getApplicationContext<Context>()

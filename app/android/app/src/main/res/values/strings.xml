@@ -1360,6 +1360,9 @@
     <string name="import_preserve_no_read">归档未授予只读权限</string>
     <string name="settings_mode_title">界面模式</string>
     <string name="settings_mode_desc">只改呈现密度与默认动作，不改数据、不改路由目标。</string>
+    <string name="settings_manual_title">手动模式</string>
+    <string name="settings_manual_desc">关闭 AI/Agent 建议；写作、装配、导出全部可用，不联网。</string>
+    <string name="quick_manual_note">手动模式：AI/Agent 建议已关闭。</string>
     <string name="mode_quick">快速</string>
     <string name="mode_studio">工作台</string>
     <string name="mode_expert">专家</string>

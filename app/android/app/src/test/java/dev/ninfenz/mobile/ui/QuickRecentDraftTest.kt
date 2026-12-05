@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -47,6 +48,24 @@ class QuickRecentDraftTest {
         assertEquals("d_01", opened)
     }
 
+
+
+    @Test
+    fun manualModeHidesAgentEntry() {
+        compose.setContent {
+            NfTheme {
+                QuickScreen(
+                    state = QuickState.Idle,
+                    onRun = {},
+                    onReset = {},
+                    manualMode = true,
+                    onBack = null
+                )
+            }
+        }
+        assertEquals(0, compose.onAllNodesWithTag("quick_agent").fetchSemanticsNodes().size)
+        compose.onNodeWithText("手动模式：AI/Agent 建议已关闭", substring = true).performScrollTo().assertIsDisplayed()
+    }
 
     @Test
     fun quickCardsOpenTheSameProject() {

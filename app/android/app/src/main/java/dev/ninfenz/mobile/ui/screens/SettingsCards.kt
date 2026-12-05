@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
@@ -192,6 +193,29 @@ internal fun SettingsModeCard(mode: dev.ninfenz.mobile.data.AppMode, onModeChang
                     label = { Text(stringResource(label)) }
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun SettingsManualCard() {
+    val context = LocalContext.current
+    val prefs = remember { dev.ninfenz.mobile.data.AppPrefs(context) }
+    var manual by remember { mutableStateOf(prefs.manualMode) }
+    CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_manual_title)) {
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.settings_manual_desc),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s), verticalAlignment = Alignment.CenterVertically) {
+            Switch(
+                checked = manual,
+                onCheckedChange = {
+                    manual = it
+                    prefs.manualMode = it
+                }
+            )
         }
     }
 }

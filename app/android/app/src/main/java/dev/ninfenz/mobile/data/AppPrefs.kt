@@ -52,6 +52,11 @@ class AppPrefs(context: Context) {
             .getOrDefault(AppMode.QUICK)
         set(value) = sp.edit { putString("app_mode", value.name) }
 
+    /** v3 §2.5 Manual：关闭 AI/Agent 建议；写作/装配/导出全部可用。 */
+    var manualMode: Boolean
+        get() = sp.getBoolean("manual_mode", false)
+        set(value) = sp.edit { putBoolean("manual_mode", value) }
+
     /** 备份用快照（仅本地偏好，不含内容）。 */
     fun snapshot(): String = buildJsonObject {
         put("onboarding_done", onboardingDone)
@@ -59,6 +64,7 @@ class AppPrefs(context: Context) {
         put("theme_mode", themeMode.name)
         put("language_mode", languageMode.name)
         put("dynamic_color", dynamicColor)
+        put("manual_mode", manualMode)
     }.toString()
 
     fun restore(json: String): Boolean = try {
@@ -68,6 +74,7 @@ class AppPrefs(context: Context) {
         o["theme_mode"]?.jsonPrimitive?.content?.let { ThemeMode.entries.firstOrNull { m -> m.name == it } }?.let { themeMode = it }
         o["language_mode"]?.jsonPrimitive?.content?.let { LanguageMode.entries.firstOrNull { m -> m.name == it } }?.let { languageMode = it }
         o["dynamic_color"]?.jsonPrimitive?.content?.toBooleanStrictOrNull()?.let { dynamicColor = it }
+        o["manual_mode"]?.jsonPrimitive?.content?.toBooleanStrictOrNull()?.let { manualMode = it }
         true
     } catch (t: Throwable) {
         false

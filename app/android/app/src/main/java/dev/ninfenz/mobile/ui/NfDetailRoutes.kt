@@ -56,7 +56,7 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         is Detail.DesignSystem -> DesignSystemScreen(onBack = host::back)
         is Detail.DecisionLog -> DecisionLogScreen(onBack = host::back)
         is Detail.Settings -> NfSettingsDetail(host)
-        is Detail.Agent -> AgentScreen(host.context.filesDir, onBack = host::back)
+        is Detail.Agent -> AgentScreen(host.context.filesDir, onBack = host::back, manualMode = host.prefs.manualMode)
         is Detail.ErrorCodes -> ErrorCodesScreen(onBack = host::back)
         is Detail.Extensions -> ExtensionCenterScreen(onBack = host::back)
         is Detail.Templates -> NfTemplatesDetail(host)
