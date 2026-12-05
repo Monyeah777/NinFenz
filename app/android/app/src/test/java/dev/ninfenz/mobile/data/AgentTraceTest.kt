@@ -1,9 +1,9 @@
 package dev.ninfenz.mobile.data
 
 import java.nio.file.Files
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,12 +11,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AgentTraceTest {
-    private fun plan(scopes: List<String>, effect: String = "read", risk: String = "R0") = buildJsonObject {
+    private fun plan(scopes: List<String>, tool: String = "read_draft") = buildJsonObject {
         put("schema", "nf-agent-plan/1")
         put("id", "ap_demo")
         put("goal", "整理稿子")
         put("mode", "suggest")
-        put("budget", buildJsonObject { put("max_steps", 5); put("max_tokens", 999); put("max_seconds", 60) })
+        put("budget", buildJsonObject {
+            put("max_steps", 5)
+            put("max_tokens", 999)
+            put("max_seconds", 60)
+        })
         put("permissions", buildJsonObject {
             put("profile", "suggest")
             put("scopes", buildJsonArray { scopes.forEach { add(JsonPrimitive(it)) } })
@@ -25,10 +29,10 @@ class AgentTraceTest {
             repeat(2) { i ->
                 add(buildJsonObject {
                     put("id", "s${i + 1}")
-                    put("tool", "draft.read")
+                    put("tool", tool)
                     put("args", buildJsonObject { })
-                    put("effect", effect)
-                    put("risk", risk)
+                    put("effect", "read")
+                    put("risk", "R0")
                     put("reversible", true)
                 })
             }
@@ -43,7 +47,7 @@ class AgentTraceTest {
         assertEquals(0, allowed.denied)
         assertTrue(allowed.ok)
 
-        val denied = AgentTraceBuilder.build(plan(listOf("draft"), effect = "network"))
+        val denied = AgentTraceBuilder.build(plan(listOf("draft"), tool = "suggest_outline"))
         assertEquals(0, denied.allowed)
         assertEquals(2, denied.denied)
         assertFalse(denied.ok)

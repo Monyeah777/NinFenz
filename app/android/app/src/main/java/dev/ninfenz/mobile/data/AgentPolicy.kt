@@ -7,16 +7,16 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** D1 v1：只做“计划可执行性/越权”判定，不执行任何工具。 */
+/**
+ * D1 计划判定：只判「能不能执行 / 要不要审批」，不执行任何工具。
+ *
+ * v2 起风险等级由 `AgentToolRegistry` 声明；计划里的 `effect`/`risk` 字段只是展示，
+ * 不能用来绕过判定（模型/计划改高风险工具为 R0 无效）。
+ */
 data class AgentIssue(val code: String, val message: String, val stepId: String? = null)
 
 object AgentPolicy {
-    private val effectScope = mapOf(
-        "read" to setOf("draft", "project", "library", "pack"),
-        "write" to setOf("draft", "project", "export", "library"),
-        "network" to setOf("network")
-    )
-    private val deniedRisk = setOf("R3", "R4")
+    private const val DENIED_RISK = 3 // R3 及以上
 
     fun validate(plan: JsonObject): List<AgentIssue> {
         val issues = mutableListOf<AgentIssue>()
@@ -37,25 +37,39 @@ object AgentPolicy {
         return issues
     }
 
-    /** 越权/高风险步骤一律拒绝（v1 不执行写与网络）。 */
+    /** 未知工具/超范围/高风险/默认拒绝各有一码；ASK 交给审批层，不在校验阶段拦。 */
     fun checkStep(step: JsonObject, plan: JsonObject): AgentIssue? {
         val id = step.text("id") ?: "?"
-        val effect = step.text("effect") ?: return AgentIssue("NF-AG-004", "步骤缺 effect", id)
-        val risk = step.text("risk") ?: "R0"
-        if (risk in deniedRisk) {
-            return AgentIssue("NF-AG-005", "步骤风险 $risk 不允许执行", id)
+        val toolId = step.text("tool") ?: return AgentIssue("NF-AG-004", "步骤缺 tool", id)
+        val tool = AgentToolRegistry.find(toolId)
+            ?: return AgentIssue("NF-AG-007", "未知工具：$toolId", id)
+        val scopes = scopesOf(plan)
+        if (tool.scopes.isNotEmpty() && !tool.scopes.all { it in scopes }) {
+            return AgentIssue("NF-AG-006", "工具 ${tool.id} 超出权限范围", id)
         }
-        val scopes = ((plan["permissions"] as? JsonObject)?.get("scopes") as? JsonArray)
-            ?.mapNotNull { it.jsonPrimitive.contentOrNull }?.toSet().orEmpty()
-        val allowed = effectScope[effect] ?: return AgentIssue("NF-AG-004", "未知 effect：$effect", id)
-        if (scopes.none { it in allowed }) {
-            return AgentIssue("NF-AG-006", "步骤 effect=$effect 超出权限范围", id)
+        if (AgentCapabilities.rank(tool.risk) >= DENIED_RISK) {
+            return AgentIssue("NF-AG-005", "工具风险 ${tool.risk} 不允许执行", id)
         }
-        if (effect == "network" && "network" !in scopes) {
-            return AgentIssue("NF-AG-006", "网络步骤未授权", id)
+        return when (AgentCapabilities.decision(tool, scopes)) {
+            AgentDecision.ALLOW, AgentDecision.ASK -> null
+            AgentDecision.DENY -> AgentIssue("NF-AG-008", "工具 ${tool.id} 默认拒绝，需显式授权", id)
         }
-        return null
     }
+
+    /** 计划里需要用户审批的步骤（草稿写默认 ASK）。 */
+    fun approvals(plan: JsonObject): List<String> {
+        val scopes = scopesOf(plan)
+        return (plan["steps"] as? JsonArray).orEmpty().mapNotNull { element ->
+            val step = element as? JsonObject ?: return@mapNotNull null
+            val tool = AgentToolRegistry.find(step.text("tool").orEmpty()) ?: return@mapNotNull null
+            val id = step.text("id").orEmpty()
+            if (AgentCapabilities.decision(tool, scopes) == AgentDecision.ASK) id else null
+        }
+    }
+
+    private fun scopesOf(plan: JsonObject): Set<String> =
+        ((plan["permissions"] as? JsonObject)?.get("scopes") as? JsonArray)
+            ?.mapNotNull { it.jsonPrimitive.contentOrNull }?.toSet().orEmpty()
 
     private fun JsonObject.text(key: String): String? =
         (this[key] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull

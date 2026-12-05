@@ -3,9 +3,8 @@ package dev.ninfenz.mobile.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -27,19 +26,20 @@ import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.AgentPlanDraft
 import dev.ninfenz.mobile.data.AgentPolicy
 import dev.ninfenz.mobile.data.AgentStepInput
+import dev.ninfenz.mobile.data.AgentToolRegistry
 import dev.ninfenz.mobile.data.AgentTrace
 import dev.ninfenz.mobile.data.AgentTraceBuilder
 import dev.ninfenz.mobile.ui.design.NfType
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 
-/** D1 v1 计划编辑：目标 + 步骤（工具/effect）+ 权限范围；保存前用 AgentPolicy 校验。 */
+/** D1 v2 计划编辑：目标 + 步骤（工具）+ 权限范围；effect/risk 由注册表派生。 */
 @Composable
 internal fun AgentPlanDialog(
     onDismiss: () -> Unit,
     onSaved: (AgentTrace) -> Unit
 ) {
     var goal by remember { mutableStateOf("") }
-    var steps by remember { mutableStateOf(listOf(AgentStepInput("draft.read"))) }
+    var steps by remember { mutableStateOf(listOf(AgentStepInput("read_draft"))) }
     var scopes by remember { mutableStateOf(setOf("draft")) }
     var error by remember { mutableStateOf<String?>(null) }
     val incomplete = stringResource(R.string.agent_plan_incomplete)
@@ -74,38 +74,37 @@ internal fun AgentPlanDialog(
                 }
                 Text(stringResource(R.string.agent_plan_steps), style = NfType.meta)
                 steps.forEachIndexed { index, step ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
-                        OutlinedTextField(
-                            value = step.tool,
-                            onValueChange = { value ->
-                                steps = steps.toMutableList().also { it[index] = step.copy(tool = value) }
-                            },
-                            label = { Text(stringResource(R.string.agent_plan_tool)) },
-                            singleLine = true,
-                            modifier = Modifier.width(150.dp).testTag("agent_step_tool_$index")
-                        )
-                        listOf("read", "write", "network").forEach { effect ->
-                            FilterChip(
-                                selected = step.effect == effect,
-                                onClick = {
-                                    steps = steps.toMutableList().also {
-                                        it[index] = step.copy(effect = effect)
-                                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                            OutlinedTextField(
+                                value = step.tool,
+                                onValueChange = { value ->
+                                    steps = steps.toMutableList().also { it[index] = step.copy(tool = value) }
                                 },
-                                label = { Text(effect) },
-                                modifier = Modifier.testTag("agent_step_effect_${index}_$effect")
+                                label = { Text(stringResource(R.string.agent_plan_tool)) },
+                                singleLine = true,
+                                modifier = Modifier.width(200.dp).testTag("agent_step_tool_$index")
                             )
+                            TextButton(
+                                onClick = { steps = steps.filterIndexed { i, _ -> i != index } },
+                                enabled = steps.size > 1,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                                    .testTag("agent_step_remove_$index")
+                            ) { Text("−") }
                         }
-                        TextButton(
-                            onClick = { steps = steps.filterIndexed { i, _ -> i != index } },
-                            enabled = steps.size > 1,
-                            modifier = Modifier.heightIn(min = 48.dp)
-                                .testTag("agent_step_remove_$index")
-                        ) { Text("−") }
+                        val spec = AgentToolRegistry.find(step.tool.trim())
+                        Text(
+                            text = if (spec == null) {
+                                stringResource(R.string.agent_plan_tool_unknown)
+                            } else {
+                                stringResource(R.string.agent_plan_step_meta, spec.effect, spec.risk)
+                            },
+                            style = NfType.meta
+                        )
                     }
                 }
                 TextButton(
-                    onClick = { steps = steps + AgentStepInput("draft.read") },
+                    onClick = { steps = steps + AgentStepInput("read_draft") },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("agent_step_add")
                 ) { Text(stringResource(R.string.agent_plan_add_step)) }
                 error?.let {

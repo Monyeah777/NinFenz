@@ -974,6 +974,20 @@
       "exit": 1,
       "message": "步骤超出权限范围",
       "fix": "在 permissions.scopes 内声明所需 scope"
+    },
+    {
+      "code": "NF-AG-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "未知工具不在生产工具面",
+      "fix": "改用注册表内的工具"
+    },
+    {
+      "code": "NF-AG-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "工具默认拒绝，需显式授权",
+      "fix": "在权限设置里显式允许该工具/范围"
     }
   ]
 }
