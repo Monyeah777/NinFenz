@@ -11,6 +11,8 @@ import dev.ninfenz.mobile.core.Core
 import dev.ninfenz.mobile.data.AppPrefs
 import dev.ninfenz.mobile.data.CommandHistoryStore
 import dev.ninfenz.mobile.data.CreateProjectResult
+import dev.ninfenz.mobile.data.ProjectDraftProjector
+import dev.ninfenz.mobile.data.DraftStore
 import dev.ninfenz.mobile.data.LanguageMode
 import dev.ninfenz.mobile.data.LibraryStore
 import dev.ninfenz.mobile.data.PackEntry
@@ -293,6 +295,27 @@ internal class NfShellHost(
     fun onBundleImported() {
         refresh()
         select(TopDestination.LIBRARY)
+    }
+
+    /**
+     * v3 §6.5：旧项目首次「快速编辑」时生成 Draft 投影（读 Spec 结构，不写回项目/Spec）。
+     * 返回草稿 id；缺 Pack/规范返回 null（不建半成品草稿）。
+     */
+    suspend fun createProjectDraft(entry: ProjectEntry): String? = withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val project = entry.project
+        val pack = packs.packs.firstOrNull {
+            it.id == project.refs.basePackId && it.version == project.refs.basePackVersion
+        } ?: return@withContext null
+        val raw = project.refs.specPath ?: PackSpecCatalog.MAIN
+        val rel = if (raw.startsWith("pack/")) raw.removePrefix("pack/") else raw
+        val specFile = File(pack.dir, rel)
+        val spec = runCatching {
+            kotlinx.serialization.json.Json
+                .parseToJsonElement(specFile.readText(Charsets.UTF_8)) as? kotlinx.serialization.json.JsonObject
+        }.getOrNull() ?: return@withContext null
+        val draft = ProjectDraftProjector(DraftStore(context.filesDir))
+            .project(project.title, project.id, spec) ?: return@withContext null
+        (draft["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()
     }
 
     fun open(detail: Detail) {

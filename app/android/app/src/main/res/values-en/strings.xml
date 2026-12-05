@@ -203,6 +203,9 @@
     <string name="project_detail_draft_title">Quick draft</string>
     <string name="project_detail_draft_meta">%1$d blocks · same text as Quick</string>
     <string name="project_detail_quick_edit">Quick edit</string>
+    <string name="project_detail_draft_empty">No draft projection yet. Create one from the spec; the project stays unchanged.</string>
+    <string name="project_detail_draft_create">Create draft projection</string>
+    <string name="project_detail_draft_failed">Draft projection failed: the project pack or spec is unavailable.</string>
     <string name="project_detail_info">Project info</string>
     <string name="project_history_expand">Expand</string>
     <string name="project_history_collapse">Collapse</string>

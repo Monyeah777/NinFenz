@@ -167,6 +167,9 @@ internal class ProjectDetailState(
     /** v3 §7.3：项目页的「快速编辑」入口（同一份 Draft，不复制）。 */
     var onOpenDraft: (String) -> Unit = {}
 
+    /** v3 §6.5：旧项目没有草稿时，生成读取投影再进编辑器。 */
+    var onCreateDraft: () -> Unit = {}
+
     var linkedDraft by mutableStateOf<dev.ninfenz.mobile.data.LinkedDraft?>(null)
 
     var linkedDraftLoaded by mutableStateOf(false)

@@ -54,6 +54,13 @@ class DraftStore(
         return file
     }
 
+    /** 直接按 draft-create 请求负载建稿（投影/迁移用）；落盘与索引同 [create]。 */
+    suspend fun createFromPayload(payload: JsonObject): JsonObject {
+        val result = call("draft-create", payload)
+        save(result)
+        return result
+    }
+
     suspend fun create(title: String, text: String, projectId: String? = null): JsonObject {
         val payload = buildJsonObject {
             put("title", title)

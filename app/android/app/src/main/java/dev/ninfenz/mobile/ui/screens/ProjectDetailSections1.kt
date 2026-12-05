@@ -176,24 +176,36 @@ internal fun ProjectDetailContent(s: ProjectDetailState) {
 
 /** v3 §7.3：项目页显示同一份 Quick 草稿，点开进编辑器（不复制数据）。 */
 internal fun LazyListScope.ProjectDetailDraftCard(s: ProjectDetailState) {
-    val link = s.linkedDraft ?: return
+    val link = s.linkedDraft
     item {
         dev.ninfenz.mobile.ui.components.CardBox(
             title = stringResource(dev.ninfenz.mobile.R.string.project_detail_draft_title)
         ) {
-            Text(
-                link.draftId,
-                style = NfType.meta,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                stringResource(dev.ninfenz.mobile.R.string.project_detail_draft_meta, link.blockCount),
-                style = NfType.meta
-            )
-            Button(
-                onClick = { s.onOpenDraft(link.draftId) },
-                modifier = Modifier.heightIn(min = 48.dp)
-            ) { Text(stringResource(dev.ninfenz.mobile.R.string.project_detail_quick_edit)) }
+            if (link == null) {
+                Text(
+                    stringResource(dev.ninfenz.mobile.R.string.project_detail_draft_empty),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Button(
+                    onClick = s.onCreateDraft,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text(stringResource(dev.ninfenz.mobile.R.string.project_detail_draft_create)) }
+            } else {
+                Text(
+                    link.draftId,
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    stringResource(dev.ninfenz.mobile.R.string.project_detail_draft_meta, link.blockCount),
+                    style = NfType.meta
+                )
+                Button(
+                    onClick = { s.onOpenDraft(link.draftId) },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text(stringResource(dev.ninfenz.mobile.R.string.project_detail_quick_edit)) }
+            }
         }
     }
 }

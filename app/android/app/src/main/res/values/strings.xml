@@ -199,6 +199,9 @@
     <string name="project_detail_draft_title">快速草稿</string>
     <string name="project_detail_draft_meta">%1$d 块 · 与 Quick 同一份正文</string>
     <string name="project_detail_quick_edit">快速编辑</string>
+    <string name="project_detail_draft_empty">还没有草稿投影；按 Spec 结构生成一份，不改项目。</string>
+    <string name="project_detail_draft_create">生成草稿投影</string>
+    <string name="project_detail_draft_failed">草稿投影失败：项目 Pack/规范不可用。</string>
     <string name="project_detail_info">项目信息</string>
     <string name="project_history_expand">展开</string>
     <string name="project_history_collapse">收起</string>

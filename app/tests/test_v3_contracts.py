@@ -15,11 +15,13 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 import pytest
 
 from conftest import REPO, SCHEMA_DIR, run_cli, run_core_raw
+from helpers import load_json, overlay_doc, write_json
 from nf_app.canonical import digest
 
 CREATOR_PACK = REPO / "app" / "android" / "app" / "src" / "main" / "assets" / "creator-pack"
@@ -236,3 +238,50 @@ def test_quick_and_expert_share_one_project(tmp_path: Path) -> None:
     status = run_cli("--json", "project", "status", str(project_path), cwd=ws).envelope()
     assert status["ok"] is True, status
     assert project_path.read_bytes() == before
+
+# ---------------------------------------------------------------- §9.1-5（Pack 更新不动草稿/覆盖）
+
+
+def test_pack_update_keeps_draft_and_overlay(tmp_path: Path) -> None:
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    shutil.copytree(REPO / "app" / "fixtures" / "sample-pack", ws / "pack")
+    shutil.copytree(REPO / "app" / "fixtures" / "sample-pack-v2", ws / "pack-v2")
+    pack = ws / "pack"
+    new = ws / "pack-v2"
+    update_path = ws / "update.json"
+    overlay_path = ws / "overlay.json"
+    write_json(overlay_path, overlay_doc(ws))
+    target = ws / "appdata" / "demo-pack"
+    shutil.copytree(pack, target)
+
+    # 用户草稿（Quick 产物）与覆盖层都不在 Pack 里，更新前后必须逐字节不变。
+    draft_file = ws / "appdata" / "drafts" / "d_01" / "draft.json"
+    draft_file.parent.mkdir(parents=True)
+    draft_file.write_text(
+        '{"schema":"nf-draft/1","id":"d_01","project_id":"p-01","title":"t","lang":"zh",'
+        '"blocks":[{"id":"b_001","type":"paragraph","text":"草稿正文"}],"digest":"' + "a" * 64 + '"}',
+        encoding="utf-8",
+    )
+    draft_bytes = draft_file.read_bytes()
+    base_tree_before = load_json(pack / "nf-pack.json")["hashes"]["tree"]
+
+    upd = run_cli("--json", "pack", "update", "--base", str(pack), "--new", str(new), "--out", str(update_path), cwd=ws)
+    assert upd.envelope()["ok"] is True
+    decisions = ws / "decisions.json"
+    write_json(decisions, {"CFL-01": "keep_mine"})
+    applied = run_cli(
+        "--json", "pack", "apply", str(update_path), "--base", str(pack), "--new", str(new),
+        "--overlay", str(overlay_path), "--decisions", str(decisions), "--out", str(target),
+        "--backup", str(ws / "backup"), cwd=ws,
+    )
+    assert applied.envelope()["ok"] is True
+    assert draft_file.read_bytes() == draft_bytes, "Pack 更新不得改用户草稿"
+    assert load_json(pack / "nf-pack.json")["hashes"]["tree"] == base_tree_before, "base Pack 必须只读"
+    assert (target / "assets" / "notes-brand.md").is_file(), "keep_mine 保留本地覆盖资产"
+
+    rolled = run_cli("--json", "pack", "rollback", "--backup", str(ws / "backup"), "--target", str(target), cwd=ws)
+    assert rolled.envelope()["ok"] is True
+    assert draft_file.read_bytes() == draft_bytes, "回滚也不得改用户草稿"
+    assert (target / "assets" / "notes-brand.md").is_file()
+

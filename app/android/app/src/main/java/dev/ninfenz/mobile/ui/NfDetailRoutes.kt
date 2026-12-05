@@ -5,6 +5,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -323,6 +325,7 @@ private fun NfProjectDetail(host: NfShellHost, id: String) {
     if (entry == null) {
         NfMissingProject(host, Icons.Filled.Edit)
     } else {
+        val scope = rememberCoroutineScope()
         ProjectDetailScreen(
             project = entry.project,
             onBack = host::back,
@@ -331,6 +334,16 @@ private fun NfProjectDetail(host: NfShellHost, id: String) {
             onFlow = { host.open(Detail.Flow(entry.project.id)) },
             onReviewBlocks = { host.open(Detail.Review(entry.project.id)) },
             onOpenDraft = { draftId -> host.open(Detail.Editor(draftId)) },
+            onCreateDraft = {
+                scope.launch {
+                    val draftId = host.createProjectDraft(entry)
+                    if (draftId.isNullOrBlank()) {
+                        host.toast(host.context.getString(dev.ninfenz.mobile.R.string.project_detail_draft_failed))
+                    } else {
+                        host.open(Detail.Editor(draftId))
+                    }
+                }
+            },
             onFavoriteChanged = { host.refresh() },
             compareCandidates = host.projects,
             onShare = { host.shareProject(entry) },
