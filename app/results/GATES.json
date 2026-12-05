@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "1122003a466a078a4966264d1ecd4118d372a7b8",
+  "head": "a1b3cb9323d1a22522389928a6d9f68641934c98",
   "open_items": [
     {
       "id": "S3",
@@ -920,8 +920,8 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentFlagshipFlowTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentMemoryTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentOverridesPolicyTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlanDraftTest.kt"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentMetricsTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentOverridesPolicyTest.kt"
       ],
       "gate": "QA5",
       "kind": "glob_min",

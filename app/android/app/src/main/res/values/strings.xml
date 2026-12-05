@@ -2495,4 +2495,7 @@
     <string name="agent_args">参数</string>
     <string name="agent_save">保存</string>
     <string name="agent_delete">删除</string>
+    <string name="agent_save_plan">保存计划</string>
+    <string name="agent_plans">最近计划</string>
+    <string name="agent_metrics">指标：任务 %1$d · 成功 %2$d%% · 审批 %3$d</string>
 </resources>

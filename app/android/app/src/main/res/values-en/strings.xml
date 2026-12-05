@@ -2499,4 +2499,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="agent_args">Args</string>
     <string name="agent_save">Save</string>
     <string name="agent_delete">Delete</string>
+    <string name="agent_save_plan">Save plan</string>
+    <string name="agent_plans">Saved plans</string>
+    <string name="agent_metrics">Metrics: %1$d tasks · %2$d%% success · %3$d approvals</string>
 </resources>

@@ -2,6 +2,7 @@
 
 > 结果/状态件，不是规划件。判据来自 `.nf-logs/research/NF-APP-生产优先大方案-v2-Agent内核与五级标准-2026-12-02.md`；
 > 执行方案与逐轮边界见 `.nf-logs/research/v2-100-plan.md`（内部件）。复跑命令见 §7。
+> v2 逐条款状态：`results/app/V2_COMPLIANCE.md`（代码侧闭环 / BOUNDED / AUTHOR 三类）。
 
 ## 1. 做了什么（P0–P8）
 

@@ -117,6 +117,7 @@ internal fun AgentScreen(
         AgentApprovalLedger({ System.currentTimeMillis() }).also { approvalStore.restoreInto(it) }
     }
     val tasks = remember { AgentTaskStore(filesDir) }
+    val planStore = remember { dev.ninfenz.mobile.data.AgentPlanStore(filesDir) }
     val host = remember(agentAi) { AgentToolHostImpl(drafts, Core.bridge, File(filesDir, "exports/agent"), agentAi) }
     val bridge = Core.bridge
     val cancelFlag = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
@@ -149,6 +150,8 @@ internal fun AgentScreen(
     var diffs by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentDraftDiff>()) }
     var history by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentTask>()) }
     var replay by remember { mutableStateOf<JsonObject?>(null) }
+    var savedPlans by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.SavedAgentPlan>()) }
+    var metrics by remember { mutableStateOf(dev.ninfenz.mobile.data.AgentMetrics.from(emptyList(), emptyList())) }
     var argEditing by remember { mutableStateOf<String?>(null) }
     var argText by remember { mutableStateOf("") }
     val undoDoneText = stringResource(R.string.agent_undo_done)
@@ -158,6 +161,8 @@ internal fun AgentScreen(
         recent = withContext(Dispatchers.IO) { catalog.recent() }
         assetList = withContext(Dispatchers.IO) { assets.list() }
         history = withContext(Dispatchers.IO) { tasks.list() }
+        savedPlans = withContext(Dispatchers.IO) { planStore.list() }
+        metrics = withContext(Dispatchers.IO) { dev.ninfenz.mobile.data.AgentMetrics.from(history, history.mapNotNull { tasks.trace(it.planId) }) }
         if (draftId.isBlank()) draftId = seeded.first ?: recent.firstOrNull()?.id.orEmpty()
     }
 
@@ -242,6 +247,7 @@ internal fun AgentScreen(
                 tasks.prune()
             }
             history = tasks.list()
+            metrics = dev.ninfenz.mobile.data.AgentMetrics.from(history, history.mapNotNull { tasks.trace(it.planId) })
             diffs = snap.mapNotNull { (draftId, before) ->
                 drafts.load(draftId)?.let { after -> dev.ninfenz.mobile.data.AgentDiffs.summarize(bridge, draftId, before, after) }
             }
@@ -346,6 +352,14 @@ internal fun AgentScreen(
                     enabled = busy,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("agent_cancel")
                 ) { Text(stringResource(R.string.agent_cancel)) }
+                TextButton(
+                    onClick = {
+                        session.plan?.let { planStore.save(it) }
+                        savedPlans = planStore.list()
+                    },
+                    enabled = session.plan != null && !busy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("agent_save_plan")
+                ) { Text(stringResource(R.string.agent_save_plan)) }
                 TextButton(
                     onClick = {
                         val id = planId(session.plan) ?: return@TextButton
@@ -548,6 +562,25 @@ internal fun AgentScreen(
                 }
             }
 
+            Text(
+                stringResource(R.string.agent_metrics, metrics.tasks, metrics.successRate, metrics.approvals),
+                style = NfType.meta
+            )
+            Text(stringResource(R.string.agent_plans), style = MaterialTheme.typography.titleSmall)
+            if (savedPlans.isEmpty()) {
+                Text(stringResource(R.string.agent_empty_activity), style = NfType.meta)
+            } else {
+                savedPlans.take(3).forEach { saved ->
+                    TextButton(
+                        onClick = {
+                            planStore.load(saved.id)?.let { loaded ->
+                                session = AgentSession.planned(loaded, AgentPolicy.decisions(loaded, ledger.active(), overrides))
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("agent_load_plan_${saved.id}")
+                    ) { Text(saved.goal.ifBlank { saved.id }, maxLines = 1) }
+                }
+            }
             Text(stringResource(R.string.agent_history), style = MaterialTheme.typography.titleSmall)
             if (history.isEmpty()) {
                 Text(stringResource(R.string.agent_empty_activity), style = NfType.meta)

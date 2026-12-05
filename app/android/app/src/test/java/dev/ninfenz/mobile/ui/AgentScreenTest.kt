@@ -37,6 +37,7 @@ class AgentScreenTest {
         compose.onNodeWithTag("agent_step_once").assertExists()
         compose.onNodeWithTag("agent_args_s2").assertExists()
         compose.onNodeWithTag("agent_delete_s2").assertExists()
+        compose.onNodeWithTag("agent_save_plan").assertExists()
     }
 
     @Test
