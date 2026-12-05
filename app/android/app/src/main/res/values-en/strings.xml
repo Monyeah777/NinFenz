@@ -2496,4 +2496,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="agent_unlock">Unlock</string>
     <string name="agent_history">History</string>
     <string name="agent_replay">Replay</string>
+    <string name="agent_args">Args</string>
+    <string name="agent_save">Save</string>
+    <string name="agent_delete">Delete</string>
 </resources>

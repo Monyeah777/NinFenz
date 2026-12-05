@@ -56,3 +56,19 @@ def test_android_registry_is_generated_from_same_source() -> None:
     text = p.read_text(encoding="utf-8")
     assert "生成物" in text
     assert "val TOOLS: List<AgentToolSpec>" in text
+
+
+def test_daily_ops_are_registered_core_ops() -> None:
+    """工具→op 映射必须落在 nf-tools.json 的 op 清单内（防写错 op 名）。"""
+    tools = json.loads(OUT.read_text(encoding="utf-8"))
+    core_ops = {row["name"] for row in json.loads((ROOT / "app" / "nf-tools.json").read_text(encoding="utf-8"))["ops"]}
+    for tool in tools["daily"]:
+        for op in tool["ops"]:
+            assert op in core_ops, (tool["name"], op)
+
+
+def test_local_tools_have_empty_ops() -> None:
+    tools = {t["name"]: t for t in json.loads(OUT.read_text(encoding="utf-8"))["daily"]}
+    for name in ("list_drafts", "read_draft", "search", "set_meta", "pause_job", "delete_draft", "restore_version"):
+        assert tools[name]["ops"] == []
+    assert tools["export"]["ops"] == ["export"]

@@ -2492,4 +2492,7 @@
     <string name="agent_unlock">解锁</string>
     <string name="agent_history">历史任务</string>
     <string name="agent_replay">回放</string>
+    <string name="agent_args">参数</string>
+    <string name="agent_save">保存</string>
+    <string name="agent_delete">删除</string>
 </resources>

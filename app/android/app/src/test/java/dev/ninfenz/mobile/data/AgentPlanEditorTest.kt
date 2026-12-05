@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -64,6 +65,16 @@ class AgentPlanEditorTest {
         assertEquals("true", step["locked"]!!.jsonPrimitive.content)
         val unlocked = AgentPlanEditor.setLocked(locked, "s2", false)!!
         assertEquals("false", unlocked["steps"]!!.jsonArray[1].jsonObject["locked"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun setArgsReplacesWholeObject() {
+        val edited = AgentPlanEditor.setArgs(
+            plan(), "s2",
+            kotlinx.serialization.json.buildJsonObject { put("preset", "report") }
+        )!!
+        val args = edited["steps"]!!.jsonArray[1].jsonObject["args"]!!.jsonObject
+        assertEquals("report", args["preset"]!!.jsonPrimitive.content)
     }
 
     @Test

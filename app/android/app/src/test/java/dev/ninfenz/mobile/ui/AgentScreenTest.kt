@@ -35,6 +35,8 @@ class AgentScreenTest {
         compose.onNodeWithTag("agent_move_down_s1").assertExists()
         compose.onNodeWithTag("agent_cycle_tool_s2").assertExists()
         compose.onNodeWithTag("agent_step_once").assertExists()
+        compose.onNodeWithTag("agent_args_s2").assertExists()
+        compose.onNodeWithTag("agent_delete_s2").assertExists()
     }
 
     @Test
@@ -54,7 +56,9 @@ class AgentScreenTest {
         compose.waitForIdle()
         // 没有草稿时先跳过 read_draft，让执行走到 export 的审批停等。
         compose.onNodeWithTag("agent_skip_s1").performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag("agent_run").performClick()
+        compose.waitForIdle()
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("agent_approval").fetchSemanticsNodes().isNotEmpty()
         }

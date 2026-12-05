@@ -63,6 +63,14 @@ class AgentToolsTest {
     }
 
     @Test
+    fun registryDescribesCoreOps() {
+        assertEquals(emptyList<String>(), tool("read_draft").ops)
+        assertEquals(listOf("export"), tool("export").ops)
+        assertEquals(listOf("draft-block-op"), tool("edit_block").ops)
+        assertTrue(AgentToolRegistry.TOOLS.any { it.ops.isEmpty() })
+    }
+
+    @Test
     fun outOfScopeIsDeniedEvenForRead() {
         assertEquals(AgentDecision.DENY, AgentCapabilities.decision(tool("read_asset"), setOf("draft")))
         assertEquals(AgentDecision.ASK, AgentCapabilities.decision(tool("edit_block"), setOf("pack")))

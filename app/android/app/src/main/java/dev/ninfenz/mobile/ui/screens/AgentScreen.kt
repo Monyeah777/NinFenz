@@ -1,5 +1,7 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,11 +57,13 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
@@ -145,6 +149,8 @@ internal fun AgentScreen(
     var diffs by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentDraftDiff>()) }
     var history by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentTask>()) }
     var replay by remember { mutableStateOf<JsonObject?>(null) }
+    var argEditing by remember { mutableStateOf<String?>(null) }
+    var argText by remember { mutableStateOf("") }
     val undoDoneText = stringResource(R.string.agent_undo_done)
     val runFailedText = stringResource(R.string.agent_run_failed)
 
@@ -431,42 +437,84 @@ internal fun AgentScreen(
                         }
                     }
                     val locked = step["locked"]?.jsonPrimitive?.contentOrNull == "true"
-                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
-                        Text(
-                            stringResource(R.string.agent_step_line, id, tool, risk, decision),
-                            style = NfType.meta,
-                            modifier = Modifier.weight(1f)
+                    Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                            Text(
+                                stringResource(R.string.agent_step_line, id, tool, risk, decision),
+                                style = NfType.meta,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = { applyEdited(AgentPlanEditor.setStatus(currentPlan, id, "skipped")) },
+                                enabled = !locked,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("agent_skip_$id")
+                            ) { Text(stringResource(R.string.agent_skip)) }
+                        }
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                        ) {
+                            TextButton(
+                                onClick = { applyEdited(AgentPlanEditor.move(currentPlan, id, (steps.indexOf(element)) - 1)) },
+                                enabled = !locked && steps.indexOf(element) > 0,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("agent_move_up_$id")
+                            ) { Text("↑") }
+                            TextButton(
+                                onClick = { applyEdited(AgentPlanEditor.move(currentPlan, id, steps.indexOf(element) + 1)) },
+                                enabled = !locked && steps.indexOf(element) < steps.size - 1,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("agent_move_down_$id")
+                            ) { Text("↓") }
+                            TextButton(
+                                onClick = {
+                                    val ids = dev.ninfenz.mobile.data.AgentToolRegistry.TOOLS.map { it.id }
+                                    val next = ids[(ids.indexOf(tool) + 1).mod(ids.size)]
+                                    applyEdited(AgentPlanEditor.replaceTool(currentPlan, id, next))
+                                },
+                                enabled = !locked,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("agent_cycle_tool_$id")
+                            ) { Text(stringResource(R.string.agent_cycle_tool)) }
+                            TextButton(
+                                onClick = { applyEdited(AgentPlanEditor.setLocked(currentPlan, id, !locked)) },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("agent_lock_$id")
+                            ) { Text(stringResource(if (locked) R.string.agent_unlock else R.string.agent_lock)) }
+                            TextButton(
+                                onClick = {
+                                    argEditing = if (argEditing == id) null else id
+                                    argText = (step["args"] ?: JsonObject(emptyMap())).toString()
+                                },
+                                enabled = !locked,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("agent_args_$id")
+                            ) { Text(stringResource(R.string.agent_args)) }
+                            TextButton(
+                                onClick = { applyEdited(AgentPlanEditor.removeStep(currentPlan, id)) },
+                                enabled = !locked && steps.size > 1,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("agent_delete_$id")
+                            ) { Text(stringResource(R.string.agent_delete)) }
+                        }
+                    }
+                    if (argEditing == id) {
+                        OutlinedTextField(
+                            value = argText,
+                            onValueChange = { argText = it },
+                            label = { Text(stringResource(R.string.agent_args)) },
+                            modifier = Modifier.fillMaxWidth().testTag("agent_args_field_$id")
                         )
-                        TextButton(
-                            onClick = { applyEdited(AgentPlanEditor.move(currentPlan, id, (steps.indexOf(element)) - 1)) },
-                            enabled = !locked && steps.indexOf(element) > 0,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_move_up_$id")
-                        ) { Text("↑") }
-                        TextButton(
-                            onClick = { applyEdited(AgentPlanEditor.move(currentPlan, id, steps.indexOf(element) + 1)) },
-                            enabled = !locked && steps.indexOf(element) < steps.size - 1,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_move_down_$id")
-                        ) { Text("↓") }
-                        TextButton(
-                            onClick = {
-                                val ids = dev.ninfenz.mobile.data.AgentToolRegistry.TOOLS.map { it.id }
-                                val next = ids[(ids.indexOf(tool) + 1).mod(ids.size)]
-                                applyEdited(AgentPlanEditor.replaceTool(currentPlan, id, next))
-                            },
-                            enabled = !locked,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_cycle_tool_$id")
-                        ) { Text(stringResource(R.string.agent_cycle_tool)) }
-                        TextButton(
-                            onClick = { applyEdited(AgentPlanEditor.setLocked(currentPlan, id, !locked)) },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_lock_$id")
-                        ) { Text(stringResource(if (locked) R.string.agent_unlock else R.string.agent_lock)) }
-                        TextButton(
-                            onClick = {
-                                applyEdited(AgentPlanEditor.setStatus(currentPlan, id, "skipped"))
-                            },
-                            enabled = !locked,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_skip_$id")
-                        ) { Text(stringResource(R.string.agent_skip)) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                            TextButton(
+                                onClick = {
+                                    val parsed = runCatching { Json.parseToJsonElement(argText).jsonObject }.getOrNull()
+                                    if (parsed != null) {
+                                        applyEdited(AgentPlanEditor.setArgs(currentPlan, id, parsed))
+                                        argEditing = null
+                                    }
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("agent_args_save_$id")
+                            ) { Text(stringResource(R.string.agent_save)) }
+                            TextButton(
+                                onClick = { argEditing = null },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) { Text(stringResource(android.R.string.cancel)) }
+                        }
                     }
                 }
             }

@@ -83,7 +83,9 @@ data class AgentToolSpec(
     val scopes: Set<String>,
     val reversible: Boolean = true,
     val needsOnline: Boolean = false,
-    val default: String = "allow"
+    val default: String = "allow",
+    /** 工具名 → 底层 core op（空 = 宿主本地工具）。 */
+    val ops: List<String> = emptyList()
 )
 
 object AgentToolRegistry {
@@ -110,6 +112,8 @@ def render_kotlin(payload: dict) -> str:
     for row in payload["daily"]:
         scopes = ", ".join(_kotlin_literal(s) for s in row["scopes"])
         scopes_set = f"setOf({scopes})"
+        ops = ", ".join(_kotlin_literal(op) for op in row["ops"])
+        ops_list = f"listOf({ops})" if ops else "emptyList()"
         needs_online = "true" if row["effect"] == "network" else "false"
         lines.append(
             "        AgentToolSpec(\n"
@@ -119,7 +123,8 @@ def render_kotlin(payload: dict) -> str:
             f"            {scopes_set},\n"
             f"            reversible = {'true' if row['reversible'] else 'false'},\n"
             f"            needsOnline = {needs_online},\n"
-            f"            default = {_kotlin_literal(row['default'])}\n"
+            f"            default = {_kotlin_literal(row['default'])},\n"
+            f"            ops = {ops_list}\n"
             "        ),\n"
         )
     lines.append(KOTLIN_FOOTER)
