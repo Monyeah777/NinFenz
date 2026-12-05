@@ -1997,6 +1997,13 @@
     <string name="versions_saved">已保存版本：%1$s</string>
     <string name="versions_empty">还没有版本</string>
     <string name="versions_blocks">%1$d 块 · %2$s</string>
+    <string name="versions_filter_all">全部</string>
+    <string name="versions_filter_added">新增</string>
+    <string name="versions_filter_removed">删除</string>
+    <string name="versions_filter_changed">修改</string>
+    <string name="versions_filter_moved">移动</string>
+    <string name="versions_diff_expand">显示全部（%1$d）</string>
+    <string name="versions_diff_collapse">收起</string>
     <string name="versions_diff">对比</string>
     <string name="versions_restore">恢复</string>
     <string name="versions_diff_summary">新增 %1$d · 删除 %2$d · 修改 %3$d · 移动 %4$d</string>

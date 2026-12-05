@@ -101,6 +101,10 @@ class DraftVersionStore(private val filesDir: File) {
 data class DraftDiff(
     val changes: List<DiffChange>
 ) {
+    /** A9：按变更类型过滤（null=全部）；未知 op 返回空，不猜。 */
+    fun filtered(op: String?): List<DiffChange> =
+        if (op == null) changes else changes.filter { it.op == op }
+
     val added get() = changes.count { it.op == "added" }
     val removed get() = changes.count { it.op == "removed" }
     val changed get() = changes.count { it.op == "changed" }

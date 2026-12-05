@@ -13,6 +13,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.data.DiffChange
+import dev.ninfenz.mobile.data.DraftDiff
 import dev.ninfenz.mobile.data.DraftVersion
 import dev.ninfenz.mobile.data.MergeConflict
 import dev.ninfenz.mobile.data.MergeResult
@@ -289,5 +291,35 @@ class VersionPaneTest {
         }
         compose.onNodeWithText("至少两个版本才能合并").assertIsDisplayed()
         assertEquals(0, compose.onAllNodesWithText("合并").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun diffFilterHidesOtherOperations() {
+        val diff = DraftDiff(
+            listOf(
+                DiffChange("added", "b_1", null, "新增正文"),
+                DiffChange("removed", "b_2", "被删正文", null)
+            )
+        )
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1)),
+                    diff = diff,
+                    diffTarget = "v_001",
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("versions_diff_mode").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("diff_pair_b_2").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("version_filter_added").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("diff_pair_b_2").assertDoesNotExist()
     }
 }

@@ -237,7 +237,49 @@ internal fun VersionPane(
                             )
                         )
                     }
-                    DiffRows(diff.changes, sideBySide, "diff_pair_")
+                    var diffFilter by remember { mutableStateOf<String?>(null) }
+                    var showAllDiff by remember { mutableStateOf(false) }
+                    val filteredChanges = diff.filtered(diffFilter)
+                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                        listOf(
+                            null to R.string.versions_filter_all,
+                            "added" to R.string.versions_filter_added,
+                            "removed" to R.string.versions_filter_removed,
+                            "changed" to R.string.versions_filter_changed,
+                            "moved" to R.string.versions_filter_moved
+                        ).forEach { (value, label) ->
+                            TextButton(
+                                onClick = { diffFilter = value; showAllDiff = false },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                                    .testTag("version_filter_" + (value ?: "all"))
+                            ) {
+                                Text(
+                                    stringResource(label),
+                                    style = if (diffFilter == value) NfType.label else NfType.meta
+                                )
+                            }
+                        }
+                    }
+                    DiffRows(
+                        filteredChanges,
+                        sideBySide,
+                        "diff_pair_",
+                        limit = if (showAllDiff || diffFilter != null) Int.MAX_VALUE else 8
+                    )
+                    if (diffFilter == null && filteredChanges.size > 8) {
+                        TextButton(
+                            onClick = { showAllDiff = !showAllDiff },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("version_diff_toggle")
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (showAllDiff) R.string.versions_diff_collapse
+                                    else R.string.versions_diff_expand,
+                                    filteredChanges.size
+                                )
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -364,10 +406,11 @@ private fun MergeCard(
 private fun DiffRows(
     changes: List<DiffChange>,
     sideBySide: Boolean,
-    rowTagPrefix: String
+    rowTagPrefix: String,
+    limit: Int = 8
 ) {
     if (sideBySide) {
-        changes.take(8).forEach { change ->
+        changes.take(limit).forEach { change ->
             Row(
                 modifier = Modifier.fillMaxWidth().testTag(rowTagPrefix + change.blockId),
                 horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
@@ -383,7 +426,7 @@ private fun DiffRows(
             }
         }
     } else {
-        changes.take(8).forEach { change ->
+        changes.take(limit).forEach { change ->
             val text = change.after ?: change.before ?: ""
             Text(
                 "${change.op} · ${change.blockId} · ${text.take(16)}",

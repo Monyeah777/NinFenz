@@ -149,4 +149,19 @@ class DraftEditorVersionTest {
         assertEquals("改过", diff.changes[0].after)
         assertEquals("第一版", diff.changes[0].before)
     }
+
+    @Test
+    fun diffFilterByOperation() {
+        val diff = DraftDiff(
+            listOf(
+                DiffChange("added", "b_1", null, "a"),
+                DiffChange("removed", "b_2", "b", null),
+                DiffChange("changed", "b_3", "c", "d")
+            )
+        )
+        assertEquals(3, diff.filtered(null).size)
+        assertEquals(listOf("b_1"), diff.filtered("added").map { it.blockId })
+        assertEquals(1, diff.filtered("removed").size)
+        assertTrue(diff.filtered("moved").isEmpty())
+    }
 }
