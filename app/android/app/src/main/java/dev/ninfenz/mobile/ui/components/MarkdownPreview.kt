@@ -131,6 +131,12 @@ fun MarkdownPreviewLazy(
 private fun MarkdownBlock(block: PdfMarkdown.Block) {
     when {
         block.rule -> HorizontalDivider()
+        Regex("""^\[\^[^\]]+\]:""").containsMatchIn(block.text.trim()) -> Text(
+            block.text,
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().testTag("markdown_footnote")
+        )
         block.image != null -> MarkdownImage(block)
         block.level > 0 -> Text(
             text = annotated(block),

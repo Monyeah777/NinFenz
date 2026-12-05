@@ -164,7 +164,7 @@ class BlockEditorComposeTest {
     @Test
     fun blockTypesCoverDraftSchema() {
         assertEquals(
-            setOf("heading", "paragraph", "list", "quote", "code", "table", "image", "math", "diagram", "divider"),
+            setOf("heading", "paragraph", "list", "quote", "code", "table", "image", "math", "diagram", "divider", "footnote"),
             BlockTypes.ALL.toSet()
         )
         assertTrue(BlockTypes.ALL.all { it.isNotBlank() })

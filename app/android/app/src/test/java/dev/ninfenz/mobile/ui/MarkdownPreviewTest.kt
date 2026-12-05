@@ -71,4 +71,10 @@ class MarkdownPreviewTest {
         compose.onNodeWithText("列A").assertIsDisplayed()
         compose.onNodeWithText("2").assertIsDisplayed()
     }
+
+    @Test
+    fun footnoteDefinitionRendersAsMeta() {
+        compose.setContent { NfTheme { MarkdownPreview("[^b_1]: 这是脚注") } }
+        compose.onNodeWithTag("markdown_footnote").assertIsDisplayed()
+    }
 }

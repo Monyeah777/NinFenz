@@ -1849,6 +1849,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="editor_hint_table">| Column 1 | Column 2 |</string>
     <string name="editor_hint_image">Image path or caption</string>
     <string name="editor_hint_math">$ formula $</string>
+    <string name="editor_hint_footnote">Footnote body (exports as [^block-id]: definition)</string>
     <string name="editor_hint_diagram">Diagram description</string>
     <string name="block_type_heading">Heading</string>
     <string name="block_type_paragraph">Paragraph</string>
@@ -1859,6 +1860,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="block_type_image">Image</string>
     <string name="block_type_math">Math</string>
     <string name="block_type_diagram">Diagram</string>
+    <string name="block_type_footnote">Footnote</string>
     <string name="block_type_divider">Divider</string>
     <string name="library_quick_draft">Quick draft</string>
     <string name="pro_title">Pro console</string>

@@ -74,7 +74,7 @@ enum class EditorPane { BODY, OUTLINE, VARIANTS, ASSEMBLY, FIND, QUALITY, SUGGES
 object BlockTypes {
     val ALL = listOf(
         "heading", "paragraph", "list", "quote", "code",
-        "table", "image", "math", "diagram", "divider"
+        "table", "image", "math", "diagram", "divider", "footnote"
     )
 
     fun label(type: String): Int = when (type) {
@@ -88,6 +88,7 @@ object BlockTypes {
         "math" -> R.string.block_type_math
         "diagram" -> R.string.block_type_diagram
         "divider" -> R.string.block_type_divider
+        "footnote" -> R.string.block_type_footnote
         else -> R.string.block_type_paragraph
     }
 }

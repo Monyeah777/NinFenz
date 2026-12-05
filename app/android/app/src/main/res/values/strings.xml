@@ -1846,6 +1846,7 @@
     <string name="editor_hint_table">| 列 1 | 列 2 |</string>
     <string name="editor_hint_image">图片路径或说明</string>
     <string name="editor_hint_math">$ 公式 $</string>
+    <string name="editor_hint_footnote">脚注正文（导出为 [^块id]: 定义）</string>
     <string name="editor_hint_diagram">图示说明</string>
     <string name="block_type_heading">标题</string>
     <string name="block_type_paragraph">段落</string>
@@ -1856,6 +1857,7 @@
     <string name="block_type_image">图片</string>
     <string name="block_type_math">公式</string>
     <string name="block_type_diagram">图示</string>
+    <string name="block_type_footnote">脚注</string>
     <string name="block_type_divider">分隔线</string>
     <string name="library_quick_draft">快速起稿</string>
     <string name="pro_title">Pro 控制台</string>

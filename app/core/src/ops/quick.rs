@@ -47,7 +47,10 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
             if ty == "heading" {
                 None
             } else {
-                b.get("text").and_then(|v| v.as_str()).map(|t| text_slot_markdown(ty, t))
+                b.get("text").and_then(|v| v.as_str()).map(|t| {
+                    let id = b.get("id").and_then(|v| v.as_str()).unwrap_or("fn");
+                    text_slot_markdown(ty, t, id)
+                })
             }
         }).collect())
         .unwrap_or_default();
@@ -93,7 +96,7 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
 
 /// 槽位 kind 为 text 的块类型：把块渲染成 markdown，而不是把纯文本塞进段落。
 /// 无法安全渲染的类型一律保留原 text（不丢内容优先）。
-fn text_slot_markdown(ty: &str, text: &str) -> String {
+fn text_slot_markdown(ty: &str, text: &str, block_id: &str) -> String {
     match ty {
         "quote" => text
             .split('\n')
@@ -113,6 +116,23 @@ fn text_slot_markdown(ty: &str, text: &str) -> String {
             }
         }
         "diagram" => fenced("mermaid", text),
+        "footnote" => {
+            // A11 脚注：正文作为定义 [^block_id]: body；续行缩进 4 空格（CommonMark）。
+            let body = text.trim();
+            if body.is_empty() {
+                String::new()
+            } else {
+                let mut lines = body.lines();
+                let first = lines.next().unwrap_or("");
+                let mut out = format!("[^{block_id}]: {first}");
+                for line in lines {
+                    out.push_str("
+    ");
+                    out.push_str(line);
+                }
+                out
+            }
+        }
         // image 的 text 本身就是 data URI markdown 或 alt；不凭空生成图片。
         _ => text.to_string(),
     }
@@ -127,4 +147,22 @@ fn fenced(lang: &str, value: &str) -> String {
     }
     let fence = "\u{60}".repeat((max_run + 1).max(3));
     format!("{fence}{lang}\n{value}\n{fence}")
+}
+
+#[cfg(test)]
+mod footnote_tests {
+    use super::text_slot_markdown;
+
+    #[test]
+    fn footnote_renders_definition_with_continuation() {
+        assert_eq!(
+            text_slot_markdown("footnote", "第一行\n第二行", "b_7"),
+            "[^b_7]: 第一行\n    第二行"
+        );
+    }
+
+    #[test]
+    fn empty_footnote_is_empty() {
+        assert_eq!(text_slot_markdown("footnote", "  ", "b_7"), "");
+    }
 }

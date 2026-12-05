@@ -39,7 +39,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^b_[a-z0-9][a-z0-9-]{0,31}$" },
         "type": {
-          "enum": ["heading", "paragraph", "list", "quote", "code", "table", "image", "math", "diagram", "divider"]
+          "enum": ["heading", "paragraph", "list", "quote", "code", "table", "image", "math", "diagram", "divider", "footnote"]
         },
         "text": { "type": "string" },
         "level": { "type": "integer", "minimum": 1, "maximum": 6 },

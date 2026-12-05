@@ -17,6 +17,7 @@ import dev.ninfenz.mobile.data.EditorState
 import dev.ninfenz.mobile.data.blockId
 import dev.ninfenz.mobile.data.text
 import dev.ninfenz.mobile.ui.screens.BlockEditorScreen
+import dev.ninfenz.mobile.ui.screens.BlockTypes
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -196,4 +197,9 @@ class BlockEditorInlineTest {
     }
 
 
+
+    @Test
+    fun footnoteBlockTypeIsInsertable() {
+        org.junit.Assert.assertTrue(BlockTypes.ALL.contains("footnote"))
+    }
 }
