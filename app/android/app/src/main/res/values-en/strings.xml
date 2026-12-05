@@ -1969,6 +1969,13 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quality_save_style">Save style</string>
     <string name="quality_saved">Style saved: %1$s</string>
     <string name="quality_issues">%1$d issues</string>
+    <string name="quality_severity_all">All</string>
+    <string name="quality_severity_error">Error</string>
+    <string name="quality_severity_warn">Warning</string>
+    <string name="quality_severity_info">Info</string>
+    <string name="quality_ignore_code">Ignore same code</string>
+    <string name="quality_coverage">Coverage: %1$d/%2$d sections (%3$d%%)</string>
+    <string name="quality_coverage_missing">Missing body: %1$s</string>
     <string name="quality_empty">No issues found</string>
     <string name="suggest_pane">Suggest</string>
     <string name="suggest_hint">AI only suggests: review the diff, then accept; rejecting writes nothing.</string>

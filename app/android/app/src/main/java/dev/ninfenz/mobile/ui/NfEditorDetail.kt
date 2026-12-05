@@ -1001,6 +1001,12 @@ internal fun NfEditorDetail(
                         pane = EditorPane.BODY
                     },
                     ignored = qualityIgnored,
+                    coverage = dev.ninfenz.mobile.data.QualityCoverageCalculator.fromBlocks(current.blocks),
+                    onIgnoreCode = { code ->
+                        qualityIssues.filter { it.code == code }.forEach { issue ->
+                            qualityIgnored = qualityIgnoreStore.ignore(draftId, issue)
+                        }
+                    },
                     onIgnore = { issue ->
                         qualityIgnored = qualityIgnoreStore.ignore(draftId, issue)
                     },

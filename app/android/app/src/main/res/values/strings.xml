@@ -1966,6 +1966,13 @@
     <string name="quality_save_style">保存风格</string>
     <string name="quality_saved">已保存风格：%1$s</string>
     <string name="quality_issues">问题 %1$d 条</string>
+    <string name="quality_severity_all">全部</string>
+    <string name="quality_severity_error">错误</string>
+    <string name="quality_severity_warn">警告</string>
+    <string name="quality_severity_info">提示</string>
+    <string name="quality_ignore_code">忽略同类</string>
+    <string name="quality_coverage">覆盖：%1$d/%2$d 节（%3$d%%）</string>
+    <string name="quality_coverage_missing">缺正文：%1$s</string>
     <string name="quality_empty">没有发现问题</string>
     <string name="suggest_pane">建议</string>
     <string name="suggest_hint">AI 只产出建议：先看 diff，再决定采纳；拒绝不落盘。</string>

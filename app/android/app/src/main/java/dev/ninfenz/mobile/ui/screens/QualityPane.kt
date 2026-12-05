@@ -62,6 +62,8 @@ internal fun QualityPane(
     ignored: Set<String> = emptySet(),
     onIgnore: (QualityIssue) -> Unit = {},
     onRestore: (QualityIssue) -> Unit = {},
+    onIgnoreCode: ((String) -> Unit)? = null,
+    coverage: dev.ninfenz.mobile.data.QualityCoverage? = null,
     stale: Boolean = false
 ) {
     var styleMenu by remember { mutableStateOf(false) }
@@ -79,8 +81,9 @@ internal fun QualityPane(
     var person by remember(selected) { mutableStateOf(selected?.person.orEmpty()) }
     val defaultName = stringResource(R.string.quality_default_name)
     var showIgnored by remember { mutableStateOf(false) }
-    val visibleIssues = remember(issues, ignored, showIgnored) {
-        QualityFilter.visible(issues, ignored, showIgnored)
+    var severityFilter by remember { mutableStateOf<String?>(null) }
+    val visibleIssues = remember(issues, ignored, showIgnored, severityFilter) {
+        QualityFilter.visible(issues, ignored, showIgnored, severityFilter)
     }
 
     Column(
@@ -158,6 +161,39 @@ internal fun QualityPane(
                 ) { Text(stringResource(R.string.quality_recheck)) }
             }
         }
+        coverage?.let { stats ->
+            Text(
+                stringResource(R.string.quality_coverage, stats.covered, stats.headings, stats.percent),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("quality_coverage")
+            )
+            if (stats.missing.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.quality_coverage_missing, stats.missing.take(3).joinToString("、")),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+        if (issues.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                listOf(null to R.string.quality_severity_all, "error" to R.string.quality_severity_error,
+                    "warn" to R.string.quality_severity_warn, "info" to R.string.quality_severity_info
+                ).forEach { (value, label) ->
+                    TextButton(
+                        onClick = { severityFilter = value },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                            .testTag("quality_severity_" + (value ?: "all"))
+                    ) {
+                        Text(
+                            stringResource(label),
+                            style = if (severityFilter == value) NfType.label else NfType.meta
+                        )
+                    }
+                }
+            }
+        }
         if (ignored.isNotEmpty()) {
             TextButton(
                 onClick = { showIgnored = !showIgnored },
@@ -211,6 +247,13 @@ internal fun QualityPane(
                                 if (isIgnored) R.string.quality_restore else R.string.quality_ignore
                             )
                         )
+                    }
+                    if (!isIgnored && onIgnoreCode != null) {
+                        TextButton(
+                            onClick = { onIgnoreCode.invoke(issue.code) },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                                .testTag("quality_ignore_code_" + key)
+                        ) { Text(stringResource(R.string.quality_ignore_code)) }
                     }
                 }
             }

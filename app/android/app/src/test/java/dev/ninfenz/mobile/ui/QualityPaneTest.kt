@@ -201,4 +201,32 @@ class QualityPaneTest {
             .performScrollTo().performClick()
         assertEquals(issue, ignored)
     }
+
+    @Test
+    fun bulkIgnoreSameCodeAndSeverityFilter() {
+        val issues = listOf(
+            QualityIssue("QL-001", "warn", "readability", "b_01", "长句"),
+            QualityIssue("QL-001", "warn", "readability", "b_02", "长句")
+        )
+        var code: String? = null
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = emptyList(),
+                    selected = null,
+                    issues = issues,
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onSelect = {},
+                    onCheck = {},
+                    onSaveStyle = {},
+                    onIgnoreCode = { code = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("quality_ignore_code_" + issues[0].key()).performScrollTo().performClick()
+        assertEquals("QL-001", code)
+        compose.onNodeWithTag("quality_severity_error").performScrollTo().performClick()
+    }
 }

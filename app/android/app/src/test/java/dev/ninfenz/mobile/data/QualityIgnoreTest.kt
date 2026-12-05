@@ -43,4 +43,14 @@ class QualityIgnoreTest {
         assertEquals(listOf("QL-002"), QualityFilter.visible(issues, ignored).map { it.code })
         assertEquals(2, QualityFilter.visible(issues, ignored, showIgnored = true).size)
     }
+
+    @Test
+    fun severityFilterLimitsVisible() {
+        val issues = listOf(
+            issue("QL-001", "warn"),
+            issue("QL-002", "error"),
+            issue("QL-003", "info")
+        )
+        assertEquals(listOf("QL-002"), QualityFilter.visible(issues, emptySet(), severity = "error").map { it.code })
+    }
 }

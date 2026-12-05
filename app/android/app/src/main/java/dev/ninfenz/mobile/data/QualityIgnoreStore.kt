@@ -53,13 +53,15 @@ object QualityFilter {
     fun visible(
         issues: List<QualityIssue>,
         ignored: Set<String>,
-        showIgnored: Boolean = false
+        showIgnored: Boolean = false,
+        severity: String? = null
     ): List<QualityIssue> {
         val seen = mutableSetOf<String>()
         return issues
             .filter { issue ->
                 val key = issue.key()
                 if (!seen.add(key)) return@filter false
+                if (severity != null && issue.severity != severity) return@filter false
                 showIgnored || key !in ignored
             }
             .sortedWith(compareBy({ severityRank(it.severity) }, { it.blockId ?: "" }))
