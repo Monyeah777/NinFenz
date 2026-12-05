@@ -19,17 +19,17 @@ def tools_for(goal: str) -> list[str] | None:
 
     if has("质量", "quality"):
         return ["read_draft", "quality_check"]
-    if has("导出", "交付", "export", "docx", "markdown"):
+    if has("批量", "系列", "series", "跑批"):
+        return ["plan_series"]
+    if has("导出", "交付", "export", "docx", "markdown", "word", "md"):
         return ["read_draft", "export"]
     if has("翻译", "translate"):
         return ["read_draft", "translate"]
     if has("对比", "diff", "版本差异"):
         return ["read_draft", "diff"]
-    if has("批量", "系列", "series", "跑批"):
-        return ["plan_series"]
     if has("大纲", "提纲", "outline"):
         return ["read_draft", "suggest_outline", "apply_outline"]
-    if has("缩短", "扩写", "改写", "润色", "重写", "改短", "rewrite", "shorten", "expand"):
+    if has("缩短", "扩写", "改写", "润色", "重写", "改短", "精简", "rewrite", "shorten", "expand"):
         return ["read_draft", "suggest_text"]
     if has("报告", "起稿", "整理", "report", "draft"):
         return ["read_draft", "suggest_outline", "create_draft", "apply_outline", "assemble", "export"]

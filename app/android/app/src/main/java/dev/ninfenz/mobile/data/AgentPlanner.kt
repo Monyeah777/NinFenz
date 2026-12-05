@@ -46,12 +46,12 @@ object AgentPlanner {
         fun has(vararg words: String): Boolean = words.any { lower.contains(it) }
         return when {
             has("质量", "quality") -> listOf("read_draft", "quality_check")
-            has("导出", "交付", "export", "docx", "markdown") -> listOf("read_draft", "export")
+            has("批量", "系列", "series", "跑批") -> listOf("plan_series")
+            has("导出", "交付", "export", "docx", "markdown", "word", "md") -> listOf("read_draft", "export")
             has("翻译", "translate") -> listOf("read_draft", "translate")
             has("对比", "diff", "版本差异") -> listOf("read_draft", "diff")
-            has("批量", "系列", "series", "跑批") -> listOf("plan_series")
             has("大纲", "提纲", "outline") -> listOf("read_draft", "suggest_outline", "apply_outline")
-            has("缩短", "扩写", "改写", "润色", "重写", "改短", "rewrite", "shorten", "expand") ->
+            has("缩短", "扩写", "改写", "润色", "重写", "改短", "精简", "rewrite", "shorten", "expand") ->
                 listOf("read_draft", "suggest_text")
             has("报告", "起稿", "整理", "report", "draft") ->
                 listOf("read_draft", "suggest_outline", "create_draft", "apply_outline", "assemble", "export")
