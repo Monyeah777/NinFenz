@@ -280,9 +280,21 @@
       "fail": 0,
       "open": 0,
       "pass": 3
+    },
+    "QA7": {
+      "checks": 6,
+      "fail": 0,
+      "open": 0,
+      "pass": 6
+    },
+    "QA8": {
+      "checks": 3,
+      "fail": 0,
+      "open": 0,
+      "pass": 3
     }
   },
-  "head": "a5dd608cc688fcf42ccaccb8b69d9c8e544285fe",
+  "head": "6f4a9e5b3f4224c3f79c8e3291dc414dc5d8066b",
   "open_items": [
     {
       "id": "S3",
@@ -904,12 +916,12 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPolicyCasesTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPolicyTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentRunnerTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSecurityTest.kt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSessionTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentTaskStoreTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolHostTest.kt",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentTraceTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiBudgetLedgerTest.kt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiClientTest.kt"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentTraceTest.kt"
       ],
       "gate": "QA5",
       "kind": "glob_min",
@@ -983,6 +995,246 @@
       "required": false,
       "status": "PASS",
       "title": "签名/公证证据（证书/平台不在场 → OPEN）"
+    },
+    {
+      "check": "q7-agent-tools",
+      "detail": null,
+      "evidence": {
+        "argv": [
+          "python",
+          "scripts/agent_tools.py",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "app/results/logs/python_scripts-agent_tools.py_--check.log",
+        "summary": {
+          "collected": null,
+          "errors": null,
+          "failed": null,
+          "passed": null
+        }
+      },
+      "gate": "QA7",
+      "kind": "cmd",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "Daily 30 生成物与单源一致"
+    },
+    {
+      "check": "q7-agent-policy",
+      "detail": null,
+      "evidence": {
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "app/tests/test_agent_policy_cases.py",
+          "app/tests/test_agent_planner.py",
+          "-q"
+        ],
+        "exit": 0,
+        "log": "app/results/logs/python_-m_pytest_app-tests-test_agent_policy_cases.py_app-tests-test_agent_planner.py_-q.log",
+        "summary": {
+          "collected": null,
+          "errors": null,
+          "failed": null,
+          "passed": 57
+        }
+      },
+      "gate": "QA7",
+      "kind": "cmd",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "策略/规划器共享用例"
+    },
+    {
+      "check": "q7-agent-executor",
+      "detail": null,
+      "evidence": {
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "app/tests/test_agent_exec.py",
+          "app/tests/test_agent_plan.py",
+          "app/tests/test_agent_policy.py",
+          "-q"
+        ],
+        "exit": 0,
+        "log": "app/results/logs/python_-m_pytest_app-tests-test_agent_exec.py_app-tests-test_agent_plan.py_app-tests-test_agent_policy.py_-q.log",
+        "summary": {
+          "collected": null,
+          "errors": null,
+          "failed": null,
+          "passed": 19
+        }
+      },
+      "gate": "QA7",
+      "kind": "cmd",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "执行器/计划/策略用例"
+    },
+    {
+      "check": "q7-agent-injection",
+      "detail": null,
+      "evidence": {
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "app/tests/test_agent_injection.py",
+          "-q"
+        ],
+        "exit": 0,
+        "log": "app/results/logs/python_-m_pytest_app-tests-test_agent_injection.py_-q.log",
+        "summary": {
+          "collected": null,
+          "errors": null,
+          "failed": null,
+          "passed": 7
+        }
+      },
+      "gate": "QA7",
+      "kind": "cmd",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "注入负例 0 成功"
+    },
+    {
+      "check": "q7-agent-benchmark",
+      "detail": null,
+      "evidence": {
+        "argv": [
+          "python",
+          "scripts/agent_bench.py",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "app/results/logs/python_scripts-agent_bench.py_--check.log",
+        "summary": {
+          "collected": null,
+          "errors": null,
+          "failed": null,
+          "passed": null
+        }
+      },
+      "gate": "QA7",
+      "kind": "cmd",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "60 任务基准达门槛"
+    },
+    {
+      "check": "q7-agent-trace-v2",
+      "detail": null,
+      "evidence": {
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "app/tests/test_schema_valid.py",
+          "app/tests/test_schema_negative.py",
+          "app/tests/test_v2_schema_dispatch.py",
+          "-q"
+        ],
+        "exit": 0,
+        "log": "app/results/logs/python_-m_pytest_app-tests-test_schema_valid.py_app-tests-test_schema_negative.py_app-tests-test_v2_schema_dispatch.py_-.log",
+        "summary": {
+          "collected": null,
+          "errors": null,
+          "failed": null,
+          "passed": 459
+        }
+      },
+      "gate": "QA7",
+      "kind": "cmd",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "trace/2 契约正反例与分派"
+    },
+    {
+      "check": "q8-production-cards",
+      "detail": null,
+      "evidence": [
+        "results/app/production/A1.md",
+        "results/app/production/A10.md",
+        "results/app/production/A11.md",
+        "results/app/production/A12.md",
+        "results/app/production/A2.md",
+        "results/app/production/A3.md",
+        "results/app/production/A4.md",
+        "results/app/production/A5.md",
+        "results/app/production/A6.md",
+        "results/app/production/A7.md",
+        "results/app/production/A8.md",
+        "results/app/production/A9.md",
+        "results/app/production/B1.md",
+        "results/app/production/B10.md",
+        "results/app/production/B2.md",
+        "results/app/production/B3.md",
+        "results/app/production/B4.md",
+        "results/app/production/B5.md",
+        "results/app/production/B6.md",
+        "results/app/production/B7.md"
+      ],
+      "gate": "QA8",
+      "kind": "glob_min",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "results/app/production 至少 38 张卡"
+    },
+    {
+      "check": "q8-card-sections",
+      "detail": "卡片 38/38，问题 0",
+      "evidence": [],
+      "gate": "QA8",
+      "kind": "func",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "卡结构：L1–L5 + 未验 + L5 演示/OPEN"
+    },
+    {
+      "check": "q8-cards-sync",
+      "detail": null,
+      "evidence": {
+        "argv": [
+          "python",
+          "scripts/production_cards.py",
+          "--check"
+        ],
+        "exit": 0,
+        "log": "app/results/logs/python_scripts-production_cards.py_--check.log",
+        "summary": {
+          "collected": null,
+          "errors": null,
+          "failed": null,
+          "passed": null
+        }
+      },
+      "gate": "QA8",
+      "kind": "cmd",
+      "next": null,
+      "owner": null,
+      "required": true,
+      "status": "PASS",
+      "title": "卡片由生成器复现一致"
     }
   ],
   "schema": "nf-app-gates/1",
@@ -993,6 +1245,6 @@
     "open": 3,
     "p0": 0,
     "p1": 3,
-    "stop_condition": "QA0–QA6 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
+    "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
   }
 }

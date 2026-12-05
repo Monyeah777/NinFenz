@@ -238,7 +238,7 @@
       "title": "机制采用证据（M1–M42）"
     }
   ],
-  "head": "a5dd608cc688fcf42ccaccb8b69d9c8e544285fe",
+  "head": "6f4a9e5b3f4224c3f79c8e3291dc414dc5d8066b",
   "open_items": [
     {
       "id": "S3",
@@ -267,6 +267,6 @@
     "open": 3,
     "p0": 0,
     "p1": 3,
-    "stop_condition": "QA0–QA6 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
+    "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
   }
 }

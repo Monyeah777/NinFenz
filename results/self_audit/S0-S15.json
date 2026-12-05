@@ -104,17 +104,17 @@
       "status": "covered"
     },
     {
-      "detail": "workflow 钉版/权限 0 项告警；BLOCKED 工具：dotnet,cosign,gitleaks",
+      "detail": "workflow 问题：['.github/workflows/app-ci.yml:30 未钉提交 SHA：actions/checkout@v4（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）', '.github/workflows/app-ci.yml:33 未钉提交 SHA：dtolnay/rust-toolchain@stable（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）', '.github/workflows/app-ci.yml:42 未钉提交 SHA：actions/checkout@v4（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）']；BLOCKED 工具：dotnet,cosign,gitleaks",
       "evidence": [
         ".github/workflows",
         "results/cq/toolchain.json"
       ],
       "id": "S8",
       "name": "依赖/供应链",
-      "next": "",
+      "next": "Workflow 钉 40 位 SHA 后重跑 self_scan --write（check55/S8）；当前 app-ci.yml 仍是 @v4/@v5 可变引用",
       "note": "",
-      "owner": "",
-      "status": "covered"
+      "owner": "maintainers",
+      "status": "gap"
     },
     {
       "detail": "paths 校验 + redos 检查在",
@@ -219,9 +219,9 @@
     "open"
   ],
   "summary": {
-    "covered": 9,
+    "covered": 8,
     "covered-by-existing": 5,
-    "gap": 1,
+    "gap": 2,
     "open": 1
   }
 }

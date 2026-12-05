@@ -46,6 +46,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
+          cache-dependency-path: .github/requirements-ci.txt
       - name: install test deps
         run: pip install pytest jsonschema pyyaml
       - name: pytest app/tests
@@ -85,6 +86,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
+          cache-dependency-path: .github/requirements-ci.txt
       - name: install gates deps
         run: pip install pytest jsonschema pyyaml
       - name: schema gate

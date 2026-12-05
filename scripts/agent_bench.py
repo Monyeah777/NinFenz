@@ -19,9 +19,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app" / "cli"))
 
-from nf_app.agent_plan import check  # noqa: E402
-from nf_app.agent_planner import plan  # noqa: E402
-from nf_app.agent_policy import evaluate  # noqa: E402
+try:
+    from nf_app.agent_plan import check  # noqa: E402
+    from nf_app.agent_planner import plan  # noqa: E402
+    from nf_app.agent_policy import evaluate  # noqa: E402
+except ImportError as exc:  # pragma: no cover - 环境缺失时给修复指引
+    print(f"修复：把 app/cli 加入 PYTHONPATH（{exc}）", file=sys.stderr)
+    raise SystemExit(4)
 
 TASKS = ROOT / "app" / "fixtures" / "agent" / "benchmark_tasks.json"
 OUT_JSON = ROOT / "results" / "app" / "AGENT_BENCHMARK.json"

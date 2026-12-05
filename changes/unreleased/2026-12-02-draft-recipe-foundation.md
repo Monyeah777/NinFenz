@@ -1,3 +1,7 @@
+type: feat
+note: APP Draft/Recipe 契约地基 + APP CI（draft/recipe/suggestion schema、agent policy/plan/exec 初版、Android 草稿/Quick/Reader/Pro 控制台）
+surface: app
+
 # APP：Draft/Recipe 契约地基 + APP CI
 
 ## 变更

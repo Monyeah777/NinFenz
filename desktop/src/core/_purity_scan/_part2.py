@@ -60,6 +60,8 @@ SOFT_IMPORTS = {
         "缺扩展时 rust_pyext 回退 hashlib/repr，不把 Rust 工具链变成运行前提",
     "laya": "决策层本地服务（scripts/serve_decision_model.py）的模型运行时；软导入 + 缺依赖给修复指"
         "引",
+    "nf_app": "app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导"
+        "入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖",
 }
 
 
