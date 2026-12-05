@@ -98,6 +98,7 @@ internal fun FindPane(
         onStateChange(FindPaneState(query, replacement, regex, caseSensitive, wholeWord))
     }
     var notice by remember { mutableStateOf<String?>(null) }
+    var localConfirm by remember { mutableStateOf(false) }
     var levelMenu by remember { mutableStateOf(false) }
     var crossScope by remember { mutableStateOf(false) }
     var crossConfirm by remember { mutableStateOf(false) }
@@ -366,6 +367,11 @@ internal fun FindPane(
         }
         Button(
             onClick = {
+                if (matches.size > 20 && !localConfirm) {
+                    localConfirm = true
+                    return@Button
+                }
+                localConfirm = false
                 val count = onReplaceAll(query, replacement, regex, !caseSensitive, wholeWord)
                 notice = if (count > 0) {
                     context.getString(R.string.find_replaced, count)
@@ -374,9 +380,34 @@ internal fun FindPane(
                 }
             },
             enabled = query.isNotBlank() && matches.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().height(48.dp)
+            modifier = Modifier.fillMaxWidth().height(48.dp).testTag("find_replace_all")
         ) {
             Text(stringResource(R.string.find_replace_all))
+        }
+        if (localConfirm) {
+            Text(
+                stringResource(R.string.find_replace_confirm_hint, matches.size),
+                style = NfType.meta,
+                modifier = Modifier.testTag("find_replace_confirm_hint")
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                OutlinedButton(
+                    onClick = { localConfirm = false },
+                    modifier = Modifier.weight(1f).height(48.dp).testTag("find_replace_cancel")
+                ) { Text(stringResource(R.string.find_replace_cancel)) }
+                Button(
+                    onClick = {
+                        localConfirm = false
+                        val count = onReplaceAll(query, replacement, regex, !caseSensitive, wholeWord)
+                        notice = if (count > 0) {
+                            context.getString(R.string.find_replaced, count)
+                        } else {
+                            context.getString(R.string.find_no_match)
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(48.dp).testTag("find_replace_confirm")
+                ) { Text(stringResource(R.string.find_replace_confirm)) }
+            }
         }
         Column {
             TextButton(

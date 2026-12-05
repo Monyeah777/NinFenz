@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import dev.ninfenz.mobile.ui.screens.FindPane
 import dev.ninfenz.mobile.ui.screens.FindPaneState
@@ -314,5 +315,28 @@ class FindPaneTest {
         compose.onNodeWithTag("find_replace_one").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("当前匹配 2 处").assertIsDisplayed()
+    }
+
+    @Test
+    fun manyMatchesRequireReplaceConfirmation() {
+        var calls = 0
+        val blocks = (0 until 30).map { block("b_%02d".format(it), "a") }
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = blocks,
+                    onReplaceAll = { _, _, _, _, _ -> calls++; 30 },
+                    onSetHeadingLevel = { 0 }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("a")
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_replace_all").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(0, calls)
+        compose.onNodeWithTag("find_replace_confirm").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(1, calls)
     }
 }

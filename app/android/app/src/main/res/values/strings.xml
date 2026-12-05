@@ -1940,6 +1940,9 @@
     <string name="find_replacement">替换为</string>
     <string name="find_regex">正则</string>
     <string name="find_matches">匹配 %1$d 处</string>
+    <string name="find_replace_confirm_hint">将替换 %1$d 处，确认？</string>
+    <string name="find_replace_cancel">取消</string>
+    <string name="find_replace_confirm">确认替换</string>
     <string name="find_replace_all">全部替换</string>
     <string name="find_replaced">已替换 %1$d 处</string>
     <string name="find_heading_apply">统一为 %1$d 级</string>

@@ -1943,6 +1943,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_replacement">Replace with</string>
     <string name="find_regex">Regex</string>
     <string name="find_matches">%1$d matches</string>
+    <string name="find_replace_confirm_hint">Replace %1$d matches?</string>
+    <string name="find_replace_cancel">Cancel</string>
+    <string name="find_replace_confirm">Replace all</string>
     <string name="find_replace_all">Replace all</string>
     <string name="find_replaced">Replaced %1$d</string>
     <string name="find_heading_apply">Set heading level %1$d</string>
