@@ -125,7 +125,8 @@ internal fun AgentScreen(
                 response.resultObject()?.get("digest")?.jsonPrimitive?.contentOrNull.orEmpty()
             },
             isCancelled = { cancelFlag.get() },
-            restoreSnapshot = { snapshot -> snapshot.forEach { (_, draft) -> drafts.save(draft) } }
+            restoreSnapshot = { snapshot -> snapshot.forEach { (_, draft) -> drafts.save(draft) } },
+            artifactExists = { path -> dev.ninfenz.mobile.data.AgentVerifier.fileExists(path) }
         )
     }
 
@@ -142,12 +143,15 @@ internal fun AgentScreen(
     var busy by remember { mutableStateOf(false) }
     var snapshot by remember { mutableStateOf<Map<String, JsonObject>>(emptyMap()) }
     var diffs by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentDraftDiff>()) }
+    var history by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentTask>()) }
+    var replay by remember { mutableStateOf<JsonObject?>(null) }
     val undoDoneText = stringResource(R.string.agent_undo_done)
     val runFailedText = stringResource(R.string.agent_run_failed)
 
     LaunchedEffect(Unit) {
         recent = withContext(Dispatchers.IO) { catalog.recent() }
         assetList = withContext(Dispatchers.IO) { assets.list() }
+        history = withContext(Dispatchers.IO) { tasks.list() }
         if (draftId.isBlank()) draftId = seeded.first ?: recent.firstOrNull()?.id.orEmpty()
     }
 
@@ -231,6 +235,7 @@ internal fun AgentScreen(
                 tasks.finish(id, statusFor(outcome))
                 tasks.prune()
             }
+            history = tasks.list()
             diffs = snap.mapNotNull { (draftId, before) ->
                 drafts.load(draftId)?.let { after -> dev.ninfenz.mobile.data.AgentDiffs.summarize(bridge, draftId, before, after) }
             }
@@ -425,6 +430,7 @@ internal fun AgentScreen(
                             session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active(), overrides))
                         }
                     }
+                    val locked = step["locked"]?.jsonPrimitive?.contentOrNull == "true"
                     Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
                         Text(
                             stringResource(R.string.agent_step_line, id, tool, risk, decision),
@@ -433,12 +439,12 @@ internal fun AgentScreen(
                         )
                         TextButton(
                             onClick = { applyEdited(AgentPlanEditor.move(currentPlan, id, (steps.indexOf(element)) - 1)) },
-                            enabled = steps.indexOf(element) > 0,
+                            enabled = !locked && steps.indexOf(element) > 0,
                             modifier = Modifier.heightIn(min = 48.dp).testTag("agent_move_up_$id")
                         ) { Text("↑") }
                         TextButton(
                             onClick = { applyEdited(AgentPlanEditor.move(currentPlan, id, steps.indexOf(element) + 1)) },
-                            enabled = steps.indexOf(element) < steps.size - 1,
+                            enabled = !locked && steps.indexOf(element) < steps.size - 1,
                             modifier = Modifier.heightIn(min = 48.dp).testTag("agent_move_down_$id")
                         ) { Text("↓") }
                         TextButton(
@@ -447,12 +453,18 @@ internal fun AgentScreen(
                                 val next = ids[(ids.indexOf(tool) + 1).mod(ids.size)]
                                 applyEdited(AgentPlanEditor.replaceTool(currentPlan, id, next))
                             },
+                            enabled = !locked,
                             modifier = Modifier.heightIn(min = 48.dp).testTag("agent_cycle_tool_$id")
                         ) { Text(stringResource(R.string.agent_cycle_tool)) }
+                        TextButton(
+                            onClick = { applyEdited(AgentPlanEditor.setLocked(currentPlan, id, !locked)) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_lock_$id")
+                        ) { Text(stringResource(if (locked) R.string.agent_unlock else R.string.agent_lock)) }
                         TextButton(
                             onClick = {
                                 applyEdited(AgentPlanEditor.setStatus(currentPlan, id, "skipped"))
                             },
+                            enabled = !locked,
                             modifier = Modifier.heightIn(min = 48.dp).testTag("agent_skip_$id")
                         ) { Text(stringResource(R.string.agent_skip)) }
                     }
@@ -485,6 +497,24 @@ internal fun AgentScreen(
                         stringResource(R.string.agent_diff_line, diff.draftId, diff.added, diff.removed, diff.changed),
                         style = NfType.meta
                     )
+                }
+            }
+
+            Text(stringResource(R.string.agent_history), style = MaterialTheme.typography.titleSmall)
+            if (history.isEmpty()) {
+                Text(stringResource(R.string.agent_empty_activity), style = NfType.meta)
+            } else {
+                history.take(5).forEach { task ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                        Text(task.planId + " · " + task.status, style = NfType.meta, modifier = Modifier.weight(1f))
+                        TextButton(
+                            onClick = {
+                                replay = tasks.trace(task.planId)
+                                session = session.copy(trace = replay)
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("agent_replay_${task.planId}")
+                        ) { Text(stringResource(R.string.agent_replay)) }
+                    }
                 }
             }
         }

@@ -191,6 +191,9 @@
             "failed",
             "skipped"
           ]
+        },
+        "locked": {
+          "type": "boolean"
         }
       }
     }

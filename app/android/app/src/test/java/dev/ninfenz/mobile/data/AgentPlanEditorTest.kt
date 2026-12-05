@@ -58,6 +58,15 @@ class AgentPlanEditorTest {
     }
 
     @Test
+    fun setLockedTogglesBoolean() {
+        val locked = AgentPlanEditor.setLocked(plan(), "s2", true)!!
+        val step = locked["steps"]!!.jsonArray[1].jsonObject
+        assertEquals("true", step["locked"]!!.jsonPrimitive.content)
+        val unlocked = AgentPlanEditor.setLocked(locked, "s2", false)!!
+        assertEquals("false", unlocked["steps"]!!.jsonArray[1].jsonObject["locked"]!!.jsonPrimitive.content)
+    }
+
+    @Test
     fun unknownStepOrToolReturnsNull() {
         assertNull(AgentPlanEditor.setStatus(plan(), "s9", "skipped"))
         assertNull(AgentPlanEditor.replaceTool(plan(), "s1", "not_a_tool"))

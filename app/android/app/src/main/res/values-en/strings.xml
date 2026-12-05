@@ -2492,4 +2492,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="agent_memory_line">Memory: %1$s</string>
     <string name="settings_agent_tools">Agent tool permissions (Custom)</string>
     <string name="settings_agent_tool_cycle">Cycle</string>
+    <string name="agent_lock">Lock</string>
+    <string name="agent_unlock">Unlock</string>
+    <string name="agent_history">History</string>
+    <string name="agent_replay">Replay</string>
 </resources>

@@ -78,7 +78,9 @@ class AgentRunner(
     private val now: () -> Long,
     private val digestPlan: suspend (JsonObject) -> String,
     private val isCancelled: () -> Boolean = { false },
-    private val restoreSnapshot: suspend (Map<String, JsonObject>) -> Unit = {}
+    private val restoreSnapshot: suspend (Map<String, JsonObject>) -> Unit = {},
+    /** 后置条件（产物文件存在等）；默认不查（纯逻辑测试用假实现注入）。 */
+    private val artifactExists: (String) -> Boolean = { true }
 ) {
     suspend fun run(request: AgentRunRequest): AgentRunOutcome {
         val plan = request.plan
@@ -180,6 +182,11 @@ class AgentRunner(
                 trace.undo("写失败回滚到任务前快照", now())
             }
             return AgentRunOutcome.Failed(trace.toJson(), index, outcome.errorCode, outcome.message ?: "工具执行失败")
+        }
+        val verifyIssues = AgentVerifier.verifyArtifacts(artifacts, artifactExists)
+        if (verifyIssues.isNotEmpty()) {
+            verifyIssues.forEach { trace.error("验证失败：$it", now()) }
+            return AgentRunOutcome.Failed(trace.toJson(), null, "NF-EXEC-007", verifyIssues.first())
         }
         return AgentRunOutcome.Completed(trace.toJson(), artifacts)
     }

@@ -2488,4 +2488,8 @@
     <string name="agent_memory_line">记忆：%1$s</string>
     <string name="settings_agent_tools">Agent 工具权限（Custom）</string>
     <string name="settings_agent_tool_cycle">切换</string>
+    <string name="agent_lock">锁定</string>
+    <string name="agent_unlock">解锁</string>
+    <string name="agent_history">历史任务</string>
+    <string name="agent_replay">回放</string>
 </resources>

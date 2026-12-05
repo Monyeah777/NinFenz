@@ -200,6 +200,13 @@ object AgentPlanEditor {
         true
     }
 
+    fun setLocked(plan: JsonObject, stepId: String, locked: Boolean): JsonObject? = transform(plan) { steps ->
+        val index = steps.indexOfFirst { it.str("id") == stepId }
+        if (index < 0) return@transform false
+        steps[index] = steps[index].withField("locked", JsonPrimitive(locked))
+        true
+    }
+
     fun setArg(plan: JsonObject, stepId: String, key: String, value: JsonElement): JsonObject? = transform(plan) { steps ->
         val index = steps.indexOfFirst { it.str("id") == stepId }
         if (index < 0) return@transform false

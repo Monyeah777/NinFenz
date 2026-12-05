@@ -1051,6 +1051,13 @@
       "exit": 3,
       "message": "输入超过模型单次上限",
       "fix": "缩短选区或调高单次上限"
+    },
+    {
+      "code": "NF-EXEC-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "执行后置条件不满足",
+      "fix": "查看 trace 的验证失败项；重跑该步或改计划"
     }
   ]
 }

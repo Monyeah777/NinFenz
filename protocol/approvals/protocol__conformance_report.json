@@ -1,7 +1,7 @@
 {
   "approved_at": "2026-12-05",
   "approved_by": "Monyeah777",
-  "note": "v2 100% 轮：AI 工具与 Custom 覆盖",
+  "note": "v2 100% 轮：Verifier/锁步/回放",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
   "subject_digest": "333d438f8622a7fff327fef0efc708a259c372314ae3634cb16538719d40e458"

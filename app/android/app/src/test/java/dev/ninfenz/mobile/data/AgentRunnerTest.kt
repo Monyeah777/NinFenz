@@ -187,6 +187,20 @@ class AgentRunnerTest {
     }
 
     @Test
+    fun verifierFailureFailsTask() = runBlocking {
+        val host = FakeHost { _, _, _ -> AgentToolResult.ok(buildJsonObject { }, artifacts = listOf("file:/missing.md")) }
+        val runnerWithVerifier = AgentRunner(
+            host = host,
+            now = { 0L },
+            digestPlan = { "a".repeat(64) },
+            artifactExists = { false }
+        )
+        val outcome = runnerWithVerifier.run(AgentRunRequest.of(plan(listOf("read_draft"))))
+        assertTrue(outcome is AgentRunOutcome.Failed)
+        assertEquals("NF-EXEC-007", (outcome as AgentRunOutcome.Failed).code)
+    }
+
+    @Test
     fun suggestModeNeverExecutesWrites() = runBlocking {
         val host = okHost()
         val outcome = runner(host).run(AgentRunRequest.of(plan(listOf("edit_block"), mode = "suggest")))
