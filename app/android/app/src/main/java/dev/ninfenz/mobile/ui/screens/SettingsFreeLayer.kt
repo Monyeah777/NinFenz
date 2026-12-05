@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
@@ -127,6 +128,20 @@ fun SettingsFreeLayer(
         }) { Text(stringResource(R.string.settings_workflow_save_user)) }
 
         Text(stringResource(R.string.settings_modules), style = NfType.sectionTitle)
+        var showAgentTrace by remember { mutableStateOf(false) }
+        var agentTraces by remember {
+            mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentTrace>())
+        }
+        TextButton(
+            onClick = {
+                agentTraces = dev.ninfenz.mobile.data.AgentTraceStore(context.filesDir).list()
+                showAgentTrace = true
+            },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_trace")
+        ) { Text(stringResource(R.string.agent_trace_title)) }
+        if (showAgentTrace) {
+            AgentTraceDialog(traces = agentTraces, onDismiss = { showAgentTrace = false })
+        }
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = NfSpacing.xs),
             verticalAlignment = Alignment.CenterVertically

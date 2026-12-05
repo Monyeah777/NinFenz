@@ -1951,6 +1951,13 @@
     <string name="find_heading_changed">已调整 %1$d 个标题</string>
     <string name="find_no_match">无匹配</string>
     <string name="find_heading_menu">统一标题层级</string>
+    <string name="agent_trace_title">Agent 轨迹回放</string>
+    <string name="agent_trace_empty">还没有待回放的计划。先在 Agent 计划里生成一次校验。</string>
+    <string name="agent_trace_pick">计划 %1$s · 共 %2$d 条轨迹</string>
+    <string name="agent_trace_start">未开始：点“下一步”逐步回放。</string>
+    <string name="agent_trace_prev">上一步</string>
+    <string name="agent_trace_next">下一步</string>
+    <string name="agent_trace_cycle">切换轨迹</string>
     <string name="quality_pane">质量</string>
     <string name="quality_hint">规则型检查：长句/重复/术语/禁词/标题层级。只提示，不阻断导出。</string>
     <string name="quality_ignore">忽略</string>
