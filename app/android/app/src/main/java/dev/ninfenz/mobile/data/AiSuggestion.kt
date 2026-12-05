@@ -170,7 +170,11 @@ object AiSuggestion {
             selection.sliceOf(full) ?: return AiSuggestResult(null, "选区不在该块范围内")
         }
         if (target.isBlank()) return AiSuggestResult(null, "没有可建议的正文")
-        val outcome = router.send(AiTask.SUGGEST, request(action, target, lang, style))
+        val scan = PromptInjection.scan(target)
+        if (scan.blocked) {
+            return AiSuggestResult(null, "内容疑似指令注入，已阻止发送")
+        }
+        val outcome = router.send(AiTask.SUGGEST, request(action, scan.clean, lang, style))
         outcome.failureText()?.let { return AiSuggestResult(null, it) }
         val done = outcome as AiChatOutcome.Done
         val parsed = parse(done.reply) ?: return AiSuggestResult(null, "模型返回格式不合法")

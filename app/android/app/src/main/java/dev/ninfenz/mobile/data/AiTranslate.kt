@@ -39,7 +39,11 @@ object AiTranslate {
 
     suspend fun translate(router: AiRouter, text: String, lang: String): AiTranslateResult {
         if (text.isBlank()) return AiTranslateResult(null, "没有可翻译的正文")
-        val outcome = router.send(AiTask.TRANSLATE, request(text, lang))
+        val scan = PromptInjection.scan(text)
+        if (scan.blocked) {
+            return AiTranslateResult(null, "内容疑似指令注入，已阻止发送")
+        }
+        val outcome = router.send(AiTask.TRANSLATE, request(scan.clean, lang))
         outcome.failureText()?.let { return AiTranslateResult(null, it) }
         val done = outcome as AiChatOutcome.Done
         val translation = normalize(done.reply)
