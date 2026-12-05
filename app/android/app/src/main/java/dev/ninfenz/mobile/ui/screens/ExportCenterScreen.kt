@@ -272,7 +272,7 @@ fun ExportCenterScreen(
                     modifier = Modifier.testTag("export_recent_scope_hint")
                 )
             }
-            val stats = remember(jobList) { exportStats(jobList) }
+            val stats = remember(jobList, history) { exportStats(jobList, history) }
             if (stats.total > 0) {
                 Text(
                     stringResource(
