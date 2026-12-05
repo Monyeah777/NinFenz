@@ -703,169 +703,277 @@
       "fix": "改用已声明 profile 或修复内容"
     },
     {
-      "code": "NF-CLM-001", "severity": "error", "exit": 1,
+      "code": "NF-CLM-001",
+      "severity": "error",
+      "exit": 1,
       "message": "claim ledger 非法或 evidence 不匹配",
       "fix": "按 claim id/evidence sha 修复"
     },
     {
-      "code": "NF-BUD-001", "severity": "error", "exit": 1,
+      "code": "NF-BUD-001",
+      "severity": "error",
+      "exit": 1,
       "message": "资源预算超限或预算结构非法",
       "fix": "降低输入规模或调整 policy"
     },
     {
-      "code": "NF-MIG-001", "severity": "error", "exit": 1,
+      "code": "NF-MIG-001",
+      "severity": "error",
+      "exit": 1,
       "message": "迁移路径不存在/不可逆未确认/迁移失败",
       "fix": "提供合法路径或 confirm=true"
     },
     {
-      "code": "NF-AUD-001", "severity": "error", "exit": 1,
+      "code": "NF-AUD-001",
+      "severity": "error",
+      "exit": 1,
       "message": "审计链非法或断链",
       "fix": "从首个断点重建审计"
     },
     {
-      "code": "NF-TRUST-001", "severity": "error", "exit": 1,
+      "code": "NF-TRUST-001",
+      "severity": "error",
+      "exit": 1,
       "message": "信任根非法/已吊销/签名不符",
       "fix": "添加合法根或更新签名"
     },
     {
-      "code": "NF-FID-001", "severity": "error", "exit": 1,
+      "code": "NF-FID-001",
+      "severity": "error",
+      "exit": 1,
       "message": "保真账本缺失或特征无法对账",
       "fix": "重新导入并检查 fidelity"
     },
     {
-      "code": "NF-A11Y-001", "severity": "error", "exit": 1,
+      "code": "NF-A11Y-001",
+      "severity": "error",
+      "exit": 1,
       "message": "可访问性 blocker（lang/标题/表头/alt/顺序）",
       "fix": "按 items 的 path/fix 修复"
     },
     {
-      "code": "NF-EXT-003", "severity": "error", "exit": 1,
+      "code": "NF-EXT-003",
+      "severity": "error",
+      "exit": 1,
       "message": "扩展 manifest 非法/签名不符/未知 capability",
       "fix": "修 manifest 或用 strict=false 仅本地查看"
     },
     {
-      "code": "NF-PRESET-001", "severity": "error", "exit": 1,
+      "code": "NF-PRESET-001",
+      "severity": "error",
+      "exit": 1,
       "message": "预设非法或不可应用",
       "fix": "检查 id/settings/version"
     },
     {
-      "code": "NF-PORT-001", "severity": "error", "exit": 1,
+      "code": "NF-PORT-001",
+      "severity": "error",
+      "exit": 1,
       "message": "可携带包非法/清单不符/冲突",
       "fix": "重新导出或按冲突预览合并"
     },
     {
-      "code": "NF-PREF-001", "severity": "error", "exit": 1,
+      "code": "NF-PREF-001",
+      "severity": "error",
+      "exit": 1,
       "message": "本地设置/工作流/策略 schema 非法",
       "fix": "按报告 path 修字段；不静默修复"
     },
     {
-      "code": "NF-PREF-002", "severity": "error", "exit": 3,
+      "code": "NF-PREF-002",
+      "severity": "error",
+      "exit": 3,
       "message": "本地设置值越界（如字号不在 80–200）",
       "fix": "改回允许区间后重试"
     },
     {
-      "code": "NF-CON-001", "severity": "error", "exit": 1,
+      "code": "NF-CON-001",
+      "severity": "error",
+      "exit": 1,
       "message": "合同 IR 非法或编译输入不完整",
       "fix": "按报告 path 修 spec/protocol"
     },
     {
-      "code": "NF-CON-002", "severity": "error", "exit": 1,
+      "code": "NF-CON-002",
+      "severity": "error",
+      "exit": 1,
       "message": "合同不可满足或槽位约束不通过",
       "fix": "按 issues 填槽或改约束"
     },
     {
-      "code": "NF-CON-003", "severity": "error", "exit": 1,
+      "code": "NF-CON-003",
+      "severity": "error",
+      "exit": 1,
       "message": "合同反编译歧义/样本不足",
       "fix": "补样稿或逐条处理歧义清单"
     },
     {
-      "code": "NF-CMP-001", "severity": "error", "exit": 1,
+      "code": "NF-CMP-001",
+      "severity": "error",
+      "exit": 1,
       "message": "片段/组合 schema 非法或块 id 重复",
       "fix": "按报告 path 修 fragment/composition"
     },
     {
-      "code": "NF-CMP-002", "severity": "error", "exit": 1,
+      "code": "NF-CMP-002",
+      "severity": "error",
+      "exit": 1,
       "message": "组合引用缺失/摘要不符/循环依赖",
       "fix": "补齐片段或修 roots/引用"
     },
     {
-      "code": "NF-CMP-003", "severity": "error", "exit": 1,
+      "code": "NF-CMP-003",
+      "severity": "error",
+      "exit": 1,
       "message": "组合渲染占位符/条件无法解析",
       "fix": "检查 values 与模板语法"
     },
     {
-      "code": "NF-PLG-001", "severity": "error", "exit": 1,
+      "code": "NF-PLG-001",
+      "severity": "error",
+      "exit": 1,
       "message": "项目 Pack 锁缺失/版本不符/摘要不符",
       "fix": "重新锁定 Pack，或恢复锁定的版本"
     },
     {
-      "code": "NF-SRC-001", "severity": "error", "exit": 1,
+      "code": "NF-SRC-001",
+      "severity": "error",
+      "exit": 1,
       "message": "来源条目 schema 非法或重复",
       "fix": "按报告 path 修来源 JSON"
     },
     {
-      "code": "NF-SRC-002", "severity": "error", "exit": 1,
+      "code": "NF-SRC-002",
+      "severity": "error",
+      "exit": 1,
       "message": "来源链断裂/摘要不符",
       "fix": "按断点重放或重建来源链"
     },
     {
-      "code": "NF-MAC-001", "severity": "error", "exit": 1,
+      "code": "NF-MAC-001",
+      "severity": "error",
+      "exit": 1,
       "message": "宏 schema 非法/步骤 id 重复/动作未知",
       "fix": "按报告 path 修宏"
     },
     {
-      "code": "NF-MAC-002", "severity": "error", "exit": 1,
+      "code": "NF-MAC-002",
+      "severity": "error",
+      "exit": 1,
       "message": "宏回放失败/某步无法执行",
       "fix": "看失败步骤并只重放该步"
     },
     {
-      "code": "NF-AI-001", "severity": "error", "exit": 1,
+      "code": "NF-AI-001",
+      "severity": "error",
+      "exit": 1,
       "message": "AI 运行记录 schema 非法/状态未知",
       "fix": "按报告 path 修 nf-ai-run"
     },
     {
-      "code": "NF-AI-002", "severity": "error", "exit": 3,
+      "code": "NF-AI-002",
+      "severity": "error",
+      "exit": 3,
       "message": "AI 记录出现密钥/token/authorization 字段",
       "fix": "删除密钥字段；密钥只属于 CCOS"
     },
     {
-      "code": "NF-AI-003", "severity": "error", "exit": 1,
+      "code": "NF-AI-003",
+      "severity": "error",
+      "exit": 1,
       "message": "提示词编译失败：spec 非法、槽位缺失、素材含绝对路径/密钥或 bundle 超限",
       "fix": "请按报告 path 修正 spec/inputs；素材只放相对路径与普通文本，bundle 超限请缩小素材后重试"
     },
     {
-      "code": "NF-AI-004", "severity": "error", "exit": 1,
+      "code": "NF-AI-004",
+      "severity": "error",
+      "exit": 1,
       "message": "inputs 引用了 spec.slots 中不存在的槽位",
       "fix": "请删除未知 inputs key，或先在 spec.slots 登记该槽位后重新编译"
     },
     {
-      "code": "NF-STY-001", "severity": "error", "exit": 1,
+      "code": "NF-STY-001",
+      "severity": "error",
+      "exit": 1,
       "message": "样式模板 schema 非法/缺 styles",
       "fix": "重新抽取或按报告修 JSON"
     },
     {
-      "code": "NF-STY-002", "severity": "error", "exit": 1,
+      "code": "NF-STY-002",
+      "severity": "error",
+      "exit": 1,
       "message": "样式模板匹配失败/未识别样式",
       "fix": "改用 DOCX 样式参考，逐条处理未映射"
     },
     {
-      "code": "NF-LIC-001", "severity": "error", "exit": 1,
+      "code": "NF-LIC-001",
+      "severity": "error",
+      "exit": 1,
       "message": "离线授权码格式非法或验签失败",
       "fix": "核对码是否完整复制（NF1.xxx.yyy）；确认购买渠道为官网/官方店铺；换码走 issue_license 重签"
     },
     {
-      "code": "NF-LIC-002", "severity": "error", "exit": 1,
+      "code": "NF-LIC-002",
+      "severity": "error",
+      "exit": 1,
       "message": "离线授权码与当前大版本不符",
       "fix": "买断按大版本：跨大版本需签发新码（官方承诺 5 折），不要手工改 payload"
     },
     {
-      "code": "NF-AI-005", "severity": "error", "exit": 4,
+      "code": "NF-AI-005",
+      "severity": "error",
+      "exit": 4,
       "message": "AI 建议不可用（离线或未配置模型）",
       "fix": "配置在线模型；或改用离线规则动作（摘要/精简/润色/改写）"
     },
     {
-      "code": "NF-JOB-001", "severity": "error", "exit": 2,
+      "code": "NF-JOB-001",
+      "severity": "error",
+      "exit": 2,
       "message": "任务执行失败",
       "fix": "查看任务 error 字段，修复输入后重试该 job"
+    },
+    {
+      "code": "NF-AG-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "计划 schema 不合法",
+      "fix": "使用 nf-agent-plan/1"
+    },
+    {
+      "code": "NF-AG-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "计划没有步骤",
+      "fix": "至少一个步骤"
+    },
+    {
+      "code": "NF-AG-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "步骤数超过预算",
+      "fix": "提高 max_steps 或减少步骤"
+    },
+    {
+      "code": "NF-AG-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "步骤 effect 缺失或未知",
+      "fix": "改用 read/write/network"
+    },
+    {
+      "code": "NF-AG-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "高风险步骤被拒绝",
+      "fix": "R3/R4 不在 v1 执行范围"
+    },
+    {
+      "code": "NF-AG-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "步骤超出权限范围",
+      "fix": "在 permissions.scopes 内声明所需 scope"
     }
   ]
 }
