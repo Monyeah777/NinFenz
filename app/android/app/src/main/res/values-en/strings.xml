@@ -2490,4 +2490,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="agent_impact_draft">Impact: draft %1$s</string>
     <string name="agent_impact_asset">Impact: asset %1$s</string>
     <string name="agent_memory_line">Memory: %1$s</string>
+    <string name="settings_agent_tools">Agent tool permissions (Custom)</string>
+    <string name="settings_agent_tool_cycle">Cycle</string>
 </resources>

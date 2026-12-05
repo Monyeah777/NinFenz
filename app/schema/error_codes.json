@@ -1037,6 +1037,20 @@
       "exit": 1,
       "message": "槽位内容不匹配约束",
       "fix": "按约束格式重写"
+    },
+    {
+      "code": "NF-AG-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "模型日预算已暂停",
+      "fix": "调高预算或明天再试"
+    },
+    {
+      "code": "NF-AG-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "输入超过模型单次上限",
+      "fix": "缩短选区或调高单次上限"
     }
   ]
 }

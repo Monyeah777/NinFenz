@@ -2486,4 +2486,6 @@
     <string name="agent_impact_draft">影响：草稿 %1$s</string>
     <string name="agent_impact_asset">影响：素材 %1$s</string>
     <string name="agent_memory_line">记忆：%1$s</string>
+    <string name="settings_agent_tools">Agent 工具权限（Custom）</string>
+    <string name="settings_agent_tool_cycle">切换</string>
 </resources>

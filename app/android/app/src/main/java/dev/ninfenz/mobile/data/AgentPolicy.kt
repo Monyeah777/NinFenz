@@ -25,7 +25,11 @@ data class AgentStepDecision(
 
 object AgentPolicy {
 
-    fun validate(plan: JsonObject, approvals: Map<String, AgentApprovalKind> = emptyMap()): List<AgentIssue> {
+    fun validate(
+        plan: JsonObject,
+        approvals: Map<String, AgentApprovalKind> = emptyMap(),
+        overrides: Map<String, AgentDecision> = emptyMap()
+    ): List<AgentIssue> {
         val issues = mutableListOf<AgentIssue>()
         if (plan.text("schema") != "nf-agent-plan/1") {
             issues += AgentIssue("NF-AG-001", "schema 不是 nf-agent-plan/1")
@@ -39,7 +43,7 @@ object AgentPolicy {
         }
         steps.forEach { element ->
             val step = element as? JsonObject ?: return@forEach
-            checkStep(step, plan, approvals)?.let { issues += it }
+            checkStep(step, plan, approvals, overrides)?.let { issues += it }
         }
         return issues
     }
@@ -48,7 +52,8 @@ object AgentPolicy {
     fun checkStep(
         step: JsonObject,
         plan: JsonObject,
-        approvals: Map<String, AgentApprovalKind> = emptyMap()
+        approvals: Map<String, AgentApprovalKind> = emptyMap(),
+        overrides: Map<String, AgentDecision> = emptyMap()
     ): AgentIssue? {
         val id = step.text("id") ?: "?"
         val toolId = step.text("tool") ?: return AgentIssue("NF-AG-004", "步骤缺 tool", id)
@@ -56,7 +61,7 @@ object AgentPolicy {
             ?: return AgentIssue("NF-AG-007", "未知工具：$toolId", id)
         val scopes = scopesOf(plan)
         val profile = profileOf(plan)
-        val decision = AgentCapabilities.decision(tool, scopes, profile, approvals)
+        val decision = AgentCapabilities.decision(tool, scopes, profile, approvals, overrides)
         return when (decision) {
             AgentDecision.ALLOW, AgentDecision.ASK -> null
             AgentDecision.DENY -> {
@@ -71,12 +76,17 @@ object AgentPolicy {
     }
 
     /** 计划里需要用户审批的步骤（含超 scope 的写/网络、R2+、不可逆）。 */
-    fun approvals(plan: JsonObject, approvals: Map<String, AgentApprovalKind> = emptyMap()): List<String> =
-        decisions(plan, approvals).filter { it.decision == AgentDecision.ASK }.map { it.id }
+    fun approvals(
+        plan: JsonObject,
+        approvals: Map<String, AgentApprovalKind> = emptyMap(),
+        overrides: Map<String, AgentDecision> = emptyMap()
+    ): List<String> = decisions(plan, approvals, overrides)
+        .filter { it.decision == AgentDecision.ASK }.map { it.id }
 
     fun decisions(
         plan: JsonObject,
-        approvals: Map<String, AgentApprovalKind> = emptyMap()
+        approvals: Map<String, AgentApprovalKind> = emptyMap(),
+        overrides: Map<String, AgentDecision> = emptyMap()
     ): List<AgentStepDecision> {
         val scopes = scopesOf(plan)
         val profile = profileOf(plan)
@@ -86,7 +96,7 @@ object AgentPolicy {
             val toolId = step.text("tool").orEmpty()
             val tool = AgentToolRegistry.find(toolId)
                 ?: return@mapNotNull AgentStepDecision(id, toolId, AgentDecision.DENY, "未知工具")
-            val decision = AgentCapabilities.decision(tool, scopes, profile, approvals)
+            val decision = AgentCapabilities.decision(tool, scopes, profile, approvals, overrides)
             AgentStepDecision(id, toolId, decision, reasonFor(tool, scopes, profile, approvals))
         }
     }

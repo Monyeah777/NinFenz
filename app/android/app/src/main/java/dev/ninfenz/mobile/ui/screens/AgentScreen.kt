@@ -21,9 +21,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.BuildConfig
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.core.Core
 import dev.ninfenz.mobile.data.AgentApprovalKind
@@ -74,16 +76,44 @@ internal fun AgentScreen(
     onBack: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val aiPrefs = remember {
+        context.getSharedPreferences(dev.ninfenz.mobile.data.AiStore.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+    }
+    val aiStore = remember { dev.ninfenz.mobile.data.AiStore(aiPrefs) }
+    val aiLedger = remember { dev.ninfenz.mobile.data.AiBudgetLedger(aiPrefs) }
+    val agentAi = remember {
+        val models = aiStore.models()
+        if (!BuildConfig.NF_AI_ENABLED || models.none { it.isConfigured }) {
+            null
+        } else {
+            val router = dev.ninfenz.mobile.data.AiRouter(
+                pool = models,
+                routes = aiStore.routes(models),
+                budget = aiStore.budget(),
+                ledger = aiLedger,
+                chat = { model, messages -> dev.ninfenz.mobile.data.AiClient().chat(model.toConfig(), messages) }
+            )
+            object : dev.ninfenz.mobile.data.AgentAi {
+                override suspend fun complete(
+                    task: dev.ninfenz.mobile.data.AiTask,
+                    messages: List<dev.ninfenz.mobile.data.AiMessage>
+                ) = router.send(task, messages)
+            }
+        }
+    }
     val drafts = remember { DraftStore(filesDir) }
     val catalog = remember { DraftCatalog(filesDir) }
     val assets = remember { AssetStore(filesDir) }
     val memoryLine = remember { dev.ninfenz.mobile.data.AgentMemory(filesDir).summary() }
+    val overridesStore = remember { dev.ninfenz.mobile.data.AgentToolOverrides(filesDir) }
+    val overrides = remember { overridesStore.load() }
     val approvalStore = remember { AgentApprovalStore(filesDir) }
     val ledger = remember {
         AgentApprovalLedger({ System.currentTimeMillis() }).also { approvalStore.restoreInto(it) }
     }
     val tasks = remember { AgentTaskStore(filesDir) }
-    val host = remember { AgentToolHostImpl(drafts, Core.bridge, File(filesDir, "exports/agent")) }
+    val host = remember(agentAi) { AgentToolHostImpl(drafts, Core.bridge, File(filesDir, "exports/agent"), agentAi) }
     val bridge = Core.bridge
     val cancelFlag = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     val runner = remember {
@@ -182,6 +212,7 @@ internal fun AgentScreen(
                         profile = AgentPolicy.profileOf(plan),
                         scopes = AgentPolicy.scopesOf(plan),
                         approvals = approvals,
+                        overrides = overrides,
                         resumeFrom = resumeFrom,
                         stopAfterStep = stopAfter,
                         snapshot = snap
@@ -258,7 +289,7 @@ internal fun AgentScreen(
                             mode = candidate
                             session.plan?.let { current ->
                                 val edited = applyMode(current, candidate)
-                                session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active()))
+                                session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active(), overrides))
                             }
                         },
                         label = { Text(candidate) },
@@ -280,7 +311,7 @@ internal fun AgentScreen(
                                 is AgentPlannerOutcome.Plan -> {
                                     val plan = applyMode(planned.plan, mode)
                                     snapshot = capture(plan)
-                                    session = AgentSession.planned(plan, AgentPolicy.decisions(plan, ledger.active()))
+                                    session = AgentSession.planned(plan, AgentPolicy.decisions(plan, ledger.active(), overrides))
                                 }
                             }
                             busy = false
@@ -391,7 +422,7 @@ internal fun AgentScreen(
                     val decision = decisions[id]?.decision?.name?.lowercase() ?: "allow"
                     fun applyEdited(edited: JsonObject?) {
                         if (edited != null) {
-                            session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active()))
+                            session = AgentSession.planned(edited, AgentPolicy.decisions(edited, ledger.active(), overrides))
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {

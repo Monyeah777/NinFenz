@@ -14,7 +14,9 @@ data class AgentRunRequest(
     val resumeFrom: Int = 0,
     val stopAfterStep: Int? = null,
     val maxSteps: Int? = null,
-    val snapshot: Map<String, JsonObject> = emptyMap()
+    val snapshot: Map<String, JsonObject> = emptyMap(),
+    /** Custom 模式逐工具覆盖（用户设置）；默认空。 */
+    val overrides: Map<String, AgentDecision> = emptyMap()
 ) {
     companion object {
         fun of(plan: JsonObject): AgentRunRequest = AgentRunRequest(
@@ -83,7 +85,7 @@ class AgentRunner(
         val trace = AgentTraceV2(digestPlan(plan))
         trace.planCreated("profile=${request.profile}")
 
-        val issues = AgentPolicy.validate(plan, request.approvals)
+        val issues = AgentPolicy.validate(plan, request.approvals, request.overrides)
         if (issues.isNotEmpty()) {
             val first = issues.first()
             trace.error("${first.code}: ${first.message}", now())
@@ -119,7 +121,7 @@ class AgentRunner(
             val tool = AgentToolRegistry.find(toolId)
                 ?: return AgentRunOutcome.Failed(trace.toJson(), index, "NF-AG-007", "未知工具：$toolId")
 
-            when (AgentCapabilities.decision(tool, request.scopes, request.profile, request.approvals)) {
+            when (AgentCapabilities.decision(tool, request.scopes, request.profile, request.approvals, request.overrides)) {
                 AgentDecision.DENY -> {
                     val message = "工具 $toolId 被策略拒绝"
                     trace.error(message, now())

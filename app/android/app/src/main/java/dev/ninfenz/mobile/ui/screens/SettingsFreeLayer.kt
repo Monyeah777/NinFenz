@@ -158,6 +158,25 @@ fun SettingsFreeLayer(
             },
             modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_trace")
         ) { Text(stringResource(R.string.agent_trace_title)) }
+        Text(stringResource(R.string.settings_agent_tools), style = NfType.sectionTitle)
+        val overridesStore = remember { dev.ninfenz.mobile.data.AgentToolOverrides(context.filesDir) }
+        var agentOverrides by remember { mutableStateOf(overridesStore.load()) }
+        dev.ninfenz.mobile.data.AgentToolRegistry.TOOLS.filter { it.effect != "read" }.forEach { agentTool ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    agentTool.id + " · " + (agentOverrides[agentTool.id]?.name?.lowercase() ?: agentTool.default),
+                    style = NfType.meta,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(
+                    onClick = { agentOverrides = overridesStore.set(agentTool.id, cycleAgentDecision(agentOverrides[agentTool.id])) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_tool_${agentTool.id}")
+                ) { Text(stringResource(R.string.settings_agent_tool_cycle)) }
+            }
+        }
         if (showAgentPlan) {
             AgentPlanDialog(
                 onDismiss = { showAgentPlan = false },
@@ -410,3 +429,11 @@ private fun languageLabel(language: LanguageMode): String = when (language) {
     LanguageMode.EN -> stringResource(R.string.settings_language_en)
     LanguageMode.PSEUDO -> stringResource(R.string.settings_language_pseudo)
 }
+
+private fun cycleAgentDecision(current: dev.ninfenz.mobile.data.AgentDecision?): dev.ninfenz.mobile.data.AgentDecision =
+    when (current) {
+        null -> dev.ninfenz.mobile.data.AgentDecision.ALLOW
+        dev.ninfenz.mobile.data.AgentDecision.ALLOW -> dev.ninfenz.mobile.data.AgentDecision.ASK
+        dev.ninfenz.mobile.data.AgentDecision.ASK -> dev.ninfenz.mobile.data.AgentDecision.DENY
+        dev.ninfenz.mobile.data.AgentDecision.DENY -> dev.ninfenz.mobile.data.AgentDecision.ALLOW
+    }
