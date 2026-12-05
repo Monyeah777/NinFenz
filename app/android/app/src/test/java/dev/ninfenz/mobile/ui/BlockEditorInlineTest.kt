@@ -7,7 +7,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.TextRange
 import dev.ninfenz.mobile.data.EditorSaveState
 import dev.ninfenz.mobile.data.EditorState
@@ -45,7 +48,9 @@ class BlockEditorInlineTest {
         value: String = "第一段",
         onChangeType: (String, String) -> Unit = { _, _ -> },
         onSetLevel: (String, Int) -> Unit = { _, _ -> },
-        onPasteBlocks: (String, List<dev.ninfenz.mobile.data.PastedBlock>) -> Unit = { _, _ -> }
+        onPasteBlocks: (String, List<dev.ninfenz.mobile.data.PastedBlock>) -> Unit = { _, _ -> },
+        onInsert: (String, Int) -> Unit = { _, _ -> },
+        onDelete: (String) -> Unit = {}
     ): () -> EditorState {
         var current by mutableStateOf(
             EditorState(
@@ -62,8 +67,8 @@ class BlockEditorInlineTest {
                     onBack = {},
                     onUndo = {},
                     onRedo = {},
-                    onInsert = { _, _ -> },
-                    onDelete = {},
+                    onInsert = onInsert,
+                    onDelete = onDelete,
                     onMove = { _, _ -> },
                     onChangeType = { id, next ->
                         onChangeType(id, next)
@@ -175,4 +180,20 @@ class BlockEditorInlineTest {
         assertEquals(2, captured.size)
         assertEquals("第一段", captured[0].text)
     }
+
+    @Test
+    fun enterAtBlockEndInsertsParagraphBelow() {
+        val inserts = mutableListOf<Pair<String, Int>>()
+        render(
+            type = "paragraph",
+            value = "正文",
+            onInsert = { type, index -> inserts += type to index }
+        )
+        compose.onNodeWithTag("block_text_b_01").performClick()
+        compose.onNodeWithTag("block_text_b_01").performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        assertEquals(listOf("paragraph" to 1), inserts)
+    }
+
+
 }

@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -561,6 +562,27 @@ private fun BlockRow(
                         .testTag("block_text_$id")
                         .onFocusChanged { focus ->
                             if (focus.isFocused) onBeginEdit(id) else onEndEdit()
+                        }
+                        .onPreviewKeyEvent { event ->
+                            val native = event.nativeKeyEvent
+                            if (native.action != android.view.KeyEvent.ACTION_DOWN) {
+                                return@onPreviewKeyEvent false
+                            }
+                            when (native.keyCode) {
+                                android.view.KeyEvent.KEYCODE_ENTER -> {
+                                    if (type != "code" && fieldValue.selection.collapsed &&
+                                        fieldValue.selection.start == fieldValue.text.length
+                                    ) {
+                                        // A4 回车分块：末尾回车 → 下方新段落，不吞进同块。
+                                        onInsert("paragraph", index + 1)
+                                        true
+                                    } else {
+                                        false
+                                    }
+                                }
+
+                                else -> false
+                            }
                         },
                     textStyle = styleFor(type),
                     placeholder = hint?.let { { Text(it) } },
