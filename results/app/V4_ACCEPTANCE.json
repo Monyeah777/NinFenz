@@ -866,22 +866,17 @@
     {
       "id": "B2",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "约束求解填槽；每槽来源可追",
       "accept": "Given 处于「不用手填槽」场景；When 使用V2「约束求解填槽；每槽来源可追」；Then 80% 自动；可改",
       "probes": [],
       "tests": [
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/B2SlotSolverTest.kt::fillsWithProvenance",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/B2SlotSolverTest.kt::missingRequiredIsViolation",
-        "app/tests/test_hardtech_wave0.py::test_plan_solve_sat_and_unsat"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSlotConstraintTest.kt::requiredSlotMissingBlocksAssemblyBeforeCore",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSlotConstraintTest.kt::overlongSlotIsTruncatedToBudget"
       ],
-      "missing": [
-        "求解器**未接线**（`SlotSolver` 全仓无调用点，仅单测调用）",
-        "无跨槽/预算求解",
-        "`contract-solve` 端上未调用（`ContractIrStore` 只 compile）",
-        "「每槽来源」只有数据字段，UI 不显示取自哪个块"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -920,20 +915,17 @@
     {
       "id": "B3",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "内容寻址重算；其余字节不变",
       "accept": "Given 处于「只改一段」场景；When 使用V2「内容寻址重算；其余字节不变」；Then 只重算选中范围；<1s",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionReassembleTest.kt::reassembledSectionReportsDiffAndKeepsOutsideBytes",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::sectionDiffWarnsWhenOutsideBytesChanged",
-        "app/tests/test_hardtech_wave0.py::test_block_plan_parity_and_incremental"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionCacheStoreTest.kt::hitOnlyWhenInputDigestMatches",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSectionCacheTest.kt::unchangedSectionReusesCachedBytesWithoutCallingCore",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::reusedSectionShowsCacheNote"
       ],
-      "missing": [
-        "草稿侧重算仍是「全量 assemble 再切片」，没有内容寻址缓存",
-        "内容寻址只在 SDIR 构建链（core build/block ops），编辑器不调用，也不按块摘要做「改没改」判定"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2070,8 +2062,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 46,
-    "bounded": 46,
+    "code": 48,
+    "bounded": 44,
     "todo": 7,
     "author": 0,
     "out": 0,

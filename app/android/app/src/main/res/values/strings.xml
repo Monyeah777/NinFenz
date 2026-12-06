@@ -2125,6 +2125,7 @@
     <string name="assembly_section_recompute">只重算这节：%1$s</string>
     <string name="assembly_section_lock">锁定</string>
     <string name="assembly_section_unlock">解锁</string>
+    <string name="assembly_section_reused">内容未变，已复用上次结果（未重算）</string>
     <string name="assembly_section_locked_note">已锁定 %1$d 节：锁定节不参与重算，保护手改成品的字节</string>
     <string name="assembly_section_stale_hint">其余 %1$d 节沿用上次结果；改动下游建议复验</string>
 

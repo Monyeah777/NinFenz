@@ -60,6 +60,7 @@ internal fun AssemblyPane(
     sectionResult: String? = null,
     sectionDiff: List<dev.ninfenz.mobile.data.DiffSegment> = emptyList(),
     sectionOutsideUnchanged: Boolean = true,
+    sectionReused: Boolean = false,
     lockedSections: Set<String> = emptySet(),
     onToggleSectionLock: (String) -> Unit = {},
     sectionStaleHint: String? = null,
@@ -142,6 +143,14 @@ internal fun AssemblyPane(
                 stringResource(R.string.assembly_section_locked_note, lockedSections.size),
                 style = NfType.meta,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (sectionReused) {
+            Text(
+                stringResource(R.string.assembly_section_reused),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("section_reused")
             )
         }
         if (sectionDiff.isNotEmpty()) {

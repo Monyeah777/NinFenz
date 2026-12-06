@@ -120,7 +120,8 @@ internal fun NfEditorDetail(
             recovery = EditorRecoveryStore(host.context.filesDir),
             scope = scope,
             commandLog = dev.ninfenz.mobile.data.DraftCommandLog(host.context.filesDir),
-            locks = dev.ninfenz.mobile.data.SectionLockStore(host.context.filesDir)
+            locks = dev.ninfenz.mobile.data.SectionLockStore(host.context.filesDir),
+            sectionCache = dev.ninfenz.mobile.data.SectionCacheStore(host.context.filesDir)
         ).also { it.open(draftId) }
     }
     DisposableEffect(session) {
@@ -1229,6 +1230,7 @@ internal fun NfEditorDetail(
                     sectionResult = sectionRecompute?.markdown,
                     sectionDiff = sectionRecompute?.diff.orEmpty(),
                     sectionOutsideUnchanged = sectionRecompute?.outsideUnchanged ?: true,
+                    sectionReused = sectionRecompute?.reused ?: false,
                     lockedSections = lockedSections,
                     onToggleSectionLock = { sectionId ->
                         lockedSections = session.toggleSectionLock(sectionId)

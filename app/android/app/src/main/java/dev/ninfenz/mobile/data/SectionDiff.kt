@@ -12,7 +12,9 @@ data class SectionRecompute(
     val before: String?,
     val after: String?,
     val diff: List<DiffSegment>,
-    val outsideUnchanged: Boolean
+    val outsideUnchanged: Boolean,
+    /** B3 V2：本次是否直接复用内容寻址缓存（未调 core）。 */
+    val reused: Boolean = false
 )
 
 object SectionDiff {

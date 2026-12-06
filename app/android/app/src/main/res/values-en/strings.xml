@@ -2128,6 +2128,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_section_recompute">Recompute section: %1$s</string>
     <string name="assembly_section_lock">Lock</string>
     <string name="assembly_section_unlock">Unlock</string>
+    <string name="assembly_section_reused">Unchanged content: reused the last result (no recompute)</string>
     <string name="assembly_section_locked_note">%1$d section(s) locked: locked sections are never recomputed</string>
     <string name="assembly_section_stale_hint">%1$d downstream section(s) keep the last result; recheck them after this edit</string>
 

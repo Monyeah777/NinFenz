@@ -91,6 +91,25 @@ class AssemblyPaneTest {
     }
 
     @Test
+    fun reusedSectionShowsCacheNote() {
+        compose.setContent {
+            NfTheme {
+                AssemblyPane(
+                    markdown = "# 成品",
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = {},
+                    onExport = {},
+                    sectionReused = true
+                )
+            }
+        }
+        compose.onNodeWithTag("section_reused").assertIsDisplayed()
+        compose.onNodeWithText("内容未变，已复用上次结果（未重算）").assertIsDisplayed()
+    }
+
+    @Test
     fun sectionDiffWarnsWhenOutsideBytesChanged() {
         compose.setContent {
             NfTheme {

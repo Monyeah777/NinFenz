@@ -106,7 +106,9 @@ class DraftEditorSession(
     /** A4 命令日志：每次块变更追加一条（默认关闭，NfEditor 注入）。 */
     private val commandLog: DraftCommandLog? = null,
     /** B3 V1 节锁定：锁住的节不参与「只重算这节」。 */
-    private val locks: SectionLockStore? = null
+    private val locks: SectionLockStore? = null,
+    /** B3 V2 内容寻址缓存：键没变就复用上次成品（不调 core）。 */
+    private val sectionCache: SectionCacheStore? = null
 ) {
     private val _state = MutableStateFlow<EditorState?>(null)
     val state: StateFlow<EditorState?> = _state.asStateFlow()
@@ -291,9 +293,14 @@ class DraftEditorSession(
 
     /** 装配当前草稿为 Markdown；返回 (markdown, 错误文案)。 */
     suspend fun assemblePreview(slotValues: Map<String, String>? = null): Pair<String?, String?> = try {
-        val result = store.assemble(draft, slotValues)
-        val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull
-        if (markdown.isNullOrBlank()) Pair(null, "成品为空") else Pair(markdown, null)
+        val (effective, slotIssue) = resolveSlotInputs(slotValues)
+        if (slotIssue != null) {
+            Pair(null, slotIssue)
+        } else {
+            val result = store.assemble(draft, effective)
+            val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull
+            if (markdown.isNullOrBlank()) Pair(null, "成品为空") else Pair(markdown, null)
+        }
     } catch (t: Throwable) {
         Pair(null, t.message ?: t.javaClass.simpleName)
     }
@@ -782,7 +789,7 @@ class DraftEditorSession(
     /** B2：草稿投影成 spec 后跑 zero-slice，得到自动填槽结果。 */
     /** 最近一次填槽用的 spec（B2 槽位冲突提示要用 spec 的 required/budget）。 */
     var lastSlotSpec: JsonObject? = null
-        private set
+        internal set
 
     suspend fun autoFillSlots(): Pair<SlotFillResult?, String?> = try {
         val spec = store.draftToSpec(draft)
@@ -819,6 +826,35 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
+    /**
+     * B2 V2：把输入过一遍 slot 约束（required/max_chars）。只校验调用方明确给了输入的槽位；
+     * 返回 (生效输入, 错误文案)。没有 spec 时原样返回，不凭空加约束。
+     */
+    private fun resolveSlotInputs(slotValues: Map<String, String>?): Pair<Map<String, String>?, String?> {
+        if (slotValues == null) return null to null
+        val spec = lastSlotSpec ?: return slotValues to null
+        val slots = spec["slots"] as? JsonArray ?: return slotValues to null
+        val ids = mutableListOf<String>()
+        val constraints = mutableListOf<SlotConstraint>()
+        for (element in slots) {
+            val obj = element as? JsonObject ?: continue
+            val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: continue
+            ids += id
+            val required = obj["required"]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: false
+            val max = (obj["budget"] as? JsonObject)
+                ?.get("max_chars")?.jsonPrimitive?.contentOrNull?.toIntOrNull()
+            constraints += SlotConstraint(id, required, max, null)
+        }
+        if (ids.isEmpty()) return slotValues to null
+        val solved = SlotSolver.solve(ids, constraints, slotValues)
+        // NF-SLOT-002 是「超长」：求解器已截断，可以带着截断值继续；必填/模式不满足则挡下。
+        val blocking = solved.violations.filter { it.code != "NF-SLOT-002" }
+        if (blocking.isNotEmpty()) {
+            return null to blocking.joinToString("；") { it.message }
+        }
+        return solved.fills.associate { it.id to it.value } to null
+    }
+
     /** B3 V1：当前草稿被锁定的节（UI 逐行显示锁状态）。 */
     fun lockedSections(): Set<String> = locks?.load(draftId) ?: emptySet()
 
@@ -838,6 +874,40 @@ class DraftEditorSession(
         if (locks?.load(draftId)?.contains(sectionId) == true) {
             Pair(null, "本节已锁定：先解锁再重算（锁定用于保护手改过的成品）")
         } else try {
+        // B3 V2：先按「节源块 + 槽位输入」算内容摘要；同摘要直接复用上次结果（不调 core）。
+        // 没有大纲（源块未知）时不启用缓存，宁可重算也不猜。
+        val ordinal = sectionId.substringAfterLast('-').toIntOrNull()?.minus(1)
+        val outlineItem = ordinal?.let { outlineItems.getOrNull(it) }
+        val sourceBlocks = outlineItem?.let { item ->
+            val byId = blockListOf(draft).associateBy { it.blockId() }
+            item.blockIds.mapNotNull { byId[it] }
+        }.orEmpty()
+        val (effectiveSlots, slotIssue) = resolveSlotInputs(slotValues)
+        if (slotIssue != null) error(slotIssue)
+        val cacheKey = if (sourceBlocks.isNotEmpty()) {
+            SectionCacheStore.digestOf(sectionId, sourceBlocks, effectiveSlots ?: emptyMap())
+        } else {
+            null
+        }
+        if (cacheKey != null) {
+            sectionCache?.get(draftId, sectionId, cacheKey)?.let { hit ->
+                return Pair(
+                    SectionRecompute(
+                        markdown = hit.markdown,
+                        before = hit.before,
+                        after = hit.after,
+                        diff = if (hit.before != null && hit.after != null) {
+                            SectionDiff.lineDiff(hit.before, hit.after)
+                        } else {
+                            emptyList()
+                        },
+                        outsideUnchanged = hit.outsideUnchanged,
+                        reused = true
+                    ),
+                    null
+                )
+            }
+        }
         val assembled = store.assemble(draft, slotValues)
         val plan = assembled["plan"] as? JsonObject ?: error("装配缺 plan")
         val spec = assembled["spec"] as? JsonObject ?: error("装配缺 spec")
@@ -857,18 +927,26 @@ class DraftEditorSession(
             .map { it.text() }
         val inputs = slotIds.mapIndexed { index, id -> id to (texts.getOrNull(index) ?: "") }
             .toMap()
-            .plus(slotValues ?: emptyMap())
+            .plus(effectiveSlots ?: emptyMap())
         val result = store.assembleBlock(plan, spec, inputs, base, sectionId)
         val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull ?: error("装配缺 markdown")
         val beforeText = MarkdownSection.slice(base, heading, level)
         val afterText = MarkdownSection.slice(markdown, heading, level)
+        val outside = MarkdownSection.outsideEqual(base, markdown, heading, level)
+        // 只在「节外字节确实没变」时写缓存：缓存复用的前提是其余字节可信。
+        if (outside && cacheKey != null) {
+            sectionCache?.put(
+                draftId, sectionId,
+                SectionCacheStore.Entry(cacheKey, markdown, beforeText, afterText, true)
+            )
+        }
         Pair(
             SectionRecompute(
                 markdown = markdown,
                 before = beforeText,
                 after = afterText,
                 diff = SectionDiff.lineDiff(beforeText.orEmpty(), afterText.orEmpty()),
-                outsideUnchanged = MarkdownSection.outsideEqual(base, markdown, heading, level)
+                outsideUnchanged = outside
             ),
             null
         )
