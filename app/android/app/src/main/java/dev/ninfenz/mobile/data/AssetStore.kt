@@ -176,7 +176,14 @@ class AssetStore(private val filesDir: File) {
         val drafts = File(filesDir, "drafts").listFiles { f -> f.isDirectory } ?: return false
         return drafts.any { dir ->
             val f = File(dir, "draft.json")
-            f.isFile && f.readText(Charsets.UTF_8).contains("\"asset_id\":\"$id\"")
+            if (!f.isFile) return@any false
+            runCatching {
+                val draft = kotlinx.serialization.json.Json
+                    .parseToJsonElement(f.readText(Charsets.UTF_8))
+                    .jsonObject
+                AssetReferences.refs(draft.textOrNull("id") ?: dir.name, draft)
+                    .any { it.assetId == id }
+            }.getOrDefault(false)
         }
     }
 
