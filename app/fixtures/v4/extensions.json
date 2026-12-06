@@ -49,7 +49,7 @@
           "author": "网页 URL 抓取按作者「离线优先」政策不做：网页内容经系统分享/剪贴板进入 Inbox 已是正式入口；是否联网抓取需作者决定，agent 不能自行加网络面。"
         },
         "V2": {
-          "status": "bounded",
+          "status": "author",
           "text": "布局感知 PDF/OCR 双通道；自动聚类/来源图谱；离线队列",
           "accept": "Given 处于「灵感/素材随手存，不丢」场景；When 使用V2「布局感知 PDF/OCR 双通道；自动聚类/来源图谱；离线队列」；Then 3 秒开始；杀进程不丢；离线可存",
           "probes": [],
@@ -58,8 +58,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ImportQueueStoreTest.kt::persistsFailuresAndClearsWhenEmpty"
           ],
           "missing": [
-            "**OCR 抽取**：`:feature:ocr` 的图片/PDF 识别依赖设备端 ML，JVM 只能验「未安装时明确报错、不伪造」；抽取质量需 AUTHOR 真机"
-          ]
+            "OCR 抽取质量：需 AUTHOR 真机"
+          ],
+          "author": "聚类/来源图谱/离线队列已实现并有测试；OCR 抽取依赖 :feature:ocr 的设备端 ML，JVM 只能验「未安装时明确报错」，抽取质量需 AUTHOR 真机验收。"
         }
       }
     },
@@ -628,13 +629,15 @@
       "story": "从草稿到成品一步",
       "data": "recipe/plan/assemble",
       "evidence": [
-        "app/core/src/ops/quick.rs",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AssemblyRun.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftEditorSession.kt",
-        "app/tests/test_quick_cli.py",
-        "app/core/src/ops/run.rs",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/RecipeScreen.kt",
         "app/core/src/ops/assemble/assemble.rs",
-        "app/tests/test_run_contract.py",
-        "app/tests/test_content_flow_e2e.py"
+        "app/core/src/ops/quick.rs",
+        "app/core/src/ops/run.rs",
+        "app/tests/test_content_flow_e2e.py",
+        "app/tests/test_quick_cli.py",
+        "app/tests/test_run_contract.py"
       ],
       "levels": {
         "MVP": {
@@ -664,19 +667,15 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "增量装配只重算受影响 step；字节稳定",
           "accept": "Given 处于「从草稿到成品一步」场景；When 使用V2「增量装配只重算受影响 step；字节稳定」；Then 3 分钟出 1 份；失败可退",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/ReproCheckerTest.kt::identicalFilesAreStable",
-            "app/tests/test_run_contract.py::test_resume_in_fresh_process_matches_single_run",
-            "app/tests/test_content_flow_e2e.py::test_end_to_end_chain_is_reproducible"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssemblyRunTest.kt::runWritesRunDirAndReportsSteps",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssemblyRunTest.kt::staleListIsParsedAndRecomputeRequiresExplicitFlag"
           ],
-          "missing": [
-            "增量只在 core 执行器（cli/agent `resume_job` 面），App 装配面每次全量 `assemble`，无「受影响 step 集合」用户可见提示",
-            "stale 语义仅有 Rust 测试，无 JVM/pytest 覆盖"
-          ]
+          "missing": []
         }
       }
     },
@@ -734,6 +733,7 @@
       "story": "只改一段",
       "data": "draft/plan",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AssemblyRun.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftEditorSession.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/SectionCache.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/SectionLocks.kt",
@@ -756,18 +756,16 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "diff；锁定；依赖下游提示；重试",
           "accept": "Given 处于「只改一段」场景；When 使用V1「diff；锁定；依赖下游提示；重试」；Then 只重算选中范围；<1s",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionLockStoreTest.kt::togglesAndPersistsPerDraft",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorLockTest.kt::lockedSectionIsNotRecomputedAndCoreIsNotCalled",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::lockedSectionCanBeToggledAndSkipped"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssemblyRunTest.kt::staleListIsParsedAndRecomputeRequiresExplicitFlag",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssemblyRunTest.kt::parseStaleIgnoresUnrelatedMessages",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSectionCacheTest.kt::unchangedSectionReusesCachedBytesWithoutCallingCore"
           ],
-          "missing": [
-            "下游失效提示目前只按节序估算并提示复验，未接 core `assemble-run` 的 stale 列表"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "code",

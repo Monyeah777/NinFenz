@@ -94,6 +94,8 @@ fun RecipeScreen(
     var fromProjectBusy by remember { mutableStateOf(false) }
     var inductOpen by remember { mutableStateOf(false) }
     var inductSample by remember { mutableStateOf("") }
+    var runNote by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var staleSteps by remember { mutableStateOf<Map<String, List<String>>>(emptyMap()) }
 
     LaunchedEffect(filesDir, installedPacks) {
         if (installedPacks == null) {
@@ -166,6 +168,55 @@ fun RecipeScreen(
                     )
                 }
                 .onFailure { error = it.message ?: it.javaClass.simpleName }
+            busyId = null
+        }
+    }
+
+    suspend fun compilePlan(recipe: RecipeStore.Recipe): JsonObject {
+        val refs = recipe.json["refs"] as? JsonObject
+            ?: throw IllegalStateException(context.getString(R.string.recipe_compile_failed))
+        val packRef = refs["pack"] as? JsonObject
+            ?: throw IllegalStateException(context.getString(R.string.recipe_compile_failed))
+        val packId = J.optString(packRef, "id").orEmpty()
+        val packVersion = J.optString(packRef, "version").orEmpty()
+        val pack = packs.firstOrNull { it.id == packId && it.version == packVersion }
+            ?: throw IllegalStateException(context.getString(R.string.recipe_pack_missing, "$packId@$packVersion"))
+        val artifacts = withContext(Dispatchers.IO) { PackArtifactsLoader.load(pack.dir) }
+        return compiler.compile(recipe.json, artifacts.graph, artifacts.spec)
+    }
+
+    fun runAssembly(recipe: RecipeStore.Recipe, recompute: Boolean) {
+        scope.launch {
+            busyId = recipe.id
+            error = null
+            runCatching {
+                val plan = compilePlan(recipe)
+                val runner = dev.ninfenz.mobile.data.AssemblyRun(filesDir, recipe.id)
+                val outcome = if (recompute) {
+                    runner.resume(plan, recompute = true)
+                } else {
+                    runner.run(plan)
+                }
+                outcome to plan
+            }.onSuccess { (outcome, _) ->
+                if (outcome.ok) {
+                    staleSteps = staleSteps - recipe.id
+                    runNote = runNote + (recipe.id to context.getString(
+                        R.string.recipe_run_ok, outcome.done, outcome.total
+                    ))
+                } else if (outcome.stale.isNotEmpty()) {
+                    staleSteps = staleSteps + (recipe.id to outcome.stale)
+                    runNote = runNote + (recipe.id to context.getString(
+                        R.string.recipe_stale, outcome.stale.joinToString(", ")
+                    ))
+                } else {
+                    runNote = runNote + (recipe.id to context.getString(
+                        R.string.recipe_run_failed, outcome.message.orEmpty()
+                    ))
+                }
+            }.onFailure {
+                error = it.message ?: it.javaClass.simpleName
+            }
             busyId = null
         }
     }
@@ -386,6 +437,22 @@ fun RecipeScreen(
                         status[recipe.id]?.let {
                             Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
                         }
+                        runNote[recipe.id]?.let {
+                            Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        staleSteps[recipe.id]?.takeIf { it.isNotEmpty() }?.let { stale ->
+                            Text(
+                                stringResource(R.string.recipe_stale, stale.joinToString(", ")),
+                                style = NfType.meta,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.testTag("recipe_stale_" + recipe.id)
+                            )
+                            TextButton(
+                                enabled = busyId == null,
+                                onClick = { runAssembly(recipe, recompute = true) },
+                                modifier = Modifier.testTag("recipe_recompute_" + recipe.id)
+                            ) { Text(stringResource(R.string.recipe_recompute)) }
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
@@ -403,6 +470,16 @@ fun RecipeScreen(
                                 enabled = busyId == null,
                                 onClick = { compile(recipe) }
                             ) { Text(stringResource(R.string.recipe_compile)) }
+                            TextButton(
+                                enabled = busyId == null,
+                                onClick = { runAssembly(recipe, recompute = false) },
+                                modifier = Modifier.testTag("recipe_run_" + recipe.id)
+                            ) { Text(stringResource(R.string.recipe_run)) }
+                            TextButton(
+                                enabled = busyId == null,
+                                onClick = { runAssembly(recipe, recompute = true) },
+                                modifier = Modifier.testTag("recipe_resume_" + recipe.id)
+                            ) { Text(stringResource(R.string.recipe_resume)) }
                             TextButton(
                                 enabled = busyId == null,
                                 onClick = {
