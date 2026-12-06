@@ -215,6 +215,39 @@ class DraftEditorSession(
         return true
     }
 
+    /**
+     * A3 V1：套用章节模板——把标题序列追加为 heading 块（正文仍留空，作者来写）。
+     * 进撤销栈；空标题列表返回 0，不改稿。
+     */
+    fun appendChapterSections(titles: List<String>, level: Int = 1): Int {
+        val clean = titles.map { it.trim() }.filter { it.isNotEmpty() }
+        if (clean.isEmpty()) return 0
+        val blocks = blockListOf(draft).toMutableList()
+        clean.forEach { title ->
+            blocks += buildJsonObject {
+                put("id", nextBlockId(blocks))
+                put("type", "heading")
+                put("level", level.coerceIn(1, 6))
+                put("text", title)
+                put("origin", buildJsonObject { put("kind", "human") })
+            }
+        }
+        pushUndo(draft)
+        replaceBlocks(blocks)
+        outlineItems = OutlineOps.parse(draft)
+        outlineDirty = false
+        emit()
+        return clean.size
+    }
+
+    /** 下一条稳定块 id：b_ 后取当前最大数字 +1，避免与已有块撞号。 */
+    private fun nextBlockId(blocks: List<JsonObject>): String {
+        val max = blocks.mapNotNull { block ->
+            Regex("""^b_(\d+)$""").find(block.blockId())?.groupValues?.get(1)?.toIntOrNull()
+        }.maxOrNull() ?: 0
+        return "b_" + (max + 1).toString().padStart(2, '0')
+    }
+
     /** 规则型大纲建议；只进本地，保存后才落盘。返回错误文案（null=成功）。 */
     suspend fun suggestOutline(): String? = try {
         val suggested = store.suggestOutline(draft)

@@ -3,11 +3,14 @@ package dev.ninfenz.mobile.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
 import dev.ninfenz.mobile.data.OutlineCoverage
 import dev.ninfenz.mobile.data.OutlineItem
 import dev.ninfenz.mobile.ui.screens.OutlinePane
 import dev.ninfenz.mobile.ui.theme.NfTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +52,42 @@ class OutlinePaneCoverageTest {
         compose.onNodeWithText("覆盖率：已写 1/2 节（50%）").assertIsDisplayed()
         compose.onNodeWithText("✓ 一").assertIsDisplayed()
         compose.onNodeWithText("○ 二").assertIsDisplayed()
+    }
+
+    @Test
+    fun chapterTemplateMenuSendsTitlesAndLevel() {
+        var applied: Pair<List<String>, Int>? = null
+        compose.setContent {
+            NfTheme {
+                OutlinePane(
+                    items = emptyList(),
+                    dirty = false,
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onApplySuggestion = {},
+                    onSave = {},
+                    onMoveUp = {},
+                    onMoveDown = {},
+                    onRename = { _, _ -> },
+                    onMerge = {},
+                    onSplit = {},
+                    onDelete = {},
+                    chapterTemplates = listOf(
+                        dev.ninfenz.mobile.data.ChapterTemplates.byId("report")!! to
+                            listOf("摘要", "背景", "发现", "建议")
+                    ),
+                    onApplyChapterTemplate = { titles, level -> applied = titles to level }
+                )
+            }
+        }
+        compose.onNodeWithTag("outline_templates").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("章节模板").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("outline_template_report").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(4, applied!!.first.size)
+        assertEquals(1, applied!!.second)
     }
 
     @Test

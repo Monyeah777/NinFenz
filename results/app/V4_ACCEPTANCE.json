@@ -259,19 +259,17 @@
     {
       "id": "A3",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "覆盖率/长度/平衡提示；从素材生成章节；章节模板",
       "accept": "Given 处于「先结构后正文」场景；When 使用V1「覆盖率/长度/平衡提示；从素材生成章节；章节模板」；Then 10 章拖拽不乱；一键应用建议",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/A3OutlineSolverTest.kt::balanceIsZeroForEqualSectionsAndPositiveOtherwise",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineCoverageTest.kt::countsSectionsWithBodyByBlockIds"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ChapterTemplateTest.kt::appendSectionsAddsUniqueHeadingsAndUndoRestores",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::chapterTemplateMenuSendsTitlesAndLevel",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided"
       ],
-      "missing": [
-        "章节模板（Pack module 模板属装配面，不是章节模板）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -591,21 +589,17 @@
     {
       "id": "A9",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "三路合并；冲突图；时间旅行；可重放",
       "accept": "Given 处于「敢改、能回」场景；When 使用V2「三路合并；冲突图；时间旅行；可重放」；Then 任意两版可 diff；恢复不丢当前",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergeTest.kt::mergeCreatesNewDraftAndParsesConflicts",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeResolverTest.kt::takingTheirsReplacesOurs",
-        "app/tests/test_edit_cli.py::test_append_then_replay_roundtrip"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::conflictGraphBuildsBlockToSideNodesAndEdges",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftTimeTravelTest.kt::travelsToCommandSnapshotAndUndoReturns",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMergeReplayTest.kt::replayIsConsistentAfterMergeAndDetectsTampering"
       ],
-      "missing": [
-        "**冲突图**：只有冲突数组，无图/可视化",
-        "**时间旅行**：无时间轴 UI（命令日志只记录，版本只能逐个恢复）",
-        "重放只在 core/CLI，编辑器无入口"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2030,8 +2024,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 72,
-    "bounded": 27,
+    "code": 74,
+    "bounded": 25,
     "todo": 0,
     "author": 0,
     "out": 0,

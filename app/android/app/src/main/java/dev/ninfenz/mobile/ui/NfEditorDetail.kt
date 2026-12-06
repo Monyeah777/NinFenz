@@ -480,8 +480,23 @@ internal fun NfEditorDetail(
                 }
             },
             outlinePane = {
+                val chapterTemplates = remember {
+                    dev.ninfenz.mobile.data.ChapterTemplates.ALL.map { template ->
+                        template to template.titleRes.map { context.getString(it) }
+                    }
+                }
                 OutlinePane(
                     coverage = outlineAnalysis?.coverage,
+                    chapterTemplates = chapterTemplates,
+                    onApplyChapterTemplate = { titles, level ->
+                        val added = session.appendChapterSections(titles, level)
+                        outlineNotice = if (added > 0) {
+                            context.getString(R.string.outline_template_applied, added)
+                        } else {
+                            context.getString(R.string.outline_template_empty)
+                        }
+                        outlineError = null
+                    },
                     balance = outlineAnalysis?.balance, 
                     items = current.outline,
                     dirty = current.outlineDirty,

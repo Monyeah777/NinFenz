@@ -69,8 +69,39 @@ internal fun OutlinePane(
     onDelete: (Int) -> Unit,
     onJump: (String) -> Unit = {},
     coverage: dev.ninfenz.mobile.data.OutlineCoverage? = null,
-    balance: Int? = null
+    balance: Int? = null,
+    chapterTemplates: List<Pair<dev.ninfenz.mobile.data.ChapterTemplate, List<String>>> = emptyList(),
+    onApplyChapterTemplate: ((List<String>, Int) -> Unit)? = null,
 ) {
+    var templateMenu by remember { mutableStateOf(false) }
+    if (templateMenu) {
+        AlertDialog(
+            onDismissRequest = { templateMenu = false },
+            title = { Text(stringResource(R.string.outline_chapter_templates)) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    chapterTemplates.forEach { (template, titles) ->
+                        TextButton(
+                            onClick = {
+                                templateMenu = false
+                                onApplyChapterTemplate?.invoke(titles, template.level)
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .testTag("outline_template_" + template.id)
+                        ) {
+                            Text(
+                                stringResource(template.labelRes) + " · " + titles.joinToString(" / "),
+                                maxLines = 2
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { templateMenu = false }) { Text(stringResource(R.string.action_close)) }
+            }
+        )
+    }
     var renaming by remember { mutableStateOf<Int?>(null) }
     Column(
         modifier = Modifier
@@ -97,6 +128,12 @@ internal fun OutlinePane(
         if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp))
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
+        if (chapterTemplates.isNotEmpty() && onApplyChapterTemplate != null) {
+            TextButton(
+                onClick = { templateMenu = true },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("outline_templates")
+            ) { Text(stringResource(R.string.outline_chapter_templates)) }
+        }
         Text(stringResource(R.string.outline_apply_hint), style = NfType.meta)
         Text(
             stringResource(R.string.outline_summary, items.size, items.sumOf { it.blockIds.size }),
