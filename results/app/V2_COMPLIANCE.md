@@ -42,3 +42,48 @@
 | 桌面 Agent 面 | DONE（只读） | `app/desktop/.../AgentScreen.kt`：计划校验 + 只读执行；写/规划留 Android/CLI |
 
 **结论**：v2 原文的**代码侧条款**已闭环；标 AUTHOR 的三类只能由作者触发/验收，标 BOUNDED 的是写明边界的实现（卡片与结果件同步登记），不冒充“已达标”。
+
+## 逐功能状态表（v4 扩展册机检，2026-12-06）
+
+> 来源：`app/fixtures/v4/extensions.json`；探针 `app/scripts/v4_probes.py`。「code」= 已有实现+测试、尚无行为探针；「author」= 需真机/真实模型/作者口径。
+
+| 模块 | 格数 | done | code | author | author 级 | 卡片 |
+|---|---|---|---|---|---|---|
+| A1 | 3 | 0 | 1 | 2 | V1,V2 | [卡片](production/A1.md) |
+| A2 | 3 | 1 | 2 | 0 | — | [卡片](production/A2.md) |
+| A3 | 3 | 1 | 2 | 0 | — | [卡片](production/A3.md) |
+| A4 | 3 | 1 | 2 | 0 | — | [卡片](production/A4.md) |
+| A5 | 3 | 0 | 2 | 1 | V2 | [卡片](production/A5.md) |
+| A6 | 3 | 0 | 3 | 0 | — | [卡片](production/A6.md) |
+| A7 | 3 | 0 | 2 | 1 | V2 | [卡片](production/A7.md) |
+| A8 | 3 | 0 | 3 | 0 | — | [卡片](production/A8.md) |
+| A9 | 3 | 1 | 2 | 0 | — | [卡片](production/A9.md) |
+| A10 | 3 | 0 | 3 | 0 | — | [卡片](production/A10.md) |
+| A11 | 3 | 0 | 2 | 1 | V2 | [卡片](production/A11.md) |
+| A12 | 3 | 0 | 3 | 0 | — | [卡片](production/A12.md) |
+| B1 | 3 | 1 | 2 | 0 | — | [卡片](production/B1.md) |
+| B2 | 3 | 0 | 3 | 0 | — | [卡片](production/B2.md) |
+| B3 | 3 | 0 | 3 | 0 | — | [卡片](production/B3.md) |
+| B4 | 3 | 1 | 2 | 0 | — | [卡片](production/B4.md) |
+| B5 | 3 | 0 | 3 | 0 | — | [卡片](production/B5.md) |
+| B6 | 3 | 0 | 3 | 0 | — | [卡片](production/B6.md) |
+| B7 | 3 | 1 | 2 | 0 | — | [卡片](production/B7.md) |
+| B8 | 3 | 1 | 2 | 0 | — | [卡片](production/B8.md) |
+| B9 | 3 | 0 | 3 | 0 | — | [卡片](production/B9.md) |
+| B10 | 3 | 2 | 1 | 0 | — | [卡片](production/B10.md) |
+| C1 | 3 | 0 | 3 | 0 | — | [卡片](production/C1.md) |
+| C2 | 3 | 0 | 3 | 0 | — | [卡片](production/C2.md) |
+| C3 | 3 | 0 | 3 | 0 | — | [卡片](production/C3.md) |
+| C4 | 3 | 1 | 2 | 0 | — | [卡片](production/C4.md) |
+| C5 | 3 | 0 | 3 | 0 | — | [卡片](production/C5.md) |
+| C6 | 3 | 0 | 3 | 0 | — | [卡片](production/C6.md) |
+| C7 | 3 | 0 | 3 | 0 | — | [卡片](production/C7.md) |
+| C8 | 3 | 0 | 3 | 0 | — | [卡片](production/C8.md) |
+| C9 | 3 | 0 | 3 | 0 | — | [卡片](production/C9.md) |
+| C10 | 3 | 0 | 3 | 0 | — | [卡片](production/C10.md) |
+| D1 | 3 | 1 | 2 | 0 | — | [卡片](production/D1.md) |
+| D2 | 3 | 1 | 2 | 0 | — | [卡片](production/D2.md) |
+| D3 | 3 | 0 | 2 | 1 | V1 | [卡片](production/D3.md) |
+| D4 | 3 | 1 | 2 | 0 | — | [卡片](production/D4.md) |
+| D5 | 3 | 0 | 2 | 1 | V1 | [卡片](production/D5.md) |
+| D6 | 3 | 1 | 2 | 0 | — | [卡片](production/D6.md) |
