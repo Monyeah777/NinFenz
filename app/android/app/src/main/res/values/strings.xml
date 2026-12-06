@@ -1934,6 +1934,9 @@
     <string name="pro_run_confirm">执行</string>
     <string name="pro_run_cancel">取消</string>
     <string name="pro_run_result">结果</string>
+    <string name="pro_export_result">导出结果</string>
+    <string name="pro_export_result_done">结果已导出：%1$s</string>
+    <string name="pro_export_result_fail">结果导出失败（op 名或内容不可用）</string>
     <string name="pro_run_error">错误</string>
     <string name="quick_recent">最近草稿</string>
     <string name="quick_recent_meta">%1$d 块</string>

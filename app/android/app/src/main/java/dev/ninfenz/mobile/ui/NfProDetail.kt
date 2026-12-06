@@ -106,7 +106,20 @@ internal fun NfProDetail(host: NfShellHost) {
                 androidx.compose.foundation.layout.Column {
                     OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text(stringResource(R.string.pro_run_input)) })
                     if (highRisk) Text(stringResource(R.string.pro_run_risk), color = androidx.compose.material3.MaterialTheme.colorScheme.error)
-                    result?.let { Text(stringResource(R.string.pro_run_result) + "：" + it.take(2000)) }
+                    result?.let { body ->
+                        Text(stringResource(R.string.pro_run_result) + "：" + body.take(2000))
+                        TextButton(onClick = {
+                            scope.launch {
+                                val file = dev.ninfenz.mobile.data.OpResultExporter.export(
+                                    host.context.filesDir, op.name, body, System.currentTimeMillis()
+                                )
+                                host.toast(
+                                    if (file != null) host.context.getString(R.string.pro_export_result_done, file.absolutePath)
+                                    else host.context.getString(R.string.pro_export_result_fail)
+                                )
+                            }
+                        }) { Text(stringResource(R.string.pro_export_result)) }
+                    }
                     error?.let { Text(stringResource(R.string.pro_run_error) + "：" + it) }
                 }
             },
