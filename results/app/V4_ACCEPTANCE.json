@@ -340,20 +340,17 @@
     {
       "id": "A5",
       "level": "MVP",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "选中→改写/续写→diff",
       "accept": "Given 处于「写得更快更好」场景；When 使用MVP「选中→改写/续写→diff」；Then 采纳/拒绝可控；拒绝不落盘",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::selectionModeReplacesOnlySelection",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::selectionSuggestOnlyRewritesTheSlice",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::rejectIsClientOnlyNoCoreCall"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::continueActionAsksForAppendedFullText",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::suggestBuildsSuggestionJsonFromReply"
       ],
-      "missing": [
-        "**续写**：无 AI 续写",
-        "`editor_continue` 与 `DraftEditorSession` 注释里的「续写」只是末尾追加空段落"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2000,8 +1997,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 83,
-    "bounded": 16,
+    "code": 84,
+    "bounded": 15,
     "todo": 0,
     "author": 0,
     "out": 0,

@@ -94,7 +94,7 @@ class RuleSuggestionProviderTest {
 
     @Test
     fun expandAndTranslateAreUnavailable() {
-        listOf(SuggestAction.EXPAND, SuggestAction.TRANSLATE).forEach { action ->
+        listOf(SuggestAction.EXPAND, SuggestAction.TRANSLATE, SuggestAction.CONTINUE).forEach { action ->
             val outcome = RuleSuggestionProvider.suggest(draftJson, block("b_01", "正文。"), action)
             assertTrue(outcome is SuggestOutcome.Unavailable)
             assertEquals("NF-AI-005", (outcome as SuggestOutcome.Unavailable).code)

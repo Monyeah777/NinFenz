@@ -2134,6 +2134,7 @@
     <string name="suggest_polish">润色</string>
     <string name="suggest_rewrite">改写</string>
     <string name="suggest_expand">扩写</string>
+    <string name="suggest_continue">续写</string>
     <string name="suggest_translate">翻译</string>
     <string name="versions_pane">版本</string>
     <string name="versions_hint">保存快照；对比任意两版；恢复前会把当前先存一版，不丢改动。</string>

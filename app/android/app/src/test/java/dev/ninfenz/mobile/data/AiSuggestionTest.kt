@@ -76,6 +76,14 @@ class AiSuggestionTest {
     }
 
     @Test
+    fun continueActionAsksForAppendedFullText() {
+        val user = AiSuggestion.request(SuggestAction.CONTINUE, "灯灭了。")
+            .first { it.role == "user" }.content
+        assertTrue(user, user.contains("continue the text"))
+        assertTrue("续写必须要求回整段（原文+新增）", user.contains("full original text"))
+    }
+
+    @Test
     fun parseToleratesFencesAndProse() {
         val parsed = AiSuggestion.parse(
             "好的：\n```json\n{\"after\": \"alpha beta\", \"rationale\": \"合并\"}\n```\n完成"

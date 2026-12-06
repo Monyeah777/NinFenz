@@ -2137,6 +2137,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="suggest_polish">Polish</string>
     <string name="suggest_rewrite">Rewrite</string>
     <string name="suggest_expand">Expand</string>
+    <string name="suggest_continue">Continue</string>
     <string name="suggest_translate">Translate</string>
     <string name="versions_pane">Versions</string>
     <string name="versions_hint">Save snapshots, diff any two, and restore safely (current is saved first).</string>

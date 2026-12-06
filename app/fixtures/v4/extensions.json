@@ -224,22 +224,22 @@
       "id": "A5",
       "story": "写得更快更好",
       "data": "suggestion/apply",
-      "evidence": [],
+      "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AiSuggestion.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/Suggestions.kt"
+      ],
       "levels": {
         "MVP": {
-          "status": "bounded",
+          "status": "code",
           "text": "选中→改写/续写→diff",
           "accept": "Given 处于「写得更快更好」场景；When 使用MVP「选中→改写/续写→diff」；Then 采纳/拒绝可控；拒绝不落盘",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::selectionModeReplacesOnlySelection",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::selectionSuggestOnlyRewritesTheSlice",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::rejectIsClientOnlyNoCoreCall"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::continueActionAsksForAppendedFullText",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::suggestBuildsSuggestionJsonFromReply"
           ],
-          "missing": [
-            "**续写**：无 AI 续写",
-            "`editor_continue` 与 `DraftEditorSession` 注释里的「续写」只是末尾追加空段落"
-          ]
+          "missing": []
         },
         "V1": {
           "status": "bounded",

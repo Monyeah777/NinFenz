@@ -36,7 +36,9 @@ object AiSuggestion {
         SuggestAction.POLISH to "polish wording and punctuation, keep the meaning",
         SuggestAction.REWRITE to "rewrite the text following the style constraints",
         SuggestAction.EXPAND to "expand the text with more detail in the same voice",
-        SuggestAction.TRANSLATE to "translate the text into the requested target language"
+        SuggestAction.TRANSLATE to "translate the text into the requested target language",
+        SuggestAction.CONTINUE to "continue the text for one or two sentences in the same voice; " +
+            "return the full original text with the continuation appended"
     )
 
     fun request(
