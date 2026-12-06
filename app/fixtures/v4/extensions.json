@@ -1752,14 +1752,14 @@
       "story": "数据不坏",
       "data": "schema",
       "evidence": [
-        "app/core/src/schema.rs",
         "app/core/src/migration.rs",
-        "app/tests/test_schema_valid.py",
+        "app/core/src/schema.rs",
+        "app/schema/README.md",
+        "app/tests/test_coverage_wave1.py",
         "app/tests/test_schema_negative.py",
         "app/tests/test_schema_v2_dispatch.py",
-        "app/tests/test_v2_schema_dispatch.py",
-        "app/tests/test_coverage_wave1.py",
-        "app/schema/README.md"
+        "app/tests/test_schema_valid.py",
+        "app/tests/test_v2_schema_dispatch.py"
       ],
       "levels": {
         "MVP": {
@@ -1792,18 +1792,15 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "类型化 IR；schema 演进+重放",
           "accept": "Given 处于「数据不坏」场景；When 使用V2「类型化 IR；schema 演进+重放」；Then 旧项目 100% 打开",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/ContractIrStoreTest.kt::savesAndLoadsSolveResult",
-            "app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file"
+            "app/core/tests/migration_chain.rs::plan_builds_multi_hop_chain",
+            "app/core/tests/migration_chain.rs::apply_migrates_draft_to_sdir_and_replays_byte_identical"
           ],
-          "missing": [
-            "无通用 schema 演进：`migration.rs::plan_for` 只有 2 臂，无迁移链/多版本路径",
-            "② 无「旧件→迁移→重放字节一致」端到端回归（`core/tests` 无 migration 测试文件，迁移仅 1 条 pytest）"
-          ]
+          "missing": []
         }
       }
     },

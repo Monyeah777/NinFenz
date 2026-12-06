@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 86 / bounded 7 / todo 0 / author 6 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 87 / bounded 6 / todo 0 / author 6 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -114,7 +114,7 @@
 | D3 | V2 | code | 块级帧预算；零拷贝（评估） | Given 处于「不卡」场景；When 使用V2「块级帧预算；零拷贝（评估）」；Then p95 达标 | app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockAnalysisTest.kt::chunkedAnalysisMatchesWholeScan, app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockAnalysisTest.kt::frameBudgetSplitsByBlockCount, app/android/app/src/test/java/dev/ninfenz/mobile/data/ZeroCopyAssessmentTest.kt::tenThousandBlocksRoundTripCostIsMeasured |
 | D4 | MVP | done | schema/迁移 | Given 处于「数据不坏」场景；When 使用MVP「schema/迁移」；Then 旧项目 100% 打开 | migrate_plan |
 | D4 | V1 | code | 夹具；向后兼容；文档 | Given 处于「数据不坏」场景；When 使用V1「夹具；向后兼容；文档」；Then 旧项目 100% 打开 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ProjectCompatTest.kt::allLegacyFixturesOpen, app/android/app/src/test/java/dev/ninfenz/mobile/data/PreservationUpgraderTest.kt::upgradesLegacyArchiveAndLinksLineage, app/android/app/src/test/java/dev/ninfenz/mobile/FixtureFilesTest.kt::parsesContractFixtures, app/tests/test_schema_negative.py::test_expected_covers_exactly_all_invalid_fixtures |
-| D4 | V2 | bounded | 类型化 IR；schema 演进+重放 | Given 处于「数据不坏」场景；When 使用V2「类型化 IR；schema 演进+重放」；Then 旧项目 100% 打开 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ContractIrStoreTest.kt::savesAndLoadsSolveResult, app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file｜缺口：无通用 schema 演进：`migration.rs::plan_for` 只有 2 臂，无迁移链/多版本路径；② 无「旧件→迁移→重放字节一致」端到端回归（`core/tests` 无 migration 测试文件，迁移仅 1 条 pytest） |
+| D4 | V2 | code | 类型化 IR；schema 演进+重放 | Given 处于「数据不坏」场景；When 使用V2「类型化 IR；schema 演进+重放」；Then 旧项目 100% 打开 | app/core/tests/migration_chain.rs::plan_builds_multi_hop_chain, app/core/tests/migration_chain.rs::apply_migrates_draft_to_sdir_and_replays_byte_identical |
 | D5 | MVP | code | 语义/48dp | Given 处于「谁都能用」场景；When 使用MVP「语义/48dp」；Then 主任务可完成 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::libraryIconActionsHaveDescriptionsAndTargets, app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::scaffoldAnnouncesPaneTitle, app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget |
 | D5 | V1 | author | 200%；RTL；TalkBack 走查 | Given 处于「谁都能用」场景；When 使用V1「200%；RTL；TalkBack 走查」；Then 主任务可完成 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::followsConfiguredDirection, app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::pseudoForcesRtlForPreview｜缺口：TalkBack 真机走查：需 AUTHOR 设备 |
 | D5 | V2 | code | 无障碍优先编辑器 | Given 处于「谁都能用」场景；When 使用V2「无障碍优先编辑器」；Then 主任务可完成 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::blocksExposeHeadingSemanticsAndNavigationActions, app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget |
