@@ -626,6 +626,28 @@ class DraftEditorSession(
     /** A4 V2：命令时间轴（从命令日志派生，最多 limit 条）。 */
     data class CommandPoint(val index: Int, val seq: Int, val at: Long, val blocks: Int)
 
+    /** A4：时间旅行前的差异预览（相对当前草稿；只统计，不落盘）。 */
+    data class CommandPreview(val index: Int, val added: Int, val removed: Int, val changed: Int) {
+        val total: Int get() = added + removed + changed
+    }
+
+    fun commandPreview(index: Int): CommandPreview? {
+        val snapshot = commandLog?.blocksAt(draftId, index) ?: return null
+        val snap = snapshot.mapNotNull { it as? JsonObject }
+        val now = blockListOf(draft)
+        fun idOf(b: JsonObject) = (b["id"] as? JsonPrimitive)?.content
+        fun textOf(b: JsonObject) = (b["text"] as? JsonPrimitive)?.content.orEmpty()
+        fun typeOf(b: JsonObject) = (b["type"] as? JsonPrimitive)?.content.orEmpty()
+        val snapById = snap.mapNotNull { b -> idOf(b)?.let { it to b } }.toMap()
+        val nowById = now.mapNotNull { b -> idOf(b)?.let { it to b } }.toMap()
+        val added = snapById.keys.count { it !in nowById }
+        val removed = nowById.keys.count { it !in snapById }
+        val changed = snapById.count { (id, b) ->
+            nowById[id]?.let { cur -> textOf(cur) != textOf(b) || typeOf(cur) != typeOf(b) } == true
+        }
+        return CommandPreview(index, added, removed, changed)
+    }
+
     fun commandTimeline(): List<CommandPoint> =
         commandLog?.list(draftId)?.mapIndexed { index, obj ->
             CommandPoint(

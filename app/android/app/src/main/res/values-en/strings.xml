@@ -2760,4 +2760,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="outline_lock">Lock section</string>
     <string name="outline_unlock">Unlock section</string>
     <string name="outline_locked">Locked</string>
+    <string name="versions_time_travel_preview">Preview</string>
+    <string name="versions_command_diff">Will add %1$d · remove %2$d · change %3$d</string>
 </resources>

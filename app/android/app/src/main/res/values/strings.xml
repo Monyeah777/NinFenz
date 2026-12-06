@@ -2756,4 +2756,6 @@
     <string name="outline_lock">锁定本节</string>
     <string name="outline_unlock">解锁本节</string>
     <string name="outline_locked">已锁定</string>
+    <string name="versions_time_travel_preview">预览</string>
+    <string name="versions_command_diff">将新增 %1$d · 删除 %2$d · 修改 %3$d</string>
 </resources>

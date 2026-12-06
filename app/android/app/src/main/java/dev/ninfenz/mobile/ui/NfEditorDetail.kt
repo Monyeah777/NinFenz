@@ -233,6 +233,7 @@ internal fun NfEditorDetail(
     var versionPairDiff by remember { mutableStateOf<DraftDiff?>(null) }
     var versionPairTitle by remember { mutableStateOf<String?>(null) }
     var versionNotice by remember { mutableStateOf<String?>(null) }
+    var versionCommandPreview by remember { mutableStateOf<String?>(null) }
     var versionMerge by remember { mutableStateOf<MergeResult?>(null) }
     var versionMergeBusy by remember { mutableStateOf(false) }
     var versionMergeError by remember { mutableStateOf<String?>(null) }
@@ -956,6 +957,17 @@ internal fun NfEditorDetail(
                     },
                     onOpenMerged = { mergedId -> host.open(Detail.Editor(mergedId)) },
                     commands = versionCommands,
+                    commandPreview = versionCommandPreview,
+                    onPreviewCommand = { index ->
+                        versionCommandPreview = session.commandPreview(index)?.let { preview ->
+                            context.getString(
+                                R.string.versions_command_diff,
+                                preview.added,
+                                preview.removed,
+                                preview.changed
+                            )
+                        }
+                    },
                     onTravel = { index ->
                         scope.launch {
                             val failed = session.travelToCommand(index)
@@ -966,6 +978,7 @@ internal fun NfEditorDetail(
                                 versionCommands = session.commandTimeline()
                                 versionError = null
                                 versionNotice = context.getString(R.string.versions_time_travel_done, index)
+                                versionCommandPreview = null
                             }
                         }
                     },

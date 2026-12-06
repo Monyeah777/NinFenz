@@ -56,6 +56,13 @@ class DraftTimeTravelTest {
         val timeline = session.commandTimeline()
         assertTrue("命令日志至少两条（实际 ${timeline.size}）", timeline.size >= 2)
 
+        // A4：先预览差异（不改状态）
+        val preview = session.commandPreview(0)!!
+        assertEquals(1, preview.changed)
+        assertEquals(0, preview.added)
+        assertEquals(0, preview.removed)
+        assertNull(session.commandPreview(999))
+
         // 回到第一条命令的快照（= 第一次替换后的状态）
         assertNull(session.travelToCommand(0))
         assertEquals("第一版", session.state.value!!.blocks[0]["text"]!!.jsonPrimitive.content)

@@ -64,7 +64,7 @@ MODULES = [
       "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt"],
      "ProseMirror 事务/撤销 → 块命令栈与选区工具条；不借 WebView",
      ["IME 组合期不打断", "撤销分簇", "崩溃恢复（原子写）"],
-     "块级 Merkle DAG（命令时间旅行/协作预留）+ 持久命令日志 + 撤销栈",
+     "块级 Merkle DAG（命令时间旅行/协作预留）+ 持久命令日志 + 时间旅行差异预览 + 撤销栈",
      "演示：`DraftMerkleDagTest` + `DraftTimeTravelTest` + `A4BlockHashesTest` + `DraftCommandLogTest`",
      "中文 IME/候选、TalkBack、5k 输入、RTL/200%"),
     ("A5", "行内 AI",

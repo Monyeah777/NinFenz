@@ -73,7 +73,10 @@ internal fun VersionPane(
     onDiffPair: (String, String) -> Unit = { _, _ -> },
     onClearPair: () -> Unit = {},
     /** A9：从 diff 行跳到该块编辑器（最小“diff 内编辑”路径）。 */
-    onEditBlock: ((String) -> Unit)? = null
+    onEditBlock: ((String) -> Unit)? = null,
+    /** A4：时间旅行前的差异预览（不恢复，只看会发生什么）。 */
+    commandPreview: String? = null,
+    onPreviewCommand: ((Int) -> Unit)? = null
 ) {
     var mergeBase by remember { mutableStateOf<DraftVersion?>(null) }
     var mergeOurs by remember { mutableStateOf<String?>(null) }
@@ -143,15 +146,27 @@ internal fun VersionPane(
                     modifier = Modifier.testTag("versions_time_travel_title")
                 )
                 commands.takeLast(8).reversed().forEach { point ->
-                    TextButton(
-                        onClick = { onTravel(point.index) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .testTag("time_travel_" + point.index)
-                    ) {
-                        Text(
-                            stringResource(R.string.versions_time_travel_point, point.seq, point.blocks)
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = { onTravel(point.index) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                .testTag("time_travel_" + point.index)
+                        ) {
+                            Text(
+                                stringResource(R.string.versions_time_travel_point, point.seq, point.blocks)
+                            )
+                        }
+                        if (onPreviewCommand != null) {
+                            TextButton(
+                                onClick = { onPreviewCommand.invoke(point.index) },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                                    .testTag("time_travel_preview_" + point.index)
+                            ) { Text(stringResource(R.string.versions_time_travel_preview)) }
+                        }
                     }
+                }
+                commandPreview?.let {
+                    Text(it, style = NfType.meta, modifier = Modifier.testTag("time_travel_preview"))
                 }
             }
         }
