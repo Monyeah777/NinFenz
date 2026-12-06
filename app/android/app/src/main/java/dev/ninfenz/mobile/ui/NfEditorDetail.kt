@@ -136,6 +136,7 @@ internal fun NfEditorDetail(
     var outlineError by remember { mutableStateOf<String?>(null) }
     var variants by remember { mutableStateOf(emptyList<DraftVariant>()) }
     var variantFidelity by remember { mutableStateOf(emptyMap<String, dev.ninfenz.mobile.data.VariantFidelity>()) }
+    var outlineAnalysis by remember(draftId) { mutableStateOf<dev.ninfenz.mobile.data.OutlineAnalysis?>(null) }
     var variantBusy by remember { mutableStateOf(false) }
     var variantNotice by remember { mutableStateOf<String?>(null) }
     var variantError by remember { mutableStateOf<String?>(null) }
@@ -304,6 +305,20 @@ internal fun NfEditorDetail(
         }
     }
 
+    // D3 V2：大纲覆盖率/均衡按块分片算（每帧 512 块），大稿不在一帧里扫完。
+    LaunchedEffect(current?.blocks, current?.outline) {
+        val blocks = current?.blocks ?: return@LaunchedEffect
+        val items = current?.outline.orEmpty()
+        kotlinx.coroutines.delay(120)
+        outlineAnalysis = dev.ninfenz.mobile.data.BlockAnalysis.analyze(
+            items = items,
+            blocks = blocks,
+            budget = dev.ninfenz.mobile.data.FrameBudget(
+                yieldFrame = { androidx.compose.runtime.withFrameNanos { } }
+            )
+        )
+    }
+
     // B7 实时提示：面板打开时，正文/风格变化后防抖 800ms 自动检查一次；关掉面板即停。
     LiveQualityEffect(
         enabled = pane == EditorPane.QUALITY,
@@ -438,14 +453,8 @@ internal fun NfEditorDetail(
             },
             outlinePane = {
                 OutlinePane(
-                    coverage = OutlineCoverageCalculator.compute(current.outline, current.blocks),
-                    balance = if (current.outline.isEmpty()) null else dev.ninfenz.mobile.data.OutlineSolver.balance(
-                        current.outline.map { dev.ninfenz.mobile.data.OutlineSection(it.title, it.blockIds) },
-                        current.blocks.associate { block ->
-                            (block["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty() to
-                                ((block["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.length ?: 0)
-                        }
-                    ),
+                    coverage = outlineAnalysis?.coverage,
+                    balance = outlineAnalysis?.balance, 
                     items = current.outline,
                     dirty = current.outlineDirty,
                     busy = outlineBusy,

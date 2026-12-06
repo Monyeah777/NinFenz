@@ -1711,12 +1711,14 @@
       "story": "不卡",
       "data": "perf",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/BlockAnalysis.kt",
+        "app/android/benchmark/src/main/java/dev/ninfenz/mobile/benchmark/StartupBenchmark.kt",
         "app/core/src/budget.rs",
         "app/schema/nf-budget.schema.json",
         "app/scripts/hardtech_bench.py",
-        "app/tests/test_coverage_wave1.py",
         "app/tests/test_bench_replace.py",
-        "app/android/benchmark/src/main/java/dev/ninfenz/mobile/benchmark/StartupBenchmark.kt"
+        "app/tests/test_coverage_wave1.py",
+        "results/app/D3_ZEROCOPY.md"
       ],
       "levels": {
         "MVP": {
@@ -1746,15 +1748,16 @@
           ]
         },
         "V2": {
-          "status": "todo",
+          "status": "code",
           "text": "块级帧预算；零拷贝（评估）",
           "accept": "Given 处于「不卡」场景；When 使用V2「块级帧预算；零拷贝（评估）」；Then p95 达标",
           "probes": [],
-          "tests": [],
-          "missing": [
-            "块级帧预算：无任何帧预算代码（全仓无 `withFrameNanos`/16ms/块级渲染预算/帧统计，`块级` 均指 diff/merge）",
-            "② 零拷贝（评估）：仅 `ADR-APP-011.md` 记「无零拷贝通道」+「ABI 成为瓶颈时再评估」，无评估报告/基准"
-          ]
+          "tests": [
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockAnalysisTest.kt::chunkedAnalysisMatchesWholeScan",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockAnalysisTest.kt::frameBudgetSplitsByBlockCount",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/ZeroCopyAssessmentTest.kt::tenThousandBlocksRoundTripCostIsMeasured"
+          ],
+          "missing": []
         }
       }
     },

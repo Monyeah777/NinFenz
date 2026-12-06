@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 55 / bounded 41 / todo 3 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 56 / bounded 41 / todo 2 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -111,7 +111,7 @@
 | D2 | V2 | bounded | 本地 embedding；混合检索 | Given 处于「找得到、找得准」场景；When 使用V2「本地 embedding；混合检索」；Then 10k 块<80ms | app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::similarTextRanksHigher, app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources｜缺口：用户搜索页（`SearchScreen`/`SearchIndex`）仍只走 FTS/LIKE，向量与 RRF 未接库页；② embedding 是哈希字面向量，非学习型语义模型——「真语义质量」不可机检（作者/设备） |
 | D3 | MVP | code | 预算/基准 | Given 处于「不卡」场景；When 使用MVP「预算/基准」；Then p95 达标 | app/android/app/src/test/java/dev/ninfenz/mobile/performance/PerformanceBudgetTest.kt::parsesTenThousandBlocksUnderBudget, app/tests/test_coverage_wave1.py::test_budget_fail_and_warn, app/tests/test_bench_replace.py::test_replace_latency_stays_well_under_budget |
 | D3 | V1 | bounded | 启动/编辑/滚动；真机 | Given 处于「不卡」场景；When 使用V1「启动/编辑/滚动；真机」；Then p95 达标 | app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionPerfTest.kt::fiveThousandBlocksEditAndUndoStayUnderBudget, app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleApplierPerfTest.kt::tenThousandBlocksApplyUnderBudget｜缺口：启动/滚动无 `app/src/test` 自动化判据（只有设备仪器模块，非 CI 可判）；② 帧 p95 13.49ms **未达** ≤8ms 目标，P90/jank 仍 no-data |
-| D3 | V2 | todo | 块级帧预算；零拷贝（评估） | Given 处于「不卡」场景；When 使用V2「块级帧预算；零拷贝（评估）」；Then p95 达标 | —｜缺口：块级帧预算：无任何帧预算代码（全仓无 `withFrameNanos`/16ms/块级渲染预算/帧统计，`块级` 均指 diff/merge）；② 零拷贝（评估）：仅 `ADR-APP-011.md` 记「无零拷贝通道」+「ABI 成为瓶颈时再评估」，无评估报告/基准 |
+| D3 | V2 | code | 块级帧预算；零拷贝（评估） | Given 处于「不卡」场景；When 使用V2「块级帧预算；零拷贝（评估）」；Then p95 达标 | app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockAnalysisTest.kt::chunkedAnalysisMatchesWholeScan, app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockAnalysisTest.kt::frameBudgetSplitsByBlockCount, app/android/app/src/test/java/dev/ninfenz/mobile/data/ZeroCopyAssessmentTest.kt::tenThousandBlocksRoundTripCostIsMeasured |
 | D4 | MVP | done | schema/迁移 | Given 处于「数据不坏」场景；When 使用MVP「schema/迁移」；Then 旧项目 100% 打开 | migrate_plan |
 | D4 | V1 | code | 夹具；向后兼容；文档 | Given 处于「数据不坏」场景；When 使用V1「夹具；向后兼容；文档」；Then 旧项目 100% 打开 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ProjectCompatTest.kt::allLegacyFixturesOpen, app/android/app/src/test/java/dev/ninfenz/mobile/data/PreservationUpgraderTest.kt::upgradesLegacyArchiveAndLinksLineage, app/android/app/src/test/java/dev/ninfenz/mobile/FixtureFilesTest.kt::parsesContractFixtures, app/tests/test_schema_negative.py::test_expected_covers_exactly_all_invalid_fixtures |
 | D4 | V2 | bounded | 类型化 IR；schema 演进+重放 | Given 处于「数据不坏」场景；When 使用V2「类型化 IR；schema 演进+重放」；Then 旧项目 100% 打开 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ContractIrStoreTest.kt::savesAndLoadsSolveResult, app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file｜缺口：无通用 schema 演进：`migration.rs::plan_for` 只有 2 臂，无迁移链/多版本路径；② 无「旧件→迁移→重放字节一致」端到端回归（`core/tests` 无 migration 测试文件，迁移仅 1 条 pytest） |
