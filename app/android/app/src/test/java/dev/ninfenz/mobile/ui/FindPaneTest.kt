@@ -56,6 +56,35 @@ class FindPaneTest {
     }
 
     @Test
+    fun structuralQueryListsHitsAndJumps() {
+        val heading = JsonObject(
+            mapOf(
+                "id" to JsonPrimitive("b_h2"),
+                "type" to JsonPrimitive("heading"),
+                "level" to JsonPrimitive(2),
+                "text" to JsonPrimitive("转折")
+            )
+        )
+        var jumped: String? = null
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "正文"), heading),
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 },
+                    onJumpBlock = { jumped = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_structural").performClick()
+        compose.onNodeWithTag("find_query").performTextInput("h2")
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_structural_count").assertTextContains("结构命中 1 块", substring = true)
+        compose.onNodeWithTag("find_struct_hit_b_h2", useUnmergedTree = true).performClick()
+        assertEquals("b_h2", jumped)
+    }
+
+    @Test
     fun crossDraftScopeShowsSummaryAndHits() {
         val results = dev.ninfenz.mobile.data.CrossDraftResult(
             hits = listOf(

@@ -2003,6 +2003,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_replaced">Replaced %1$d</string>
     <string name="find_heading_apply">Set heading level %1$d</string>
     <string name="find_heading_changed">Adjusted %1$d headings</string>
+    <string name="find_structural">Structural query</string>
+    <string name="find_structural_hits">%1$d block(s) matched</string>
     <string name="find_no_match">No matches</string>
     <string name="find_heading_menu">Unify heading level</string>
     <string name="agent_plan_title">Agent plan</string>
@@ -2331,6 +2333,12 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="outline_coverage_weighted">By characters: %1$d%%</string>
     <string name="outline_coverage">Coverage: %1$d/%2$d sections written (%3$d%%)</string>
     <string name="assets_tags">Tags</string>
+    <string name="assets_favorite_only">Favorites only</string>
+    <string name="assets_bulk_selected">%1$d selected</string>
+    <string name="assets_bulk_favorite">Favorite</string>
+    <string name="assets_bulk_tag">Bulk tag</string>
+    <string name="assets_bulk_tag_apply">Apply tags</string>
+    <string name="assets_bulk_tags_done">Tagged %2$d item(s) with "%1$s"</string>
     <string name="assets_tags_label">Tags (comma separated)</string>
     <string name="assets_tags_save">Save tags</string>
     <string name="assets_tags_saved">Tags saved: %1$s</string>

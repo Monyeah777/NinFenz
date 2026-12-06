@@ -29,6 +29,49 @@ class AssetPaneTagsTest {
     )
 
     @Test
+    fun bulkFavoriteAddsTagToSelectedAssets() {
+        val captured = mutableListOf<Pair<List<String>, String>>()
+        compose.setContent {
+            NfTheme {
+                AssetPane(
+                    assets = listOf(asset("a_1", "素材甲", emptyList()), asset("a_2", "素材乙", listOf("旧"))),
+                    notice = null,
+                    error = null,
+                    onSearch = {},
+                    onInsert = {},
+                    onBulkAddTag = { list, tag -> captured += list.map { it.id } to tag }
+                )
+            }
+        }
+        compose.onNodeWithTag("asset_select_a_1").performClick()
+        compose.onNodeWithTag("asset_select_a_2").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("asset_bulk_count").assertIsDisplayed()
+        compose.onNodeWithTag("asset_bulk_favorite").performClick()
+        assertEquals(listOf(listOf("a_1", "a_2") to "收藏"), captured)
+    }
+
+    @Test
+    fun favoriteFilterHidesUnstarredAssets() {
+        compose.setContent {
+            NfTheme {
+                AssetPane(
+                    assets = listOf(asset("a_1", "素材甲", listOf("收藏")), asset("a_2", "素材乙", emptyList())),
+                    notice = null,
+                    error = null,
+                    onSearch = {},
+                    onInsert = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("asset_a_2").assertIsDisplayed()
+        compose.onNodeWithTag("asset_favorite_filter").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("asset_a_1").assertIsDisplayed()
+        compose.onNodeWithTag("asset_a_2").assertDoesNotExist()
+    }
+
+    @Test
     fun editTagsSendsParsedList() {
         var captured: Pair<String, List<String>>? = null
         compose.setContent {

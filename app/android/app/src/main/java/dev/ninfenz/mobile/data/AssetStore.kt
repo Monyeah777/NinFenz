@@ -12,6 +12,11 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
+/** A6 素材标签约定：收藏用固定标签，跨面板/检索复用同一字面量。 */
+object AssetTags {
+    const val FAVORITE = "收藏"
+}
+
 /** A6 一条素材（nf-asset/1 的客户端视图）。 */
 data class Asset(
     val id: String,

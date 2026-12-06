@@ -46,12 +46,18 @@ internal fun AssetPane(
     onPickImage: () -> Unit = {},
     onEmbedImage: (Asset) -> Unit = {},
     replaceTarget: String? = null,
-    onCancelReplace: () -> Unit = {}
+    onCancelReplace: () -> Unit = {},
+    onBulkAddTag: (List<Asset>, String) -> Unit = { _, _ -> }
 ) {
     var query by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<Asset?>(null) }
     var tagEditing by remember { mutableStateOf<String?>(null) }
     var tagDraft by remember { mutableStateOf("") }
+    var selected by remember { mutableStateOf(setOf<String>()) }
+    var bulkTagOpen by remember { mutableStateOf(false) }
+    var bulkTagDraft by remember { mutableStateOf("") }
+    var favoriteOnly by remember { mutableStateOf(false) }
+    val visibleAssets = if (favoriteOnly) assets.filter { dev.ninfenz.mobile.data.AssetTags.FAVORITE in it.tags } else assets
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -91,6 +97,68 @@ internal fun AssetPane(
         ) { Text(stringResource(R.string.assets_import_image)) }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+        ) {
+            androidx.compose.material3.Checkbox(
+                checked = favoriteOnly,
+                onCheckedChange = { favoriteOnly = it },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("asset_favorite_filter")
+            )
+            Text(stringResource(R.string.assets_favorite_only), style = NfType.label)
+        }
+        if (selected.isNotEmpty()) {
+            Text(
+                stringResource(R.string.assets_bulk_selected, selected.size),
+                style = NfType.meta,
+                modifier = Modifier.testTag("asset_bulk_count")
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                TextButton(
+                    onClick = {
+                        val picked = assets.filter { it.id in selected }
+                        onBulkAddTag(picked, dev.ninfenz.mobile.data.AssetTags.FAVORITE)
+                        selected = emptySet()
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("asset_bulk_favorite")
+                ) { Text(stringResource(R.string.assets_bulk_favorite)) }
+                TextButton(
+                    onClick = { bulkTagOpen = true },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("asset_bulk_tag")
+                ) { Text(stringResource(R.string.assets_bulk_tag)) }
+            }
+        }
+        if (bulkTagOpen) {
+            AlertDialog(
+                onDismissRequest = { bulkTagOpen = false },
+                title = { Text(stringResource(R.string.assets_bulk_tag)) },
+                text = {
+                    OutlinedTextField(
+                        value = bulkTagDraft,
+                        onValueChange = { bulkTagDraft = it },
+                        label = { Text(stringResource(R.string.assets_tags_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("asset_bulk_tag_input")
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val tags = bulkTagDraft.split(Regex(""",|，|\s+"""))
+                            .map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+                        val picked = assets.filter { it.id in selected }
+                        tags.forEach { tag -> onBulkAddTag(picked, tag) }
+                        bulkTagOpen = false
+                        bulkTagDraft = ""
+                        selected = emptySet()
+                    }) { Text(stringResource(R.string.assets_bulk_tag_apply)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { bulkTagOpen = false }) { Text(stringResource(R.string.action_cancel)) }
+                }
+            )
+        }
         if (assets.isEmpty()) {
             Text(
                 stringResource(R.string.assets_empty),
@@ -123,9 +191,18 @@ internal fun AssetPane(
                 }
             )
         }
-        assets.forEach { asset ->
+        visibleAssets.forEach { asset ->
             Column(modifier = Modifier.fillMaxWidth().testTag("asset_${asset.id}")) {
-                Text(asset.name, style = NfType.itemTitle)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(
+                        checked = asset.id in selected,
+                        onCheckedChange = { on ->
+                            selected = if (on) selected + asset.id else selected - asset.id
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("asset_select_" + asset.id)
+                    )
+                    Text(asset.name, style = NfType.itemTitle)
+                }
                 Text(
                     stringResource(R.string.assets_meta, asset.kind, asset.size),
                     style = NfType.meta,

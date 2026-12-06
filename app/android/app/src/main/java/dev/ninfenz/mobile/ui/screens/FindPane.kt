@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
@@ -87,13 +88,15 @@ internal fun FindPane(
     onReplaceAllDrafts: ((query: String, replacement: String, regex: Boolean, ignoreCase: Boolean, wholeWord: Boolean) -> Unit)? = null,
     onOpenHit: ((draftId: String, blockId: String) -> Unit)? = null,
     forceOffline: Boolean = false,
-    onForceOfflineChange: (Boolean) -> Unit = {}
+    onForceOfflineChange: (Boolean) -> Unit = {},
+    onJumpBlock: ((String) -> Unit)? = null
 ) {
     var query by remember { mutableStateOf(initialState.query) }
     var replacement by remember { mutableStateOf(initialState.replacement) }
     var regex by remember { mutableStateOf(initialState.regex) }
     var caseSensitive by remember { mutableStateOf(initialState.caseSensitive) }
     var wholeWord by remember { mutableStateOf(initialState.wholeWord) }
+    var structural by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(query, replacement, regex, caseSensitive, wholeWord) {
         onStateChange(FindPaneState(query, replacement, regex, caseSensitive, wholeWord))
     }
@@ -106,8 +109,12 @@ internal fun FindPane(
         crossConfirm = false
     }
     val context = LocalContext.current
-    val matches = remember(blocks, query, regex, caseSensitive, wholeWord) {
-        FindReplace.find(blocks, query, regex, ignoreCase = !caseSensitive, wholeWord = wholeWord)
+    val matches = remember(blocks, query, regex, caseSensitive, wholeWord, structural) {
+        if (structural) emptyList()
+        else FindReplace.find(blocks, query, regex, ignoreCase = !caseSensitive, wholeWord = wholeWord)
+    }
+    val structHits = remember(blocks, query, structural) {
+        if (structural) dev.ninfenz.mobile.data.BlockQuery.match(blocks, query) else emptyList()
     }
     // A12：替换一处后给出「还剩多少处」。只有「替换返回 true 且新匹配数正好少 1」才敢报剩余，
     // 否则（同时改了正文 / 替换文本与查询相同）只给中性的「当前匹配 N 处」，不去猜。
@@ -168,6 +175,35 @@ internal fun FindPane(
                 modifier = Modifier.heightIn(min = 48.dp).testTag("find_whole_word")
             )
             Text(stringResource(R.string.find_whole_word), style = NfType.label)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(
+                checked = structural,
+                onCheckedChange = { structural = it; notice = null },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("find_structural")
+            )
+            Text(stringResource(R.string.find_structural), style = NfType.label)
+        }
+        if (structural) {
+            Text(
+                stringResource(R.string.find_structural_hits, structHits.size),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("find_structural_count")
+            )
+            structHits.take(20).forEach { hit ->
+                TextButton(
+                    onClick = { onJumpBlock?.invoke(hit.blockId) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .testTag("find_struct_hit_" + hit.blockId)
+                ) {
+                    val label = when {
+                        hit.type == "heading" && hit.level != null -> "H${hit.level} " + hit.text
+                        else -> hit.type + " · " + hit.text
+                    }
+                    Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
         val matchLabel = if (query.isBlank()) {
             stringResource(R.string.find_no_match)

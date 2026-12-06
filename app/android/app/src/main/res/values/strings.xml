@@ -2000,6 +2000,8 @@
     <string name="find_replaced">已替换 %1$d 处</string>
     <string name="find_heading_apply">统一为 %1$d 级</string>
     <string name="find_heading_changed">已调整 %1$d 个标题</string>
+    <string name="find_structural">结构查询</string>
+    <string name="find_structural_hits">结构命中 %1$d 块</string>
     <string name="find_no_match">无匹配</string>
     <string name="find_heading_menu">统一标题层级</string>
     <string name="agent_plan_title">Agent 计划</string>
@@ -2327,6 +2329,12 @@
     <string name="outline_coverage_weighted">按字数：%1$d%%</string>
     <string name="outline_coverage">覆盖率：已写 %1$d/%2$d 节（%3$d%%）</string>
     <string name="assets_tags">标签</string>
+    <string name="assets_favorite_only">只看收藏</string>
+    <string name="assets_bulk_selected">已选 %1$d 件素材</string>
+    <string name="assets_bulk_favorite">收藏</string>
+    <string name="assets_bulk_tag">批量打标</string>
+    <string name="assets_bulk_tag_apply">应用标签</string>
+    <string name="assets_bulk_tags_done">已为 %2$d 件素材加上「%1$s」</string>
     <string name="assets_tags_label">标签（逗号分隔）</string>
     <string name="assets_tags_save">保存标签</string>
     <string name="assets_tags_saved">已保存标签：%1$s</string>

@@ -596,6 +596,18 @@ internal fun NfEditorDetail(
                             assetNotice = context.getString(R.string.assets_tags_saved, tags.joinToString(", "))
                         }
                     },
+                    onBulkAddTag = { picked, tag ->
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                picked.forEach { asset ->
+                                    assetStore.updateTags(asset.id, (asset.tags + tag).distinct())
+                                }
+                            }
+                            assetList = withContext(Dispatchers.IO) { assetStore.list() }
+                            assetError = null
+                            assetNotice = context.getString(R.string.assets_bulk_tags_done, tag, picked.size)
+                        }
+                    },
                     onDelete = { asset ->
                         scope.launch {
                             withContext(Dispatchers.IO) { assetStore.delete(asset.id) }
@@ -1100,6 +1112,7 @@ internal fun NfEditorDetail(
                         session.replaceAll(query, replacement, regex, ignoreCase, wholeWord)
                     },
                     onSetHeadingLevel = { level -> session.setAllHeadingLevels(level) },
+                    onJumpBlock = { blockId -> pendingBlock = blockId },
                     onReplaceFirst = { query, replacement, regex, ignoreCase, wholeWord ->
                         session.replaceFirst(query, replacement, regex, ignoreCase, wholeWord)
                     },

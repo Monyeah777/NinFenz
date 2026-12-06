@@ -425,20 +425,18 @@
     {
       "id": "A6",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "拖入编辑器；来源/引用；去重；批量打标；收藏",
       "accept": "Given 处于「素材可复用」场景；When 使用V1「拖入编辑器；来源/引用；去重；批量打标；收藏」；Then 10k 素材可检索；来源可追",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssetTest.kt::insertImageAssetBlockKeepsImageTypeAndAlt",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SourceStoreTest.kt::addsDeduplicatesAndCites",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::sameContentIsReused"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::bulkFavoriteAddsTagToSelectedAssets",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::favoriteFilterHidesUnstarredAssets",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::searchMatchesNameTagAndKind",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssetTest.kt::insertImageAssetBlockKeepsImageTypeAndAlt"
       ],
-      "missing": [
-        "**批量打标**：无（标签只按单素材编辑）",
-        "**收藏**：只有草稿/项目级 `LibraryMetaStore.favorites`，素材无收藏"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -747,18 +745,18 @@
     {
       "id": "A12",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "正则；结构查询（标题级/块类型）；批量格式",
       "accept": "Given 处于「大文档可维护」场景；When 使用V1「正则；结构查询（标题级/块类型）；批量格式」；Then 10k 块<1s；批量可撤销",
       "probes": [],
       "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockQueryTest.kt::filtersHeadingLevel",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/FindReplaceTest.kt::regexFindAndBadRegexIsEmpty",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorFindTest.kt::setAllHeadingLevelsOnlyTouchesHeadings"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/FindReplaceTest.kt::headingUnificationSkipsNonHeadings"
       ],
-      "missing": [
-        "**结构查询**：无按块类型/标题级过滤的查找（`levelMenu` 是「设层级」不是「按层级查」）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2076,8 +2074,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 44,
-    "bounded": 48,
+    "code": 46,
+    "bounded": 46,
     "todo": 7,
     "author": 0,
     "out": 0,
