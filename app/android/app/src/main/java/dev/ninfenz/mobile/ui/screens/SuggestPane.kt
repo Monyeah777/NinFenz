@@ -62,7 +62,9 @@ internal fun SuggestPane(
     onAccept: () -> Unit,
     onReject: () -> Unit,
     /** A5 选区部分采纳：只把建议片段写回选区；null 表示不提供入口。 */
-    onAcceptFragment: ((blockId: String) -> Unit)? = null
+    onAcceptFragment: ((blockId: String) -> Unit)? = null,
+    /** A5 V1 批量改：在线时对多块批量润色并逐条采纳；null 表示离线不可用。 */
+    onBatchPolish: (() -> Unit)? = null,
 ) {
     val candidates = remember(blocks) { blocks.filter { it.text().isNotBlank() } }
     var blockIndex by remember(candidates.size, presetBlockId) {
@@ -181,6 +183,14 @@ internal fun SuggestPane(
             modifier = Modifier.fillMaxWidth().height(48.dp).testTag("suggest_generate")
         ) {
             Text(stringResource(R.string.suggest_generate))
+        }
+        onBatchPolish?.let { batch ->
+            TextButton(
+                enabled = !busy,
+                onClick = batch,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .testTag("suggest_batch_polish")
+            ) { Text(stringResource(R.string.suggest_batch_polish)) }
         }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }

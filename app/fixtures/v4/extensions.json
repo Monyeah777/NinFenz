@@ -226,7 +226,9 @@
       "data": "suggestion/apply",
       "evidence": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/AiSuggestion.kt",
-        "app/android/app/src/main/java/dev/ninfenz/mobile/data/Suggestions.kt"
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/BatchSuggest.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/Suggestions.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/SuggestPane.kt"
       ],
       "levels": {
         "MVP": {
@@ -242,20 +244,16 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "扩写/缩写/润色/语气/翻译/摘要；术语约束；批量改",
           "accept": "Given 处于「写得更快更好」场景；When 使用V1「扩写/缩写/润色/语气/翻译/摘要；术语约束；批量改」；Then 采纳/拒绝可控；拒绝不落盘",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::polishNormalizesPunctuationAndSpaces",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::rewriteDropsBannedAndUnifiesGlossary",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchSuggestTest.kt::generatesForProseBlocksOnly",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchSuggestTest.kt::failureStopsAndKeepsCompleted",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::continueActionAsksForAppendedFullText"
           ],
-          "missing": [
-            "**扩写**：离线规则直接 Unavailable，只能靠在线模型",
-            "**语气**：无 tone 动作",
-            "**批量改**：无跨块批量生成/批量采纳"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "bounded",

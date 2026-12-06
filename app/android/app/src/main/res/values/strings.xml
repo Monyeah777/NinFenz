@@ -2121,6 +2121,8 @@
     <string name="suggest_pane">建议</string>
     <string name="suggest_hint">AI 只产出建议：先看 diff，再决定采纳；拒绝不落盘。</string>
     <string name="suggest_block">块</string>
+    <string name="suggest_batch_polish">批量润色（全部采纳）</string>
+    <string name="suggest_batch_done">批量润色：生成 %1$d 条，采纳 %2$d 条</string>
     <string name="suggest_generate">生成建议</string>
     <string name="suggest_before">原文</string>
     <string name="suggest_after">建议</string>
@@ -2134,6 +2136,7 @@
     <string name="suggest_polish">润色</string>
     <string name="suggest_rewrite">改写</string>
     <string name="suggest_expand">扩写</string>
+    <string name="suggest_tone">语气</string>
     <string name="suggest_continue">续写</string>
     <string name="suggest_translate">翻译</string>
     <string name="versions_pane">版本</string>

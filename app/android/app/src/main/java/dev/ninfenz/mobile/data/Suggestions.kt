@@ -15,7 +15,8 @@ enum class SuggestAction(val kind: String, val labelRes: Int) {
     REWRITE("rewrite", dev.ninfenz.mobile.R.string.suggest_rewrite),
     EXPAND("expand", dev.ninfenz.mobile.R.string.suggest_expand),
     TRANSLATE("translate", dev.ninfenz.mobile.R.string.suggest_translate),
-    CONTINUE("continue", dev.ninfenz.mobile.R.string.suggest_continue);
+    CONTINUE("continue", dev.ninfenz.mobile.R.string.suggest_continue),
+    TONE("tone", dev.ninfenz.mobile.R.string.suggest_tone);
 
     /** 离线规则能确定兑现的动作；其余必须走在线模型。 */
     val ruleSupported: Boolean
@@ -85,7 +86,7 @@ object RuleSuggestionProvider : SuggestionProvider {
             SuggestAction.SHORTEN -> firstSentence(target, 40)
             SuggestAction.POLISH -> polish(target)
             SuggestAction.REWRITE -> rewrite(target, style)
-            SuggestAction.EXPAND, SuggestAction.TRANSLATE, SuggestAction.CONTINUE ->
+            SuggestAction.EXPAND, SuggestAction.TRANSLATE, SuggestAction.CONTINUE, SuggestAction.TONE ->
                 return SuggestOutcome.Unavailable(
                     "NF-AI-005",
                     "离线规则不支持「${action.kind}」；配置在线模型后可用"

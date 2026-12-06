@@ -1214,6 +1214,29 @@ internal fun NfEditorDetail(
                             suggestBusy = false
                         }
                     },
+                    onBatchPolish = aiRouterNow()?.let { router ->
+                        {
+                            scope.launch {
+                                suggestBusy = true
+                                suggestError = null
+                                val result = dev.ninfenz.mobile.data.BatchSuggest.run(
+                                    router = router,
+                                    blocks = current.blocks,
+                                    action = dev.ninfenz.mobile.data.SuggestAction.POLISH,
+                                    style = selectedStyle,
+                                )
+                                var applied = 0
+                                result.suggestions.forEach { draft ->
+                                    if (session.applySuggestion(draft.json) == null) applied++
+                                }
+                                suggestBusy = false
+                                suggestError = result.failure
+                                suggestNotice = context.getString(
+                                    R.string.suggest_batch_done, result.done, applied
+                                )
+                            }
+                        }
+                    },
                     onAcceptFragment = { blockId ->
                         val pending = suggestion ?: return@SuggestPane
                         val selection = pending.selection

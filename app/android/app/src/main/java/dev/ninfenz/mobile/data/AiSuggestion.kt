@@ -38,7 +38,8 @@ object AiSuggestion {
         SuggestAction.EXPAND to "expand the text with more detail in the same voice",
         SuggestAction.TRANSLATE to "translate the text into the requested target language",
         SuggestAction.CONTINUE to "continue the text for one or two sentences in the same voice; " +
-            "return the full original text with the continuation appended"
+            "return the full original text with the continuation appended",
+        SuggestAction.TONE to "rewrite the text in the requested tone (style tone when given, otherwise restrained)"
     )
 
     fun request(

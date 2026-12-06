@@ -2124,6 +2124,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="suggest_pane">Suggest</string>
     <string name="suggest_hint">AI only suggests: review the diff, then accept; rejecting writes nothing.</string>
     <string name="suggest_block">Block</string>
+    <string name="suggest_batch_polish">Batch polish (accept all)</string>
+    <string name="suggest_batch_done">Batch polish: %1$d generated, %2$d accepted</string>
     <string name="suggest_generate">Suggest</string>
     <string name="suggest_before">Before</string>
     <string name="suggest_after">Suggestion</string>
@@ -2137,6 +2139,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="suggest_polish">Polish</string>
     <string name="suggest_rewrite">Rewrite</string>
     <string name="suggest_expand">Expand</string>
+    <string name="suggest_tone">Tone</string>
     <string name="suggest_continue">Continue</string>
     <string name="suggest_translate">Translate</string>
     <string name="versions_pane">Versions</string>
