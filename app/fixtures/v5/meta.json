@@ -220,7 +220,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "Daily 编辑器插入/导出展开；Pro/Studio 块列表与导入",
+        "text": "Daily 编辑器插入/导出展开；Pro Meta 列表",
         "accept": "Given 元能力 Block SDK 的 ui 面；When 按 v5 §6.1 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -319,7 +319,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "Daily 选区变换/采纳拒绝；Pro/Studio 变换列表",
+        "text": "Daily 选区变换/采纳拒绝；Pro Meta 列表",
         "accept": "Given 元能力 Transform DSL 的 ui 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -416,7 +416,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "Delivery/Studio 配方预览与 A/B（现有 RecipeScreen 扩展）",
+        "text": "Delivery 配方预览；Pro Meta 列表",
         "accept": "Given 元能力 Recipe / Plan 编译器 的 ui 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -513,7 +513,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "OutlinePane 候选/评分展示；Android 删第二实现（bounded）",
+        "text": "OutlinePane 覆盖率/长度提示（现有）；Pro Meta 列表",
         "accept": "Given 元能力 大纲语法 / 结构求解 的 ui 面；When 按 v5 §6.4 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -609,7 +609,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "PrintLayout/PdfExporter 读 layout-spec（bounded：平台 PDF 仍各自渲染）",
+        "text": "MetaLayoutSpec → PrintLayout 映射；平台 PDF 仍各自渲染",
         "accept": "Given 元能力 Layout / Renderer 协议 的 ui 面；When 按 v5 §6.5 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -706,7 +706,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "Pro 工具列表与调用；Agent 计划消费（bounded）",
+        "text": "Pro 工具列表；Agent 计划消费",
         "accept": "Given 元能力 Tool Builder 的 ui 面；When 按 v5 §6.6 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -804,7 +804,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "Pro Skill 列表/编辑（bounded）",
+        "text": "Pro Meta 列表（Skill 对象可安装/列举）",
         "accept": "Given 元能力 Prompt / Skill Studio 的 ui 面；When 按 v5 §6.7 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -901,7 +901,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "Android Pro 导入/列表/回滚；Desktop Meta Studio（bounded）",
+        "text": "Android Pro 导入/列表/回滚",
         "accept": "Given 元能力 Registry / Pack 签名 的 ui 面；When 按 v5 §6.8 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -999,7 +999,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "Pro 评估运行/结果列表（bounded）",
+        "text": "Pro Meta 列表；CLI eval-run",
         "accept": "Given 元能力 Eval Harness 的 ui 面；When 按 v5 §6.9 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
@@ -1096,7 +1096,7 @@
       "level": "ui",
       "cell": {
         "status": "code",
-        "text": "Pro 策略列表/编辑（bounded）",
+        "text": "Pro Meta 列表；CLI policy-check",
         "accept": "Given 元能力 Policy / Capability Kernel 的 ui 面；When 按 v5 §6.10 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
