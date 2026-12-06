@@ -117,6 +117,9 @@ internal fun NfEditorDetail(
     }
     val metaRegistry = remember { dev.ninfenz.mobile.data.MetaRegistry(host.context.filesDir) }
     val metaBlocks = remember(metaRegistry) { dev.ninfenz.mobile.data.MetaCatalog.dailyBlocks(metaRegistry) }
+    val metaTransforms = remember(metaRegistry) {
+        dev.ninfenz.mobile.data.MetaCatalog.summaries(metaRegistry, "transform").filter { it.active }
+    }
     val session = remember(draftId) {
         DraftEditorSession(
             store = DraftStore(host.context.filesDir),
@@ -1258,6 +1261,29 @@ internal fun NfEditorDetail(
                                     R.string.suggest_batch_done, result.done, applied
                                 )
                             }
+                        }
+                    },
+                    customTransforms = metaTransforms,
+                    onCustomTransform = { blockId, specId ->
+                        val spec = metaRegistry.activeObject("transform", specId)?.spec
+                        val block = current.blocks.firstOrNull { it.blockId() == blockId }
+                        if (spec != null && block != null) {
+                            val before = block.textOrNull("text").orEmpty()
+                            val json = dev.ninfenz.mobile.data.MetaTransformRunner.suggestion(
+                                spec,
+                                draftId,
+                                blockId,
+                                block.textOrNull("type") ?: "paragraph",
+                                before
+                            )
+                            val patch = json["patch"] as? kotlinx.serialization.json.JsonObject
+                            val patchBlock = patch?.get("block") as? kotlinx.serialization.json.JsonObject
+                            val after = (patchBlock?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content ?: before
+                            val kind = (json["kind"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "polish"
+                            val rationale = (json["rationale"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "自定义变换"
+                            suggestion = SuggestionDraft(json, kind, before, after, rationale)
+                            suggestError = null
+                            suggestNotice = null
                         }
                     },
                     onAcceptFragment = { blockId ->

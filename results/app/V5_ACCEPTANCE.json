@@ -276,6 +276,7 @@
         "accept": "Given 元能力 Transform DSL 的 ui 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SuggestPaneCustomTransformTest.kt::customTransformChipInvokesCallback",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::transformRunnerProducesSuggestion"
         ],
         "missing": ""

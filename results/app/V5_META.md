@@ -18,7 +18,7 @@
 | Transform DSL | registry | done | transform 对象的安装/版本/rollback/verify | Given 元能力 Transform DSL 的 registry 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据 | transform_dsl |
 | Transform DSL | runtime | done | apply → nf-suggestion/1 → core suggestion-apply；第二篇同样生效 | Given 元能力 Transform DSL 的 runtime 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据 | transform_dsl |
 | Transform DSL | evolution | done | eval A/B + 回滚判定（不低于基线才保留） | Given 元能力 Transform DSL 的 evolution 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据 | transform_dsl |
-| Transform DSL | ui | code | Daily 选区变换/采纳拒绝；Pro/Studio 变换列表 | Given 元能力 Transform DSL 的 ui 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据 | app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::transformRunnerProducesSuggestion |
+| Transform DSL | ui | code | Daily 选区变换/采纳拒绝；Pro/Studio 变换列表 | Given 元能力 Transform DSL 的 ui 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/SuggestPaneCustomTransformTest.kt::customTransformChipInvokesCallback, app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::transformRunnerProducesSuggestion |
 | Recipe / Plan 编译器 | object | done | nf-recipe/1：refs/overrides/output_presets；不复制 Graph/Spec | Given 元能力 Recipe / Plan 编译器 的 object 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据 | recipe_plan |
 | Recipe / Plan 编译器 | compile | done | refs id+digest 校验、params 合并、plan preview、稳定 digest | Given 元能力 Recipe / Plan 编译器 的 compile 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据 | recipe_plan |
 | Recipe / Plan 编译器 | registry | done | recipe 对象的安装/版本/rollback | Given 元能力 Recipe / Plan 编译器 的 registry 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据 | recipe_plan |

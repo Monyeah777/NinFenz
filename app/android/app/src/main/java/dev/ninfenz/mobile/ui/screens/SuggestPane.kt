@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.CapturedSelection
+import dev.ninfenz.mobile.data.MetaSummary
 import dev.ninfenz.mobile.data.SuggestAction
 import dev.ninfenz.mobile.data.SuggestionDraft
 import dev.ninfenz.mobile.data.TextSelection
@@ -65,6 +66,9 @@ internal fun SuggestPane(
     onAcceptFragment: ((blockId: String) -> Unit)? = null,
     /** A5 V1 批量改：在线时对多块批量润色并逐条采纳；null 表示离线不可用。 */
     onBatchPolish: (() -> Unit)? = null,
+    /** v5 6.2：已安装的自定义变换（rules 模式）；空列表不显示入口。 */
+    customTransforms: List<MetaSummary> = emptyList(),
+    onCustomTransform: (blockId: String, specId: String) -> Unit = { _, _ -> },
 ) {
     val candidates = remember(blocks) { blocks.filter { it.text().isNotBlank() } }
     var blockIndex by remember(candidates.size, presetBlockId) {
@@ -121,6 +125,25 @@ internal fun SuggestPane(
                     label = { Text(stringResource(candidate.labelRes)) },
                     modifier = Modifier.heightIn(min = 48.dp)
                 )
+            }
+        }
+        if (customTransforms.isNotEmpty()) {
+            Text("自定义变换", style = NfType.meta)
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+            ) {
+                customTransforms.forEach { item ->
+                    FilterChip(
+                        selected = false,
+                        onClick = {
+                            val block = candidates.getOrNull(blockIndex) ?: return@FilterChip
+                            onCustomTransform(block.blockId(), item.id)
+                        },
+                        label = { Text(item.title) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("suggest_custom_${item.id}")
+                    )
+                }
             }
         }
         // A5 选区：片段来源是粘贴/输入后在该块内定位，不是正文内拖选（见 changelog）。
