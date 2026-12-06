@@ -207,6 +207,20 @@ class QuickSessionTest {
     }
 
     @Test
+    fun rebuildFromSourceReusesUnchangedSection() = runBlocking {
+        val bridge = QuickFakeBridge()
+        val store = store(bridge)
+        val session = QuickSession(store)
+        val first = session.run("增量稿", "素材第一段") as QuickState.Done
+        val draftId = first.draft["id"]!!.jsonPrimitive.content
+        val rebuilt = session.rebuildFromSource(draftId, "素材第一段") as QuickState.Done
+        assertEquals(1, rebuilt.incremental!!.reused)
+        assertEquals(0, rebuilt.incremental!!.regenerated)
+        assertEquals(draftId, rebuilt.draft["id"]!!.jsonPrimitive.content)
+        assertTrue("装配应成功", !rebuilt.previewFailed)
+    }
+
+    @Test
     fun retryAssembleResumesWithoutNewCapture() = runBlocking {
         val bridge = QuickFakeBridge(failAssemble = true)
         val session = QuickSession(store(bridge))

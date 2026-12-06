@@ -69,6 +69,7 @@
       "data": "draft/zero-slice/recipe",
       "evidence": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftProvenance.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/IncrementalDraft.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/MultiSourceDraft.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/QuickSession.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/SourceTextStore.kt",
@@ -108,17 +109,17 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "无 AI 结构化起稿；增量起稿只重算变化段；来源可追",
           "accept": "Given 处于「从素材到可编辑首稿」场景；When 使用V2「无 AI 结构化起稿；增量起稿只重算变化段；来源可追」；Then 500 字≤3 分钟、≤5 击；断网可用",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftProvenanceTest.kt::attributesBlocksToShortestContainingSource",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::runArchivesSourceTextForProvenance"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/IncrementalDraftTest.kt::unchangedSectionIsReusedAndChangedSectionRebuilt",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/IncrementalDraftTest.kt::removedSectionIsDropped",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::rebuildFromSourceReusesUnchangedSection",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftProvenanceTest.kt::attributesBlocksToShortestContainingSource"
           ],
-          "missing": [
-            "**增量起稿只重算变化段**：仍无（`build-incremental`/`block-incremental` 属构建链，草稿起稿全量）"
-          ]
+          "missing": []
         }
       }
     },

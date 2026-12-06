@@ -77,10 +77,12 @@ fun QuickScreen(
     onRunChapters: ((List<Pair<String, String>>) -> Unit)? = null,
     styles: List<dev.ninfenz.mobile.data.StyleProfile> = emptyList(),
     onRunWithStyle: ((String, dev.ninfenz.mobile.data.StyleProfile?) -> Unit)? = null,
+    onRebuild: ((String) -> Unit)? = null,
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     var multiOpen by rememberSaveable { mutableStateOf(false) }
     var styleId by rememberSaveable { mutableStateOf<String?>(null) }
+    var rebuildText by rememberSaveable { mutableStateOf("") }
     val selectedStyle = styles.firstOrNull { it.id == styleId }
     var multiA by rememberSaveable { mutableStateOf("") }
     var multiB by rememberSaveable { mutableStateOf("") }
@@ -280,6 +282,34 @@ fun QuickScreen(
                                 ) { Text(stringResource(R.string.quick_run_chapters)) }
                             }
                         }
+                    }
+                    if (state is QuickState.Done && onRebuild != null) {
+                        OutlinedTextField(
+                            value = rebuildText,
+                            onValueChange = { rebuildText = it },
+                            label = { Text(stringResource(R.string.quick_rebuild_input)) },
+                            modifier = Modifier.fillMaxWidth().testTag("quick_rebuild_input")
+                        )
+                        TextButton(
+                            enabled = rebuildText.isNotBlank(),
+                            onClick = {
+                                onRebuild(rebuildText)
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .testTag("quick_rebuild")
+                        ) { Text(stringResource(R.string.quick_rebuild)) }
+                    }
+                    if (state is QuickState.Done && state.incremental != null) {
+                        Text(
+                            stringResource(
+                                R.string.quick_incremental,
+                                state.incremental.reused,
+                                state.incremental.regenerated,
+                                state.incremental.removed
+                            ),
+                            style = NfType.meta,
+                            modifier = Modifier.testTag("quick_incremental")
+                        )
                     }
                     if (state is QuickState.Done && state.previewFailed && onRetryAssemble != null) {
                         TextButton(

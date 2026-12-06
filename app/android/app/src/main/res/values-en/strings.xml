@@ -1816,6 +1816,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quick_title">Quick draft</string>
     <string name="quick_hint">Paste material to produce a readable draft; offline.</string>
     <string name="quick_input">Material</string>
+    <string name="quick_rebuild">Incremental rebuild</string>
+    <string name="quick_rebuild_input">New source text (sections aligned by heading)</string>
+    <string name="quick_incremental">Incremental: %1$d reused · %2$d rebuilt · %3$d removed</string>
     <string name="quick_style_none">No style</string>
     <string name="quick_run_chapters">Draft chapters separately</string>
     <string name="quick_chapters_done">%1$d chapter draft(s) created, %2$d failed</string>

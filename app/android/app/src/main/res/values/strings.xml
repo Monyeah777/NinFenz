@@ -1813,6 +1813,9 @@
     <string name="quick_title">快速起稿</string>
     <string name="quick_hint">粘贴素材，直接生成可读稿；不联网。</string>
     <string name="quick_input">素材</string>
+    <string name="quick_rebuild">增量重起稿</string>
+    <string name="quick_rebuild_input">新的素材全文（按标题对齐，只重建变化段）</string>
+    <string name="quick_incremental">增量：复用 %1$d 节 · 重建 %2$d 节 · 删除 %3$d 节</string>
     <string name="quick_style_none">无风格</string>
     <string name="quick_run_chapters">按章节分别起稿</string>
     <string name="quick_chapters_done">已生成 %1$d 份章节草稿，失败 %2$d 章</string>

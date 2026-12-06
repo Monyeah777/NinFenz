@@ -73,6 +73,14 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
                 )
             }
         },
+        onRebuild = { text ->
+            val id = (state as? QuickState.Done)?.draft
+                ?.let { it["id"] as? kotlinx.serialization.json.JsonPrimitive }
+                ?.content
+            if (id != null) {
+                job = scope.launch { session.rebuildFromSource(id, text) }
+            }
+        },
         styles = styles,
         onRunWithStyle = { text, style ->
             lastRunText = text

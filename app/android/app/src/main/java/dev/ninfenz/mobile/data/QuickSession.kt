@@ -28,7 +28,9 @@ sealed interface QuickState {
         /** v3 §0.3-1：草稿绑定的真实项目（未绑定为 null，不伪造）。 */
         val projectId: String? = null,
         /** 未绑定原因（示例 Pack 未安装/核心不可用），UI 照实显示。 */
-        val envelopeNote: String? = null
+        val envelopeNote: String? = null,
+        /** A2 V2：增量重起稿统计（null = 本次不是增量重建）。 */
+        val incremental: IncrementalDraft.Result? = null,
     ) : QuickState
     data class Failed(
         val message: String,
@@ -120,6 +122,39 @@ class QuickSession(
             }
         }
         return Chaptered(ids, failed, firstError)
+    }
+
+    /**
+     * A2 V2：增量重起稿——按章节标题对齐新旧素材，只重建变化段并复用未变段。
+     * 只用于已有草稿；草稿不存在明确失败。
+     */
+    suspend fun rebuildFromSource(draftId: String, newText: String): QuickState {
+        val draft = store.load(draftId)
+            ?: return QuickState.Failed("草稿不存在：$draftId", draftId = draftId).also { _state.value = it }
+        val result = IncrementalDraft.rebuild(blockListOf(draft), newText)
+        val updated = JsonObject(draft.toMutableMap().apply {
+            this["blocks"] = JsonArray(result.blocks)
+        })
+        val digest = store.recomputeDigest(updated)
+        val withDigest = JsonObject(updated.toMutableMap().apply {
+            if (digest != null) this["digest"] = JsonPrimitive(digest)
+        })
+        store.save(withDigest)
+        _state.value = QuickState.Running(QuickPhase.ASSEMBLE)
+        val markdown = runCatching { store.assemble(withDigest) }
+            .map { it["markdown"]?.jsonPrimitive?.content.orEmpty() }
+            .getOrDefault("")
+        val done = QuickState.Done(
+            draft = withDigest,
+            markdown = markdown,
+            outlineCount = OutlineOps.parse(withDigest).size,
+            previewFailed = markdown.isBlank(),
+            reused = true,
+            projectId = withDigest["project_id"]?.jsonPrimitive?.contentOrNull,
+            incremental = result,
+        )
+        _state.value = done
+        return done
     }
 
     suspend fun run(title: String, text: String, style: StyleProfile? = null): QuickState {
