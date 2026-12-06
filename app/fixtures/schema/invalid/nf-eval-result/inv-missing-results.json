@@ -1,0 +1,9 @@
+{
+  "schema": "nf-eval-result/1",
+  "eval": "eval-weekly",
+  "version": "1.0.0",
+  "score": 100,
+  "pass": true,
+  "baseline": "eval-weekly@1.0.0",
+  "baseline_score": 90
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "nf-skill/1",
+  "id": "skl-weekly",
+  "version": "1.0.0",
+  "title": "周报 Skill",
+  "description": "prompt + 工具白名单 + 输出 schema",
+  "prompt": "读取草稿并生成周报，只输出 JSON。",
+  "tools": [
+    "canonical",
+    "draft-create"
+  ],
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      }
+    }
+  },
+  "eval": "eval-weekly"
+}

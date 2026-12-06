@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .agent_policy import ALLOW, ASK, DAILY_TOOLS, DENY, evaluate, pro_tools
+from .meta.policy import apply_policy
 from .errors import AppError
 from .schemas import validate as validate_schema
 
@@ -22,24 +23,20 @@ class StepDecision:
     reason: str
 
 
-def _policy_override(decision: str, tool: str, policy: dict[str, Any] | None) -> str:
-    """策略只能收紧：DENY 不加宽；ASK 不被 allow 绕过。"""
+def _policy_override(
+    decision: str,
+    tool: str,
+    policy: dict[str, Any] | None,
+    *,
+    ops: list[str] | None = None,
+    scopes: tuple[str, ...] = (),
+    risk: str = "R0",
+) -> tuple[str, str | None]:
+    """策略只能收紧：DENY 不加宽；ASK 不被 allow 绕过。返回 (decision, rule_id)。"""
     if not policy:
-        return decision
-    for rule in policy.get("rules") or []:
-        if rule.get("subject") == "tool" and rule.get("name") == tool:
-            want = str(rule.get("decision"))
-            if want == "deny":
-                return DENY
-            if want == "ask" and decision == ALLOW:
-                return ASK
-        if rule.get("subject") == "op" and rule.get("name") == tool:
-            want = str(rule.get("decision"))
-            if want == "deny":
-                return DENY
-            if want == "ask" and decision == ALLOW:
-                return ASK
-    return decision
+        return decision, None
+    applied = apply_policy(decision, policy, tool=tool, ops=ops or [], scopes=list(scopes), risk=risk)
+    return str(applied["decision"]), applied.get("rule_id")
 
 
 def _spec(tool: str, edition: str):
@@ -68,6 +65,7 @@ def check(
     approved: set[str] | None = None,
     policy: dict[str, Any] | None = None,
     approvals: dict[str, str] | None = None,
+    custom_tools: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     issues = validate_schema("nf-agent-plan", plan)
     if issues:
@@ -76,21 +74,49 @@ def check(
     profile = str(plan.get("mode") or "co_pilot")
     approved = approved or set()
     approvals = approvals or {}
+    custom_tools = custom_tools or {}
     decisions: list[StepDecision] = []
     for step in plan.get("steps") or []:
         sid = str(step.get("id") or "")
         tool = str(step.get("tool") or "")
         risk = str(step.get("risk") or "")
-        decision = evaluate(
-            tool,
-            edition,
-            scopes,
-            approved=sid in approved,
-            profile=profile,
-            approval=approvals.get(tool),
+        spec = _spec(tool, edition)
+        custom = custom_tools.get(tool) if spec is None else None
+        if custom is not None:
+            from .meta.tool import compile as compile_tool
+            from .meta.tool import evaluate_spec
+
+            compiled_tool = compile_tool(custom)
+            decision, why = evaluate_spec(
+                custom,
+                edition=edition,
+                scopes=scopes,
+                approved=sid in approved or approvals.get(tool) in ("once", "session", "always"),
+            )
+            reason = f"自定义工具：{why}"
+            policy_ops = [str(step.get("op")) for step in compiled_tool["steps"]]
+            policy_risk = risk or compiled_tool["derived_risk"]
+        else:
+            decision = evaluate(
+                tool,
+                edition,
+                scopes,
+                approved=sid in approved,
+                profile=profile,
+                approval=approvals.get(tool),
+            )
+            reason = _reason(tool, edition, scopes, profile, decision)
+            policy_ops = list(spec.ops) if spec else []
+            policy_risk = risk or (spec.risk if spec else "R0")
+        decision, rule_id = _policy_override(
+            decision, tool, policy,
+            ops=policy_ops,
+            scopes=scopes,
+            risk=policy_risk,
         )
-        decision = _policy_override(decision, tool, policy)
-        decisions.append(StepDecision(sid, tool, risk, decision, _reason(tool, edition, scopes, profile, decision)))
+        if rule_id:
+            reason = f"{reason}；命中策略 {rule_id}"
+        decisions.append(StepDecision(sid, tool, risk, decision, reason))
     return {
         "schema": "nf-agent-plan-check/1",
         "plan": plan.get("id"),

@@ -23,6 +23,7 @@ from .commands import (
     edit_cmd,
     flow_cmd,
     import_cmd,
+    meta_cmd,
     pack_cmd,
     project_cmd,
     quick_cmd,
@@ -282,6 +283,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--edition", choices=["daily", "pro"], default="daily")
     p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
     p.add_argument("--policy", help="nf-policy/1（只能收紧）")
+    p.add_argument("--meta-root", help="已安装自定义工具的 registry 根（默认 ~/.ninfenz/meta）")
     p = leaf(agent_sub, "run", "执行 allow 步骤；ask 停等批准；deny 拒绝", agent_cmd.cmd_run)
     p.add_argument("--plan", required=True, help="nf-agent-plan/1 文件")
     p.add_argument("--edition", choices=["daily", "pro"], default="daily")
@@ -291,6 +293,146 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-steps", type=int, help="本次最多执行几步（默认取计划预算，硬上限 50）")
     p.add_argument("--stop-after", type=int, help="执行若干步后暂停（断点续跑用）")
     p.add_argument("--resume-from", type=int, default=0, help="从第 N 步继续（0 基）")
+    p.add_argument("--meta-root", help="已安装自定义工具的 registry 根（默认 ~/.ninfenz/meta）")
+
+    # ---------------------------------------------------------------- meta (v5)
+    meta = sub.add_parser("meta", help="v5 元能力：定义/编译/预览/安装/回滚/运行（离线；数据不是代码）")
+    _add_json_flag(meta)
+    meta_sub = meta.add_subparsers(dest="meta_cmd", required=True, parser_class=NfParser)
+
+    def add_root(p):
+        p.add_argument("--root", help="registry 根目录（默认 NF_META_ROOT 或 ~/.ninfenz/meta）")
+        return p
+
+    p = add_root(leaf(meta_sub, "validate", "校验并编译一个元对象", meta_cmd.cmd_validate))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--spec", required=True)
+
+    p = add_root(leaf(meta_sub, "compile", "编译并输出 nf-meta-compiled/1", meta_cmd.cmd_compile))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--spec", required=True)
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "preview", "编译并输出预览", meta_cmd.cmd_preview))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--spec", required=True)
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "install", "编译并安装到本地 registry（版本化）", meta_cmd.cmd_install))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--spec", required=True)
+
+    p = add_root(leaf(meta_sub, "list", "列出 registry 对象/版本/active", meta_cmd.cmd_list))
+    p.add_argument("--kind", choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+
+    p = add_root(leaf(meta_sub, "show", "查看一个已安装对象", meta_cmd.cmd_show))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--id", required=True)
+    p.add_argument("--version")
+
+    p = add_root(leaf(meta_sub, "rollback", "回滚到上一个/指定版本", meta_cmd.cmd_rollback))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--id", required=True)
+    p.add_argument("--to")
+
+    p = add_root(leaf(meta_sub, "remove", "删除一个版本（active 自动回退）", meta_cmd.cmd_remove))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--id", required=True)
+    p.add_argument("--version")
+
+    p = add_root(leaf(meta_sub, "verify", "复核 registry 内 spec/compiled digest", meta_cmd.cmd_verify))
+    p = add_root(leaf(meta_sub, "rebuild", "从 objects/ 重建 index", meta_cmd.cmd_rebuild))
+
+    p = add_root(leaf(meta_sub, "pack", "导出 nf-meta-pack/1", meta_cmd.cmd_pack))
+    p.add_argument("--id", required=True)
+    p.add_argument("--version", default="1.0.0")
+    p.add_argument("--only", action="append", help="只打包指定 id 或 kind/id（可多次）")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "import", "导入 nf-meta-pack/1（逐项验 digest）", meta_cmd.cmd_import))
+    p.add_argument("--pack", required=True)
+    p.add_argument("--no-activate", action="store_true")
+
+    p = add_root(leaf(meta_sub, "block-render", "渲染一个块实例（md/html/docx 模板）", meta_cmd.cmd_block_render))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--values", help="JSON object")
+    p.add_argument("--values-file")
+    p.add_argument("--blocks", action="store_true", help="输出展开后的内置块")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "block-expand", "把草稿里的自定义块展开成内置块", meta_cmd.cmd_block_expand))
+    p.add_argument("--draft", required=True)
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "transform-apply", "生成 suggestion；--apply 走 core suggestion-apply", meta_cmd.cmd_transform_apply))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--draft", required=True)
+    p.add_argument("--block", required=True)
+    p.add_argument("--apply", action="store_true")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "recipe-preview", "编译配方为 plan 并给 digest/步骤", meta_cmd.cmd_recipe_preview))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--graph", required=True)
+    p.add_argument("--artifact", help="可选 spec 产物")
+    p.add_argument("--plan", action="store_true", help="附带完整 plan")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "recipe-ab", "同一 graph/spec 下两版配方 A/B", meta_cmd.cmd_recipe_ab))
+    p.add_argument("--a", required=True)
+    p.add_argument("--b", required=True)
+    p.add_argument("--graph", required=True)
+    p.add_argument("--artifact")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "outline-solve", "按大纲语法生成候选/评分；--apply N 应用候选", meta_cmd.cmd_outline_solve))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--draft", required=True)
+    p.add_argument("--max-candidates", type=int, default=3)
+    p.add_argument("--apply", type=int, help="应用第 N 个候选（1 基）")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "layout-render", "同一布局树 → html/print 输入", meta_cmd.cmd_layout_render))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--draft", required=True)
+    p.add_argument("--format", choices=["tree", "html", "print"], default="tree")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "eval-run", "按 nf-eval/1 跑离线指标；可对比基线", meta_cmd.cmd_eval_run))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--target", help="transform spec（任务 input → 变换输出）")
+    p.add_argument("--outputs", help="task_id→文本 JSON")
+    p.add_argument("--baseline", help="nf-eval-result/1")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "policy-check", "在基础决策上应用 nf-policy/1（只收紧）", meta_cmd.cmd_policy_check))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--tool", required=True)
+    p.add_argument("--ops", help="逗号分隔")
+    p.add_argument("--scopes", help="逗号分隔")
+    p.add_argument("--risk", default="R0", choices=["R0", "R1", "R2", "R3", "R4"])
+    p.add_argument("--base", default="allow", choices=["allow", "ask", "deny"])
+    p.add_argument("--log", help="追加一行 JSON 日志")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "skill-check", "按 skill.output_schema 校验输出", meta_cmd.cmd_skill_check))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--output", help="JSON object")
+    p.add_argument("--output-file")
+
+    p = add_root(leaf(meta_sub, "tool-dry-run", "逐 op 判定 allow/ask/deny，不执行", meta_cmd.cmd_tool_dry_run))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--input")
+    p.add_argument("--input-file")
+    p.add_argument("--approve", action="store_true")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "tool-run", "执行 nf-tool-spec（逐 op；R2+ 需 --approve）", meta_cmd.cmd_tool_run))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--input")
+    p.add_argument("--input-file")
+    p.add_argument("--approve", action="store_true")
+    p.add_argument("--out")
 
     # ---------------------------------------------------------------- dev (Pro)
     dev = sub.add_parser("dev", help="Pro 开发者面：Op Explorer / run_op（Daily 不显示）")

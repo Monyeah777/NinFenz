@@ -32,10 +32,22 @@ class RecipeCompiler(private val bridge: CoreBridge = Core.bridge) {
         "recipe-compile",
         buildJsonObject {
             put("recipe", recipe)
-            put("graph", graph)
+            put("graph", mergeParams(recipe, graph))
             if (spec != null) put("spec", spec)
         }
     )
+
+    /**
+     * 旧 .so 的 recipe-compile 尚未合并 overrides.params；端上先合并再交给 core。
+     * 这是兼容层，不新增第二套计划编译：计划仍由 core graph-compile 产出。
+     */
+    private fun mergeParams(recipe: JsonObject, graph: JsonObject): JsonObject {
+        val params = ((recipe["overrides"] as? JsonObject)?.get("params") as? JsonObject) ?: return graph
+        if (params.isEmpty()) return graph
+        val merged = (graph["params"] as? JsonObject)?.toMutableMap() ?: mutableMapOf()
+        merged.putAll(params)
+        return JsonObject(graph.toMutableMap().apply { put("params", JsonObject(merged)) })
+    }
 
     private suspend fun call(op: String, payload: JsonObject): JsonObject {
         val response: CoreResponse = bridge.call(op, payload)

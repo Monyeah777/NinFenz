@@ -55,8 +55,9 @@ def run(
     max_steps: int | None = None,
     stop_after: int | None = None,
     resume_from: int = 0,
+    custom_tools: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    checked = check(plan, edition=edition, approved=approved, policy=policy, approvals=approvals)
+    checked = check(plan, edition=edition, approved=approved, policy=policy, approvals=approvals, custom_tools=custom_tools)
     budget = int((plan.get("budget") or {}).get("max_steps") or HARD_MAX_STEPS)
     limit = max(1, min(max_steps if max_steps is not None else budget, HARD_MAX_STEPS))
 
@@ -99,8 +100,9 @@ def run(
             steps_out.append({"id": sid, "tool": tool_name, "status": "planned"})
             executed += 1
             continue
+        custom = (custom_tools or {}).get(tool_name) if _tool(tool_name, edition) is None else None
         tool = _tool(tool_name, edition)
-        if tool is None or not tool.ops:
+        if custom is None and (tool is None or not tool.ops):
             events.append(_event("error", at, step_id=sid, detail="工具没有可执行的 core op"))
             steps_out.append({"id": sid, "tool": tool_name, "status": "unsupported"})
             stopped = "unsupported"
@@ -109,8 +111,13 @@ def run(
         results: list[Any] = []
         failure: AppError | None = None
         try:
-            for op in tool.ops:
-                results.append(core.call_ok(op, step_args))
+            if custom is not None:
+                from .meta.tool import run as run_custom_tool
+
+                results.append(run_custom_tool(custom, step_args, approved=True))
+            else:
+                for op in tool.ops:
+                    results.append(core.call_ok(op, step_args))
         except AppError as exc:
             failure = exc
         if failure is not None:

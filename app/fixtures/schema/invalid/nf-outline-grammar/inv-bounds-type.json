@@ -1,0 +1,47 @@
+{
+  "schema": "nf-outline-grammar/1",
+  "id": "ogm-report",
+  "version": "1.0.0",
+  "title": "报告语法",
+  "description": "开篇/正文/附录",
+  "chapter_types": [
+    {
+      "name": "intro",
+      "label": "开篇",
+      "min": 1,
+      "max": 2,
+      "required": true,
+      "keywords": [
+        "开篇"
+      ]
+    },
+    {
+      "name": "body",
+      "label": "正文",
+      "min": 2,
+      "max": 10,
+      "required": true,
+      "keywords": [
+        "方法"
+      ]
+    },
+    {
+      "name": "appendix",
+      "label": "附录",
+      "min": 0,
+      "max": 2,
+      "required": false,
+      "keywords": [
+        "附录"
+      ]
+    }
+  ],
+  "order": [
+    "intro",
+    "body",
+    "appendix"
+  ],
+  "bounds": {
+    "min_chapters": "3"
+  }
+}

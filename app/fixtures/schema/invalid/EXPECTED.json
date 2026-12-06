@@ -1252,6 +1252,62 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-outline-grammar/inv-empty-types.json": {
+      "schema": "nf-outline-grammar",
+      "violated": "chapter_types minItems 1",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-outline-grammar/inv-bounds-type.json": {
+      "schema": "nf-outline-grammar",
+      "violated": "bounds.min_chapters integer",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-skill/inv-empty-tools.json": {
+      "schema": "nf-skill",
+      "violated": "tools minItems 1",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-skill/inv-missing-prompt.json": {
+      "schema": "nf-skill",
+      "violated": "prompt required",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-meta-pack/inv-empty-items.json": {
+      "schema": "nf-meta-pack",
+      "violated": "items minItems 1",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-meta-pack/inv-bad-digest.json": {
+      "schema": "nf-meta-pack",
+      "violated": "items[].digest pattern",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-eval-result/inv-score-range.json": {
+      "schema": "nf-eval-result",
+      "violated": "score maximum 100",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-eval-result/inv-missing-results.json": {
+      "schema": "nf-eval-result",
+      "violated": "results required",
+      "codes": [
+        "NF-E-002"
+      ]
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
