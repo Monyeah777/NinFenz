@@ -104,7 +104,7 @@
 ## 逐功能顶尖化（2026-12-06）
 
 在条款闭环之上，按 F1–F13 逐功能升级；判定口径：正确性/边界、UX、离线、a11y、可观测、测试证据。
-未列的维度不做「已顶尖」声称；F7 仍待收口。
+未列的维度不做「已顶尖」声称；F1–F13 均已收口（F7 于 `3cda2cca2` 补齐）。
 
 | # | 功能 | 本轮升级 | 证据 | 状态 |
 |---|---|---|---|---|
@@ -114,7 +114,7 @@
 | F4 | Quick 卡片 | 章节标题、步骤 kind、模块标题/类型/首条约束 | `cd5a43856`、`c55586267`；`QuickCardsLoaderTest`、`QuickRecentDraftTest` | DONE |
 | F5 | 模式切换 | 同模式但目的地被隐藏也回落；详情不被清 | `a5125f351`；`ModeSwitchStateTest` 3 条 | DONE |
 | F6 | 旧项目投影 | 幂等；优先读 `authoring/assembly.md`，无 spec 也能投影 | `a5125f351`；`ProjectDraftProjectorTest` | DONE |
-| F7 | Recipe 编辑 | — | — | PENDING |
+| F7 | Recipe 编辑 | 校验附「引用预检」：schema/id/预设、Pack id@version+tree、graph/spec canonical 摘要、模块条目，逐条修复建议 | `3cda2cca2`；`RecipePreflightTest` 5 条、`RecipeScreenTest` | DONE |
 | F8 | Pack 更新 | 装后 pack-verify + tree 比对 + 草稿/覆盖摘要比对，失败提示回滚 | `863b13854`；`PackUpdateGuardTest` 4 条 | DONE |
 | F9 | 离线 | 设置页离线自检 7 项（核心/Pack/示例校验/草稿/导出/AI 入口） | `47d8d6f9f`；`OfflineReadinessTest` 3 条 | DONE |
 | F10 | Agent 审批 | 审批卡显示草稿/素材/导出/批量/任务对象，未知不编造 | `57634eebe`；`AgentApprovalImpactTest`、`AgentScreenTest` | DONE |
