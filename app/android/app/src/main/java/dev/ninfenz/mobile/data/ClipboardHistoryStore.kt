@@ -28,6 +28,18 @@ class ClipboardHistoryStore(
     companion object {
         const val MAX = 10
         const val MAX_CHARS = 20_000
+        /** A1 隐私：剪贴板历史只保留最近 30 天。 */
+        const val TTL_MS = 30L * 24 * 60 * 60 * 1000
+        private val SECRET_PATTERNS = listOf(
+            Regex("""(?i)(api[_-]?key|secret|password|passwd|authorization)\s*[:=]"""),
+            Regex("""\bsk-[A-Za-z0-9]{16,}"""),
+            Regex("""\bghp_[A-Za-z0-9]{20,}"""),
+            Regex("""\bAKIA[0-9A-Z]{16}\b"""),
+            Regex("""-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"""),
+        )
+
+        /** 明显像密钥/口令的内容不进历史；宁可少记一条，也不把凭据留在剪贴板历史里。 */
+        fun isSensitive(text: String): Boolean = SECRET_PATTERNS.any { it.containsMatchIn(text) }
     }
 
     private fun file(): File = File(filesDir, "clipboard-history.json")
@@ -47,13 +59,16 @@ class ClipboardHistoryStore(
                     at = obj["at"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L,
                 )
             }
-        }.getOrDefault(emptyList()).take(MAX)
+        }.getOrDefault(emptyList())
+            .filter { now() - it.at <= TTL_MS }
+            .sortedByDescending { it.at }
+            .take(MAX)
     }
 
     /** 记一条；空白/超长不记。同一内容再粘一次只更新时间并提到最前。 */
     fun record(raw: String): List<Entry> {
         val text = raw.trim()
-        if (text.isEmpty() || text.length > MAX_CHARS) return load()
+        if (text.isEmpty() || text.length > MAX_CHARS || isSensitive(text)) return load()
         val digest = digestOf(text)
         val rest = load().filterNot { it.digest == digest }
         val next = (listOf(Entry(text, digest, now())) + rest).take(MAX)

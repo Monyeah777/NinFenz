@@ -60,4 +60,26 @@ class ClipboardHistoryStoreTest {
         // 坏文件后仍能继续记录（不因坏档永久失效）
         assertEquals(listOf("恢复"), s.record("恢复").map { it.text })
     }
+
+    @Test
+    fun expiresAfterTtl() {
+        var now = 1_000L
+        val dir = File(System.getProperty("java.io.tmpdir"), "clip-${System.nanoTime()}")
+        dir.mkdirs()
+        val s = store(dir) { now }
+        s.record("旧内容")
+        now += ClipboardHistoryStore.TTL_MS + 1
+        assertTrue("超过 30 天应清掉", s.load().isEmpty())
+    }
+
+    @Test
+    fun skipsLikelySecretsAndPrivateKeys() {
+        val dir = File(System.getProperty("java.io.tmpdir"), "clip-${System.nanoTime()}")
+        dir.mkdirs()
+        val s = store(dir)
+        assertTrue(s.record("api_key = sk-abcdefghijklmnop1234").isEmpty())
+        assertTrue(s.record("-----BEGIN PRIVATE KEY-----").isEmpty())
+        assertTrue(s.record("ghp_abcdefghijklmnopqrstuvwxyz123456").isEmpty())
+        assertTrue("普通文本仍可记录", s.record("普通正文").isNotEmpty())
+    }
 }

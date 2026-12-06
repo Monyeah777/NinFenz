@@ -92,6 +92,7 @@ fun QuickScreen(
     val clipDir = remember { runCatching { context.filesDir }.getOrNull() }
     val clipStore = remember(clipDir) { clipDir?.let { ClipboardHistoryStore(it) } }
     var clipHistory by remember(clipDir) { mutableStateOf(clipStore?.load().orEmpty()) }
+    var clipSkipped by remember { mutableStateOf(false) }
     val inputFocus = remember { FocusRequester() }
     NfScaffold(
         title = stringResource(R.string.quick_title),
@@ -174,14 +175,28 @@ fun QuickScreen(
                         onClick = {
                             clipboard.getText()?.text?.let {
                                 text = it
-                                clipStore?.record(it)?.let { updated -> clipHistory = updated }
+                                clipSkipped = ClipboardHistoryStore.isSensitive(it)
+                                if (!clipSkipped) clipStore?.record(it)?.let { updated -> clipHistory = updated }
                             }
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .testTag("quick_paste")
                     ) { Text(stringResource(R.string.quick_paste)) }
+                    if (clipSkipped) {
+                        Text(stringResource(R.string.quick_clip_secret_skipped), style = NfType.meta)
+                    }
                     if (clipHistory.isNotEmpty()) {
-                        Text(stringResource(R.string.quick_clip_history), style = NfType.meta)
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(
+                                stringResource(R.string.quick_clip_history),
+                                style = NfType.meta,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = { clipStore?.clear(); clipHistory = emptyList() },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("quick_clip_clear")
+                            ) { Text(stringResource(R.string.quick_clip_clear)) }
+                        }
                         clipHistory.take(3).forEachIndexed { index, entry ->
                             TextButton(
                                 onClick = { text = entry.text },

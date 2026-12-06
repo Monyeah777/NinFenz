@@ -33,7 +33,7 @@ MODULES = [
      ["app/tests/test_security_negative.py", "app/tests/test_e2e_first_loop.py"],
      "Readability/SingleFile 的正文抽取 → 本地导入去重与原子写；不借浏览器依赖",
      ["权限最小（SAF/相机按需）", "失败可恢复（导入草稿箱）", "注入内容不执行"],
-     "剪贴板历史（去重/封顶/坏档 fail-closed）+ 捕获指纹去重 + 压缩炸弹预检",
+     "剪贴板历史（去重/封顶/30 天 TTL/密钥过滤）+ 捕获指纹去重 + 压缩炸弹预检",
      "演示：`ClipboardHistoryStoreTest` + `CaptureInboxTest`（复用命中）+ `ImportPreflightTest`",
      "相机 OCR 动态模块安装、3 秒计时、杀进程恢复"),
     ("A2", "一键起稿",
