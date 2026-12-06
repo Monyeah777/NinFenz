@@ -7,6 +7,7 @@ import dev.ninfenz.mobile.ui.theme.NfContentColors
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,7 +104,9 @@ fun MarkdownPreview(
 fun MarkdownPreviewLazy(
     markdown: String,
     listState: LazyListState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selection: Set<Int> = emptySet(),
+    onToggleSelection: ((Int) -> Unit)? = null,
 ) {
     val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
     LazyColumn(
@@ -111,15 +114,30 @@ fun MarkdownPreviewLazy(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
     ) {
-        itemsIndexed(elements) { _, element ->
-            when (element) {
-                is MarkdownElement.Single -> MarkdownBlock(element.block)
-                is MarkdownElement.Table -> MarkdownTable(element.rows)
-                is MarkdownElement.Fenced -> {
-                    val modifier = Modifier.fillMaxWidth().padding(vertical = NfSpacing.xs)
-                    when (element.kind) {
-                        MarkdownElement.Fenced.Kind.MATH -> MathFormula(element.text, modifier)
-                        MarkdownElement.Fenced.Kind.DIAGRAM -> MermaidDiagram(element.text, modifier)
+        itemsIndexed(elements) { index, element ->
+            val selected = index in selection
+            val rowModifier = if (onToggleSelection != null) {
+                Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (selected) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                        else Modifier
+                    )
+                    .clickable { onToggleSelection(index) }
+                    .testTag("md_select_" + index)
+            } else {
+                Modifier
+            }
+            androidx.compose.foundation.layout.Box(modifier = rowModifier) {
+                when (element) {
+                    is MarkdownElement.Single -> MarkdownBlock(element.block)
+                    is MarkdownElement.Table -> MarkdownTable(element.rows)
+                    is MarkdownElement.Fenced -> {
+                        val modifier = Modifier.fillMaxWidth().padding(vertical = NfSpacing.xs)
+                        when (element.kind) {
+                            MarkdownElement.Fenced.Kind.MATH -> MathFormula(element.text, modifier)
+                            MarkdownElement.Fenced.Kind.DIAGRAM -> MermaidDiagram(element.text, modifier)
+                        }
                     }
                 }
             }

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
@@ -75,6 +76,7 @@ fun ReaderScreen(
     onTheme: (String) -> Unit = {},
     onPosition: (Int, Int) -> Unit = { _, _ -> },
     onShareText: ((dev.ninfenz.mobile.data.ShareTextPreset, Int) -> Unit)? = null,
+    onShareSelection: ((String) -> Unit)? = null,
     onShareCard: (() -> Unit)? = null,
     onBookmarks: (List<Int>) -> Unit = {},
     onShareFile: (() -> Unit)? = null,
@@ -94,6 +96,12 @@ fun ReaderScreen(
     var printPreview by remember { mutableStateOf(false) }
     var showBookmarks by remember { mutableStateOf(false) }
     var bookmarks by remember(state.bookmarks) { mutableStateOf(state.bookmarks) }
+    // C4 V1：段落级选区分享（点选连续/不连续段落，拼成分享文本）。
+    var selectMode by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(emptySet<Int>()) }
+    val selectable = remember(markdown) {
+        dev.ninfenz.mobile.data.MarkdownOutline.elements(markdown)
+    }
     LaunchedEffect(state.bookmarks) { bookmarks = state.bookmarks }
 
     BackHandler(enabled = focus) { focus = false }
@@ -127,10 +135,43 @@ fun ReaderScreen(
                 TextButton(onClick = { focus = false }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.reader_focus_exit))
                 }
+                if (selectMode) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = NfSpacing.page),
+                        horizontalArrangement = Arrangement.spacedBy(NfSpacing.s),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            stringResource(R.string.reader_share_selected, selected.size),
+                            style = NfType.meta
+                        )
+                        TextButton(
+                            enabled = selected.isNotEmpty(),
+                            onClick = {
+                                val text = selected.sorted()
+                                    .mapNotNull { selectable.getOrNull(it) }
+                                    .joinToString("\n\n") { dev.ninfenz.mobile.data.MarkdownOutline.text(it) }
+                                onShareSelection?.invoke(text)
+                                selectMode = false
+                                selected = emptySet()
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                                .testTag("reader_share_selection_apply")
+                        ) { Text(stringResource(R.string.reader_share_selected_apply)) }
+                    }
+                }
                 MarkdownPreviewLazy(
                     markdown = markdown,
                     listState = listState,
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = NfSpacing.page)
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = NfSpacing.page),
+                    selection = selected,
+                    onToggleSelection = if (selectMode) {
+                        { index ->
+                            selected = if (index in selected) selected - index else selected + index
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
             return@MaterialTheme
@@ -142,6 +183,23 @@ fun ReaderScreen(
                     title = readerTitle,
                     onBack = onBack,
                     actions = {
+                        if (onShareSelection != null) {
+                            TextButton(
+                                onClick = {
+                                    selectMode = !selectMode
+                                    selected = emptySet()
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                                    .testTag("reader_share_select")
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (selectMode) R.string.reader_share_select_cancel
+                                        else R.string.reader_share_select
+                                    )
+                                )
+                            }
+                        }
                         if (onEdit != null) {
                             TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
                                 Text(stringResource(R.string.editor_title))
@@ -271,13 +329,46 @@ fun ReaderScreen(
                             .testTag("reader_print_note")
                     )
                 } else {
+                    if (selectMode) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = NfSpacing.page),
+                            horizontalArrangement = Arrangement.spacedBy(NfSpacing.s),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                stringResource(R.string.reader_share_selected, selected.size),
+                                style = NfType.meta
+                            )
+                            TextButton(
+                                enabled = selected.isNotEmpty(),
+                                onClick = {
+                                    val text = selected.sorted()
+                                        .mapNotNull { selectable.getOrNull(it) }
+                                        .joinToString("\n\n") { dev.ninfenz.mobile.data.MarkdownOutline.text(it) }
+                                    onShareSelection?.invoke(text)
+                                    selectMode = false
+                                    selected = emptySet()
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                                    .testTag("reader_share_selection_apply")
+                            ) { Text(stringResource(R.string.reader_share_selected_apply)) }
+                        }
+                    }
                     MarkdownPreviewLazy(
                         markdown = markdown,
                         listState = listState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
-                            .padding(horizontal = NfSpacing.page)
+                            .padding(horizontal = NfSpacing.page),
+                        selection = selected,
+                        onToggleSelection = if (selectMode) {
+                            { index ->
+                                selected = if (index in selected) selected - index else selected + index
+                            }
+                        } else {
+                            null
+                        }
                     )
                 }
             }

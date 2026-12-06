@@ -2402,6 +2402,10 @@
     <string name="guide_hint">规则生成的问题卡，不联网、不替代你自己写；插一句就切走。</string>
     <string name="guide_use">用这句开头</string>
     <string name="guide_inserted">已把引导句追加到正文末尾</string>
+    <string name="reader_share_select">选段分享</string>
+    <string name="reader_share_select_cancel">退出选段</string>
+    <string name="reader_share_selected">已选 %1$d 段</string>
+    <string name="reader_share_selected_apply">分享选中</string>
     <string name="reader_share">分享</string>
     <string name="reader_share_text">分享文本（脱敏）</string>
     <string name="reader_share_card">分享图片卡片</string>

@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 87 / bounded 6 / todo 0 / author 6 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 88 / bounded 5 / todo 0 / author 6 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -83,7 +83,7 @@
 | C3 | V1 | code | 预览；分类/搜索；一键用；版本 | Given 处于「快速开始」场景；When 使用V1「预览；分类/搜索；一键用；版本」；Then 3 击到草稿 | app/android/app/src/test/java/dev/ninfenz/mobile/data/TemplateCandidateStoreTest.kt::changedContentBecomesNewRevisionAndKeepsHistory, app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown, app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters |
 | C3 | V2 | code | 从用户文档归纳配方 | Given 处于「快速开始」场景；When 使用V2「从用户文档归纳配方」；Then 3 击到草稿 | app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices, app/tests/test_hardtech_wave0.py::test_template_and_schema_induction |
 | C4 | MVP | done | 目录/字号/夜间 | Given 处于「写完能读」场景；When 使用MVP「目录/字号/夜间」；Then 1 万字可读；位置记忆 | reader_render |
-| C4 | V1 | bounded | 进度/书签/专注/分享选中 | Given 处于「写完能读」场景；When 使用V1「进度/书签/专注/分享选中」；Then 1 万字可读；位置记忆 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::focusModeHidesChromeAndExits, app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::bookmarkToggleReportsPositions｜缺口：分享选中：读者页分享只整篇（`safe = ShareRedactor.redact(markdown)`），无选区（无 `SelectionContainer`）、无 `onShareSelection` |
+| C4 | V1 | code | 进度/书签/专注/分享选中 | Given 处于「写完能读」场景；When 使用V1「进度/书签/专注/分享选中」；Then 1 万字可读；位置记忆 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::selectionShareCollectsChosenBlocks, app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::focusModeHidesChromeAndExits, app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::positionCallbackReportsIndexAndTotal |
 | C4 | V2 | code | 屏幕/打印同源排版 | Given 处于「写完能读」场景；When 使用V2「屏幕/打印同源排版」；Then 1 万字可读；位置记忆 | app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins, app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::fitZoomNeverEnlargesBeyondOne, app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::printPreviewShowsPageFrameAndNote |
 | C5 | MVP | code | 草稿/成品列表 | Given 处于「找得到」场景；When 使用MVP「草稿/成品列表」；Then 1000 项可检索 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::listsItemsAndOpensDraftFromEditor |
 | C5 | V1 | code | 标签/收藏/搜索/封面/归档 | Given 处于「找得到」场景；When 使用V1「标签/收藏/搜索/封面/归档」；Then 1000 项可检索 | app/android/app/src/test/java/dev/ninfenz/mobile/data/LibraryMetaStoreTest.kt::coverRoundTripsAndClears, app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines |

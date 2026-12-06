@@ -1268,6 +1268,8 @@
       "data": "reader state",
       "evidence": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/PrintLayout.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/components/MarkdownPreview.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ReaderScreen.kt",
         "app/core/src/ops/production.rs",
         "results/app/C4_PRINT.md"
       ],
@@ -1287,17 +1289,16 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "进度/书签/专注/分享选中",
           "accept": "Given 处于「写完能读」场景；When 使用V1「进度/书签/专注/分享选中」；Then 1 万字可读；位置记忆",
           "probes": [],
           "tests": [
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::selectionShareCollectsChosenBlocks",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::focusModeHidesChromeAndExits",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::bookmarkToggleReportsPositions"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::positionCallbackReportsIndexAndTotal"
           ],
-          "missing": [
-            "分享选中：读者页分享只整篇（`safe = ShareRedactor.redact(markdown)`），无选区（无 `SelectionContainer`）、无 `onShareSelection`"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "code",

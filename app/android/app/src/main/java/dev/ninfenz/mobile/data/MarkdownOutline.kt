@@ -17,6 +17,13 @@ sealed interface MarkdownElement {
 }
 
 object MarkdownOutline {
+    /** 选区分享用：元素的可分享纯文本（表格按行、围栏按源文本）。 */
+    fun text(element: MarkdownElement): String = when (element) {
+        is MarkdownElement.Single -> element.block.text
+        is MarkdownElement.Table -> element.rows.joinToString("\n") { it.text }
+        is MarkdownElement.Fenced -> element.text
+    }
+
     data class Heading(val level: Int, val title: String, val index: Int)
 
     fun elements(markdown: String): List<MarkdownElement> {

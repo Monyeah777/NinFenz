@@ -55,6 +55,28 @@ class ReaderScreenTest {
     }
 
     @Test
+    fun selectionShareCollectsChosenBlocks() {
+        var shared: String? = null
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {},
+                    onShareSelection = { shared = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("reader_share_select").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("md_select_1", useUnmergedTree = true).performClick()
+        compose.onNodeWithTag("reader_share_selection_apply").performClick()
+        compose.waitForIdle()
+        assertTrue("应分享所选段落：$shared", shared.orEmpty().contains("开场正文"))
+    }
+
+    @Test
     fun printPreviewShowsPageFrameAndNote() {
         compose.setContent {
             NfTheme {
