@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import dev.ninfenz.mobile.data.CrossDraftHit
 import dev.ninfenz.mobile.data.CrossDraftResult
@@ -69,8 +70,8 @@ class FindPaneCrossReplaceTest {
         compose.onNodeWithTag("find_replacement").performTextInput("beta")
         compose.onNodeWithTag("find_scope_all").performClick()
 
-        compose.onNodeWithTag("find_cross_replace_all").assertIsDisplayed()
-        compose.onNodeWithTag("find_cross_replace_all").performClick()
+        compose.onNodeWithTag("find_cross_replace_all").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("find_cross_replace_all").performScrollTo().performClick()
         compose.onNodeWithText("取消").assertIsDisplayed()
 
         // 取消：不发任何替换调用。
@@ -81,7 +82,7 @@ class FindPaneCrossReplaceTest {
         compose.onNodeWithTag("find_cross_replace_confirm").performClick()
         assertEquals(1, calls)
         assertEquals(listOf("alpha", "beta"), captured)
-        compose.onNodeWithTag("find_cross_replace_notice").assertIsDisplayed()
+        compose.onNodeWithTag("find_cross_replace_notice").performScrollTo().assertIsDisplayed()
     }
 
     @Test

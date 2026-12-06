@@ -472,16 +472,6 @@ fun RecipeScreen(
                             ) { Text(stringResource(R.string.recipe_compile)) }
                             TextButton(
                                 enabled = busyId == null,
-                                onClick = { runAssembly(recipe, recompute = false) },
-                                modifier = Modifier.testTag("recipe_run_" + recipe.id)
-                            ) { Text(stringResource(R.string.recipe_run)) }
-                            TextButton(
-                                enabled = busyId == null,
-                                onClick = { runAssembly(recipe, recompute = true) },
-                                modifier = Modifier.testTag("recipe_resume_" + recipe.id)
-                            ) { Text(stringResource(R.string.recipe_resume)) }
-                            TextButton(
-                                enabled = busyId == null,
                                 onClick = {
                                     notice = null
                                     error = null
@@ -504,6 +494,21 @@ fun RecipeScreen(
                                 enabled = busyId == null,
                                 onClick = { pendingDelete = recipe }
                             ) { Text(stringResource(R.string.recipe_delete)) }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+                        ) {
+                            TextButton(
+                                enabled = busyId == null,
+                                onClick = { runAssembly(recipe, recompute = false) },
+                                modifier = Modifier.testTag("recipe_run_" + recipe.id)
+                            ) { Text(stringResource(R.string.recipe_run)) }
+                            TextButton(
+                                enabled = busyId == null,
+                                onClick = { runAssembly(recipe, recompute = true) },
+                                modifier = Modifier.testTag("recipe_resume_" + recipe.id)
+                            ) { Text(stringResource(R.string.recipe_resume)) }
                         }
                     }
                 }
