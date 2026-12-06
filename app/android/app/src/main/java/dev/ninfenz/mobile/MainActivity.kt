@@ -158,7 +158,12 @@ class MainActivity : ComponentActivity() {
         CompositionLocalProvider(
             LocalContext provides localizedContext,
             LocalConfiguration provides localizedContext.resources.configuration,
-            LocalLayoutDirection provides if (languageMode == LanguageMode.PSEUDO) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            LocalLayoutDirection provides if (
+                dev.ninfenz.mobile.ui.shell.LayoutDirectionPolicy.isRtl(
+                    languageMode,
+                    localizedContext.resources.configuration.layoutDirection
+                )
+            ) LayoutDirection.Rtl else LayoutDirection.Ltr,
             LocalActivityResultRegistryOwner provides this@MainActivity
         ) {
             NfTheme(darkTheme = dark, dynamicColor = dynamicColor) {

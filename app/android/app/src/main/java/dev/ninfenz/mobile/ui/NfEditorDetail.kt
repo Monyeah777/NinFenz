@@ -430,6 +430,13 @@ internal fun NfEditorDetail(
             outlinePane = {
                 OutlinePane(
                     coverage = OutlineCoverageCalculator.compute(current.outline, current.blocks),
+                    balance = if (current.outline.isEmpty()) null else dev.ninfenz.mobile.data.OutlineSolver.balance(
+                        current.outline.map { dev.ninfenz.mobile.data.OutlineSection(it.title, it.blockIds) },
+                        current.blocks.associate { block ->
+                            (block["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty() to
+                                ((block["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.length ?: 0)
+                        }
+                    ),
                     items = current.outline,
                     dirty = current.outlineDirty,
                     busy = outlineBusy,

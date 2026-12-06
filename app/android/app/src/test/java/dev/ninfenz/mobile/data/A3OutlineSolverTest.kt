@@ -25,6 +25,22 @@ class A3OutlineSolverTest {
     }
 
     @Test
+    fun balanceIsZeroForEqualSectionsAndPositiveOtherwise() {
+        val lengths = blocks.associate { (id, text) -> id to text.length }
+        val even = listOf(
+            OutlineSection("一", listOf("b1", "b2", "b3")),
+            OutlineSection("二", listOf("b4", "b5", "b6"))
+        )
+        assertEquals(0, OutlineSolver.balance(even, lengths))
+        val uneven = listOf(
+            OutlineSection("一", listOf("b1")),
+            OutlineSection("二", listOf("b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10"))
+        )
+        assertTrue("越不均偏差越大", OutlineSolver.balance(uneven, lengths) > 0)
+        assertEquals(0, OutlineSolver.balance(emptyList(), lengths))
+    }
+
+    @Test
     fun impossibleCharLimitFallsBackButStillCovers() {
         val sections = OutlineSolver.solve(
             blocks,

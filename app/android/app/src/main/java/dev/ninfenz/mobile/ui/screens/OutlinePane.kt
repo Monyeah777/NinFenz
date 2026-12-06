@@ -68,7 +68,8 @@ internal fun OutlinePane(
     onSplit: (Int) -> Unit,
     onDelete: (Int) -> Unit,
     onJump: (String) -> Unit = {},
-    coverage: dev.ninfenz.mobile.data.OutlineCoverage? = null
+    coverage: dev.ninfenz.mobile.data.OutlineCoverage? = null,
+    balance: Int? = null
 ) {
     var renaming by remember { mutableStateOf<Int?>(null) }
     Column(
@@ -117,6 +118,14 @@ internal fun OutlinePane(
                     modifier = Modifier.testTag("outline_coverage_weighted")
                 )
             }
+        }
+        if (balance != null && items.isNotEmpty()) {
+            Text(
+                stringResource(R.string.outline_balance, balance),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("outline_balance")
+            )
         }
         if (items.isEmpty()) {
             Text(stringResource(R.string.outline_empty), style = NfType.itemTitle)

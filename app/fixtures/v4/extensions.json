@@ -124,6 +124,8 @@
       "story": "先结构后正文",
       "data": "spec sections",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/OutlineSolver.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/OutlinePane.kt",
         "app/core/src/ops/production.rs"
       ],
       "levels": {
@@ -146,12 +148,12 @@
           "accept": "Given 处于「先结构后正文」场景；When 使用V1「覆盖率/长度/平衡提示；从素材生成章节；章节模板」；Then 10 章拖拽不乱；一键应用建议",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineCoverageTest.kt::countsSectionsWithBodyByBlockIds",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorOutlineTest.kt::suggestOutlineReplacesItems"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/A3OutlineSolverTest.kt::balanceIsZeroForEqualSectionsAndPositiveOtherwise",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineCoverageTest.kt::countsSectionsWithBodyByBlockIds"
           ],
           "missing": [
-            "**平衡提示**：`OutlineSolver.balance` 存在但无调用点、无测试、无 UI",
-            "**章节模板**：无（Pack 里 module 模板是装配面，不是章节模板）"
+            "章节模板（Pack module 模板属装配面，不是章节模板）"
           ]
         },
         "V2": {
@@ -1815,7 +1817,10 @@
       "id": "D5",
       "story": "谁都能用",
       "data": "a11y",
-      "evidence": [],
+      "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/MainActivity.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/shell/LayoutDirectionPolicy.kt"
+      ],
       "levels": {
         "MVP": {
           "status": "code",
@@ -1835,15 +1840,11 @@
           "accept": "Given 处于「谁都能用」场景；When 使用V1「200%；RTL；TalkBack 走查」；Then 主任务可完成",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yScaleSweepTest.kt::unifiedLibraryAt200Percent",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MacroA11yTest.kt::macroSectionRtlAt200PercentShowsActions",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yRtlScreensTest.kt::unifiedLibraryUnderRtl",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/RtlShellTest.kt::rtlStillShowsDestinations"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::followsConfiguredDirection",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::pseudoForcesRtlForPreview"
           ],
           "missing": [
-            "真 RTL 未接线：`MainActivity` 除 `LanguageMode.PSEUDO` 外恒 `LayoutDirection.Ltr`，真机 `debug.force_rtl=1` 未镜像（设备记录标 OPEN）",
-            "② TalkBack 走查未做（`app/docs/DOD.md` OPEN-A11Y",
-            "设备/作者）"
+            "TalkBack 真机走查（作者/设备，代码只保证语义树与 48dp）"
           ]
         },
         "V2": {
