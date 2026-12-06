@@ -2240,6 +2240,10 @@
     <string name="template_gallery_hide_sections">收起章节</string>
     <string name="template_gallery_no_match">没有匹配的模板</string>
     <string name="library_unified_title">我的库</string>
+    <string name="knowledge_graph_title">资源图</string>
+    <string name="knowledge_graph_empty">还没有可连的关系：插入素材引用或给素材打标签后再看</string>
+    <string name="knowledge_graph_summary">%1$d 个节点 · %2$d 条关系</string>
+    <string name="knowledge_graph_node">%1$s · 关联 %2$d</string>
     <string name="library_unified_search">搜索草稿/成品/素材/项目</string>
     <string name="library_unified_all">全部</string>
     <string name="library_unified_drafts">草稿</string>

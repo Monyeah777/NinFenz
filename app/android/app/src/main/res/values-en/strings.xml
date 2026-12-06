@@ -2243,6 +2243,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="template_gallery_hide_sections">Hide sections</string>
     <string name="template_gallery_no_match">No matching templates</string>
     <string name="library_unified_title">My library</string>
+    <string name="knowledge_graph_title">Resource graph</string>
+    <string name="knowledge_graph_empty">No relations yet: cite an asset or tag assets first</string>
+    <string name="knowledge_graph_summary">%1$d node(s) · %2$d relation(s)</string>
+    <string name="knowledge_graph_node">%1$s · %2$d links</string>
     <string name="library_unified_search">Search drafts/products/assets/projects</string>
     <string name="library_unified_all">All</string>
     <string name="library_unified_drafts">Drafts</string>

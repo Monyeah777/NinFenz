@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.Capability
 import dev.ninfenz.mobile.data.CapabilityRegistry
+import dev.ninfenz.mobile.data.HybridSearch
 import dev.ninfenz.mobile.data.LibraryMetaStore
 import dev.ninfenz.mobile.data.ProjectEntry
 import dev.ninfenz.mobile.data.SearchHit
@@ -184,7 +185,9 @@ private fun SearchEffects(
     }
     LaunchedEffect(ui.query, ui.all) {
         ui.ftsResults = if (ui.query.isBlank()) emptyList() else withContext(Dispatchers.IO) {
-            fts.search(ui.query).ifEmpty { index.search(ui.all, ui.query) }
+            // D2 V2：FTS 词面 + 本地向量字面（RRF 融合），候选仍是同一批命中。
+            val lexical = fts.search(ui.query).ifEmpty { index.search(ui.all, ui.query) }
+            HybridSearch.fuse(ui.query, ui.all, lexical)
         }
     }
     LaunchedEffect(ui.filterName, ui.selectedPackId, ui.selectedProjectId) {

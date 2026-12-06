@@ -94,6 +94,8 @@ fun UnifiedLibraryScreen(
     var coverTarget by remember { mutableStateOf<LibraryItem?>(null) }
     var coverRevision by remember { mutableStateOf(0) }
     var bulkMode by remember { mutableStateOf(false) }
+    var knowledgeGraph by remember { mutableStateOf<dev.ninfenz.mobile.data.KnowledgeGraph.Graph?>(null) }
+    var knowledgeBusy by remember { mutableStateOf(false) }
     var bulkSelected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var bulkTag by remember { mutableStateOf("") }
     var bulkNotice by remember { mutableStateOf<String?>(null) }
@@ -182,6 +184,60 @@ fun UnifiedLibraryScreen(
                     onClick = { showArchived = !showArchived },
                     label = { Text(stringResource(R.string.library_unified_show_archived)) },
                     modifier = Modifier.testTag("library_filter_archived")
+                )
+            }
+            TextButton(
+                onClick = {
+                    if (knowledgeBusy) return@TextButton
+                    knowledgeBusy = true
+                    scope.launch {
+                        // C5 V2：个人知识图谱（草稿→素材→标签、草稿→项目），只读本机。
+                        val drafts = items.filter { it.kind == LibraryKind.DRAFT }
+                            .mapNotNull { item ->
+                                dev.ninfenz.mobile.data.DraftStore(filesDir)
+                                    .load(item.id.removePrefix("draft:"))
+                            }
+                        val assets = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            dev.ninfenz.mobile.data.AssetStore(filesDir).list()
+                        }
+                        knowledgeGraph = dev.ninfenz.mobile.data.KnowledgeGraph.build(drafts, assets)
+                        knowledgeBusy = false
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("library_knowledge_graph")
+            ) {
+                Text(stringResource(R.string.knowledge_graph_title))
+            }
+            knowledgeGraph?.let { graph ->
+                AlertDialog(
+                    onDismissRequest = { knowledgeGraph = null },
+                    title = { Text(stringResource(R.string.knowledge_graph_title)) },
+                    text = {
+                        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                            if (graph.isEmpty) {
+                                Text(stringResource(R.string.knowledge_graph_empty))
+                            } else {
+                                Text(
+                                    stringResource(
+                                        R.string.knowledge_graph_summary,
+                                        graph.nodes.size, graph.edges.size
+                                    ),
+                                    modifier = Modifier.testTag("knowledge_graph_summary")
+                                )
+                                graph.top(8).forEach { (node, degree) ->
+                                    Text(
+                                        stringResource(R.string.knowledge_graph_node, node.label, degree),
+                                        style = NfType.meta
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { knowledgeGraph = null }) {
+                            Text(stringResource(R.string.action_close))
+                        }
+                    }
                 )
             }
             TextButton(

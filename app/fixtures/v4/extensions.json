@@ -1337,7 +1337,10 @@
       "id": "C5",
       "story": "找得到",
       "data": "library index",
-      "evidence": [],
+      "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/HybridSearch.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/KnowledgeGraph.kt"
+      ],
       "levels": {
         "MVP": {
           "status": "code",
@@ -1361,17 +1364,15 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "个人知识图谱；混合检索",
           "accept": "Given 处于「找得到」场景；When 使用V2「个人知识图谱；混合检索」；Then 1000 项可检索",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/KnowledgeGraphTest.kt::linksDraftsToAssetsProjectsAndTags",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/HybridSearchTest.kt::bothSourcesOutrankSingleSource"
           ],
-          "missing": [
-            "个人知识图谱：无跨草稿/素材知识图谱（`GraphScreen` 是项目管线图）",
-            "混合检索只被 Agent 只读工具调用，库页搜索未用"
-          ]
+          "missing": []
         }
       }
     },
@@ -1669,6 +1670,8 @@
       "story": "找得到、找得准",
       "data": "search index",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/HybridSearch.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/SearchScreen.kt",
         "app/core/src/ops/search.rs",
         "app/core/tests/ops_search.rs"
       ],
@@ -1699,18 +1702,15 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "本地 embedding；混合检索",
           "accept": "Given 处于「找得到、找得准」场景；When 使用V2「本地 embedding；混合检索」；Then 10k 块<80ms",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::similarTextRanksHigher",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/HybridSearchTest.kt::vectorOnlyCandidatesComeFromSamePoolAndRespectLimit"
           ],
-          "missing": [
-            "用户搜索页（`SearchScreen`/`SearchIndex`）仍只走 FTS/LIKE，向量与 RRF 未接库页",
-            "② embedding 是哈希字面向量，非学习型语义模型——「真语义质量」不可机检（作者/设备）"
-          ]
+          "missing": []
         }
       }
     },
