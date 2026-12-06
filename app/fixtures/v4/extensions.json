@@ -376,6 +376,7 @@
       "story": "把结构变成可复用配方",
       "data": "recipe/pack",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipeComposer.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipeFactory.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/RecipeScreen.kt",
         "app/core/src/compose.rs",
@@ -418,8 +419,8 @@
             "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile"
           ],
           "missing": [
-            "**配方归纳**：不能从「项目/样例」归纳出 recipe（只到 spec/template）",
-            "**正交组合**：module `compose` 可组合，但 recipe 层面无正交组合/去重"
+            "**配方归纳**：能从项目生成配方（fromProject），但「从样例/文本归纳」未做",
+            "正交组合已做（RecipeComposer：预设并集、权重/参数覆盖、引用不同拒绝）"
           ]
         }
       }
@@ -1447,8 +1448,10 @@
       "data": "command history",
       "evidence": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/MainActivity.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AgentCommandCompiler.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/model/CommandNl.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/NfShellDialogs.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AgentPlanDialog.kt",
         "app/core/src/macro.rs"
       ],
       "levels": {
@@ -1477,17 +1480,15 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "命令合成（Agent 计划→命令）",
           "accept": "Given 处于「高频更快」场景；When 使用V2「命令合成（Agent 计划→命令）」；Then 20 动作键盘完成",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/model/MacroRunnerTest.kt::isolatesFailedStepAndContinues"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentCommandCompilerTest.kt::compilesStepsInOrderWithRegistryMetadata",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentCommandCompilerTest.kt::unknownToolRejectsWholePlan"
           ],
-          "missing": [
-            "Agent 计划→命令：`data/Agent*.kt` 无 macro 引用",
-            "宏只能导入 JSON/AI 计划，无 Agent 计划编译成命令序列的桥"
-          ]
+          "missing": []
         }
       }
     },

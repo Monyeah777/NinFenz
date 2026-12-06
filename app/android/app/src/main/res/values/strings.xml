@@ -2060,6 +2060,7 @@
     <string name="agent_plan_tool">工具</string>
     <string name="agent_plan_step_meta">%1$s · %2$s</string>
     <string name="agent_plan_tool_unknown">未知工具（不在 Daily 30）</string>
+    <string name="agent_plan_commands">命令序列：%1$s</string>
     <string name="agent_plan_add_step">添加步骤</string>
     <string name="agent_plan_incomplete">目标、步骤、权限范围都要填</string>
     <string name="agent_plan_save">校验并生成轨迹</string>

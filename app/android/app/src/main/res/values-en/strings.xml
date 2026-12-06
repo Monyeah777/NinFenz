@@ -2063,6 +2063,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="agent_plan_tool">Tool</string>
     <string name="agent_plan_step_meta">%1$s · %2$s</string>
     <string name="agent_plan_tool_unknown">Unknown tool (not in Daily 30)</string>
+    <string name="agent_plan_commands">Commands: %1$s</string>
     <string name="agent_plan_add_step">Add step</string>
     <string name="agent_plan_incomplete">Goal, steps and scopes are required</string>
     <string name="agent_plan_save">Validate and trace</string>

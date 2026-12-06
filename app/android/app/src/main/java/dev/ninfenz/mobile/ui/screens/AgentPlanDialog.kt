@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.AgentCommandCompiler
 import dev.ninfenz.mobile.data.AgentPlanDraft
 import dev.ninfenz.mobile.data.AgentPolicy
 import dev.ninfenz.mobile.data.AgentStepInput
@@ -107,6 +108,27 @@ internal fun AgentPlanDialog(
                     onClick = { steps = steps + AgentStepInput("read_draft") },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("agent_step_add")
                 ) { Text(stringResource(R.string.agent_plan_add_step)) }
+                // C8 V2：计划→命令序列桥（只预览，不执行）。
+                val commandPreview = remember(goal, steps, scopes) {
+                    val built = AgentPlanDraft.build(goal, steps, scopes.toList(), mode = "co_pilot")
+                    if (built == null) {
+                        null
+                    } else {
+                        when (val compiled = AgentCommandCompiler.compile(built)) {
+                            is AgentCommandCompiler.Result.Ok ->
+                                AgentCommandCompiler.render(compiled.commands).lineSequence().firstOrNull()
+                            is AgentCommandCompiler.Result.Failed -> compiled.reason
+                        }
+                    }
+                }
+                commandPreview?.let {
+                    Text(
+                        stringResource(R.string.agent_plan_commands, it),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("agent_plan_commands")
+                    )
+                }
                 error?.let {
                     Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.error)
                 }
