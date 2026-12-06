@@ -675,8 +675,8 @@
         "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible"
       ],
       "missing": [
-        "**确定性 HTML**：`HtmlExporter` 无跨次字节断言（`export-preset` 的 html/pdf 只登记为 platform 格式，不产出）",
-        "**确定性 PDF**：core 显式拒产（`NF-EXP-004`，让平台打印另存），Android `PdfExporter`（PdfBox）无字节可复现测试"
+        "**确定性 HTML 已补跨次字节断言**（HtmlExporterTest::exportIsByteIdenticalAcrossRuns）",
+        "**确定性 PDF 无法在 JVM 验证**：Robolectric 的 PdfDocument 在 startPage 抛「document is closed!」，需真机/AUTHOR 跑同输入两次逐字节比对"
       ],
       "problems": []
     },
