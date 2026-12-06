@@ -18,7 +18,7 @@
       "evidence": "app/tests/test_e2e_first_loop.py；JVM ProjectCompatTest / ProjectDetailMountTest",
       "ran": true,
       "exit": 0,
-      "tail": "6 passed in 42.25s",
+      "tail": "6 passed in 43.37s",
       "ok": true
     },
     {
@@ -28,7 +28,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_quick_and_expert_share_one_project；JVM QuickProjectEnvelopeTest",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 4.40s",
+      "tail": "1 passed, 17 deselected in 4.77s",
       "ok": true
     },
     {
@@ -38,7 +38,7 @@
       "evidence": "app/tests/test_v3_contracts.py（同一 draft 文件读回）；JVM LinkedDraftResolverTest",
       "ran": true,
       "exit": 0,
-      "tail": "2 passed, 16 deselected in 4.47s",
+      "tail": "2 passed, 16 deselected in 4.58s",
       "ok": true
     },
     {
@@ -58,7 +58,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_pack_update_keeps_draft_and_overlay",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 3.68s",
+      "tail": "1 passed, 17 deselected in 3.74s",
       "ok": true
     },
     {
@@ -68,7 +68,7 @@
       "evidence": "app/tests/test_e2e_first_loop.py（zip 逐字节）；JVM ExportVerifierTest",
       "ran": true,
       "exit": 0,
-      "tail": "6 passed in 42.10s",
+      "tail": "6 passed in 43.35s",
       "ok": true
     },
     {
@@ -86,7 +86,7 @@
       "evidence": "app/tests/test_v3_contracts.py（schema + 写入路径静态机检）",
       "ran": true,
       "exit": 0,
-      "tail": "12 passed, 6 deselected in 0.12s",
+      "tail": "12 passed, 6 deselected in 0.20s",
       "ok": true
     },
     {
@@ -96,7 +96,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_daily_is_thirty_pro_covers_every_op",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.12s",
+      "tail": "1 passed, 17 deselected in 0.14s",
       "ok": true
     },
     {
@@ -116,7 +116,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_draft_schema_has_no_structure_tree",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.18s",
+      "tail": "1 passed, 17 deselected in 0.10s",
       "ok": true
     },
     {
@@ -136,7 +136,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_text_edit_does_not_change_spec_structure",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.25s",
+      "tail": "1 passed, 17 deselected in 0.28s",
       "ok": true
     },
     {
@@ -146,7 +146,7 @@
       "evidence": "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile",
       "ran": true,
       "exit": 0,
-      "tail": "1 passed, 17 deselected in 0.26s",
+      "tail": "1 passed, 17 deselected in 0.30s",
       "ok": true
     }
   ],

@@ -100,3 +100,27 @@
 5. Agent scope 令牌仍用 `draft/pack/library`，语义覆盖 module/pipeline/asset。
 6. `run_op` 未进 Agent 工具表；op 执行由 Op Explorer/CLI 承接。
 7. Developer 入口在我的/设置，未做 Expert 顶栏抽屉；Local API 只在桌面 debug 面。
+
+## 逐功能顶尖化（2026-12-06）
+
+在条款闭环之上，按 F1–F13 逐功能升级；判定口径：正确性/边界、UX、离线、a11y、可观测、测试证据。
+未列的维度不做「已顶尖」声称；F7 仍待收口。
+
+| # | 功能 | 本轮升级 | 证据 | 状态 |
+|---|---|---|---|---|
+| F1 | Quick 起稿 | 素材自动命名；阶段进度+取消；失败保留草稿/输入，可重试/打开；模板入口；Done 导出 | `ca8af3a8f`；`QuickTitlesTest`、`QuickSessionTest`、`QuickRecentDraftTest` | DONE |
+| F2 | Project 信封删除 | 关联草稿随项目删除可选（默认删/可保留并解除关联）；id 形状校验 | `bb31a133e`；`LinkedDraftDeleterTest`、`ProjectDetailMountTest` | DONE |
+| F3 | Quick↔编辑器 | 记住最近草稿，返回 Quick 恢复同一份并重算预览 | `49b8e05de`；`QuickSessionTest.restore*`、`AppPrefsTest` | DONE |
+| F4 | Quick 卡片 | 章节标题、步骤 kind、模块标题/类型/首条约束 | `cd5a43856`、`c55586267`；`QuickCardsLoaderTest`、`QuickRecentDraftTest` | DONE |
+| F5 | 模式切换 | 同模式但目的地被隐藏也回落；详情不被清 | `a5125f351`；`ModeSwitchStateTest` 3 条 | DONE |
+| F6 | 旧项目投影 | 幂等；优先读 `authoring/assembly.md`，无 spec 也能投影 | `a5125f351`；`ProjectDraftProjectorTest` | DONE |
+| F7 | Recipe 编辑 | — | — | PENDING |
+| F8 | Pack 更新 | 装后 pack-verify + tree 比对 + 草稿/覆盖摘要比对，失败提示回滚 | `863b13854`；`PackUpdateGuardTest` 4 条 | DONE |
+| F9 | 离线 | 设置页离线自检 7 项（核心/Pack/示例校验/草稿/导出/AI 入口） | `47d8d6f9f`；`OfflineReadinessTest` 3 条 | DONE |
+| F10 | Agent 审批 | 审批卡显示草稿/素材/导出/批量/任务对象，未知不编造 | `57634eebe`；`AgentApprovalImpactTest`、`AgentScreenTest` | DONE |
+| F11 | Pro 轨迹 | 选中任务可导出 trace JSON（白名单路径、原子写） | `6dae5dbe5`；`TraceExporterTest`、`ProConsoleFilterTest` | DONE |
+| F12 | 导出对账 | 导出后逐文件 bytes/sha256 对账，路径逃逸拒绝 | `96bf3070d`；`ExportAuditTest` 4 条 | DONE |
+| F13 | 验收机检 | 本节与 `V3_ACCEPTANCE.json` 同口径；新增项均带 targeted 测试 | `app/scripts/v3_acceptance.py` | DONE |
+
+**验证口径**：以上各项以对应单测/Robolectric 用例为准（targeted 全绿）；全量门禁数字以
+`app/results/GATES.json` 与最近一次 JVM 记录为准，不把未复跑写成全绿。
