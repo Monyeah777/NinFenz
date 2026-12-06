@@ -35,7 +35,11 @@ fn requires_all_query_terms() {
         "fulltext-search",
         &json!({"documents": docs(), "query": "全文 缺失"}),
     );
-    assert_eq!(out["hits"].as_array().unwrap().len(), 0, "AND 语义：缺一个词就不命中");
+    assert_eq!(
+        out["hits"].as_array().unwrap().len(),
+        0,
+        "AND 语义：缺一个词就不命中"
+    );
     assert_eq!(out["total"], 0);
 }
 
@@ -75,19 +79,30 @@ fn limit_truncates_but_total_is_real() {
 
 #[test]
 fn empty_query_or_empty_documents_yields_empty_hits() {
-    let empty_query = run_ok("fulltext-search", &json!({"documents": docs(), "query": "  "}));
+    let empty_query = run_ok(
+        "fulltext-search",
+        &json!({"documents": docs(), "query": "  "}),
+    );
     assert_eq!(empty_query["hits"].as_array().unwrap().len(), 0);
     assert_eq!(empty_query["total"], 0);
     assert_eq!(empty_query["truncated"], false);
 
-    let empty_docs = run_ok("fulltext-search", &json!({"documents": [], "query": "rust"}));
+    let empty_docs = run_ok(
+        "fulltext-search",
+        &json!({"documents": [], "query": "rust"}),
+    );
     assert_eq!(empty_docs["hits"].as_array().unwrap().len(), 0);
     assert_eq!(empty_docs["total"], 0);
 }
 
 #[test]
 fn rejects_bad_documents_shape() {
-    run_err("fulltext-search", &json!({"documents": "nope", "query": "x"}), 2, "NF-E-003");
+    run_err(
+        "fulltext-search",
+        &json!({"documents": "nope", "query": "x"}),
+        2,
+        "NF-E-003",
+    );
     run_err(
         "fulltext-search",
         &json!({"documents": [{"title": "t", "text": "body"}], "query": "body"}),

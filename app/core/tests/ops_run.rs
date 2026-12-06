@@ -24,9 +24,11 @@ fn plan(with_gate: bool) -> Value {
                "effects": [{"kind": "none"}]}),
     ];
     if with_gate {
-        steps.push(json!({"id": "S03", "node": "N04", "stage": "N01", "executor": "gate",
+        steps.push(
+            json!({"id": "S03", "node": "N04", "stage": "N01", "executor": "gate",
                           "weight": 10, "inputs": ["prompt"], "outputs": ["prompt"],
-                          "gate": {"prompt": "确认提示词可用？", "block_on": "always"}}));
+                          "gate": {"prompt": "确认提示词可用？", "block_on": "always"}}),
+        );
     }
     json!({
         "schema": "nf-assembly-plan/2",
@@ -77,13 +79,19 @@ fn artifacts(root: &Path) -> BTreeMap<String, Vec<u8>> {
 fn snapshot(root: &Path) -> BTreeMap<String, Vec<u8>> {
     let mut out = BTreeMap::new();
     fn walk(dir: &Path, base: &Path, out: &mut BTreeMap<String, Vec<u8>>) {
-        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        let Ok(rd) = std::fs::read_dir(dir) else {
+            return;
+        };
         for e in rd.flatten() {
             let p = e.path();
             if p.is_dir() {
                 walk(&p, base, out);
             } else {
-                let rel = p.strip_prefix(base).unwrap().to_string_lossy().replace('\\', "/");
+                let rel = p
+                    .strip_prefix(base)
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/");
                 out.insert(rel, std::fs::read(&p).unwrap());
             }
         }
@@ -99,8 +107,11 @@ fn run_dir_str(dir: &Path) -> String {
 #[test]
 fn run_all_completes_and_writes_checkpoints() {
     let dir = tmpdir("run_all");
-    let r = run_ok("assemble-run", &json!({"plan": plan(false),
-                                           "mode": "all", "run_dir": run_dir_str(&dir)}));
+    let r = run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false),
+                                           "mode": "all", "run_dir": run_dir_str(&dir)}),
+    );
     assert_eq!(r["status"], "completed");
     assert_eq!(r["steps"][0]["status"], "done");
     assert_eq!(r["steps"][1]["status"], "done");
@@ -115,8 +126,11 @@ fn dry_run_writes_nothing() {
     let dir = tmpdir("run_dry");
     let target = dir.join("would-be-run");
     let before = snapshot(&dir);
-    let r = run_ok("assemble-run", &json!({"plan": plan(false), "mode": "dry_run",
-                                           "run_dir": run_dir_str(&target)}));
+    let r = run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "dry_run",
+                                           "run_dir": run_dir_str(&target)}),
+    );
     assert_eq!(r["status"], "completed");
     let after = snapshot(&dir);
     assert_eq!(before, after, "dry_run 不得写任何文件");
@@ -126,8 +140,11 @@ fn dry_run_writes_nothing() {
 #[test]
 fn run_until_then_resume() {
     let dir = tmpdir("run_until");
-    let r = run_ok("assemble-run", &json!({"plan": plan(false), "mode": "until",
-                                           "until": "S01", "run_dir": run_dir_str(&dir)}));
+    let r = run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "until",
+                                           "until": "S01", "run_dir": run_dir_str(&dir)}),
+    );
     assert_eq!(r["status"], "stopped");
     assert_eq!(r["next"], "S02");
     assert_eq!(r["steps"][1]["status"], "pending");
@@ -139,8 +156,11 @@ fn run_until_then_resume() {
 #[test]
 fn gate_blocks_until_human_confirms() {
     let dir = tmpdir("run_gate");
-    let r = run_ok("assemble-run", &json!({"plan": plan(true), "mode": "all",
-                                           "run_dir": run_dir_str(&dir)}));
+    let r = run_ok(
+        "assemble-run",
+        &json!({"plan": plan(true), "mode": "all",
+                                           "run_dir": run_dir_str(&dir)}),
+    );
     assert_eq!(r["status"], "awaiting_gate");
     assert_eq!(r["next"], "S03");
     assert_eq!(r["gate"]["block_on"], "always");
@@ -149,8 +169,11 @@ fn gate_blocks_until_human_confirms() {
     assert_eq!(env.exit, 1);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-ASM-009");
     // 显式确认 → 继续并完成
-    let r2 = run_ok("assemble-resume", &json!({"run_dir": run_dir_str(&dir),
-                                               "confirm_gate": true}));
+    let r2 = run_ok(
+        "assemble-resume",
+        &json!({"run_dir": run_dir_str(&dir),
+                                               "confirm_gate": true}),
+    );
     assert_eq!(r2["status"], "completed");
     let marker = std::fs::read_to_string(dir.join("S03/gate.json")).unwrap();
     assert!(marker.contains("\"confirmed\":true"), "{marker}");
@@ -159,44 +182,69 @@ fn gate_blocks_until_human_confirms() {
 #[test]
 fn rollback_restores_checkpoint_bytes() {
     let dir = tmpdir("run_rollback");
-    run_ok("assemble-run", &json!({"plan": plan(false), "mode": "until",
-                                   "until": "S01", "run_dir": run_dir_str(&dir)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "until",
+                                   "until": "S01", "run_dir": run_dir_str(&dir)}),
+    );
     let checkpoint = snapshot(&dir);
     run_ok("assemble-resume", &json!({"run_dir": run_dir_str(&dir)}));
     assert!(dir.join("S02/artifact.json").is_file());
-    run_ok("assemble-rollback", &json!({"run_dir": run_dir_str(&dir), "to": "S01"}));
+    run_ok(
+        "assemble-rollback",
+        &json!({"run_dir": run_dir_str(&dir), "to": "S01"}),
+    );
     assert!(!dir.join("S02").exists(), "回滚应删除 S02 产物");
-    assert_eq!(snapshot(&dir), checkpoint, "回滚后目录必须与 S01 检查点逐字节一致");
+    assert_eq!(
+        snapshot(&dir),
+        checkpoint,
+        "回滚后目录必须与 S01 检查点逐字节一致"
+    );
 }
 
 #[test]
 fn plan_change_marks_downstream_stale() {
     let dir = tmpdir("run_stale");
-    run_ok("assemble-run", &json!({"plan": plan(false), "mode": "all",
-                                   "run_dir": run_dir_str(&dir)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "all",
+                                   "run_dir": run_dir_str(&dir)}),
+    );
     let mut changed = plan(false);
     changed["steps"][0]["inputs"] = json!(["text-v2"]);
-    let env = dispatch("assemble-resume", &json!({"run_dir": run_dir_str(&dir),
-                                                  "plan": changed}));
+    let env = dispatch(
+        "assemble-resume",
+        &json!({"run_dir": run_dir_str(&dir),
+                                                  "plan": changed}),
+    );
     assert_eq!(env.exit, 1);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-ASM-011");
     let msg = env.error.unwrap()["message"].as_str().unwrap().to_string();
     assert!(msg.contains("S01") && msg.contains("S02"), "{msg}");
     // recompute=true → 重算并完成
-    let r = run_ok("assemble-resume", &json!({"run_dir": run_dir_str(&dir),
-                                              "plan": changed, "recompute": true}));
+    let r = run_ok(
+        "assemble-resume",
+        &json!({"run_dir": run_dir_str(&dir),
+                                              "plan": changed, "recompute": true}),
+    );
     assert_eq!(r["status"], "completed");
 
-    let env2 = dispatch("assemble-resume", &json!({"run_dir": run_dir_str(&dir),
-                                                   "plan": changed}));
+    let env2 = dispatch(
+        "assemble-resume",
+        &json!({"run_dir": run_dir_str(&dir),
+                                                   "plan": changed}),
+    );
     assert_eq!(env2.error.as_ref().unwrap()["code"], "NF-ASM-011");
 }
 
 #[test]
 fn inspect_is_read_only_summary() {
     let dir = tmpdir("run_inspect");
-    run_ok("assemble-run", &json!({"plan": plan(false), "mode": "all",
-                                   "run_dir": run_dir_str(&dir)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "all",
+                                   "run_dir": run_dir_str(&dir)}),
+    );
     let before = snapshot(&dir);
     let r = run_ok("assemble-inspect", &json!({"run_dir": run_dir_str(&dir)}));
     assert_eq!(r["status"], "completed");
@@ -208,9 +256,12 @@ fn inspect_is_read_only_summary() {
 
 #[test]
 fn run_rejects_v1_plan() {
-    let env = dispatch("assemble-run", &json!({"plan": {"schema": "nf-assembly-plan/1",
+    let env = dispatch(
+        "assemble-run",
+        &json!({"plan": {"schema": "nf-assembly-plan/1",
                                                         "steps": []},
-                                               "mode": "all", "run_dir": "x"}));
+                                               "mode": "all", "run_dir": "x"}),
+    );
     assert_eq!(env.exit, 1);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-ASM-008");
 }
@@ -220,28 +271,50 @@ fn thirty_steps_resume_matches_fresh_run() {
     let fresh = tmpdir("run30_fresh");
     let interrupted = tmpdir("run30_int");
     let p = plan_n(30);
-    run_ok("assemble-run", &json!({"plan": p, "mode": "all",
-                                   "run_dir": run_dir_str(&fresh)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": p, "mode": "all",
+                                   "run_dir": run_dir_str(&fresh)}),
+    );
     // 模拟「跑到第 15 步进程被杀」：用 until 停在第 15 步，再起新进程 resume。
-    run_ok("assemble-run", &json!({"plan": p, "mode": "until", "until": "S15",
-                                   "run_dir": run_dir_str(&interrupted)}));
-    let r = run_ok("assemble-resume", &json!({"run_dir": run_dir_str(&interrupted)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": p, "mode": "until", "until": "S15",
+                                   "run_dir": run_dir_str(&interrupted)}),
+    );
+    let r = run_ok(
+        "assemble-resume",
+        &json!({"run_dir": run_dir_str(&interrupted)}),
+    );
     assert_eq!(r["status"], "completed");
     assert_eq!(r["steps"].as_array().unwrap().len(), 30);
     assert!(interrupted.join("S30/artifact.json").is_file());
-    assert_eq!(artifacts(&interrupted), artifacts(&fresh),
-               "中断后 resume 的每步产物必须与一次跑到底逐字节一致");
+    assert_eq!(
+        artifacts(&interrupted),
+        artifacts(&fresh),
+        "中断后 resume 的每步产物必须与一次跑到底逐字节一致"
+    );
 }
 
 #[test]
 fn assemble_run_rejects_unimplemented_granularity() {
     let mut p = plan(false);
     p["granularity"] = json!({"module": true, "paragraph": true, "slot": false});
-    run_err("assemble-run", &json!({"plan": p, "mode": "dry_run"}), 3, "NF-ASM-013");
+    run_err(
+        "assemble-run",
+        &json!({"plan": p, "mode": "dry_run"}),
+        3,
+        "NF-ASM-013",
+    );
 
     let mut p2 = plan(false);
     p2["granularity"] = json!({"module": true, "paragraph": false, "slot": true});
-    run_err("assemble-run", &json!({"plan": p2, "mode": "dry_run"}), 3, "NF-ASM-013");
+    run_err(
+        "assemble-run",
+        &json!({"plan": p2, "mode": "dry_run"}),
+        3,
+        "NF-ASM-013",
+    );
 }
 
 #[test]
@@ -249,7 +322,10 @@ fn assemble_run_accepts_module_only_granularity() {
     let mut p = plan(false);
     p["granularity"] = json!({"module": true, "paragraph": false, "slot": false});
     let dir = tmpdir("gr_module_only");
-    run_ok("assemble-run", &json!({"plan": p, "mode": "dry_run", "run_dir": pstr(&dir)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": p, "mode": "dry_run", "run_dir": pstr(&dir)}),
+    );
 }
 
 // --- B3：run.json 是正式契约（app/schema/nf-run-state.schema.json） ---
@@ -257,8 +333,11 @@ fn assemble_run_accepts_module_only_granularity() {
 #[test]
 fn run_json_matches_run_state_schema() {
     let dir = tmpdir("run_schema");
-    run_ok("assemble-run", &json!({"plan": plan(false), "mode": "all",
-                                   "run_dir": pstr(&dir)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "all",
+                                   "run_dir": pstr(&dir)}),
+    );
     let state: Value = serde_json::from_slice(&std::fs::read(dir.join("run.json")).unwrap())
         .expect("run.json 是 JSON");
     let issues = schema::validate("nf-run-state", &state);
@@ -267,8 +346,11 @@ fn run_json_matches_run_state_schema() {
 
     // gate 停在中间的状态同样必须合法（awaiting_gate 是正式枚举值，不是特例）。
     let gate_dir = tmpdir("run_schema_gate");
-    run_ok("assemble-run", &json!({"plan": plan(true), "mode": "all",
-                                   "run_dir": pstr(&gate_dir)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(true), "mode": "all",
+                                   "run_dir": pstr(&gate_dir)}),
+    );
     let gate_state: Value =
         serde_json::from_slice(&std::fs::read(gate_dir.join("run.json")).unwrap()).unwrap();
     assert_eq!(gate_state["status"], "awaiting_gate");
@@ -279,8 +361,11 @@ fn run_json_matches_run_state_schema() {
 #[test]
 fn corrupt_run_json_is_rejected_on_read() {
     let dir = tmpdir("run_corrupt");
-    run_ok("assemble-run", &json!({"plan": plan(false), "mode": "all",
-                                   "run_dir": pstr(&dir)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "all",
+                                   "run_dir": pstr(&dir)}),
+    );
     let path = dir.join("run.json");
     let mut state: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     // 手改成「不存在的 status」：既不是 stopped/awaiting_gate/completed。
@@ -300,10 +385,16 @@ fn corrupt_run_json_is_rejected_on_read() {
 fn run_json_is_byte_identical_across_dirs() {
     let a = tmpdir("run_det_a");
     let b = tmpdir("run_det_b");
-    run_ok("assemble-run", &json!({"plan": plan(true), "mode": "all",
-                                   "run_dir": pstr(&a)}));
-    run_ok("assemble-run", &json!({"plan": plan(true), "mode": "all",
-                                   "run_dir": pstr(&b)}));
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(true), "mode": "all",
+                                   "run_dir": pstr(&a)}),
+    );
+    run_ok(
+        "assemble-run",
+        &json!({"plan": plan(true), "mode": "all",
+                                   "run_dir": pstr(&b)}),
+    );
     assert_eq!(
         std::fs::read(a.join("run.json")).unwrap(),
         std::fs::read(b.join("run.json")).unwrap(),
@@ -314,7 +405,10 @@ fn run_json_is_byte_identical_across_dirs() {
 #[test]
 fn dry_run_needs_no_run_dir() {
     // 契约写的是「dry_run 可省 run_dir」：省了也要真跑完，而不是报用法错误。
-    let r = run_ok("assemble-run", &json!({"plan": plan(false), "mode": "dry_run"}));
+    let r = run_ok(
+        "assemble-run",
+        &json!({"plan": plan(false), "mode": "dry_run"}),
+    );
     assert_eq!(r["status"], "completed");
     assert_eq!(r["mode"], "dry_run");
     assert_eq!(r["steps"][1]["status"], "done");
@@ -324,16 +418,31 @@ fn dry_run_needs_no_run_dir() {
 fn plan_shape_violations_are_nf_asm_008() {
     let mut no_pipeline = plan(false);
     no_pipeline.as_object_mut().unwrap().remove("pipeline");
-    run_err("assemble-run", &json!({"plan": no_pipeline, "mode": "dry_run"}),
-            1, "NF-ASM-008");
+    run_err(
+        "assemble-run",
+        &json!({"plan": no_pipeline, "mode": "dry_run"}),
+        1,
+        "NF-ASM-008",
+    );
 
     let mut no_executor = plan(false);
-    no_executor["steps"][1].as_object_mut().unwrap().remove("executor");
-    run_err("assemble-run", &json!({"plan": no_executor, "mode": "dry_run"}),
-            1, "NF-ASM-008");
+    no_executor["steps"][1]
+        .as_object_mut()
+        .unwrap()
+        .remove("executor");
+    run_err(
+        "assemble-run",
+        &json!({"plan": no_executor, "mode": "dry_run"}),
+        1,
+        "NF-ASM-008",
+    );
 
     let mut bad_id = plan(false);
     bad_id["steps"][0]["id"] = json!("step-1");
-    run_err("assemble-run", &json!({"plan": bad_id, "mode": "dry_run"}),
-            1, "NF-ASM-008");
+    run_err(
+        "assemble-run",
+        &json!({"plan": bad_id, "mode": "dry_run"}),
+        1,
+        "NF-ASM-008",
+    );
 }

@@ -28,7 +28,13 @@ fn is_cjk(c: char) -> bool {
 /// 归一字符序列：ASCII 小写、非 ASCII 原样。长度与输入字符数 1:1，便于 snippet 以字符下标回切。
 fn norm_chars(s: &str) -> Vec<char> {
     s.chars()
-        .map(|c| if c.is_ascii() { c.to_ascii_lowercase() } else { c })
+        .map(|c| {
+            if c.is_ascii() {
+                c.to_ascii_lowercase()
+            } else {
+                c
+            }
+        })
         .collect()
 }
 

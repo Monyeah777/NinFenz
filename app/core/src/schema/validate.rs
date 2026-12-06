@@ -19,7 +19,10 @@ pub fn validate(schema_name: &str, instance: &Value) -> Vec<SchemaIssue> {
     let root = match schema(schema_name) {
         Some(s) => s,
         None => {
-            return vec![SchemaIssue::new("$", format!("内部错误：未知 schema {schema_name}"))];
+            return vec![SchemaIssue::new(
+                "$",
+                format!("内部错误：未知 schema {schema_name}"),
+            )];
         }
     };
     let mut out = Vec::new();
@@ -57,11 +60,7 @@ pub fn validate_auto(name: &str, instance: &Value) -> Vec<SchemaIssue> {
     }
 }
 
-pub fn validate_with_prefix(
-    schema_name: &str,
-    instance: &Value,
-    prefix: &str,
-) -> Vec<SchemaIssue> {
+pub fn validate_with_prefix(schema_name: &str, instance: &Value, prefix: &str) -> Vec<SchemaIssue> {
     let mut issues = validate(schema_name, instance);
     for i in &mut issues {
         i.path = format!("{prefix}{}", if i.path == "$" { "" } else { &i.path[1..] });
@@ -176,9 +175,9 @@ pub(crate) fn validate_at(
     if let Some(t) = obj.get("type") {
         let ok = match t {
             Value::String(s) => type_matches(s, inst),
-            Value::Array(ts) => ts.iter().any(|x| {
-                x.as_str().map(|s| type_matches(s, inst)).unwrap_or(false)
-            }),
+            Value::Array(ts) => ts
+                .iter()
+                .any(|x| x.as_str().map(|s| type_matches(s, inst)).unwrap_or(false)),
             _ => true,
         };
         if !ok {
@@ -238,12 +237,18 @@ pub(crate) fn validate_at(
         let f = n.as_f64().unwrap_or(0.0);
         if let Some(min) = obj.get("minimum").and_then(|v| v.as_f64()) {
             if f < min {
-                out.push(SchemaIssue::new(path, format!("数值 {f} 小于 minimum {min}")));
+                out.push(SchemaIssue::new(
+                    path,
+                    format!("数值 {f} 小于 minimum {min}"),
+                ));
             }
         }
         if let Some(max) = obj.get("maximum").and_then(|v| v.as_f64()) {
             if f > max {
-                out.push(SchemaIssue::new(path, format!("数值 {f} 大于 maximum {max}")));
+                out.push(SchemaIssue::new(
+                    path,
+                    format!("数值 {f} 大于 maximum {max}"),
+                ));
             }
         }
     }
@@ -289,9 +294,7 @@ pub(crate) fn validate_at(
                             format!("未知字段 {k}（additionalProperties=false）"),
                         )),
                         Some(Value::Bool(true)) | None => {}
-                        Some(sub) => {
-                            validate_at(sub, v, &obj_path(path, k), root, out, depth + 1)
-                        }
+                        Some(sub) => validate_at(sub, v, &obj_path(path, k), root, out, depth + 1),
                     }
                 }
             }

@@ -59,7 +59,9 @@ pub fn recipe_compile(req: &Value) -> OpOutcome {
             .get_mut("weights")
             .and_then(|w| w.as_object_mut())
         else {
-            return Err(usage("graph.weights 必须是 object，才能应用 overrides.weights"));
+            return Err(usage(
+                "graph.weights 必须是 object，才能应用 overrides.weights",
+            ));
         };
         for (k, v) in weights {
             target.insert(k.clone(), v.clone());
@@ -81,10 +83,7 @@ pub fn recipe_validate(req: &Value) -> OpOutcome {
     let issues = crate::schema::validate("nf-recipe", recipe);
     report.extend_schema_issues("NF-E-002", &issues);
     if !report.has_error() {
-        for (key, actual) in [
-            ("graph", req.get("graph")),
-            ("spec", req.get("spec")),
-        ] {
+        for (key, actual) in [("graph", req.get("graph")), ("spec", req.get("spec"))] {
             if let Some(actual) = actual.filter(|v| !v.is_null()) {
                 match check_ref(recipe, key, actual) {
                     Ok(()) => {}

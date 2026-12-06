@@ -46,7 +46,10 @@ fn assemble_success_and_meta() {
     assert_eq!(meta["slots"][1]["chars"], 1);
     assert!(meta["slots"][2]["chars"].as_u64().unwrap() > 0);
     assert_eq!(meta["missing"].as_array().unwrap().len(), 0);
-    assert_eq!(nf_app_core::schema::validate("nf-assemble-result", meta).len(), 0);
+    assert_eq!(
+        nf_app_core::schema::validate("nf-assemble-result", meta).len(),
+        0
+    );
 }
 
 #[test]
@@ -113,12 +116,18 @@ fn assemble_block_replaces_section_preserving_other_bytes() {
     assert!(markdown.contains("替换后的正文。"));
     assert!(markdown.starts_with("# 前置自定义字节：保留我\n\n"));
     assert_eq!(r["meta"]["block"], "SEC-02");
-    assert_eq!(r["meta"]["markdown_digest"], sha256_hex(markdown.as_bytes()));
+    assert_eq!(
+        r["meta"]["markdown_digest"],
+        sha256_hex(markdown.as_bytes())
+    );
     let slots = r["meta"]["slots"].as_array().unwrap();
     assert_eq!(slots.len(), 3);
     assert_eq!(slots[0]["chars"], 0);
     assert!(slots[2]["chars"].as_u64().unwrap() > 0);
-    assert_eq!(nf_app_core::schema::validate("nf-assemble-result", &r["meta"]).len(), 0);
+    assert_eq!(
+        nf_app_core::schema::validate("nf-assemble-result", &r["meta"]).len(),
+        0
+    );
 }
 
 /// A11：节自带 level 时，full 渲染、节替换、L0 校验三条路径都要按节 level 走。
@@ -185,16 +194,24 @@ fn assemble_block_replaces_mixed_level_section_preserving_others() {
         markdown.lines().any(|l| l.trim_end() == "### 正文"),
         "目标节标题层级要保留：{markdown}"
     );
-    assert!(markdown.contains("替换后的正文。"), "目标节应被替换：{markdown}");
+    assert!(
+        markdown.contains("替换后的正文。"),
+        "目标节应被替换：{markdown}"
+    );
     // 其它字节/层级原样。
-    assert!(markdown.starts_with("# 前置自定义字节：保留我
+    assert!(markdown.starts_with(
+        "# 前置自定义字节：保留我
 
-"));
+"
+    ));
     assert!(
         markdown.lines().any(|l| l.trim_end() == "# 开场"),
         "非目标节层级不能变：{markdown}"
     );
-    assert!(markdown.contains("## 开场") == false, "不该残留旧层级：{markdown}");
+    assert!(
+        markdown.contains("## 开场") == false,
+        "不该残留旧层级：{markdown}"
+    );
     assert_eq!(r["meta"]["block"], "SEC-02");
 }
 
@@ -432,7 +449,11 @@ fn assemble_with_spans_locates_each_slot_exactly() {
         let end = span["end"].as_u64().unwrap() as usize;
         assert!(start < end, "{slot} 区间为空：{start}..{end}");
         assert!(end <= units.len(), "{slot} 超出 markdown 长度");
-        assert_eq!(String::from_utf16(&units[start..end]).unwrap(), want, "{slot}");
+        assert_eq!(
+            String::from_utf16(&units[start..end]).unwrap(),
+            want,
+            "{slot}"
+        );
     }
 }
 

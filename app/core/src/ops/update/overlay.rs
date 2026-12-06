@@ -28,9 +28,7 @@ pub fn overlay_apply(req: &Value) -> OpOutcome {
             "overlay.base.tree 与 base_root 实况不符".into(),
         ));
     }
-    if base.get("id").and_then(|v| v.as_str())
-        != base_manifest.get("id").and_then(|v| v.as_str())
-    {
+    if base.get("id").and_then(|v| v.as_str()) != base_manifest.get("id").and_then(|v| v.as_str()) {
         problems.push((
             "NF-PCK-002".into(),
             "$.base.id".into(),
@@ -92,8 +90,12 @@ pub fn overlay_apply(req: &Value) -> OpOutcome {
                                 .map(|t| sha256_hex(t.as_bytes()))
                                 .unwrap_or_default();
                             if actual != pinned {
-                                let mut report =
-                                    Report::new("L0", overlay, "overlay", &ref_id(overlay, "schema"));
+                                let mut report = Report::new(
+                                    "L0",
+                                    overlay,
+                                    "overlay",
+                                    &ref_id(overlay, "schema"),
+                                );
                                 report.error(
                                     "NF-PCK-002",
                                     &format!("$.clauses.{}.text_sha256", cid),

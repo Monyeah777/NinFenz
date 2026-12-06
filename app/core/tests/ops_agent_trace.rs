@@ -133,7 +133,12 @@ fn digest_mismatch_is_rejected() {
         "plan_digest": "b".repeat(64),
         "events": [event("s1","ok")]
     });
-    run_err("agent-trace-check", &json!({"plan": plan, "trace": bad}), 3, "NF-E-002");
+    run_err(
+        "agent-trace-check",
+        &json!({"plan": plan, "trace": bad}),
+        3,
+        "NF-E-002",
+    );
 }
 
 #[test]
@@ -224,13 +229,26 @@ fn v2_step_start_alone_is_missing() {
 #[test]
 fn v2_tool_result_requires_tool_and_status() {
     let plan = plan();
-    let bad = trace_v2(&plan, json!([{"type": "tool_result", "at": 0, "step_id": "s1"}]));
-    run_err("agent-trace-check", &json!({"plan": plan, "trace": bad}), 2, "NF-E-003");
+    let bad = trace_v2(
+        &plan,
+        json!([{"type": "tool_result", "at": 0, "step_id": "s1"}]),
+    );
+    run_err(
+        "agent-trace-check",
+        &json!({"plan": plan, "trace": bad}),
+        2,
+        "NF-E-003",
+    );
 }
 
 #[test]
 fn v2_unknown_event_type_is_rejected_by_schema() {
     let plan = plan();
     let bad = trace_v2(&plan, json!([{"type": "chat", "at": 0}]));
-    run_err("agent-trace-check", &json!({"plan": plan, "trace": bad}), 3, "NF-E-002");
+    run_err(
+        "agent-trace-check",
+        &json!({"plan": plan, "trace": bad}),
+        3,
+        "NF-E-002",
+    );
 }

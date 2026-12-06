@@ -37,9 +37,7 @@ pub fn pack_items(root: &Path, manifest: Option<&Value>) -> Result<PackItems, Co
             return Err(CoreError::new("NF-SEC-003")
                 .with_message(format!(
                     "item {} 大小 {} 超过单文件上限 {}",
-                    e.rel,
-                    e.size,
-                    l.pack_max_file_bytes
+                    e.rel, e.size, l.pack_max_file_bytes
                 ))
                 .at(e.rel.clone())
                 .with_exit(3));

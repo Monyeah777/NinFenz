@@ -122,6 +122,10 @@ fn local_key_roundtrip_matches_python_format() {
 
 #[test]
 fn pinned_key_is_configured() {
-    assert_eq!(PINNED_PUBLIC_KEY_HEX.len(), 64, "pin 公钥必须是 32 字节 hex");
+    assert_eq!(
+        PINNED_PUBLIC_KEY_HEX.len(),
+        64,
+        "pin 公钥必须是 32 字节 hex"
+    );
     assert!(PINNED_PUBLIC_KEY_HEX.chars().all(|c| c.is_ascii_hexdigit()));
 }

@@ -46,7 +46,9 @@ fn asm_shape(msg: impl Into<String>) -> CoreError {
 }
 
 fn is_digest(s: &str) -> bool {
-    s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    s.len() == 64
+        && s.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 /// `S01` / `N02` 这类固定前缀 + 定长数字的 id（不走正则，避免每次装配编译一次）。
@@ -64,7 +66,9 @@ fn id_like(v: Option<&Value>, prefix: u8, min: usize, max: usize) -> bool {
 }
 
 fn semver_like(v: Option<&Value>) -> bool {
-    let Some(s) = v.and_then(|x| x.as_str()) else { return false };
+    let Some(s) = v.and_then(|x| x.as_str()) else {
+        return false;
+    };
     let parts: Vec<&str> = s.split('.').collect();
     parts.len() == 3
         && parts
@@ -79,7 +83,8 @@ fn pipe_id_like(v: Option<&Value>) -> bool {
             let b = s.as_bytes();
             (2..=64).contains(&b.len())
                 && b[0].is_ascii_lowercase()
-                && b.iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-')
+                && b.iter()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-')
         }
         None => false,
     }
@@ -122,13 +127,22 @@ fn check_plan_shape(plan: &Value) -> Result<(), CoreError> {
         .get("pipeline")
         .ok_or_else(|| asm_shape("计划缺 pipeline（执行器需要 id/version/digest 三元组）"))?;
     if !pipe_id_like(pipe.get("id")) {
-        return Err(asm_shape("计划 pipeline.id 非法（须 ^[a-z][a-z0-9-]{1,63}$）"));
+        return Err(asm_shape(
+            "计划 pipeline.id 非法（须 ^[a-z][a-z0-9-]{1,63}$）",
+        ));
     }
     if !semver_like(pipe.get("version")) {
         return Err(asm_shape("计划 pipeline.version 非法（须 x.y.z）"));
     }
-    if !pipe.get("digest").and_then(|v| v.as_str()).map(is_digest).unwrap_or(false) {
-        return Err(asm_shape("计划 pipeline.digest 非法（须 64 位小写十六进制）"));
+    if !pipe
+        .get("digest")
+        .and_then(|v| v.as_str())
+        .map(is_digest)
+        .unwrap_or(false)
+    {
+        return Err(asm_shape(
+            "计划 pipeline.digest 非法（须 64 位小写十六进制）",
+        ));
     }
     Ok(())
 }
@@ -138,7 +152,9 @@ fn check_plan_shape(plan: &Value) -> Result<(), CoreError> {
 fn check_step_shape(step: &Value) -> Result<(), CoreError> {
     let id = step.get("id").and_then(|v| v.as_str()).unwrap_or("");
     if !id_like(step.get("id"), b'S', 2, 2) {
-        return Err(asm_shape(format!("step.id 必是 S 加两位数字（收到 {id:?}）")));
+        return Err(asm_shape(format!(
+            "step.id 必是 S 加两位数字（收到 {id:?}）"
+        )));
     }
     if !id_like(step.get("node"), b'N', 2, 3) {
         return Err(asm_shape(format!("step {id} 的 node 非法（须 N02–N999）")));
@@ -151,7 +167,9 @@ fn check_step_shape(step: &Value) -> Result<(), CoreError> {
     }
     if let Some(d) = step.get("inputs_digest").and_then(|v| v.as_str()) {
         if !d.is_empty() && !is_digest(d) {
-            return Err(asm_shape(format!("step {id} 的 inputs_digest 非法（须 64 位十六进制）")));
+            return Err(asm_shape(format!(
+                "step {id} 的 inputs_digest 非法（须 64 位十六进制）"
+            )));
         }
     } else {
         // 摘要算不出来（params 含浮点等）→ 由 canonical 面报 NF-E-006，不在这里吞掉。
@@ -199,7 +217,9 @@ fn plan_steps(plan: &Value) -> Result<Vec<Value>, CoreError> {
     for step in &steps {
         let id = step_id(step);
         if !seen.insert(id.clone()) {
-            return Err(asm_shape(format!("step id 重复：{id}（产物目录会互相覆盖）")));
+            return Err(asm_shape(format!(
+                "step id 重复：{id}（产物目录会互相覆盖）"
+            )));
         }
     }
     // 粒度开关：本版只实现 module 级；paragraph/slot 置 true 必须 fail-closed，
@@ -219,7 +239,10 @@ fn plan_steps(plan: &Value) -> Result<Vec<Value>, CoreError> {
 }
 
 fn step_id(step: &Value) -> String {
-    step.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string()
+    step.get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string()
 }
 
 fn step_inputs_digest(step: &Value) -> String {
@@ -264,7 +287,11 @@ fn artifact_for(plan_digest: &str, step: &Value) -> Value {
 }
 
 fn state_steps(state: &Value) -> Vec<Value> {
-    state.get("steps").and_then(|v| v.as_array()).cloned().unwrap_or_default()
+    state
+        .get("steps")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default()
 }
 
 fn set_steps(state: &mut Value, steps: Vec<Value>) {
@@ -274,7 +301,12 @@ fn set_steps(state: &mut Value, steps: Vec<Value>) {
 fn next_pending(steps: &[Value]) -> Value {
     steps
         .iter()
-        .find(|s| s.get("status").and_then(|v| v.as_str()).unwrap_or("pending") == "pending")
+        .find(|s| {
+            s.get("status")
+                .and_then(|v| v.as_str())
+                .unwrap_or("pending")
+                == "pending"
+        })
         .and_then(|s| s.get("id").cloned())
         .unwrap_or(Value::Null)
 }
@@ -293,7 +325,10 @@ fn journal_text(state: &Value) -> String {
         .to_string(),
     );
     for s in state_steps(state) {
-        let st = s.get("status").and_then(|v| v.as_str()).unwrap_or("pending");
+        let st = s
+            .get("status")
+            .and_then(|v| v.as_str())
+            .unwrap_or("pending");
         if st == "done" {
             seq += 1;
             lines.push(
@@ -546,16 +581,24 @@ pub fn assemble_inspect(req: &Value) -> OpOutcome {
 fn stale_steps(recorded: &[Value], plan_steps: &[Value]) -> Vec<String> {
     let mut stale = Vec::new();
     for (i, rec) in recorded.iter().enumerate() {
-        let want = plan_steps.get(i).map(step_inputs_digest).unwrap_or_default();
-        let got = rec.get("inputs_digest").and_then(|v| v.as_str()).unwrap_or("");
+        let want = plan_steps
+            .get(i)
+            .map(step_inputs_digest)
+            .unwrap_or_default();
+        let got = rec
+            .get("inputs_digest")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let same_id = plan_steps
             .get(i)
             .map(|p| step_id(p) == rec.get("id").and_then(|v| v.as_str()).unwrap_or(""))
             .unwrap_or(false);
         if !same_id || want != got {
-            stale.extend(recorded[i..].iter().filter_map(|s| {
-                s.get("id").and_then(|v| v.as_str()).map(|x| x.to_string())
-            }));
+            stale.extend(
+                recorded[i..]
+                    .iter()
+                    .filter_map(|s| s.get("id").and_then(|v| v.as_str()).map(|x| x.to_string())),
+            );
             break;
         }
     }
@@ -612,13 +655,25 @@ pub fn assemble_resume(req: &Value) -> OpOutcome {
         state["plan_digest"] = Value::String(digest_value(&plan)?);
         state["stale"] = json!([]);
         let start = idx;
-        advance(&mut state, &steps, start, "all", None, Some(&run_dir), false)?;
+        advance(
+            &mut state,
+            &steps,
+            start,
+            "all",
+            None,
+            Some(&run_dir),
+            false,
+        )?;
         persist(&state, &run_dir)?;
         return Ok((0, state));
     }
 
     // gate 放行：必须显式 confirm_gate=true（端壳不得自动置真）。
-    let status = state.get("status").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let status = state
+        .get("status")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
     if status == "awaiting_gate" {
         if !opt_bool(req, "confirm_gate")? {
             return Err(CoreError::new("NF-ASM-009")
@@ -665,7 +720,15 @@ pub fn assemble_resume(req: &Value) -> OpOutcome {
         .unwrap_or(current.len());
     let mut state2 = state.clone();
     let plan_steps2 = steps.clone();
-    advance(&mut state2, &plan_steps2, start, "all", None, Some(&run_dir), false)?;
+    advance(
+        &mut state2,
+        &plan_steps2,
+        start,
+        "all",
+        None,
+        Some(&run_dir),
+        false,
+    )?;
     persist(&state2, &run_dir)?;
     Ok((0, state2))
 }

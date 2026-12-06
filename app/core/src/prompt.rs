@@ -87,9 +87,7 @@ fn opt_string<'a>(req: &'a Value, key: &str) -> Result<Option<&'a str>, CoreErro
     match req.get(key) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) => Ok(Some(s.as_str())),
-        Some(_) => Err(usage(format!(
-            "请求字段 {key} 必须是字符串，请修正后重试"
-        ))),
+        Some(_) => Err(usage(format!("请求字段 {key} 必须是字符串，请修正后重试"))),
     }
 }
 
@@ -182,11 +180,7 @@ fn compile(
         .and_then(|v| v.as_array())
         .map(|a| a.iter().collect())
         .unwrap_or_default();
-    sections.sort_by_key(|s| {
-        s.get("order")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(i64::MAX)
-    });
+    sections.sort_by_key(|s| s.get("order").and_then(|v| v.as_i64()).unwrap_or(i64::MAX));
 
     let spec_title = spec.get("title").and_then(|v| v.as_str()).unwrap_or("");
     let mut tasks: Vec<Value> = Vec::new();

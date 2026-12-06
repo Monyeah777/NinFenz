@@ -3,8 +3,8 @@
 //! 自 `sdir.rs` 按职责拆出：实现逐字搬运，逻辑与文案未改；公共 API 由父模块 `pub use` 保持原路径。
 
 use super::parse::{str_field, walk};
-use super::SDIR_SCHEMA;
 use super::validate::validate_sdir_value;
+use super::SDIR_SCHEMA;
 use crate::canonical::digest_value;
 use crate::error::{CoreError, OpOutcome};
 use crate::ops::req_value;
@@ -47,7 +47,9 @@ pub(super) fn diff_value(from: &Value, to: &Value) -> Value {
     for (id, bv) in &b {
         if !a.contains_key(id) {
             added += 1;
-            changes.push(json!({"kind": "added", "block": id, "before": null, "after": bv.get("hash")}));
+            changes.push(
+                json!({"kind": "added", "block": id, "before": null, "after": bv.get("hash")}),
+            );
         }
     }
     // 位置变化：父块 id 变化（同 hash）
@@ -56,7 +58,11 @@ pub(super) fn diff_value(from: &Value, to: &Value) -> Value {
         walk(root, None, &mut flat, 0);
         let mut m = BTreeMap::new();
         for (b, p, _) in flat {
-            m.insert(str_field(b, "id").to_string(), p.map(|x| str_field(x, "id").to_string()).unwrap_or_default());
+            m.insert(
+                str_field(b, "id").to_string(),
+                p.map(|x| str_field(x, "id").to_string())
+                    .unwrap_or_default(),
+            );
         }
         m
     };
@@ -102,7 +108,9 @@ pub(super) fn flatten_with_parent(root: &Value) -> BTreeMap<String, Flat> {
             str_field(b, "id").to_string(),
             Flat {
                 block: b.clone(),
-                parent: p.map(|x| str_field(x, "id").to_string()).unwrap_or_default(),
+                parent: p
+                    .map(|x| str_field(x, "id").to_string())
+                    .unwrap_or_default(),
             },
         );
     }
@@ -118,7 +126,11 @@ pub(super) fn intrinsic(v: &Value) -> String {
     digest_value(&m).unwrap_or_default()
 }
 
-pub(super) fn merge_maps(base: &BTreeMap<String, Flat>, ours: &BTreeMap<String, Flat>, theirs: &BTreeMap<String, Flat>) -> (BTreeMap<String, Flat>, Vec<Value>) {
+pub(super) fn merge_maps(
+    base: &BTreeMap<String, Flat>,
+    ours: &BTreeMap<String, Flat>,
+    theirs: &BTreeMap<String, Flat>,
+) -> (BTreeMap<String, Flat>, Vec<Value>) {
     let mut ids: BTreeSet<String> = BTreeSet::new();
     for k in base.keys().chain(ours.keys()).chain(theirs.keys()) {
         ids.insert(k.clone());
@@ -155,17 +167,32 @@ pub(super) fn merge_maps(base: &BTreeMap<String, Flat>, ours: &BTreeMap<String, 
     (out, conflicts)
 }
 
-pub(super) fn rebuild(meta: &Value, sources: &Value, blocks: &BTreeMap<String, Flat>, relations: &Value, a11y: &Value, prov: &Value) -> Result<Value, CoreError> {
+pub(super) fn rebuild(
+    meta: &Value,
+    sources: &Value,
+    blocks: &BTreeMap<String, Flat>,
+    relations: &Value,
+    a11y: &Value,
+    prov: &Value,
+) -> Result<Value, CoreError> {
     // 用 parent 关系重建树；根是 parent 为空或 parent 不存在的块。
     let root_id = blocks
         .iter()
         .find(|(_, f)| f.parent.is_empty() || !blocks.contains_key(&f.parent))
         .map(|(id, _)| id.clone())
-        .ok_or_else(|| CoreError::new("NF-SDIR-004").with_message("合并后没有根块").with_exit(1))?;
+        .ok_or_else(|| {
+            CoreError::new("NF-SDIR-004")
+                .with_message("合并后没有根块")
+                .with_exit(1)
+        })?;
     let mut children: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for (id, f) in blocks {
         if id != &root_id {
-            let p = if blocks.contains_key(&f.parent) { f.parent.clone() } else { root_id.clone() };
+            let p = if blocks.contains_key(&f.parent) {
+                f.parent.clone()
+            } else {
+                root_id.clone()
+            };
             children.entry(p).or_default().push(id.clone());
         }
     }
@@ -173,7 +200,11 @@ pub(super) fn rebuild(meta: &Value, sources: &Value, blocks: &BTreeMap<String, F
     for v in children.values_mut() {
         v.sort();
     }
-    fn build(id: &str, blocks: &BTreeMap<String, Flat>, children: &BTreeMap<String, Vec<String>>) -> Result<Value, CoreError> {
+    fn build(
+        id: &str,
+        blocks: &BTreeMap<String, Flat>,
+        children: &BTreeMap<String, Vec<String>>,
+    ) -> Result<Value, CoreError> {
         let f = &blocks[id];
         let mut v = f.block.clone();
         v.as_object_mut().unwrap().remove("children");
@@ -182,16 +213,26 @@ pub(super) fn rebuild(meta: &Value, sources: &Value, blocks: &BTreeMap<String, F
             cs.push(build(c, blocks, children)?);
         }
         // 重算 hash（含 children hash）
-        let child_hashes: Vec<Value> = cs.iter().map(|c| Value::String(str_field(c, "hash").to_string())).collect();
+        let child_hashes: Vec<Value> = cs
+            .iter()
+            .map(|c| Value::String(str_field(c, "hash").to_string()))
+            .collect();
         let mut m = Map::new();
         m.insert("type".into(), v.get("type").cloned().unwrap_or(Value::Null));
         m.insert("text".into(), v.get("text").cloned().unwrap_or(Value::Null));
-        m.insert("attrs".into(), v.get("attrs").cloned().unwrap_or_else(|| json!({})));
+        m.insert(
+            "attrs".into(),
+            v.get("attrs").cloned().unwrap_or_else(|| json!({})),
+        );
         m.insert("children".into(), Value::Array(child_hashes));
         let hash = digest_value(&Value::Object(m))?;
-        v.as_object_mut().unwrap().insert("hash".into(), Value::String(hash));
+        v.as_object_mut()
+            .unwrap()
+            .insert("hash".into(), Value::String(hash));
         if !cs.is_empty() {
-            v.as_object_mut().unwrap().insert("children".into(), Value::Array(cs));
+            v.as_object_mut()
+                .unwrap()
+                .insert("children".into(), Value::Array(cs));
         }
         Ok(v)
     }
@@ -212,7 +253,11 @@ pub(super) fn merge_array_by_key(a: &Value, b: &Value, key: &str) -> Value {
     for src in [a, b] {
         if let Some(arr) = src.as_array() {
             for item in arr {
-                let k = item.get(key).and_then(|v| v.as_str()).unwrap_or("").to_string();
+                let k = item
+                    .get(key)
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
                 seen.entry(k).or_insert_with(|| item.clone());
             }
         }
@@ -226,7 +271,12 @@ pub(super) fn filter_array(v: Value, key: &str, ids: &BTreeSet<String>) -> Value
             .cloned()
             .unwrap_or_default()
             .into_iter()
-            .filter(|item| item.get(key).and_then(|x| x.as_str()).map(|s| ids.contains(s)).unwrap_or(false))
+            .filter(|item| {
+                item.get(key)
+                    .and_then(|x| x.as_str())
+                    .map(|s| ids.contains(s))
+                    .unwrap_or(false)
+            })
             .collect(),
     )
 }
@@ -275,14 +325,26 @@ pub fn merge_op(req: &Value) -> OpOutcome {
     let meta = ours.get("meta").cloned().unwrap_or_else(|| json!({}));
     let sources = merge_array_by_key(&ours["sources"], &theirs["sources"], "id");
     let ids: BTreeSet<String> = merged.keys().cloned().collect();
-    let relations = filter_relations(merge_relations(&ours["relations"], &theirs["relations"]), &ids);
-    let a11y = filter_array(merge_array_by_key(&ours["accessibility"], &theirs["accessibility"], "block"), "block", &ids);
-    let prov = filter_array(merge_array_by_key(&ours["provenance"], &theirs["provenance"], "block"), "block", &ids);
+    let relations = filter_relations(
+        merge_relations(&ours["relations"], &theirs["relations"]),
+        &ids,
+    );
+    let a11y = filter_array(
+        merge_array_by_key(&ours["accessibility"], &theirs["accessibility"], "block"),
+        "block",
+        &ids,
+    );
+    let prov = filter_array(
+        merge_array_by_key(&ours["provenance"], &theirs["provenance"], "block"),
+        "block",
+        &ids,
+    );
     let merged = rebuild(&meta, &sources, &merged, &relations, &a11y, &prov)?;
     let report = validate_sdir_value(&merged);
     if report.has_error() {
         for i in report.issues.iter().filter(|i| i.severity == "error") {
-            conflicts.push(json!({"block": i.path, "reason": "invalid-merged", "message": i.message}));
+            conflicts
+                .push(json!({"block": i.path, "reason": "invalid-merged", "message": i.message}));
         }
     }
     let out = json!({
@@ -291,14 +353,28 @@ pub fn merge_op(req: &Value) -> OpOutcome {
         "conflicts": conflicts,
         "summary": {"conflicts": conflicts.len() as u64}
     });
-    if out["conflicts"].as_array().map(|a| !a.is_empty()).unwrap_or(false) {
+    if out["conflicts"]
+        .as_array()
+        .map(|a| !a.is_empty())
+        .unwrap_or(false)
+    {
         let mut rep = Report::new("L0", &merged, "sdir-merge", "merge");
         for c in out["conflicts"].as_array().unwrap() {
-            rep.error("NF-SDIR-004", c.get("block").and_then(|v| v.as_str()).unwrap_or("$"), "三方合并存在未裁决冲突");
+            rep.error(
+                "NF-SDIR-004",
+                c.get("block").and_then(|v| v.as_str()).unwrap_or("$"),
+                "三方合并存在未裁决冲突",
+            );
         }
         let mut value = rep.to_value();
-        value.as_object_mut().unwrap().insert("merged".into(), out["merged"].clone());
-        value.as_object_mut().unwrap().insert("conflicts".into(), out["conflicts"].clone());
+        value
+            .as_object_mut()
+            .unwrap()
+            .insert("merged".into(), out["merged"].clone());
+        value
+            .as_object_mut()
+            .unwrap()
+            .insert("conflicts".into(), out["conflicts"].clone());
         Ok((1, value))
     } else {
         Ok((0, out))

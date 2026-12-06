@@ -26,9 +26,15 @@ pub(crate) fn run(text: &str, bold: bool, italic: bool, code: bool) -> String {
         rpr.push_str("<w:i/>");
     }
     if code {
-        rpr.push_str("<w:rFonts w:ascii=\"Consolas\" w:hAnsi=\"Consolas\" w:eastAsia=\"Consolas\"/>");
+        rpr.push_str(
+            "<w:rFonts w:ascii=\"Consolas\" w:hAnsi=\"Consolas\" w:eastAsia=\"Consolas\"/>",
+        );
     }
-    let rpr = if rpr.is_empty() { rpr } else { format!("<w:rPr>{rpr}</w:rPr>") };
+    let rpr = if rpr.is_empty() {
+        rpr
+    } else {
+        format!("<w:rPr>{rpr}</w:rPr>")
+    };
     format!(
         "<w:r>{rpr}<w:t xml:space=\"preserve\">{}</w:t></w:r>",
         esc(text)
@@ -45,19 +51,20 @@ pub(crate) fn runs_xml_with(text: &str, force_bold: bool, force_italic: bool) ->
     let mut i = 0usize;
     while i < text.len() {
         let rest = &text[i..];
-        let (open, close, bold, italic, code): (&str, &str, bool, bool, bool) = if rest.starts_with("**") {
-            ("**", "**", true, false, false)
-        } else if rest.starts_with("__") {
-            ("__", "__", true, false, false)
-        } else if rest.starts_with('\u{0060}') {
-            ("\u{0060}", "\u{0060}", false, false, true)
-        } else if rest.starts_with('*') {
-            ("*", "*", false, true, false)
-        } else if rest.starts_with('_') {
-            ("_", "_", false, true, false)
-        } else {
-            ("", "", false, false, false)
-        };
+        let (open, close, bold, italic, code): (&str, &str, bool, bool, bool) =
+            if rest.starts_with("**") {
+                ("**", "**", true, false, false)
+            } else if rest.starts_with("__") {
+                ("__", "__", true, false, false)
+            } else if rest.starts_with('\u{0060}') {
+                ("\u{0060}", "\u{0060}", false, false, true)
+            } else if rest.starts_with('*') {
+                ("*", "*", false, true, false)
+            } else if rest.starts_with('_') {
+                ("_", "_", false, true, false)
+            } else {
+                ("", "", false, false, false)
+            };
         if open.is_empty() {
             let ch = rest.chars().next().unwrap();
             plain.push(ch);
@@ -77,9 +84,18 @@ pub(crate) fn runs_xml_with(text: &str, force_bold: bool, force_italic: bool) ->
                     plain.clear();
                 }
                 if code {
-                    out.push_str(&run(inner, force_bold || bold, force_italic || italic, true));
+                    out.push_str(&run(
+                        inner,
+                        force_bold || bold,
+                        force_italic || italic,
+                        true,
+                    ));
                 } else {
-                    out.push_str(&runs_xml_with(inner, force_bold || bold, force_italic || italic));
+                    out.push_str(&runs_xml_with(
+                        inner,
+                        force_bold || bold,
+                        force_italic || italic,
+                    ));
                 }
                 i += pos + close.len();
                 continue;
@@ -99,23 +115,44 @@ pub(crate) fn paragraph(text: &str, style: Option<&str>, numbered: bool, num_id:
     paragraph_with(text, style, numbered, num_id, false)
 }
 
-pub(crate) fn paragraph_code(text: &str, style: Option<&str>, numbered: bool, num_id: &str) -> String {
+pub(crate) fn paragraph_code(
+    text: &str,
+    style: Option<&str>,
+    numbered: bool,
+    num_id: &str,
+) -> String {
     paragraph_with(text, style, numbered, num_id, true)
 }
 
-pub(crate) fn paragraph_with(text: &str, style: Option<&str>, numbered: bool, num_id: &str, plain_run: bool) -> String {
+pub(crate) fn paragraph_with(
+    text: &str,
+    style: Option<&str>,
+    numbered: bool,
+    num_id: &str,
+    plain_run: bool,
+) -> String {
     let mut ppr = String::new();
     if let Some(st) = style {
         ppr.push_str(&format!("<w:pStyle w:val=\"{}\"/>", st));
     }
     if numbered && style.is_none() {
-        ppr.push_str(&format!("<w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"{num_id}\"/></w:numPr>"));
+        ppr.push_str(&format!(
+            "<w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"{num_id}\"/></w:numPr>"
+        ));
     }
     if plain_run {
         ppr.push_str("<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"F5F5F5\"/>");
     }
-    let ppr = if ppr.is_empty() { ppr } else { format!("<w:pPr>{ppr}</w:pPr>") };
-    let runs = if plain_run { run(text, false, false, true) } else { runs_xml(text) };
+    let ppr = if ppr.is_empty() {
+        ppr
+    } else {
+        format!("<w:pPr>{ppr}</w:pPr>")
+    };
+    let runs = if plain_run {
+        run(text, false, false, true)
+    } else {
+        runs_xml(text)
+    };
     format!("<w:p>{ppr}{runs}</w:p>")
 }
 
@@ -135,14 +172,19 @@ pub(crate) fn is_table_row(trimmed: &str) -> bool {
 }
 
 pub(crate) fn table_cells(trimmed: &str) -> Vec<String> {
-    trimmed.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect()
+    trimmed
+        .trim_matches('|')
+        .split('|')
+        .map(|c| c.trim().to_string())
+        .collect()
 }
 
 pub(crate) fn is_table_separator(cells: &[String]) -> bool {
-    !cells.is_empty() && cells.iter().all(|c| {
-        let t = c.trim_matches(':');
-        t.len() >= 3 && t.chars().all(|ch| ch == '-')
-    })
+    !cells.is_empty()
+        && cells.iter().all(|c| {
+            let t = c.trim_matches(':');
+            t.len() >= 3 && t.chars().all(|ch| ch == '-')
+        })
 }
 
 pub(crate) fn cell_paragraph(text: &str, bold: bool) -> String {

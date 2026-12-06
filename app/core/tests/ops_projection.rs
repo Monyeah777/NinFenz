@@ -8,7 +8,10 @@ use serde_json::json;
 
 #[test]
 fn draft_projects_to_spec_with_sections_and_slots() {
-    let d = run_ok("draft-create", &json!({"title": "演示", "text": "# 开篇\n\n第一段\n\n第二段\n\n## 结尾\n\n收束"}));
+    let d = run_ok(
+        "draft-create",
+        &json!({"title": "演示", "text": "# 开篇\n\n第一段\n\n第二段\n\n## 结尾\n\n收束"}),
+    );
     let spec = run_ok("draft-to-spec", &json!({"draft": d}));
     assert_eq!(spec["schema"], "nf-md-spec/1");
     assert_eq!(spec["sections"].as_array().unwrap().len(), 2);
@@ -18,14 +21,21 @@ fn draft_projects_to_spec_with_sections_and_slots() {
     let sec0 = spec["sections"][0]["id"].as_str().unwrap();
     let slot0 = &spec["slots"][0];
     assert_eq!(slot0["section"], sec0);
-    assert!(spec["sections"][0]["slots"].as_array().unwrap().iter().any(|s| s == &slot0["id"]));
+    assert!(spec["sections"][0]["slots"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|s| s == &slot0["id"]));
     let report = run_ok("spec-validate", &json!({"spec": spec}));
     assert_eq!(report["verdict"], "pass");
 }
 
 #[test]
 fn heading_only_draft_gets_fallback_slot() {
-    let d = run_ok("draft-create", &json!({"blocks": [{"id": "b_01", "type": "heading", "text": "只有标题", "level": 2}]}));
+    let d = run_ok(
+        "draft-create",
+        &json!({"blocks": [{"id": "b_01", "type": "heading", "text": "只有标题", "level": 2}]}),
+    );
     let spec = run_ok("draft-to-spec", &json!({"draft": d}));
     assert_eq!(spec["slots"].as_array().unwrap().len(), 1);
     assert_eq!(spec["slots"][0]["id"], "SLT-01");

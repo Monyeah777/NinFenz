@@ -9,7 +9,7 @@
 
 use crate::canonical::digest_value;
 use crate::error::{CoreError, OpOutcome};
-use crate::ops::{req_value, req_str};
+use crate::ops::{req_str, req_value};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
@@ -26,13 +26,17 @@ struct Registry {
 fn registry() -> Result<&'static Registry, CoreError> {
     static R: OnceLock<Result<Registry, CoreError>> = OnceLock::new();
     R.get_or_init(|| {
-        let v: Value = crate::canonical::parse_json_bytes(CAPABILITIES_JSON.as_bytes())
-            .map_err(|e| {
+        let v: Value =
+            crate::canonical::parse_json_bytes(CAPABILITIES_JSON.as_bytes()).map_err(|e| {
                 CoreError::new("NF-E-002")
                     .with_message(format!("capabilities.json 不是合法 JSON：{}", e.message))
                     .with_exit(3)
             })?;
-        let version = v.get("version").and_then(|x| x.as_str()).unwrap_or("").to_string();
+        let version = v
+            .get("version")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
         if version.is_empty() {
             return Err(CoreError::new("NF-E-002")
                 .with_message("capabilities.json 缺 version")
@@ -72,10 +76,19 @@ fn decide(grant: &Value, capability: &str) -> (bool, &'static str) {
         grant
             .get(key)
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(|s| s.to_string()))
+                    .collect()
+            })
             .unwrap_or_default()
     };
-    if grant.get("read_only").and_then(|v| v.as_bool()).unwrap_or(false) && !is_read_capability(capability) {
+    if grant
+        .get("read_only")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+        && !is_read_capability(capability)
+    {
         return (false, "read_only 会话不可执行写操作");
     }
     let granted = strings("granted");

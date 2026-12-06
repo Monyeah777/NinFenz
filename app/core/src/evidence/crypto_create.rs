@@ -4,7 +4,9 @@ pub const EVIDENCE_SCHEMA: &str = "nf-evidence/1";
 
 pub(crate) fn hex_bytes(s: &str) -> Result<Vec<u8>, CoreError> {
     if s.len() % 2 != 0 {
-        return Err(CoreError::new("NF-EVD-002").with_message("十六进制长度必须是偶数").with_exit(3));
+        return Err(CoreError::new("NF-EVD-002")
+            .with_message("十六进制长度必须是偶数")
+            .with_exit(3));
     }
     let mut out = Vec::with_capacity(s.len() / 2);
     let b = s.as_bytes();
@@ -14,7 +16,11 @@ pub(crate) fn hex_bytes(s: &str) -> Result<Vec<u8>, CoreError> {
         let lo = (b[i + 1] as char).to_digit(16);
         match (hi, lo) {
             (Some(h), Some(l)) => out.push(((h << 4) | l) as u8),
-            _ => return Err(CoreError::new("NF-EVD-002").with_message("非法十六进制").with_exit(3)),
+            _ => {
+                return Err(CoreError::new("NF-EVD-002")
+                    .with_message("非法十六进制")
+                    .with_exit(3))
+            }
         }
         i += 2;
     }
@@ -35,7 +41,9 @@ pub(crate) fn seed_bytes(input: &str) -> Result<[u8; 32], CoreError> {
         let mut out = [0u8; 32];
         out.copy_from_slice(&raw);
         if out.iter().all(|b| *b == 0) {
-            return Err(CoreError::new("NF-EVD-002").with_message("私钥种子不能全零").with_exit(3));
+            return Err(CoreError::new("NF-EVD-002")
+                .with_message("私钥种子不能全零")
+                .with_exit(3));
         }
         return Ok(out);
     }
@@ -73,21 +81,42 @@ pub fn sign_payload(seed: &str, payload: &[u8]) -> Result<Value, CoreError> {
 
 pub fn verify_payload(sig: &Value, payload: &[u8]) -> Result<(), CoreError> {
     if sig.get("alg").and_then(|v| v.as_str()) != Some("ed25519") {
-        return Err(CoreError::new("NF-EVD-002").with_message("签名算法必须是 ed25519").with_exit(3));
+        return Err(CoreError::new("NF-EVD-002")
+            .with_message("签名算法必须是 ed25519")
+            .with_exit(3));
     }
     let pk = hex_bytes(sig.get("public_key").and_then(|v| v.as_str()).unwrap_or(""))?;
     let sg = hex_bytes(sig.get("value").and_then(|v| v.as_str()).unwrap_or(""))?;
     if pk.len() != 32 || sg.len() != 64 {
-        return Err(CoreError::new("NF-EVD-002").with_message("公钥或签名长度非法").with_exit(3));
+        return Err(CoreError::new("NF-EVD-002")
+            .with_message("公钥或签名长度非法")
+            .with_exit(3));
     }
-    if sha256_hex(&pk) != sig.get("key_fingerprint").and_then(|v| v.as_str()).unwrap_or("") {
-        return Err(CoreError::new("NF-EVD-003").with_message("公钥指纹不匹配").with_exit(1));
+    if sha256_hex(&pk)
+        != sig
+            .get("key_fingerprint")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+    {
+        return Err(CoreError::new("NF-EVD-003")
+            .with_message("公钥指纹不匹配")
+            .with_exit(1));
     }
-    let public = PublicKey::from_slice(&pk).map_err(|_| CoreError::new("NF-EVD-002").with_message("公钥非法").with_exit(3))?;
-    let signature = Signature::from_slice(&sg).map_err(|_| CoreError::new("NF-EVD-002").with_message("签名非法").with_exit(3))?;
-    public
-        .verify(payload, &signature)
-        .map_err(|e| CoreError::new("NF-EVD-003").with_message(format!("签名验证失败：{e}")).with_exit(1))
+    let public = PublicKey::from_slice(&pk).map_err(|_| {
+        CoreError::new("NF-EVD-002")
+            .with_message("公钥非法")
+            .with_exit(3)
+    })?;
+    let signature = Signature::from_slice(&sg).map_err(|_| {
+        CoreError::new("NF-EVD-002")
+            .with_message("签名非法")
+            .with_exit(3)
+    })?;
+    public.verify(payload, &signature).map_err(|e| {
+        CoreError::new("NF-EVD-003")
+            .with_message(format!("签名验证失败：{e}"))
+            .with_exit(1)
+    })
 }
 
 pub(crate) fn signature_of(evidence: &Value, seed: &str) -> Result<Value, CoreError> {
@@ -97,14 +126,39 @@ pub(crate) fn signature_of(evidence: &Value, seed: &str) -> Result<Value, CoreEr
 
 pub(crate) fn lineage(sdir: &Value) -> Value {
     let mut out = Vec::new();
-    for p in sdir.get("provenance").and_then(|v| v.as_array()).into_iter().flatten() {
+    for p in sdir
+        .get("provenance")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
         let mut m = Map::new();
-        m.insert("block".into(), p.get("block").cloned().unwrap_or(Value::Null));
-        m.insert("source_id".into(), p.get("source_id").cloned().unwrap_or(Value::Null));
-        if let Some(page) = p.get("page") { m.insert("page".into(), page.clone()); }
-        m.insert("transform".into(), p.get("transform").cloned().unwrap_or_else(|| json!(["unknown/1"])));
-        if let Some(src) = sdir.get("sources").and_then(|v| v.as_array()).and_then(|a| a.iter().find(|s| s.get("id") == p.get("source_id"))) {
-            m.insert("source_sha".into(), src.get("bytes_sha").cloned().unwrap_or(Value::Null));
+        m.insert(
+            "block".into(),
+            p.get("block").cloned().unwrap_or(Value::Null),
+        );
+        m.insert(
+            "source_id".into(),
+            p.get("source_id").cloned().unwrap_or(Value::Null),
+        );
+        if let Some(page) = p.get("page") {
+            m.insert("page".into(), page.clone());
+        }
+        m.insert(
+            "transform".into(),
+            p.get("transform")
+                .cloned()
+                .unwrap_or_else(|| json!(["unknown/1"])),
+        );
+        if let Some(src) = sdir
+            .get("sources")
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.iter().find(|s| s.get("id") == p.get("source_id")))
+        {
+            m.insert(
+                "source_sha".into(),
+                src.get("bytes_sha").cloned().unwrap_or(Value::Null),
+            );
         }
         out.push(Value::Object(m));
     }
@@ -112,22 +166,38 @@ pub(crate) fn lineage(sdir: &Value) -> Value {
 }
 
 pub fn create(req: &Value) -> OpOutcome {
-    let artifact_path = opt_str(req, "artifact_path")?.ok_or_else(|| usage("evidence-create 需要 artifact_path"))?;
-    let bytes = fsutil::read_bytes(&std::path::Path::new(&artifact_path.replace('\\', "/")), crate::limits::limits().pack_max_file_bytes)?;
+    let artifact_path = opt_str(req, "artifact_path")?
+        .ok_or_else(|| usage("evidence-create 需要 artifact_path"))?;
+    let bytes = fsutil::read_bytes(
+        &std::path::Path::new(&artifact_path.replace('\\', "/")),
+        crate::limits::limits().pack_max_file_bytes,
+    )?;
     let sdir = req_value(req, "sdir")?;
     let graph = req_value(req, "graph")?;
-    let created_at = opt_str(req, "created_at")?.filter(|s| !s.is_empty()).ok_or_else(|| usage("evidence-create 需要显式 created_at"))?;
-    let seed = opt_str(req, "private_key")?.ok_or_else(|| CoreError::new("NF-EVD-002").with_message("evidence-create 需要 private_key（32 字节种子或口令）").with_exit(3))?;
+    let created_at = opt_str(req, "created_at")?
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| usage("evidence-create 需要显式 created_at"))?;
+    let seed = opt_str(req, "private_key")?.ok_or_else(|| {
+        CoreError::new("NF-EVD-002")
+            .with_message("evidence-create 需要 private_key（32 字节种子或口令）")
+            .with_exit(3)
+    })?;
     let profile = opt_str(req, "profile")?.unwrap_or("default");
     let report = sdir::validate_sdir_value(sdir);
     let (errors, warnings, _) = report.counts();
     let input_shas: Vec<Value> = sdir
         .get("sources")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|s| s.get("bytes_sha").cloned()).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|s| s.get("bytes_sha").cloned())
+                .collect()
+        })
         .unwrap_or_default();
     if input_shas.is_empty() {
-        return Err(CoreError::new("NF-EVD-001").with_message("SDIR 无来源摘要，无法形成证据").with_exit(1));
+        return Err(CoreError::new("NF-EVD-001")
+            .with_message("SDIR 无来源摘要，无法形成证据")
+            .with_exit(1));
     }
     let mut ev = json!({
         "schema": EVIDENCE_SCHEMA,
@@ -160,7 +230,9 @@ pub fn create(req: &Value) -> OpOutcome {
     let issues = validate("nf-evidence", &ev);
     if !issues.is_empty() {
         let mut rep = Report::new("L0", &ev, "evidence", "evidence");
-        for i in issues { rep.error("NF-EVD-001", &i.path, &i.message); }
+        for i in issues {
+            rep.error("NF-EVD-001", &i.path, &i.message);
+        }
         return Ok((1, rep.to_value()));
     }
     Ok((0, ev))
@@ -177,7 +249,11 @@ pub(crate) fn verify_checks(ev: &Value, artifact_bytes: Option<&[u8]>) -> Report
     if let Some(bytes) = artifact_bytes {
         let sha = sha256_hex(bytes);
         if ev["artifact"]["sha256"].as_str() != Some(&sha) {
-            report.error("NF-EVD-001", "$.artifact.sha256", "产物摘要与证据不一致（篡改或缺件）");
+            report.error(
+                "NF-EVD-001",
+                "$.artifact.sha256",
+                "产物摘要与证据不一致（篡改或缺件）",
+            );
         }
         if ev["artifact"]["bytes"].as_u64() != Some(bytes.len() as u64) {
             report.error("NF-EVD-001", "$.artifact.bytes", "产物字节数与证据不一致");
@@ -189,7 +265,11 @@ pub(crate) fn verify_checks(ev: &Value, artifact_bytes: Option<&[u8]>) -> Report
     match (hex_bytes(pk_hex), hex_bytes(sig_hex)) {
         (Ok(pk), Ok(sg)) if pk.len() == 32 && sg.len() == 64 => {
             if sha256_hex(&pk) != sig["key_fingerprint"].as_str().unwrap_or("") {
-                report.error("NF-EVD-003", "$.signature.key_fingerprint", "公钥指纹不匹配");
+                report.error(
+                    "NF-EVD-003",
+                    "$.signature.key_fingerprint",
+                    "公钥指纹不匹配",
+                );
             }
             match (PublicKey::from_slice(&pk), Signature::from_slice(&sg)) {
                 (Ok(public), Ok(signature)) => {
@@ -209,15 +289,26 @@ pub(crate) fn verify_checks(ev: &Value, artifact_bytes: Option<&[u8]>) -> Report
         }
         _ => report.error("NF-EVD-002", "$.signature", "公钥/签名不是合法十六进制"),
     }
-    let lineage = ev["provenance"]["block_lineage"].as_array().cloned().unwrap_or_default();
+    let lineage = ev["provenance"]["block_lineage"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
     if lineage.is_empty() {
-        report.error("NF-EVD-001", "$.provenance.block_lineage", "证据没有块级谱系");
+        report.error(
+            "NF-EVD-001",
+            "$.provenance.block_lineage",
+            "证据没有块级谱系",
+        );
     }
     let mut seen = std::collections::BTreeSet::new();
     for l in &lineage {
         let b = l.get("block").and_then(|v| v.as_str()).unwrap_or("");
         if b.is_empty() || !seen.insert(b.to_string()) {
-            report.error("NF-EVD-001", "$.provenance.block_lineage", "块谱系 block 缺失或重复");
+            report.error(
+                "NF-EVD-001",
+                "$.provenance.block_lineage",
+                "块谱系 block 缺失或重复",
+            );
         }
     }
     report
@@ -226,7 +317,10 @@ pub(crate) fn verify_checks(ev: &Value, artifact_bytes: Option<&[u8]>) -> Report
 pub fn verify(req: &Value) -> OpOutcome {
     let ev = req_value(req, "evidence")?;
     let artifact = match opt_str(req, "artifact_path")? {
-        Some(p) => Some(fsutil::read_bytes(&std::path::Path::new(&p.replace('\\', "/")), crate::limits::limits().pack_max_file_bytes)?),
+        Some(p) => Some(fsutil::read_bytes(
+            &std::path::Path::new(&p.replace('\\', "/")),
+            crate::limits::limits().pack_max_file_bytes,
+        )?),
         None => None,
     };
     let report = verify_checks(ev, artifact.as_deref());
@@ -261,10 +355,13 @@ pub fn keygen(req: &Value) -> OpOutcome {
     let kp = keypair(seed)?;
     let pub_bytes: &[u8] = kp.pk.as_ref();
     let seed_hex = to_hex(&seed_bytes(seed)?);
-    Ok((0, json!({
-        "schema": "nf-evidence-key/1",
-        "seed": seed_hex,
-        "public_key": to_hex(pub_bytes),
-        "key_fingerprint": sha256_hex(pub_bytes)
-    })))
+    Ok((
+        0,
+        json!({
+            "schema": "nf-evidence-key/1",
+            "seed": seed_hex,
+            "public_key": to_hex(pub_bytes),
+            "key_fingerprint": sha256_hex(pub_bytes)
+        }),
+    ))
 }

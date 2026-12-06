@@ -28,13 +28,18 @@ fn quick_graph() -> Value {
 pub fn quick_assemble(req: &Value) -> OpOutcome {
     let draft = req_value(req, "draft")?;
     let (_, spec) = crate::ops::draft::draft_to_spec(&json!({"draft": draft}))?;
-    let (_, plan) = crate::ops::graph::graph_compile(&json!({"graph": quick_graph(), "spec": spec.clone()}))?;
+    let (_, plan) =
+        crate::ops::graph::graph_compile(&json!({"graph": quick_graph(), "spec": spec.clone()}))?;
 
     let mut inputs = Map::new();
     let slot_ids: Vec<String> = spec
         .get("slots")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|s| s.get("id").and_then(|v| v.as_str()).map(|s| s.to_string())).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|s| s.get("id").and_then(|v| v.as_str()).map(|s| s.to_string()))
+                .collect()
+        })
         .unwrap_or_default();
     // A11：非 heading 块按类型渲染成 markdown 片段再进槽位。
     // list/code/table/json 仍交原文，由 assemble 的「槽位 kind 渲染」负责（避免二次包裹）；
@@ -42,20 +47,30 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
     let texts: Vec<String> = draft
         .get("blocks")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|b| {
-            let ty = b.get("type").and_then(|v| v.as_str()).unwrap_or("paragraph");
-            if ty == "heading" {
-                None
-            } else {
-                b.get("text").and_then(|v| v.as_str()).map(|t| {
-                    let id = b.get("id").and_then(|v| v.as_str()).unwrap_or("fn");
-                    text_slot_markdown(ty, t, id)
+        .map(|a| {
+            a.iter()
+                .filter_map(|b| {
+                    let ty = b
+                        .get("type")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("paragraph");
+                    if ty == "heading" {
+                        None
+                    } else {
+                        b.get("text").and_then(|v| v.as_str()).map(|t| {
+                            let id = b.get("id").and_then(|v| v.as_str()).unwrap_or("fn");
+                            text_slot_markdown(ty, t, id)
+                        })
+                    }
                 })
-            }
-        }).collect())
+                .collect()
+        })
         .unwrap_or_default();
     for (i, slot) in slot_ids.iter().enumerate() {
-        inputs.insert(slot.clone(), json!(texts.get(i).cloned().unwrap_or_default()));
+        inputs.insert(
+            slot.clone(),
+            json!(texts.get(i).cloned().unwrap_or_default()),
+        );
     }
     // B2：显式槽位值优先于「按块顺序直填」；未知槽位直接报错，不静默吞掉。
     if let Some(explicit) = req.get("inputs") {
@@ -93,7 +108,6 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
     Ok((0, result))
 }
 
-
 /// 槽位 kind 为 text 的块类型：把块渲染成 markdown，而不是把纯文本塞进段落。
 /// 无法安全渲染的类型一律保留原 text（不丢内容优先）。
 fn text_slot_markdown(ty: &str, text: &str, block_id: &str) -> String {
@@ -102,7 +116,11 @@ fn text_slot_markdown(ty: &str, text: &str, block_id: &str) -> String {
             .split('\n')
             .map(|line| {
                 let t = line.trim();
-                if t.is_empty() { ">".to_string() } else { format!("> {t}") }
+                if t.is_empty() {
+                    ">".to_string()
+                } else {
+                    format!("> {t}")
+                }
             })
             .collect::<Vec<_>>()
             .join("\n"),
@@ -126,8 +144,10 @@ fn text_slot_markdown(ty: &str, text: &str, block_id: &str) -> String {
                 let first = lines.next().unwrap_or("");
                 let mut out = format!("[^{block_id}]: {first}");
                 for line in lines {
-                    out.push_str("
-    ");
+                    out.push_str(
+                        "
+    ",
+                    );
                     out.push_str(line);
                 }
                 out
@@ -143,7 +163,12 @@ fn fenced(lang: &str, value: &str) -> String {
     let mut max_run = 0usize;
     let mut run = 0usize;
     for ch in value.chars() {
-        if ch == '\u{60}' { run += 1; max_run = max_run.max(run); } else { run = 0; }
+        if ch == '\u{60}' {
+            run += 1;
+            max_run = max_run.max(run);
+        } else {
+            run = 0;
+        }
     }
     let fence = "\u{60}".repeat((max_run + 1).max(3));
     format!("{fence}{lang}\n{value}\n{fence}")

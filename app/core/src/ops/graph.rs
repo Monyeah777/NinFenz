@@ -8,12 +8,11 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::OnceLock;
 
-mod validate;
 mod compile;
+mod validate;
 
-pub use validate::*;
 pub use compile::*;
-
+pub use validate::*;
 
 /// 工具清单（`app/nf-tools.json`，W1 生成物）：v2 的 operation 白名单与副作用单一真源。
 ///

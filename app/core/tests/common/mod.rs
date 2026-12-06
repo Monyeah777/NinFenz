@@ -28,7 +28,11 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
 
 pub fn run_ok(op: &str, req: &Value) -> Value {
     let env = dispatch(op, req);
-    assert!(env.ok, "{op} 应成功，实际 exit={} error={:?}", env.exit, env.error);
+    assert!(
+        env.ok,
+        "{op} 应成功，实际 exit={} error={:?}",
+        env.exit, env.error
+    );
     assert_eq!(env.exit, 0, "{op} 退出码应为 0");
     assert!(env.error.is_none(), "{op} 成功不应有 error");
     env.result.expect("成功必须有 result")
@@ -78,5 +82,9 @@ pub fn pstr(p: &PathBuf) -> String {
 }
 
 pub fn assert_exit(env: &Envelope, exit: i32) {
-    assert_eq!(env.exit, exit, "exit 期望 {exit}，实际 {} error={:?}", env.exit, env.error);
+    assert_eq!(
+        env.exit, exit,
+        "exit 期望 {exit}，实际 {} error={:?}",
+        env.exit, env.error
+    );
 }

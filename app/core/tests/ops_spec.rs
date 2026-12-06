@@ -111,7 +111,10 @@ fn spec_validate_budget_within_limits_passes() {
     spec["budget"] = json!({"max_total_chars": 5000, "max_total_tokens": 1000});
     let r = run_ok("spec-validate", &json!({"spec": spec}));
     assert_eq!(r["verdict"], "pass");
-    assert_eq!(nf_app_core::schema::validate("nf-md-spec", &fixtures::spec()).len(), 0);
+    assert_eq!(
+        nf_app_core::schema::validate("nf-md-spec", &fixtures::spec()).len(),
+        0
+    );
 }
 
 #[test]

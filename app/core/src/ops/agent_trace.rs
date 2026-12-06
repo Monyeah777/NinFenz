@@ -30,7 +30,6 @@ fn issue(code: &str, message: String, step_id: Option<&str>) -> Value {
     }
 }
 
-
 /// v2 事件 → 步骤执行事件：只有 `tool_result` 算「这一步有结果」；
 /// 计划里没有 tool_result 的步骤仍会被判 missing（不许拿 step_start 冒充完成）。
 fn normalize_v2_events(events: &[Value]) -> Result<Vec<Value>, CoreError> {
@@ -44,7 +43,9 @@ fn normalize_v2_events(events: &[Value]) -> Result<Vec<Value>, CoreError> {
         }
         let step_id = map.get("step_id").cloned().unwrap_or(Value::Null);
         if !step_id.is_string() {
-            return Err(usage(format!("trace.events[{index}].tool_result 缺 step_id")));
+            return Err(usage(format!(
+                "trace.events[{index}].tool_result 缺 step_id"
+            )));
         }
         let tool = map.get("tool").cloned().unwrap_or(Value::Null);
         if !tool.is_string() {
@@ -52,7 +53,9 @@ fn normalize_v2_events(events: &[Value]) -> Result<Vec<Value>, CoreError> {
         }
         let status = map.get("status").cloned().unwrap_or(Value::Null);
         if !status.is_string() {
-            return Err(usage(format!("trace.events[{index}].tool_result 缺 status")));
+            return Err(usage(format!(
+                "trace.events[{index}].tool_result 缺 status"
+            )));
         }
         out.push(json!({"step_id": step_id, "tool": tool, "status": status}));
     }
@@ -129,7 +132,11 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
         .and_then(|v| v.as_array())
         .cloned()
         .unwrap_or_default();
-    let events = if v2 { normalize_v2_events(&raw_events)? } else { raw_events };
+    let events = if v2 {
+        normalize_v2_events(&raw_events)?
+    } else {
+        raw_events
+    };
     for (index, event) in events.iter().enumerate() {
         let Value::Object(map) = event else {
             return Err(usage(format!("trace.events[{index}] 必须是 object")));
@@ -175,9 +182,7 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
                 tool_mismatch += 1;
                 issues.push(issue(
                     "NF-AGENT-005",
-                    format!(
-                        "步骤 {step_id} 轨迹工具 {actual} 与计划工具 {expected} 不一致"
-                    ),
+                    format!("步骤 {step_id} 轨迹工具 {actual} 与计划工具 {expected} 不一致"),
                     Some(&step_id),
                 ));
             }
@@ -199,7 +204,11 @@ pub fn agent_trace_check(req: &Value) -> OpOutcome {
     for id in &step_ids {
         if !seen.contains(id) {
             missing += 1;
-            issues.push(issue("NF-AGENT-004", format!("步骤 {id} 没有执行事件"), Some(id)));
+            issues.push(issue(
+                "NF-AGENT-004",
+                format!("步骤 {id} 没有执行事件"),
+                Some(id),
+            ));
         }
     }
 

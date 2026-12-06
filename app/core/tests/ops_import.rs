@@ -22,7 +22,10 @@ fn sniff_markdown_by_extension_and_content() {
 fn sniff_text_content_medium_confidence() {
     let dir = tmpdir("sniff_text");
     let p = write_file(&dir, "blob.dat", "hello world\nsecond line\n");
-    let r = run_ok("import-sniff", &json!({"name": "blob.dat", "file": pstr(&p)}));
+    let r = run_ok(
+        "import-sniff",
+        &json!({"name": "blob.dat", "file": pstr(&p)}),
+    );
     assert_eq!(r["format"], "text");
     assert!(r["confidence"].as_u64().unwrap() < 60);
 }
@@ -49,7 +52,10 @@ fn sniff_zip_pack_detection() {
     let bytes = zipsec::zip_bytes(&entries).unwrap();
     let p = dir.join("sample.nfpack");
     std::fs::write(&p, &bytes).unwrap();
-    let r = run_ok("import-sniff", &json!({"name": "sample.nfpack", "file": pstr(&p)}));
+    let r = run_ok(
+        "import-sniff",
+        &json!({"name": "sample.nfpack", "file": pstr(&p)}),
+    );
     assert_eq!(r["format"], "nfpack");
     assert_eq!(r["confidence"], 100);
 }
@@ -101,7 +107,10 @@ fn import_markdown_structure() {
 fn import_text_low_confidence_warns_exit0() {
     let dir = tmpdir("import_text_low");
     let p = write_file(&dir, "blob.dat", "hello\n\nworld\n");
-    let env = dispatch("import", &json!({"file": pstr(&p), "source": {"kind": "file", "name": "blob.dat"}}));
+    let env = dispatch(
+        "import",
+        &json!({"file": pstr(&p), "source": {"kind": "file", "name": "blob.dat"}}),
+    );
     assert_eq!(env.exit, 0);
     let r = env.result.unwrap();
     assert_eq!(r["structure"]["paragraphs"], 2);
@@ -113,7 +122,10 @@ fn import_text_low_confidence_warns_exit0() {
 fn import_yaml_minimal_subset() {
     let dir = tmpdir("import_yaml");
     let p = write_file(&dir, "doc.yaml", &fixtures::sample_yaml());
-    let r = run_ok("import", &json!({"file": pstr(&p), "source": {"kind": "file", "name": "doc.yaml"}}));
+    let r = run_ok(
+        "import",
+        &json!({"file": pstr(&p), "source": {"kind": "file", "name": "doc.yaml"}}),
+    );
     assert_eq!(r["detected"]["format"], "yaml");
     assert_eq!(r["structure"]["paragraphs"], 3);
     assert!(r["text"].as_str().unwrap().contains("name: demo"));
@@ -122,11 +134,7 @@ fn import_yaml_minimal_subset() {
 #[test]
 fn import_yaml_alias_rejected() {
     let dir = tmpdir("import_yaml_alias");
-    let p = write_file(
-        &dir,
-        "doc.yaml",
-        "a: &anchor value\nb: *anchor\n",
-    );
+    let p = write_file(&dir, "doc.yaml", "a: &anchor value\nb: *anchor\n");
     run_err(
         "import",
         &json!({"file": pstr(&p), "source": {"kind": "file", "name": "doc.yaml"}}),
@@ -139,7 +147,10 @@ fn import_yaml_alias_rejected() {
 fn import_json_structure() {
     let dir = tmpdir("import_json");
     let p = write_file(&dir, "doc.json", "{\"a\":1,\"b\":[1,2]}\n");
-    let r = run_ok("import", &json!({"file": pstr(&p), "source": {"kind": "file", "name": "doc.json"}}));
+    let r = run_ok(
+        "import",
+        &json!({"file": pstr(&p), "source": {"kind": "file", "name": "doc.json"}}),
+    );
     assert_eq!(r["detected"]["format"], "json");
     assert_eq!(r["structure"]["paragraphs"], 1);
     assert_eq!(r["text"].as_str().unwrap(), "{\"a\":1,\"b\":[1,2]}\n");
@@ -155,7 +166,10 @@ fn import_zip_assets() {
     let bytes = zipsec::zip_bytes(&entries).unwrap();
     let p = dir.join("sample.zip");
     std::fs::write(&p, &bytes).unwrap();
-    let r = run_ok("import", &json!({"file": pstr(&p), "source": {"kind": "file", "name": "sample.zip"}}));
+    let r = run_ok(
+        "import",
+        &json!({"file": pstr(&p), "source": {"kind": "file", "name": "sample.zip"}}),
+    );
     assert_eq!(r["detected"]["format"], "zip");
     let assets = r["assets"].as_array().unwrap();
     assert_eq!(assets.len(), 2);
@@ -211,7 +225,9 @@ fn map_suggest_with_spec() {
         .all(|m| m["confidence"].is_i64() || m["confidence"].is_u64()));
     assert!(mappings.iter().any(|m| m["to_kind"] == "section"));
     let unmapped = r["suggested"]["unmapped"].as_array().unwrap();
-    assert!(unmapped.iter().any(|u| u.as_str().unwrap().starts_with("heading[")));
+    assert!(unmapped
+        .iter()
+        .any(|u| u.as_str().unwrap().starts_with("heading[")));
 }
 
 #[test]
@@ -225,7 +241,9 @@ fn map_suggest_without_spec_generates_draft_ids() {
     let r = run_ok("map-suggest", &json!({"import": import}));
     let mappings = r["suggested"]["mappings"].as_array().unwrap();
     assert!(mappings.iter().any(|m| m["to_id"] == "SEC-01"));
-    assert!(mappings.iter().all(|m| m["confidence"].as_u64().unwrap() <= 100));
+    assert!(mappings
+        .iter()
+        .all(|m| m["confidence"].as_u64().unwrap() <= 100));
 }
 
 #[test]
@@ -259,7 +277,10 @@ fn sniff_epub_is_not_zip() {
     let dir = tmpdir("sniff_epub");
     let entries = vec![
         ("mimetype".to_string(), b"application/epub+zip".to_vec()),
-        ("META-INF/container.xml".to_string(), b"<container/>".to_vec()),
+        (
+            "META-INF/container.xml".to_string(),
+            b"<container/>".to_vec(),
+        ),
     ];
     let bytes = zipsec::zip_bytes(&entries).unwrap();
     let p = dir.join("book.epub");
@@ -299,7 +320,10 @@ fn sniff_utf16le_text_with_bom() {
     }
     let p = dir.join("note.txt");
     std::fs::write(&p, &bytes).unwrap();
-    let r = run_ok("import-sniff", &json!({"name": "note.txt", "file": pstr(&p)}));
+    let r = run_ok(
+        "import-sniff",
+        &json!({"name": "note.txt", "file": pstr(&p)}),
+    );
     assert_eq!(r["format"], "text");
     let imported = run_ok(
         "import",

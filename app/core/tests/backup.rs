@@ -44,7 +44,13 @@ fn backup_build_matches_pack_tree_and_schema() {
 #[test]
 fn backup_without_created_at_is_valid() {
     let dir = tmpdir("no_ts");
-    fixtures::make_pack(&dir, "demo-pack", "1.0.0", &[("a.txt".to_string(), "a".to_string())]).unwrap();
+    fixtures::make_pack(
+        &dir,
+        "demo-pack",
+        "1.0.0",
+        &[("a.txt".to_string(), "a".to_string())],
+    )
+    .unwrap();
     let backup = backup::build(&dir, None).unwrap();
     assert!(backup.get("created_at").is_none());
     assert_eq!(schema::validate("nf-backup", &backup).len(), 0);
@@ -53,11 +59,20 @@ fn backup_without_created_at_is_valid() {
 #[test]
 fn backup_write_is_canonical_and_roundtrips() {
     let dir = tmpdir("write");
-    fixtures::make_pack(&dir, "demo-pack", "1.0.0", &[("a.txt".to_string(), "a".to_string())]).unwrap();
+    fixtures::make_pack(
+        &dir,
+        "demo-pack",
+        "1.0.0",
+        &[("a.txt".to_string(), "a".to_string())],
+    )
+    .unwrap();
     let out = dir.join("backup.json");
     let backup = backup::write(&dir, &out, Some("2026-01-01T00:00:00Z")).unwrap();
     let bytes = std::fs::read(&out).unwrap();
-    assert_eq!(bytes, nf_app_core::canonical::canonical_bytes(&backup).unwrap());
+    assert_eq!(
+        bytes,
+        nf_app_core::canonical::canonical_bytes(&backup).unwrap()
+    );
     assert_eq!(schema::validate("nf-backup", &backup).len(), 0);
 }
 
@@ -66,5 +81,7 @@ fn backup_validator_rejects_wrong_shape() {
     let bad = serde_json::json!({"schema": "nf-backup/1", "tree": "x", "files": [], "count": 1});
     let issues = backup::validate(&bad);
     assert!(!issues.is_empty());
-    assert!(issues.iter().any(|i| i.message.contains("tree") || i.message.contains("未知字段")));
+    assert!(issues
+        .iter()
+        .any(|i| i.message.contains("tree") || i.message.contains("未知字段")));
 }

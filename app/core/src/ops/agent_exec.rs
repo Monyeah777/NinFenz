@@ -108,9 +108,7 @@ pub fn agent_plan_execute(req: &Value) -> OpOutcome {
         .unwrap_or(HARD_MAX_STEPS);
     let requested = match req.get("max_steps") {
         None | Some(Value::Null) => budget_steps,
-        Some(Value::Number(n)) => n
-            .as_u64()
-            .ok_or_else(|| usage("max_steps 必须是正整数"))?,
+        Some(Value::Number(n)) => n.as_u64().ok_or_else(|| usage("max_steps 必须是正整数"))?,
         Some(_) => return Err(usage("max_steps 必须是正整数")),
     };
     if requested == 0 {
@@ -155,7 +153,13 @@ pub fn agent_plan_execute(req: &Value) -> OpOutcome {
                 format!("步骤 {step_id} 重复，未执行（轨迹不允许同一步多事件）"),
                 Some(&step_id),
             ));
-            events.push(event(&step_id, &tool, "skipped", at, Some("重复步骤未执行")));
+            events.push(event(
+                &step_id,
+                &tool,
+                "skipped",
+                at,
+                Some("重复步骤未执行"),
+            ));
             continue;
         }
 

@@ -60,12 +60,7 @@ impl Report {
         }
     }
 
-    pub fn raw(
-        level: &str,
-        target_kind: &str,
-        target_ref: &str,
-        digest: &str,
-    ) -> Self {
+    pub fn raw(level: &str, target_kind: &str, target_ref: &str, digest: &str) -> Self {
         Report {
             level: level.to_string(),
             target_kind: target_kind.to_string(),
@@ -78,7 +73,11 @@ impl Report {
     fn registry_meta(code: &str) -> (String, String, String) {
         match registry().get(code) {
             Some(m) => (m.severity.clone(), m.message.clone(), m.fix.clone()),
-            None => ("error".to_string(), code.to_string(), "补登记错误码".to_string()),
+            None => (
+                "error".to_string(),
+                code.to_string(),
+                "补登记错误码".to_string(),
+            ),
         }
     }
 

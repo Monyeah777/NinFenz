@@ -89,7 +89,10 @@ pub(super) fn docx_table_block(tbl: &str) -> Node {
     let mut cols = 0usize;
     for row in rows_re.find_iter(tbl) {
         let is_header = row.as_str().contains("<w:tblHeader");
-        let cells: Vec<&str> = cells_re.find_iter(row.as_str()).map(|m| m.as_str()).collect();
+        let cells: Vec<&str> = cells_re
+            .find_iter(row.as_str())
+            .map(|m| m.as_str())
+            .collect();
         cols = cols.max(cells.len());
         let mut tr = Node::new("table_row", "");
         tr.attrs = json!({"header": is_header});
@@ -115,7 +118,9 @@ pub(super) fn docx_table_block(tbl: &str) -> Node {
 
 pub(super) fn parse_docx(document_xml: &str) -> Vec<Node> {
     static BLOCKS: OnceLock<Regex> = OnceLock::new();
-    let re = BLOCKS.get_or_init(|| Regex::new(r"(?s)<w:tbl[ >].*?</w:tbl>|<w:p[ >].*?</w:p>").expect("docx blocks"));
+    let re = BLOCKS.get_or_init(|| {
+        Regex::new(r"(?s)<w:tbl[ >].*?</w:tbl>|<w:p[ >].*?</w:p>").expect("docx blocks")
+    });
     let mut flat: Vec<Node> = Vec::new();
     let mut list: Option<Node> = None;
     for m in re.find_iter(document_xml) {
@@ -128,7 +133,11 @@ pub(super) fn parse_docx(document_xml: &str) -> Vec<Node> {
             continue;
         }
         if let Some(node) = docx_para_block(frag) {
-            let is_list = node.attrs.get("list_item").and_then(|v| v.as_bool()).unwrap_or(false);
+            let is_list = node
+                .attrs
+                .get("list_item")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
             if is_list {
                 let mut item = node;
                 item.btype = "list_item".to_string();
@@ -158,23 +167,40 @@ pub fn import_docx(req: &Value) -> OpOutcome {
         .get("docx_path")
         .and_then(|v| v.as_str())
         .ok_or_else(|| usage("sdir-import 需要 docx_path"))?;
-    let bytes = fsutil::read_bytes(std::path::Path::new(&path.replace('\\', "/")), crate::limits::limits().pack_max_file_bytes)?;
+    let bytes = fsutil::read_bytes(
+        std::path::Path::new(&path.replace('\\', "/")),
+        crate::limits::limits().pack_max_file_bytes,
+    )?;
     let entries = zipsec::read_zip_bytes(&bytes)?;
     let doc = entries
         .iter()
         .find(|e| e.name == "word/document.xml")
-        .ok_or_else(|| CoreError::new("NF-SDIR-003").with_message("DOCX 缺 word/document.xml").with_exit(3))?;
-    let xml = String::from_utf8(doc.data.clone()).map_err(|_| CoreError::new("NF-SDIR-003").with_message("document.xml 不是 UTF-8").with_exit(3))?;
+        .ok_or_else(|| {
+            CoreError::new("NF-SDIR-003")
+                .with_message("DOCX 缺 word/document.xml")
+                .with_exit(3)
+        })?;
+    let xml = String::from_utf8(doc.data.clone()).map_err(|_| {
+        CoreError::new("NF-SDIR-003")
+            .with_message("document.xml 不是 UTF-8")
+            .with_exit(3)
+    })?;
     if xml.len() > 64 * 1024 * 1024 {
-        return Err(CoreError::new("NF-SDIR-003").with_message("document.xml 超过 64 MiB").with_exit(3));
+        return Err(CoreError::new("NF-SDIR-003")
+            .with_message("document.xml 超过 64 MiB")
+            .with_exit(3));
     }
     let lower = xml.to_ascii_lowercase();
     if lower.contains("<!doctype") || lower.contains("<!entity") {
-        return Err(CoreError::new("NF-SEC-005").with_message("DOCX XML 含 DTD/ENTITY（禁用）").with_exit(3));
+        return Err(CoreError::new("NF-SEC-005")
+            .with_message("DOCX XML 含 DTD/ENTITY（禁用）")
+            .with_exit(3));
     }
     let flat = parse_docx(&xml);
     if flat.is_empty() {
-        return Err(CoreError::new("NF-SDIR-003").with_message("DOCX 无可读块").with_exit(3));
+        return Err(CoreError::new("NF-SDIR-003")
+            .with_message("DOCX 无可读块")
+            .with_exit(3));
     }
     let normalized = path.replace('\\', "/");
     let default_name = std::path::Path::new(&normalized)
@@ -182,14 +208,31 @@ pub fn import_docx(req: &Value) -> OpOutcome {
         .and_then(|s| s.to_str())
         .unwrap_or("source.docx")
         .to_string();
-    let source = source_from_request(req, &bytes, &default_name, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")?;
-    let sdir = assemble_sdir(req, flat, source, "docx", "docx-ooxml/1", None, "未命名文档")?;
+    let source = source_from_request(
+        req,
+        &bytes,
+        &default_name,
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )?;
+    let sdir = assemble_sdir(
+        req,
+        flat,
+        source,
+        "docx",
+        "docx-ooxml/1",
+        None,
+        "未命名文档",
+    )?;
     Ok((0, sdir))
 }
 
 pub(super) fn attr_value(tag: &str, name: &str) -> Option<String> {
     let pat = format!(r#"(?i)\b{}\s*=\s*"([^"]*)""#, regex::escape(name));
-    Regex::new(&pat).ok()?.captures(tag).and_then(|c| c.get(1)).map(|m| m.as_str().to_string())
+    Regex::new(&pat)
+        .ok()?
+        .captures(tag)
+        .and_then(|c| c.get(1))
+        .map(|m| m.as_str().to_string())
 }
 
 pub(super) fn html_unescape(s: &str) -> String {
@@ -217,7 +260,10 @@ pub(super) fn html_unescape(s: &str) -> String {
 pub(super) fn strip_html(s: &str) -> String {
     static TAGS: OnceLock<Regex> = OnceLock::new();
     let re = TAGS.get_or_init(|| Regex::new(r"(?s)<[^>]+>").expect("tags"));
-    html_unescape(&re.replace_all(s, " ")).split_whitespace().collect::<Vec<_>>().join(" ")
+    html_unescape(&re.replace_all(s, " "))
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 pub(super) fn html_table(tbl: &str) -> Node {
@@ -228,7 +274,10 @@ pub(super) fn html_table(tbl: &str) -> Node {
     let mut table = Node::new("table", "");
     let mut cols = 0usize;
     for (ri, row) in rows_re.captures_iter(tbl).enumerate() {
-        let cells: Vec<String> = cells_re.captures_iter(&row[1]).map(|c| strip_html(&c[1])).collect();
+        let cells: Vec<String> = cells_re
+            .captures_iter(&row[1])
+            .map(|c| strip_html(&c[1]))
+            .collect();
         cols = cols.max(cells.len());
         let mut tr = Node::new("table_row", "");
         tr.attrs = json!({"header": ri == 0 && row[0].contains("<th")});
@@ -239,14 +288,20 @@ pub(super) fn html_table(tbl: &str) -> Node {
         }
         table.children.push(tr);
     }
-    let header = table.children.first().and_then(|r| r.attrs.get("header")).and_then(|v| v.as_bool()).unwrap_or(false);
+    let header = table
+        .children
+        .first()
+        .and_then(|r| r.attrs.get("header"))
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     table.attrs = json!({"columns": cols as u64, "header": header});
     table
 }
 
 pub(super) fn parse_html_blocks(html: &str) -> Vec<Node> {
     static TAGS: OnceLock<Regex> = OnceLock::new();
-    let tag_re = TAGS.get_or_init(|| Regex::new(r"(?is)<([a-z][a-z0-9]*)([^>]*)>").expect("html tag"));
+    let tag_re =
+        TAGS.get_or_init(|| Regex::new(r"(?is)<([a-z][a-z0-9]*)([^>]*)>").expect("html tag"));
     let lower = html.to_ascii_lowercase();
     let mut flat: Vec<Node> = Vec::new();
     let mut list: Option<Node> = None;
@@ -260,7 +315,20 @@ pub(super) fn parse_html_blocks(html: &str) -> Vec<Node> {
         let name = cap[1].to_ascii_lowercase();
         let attrs = &cap[2];
         let after = whole.end();
-        if !matches!(name.as_str(), "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "li" | "blockquote" | "pre" | "table" | "img") {
+        if !matches!(
+            name.as_str(),
+            "h1" | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "p"
+                | "li"
+                | "blockquote"
+                | "pre"
+                | "table"
+                | "img"
+        ) {
             i = after;
             continue;
         }

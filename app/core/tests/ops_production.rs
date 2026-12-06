@@ -40,11 +40,20 @@ fn outline_with_headings_covers_all_blocks() {
 
 #[test]
 fn outline_without_headings_clusters_paragraphs() {
-    let text: String = (1..=9).map(|i| format!("第{i}段内容，讲一个独立要点。\n\n")).collect();
+    let text: String = (1..=9)
+        .map(|i| format!("第{i}段内容，讲一个独立要点。\n\n"))
+        .collect();
     let draft = draft_from(&text);
-    let out = run_ok("outline-suggest", &json!({"draft": draft, "max_sections": 3}));
+    let out = run_ok(
+        "outline-suggest",
+        &json!({"draft": draft, "max_sections": 3}),
+    );
     let outline = out["outline"].as_array().unwrap();
-    assert!(outline.len() <= 3, "不得超过 max_sections：{}", outline.len());
+    assert!(
+        outline.len() <= 3,
+        "不得超过 max_sections：{}",
+        outline.len()
+    );
     assert_eq!(out["coverage"]["percent"], 100);
     for item in outline {
         assert!(!item["block_ids"].as_array().unwrap().is_empty());
@@ -54,7 +63,10 @@ fn outline_without_headings_clusters_paragraphs() {
 #[test]
 fn outline_max_one_collapses_to_single_section() {
     let draft = draft_from("甲段。\n\n乙段。\n\n丙段。\n");
-    let out = run_ok("outline-suggest", &json!({"draft": draft, "max_sections": 1}));
+    let out = run_ok(
+        "outline-suggest",
+        &json!({"draft": draft, "max_sections": 1}),
+    );
     assert_eq!(out["outline"].as_array().unwrap().len(), 1);
     assert_eq!(out["coverage"]["percent"], 100);
 }
@@ -66,7 +78,10 @@ fn variant_build_default_forms_are_schema_shaped() {
     assert_eq!(out["schema"], "nf-variant/1");
     assert_eq!(out["base_digest"].as_str().unwrap().len(), 64);
     let variants = out["variants"].as_array().unwrap();
-    let kinds: Vec<&str> = variants.iter().map(|v| v["kind"].as_str().unwrap()).collect();
+    let kinds: Vec<&str> = variants
+        .iter()
+        .map(|v| v["kind"].as_str().unwrap())
+        .collect();
     assert_eq!(kinds, vec!["summary", "qa", "cards"]);
     for v in variants {
         assert_eq!(v["digest"].as_str().unwrap().len(), 64);
@@ -192,7 +207,10 @@ fn draft_merge_combines_independent_edits() {
         &json!({"draft": base, "op": "update", "block_id": "b_03",
                 "block": {"type": "paragraph", "text": "乙段（对方改）。"}}),
     );
-    let out = run_ok("draft-merge", &json!({"base": base, "ours": ours, "theirs": theirs}));
+    let out = run_ok(
+        "draft-merge",
+        &json!({"base": base, "ours": ours, "theirs": theirs}),
+    );
     assert_eq!(out["schema"], "nf-draft-merge/1");
     assert_eq!(out["conflicts"].as_array().unwrap().len(), 0);
     let texts: Vec<&str> = out["draft"]["blocks"]
@@ -219,7 +237,10 @@ fn draft_merge_reports_conflict_and_keeps_ours() {
         &json!({"draft": base, "op": "update", "block_id": "b_01",
                 "block": {"type": "paragraph", "text": "甲（对方）。"}}),
     );
-    let out = run_ok("draft-merge", &json!({"base": base, "ours": ours, "theirs": theirs}));
+    let out = run_ok(
+        "draft-merge",
+        &json!({"base": base, "ours": ours, "theirs": theirs}),
+    );
     let conflicts = out["conflicts"].as_array().unwrap();
     assert_eq!(conflicts.len(), 1);
     assert_eq!(conflicts[0]["kind"], "both-changed");
@@ -239,7 +260,10 @@ fn draft_merge_handles_delete_versus_modify() {
         &json!({"draft": base, "op": "update", "block_id": "b_02",
                 "block": {"type": "paragraph", "text": "乙段（对方改）。"}}),
     );
-    let out = run_ok("draft-merge", &json!({"base": base, "ours": ours, "theirs": theirs}));
+    let out = run_ok(
+        "draft-merge",
+        &json!({"base": base, "ours": ours, "theirs": theirs}),
+    );
     let conflicts = out["conflicts"].as_array().unwrap();
     assert_eq!(conflicts.len(), 1);
     assert_eq!(conflicts[0]["kind"], "delete-modify");
@@ -261,7 +285,10 @@ fn draft_merge_appends_new_theirs_block() {
         "draft-block-op",
         &json!({"draft": base, "op": "insert", "block": {"id": "b_09", "type": "paragraph", "text": "新增段。"}}),
     );
-    let out = run_ok("draft-merge", &json!({"base": base, "ours": ours, "theirs": theirs}));
+    let out = run_ok(
+        "draft-merge",
+        &json!({"base": base, "ours": ours, "theirs": theirs}),
+    );
     assert_eq!(out["draft"]["blocks"].as_array().unwrap().len(), 2);
     assert_eq!(out["draft"]["blocks"][1]["id"], "b_09");
 }
@@ -331,7 +358,10 @@ fn outline_apply_reorders_blocks_and_persists_outline() {
         {"title": "乙章", "level": 1, "block_ids": ["b_03", "b_04"]},
         {"title": "甲章", "level": 1, "block_ids": ["b_01", "b_02"]}
     ]);
-    let out = run_ok("outline-apply", &json!({"draft": draft, "outline": outline}));
+    let out = run_ok(
+        "outline-apply",
+        &json!({"draft": draft, "outline": outline}),
+    );
     assert_eq!(out["schema"], "nf-draft/1");
     assert_eq!(out["outline"].as_array().unwrap().len(), 2);
     assert_eq!(out["outline"][0]["title"], "乙章");
@@ -343,7 +373,11 @@ fn outline_apply_reorders_blocks_and_persists_outline() {
         .map(|b| b["text"].as_str().unwrap())
         .collect();
     assert_eq!(texts, vec!["# 乙章", "乙正文", "# 甲章", "甲正文"]);
-    assert_ne!(out["digest"].as_str().unwrap(), before, "重排后 digest 必须变化");
+    assert_ne!(
+        out["digest"].as_str().unwrap(),
+        before,
+        "重排后 digest 必须变化"
+    );
 }
 
 #[test]
@@ -352,7 +386,10 @@ fn outline_apply_keeps_unreferenced_blocks_at_end() {
     let outline = json!([
         {"title": "章", "level": 1, "block_ids": ["b_01", "b_02"]}
     ]);
-    let out = run_ok("outline-apply", &json!({"draft": draft, "outline": outline}));
+    let out = run_ok(
+        "outline-apply",
+        &json!({"draft": draft, "outline": outline}),
+    );
     assert_eq!(out["blocks"].as_array().unwrap().len(), 3);
     assert_eq!(out["blocks"][2]["text"], "尾注。");
 }
@@ -361,12 +398,22 @@ fn outline_apply_keeps_unreferenced_blocks_at_end() {
 fn outline_apply_rejects_unknown_or_duplicate_block() {
     let draft = draft_from("# 章\n\n正文\n");
     let unknown = json!([{"title": "章", "block_ids": ["b_99"]}]);
-    run_err("outline-apply", &json!({"draft": draft, "outline": unknown}), 2, "NF-E-003");
+    run_err(
+        "outline-apply",
+        &json!({"draft": draft, "outline": unknown}),
+        2,
+        "NF-E-003",
+    );
     let dup = json!([
         {"title": "甲", "block_ids": ["b_01"]},
         {"title": "乙", "block_ids": ["b_01"]}
     ]);
-    run_err("outline-apply", &json!({"draft": draft, "outline": dup}), 2, "NF-E-003");
+    run_err(
+        "outline-apply",
+        &json!({"draft": draft, "outline": dup}),
+        2,
+        "NF-E-003",
+    );
 }
 
 #[test]
@@ -397,12 +444,7 @@ fn export_preset_writes_manifest_and_core_formats() {
     let files = out["files"].as_array().unwrap();
     let statuses: Vec<(&str, &str)> = files
         .iter()
-        .map(|f| {
-            (
-                f["format"].as_str().unwrap(),
-                f["status"].as_str().unwrap(),
-            )
-        })
+        .map(|f| (f["format"].as_str().unwrap(), f["status"].as_str().unwrap()))
         .collect();
     assert!(statuses.contains(&("md", "ok")), "{statuses:?}");
     assert!(statuses.iter().any(|(f, s)| *f == "json" && *s == "ok"));

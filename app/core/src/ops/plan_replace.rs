@@ -26,7 +26,10 @@ fn plan_steps_of(plan: &Value) -> Vec<Value> {
 }
 
 fn step_key(step: &Value) -> String {
-    step.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string()
+    step.get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string()
 }
 
 fn check_plan(plan: &Value, what: &str) -> Result<(), CoreError> {
@@ -91,10 +94,8 @@ pub fn plan_replace(req: &Value) -> OpOutcome {
 
     let old_steps = plan_steps_of(old);
     let new_steps = plan_steps_of(new);
-    let old_by_id: BTreeMap<String, Value> = old_steps
-        .iter()
-        .map(|s| (step_key(s), s.clone()))
-        .collect();
+    let old_by_id: BTreeMap<String, Value> =
+        old_steps.iter().map(|s| (step_key(s), s.clone())).collect();
     let new_ids: BTreeSet<String> = new_steps.iter().map(step_key).collect();
 
     let mut merged_steps: Vec<Value> = Vec::new();

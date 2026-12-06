@@ -19,19 +19,27 @@ fn project_validate_fixture_passes() {
 #[test]
 fn project_validate_requires_assembly_after_assembled() {
     let mut project = fixtures::project();
-    project["refs"]
-        .as_object_mut()
-        .unwrap()
-        .remove("assembly");
-    let env = run_err("project-validate", &json!({"project": project}), 1, "NF-VAL-001");
+    project["refs"].as_object_mut().unwrap().remove("assembly");
+    let env = run_err(
+        "project-validate",
+        &json!({"project": project}),
+        1,
+        "NF-VAL-001",
+    );
     assert_eq!(env.result.unwrap()["verdict"], "fail");
 }
 
 #[test]
 fn project_validate_assembly_needs_five_fields() {
     let mut project = fixtures::project();
-    project["refs"]["assembly"] = json!({"id": "demo-graph", "version": "1.0.0", "digest": fixtures::hex64('4')});
-    run_err("project-validate", &json!({"project": project}), 1, "NF-VAL-001");
+    project["refs"]["assembly"] =
+        json!({"id": "demo-graph", "version": "1.0.0", "digest": fixtures::hex64('4')});
+    run_err(
+        "project-validate",
+        &json!({"project": project}),
+        1,
+        "NF-VAL-001",
+    );
 }
 
 #[test]
@@ -43,14 +51,24 @@ fn project_validate_reviewed_requires_approved() {
         {"op": "validate", "digest": fixtures::hex64('5')},
         {"op": "export", "digest": fixtures::hex64('6')}
     ]);
-    run_err("project-validate", &json!({"project": project}), 1, "NF-VAL-001");
+    run_err(
+        "project-validate",
+        &json!({"project": project}),
+        1,
+        "NF-VAL-001",
+    );
 }
 
 #[test]
 fn project_validate_approved_requires_binding_fields() {
     let mut project = fixtures::project();
     project["review"] = json!({"state": "approved"});
-    let env = run_err("project-validate", &json!({"project": project}), 1, "NF-VAL-001");
+    let env = run_err(
+        "project-validate",
+        &json!({"project": project}),
+        1,
+        "NF-VAL-001",
+    );
     assert!(env.result.unwrap()["issues"]
         .as_array()
         .unwrap()
@@ -62,17 +80,21 @@ fn project_validate_approved_requires_binding_fields() {
 fn project_validate_schema_violation() {
     let mut project = fixtures::project();
     project["id"] = json!("Bad_ID");
-    run_err("project-validate", &json!({"project": project}), 1, "NF-VAL-001");
+    run_err(
+        "project-validate",
+        &json!({"project": project}),
+        1,
+        "NF-VAL-001",
+    );
 }
 
 #[test]
 fn project_target_digest_excludes_history() {
     let one = run_ok("project-validate", &json!({"project": fixtures::project()}));
     let mut project = fixtures::project();
-    project["history"]
-        .as_array_mut()
-        .unwrap()
-        .push(json!({"op": "rollback", "at": "2026-01-01T00:00:00Z", "digest": fixtures::hex64('9')}));
+    project["history"].as_array_mut().unwrap().push(
+        json!({"op": "rollback", "at": "2026-01-01T00:00:00Z", "digest": fixtures::hex64('9')}),
+    );
     let two = run_ok("project-validate", &json!({"project": project}));
     assert_eq!(one["target"]["digest"], two["target"]["digest"]);
 }
@@ -109,5 +131,10 @@ fn project_validate_reviewed_missing_review_op_fails() {
         {"op": "validate", "digest": fixtures::hex64('5')},
         {"op": "export", "digest": fixtures::hex64('6')}
     ]);
-    run_err("project-validate", &json!({"project": project}), 1, "NF-VAL-001");
+    run_err(
+        "project-validate",
+        &json!({"project": project}),
+        1,
+        "NF-VAL-001",
+    );
 }

@@ -6,7 +6,12 @@ pub const OPS: &[&str] = &[
 
 pub(crate) fn field_id_ok(s: &str) -> bool {
     let b = s.as_bytes();
-    b.len() == 5 && b[0] == b'F' && b[1] == b'-' && b[2].is_ascii_digit() && b[3].is_ascii_digit() && b[4].is_ascii_digit()
+    b.len() == 5
+        && b[0] == b'F'
+        && b[1] == b'-'
+        && b[2].is_ascii_digit()
+        && b[3].is_ascii_digit()
+        && b[4].is_ascii_digit()
 }
 
 pub(crate) fn protocol_fields(pack: &Value) -> BTreeSet<String> {
@@ -29,11 +34,7 @@ pub(crate) fn walk_expr(
     let op = match expr.get("op").and_then(|v| v.as_str()) {
         Some(op) => op,
         None => {
-            issues.push((
-                "NF-PRT-005".into(),
-                path.into(),
-                "规则表达式缺 op".into(),
-            ));
+            issues.push(("NF-PRT-005".into(), path.into(), "规则表达式缺 op".into()));
             return;
         }
     };
@@ -45,7 +46,11 @@ pub(crate) fn walk_expr(
         ));
         return;
     }
-    let args = expr.get("args").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let args = expr
+        .get("args")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     match op {
         "and" | "or" => {
             if args.len() < 2 {
@@ -66,10 +71,7 @@ pub(crate) fn walk_expr(
             }
         }
         "exists" | "len" => {
-            let has_field = expr
-                .get("field")
-                .and_then(|v| v.as_str())
-                .is_some();
+            let has_field = expr.get("field").and_then(|v| v.as_str()).is_some();
             if !has_field && args.len() != 1 {
                 issues.push((
                     "NF-PRT-005".into(),

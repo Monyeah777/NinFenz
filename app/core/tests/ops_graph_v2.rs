@@ -57,7 +57,11 @@ fn graph_v2_operation_op_must_be_whitelisted() {
     g["nodes"][2]["op"] = json!("not-a-real-op");
     let env = run_err("graph-validate", &json!({"graph": g}), 1, "NF-ASM-007");
     let issues = env.result.unwrap()["issues"].clone();
-    assert!(issues.as_array().unwrap().iter().any(|i| i["code"] == "NF-ASM-007"));
+    assert!(issues
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|i| i["code"] == "NF-ASM-007"));
 }
 
 #[test]
@@ -121,8 +125,15 @@ fn graph_compile_v2_emits_plan_v2() {
 fn graph_compile_v1_unchanged() {
     let plan = run_ok("graph-compile", &json!({"graph": fixtures::graph()}));
     assert_eq!(plan["schema"], "nf-assembly-plan/1");
-    assert!(plan.get("provenance").is_none(), "v1 计划不得凭空多出 provenance");
-    assert!(plan["steps"].as_array().unwrap().iter().all(|s| s.get("executor").is_none()));
+    assert!(
+        plan.get("provenance").is_none(),
+        "v1 计划不得凭空多出 provenance"
+    );
+    assert!(plan["steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|s| s.get("executor").is_none()));
 }
 
 #[test]
@@ -142,7 +153,10 @@ fn graph_compile_v2_granularity_changes_digest() {
         &json!({"graph": graph_v2(), "granularity": {"module": true, "paragraph": true, "slot": false}}),
     );
     assert_eq!(b["granularity"]["paragraph"], true);
-    assert_ne!(a["digest"], b["digest"], "粒度进 digest：两次计划摘要必须不同");
+    assert_ne!(
+        a["digest"], b["digest"],
+        "粒度进 digest：两次计划摘要必须不同"
+    );
 }
 
 #[test]
@@ -159,7 +173,10 @@ fn graph_compile_v2_granularity_unknown_key_rejected() {
 fn graph_compile_v1_has_no_granularity() {
     let plan = run_ok("graph-compile", &json!({"graph": fixtures::graph()}));
     assert_eq!(plan["schema"], "nf-assembly-plan/1");
-    assert!(plan.get("granularity").is_none(), "v1 计划不得凭空多出 granularity");
+    assert!(
+        plan.get("granularity").is_none(),
+        "v1 计划不得凭空多出 granularity"
+    );
 }
 
 // --- C2：召回/排序版本随计划走 ---
@@ -168,17 +185,35 @@ fn graph_compile_v1_has_no_granularity() {
 fn ranker_version_is_recorded_in_plan_settings() {
     let plain = run_ok("graph-compile", &json!({"graph": graph_v2()}));
     assert_eq!(plain["schema"], "nf-assembly-plan/2");
-    assert!(plain["settings"].get("ranker_version").is_none(), "未传就不该凭空写");
+    assert!(
+        plain["settings"].get("ranker_version").is_none(),
+        "未传就不该凭空写"
+    );
 
-    let with_ranker = run_ok("graph-compile", &json!({"graph": graph_v2(),
-                                                      "ranker_version": "ranker-v0"}));
+    let with_ranker = run_ok(
+        "graph-compile",
+        &json!({"graph": graph_v2(),
+                                                      "ranker_version": "ranker-v0"}),
+    );
     assert_eq!(with_ranker["settings"]["ranker_version"], "ranker-v0");
-    assert_ne!(with_ranker["digest"], plain["digest"],
-               "ranker_version 进了 settings 就必须进摘要（否则两个来源不同的计划同摘要）");
+    assert_ne!(
+        with_ranker["digest"], plain["digest"],
+        "ranker_version 进了 settings 就必须进摘要（否则两个来源不同的计划同摘要）"
+    );
 }
 
 #[test]
 fn bad_ranker_version_is_usage_error() {
-    run_err("graph-compile", &json!({"graph": graph_v2(), "ranker_version": "v0"}), 2, "NF-E-003");
-    run_err("graph-compile", &json!({"graph": graph_v2(), "ranker_version": "ranker-vX"}), 2, "NF-E-003");
+    run_err(
+        "graph-compile",
+        &json!({"graph": graph_v2(), "ranker_version": "v0"}),
+        2,
+        "NF-E-003",
+    );
+    run_err(
+        "graph-compile",
+        &json!({"graph": graph_v2(), "ranker_version": "ranker-vX"}),
+        2,
+        "NF-E-003",
+    );
 }

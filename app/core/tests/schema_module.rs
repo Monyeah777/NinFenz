@@ -39,7 +39,10 @@ fn pack_with_kind(kind: &str) -> Value {
 
 #[test]
 fn module_schema_registered() {
-    assert!(schema::schema("nf-module").is_some(), "nf-module 必须注册进 schema 表");
+    assert!(
+        schema::schema("nf-module").is_some(),
+        "nf-module 必须注册进 schema 表"
+    );
 }
 
 #[test]
@@ -53,7 +56,10 @@ fn module_rejects_empty_pipelines() {
     let mut doc = module_doc();
     doc["accepts"]["pipelines"] = json!([]);
     let issues = schema::validate("nf-module", &doc);
-    assert!(!issues.is_empty(), "accepts.pipelines 为空应被拒（不接受任何管线）");
+    assert!(
+        !issues.is_empty(),
+        "accepts.pipelines 为空应被拒（不接受任何管线）"
+    );
 }
 
 #[test]
@@ -69,7 +75,10 @@ fn module_rejects_unknown_kind() {
     let mut doc = module_doc();
     doc["kind"] = json!("video");
     let issues = schema::validate("nf-module", &doc);
-    assert!(!issues.is_empty(), "kind 只认 section/paragraph/code/data/media");
+    assert!(
+        !issues.is_empty(),
+        "kind 只认 section/paragraph/code/data/media"
+    );
 }
 
 #[test]

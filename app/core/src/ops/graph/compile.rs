@@ -3,8 +3,16 @@ use super::*;
 pub fn graph_typecheck(req: &Value) -> OpOutcome {
     let graph = req_value(req, "graph")?;
     let mut report = validate_graph(graph);
-    let nodes = graph.get("nodes").and_then(|v| v.as_array()).cloned().unwrap_or_default();
-    let edges = graph.get("edges").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let nodes = graph
+        .get("nodes")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let edges = graph
+        .get("edges")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     let mut fanin: BTreeMap<(String, String), usize> = BTreeMap::new();
     for (i, e) in edges.iter().enumerate() {
         let ty = e.get("type").and_then(|v| v.as_str()).unwrap_or("data");
@@ -13,7 +21,11 @@ pub fn graph_typecheck(req: &Value) -> OpOutcome {
         }
         let from_port = e.get("from_port").and_then(|v| v.as_str()).unwrap_or("");
         let to_port = e.get("to_port").and_then(|v| v.as_str()).unwrap_or("");
-        let to = e.get("to").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let to = e
+            .get("to")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
         if from_port != to_port {
             report.error(
                 "NF-GRF-008",
@@ -35,7 +47,9 @@ pub fn graph_typecheck(req: &Value) -> OpOutcome {
                 report.error(
                     "NF-GRF-008",
                     &format!("$.nodes[{to}].ports.in"),
-                    &format!("输入端口 {port} 有 {count} 条 data 入边，非 merge 节点不允许非法扇入"),
+                    &format!(
+                        "输入端口 {port} 有 {count} 条 data 入边，非 merge 节点不允许非法扇入"
+                    ),
                 );
             }
         }
@@ -55,8 +69,16 @@ pub(crate) fn topo_order(graph: &Value) -> Vec<String> {
     let mut indeg: BTreeMap<String, usize> = nodes.iter().map(|n| (n.clone(), 0)).collect();
     let mut adj: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for e in &edges {
-        let f = e.get("from").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let t = e.get("to").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let f = e
+            .get("from")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let t = e
+            .get("to")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
         if nodes.contains(&f) && nodes.contains(&t) {
             adj.entry(f).or_default().push(t);
         }
@@ -102,8 +124,16 @@ pub(crate) fn reachable_stage(graph: &Value, module_node: &str) -> Option<String
         .collect();
     let mut radj: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for e in &edges {
-        let f = e.get("from").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let t = e.get("to").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let f = e
+            .get("from")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let t = e
+            .get("to")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
         radj.entry(t).or_default().push(f);
     }
     let mut seen: BTreeSet<String> = BTreeSet::new();
@@ -191,8 +221,16 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
     // 每个 module 节点的入边 from_port（去重码点升序）
     let mut inputs_map: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for e in &edges {
-        let to = e.get("to").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let port = e.get("from_port").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let to = e
+            .get("to")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let port = e
+            .get("from_port")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
         let list = inputs_map.entry(to).or_default();
         if !list.contains(&port) {
             list.push(port);
@@ -202,7 +240,11 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
         list.sort();
     }
 
-    let weights = graph.get("weights").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let weights = graph
+        .get("weights")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
     let mut steps: Vec<Value> = Vec::new();
     let mut step_no = 0usize;
     for id in &order {
@@ -237,8 +279,7 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
         let stage = match reachable_stage(graph, id) {
             Some(s) => s,
             None => {
-                let mut report =
-                    Report::new("L0", graph, "pipeline-graph", &ref_id(graph, "id"));
+                let mut report = Report::new("L0", graph, "pipeline-graph", &ref_id(graph, "id"));
                 report.error(
                     "NF-GRF-005",
                     &format!("$.nodes[{id}].id"),
@@ -329,7 +370,11 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
             continue;
         }
         if let Some(mr) = node.get("module_ref") {
-            let mid = mr.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let mid = mr
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
             if mid.is_empty() || !seen_modules.insert(mid.clone()) {
                 continue;
             }
@@ -393,11 +438,7 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
         .as_ref()
         .and_then(|s| s.get("slots"))
         .and_then(|v| v.as_array())
-        .map(|arr| {
-            arr.iter()
-                .filter_map(|s| s.get("id").cloned())
-                .collect()
-        })
+        .map(|arr| arr.iter().filter_map(|s| s.get("id").cloned()).collect())
         .unwrap_or_default();
 
     let seed = graph
@@ -410,8 +451,15 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
         Err(_) => crate::canonical::digest_allow_float(graph),
     };
     let pipeline_id = graph.get("id").and_then(|v| v.as_str()).unwrap_or("");
-    let version = graph.get("version").and_then(|v| v.as_str()).unwrap_or("0.0.0");
-    let plan_schema = if is_v2 { "nf-assembly-plan/2" } else { "nf-assembly-plan/1" };
+    let version = graph
+        .get("version")
+        .and_then(|v| v.as_str())
+        .unwrap_or("0.0.0");
+    let plan_schema = if is_v2 {
+        "nf-assembly-plan/2"
+    } else {
+        "nf-assembly-plan/1"
+    };
     let mut plan = json!({
         "schema": plan_schema,
         "pipeline": {"id": pipeline_id, "version": version, "digest": graph_digest},

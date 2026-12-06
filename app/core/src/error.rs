@@ -127,7 +127,10 @@ impl Envelope {
 
     /// 失败：exit 1 时必须带 report（CLI.md §2），其余 result=null。
     pub fn failure(err: &CoreError, report: Option<Value>) -> Self {
-        debug_assert!(err.exit != 1 || report.is_some(), "exit 1 必须给 nf-validate-report");
+        debug_assert!(
+            err.exit != 1 || report.is_some(),
+            "exit 1 必须给 nf-validate-report"
+        );
         Envelope {
             ok: false,
             exit: err.exit,

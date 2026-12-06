@@ -57,8 +57,14 @@ pub fn pack_diff(req: &Value) -> OpOutcome {
             return Ok((1, report.to_value()));
         }
     }
-    let old_id = old_manifest.get("id").and_then(|v| v.as_str()).unwrap_or("");
-    let new_id = new_manifest.get("id").and_then(|v| v.as_str()).unwrap_or("");
+    let old_id = old_manifest
+        .get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let new_id = new_manifest
+        .get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     if old_id != new_id {
         return Ok((
             1,
@@ -125,8 +131,14 @@ pub fn pack_diff(req: &Value) -> OpOutcome {
             breaking = true;
         }
     }
-    let old_v = old_manifest.get("version").and_then(|v| v.as_str()).unwrap_or("0.0.0");
-    let new_v = new_manifest.get("version").and_then(|v| v.as_str()).unwrap_or("0.0.0");
+    let old_v = old_manifest
+        .get("version")
+        .and_then(|v| v.as_str())
+        .unwrap_or("0.0.0");
+    let new_v = new_manifest
+        .get("version")
+        .and_then(|v| v.as_str())
+        .unwrap_or("0.0.0");
     if let (Some(a), Some(b)) = (parse_semver(old_v), parse_semver(new_v)) {
         if a.0 != b.0 {
             breaking = true;
@@ -155,7 +167,11 @@ pub fn pack_diff(req: &Value) -> OpOutcome {
         .unwrap_or_default();
 
     let mut overlay_keys: BTreeSet<String> = BTreeSet::new();
-    let touched: Vec<&Value> = added.iter().chain(removed.iter()).chain(modified.iter()).collect();
+    let touched: Vec<&Value> = added
+        .iter()
+        .chain(removed.iter())
+        .chain(modified.iter())
+        .collect();
     for item in touched {
         let path = item["path"].as_str().unwrap_or("");
         let kind = if let Some(i) = new_items.get(path) {
@@ -183,12 +199,16 @@ pub fn pack_diff(req: &Value) -> OpOutcome {
     let merge_actions: Vec<Value> = added
         .iter()
         .map(|i| json!({"kind": "take_new", "path": i["path"], "reason": "new file"}))
-        .chain(modified.iter().map(|i| {
-            json!({"kind": "merge", "path": i["path"], "reason": "content changed"})
-        }))
-        .chain(removed.iter().map(|i| {
-            json!({"kind": "defer", "path": i["path"], "reason": "removed upstream"})
-        }))
+        .chain(
+            modified
+                .iter()
+                .map(|i| json!({"kind": "merge", "path": i["path"], "reason": "content changed"})),
+        )
+        .chain(
+            removed
+                .iter()
+                .map(|i| json!({"kind": "defer", "path": i["path"], "reason": "removed upstream"})),
+        )
         .collect();
     let update = json!({
         "schema": "nf-pack-update/1",

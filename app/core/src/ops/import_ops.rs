@@ -14,10 +14,10 @@ use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-mod sniff;
 mod extract;
 mod mapping;
+mod sniff;
 
-pub use sniff::*;
 pub use extract::*;
 pub use mapping::*;
+pub use sniff::*;

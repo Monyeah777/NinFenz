@@ -167,7 +167,11 @@ fn accepts_assets(module: &Value, assets: &[String]) -> bool {
         .get("accepts")
         .and_then(|a| a.get("assets"))
         .and_then(|p| p.as_array())
-        .map(|p| p.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect())
+        .map(|p| {
+            p.iter()
+                .filter_map(|v| v.as_str().map(|s| s.to_string()))
+                .collect()
+        })
         .unwrap_or_default();
     if declared.iter().any(|d| d == "*") {
         return true;
@@ -184,13 +188,13 @@ struct Hist {
 
 fn load_history(req: &Value) -> Result<BTreeMap<String, Hist>, CoreError> {
     let mut out: BTreeMap<String, Hist> = BTreeMap::new();
-    let Some(raw) = req.get("history") else { return Ok(out) };
+    let Some(raw) = req.get("history") else {
+        return Ok(out);
+    };
     if raw.is_null() {
         return Ok(out);
     }
-    let arr = raw
-        .as_array()
-        .ok_or_else(|| usage("history 必须是数组"))?;
+    let arr = raw.as_array().ok_or_else(|| usage("history 必须是数组"))?;
     for (i, row) in arr.iter().enumerate() {
         let get_u = |k: &str| -> Result<u64, CoreError> {
             match row.get(k) {
@@ -257,7 +261,11 @@ fn load_modules(req: &Value) -> Result<Vec<Value>, CoreError> {
         })?;
         let v: Value = crate::canonical::parse_json_bytes(&bytes).map_err(|e| {
             CoreError::new("NF-E-002")
-                .with_message(format!("模块不是合法 JSON：{}（{}）", p.display(), e.message))
+                .with_message(format!(
+                    "模块不是合法 JSON：{}（{}）",
+                    p.display(),
+                    e.message
+                ))
                 .with_exit(3)
         })?;
         out.push(v);
@@ -369,7 +377,11 @@ pub fn module_recall(req: &Value) -> OpOutcome {
                 ))
                 .with_exit(3));
         }
-        let id = m.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let id = m
+            .get("id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
         if !accepts_pipeline(m, pipeline) {
             rejected.push(json!({"id": id, "reason": format!("accepts.pipelines 不含 {pipeline}（也未声明 *）")}));
             continue;

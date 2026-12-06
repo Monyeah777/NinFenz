@@ -60,11 +60,15 @@ fn rehash(block: &mut Value) -> Result<String, CoreError> {
     let mut m = Map::new();
     m.insert(
         "type".into(),
-        obj.get("type").cloned().unwrap_or(Value::String(String::new())),
+        obj.get("type")
+            .cloned()
+            .unwrap_or(Value::String(String::new())),
     );
     m.insert(
         "text".into(),
-        obj.get("text").cloned().unwrap_or(Value::String(String::new())),
+        obj.get("text")
+            .cloned()
+            .unwrap_or(Value::String(String::new())),
     );
     m.insert(
         "attrs".into(),
@@ -113,7 +117,11 @@ fn check_no_self_sign(entry: &Value) -> Result<(), CoreError> {
     if !required {
         return Ok(());
     }
-    let by = entry.get("approval").and_then(|a| a.get("by")).and_then(|b| b.as_str()).unwrap_or("");
+    let by = entry
+        .get("approval")
+        .and_then(|a| a.get("by"))
+        .and_then(|b| b.as_str())
+        .unwrap_or("");
     if by.is_empty() {
         return Err(edit_err("NF-EDT-001", "需要人工批准但 approval.by 为空"));
     }
@@ -122,7 +130,11 @@ fn check_no_self_sign(entry: &Value) -> Result<(), CoreError> {
         .and_then(|a| a.get("id"))
         .and_then(|i| i.as_str())
         .unwrap_or("");
-    let actor_kind = entry.get("actor").and_then(|a| a.get("kind")).and_then(|k| k.as_str()).unwrap_or("");
+    let actor_kind = entry
+        .get("actor")
+        .and_then(|a| a.get("kind"))
+        .and_then(|k| k.as_str())
+        .unwrap_or("");
     if actor_kind == "ai" && by == actor_id {
         return Err(edit_err(
             "NF-EDT-001",
@@ -136,7 +148,12 @@ fn find_block_id<'a>(v: &'a Value, id: &str) -> Option<&'a Value> {
     if v.get("id").and_then(|x| x.as_str()) == Some(id) {
         return Some(v);
     }
-    for c in v.get("children").and_then(|x| x.as_array()).into_iter().flatten() {
+    for c in v
+        .get("children")
+        .and_then(|x| x.as_array())
+        .into_iter()
+        .flatten()
+    {
         if let Some(f) = find_block_id(c, id) {
             return Some(f);
         }
@@ -145,8 +162,11 @@ fn find_block_id<'a>(v: &'a Value, id: &str) -> Option<&'a Value> {
 }
 
 /// 在树里就地改块；返回是否命中。`f` 拿到的是块对象。
-fn mutate_block(v: &mut Value, id: &str, f: &mut dyn FnMut(&mut Value) -> Result<(), CoreError>) -> bool
-{
+fn mutate_block(
+    v: &mut Value,
+    id: &str,
+    f: &mut dyn FnMut(&mut Value) -> Result<(), CoreError>,
+) -> bool {
     if v.get("id").and_then(|x| x.as_str()) == Some(id) {
         return f(v).map(|_| true).unwrap_or(false);
     }
@@ -165,7 +185,10 @@ fn detach(v: &mut Value, id: &str) -> Option<Value> {
     let in_children = v
         .get("children")
         .and_then(|c| c.as_array())
-        .map(|a| a.iter().any(|x| x.get("id").and_then(|i| i.as_str()) == Some(id)))
+        .map(|a| {
+            a.iter()
+                .any(|x| x.get("id").and_then(|i| i.as_str()) == Some(id))
+        })
         .unwrap_or(false);
     if in_children {
         let children = v.get_mut("children").unwrap().as_array_mut().unwrap();
@@ -196,7 +219,9 @@ fn insert_after(v: &mut Value, anchor: &str, block: Value) -> bool {
         children.insert(pos + 1, block);
         return true;
     }
-    children.iter_mut().any(|c| insert_after(c, anchor, block.clone()))
+    children
+        .iter_mut()
+        .any(|c| insert_after(c, anchor, block.clone()))
 }
 
 fn blocks_mut(doc: &mut Value) -> &mut Vec<Value> {
@@ -213,7 +238,11 @@ fn find_in_doc<'a>(doc: &'a Value, id: &str) -> Option<&'a Value> {
         .find_map(|b| find_block_id(b, id))
 }
 
-fn mutate_in_doc(doc: &mut Value, id: &str, f: &mut dyn FnMut(&mut Value) -> Result<(), CoreError>) -> bool {
+fn mutate_in_doc(
+    doc: &mut Value,
+    id: &str,
+    f: &mut dyn FnMut(&mut Value) -> Result<(), CoreError>,
+) -> bool {
     for b in blocks_mut(doc).iter_mut() {
         if mutate_block(b, id, f) {
             return true;
@@ -327,7 +356,9 @@ fn detach_block_records(doc: &mut Value, id: &str) {
 fn check_sdir(doc: &Value) -> Result<(), CoreError> {
     let kind = doc.get("schema").and_then(|v| v.as_str()).unwrap_or("");
     if kind != SDIR_SCHEMA {
-        return Err(usage(format!("编辑只能作用于 {SDIR_SCHEMA} 文档（收到 {kind}）")));
+        return Err(usage(format!(
+            "编辑只能作用于 {SDIR_SCHEMA} 文档（收到 {kind}）"
+        )));
     }
     Ok(())
 }
@@ -356,7 +387,9 @@ fn apply_patch(doc: &mut Value, entry: &Value) -> Result<String, CoreError> {
                 .ok_or_else(|| usage("replace 需要 patch.value.text"))?
                 .to_string();
             mutate_in_doc(doc, &block_id, &mut |b| {
-                b.as_object_mut().unwrap().insert("text".into(), Value::String(text.clone()));
+                b.as_object_mut()
+                    .unwrap()
+                    .insert("text".into(), Value::String(text.clone()));
                 Ok(())
             });
             Ok(block_id)
@@ -384,7 +417,10 @@ fn apply_patch(doc: &mut Value, entry: &Value) -> Result<String, CoreError> {
                 "attrs": value.get("attrs").cloned().unwrap_or(json!({})),
             });
             if !insert_in_doc(doc, &block_id, node) {
-                return Err(edit_err("NF-EDT-002", format!("插入锚点不存在：{block_id}")));
+                return Err(edit_err(
+                    "NF-EDT-002",
+                    format!("插入锚点不存在：{block_id}"),
+                ));
             }
             attach_new_block(doc, &block_id, &new_id)?;
             Ok(new_id)
@@ -433,7 +469,10 @@ pub fn edit_append(req: &Value) -> OpOutcome {
     }
 
     let want_seq = log.len() as u64;
-    let seq = entry.get("seq").and_then(|v| v.as_u64()).unwrap_or(u64::MAX);
+    let seq = entry
+        .get("seq")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(u64::MAX);
     if seq != want_seq {
         return Err(edit_err(
             "NF-EDT-001",
@@ -495,7 +534,10 @@ pub fn edit_replay(req: &Value) -> OpOutcome {
                 ))
                 .with_exit(3));
         }
-        let seq = entry.get("seq").and_then(|v| v.as_u64()).unwrap_or(u64::MAX);
+        let seq = entry
+            .get("seq")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(u64::MAX);
         if !seen_seq.insert(seq) {
             return Err(edit_err("NF-EDT-001", format!("seq 重复：{seq}")));
         }

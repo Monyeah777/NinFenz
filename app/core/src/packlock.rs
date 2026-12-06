@@ -30,7 +30,9 @@ fn semver(v: &str) -> Option<(u64, u64, u64)> {
 }
 
 fn ver_in(version: &str, min: Option<&str>, max: Option<&str>) -> bool {
-    let Some(v) = semver(version) else { return false };
+    let Some(v) = semver(version) else {
+        return false;
+    };
     if let Some(m) = min {
         match semver(m) {
             Some(mv) if v >= mv => {}
@@ -147,9 +149,9 @@ pub fn pack_resolve(req: &Value) -> OpOutcome {
             }
             let min = req_item.get("min").and_then(|v| v.as_str());
             let max = req_item.get("max").and_then(|v| v.as_str());
-            let versions = by_id.get(dep_id).ok_or_else(|| {
-                pack_err("NF-PCK-005", format!("依赖 {dep_id} 不在可用 Pack 里"))
-            })?;
+            let versions = by_id
+                .get(dep_id)
+                .ok_or_else(|| pack_err("NF-PCK-005", format!("依赖 {dep_id} 不在可用 Pack 里")))?;
             let picked = versions
                 .keys()
                 .filter(|v| ver_in(v, min, max))
@@ -166,16 +168,22 @@ pub fn pack_resolve(req: &Value) -> OpOutcome {
                 ));
             };
             let picked_tree = versions.get(&picked_ver).unwrap().clone();
-            chosen.insert(dep_id.to_string(), (picked_ver.clone(), picked_tree.clone()));
+            chosen.insert(
+                dep_id.to_string(),
+                (picked_ver.clone(), picked_tree.clone()),
+            );
             if seen.insert(dep_id.to_string()) {
                 let dep_manifest = available
                     .iter()
                     .find(|a| {
                         a.get("id").and_then(|v| v.as_str()) == Some(dep_id)
-                            && a.get("version").and_then(|v| v.as_str()) == Some(picked_ver.as_str())
+                            && a.get("version").and_then(|v| v.as_str())
+                                == Some(picked_ver.as_str())
                     })
                     .cloned()
-                    .unwrap_or_else(|| json!({"id": dep_id, "version": picked_ver, "requires": []}));
+                    .unwrap_or_else(
+                        || json!({"id": dep_id, "version": picked_ver, "requires": []}),
+                    );
                 queue.push(dep_manifest);
             }
         }
@@ -207,7 +215,11 @@ pub fn pack_lock_verify(req: &Value) -> OpOutcome {
         present.insert((id, version), tree);
     }
 
-    let packs = lock.get("packs").and_then(|p| p.as_array()).cloned().unwrap_or_default();
+    let packs = lock
+        .get("packs")
+        .and_then(|p| p.as_array())
+        .cloned()
+        .unwrap_or_default();
     let mut checked = 0u64;
     for p in &packs {
         let id = p.get("id").and_then(|v| v.as_str()).unwrap_or("");
@@ -236,10 +248,19 @@ pub fn pack_lock_verify(req: &Value) -> OpOutcome {
             .iter()
             .map(|p| {
                 (
-                    p.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                    p.get("id")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string(),
                     (
-                        p.get("version").and_then(|v| v.as_str()).unwrap_or("").to_string(),
-                        p.get("tree").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                        p.get("version")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .to_string(),
+                        p.get("tree")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .to_string(),
                     ),
                 )
             })

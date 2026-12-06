@@ -15,22 +15,22 @@ pub fn map_suggest(req: &Value) -> OpOutcome {
         .and_then(|v| v.as_str())
         .unwrap_or("$")
         .to_string();
-    if let Some(report) = schema_report(
-        "nf-import",
-        &doc,
-        "NF-VAL-001",
-        "L0",
-        "import",
-        &import_ref,
-    ) {
+    if let Some(report) =
+        schema_report("nf-import", &doc, "NF-VAL-001", "L0", "import", &import_ref)
+    {
         return Ok((1, report));
     }
     let spec = match req.get("spec") {
         None | Some(Value::Null) => None,
         Some(v @ Value::Object(_)) => {
-            if let Some(report) =
-                schema_report("nf-md-spec", v, "NF-SPC-001", "L0", "md-spec", &ref_id_spec(v))
-            {
+            if let Some(report) = schema_report(
+                "nf-md-spec",
+                v,
+                "NF-SPC-001",
+                "L0",
+                "md-spec",
+                &ref_id_spec(v),
+            ) {
                 return Ok((1, report));
             }
             Some(v.clone())
@@ -181,24 +181,25 @@ pub fn map_suggest(req: &Value) -> OpOutcome {
             "message": "无映射候选（已归入素材/未分类），需在映射向导里手动指定",
         }));
     }
-    if let Some(report) = schema_report(
-        "nf-import",
-        &doc,
-        "NF-VAL-001",
-        "L0",
-        "import",
-        &import_ref,
-    ) {
+    if let Some(report) =
+        schema_report("nf-import", &doc, "NF-VAL-001", "L0", "import", &import_ref)
+    {
         return Ok((1, report));
     }
-    let _ = float_issue(&mut Report::new("L0", &doc, "import", &import_ref), &doc, "NF-VAL-001");
+    let _ = float_issue(
+        &mut Report::new("L0", &doc, "import", &import_ref),
+        &doc,
+        "NF-VAL-001",
+    );
     Ok((0, doc))
 }
 
 pub(crate) fn ref_id_spec(v: &Value) -> String {
-    v.get("id").and_then(|x| x.as_str()).unwrap_or("$").to_string()
+    v.get("id")
+        .and_then(|x| x.as_str())
+        .unwrap_or("$")
+        .to_string()
 }
-
 
 /// zero-slice：结构化解析 + spec 映射 + 例外；置信度/覆盖率为 0–100 整数。
 pub fn zero_slice(req: &Value) -> OpOutcome {
@@ -209,63 +210,126 @@ pub fn zero_slice(req: &Value) -> OpOutcome {
     if let Some(spec) = req.get("spec").and_then(|v| v.as_object()) {
         if let Some(list) = spec.get("slots").and_then(|v| v.as_array()) {
             for item in list {
-                let Some(obj) = item.as_object() else { continue };
-                let id = obj.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                let name = obj.get("name").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                let Some(obj) = item.as_object() else {
+                    continue;
+                };
+                let id = obj
+                    .get("id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                let name = obj
+                    .get("name")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
                 if id.is_empty() || name.is_empty() {
                     return Err(usage("spec.slots[] 必须带 id/name"));
                 }
                 slots.push(crate::zero_slice::SlotSpec {
                     id,
                     name,
-                    required: obj.get("required").and_then(|v| v.as_bool()).unwrap_or(false),
-                    max_chars: obj.get("budget").and_then(|b| b.get("max_chars")).and_then(|v| v.as_u64()).map(|v| v as usize),
+                    required: obj
+                        .get("required")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false),
+                    max_chars: obj
+                        .get("budget")
+                        .and_then(|b| b.get("max_chars"))
+                        .and_then(|v| v.as_u64())
+                        .map(|v| v as usize),
                 });
             }
         }
         if let Some(list) = spec.get("sections").and_then(|v| v.as_array()) {
             for item in list {
-                let Some(obj) = item.as_object() else { continue };
-                let id = obj.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                let title = obj.get("title").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                let slot_ids = obj.get("slots").and_then(|v| v.as_array())
-                    .map(|a| a.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect())
+                let Some(obj) = item.as_object() else {
+                    continue;
+                };
+                let id = obj
+                    .get("id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                let title = obj
+                    .get("title")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                let slot_ids = obj
+                    .get("slots")
+                    .and_then(|v| v.as_array())
+                    .map(|a| {
+                        a.iter()
+                            .filter_map(|v| v.as_str().map(|s| s.to_string()))
+                            .collect()
+                    })
                     .unwrap_or_default();
                 if !id.is_empty() && !title.is_empty() {
-                    sections.push(crate::zero_slice::SectionSpec { id, title, slots: slot_ids });
+                    sections.push(crate::zero_slice::SectionSpec {
+                        id,
+                        title,
+                        slots: slot_ids,
+                    });
                 }
             }
         }
     }
     let spec = crate::zero_slice::Spec {
-        id: req.get("spec").and_then(|v| v.get("id")).and_then(|v| v.as_str()).unwrap_or("freeform").to_string(),
+        id: req
+            .get("spec")
+            .and_then(|v| v.get("id"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("freeform")
+            .to_string(),
         slots,
         sections,
     };
     let report = crate::zero_slice::infer(&spec, &doc);
-    let sections: Vec<Value> = doc.sections.iter().map(|s| json!({
-        "title": s.title,
-        "chars": s.text().chars().count(),
-    })).collect();
-    let mappings: Vec<Value> = report.mappings.iter().map(|m| json!({
-        "from_index": m.from_index,
-        "from_title": m.from_title,
-        "to_id": m.to_id,
-        "to_name": m.to_name,
-        "confidence": (m.confidence * 100.0).round() as u32,
-        "rationale": m.rationale,
-    })).collect();
-    let exceptions: Vec<Value> = report.exceptions.iter().map(|e| json!({
-        "text": e.text,
-        "target": e.target,
-        "reason": e.reason,
-    })).collect();
-    Ok((0, json!({
-        "title": doc.title,
-        "sections": sections,
-        "mappings": mappings,
-        "exceptions": exceptions,
-        "coverage": (report.coverage * 100.0).round() as u32,
-        "project": crate::zero_slice::to_project(&doc, &report, None),
-    })))
+    let sections: Vec<Value> = doc
+        .sections
+        .iter()
+        .map(|s| {
+            json!({
+                "title": s.title,
+                "chars": s.text().chars().count(),
+            })
+        })
+        .collect();
+    let mappings: Vec<Value> = report
+        .mappings
+        .iter()
+        .map(|m| {
+            json!({
+                "from_index": m.from_index,
+                "from_title": m.from_title,
+                "to_id": m.to_id,
+                "to_name": m.to_name,
+                "confidence": (m.confidence * 100.0).round() as u32,
+                "rationale": m.rationale,
+            })
+        })
+        .collect();
+    let exceptions: Vec<Value> = report
+        .exceptions
+        .iter()
+        .map(|e| {
+            json!({
+                "text": e.text,
+                "target": e.target,
+                "reason": e.reason,
+            })
+        })
+        .collect();
+    Ok((
+        0,
+        json!({
+            "title": doc.title,
+            "sections": sections,
+            "mappings": mappings,
+            "exceptions": exceptions,
+            "coverage": (report.coverage * 100.0).round() as u32,
+            "project": crate::zero_slice::to_project(&doc, &report, None),
+        }),
+    ))
 }

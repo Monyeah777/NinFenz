@@ -79,10 +79,7 @@ fn cli_bad_request_exit2() {
 
 #[test]
 fn cli_pack_hash_root_missing_exit2() {
-    let (code, out) = run(
-        &["pack-hash", "--in", "-"],
-        r#"{"root":"Z:/no/such/dir"}"#,
-    );
+    let (code, out) = run(&["pack-hash", "--in", "-"], r#"{"root":"Z:/no/such/dir"}"#);
     assert_eq!(code, 2);
     let v = parse(&out);
     assert_eq!(v["error"]["code"], "NF-E-004");

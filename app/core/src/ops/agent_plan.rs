@@ -66,10 +66,7 @@ pub fn agent_plan_check(req: &Value) -> OpOutcome {
             continue;
         }
 
-        let tool = map
-            .get("tool")
-            .and_then(|v| v.as_str())
-            .unwrap_or_default();
+        let tool = map.get("tool").and_then(|v| v.as_str()).unwrap_or_default();
         if tool.trim().is_empty() {
             issues.push(issue(
                 "NF-PLAN-002",

@@ -33,24 +33,51 @@ fn deterministic_ops() {
         &json!({"plan": plan, "spec": fixtures::spec(), "inputs": {"SLT-01": "a", "SLT-02": "b", "SLT-03": "c"}}),
     );
     let cases: Vec<(&str, Value)> = vec![
-        ("canonical", json!({"value": {"b": [1, 2, {"z": "中", "a": "é"}], "a": 1}})),
+        (
+            "canonical",
+            json!({"value": {"b": [1, 2, {"z": "中", "a": "é"}], "a": 1}}),
+        ),
         ("pack-hash", json!({"root": pstr(&dir)})),
         ("import-sniff", json!({"name": "doc.md", "file": pstr(&md)})),
-        ("import", json!({"file": pstr(&md), "source": {"kind": "file", "name": "doc.md"}})),
-        ("map-suggest", json!({"import": import, "spec": fixtures::spec()})),
-        ("protocol-validate", json!({"pack": fixtures::protocol_pack()})),
-        ("protocol-render", json!({"pack": fixtures::protocol_pack(), "values": {"F-001": "a", "F-002": "b"}})),
+        (
+            "import",
+            json!({"file": pstr(&md), "source": {"kind": "file", "name": "doc.md"}}),
+        ),
+        (
+            "map-suggest",
+            json!({"import": import, "spec": fixtures::spec()}),
+        ),
+        (
+            "protocol-validate",
+            json!({"pack": fixtures::protocol_pack()}),
+        ),
+        (
+            "protocol-render",
+            json!({"pack": fixtures::protocol_pack(), "values": {"F-001": "a", "F-002": "b"}}),
+        ),
         ("graph-validate", json!({"graph": fixtures::graph()})),
-        ("graph-compile", json!({"graph": fixtures::graph(), "spec": fixtures::spec()})),
+        (
+            "graph-compile",
+            json!({"graph": fixtures::graph(), "spec": fixtures::spec()}),
+        ),
         ("spec-validate", json!({"spec": fixtures::spec()})),
-        ("assemble", json!({"plan": plan, "spec": fixtures::spec(), "inputs": {"SLT-01": "a", "SLT-02": "b", "SLT-03": "c"}})),
-        ("validate", json!({"markdown": asm["markdown"], "spec": fixtures::spec(), "plan": plan, "level": "L1"})),
-        ("ccos-build-task", json!({
-            "project": fixtures::project(),
-            "task_id": "demo-task-0001",
-            "created_at": "2026-01-01T00:00:00Z",
-            "budget": {"max_tokens": 1, "max_chars": 1, "max_seconds": 1}
-        })),
+        (
+            "assemble",
+            json!({"plan": plan, "spec": fixtures::spec(), "inputs": {"SLT-01": "a", "SLT-02": "b", "SLT-03": "c"}}),
+        ),
+        (
+            "validate",
+            json!({"markdown": asm["markdown"], "spec": fixtures::spec(), "plan": plan, "level": "L1"}),
+        ),
+        (
+            "ccos-build-task",
+            json!({
+                "project": fixtures::project(),
+                "task_id": "demo-task-0001",
+                "created_at": "2026-01-01T00:00:00Z",
+                "budget": {"max_tokens": 1, "max_chars": 1, "max_seconds": 1}
+            }),
+        ),
         ("project-validate", json!({"project": fixtures::project()})),
     ];
     for (op, req) in cases {

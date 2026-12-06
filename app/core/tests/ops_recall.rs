@@ -36,7 +36,13 @@ fn req(modules: Vec<Value>) -> Value {
 
 #[test]
 fn filters_incompatible_modules_with_reasons() {
-    let ok = module("mod-ok", "产品简报 结论 要点", &["P00"], &["report"], &["section", "paragraph"]);
+    let ok = module(
+        "mod-ok",
+        "产品简报 结论 要点",
+        &["P00"],
+        &["report"],
+        &["section", "paragraph"],
+    );
     let wrong_pipeline = module("mod-p1", "别家管线", &["P99"], &["report"], &["section"]);
     let wrong_asset = module("mod-a1", "只要数据的", &["*"], &["dataset"], &["table"]);
     let out = run_ok("module-recall", &req(vec![ok, wrong_pipeline, wrong_asset]));
@@ -89,7 +95,13 @@ fn orders_by_score_then_id() {
 
 #[test]
 fn without_history_reports_missing_signals() {
-    let m = module("mod-ok", "产品简报 结论", &["P00"], &["report"], &["section"]);
+    let m = module(
+        "mod-ok",
+        "产品简报 结论",
+        &["P00"],
+        &["report"],
+        &["section"],
+    );
     let out = run_ok("module-recall", &req(vec![m]));
     let missing: Vec<&str> = out["signals_missing"]
         .as_array()
@@ -107,7 +119,13 @@ fn history_outweighs_context() {
     // A：0 命中但历史满格（频次/成功/近期各 1000）→ 550；
     // B：4 个词命中（上下文 1000）→ 450。线性权重必须让 A 在前。
     let a = module("mod-aa", "zzz", &["P00"], &["report"], &["section"]);
-    let b = module("mod-bb", "产品简报 结论 要点", &["P00"], &["report"], &["section"]);
+    let b = module(
+        "mod-bb",
+        "产品简报 结论 要点",
+        &["P00"],
+        &["report"],
+        &["section"],
+    );
     let mut r = req(vec![b, a]);
     r["history"] = json!([
         {"module": "mod-aa", "uses": 10, "wins": 10, "recent_rank": 0}
@@ -149,7 +167,15 @@ fn same_request_is_byte_identical() {
 #[test]
 fn limit_is_capped_at_20() {
     let modules: Vec<Value> = (0..25)
-        .map(|i| module(&format!("mod-m{i:02}"), "简报", &["P00"], &["report"], &["section"]))
+        .map(|i| {
+            module(
+                &format!("mod-m{i:02}"),
+                "简报",
+                &["P00"],
+                &["report"],
+                &["section"],
+            )
+        })
         .collect();
     let out = run_ok("module-recall", &req(modules.clone()));
     assert_eq!(out["candidates"].as_array().unwrap().len(), 20);
@@ -196,8 +222,14 @@ fn reason_terms_are_not_overlapping_fragments() {
         .iter()
         .map(|v| v.as_str().unwrap())
         .collect();
-    assert!(terms.contains(&"产品") && terms.contains(&"简报"), "{terms:?}");
-    assert!(!terms.contains(&"品简"), "跨词碎片不该出现在理由里：{terms:?}");
+    assert!(
+        terms.contains(&"产品") && terms.contains(&"简报"),
+        "{terms:?}"
+    );
+    assert!(
+        !terms.contains(&"品简"),
+        "跨词碎片不该出现在理由里：{terms:?}"
+    );
     let reason = out["candidates"][0]["reason"].as_str().unwrap();
     for t in &terms {
         assert!(reason.contains(t), "理由必须列出命中词：{reason}");

@@ -72,7 +72,11 @@ pub(crate) fn section_chunks(markdown: &str, spec: &Value) -> BTreeMap<String, S
     out
 }
 
-pub(crate) fn l2_validate(markdown: &str, spec: &Value, plan: &Value) -> Result<Vec<Value>, CoreError> {
+pub(crate) fn l2_validate(
+    markdown: &str,
+    spec: &Value,
+    plan: &Value,
+) -> Result<Vec<Value>, CoreError> {
     let cmd = std::env::var("NF_APP_L2_CMD").unwrap_or_default();
     if cmd.is_empty() {
         return Err(CoreError::new("NF-VAL-005")
@@ -80,7 +84,8 @@ pub(crate) fn l2_validate(markdown: &str, spec: &Value, plan: &Value) -> Result<
             .with_fix("安装 nf CLI 并设置 NF_APP_L2_CMD，或降级为 L1 并记录")
             .with_exit(4));
     }
-    let req = json!({"op": "validate", "level": "L2", "markdown": markdown, "spec": spec, "plan": plan});
+    let req =
+        json!({"op": "validate", "level": "L2", "markdown": markdown, "spec": spec, "plan": plan});
     let bytes = crate::canonical::canonical_bytes(&req)?;
     let mut child = std::process::Command::new(&cmd)
         .stdin(std::process::Stdio::piped())
@@ -239,7 +244,10 @@ pub fn validate(req: &Value) -> OpOutcome {
     if level == "L2" {
         let issues = l2_validate(markdown, spec, plan)?;
         for issue in issues {
-            let code = issue.get("code").and_then(|v| v.as_str()).unwrap_or("NF-VAL-002");
+            let code = issue
+                .get("code")
+                .and_then(|v| v.as_str())
+                .unwrap_or("NF-VAL-002");
             let severity = issue
                 .get("severity")
                 .and_then(|v| v.as_str())

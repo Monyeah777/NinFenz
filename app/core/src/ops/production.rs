@@ -43,7 +43,9 @@ fn block_text(b: &Value) -> &str {
 }
 
 fn block_type(b: &Value) -> &str {
-    b.get("type").and_then(|v| v.as_str()).unwrap_or("paragraph")
+    b.get("type")
+        .and_then(|v| v.as_str())
+        .unwrap_or("paragraph")
 }
 
 fn block_level(b: &Value) -> usize {
@@ -258,17 +260,29 @@ pub fn outline_suggest(req: &Value) -> OpOutcome {
 
     let covered: usize = items
         .iter()
-        .map(|it| it.get("block_ids").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0))
+        .map(|it| {
+            it.get("block_ids")
+                .and_then(|v| v.as_array())
+                .map(|a| a.len())
+                .unwrap_or(0)
+        })
         .sum();
     let total_blocks = blocks.len();
-    let percent = if total_blocks == 0 { 0 } else { covered * 100 / total_blocks };
-    Ok((0, json!({
-        "schema": "nf-outline-suggest/1",
-        "source": "rules",
-        "outline": items,
-        "coverage": {"blocks": total_blocks, "covered": covered, "percent": percent},
-        "max_sections": max,
-    })))
+    let percent = if total_blocks == 0 {
+        0
+    } else {
+        covered * 100 / total_blocks
+    };
+    Ok((
+        0,
+        json!({
+            "schema": "nf-outline-suggest/1",
+            "source": "rules",
+            "outline": items,
+            "coverage": {"blocks": total_blocks, "covered": covered, "percent": percent},
+            "max_sections": max,
+        }),
+    ))
 }
 
 fn draft_title(draft: &Value) -> String {
@@ -418,7 +432,12 @@ fn form_blocks(kind: &str, blocks: &[Value], draft: &Value) -> Vec<Value> {
                         continue;
                     }
                     push(&mut out, "paragraph", format!("Q：{s}"), None);
-                    push(&mut out, "paragraph", format!("A：{}", clamp_chars(block_text(b), 160)), None);
+                    push(
+                        &mut out,
+                        "paragraph",
+                        format!("A：{}", clamp_chars(block_text(b), 160)),
+                        None,
+                    );
                     pairs += 1;
                     if pairs >= 6 {
                         break;
@@ -460,7 +479,12 @@ fn form_blocks(kind: &str, blocks: &[Value], draft: &Value) -> Vec<Value> {
                 }
             }
             if count == 0 {
-                push(&mut out, "paragraph", clamp_chars(block_text(&blocks[0]), 80), None);
+                push(
+                    &mut out,
+                    "paragraph",
+                    clamp_chars(block_text(&blocks[0]), 80),
+                    None,
+                );
             }
         }
         "report" => {
@@ -696,7 +720,10 @@ pub fn draft_merge(req: &Value) -> OpOutcome {
         let mut insert_at = out_blocks.len();
         if let Some(pos) = theirs_blocks.iter().position(|x| block_id(x) == id) {
             for prev in theirs_blocks[..pos].iter().rev() {
-                if let Some(idx) = out_blocks.iter().position(|x| block_id(x) == block_id(prev)) {
+                if let Some(idx) = out_blocks
+                    .iter()
+                    .position(|x| block_id(x) == block_id(prev))
+                {
                     insert_at = idx + 1;
                     break;
                 }
@@ -736,12 +763,15 @@ pub fn draft_merge(req: &Value) -> OpOutcome {
         return Err(err);
     }
 
-    Ok((0, json!({
-        "schema": "nf-draft-merge/1",
-        "draft": merged,
-        "conflicts": conflicts,
-        "stats": Value::Object(stats),
-    })))
+    Ok((
+        0,
+        json!({
+            "schema": "nf-draft-merge/1",
+            "draft": merged,
+            "conflicts": conflicts,
+            "stats": Value::Object(stats),
+        }),
+    ))
 }
 
 /// 规则型质量建议：可读性/重复/术语/结构；只提示，blocking 恒 false。
@@ -935,7 +965,9 @@ pub fn series_plan(req: &Value) -> OpOutcome {
     }
     let title = opt_str(req, "title")?.unwrap_or("系列").to_string();
     let recipe_id = opt_str(req, "recipe_id")?.map(|s| s.to_string());
-    let preset = opt_str(req, "output_preset")?.unwrap_or("longform").to_string();
+    let preset = opt_str(req, "output_preset")?
+        .unwrap_or("longform")
+        .to_string();
 
     let mut inputs_out: Vec<Value> = Vec::new();
     let mut jobs: Vec<Value> = Vec::new();
@@ -1145,8 +1177,11 @@ pub fn export_preset(req: &Value) -> OpOutcome {
                 let hashes: serde_json::Map<String, Value> = names
                     .iter()
                     .filter_map(|name| {
-                        std::fs::read(std::path::Path::new(out_dir).join(name)).ok()
-                            .map(|bytes| (name.clone(), json!(crate::canonical::sha256_hex(&bytes))))
+                        std::fs::read(std::path::Path::new(out_dir).join(name))
+                            .ok()
+                            .map(|bytes| {
+                                (name.clone(), json!(crate::canonical::sha256_hex(&bytes)))
+                            })
                     })
                     .collect();
                 files.push(json!({

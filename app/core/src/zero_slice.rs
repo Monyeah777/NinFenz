@@ -2,28 +2,48 @@
 //!
 //! 只覆盖结构解析/映射/例外，不替代 Android ImportSession；用于先锁语义再进 op/FFI。
 
-mod types_infer;
 mod session;
+mod types_infer;
 
-pub use types_infer::*;
 pub use session::*;
+pub use types_infer::*;
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn spec() -> Spec {
-        Spec { id: "demo".into(), sections: vec![], slots: vec![
-            SlotSpec { id: "SLT-01".into(), name: "背景".into(), required: true, max_chars: None },
-            SlotSpec { id: "SLT-02".into(), name: "目标".into(), required: true, max_chars: None },
-        ]}
+        Spec {
+            id: "demo".into(),
+            sections: vec![],
+            slots: vec![
+                SlotSpec {
+                    id: "SLT-01".into(),
+                    name: "背景".into(),
+                    required: true,
+                    max_chars: None,
+                },
+                SlotSpec {
+                    id: "SLT-02".into(),
+                    name: "目标".into(),
+                    required: true,
+                    max_chars: None,
+                },
+            ],
+        }
     }
 
     #[test]
     fn headings_become_sections() {
         let doc = parse_markdown("# 简报\n\n## 背景\n\n正文\n\n## 目标\n\n- 一点\n");
         assert_eq!(doc.title, "简报");
-        assert_eq!(doc.sections.iter().map(|s| s.title.as_str()).collect::<Vec<_>>(), vec!["背景", "目标"]);
+        assert_eq!(
+            doc.sections
+                .iter()
+                .map(|s| s.title.as_str())
+                .collect::<Vec<_>>(),
+            vec!["背景", "目标"]
+        );
     }
 
     #[test]
@@ -31,10 +51,24 @@ mod tests {
         let spec = Spec {
             id: "demo".into(),
             slots: vec![
-                SlotSpec { id: "SLT-01".into(), name: "主题句".into(), required: true, max_chars: None },
-                SlotSpec { id: "SLT-02".into(), name: "读者设定".into(), required: true, max_chars: None },
+                SlotSpec {
+                    id: "SLT-01".into(),
+                    name: "主题句".into(),
+                    required: true,
+                    max_chars: None,
+                },
+                SlotSpec {
+                    id: "SLT-02".into(),
+                    name: "读者设定".into(),
+                    required: true,
+                    max_chars: None,
+                },
             ],
-            sections: vec![SectionSpec { id: "SEC-01".into(), title: "开篇".into(), slots: vec!["SLT-01".into(), "SLT-02".into()] }],
+            sections: vec![SectionSpec {
+                id: "SEC-01".into(),
+                title: "开篇".into(),
+                slots: vec!["SLT-01".into(), "SLT-02".into()],
+            }],
         };
         let doc = parse_markdown("# 示例\n\n## 开篇\n\n甲段\n\n乙段\n");
         let report = infer(&spec, &doc);
@@ -68,7 +102,8 @@ mod tests {
 
     #[test]
     fn tables_and_code_are_blocks() {
-        let doc = parse_markdown("|a|b|\n|-|-|\n|1|2|\n\n\u{60}\u{60}\u{60}\nx\n\u{60}\u{60}\u{60}\n");
+        let doc =
+            parse_markdown("|a|b|\n|-|-|\n|1|2|\n\n\u{60}\u{60}\u{60}\nx\n\u{60}\u{60}\u{60}\n");
         assert!(doc.blocks.iter().any(|b| b.kind == "table"));
         assert!(doc.blocks.iter().any(|b| b.kind == "code"));
     }
@@ -103,7 +138,9 @@ mod tests {
 
     #[test]
     fn draft_store_overwrites_same_source() {
-        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/nf-test-tmp").join(format!("zero_draft_{}", std::process::id()));
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("target/nf-test-tmp")
+            .join(format!("zero_draft_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let store = DraftStore::new(&root);
         let doc = parse_markdown("# 简\n\n## 背景\n\n甲\n");
@@ -137,7 +174,9 @@ mod tests {
     #[test]
     fn session_undo_restores_previous_stage() {
         let mut session = Session::new();
-        session.start(parse_markdown("# 简\n\n## 背景\n\n甲\n")).unwrap();
+        session
+            .start(parse_markdown("# 简\n\n## 背景\n\n甲\n"))
+            .unwrap();
         session.infer(&spec()).unwrap();
         assert!(session.undo());
         assert_eq!(session.stage(), Stage::Preview);
@@ -147,13 +186,26 @@ mod tests {
     #[test]
     fn empty_session_start_rejected() {
         let mut session = Session::new();
-        assert!(session.start(Document { title: "空".into(), sections: vec![], blocks: vec![] }).is_err());
+        assert!(session
+            .start(Document {
+                title: "空".into(),
+                sections: vec![],
+                blocks: vec![]
+            })
+            .is_err());
     }
 
     #[test]
     fn freeform_without_spec() {
         let doc = parse_markdown("标题\n\n正文");
-        let report = infer(&Spec { id: "free".into(), slots: vec![], sections: vec![] }, &doc);
+        let report = infer(
+            &Spec {
+                id: "free".into(),
+                slots: vec![],
+                sections: vec![],
+            },
+            &doc,
+        );
         assert_eq!(report.mappings[0].to_id, "freeform");
         assert_eq!(report.coverage, 1.0);
     }

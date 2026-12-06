@@ -87,7 +87,11 @@ fn same_input_is_byte_identical() {
     let req = json!({"spec": spec, "inputs": {"SLT-01": "开篇素材"}});
     let first = run_ok("prompt-compile", &req);
     let second = run_ok("prompt-compile", &req);
-    assert_eq!(canon(&first), canon(&second), "同输入两次输出必须逐字节相同");
+    assert_eq!(
+        canon(&first),
+        canon(&second),
+        "同输入两次输出必须逐字节相同"
+    );
     assert_eq!(
         first["spec_digest"].as_str().unwrap_or(""),
         digest_value(&spec).unwrap(),
@@ -144,7 +148,10 @@ fn constraints_are_translated_into_prompt() {
         "开篇必须有主题句",
         "雨夜，灯灭之前别回头。",
     ] {
-        assert!(prompt.contains(needle), "prompt 缺少约束/要求片段：{needle}");
+        assert!(
+            prompt.contains(needle),
+            "prompt 缺少约束/要求片段：{needle}"
+        );
     }
     // acceptance 逐条进入任务与通过标准
     let acceptance = out["tasks"][0]["acceptance"].as_array().unwrap();
@@ -194,7 +201,10 @@ fn unknown_input_slot_is_nf_ai_004() {
     let message = env.error.as_ref().unwrap()["message"]
         .as_str()
         .unwrap_or("");
-    assert!(message.contains("请"), "错误 message 必须带修复指引：{message}");
+    assert!(
+        message.contains("请"),
+        "错误 message 必须带修复指引：{message}"
+    );
     assert_eq!(env.result.unwrap()["verdict"], "fail");
 }
 
@@ -202,12 +212,7 @@ fn unknown_input_slot_is_nf_ai_004() {
 fn empty_slots_is_nf_ai_003() {
     let mut spec = base_spec();
     spec["slots"] = json!([]);
-    run_err(
-        "prompt-compile",
-        &json!({"spec": spec}),
-        1,
-        "NF-AI-003",
-    );
+    run_err("prompt-compile", &json!({"spec": spec}), 1, "NF-AI-003");
 }
 
 #[test]
@@ -218,7 +223,10 @@ fn invalid_spec_is_exit1_with_guidance() {
     let message = env.error.as_ref().unwrap()["message"]
         .as_str()
         .unwrap_or("");
-    assert!(message.contains("请"), "spec 非法也必须给修复指引：{message}");
+    assert!(
+        message.contains("请"),
+        "spec 非法也必须给修复指引：{message}"
+    );
 }
 
 #[test]
@@ -232,7 +240,10 @@ fn absolute_path_material_is_rejected() {
     let message = env.error.as_ref().unwrap()["message"]
         .as_str()
         .unwrap_or("");
-    assert!(message.contains("请"), "绝对路径拒绝必须给修复指引：{message}");
+    assert!(
+        message.contains("请"),
+        "绝对路径拒绝必须给修复指引：{message}"
+    );
 }
 
 #[test]
@@ -301,6 +312,13 @@ fn style_and_lang_are_passed_through() {
         .collect();
     assert_eq!(
         keys,
-        vec!["bundle_markdown", "lang", "schema", "spec_digest", "style", "tasks"]
+        vec![
+            "bundle_markdown",
+            "lang",
+            "schema",
+            "spec_digest",
+            "style",
+            "tasks"
+        ]
     );
 }

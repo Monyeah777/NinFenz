@@ -8,7 +8,10 @@ use serde_json::json;
 
 #[test]
 fn draft_create_from_text_is_schema_valid() {
-    let r = run_ok("draft-create", &json!({"title": "演示草稿", "project_id": "demo-project", "text": "# 结论\n\n正文第一段\n\n- 要点"}));
+    let r = run_ok(
+        "draft-create",
+        &json!({"title": "演示草稿", "project_id": "demo-project", "text": "# 结论\n\n正文第一段\n\n- 要点"}),
+    );
     assert_eq!(r["schema"], "nf-draft/1");
     assert_eq!(r["title"], "演示草稿");
     assert_eq!(r["project_id"], "demo-project");

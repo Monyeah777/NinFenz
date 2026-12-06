@@ -62,16 +62,37 @@ fn compile_without_protocol_has_no_null_digest() {
 #[test]
 fn solve_reports_required_and_too_short() {
     let ir = run_ok("contract-compile", &json!({"spec": spec()}));
-    let empty = run_ok("contract-solve", &json!({"contract": ir, "values": {"SLT-01": ""}}));
+    let empty = run_ok(
+        "contract-solve",
+        &json!({"contract": ir, "values": {"SLT-01": ""}}),
+    );
     assert_eq!(empty["satisfiable"], false);
-    assert!(empty["unsat_core"].as_array().unwrap().iter().any(|v| v == "SLT-01"));
-    assert!(empty["issues"].as_array().unwrap().iter().any(|i| i["code"] == "NF-CON-002"));
+    assert!(empty["unsat_core"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|v| v == "SLT-01"));
+    assert!(empty["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|i| i["code"] == "NF-CON-002"));
 
-    let short = run_ok("contract-solve", &json!({"contract": ir, "values": {"SLT-01": "a"}}));
+    let short = run_ok(
+        "contract-solve",
+        &json!({"contract": ir, "values": {"SLT-01": "a"}}),
+    );
     assert_eq!(short["satisfiable"], false);
 
-    let good = run_ok("contract-solve", &json!({"contract": ir, "values": {"SLT-01": "林某"}}));
+    let good = run_ok(
+        "contract-solve",
+        &json!({"contract": ir, "values": {"SLT-01": "林某"}}),
+    );
     assert_eq!(good["satisfiable"], true, "{good}");
     let explained = run_ok("contract-explain", &json!({"result": good}));
-    assert!(explained["lines"].as_array().unwrap().iter().any(|v| v.as_str().unwrap_or("").contains("可满足")));
+    assert!(explained["lines"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|v| v.as_str().unwrap_or("").contains("可满足")));
 }

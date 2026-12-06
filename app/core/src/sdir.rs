@@ -16,10 +16,10 @@ mod ops;
 mod parse;
 mod validate;
 
+pub(crate) use self::imports::assemble_sdir;
 pub use self::imports::{import_markdown, source_from_request};
 pub use self::markup::import_docx;
 pub use self::merge::{diff_op, merge_op};
 pub use self::node::Node;
 pub use self::ops::{fuse_op, import_doc, import_epub, import_op};
 pub use self::validate::{validate_op, validate_sdir_value};
-pub(crate) use self::imports::assemble_sdir;

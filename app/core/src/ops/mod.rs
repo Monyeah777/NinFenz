@@ -14,12 +14,12 @@ pub mod pack;
 pub mod plan_replace;
 pub mod production;
 pub mod project;
+pub mod protocol;
 pub mod quick;
 pub mod recall;
+pub mod recipe;
 pub mod run;
 pub mod search;
-pub mod protocol;
-pub mod recipe;
 pub mod spec;
 pub mod update;
 
@@ -169,7 +169,10 @@ pub fn report_envelope(report: Value) -> Envelope {
 fn maybe_fail(outcome: OpOutcome) -> OpOutcome {
     match outcome {
         Ok((0, result)) => {
-            let verdict = result.get("verdict").and_then(|v| v.as_str()).unwrap_or("pass");
+            let verdict = result
+                .get("verdict")
+                .and_then(|v| v.as_str())
+                .unwrap_or("pass");
             if verdict == "fail" {
                 Ok((1, result))
             } else {
@@ -348,7 +351,10 @@ fn op_canonical(req: &Value) -> OpOutcome {
     let value = req_value(req, "value")?;
     let canonical = canonical_string(value)?;
     let digest = digest_value(value)?;
-    Ok((0, serde_json::json!({"canonical": canonical, "digest": digest})))
+    Ok((
+        0,
+        serde_json::json!({"canonical": canonical, "digest": digest}),
+    ))
 }
 
 /// 请求体解析（CLI/FFI 共用）：单次 JSON，UTF-8 无 BOM，大小/深度上限。

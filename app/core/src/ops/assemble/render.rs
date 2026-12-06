@@ -155,7 +155,11 @@ pub(crate) fn slot_by_id(spec: &Value) -> BTreeMap<String, Value> {
         .unwrap_or_default()
 }
 
-pub(crate) fn selected_slots(_spec: &Value, plan: &Value, stage: Option<&str>) -> Option<BTreeSet<String>> {
+pub(crate) fn selected_slots(
+    _spec: &Value,
+    plan: &Value,
+    stage: Option<&str>,
+) -> Option<BTreeSet<String>> {
     let stage = stage?;
     let mut allowed: BTreeSet<String> = BTreeSet::new();
     let mut any_declared = false;
@@ -216,10 +220,14 @@ pub(crate) fn section_slot_ids(sec: &Value) -> Vec<String> {
 }
 
 pub(crate) fn slot_visible(slot: &Value, inputs: &Map<String, Value>) -> bool {
-    let Some(cond) = slot.get("visible_if") else { return true };
+    let Some(cond) = slot.get("visible_if") else {
+        return true;
+    };
     let field = cond.get("slot").and_then(|v| v.as_str()).unwrap_or("");
     let equals = cond.get("equals").and_then(|v| v.as_str()).unwrap_or("");
-    if field.is_empty() { return true }
+    if field.is_empty() {
+        return true;
+    }
     inputs.get(field).and_then(|v| v.as_str()) == Some(equals)
 }
 
@@ -341,7 +349,9 @@ pub(crate) fn section_span(base: &str, heading: &str, level: usize) -> Option<(u
     let heads = heading_lines(base);
     let start = heads
         .iter()
-        .find(|(idx, lvl)| *lvl == level && lines.get(*idx).map(|l| l.trim_end()) == Some(heading.trim_end()))
+        .find(|(idx, lvl)| {
+            *lvl == level && lines.get(*idx).map(|l| l.trim_end()) == Some(heading.trim_end())
+        })
         .map(|(idx, _)| *idx)?;
     let end = heads
         .iter()
@@ -351,11 +361,18 @@ pub(crate) fn section_span(base: &str, heading: &str, level: usize) -> Option<(u
     Some((start, end))
 }
 
-pub(crate) fn merged_slot_meta(spec: &Value, rendered: &BTreeMap<String, RenderedSection>) -> Vec<Value> {
+pub(crate) fn merged_slot_meta(
+    spec: &Value,
+    rendered: &BTreeMap<String, RenderedSection>,
+) -> Vec<Value> {
     let mut chars_by_id: BTreeMap<String, u64> = BTreeMap::new();
     for r in rendered.values() {
         for s in &r.slots {
-            let id = s.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let id = s
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
             let chars = s.get("chars").and_then(|v| v.as_u64()).unwrap_or(0);
             chars_by_id.insert(id, chars);
         }

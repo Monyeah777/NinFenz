@@ -63,7 +63,11 @@ pub fn draft_create(req: &Value) -> OpOutcome {
             .collect()
     };
 
-    let seed = format!("{}\u{0}{}", title, serde_json::to_string(&blocks).unwrap_or_default());
+    let seed = format!(
+        "{}\u{0}{}",
+        title,
+        serde_json::to_string(&blocks).unwrap_or_default()
+    );
     let id = format!(
         "d_{}",
         &digest_value(&Value::String(seed)).unwrap_or_else(|_| "0".repeat(64))[..12]
@@ -113,7 +117,10 @@ pub fn draft_block_op(req: &Value) -> OpOutcome {
             "insert" => {
                 let mut block = req_value(req, "block")?.clone();
                 if let Some(id) = block.get("id").and_then(|v| v.as_str()) {
-                    if blocks.iter().any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) {
+                    if blocks
+                        .iter()
+                        .any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id))
+                    {
                         return Err(usage(format!("块 id 已存在：{id}")));
                     }
                 }
@@ -121,7 +128,10 @@ pub fn draft_block_op(req: &Value) -> OpOutcome {
                     let mut n = blocks.len() + 1;
                     loop {
                         let id = format!("b_{n:02}");
-                        if !blocks.iter().any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id.as_str())) {
+                        if !blocks
+                            .iter()
+                            .any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id.as_str()))
+                        {
                             block["id"] = json!(id);
                             break;
                         }
@@ -139,7 +149,10 @@ pub fn draft_block_op(req: &Value) -> OpOutcome {
             "update" => {
                 let id = req_str(req, "block_id")?;
                 let patch = req_value(req, "block")?;
-                let Some(pos) = blocks.iter().position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) else {
+                let Some(pos) = blocks
+                    .iter()
+                    .position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id))
+                else {
                     return Err(usage(format!("找不到块 {id}")));
                 };
                 let mut next = patch.clone();
@@ -148,7 +161,10 @@ pub fn draft_block_op(req: &Value) -> OpOutcome {
             }
             "delete" => {
                 let id = req_str(req, "block_id")?;
-                let Some(pos) = blocks.iter().position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) else {
+                let Some(pos) = blocks
+                    .iter()
+                    .position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id))
+                else {
                     return Err(usage(format!("找不到块 {id}")));
                 };
                 if blocks.len() <= 1 {
@@ -162,14 +178,21 @@ pub fn draft_block_op(req: &Value) -> OpOutcome {
                     .get("index")
                     .and_then(|v| v.as_u64())
                     .ok_or_else(|| usage("move 需要 index"))? as usize;
-                let Some(pos) = blocks.iter().position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) else {
+                let Some(pos) = blocks
+                    .iter()
+                    .position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id))
+                else {
                     return Err(usage(format!("找不到块 {id}")));
                 };
                 let item = blocks.remove(pos);
                 let to = to.min(blocks.len());
                 blocks.insert(to, item);
             }
-            other => return Err(usage(format!("未知 draft-block-op {other}（insert/update/delete/move）"))),
+            other => {
+                return Err(usage(format!(
+                    "未知 draft-block-op {other}（insert/update/delete/move）"
+                )))
+            }
         }
     }
     redigest(&mut out)?;
@@ -241,7 +264,10 @@ pub fn suggestion_apply(req: &Value) -> OpOutcome {
                     .get("block_id")
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| usage("replace 需要 patch.block_id"))?;
-                let Some(pos) = blocks.iter().position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) else {
+                let Some(pos) = blocks
+                    .iter()
+                    .position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id))
+                else {
                     return Err(usage(format!("找不到块 {id}")));
                 };
                 let mut next = patch
@@ -257,14 +283,20 @@ pub fn suggestion_apply(req: &Value) -> OpOutcome {
                     .cloned()
                     .ok_or_else(|| usage("insert 需要 patch.block"))?;
                 if let Some(id) = block.get("id").and_then(|v| v.as_str()) {
-                    if blocks.iter().any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) {
+                    if blocks
+                        .iter()
+                        .any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id))
+                    {
                         return Err(usage(format!("块 id 已存在：{id}")));
                     }
                 } else {
                     let mut n = blocks.len() + 1;
                     loop {
                         let id = format!("b_{n:02}");
-                        if !blocks.iter().any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id.as_str())) {
+                        if !blocks
+                            .iter()
+                            .any(|b| b.get("id").and_then(|v| v.as_str()) == Some(id.as_str()))
+                        {
                             block["id"] = json!(id);
                             break;
                         }
@@ -284,7 +316,10 @@ pub fn suggestion_apply(req: &Value) -> OpOutcome {
                     .get("block_id")
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| usage("delete 需要 patch.block_id"))?;
-                let Some(pos) = blocks.iter().position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id)) else {
+                let Some(pos) = blocks
+                    .iter()
+                    .position(|b| b.get("id").and_then(|v| v.as_str()) == Some(id))
+                else {
                     return Err(usage(format!("找不到块 {id}")));
                 };
                 if blocks.len() <= 1 {
@@ -307,14 +342,29 @@ pub fn draft_diff(req: &Value) -> OpOutcome {
     use crate::ops::req_value;
     let from = req_value(req, "from")?;
     let to = req_value(req, "to")?;
-    if let Some(err) = fail_schema(from) { return Err(err); }
-    if let Some(err) = fail_schema(to) { return Err(err); }
-    let from_blocks = from.get("blocks").and_then(|v| v.as_array()).cloned().unwrap_or_default();
-    let to_blocks = to.get("blocks").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    if let Some(err) = fail_schema(from) {
+        return Err(err);
+    }
+    if let Some(err) = fail_schema(to) {
+        return Err(err);
+    }
+    let from_blocks = from
+        .get("blocks")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let to_blocks = to
+        .get("blocks")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     let mut changes = Vec::new();
     for (i, b) in from_blocks.iter().enumerate() {
         let id = b.get("id").and_then(|v| v.as_str()).unwrap_or("");
-        match to_blocks.iter().position(|x| x.get("id").and_then(|v| v.as_str()) == Some(id)) {
+        match to_blocks
+            .iter()
+            .position(|x| x.get("id").and_then(|v| v.as_str()) == Some(id))
+        {
             None => changes.push(json!({"op":"removed","block_id":id,"before":b})),
             Some(j) => {
                 let after = &to_blocks[j];
@@ -328,16 +378,22 @@ pub fn draft_diff(req: &Value) -> OpOutcome {
     }
     for b in &to_blocks {
         let id = b.get("id").and_then(|v| v.as_str()).unwrap_or("");
-        if !from_blocks.iter().any(|x| x.get("id").and_then(|v| v.as_str()) == Some(id)) {
+        if !from_blocks
+            .iter()
+            .any(|x| x.get("id").and_then(|v| v.as_str()) == Some(id))
+        {
             changes.push(json!({"op":"added","block_id":id,"after":b}));
         }
     }
-    Ok((0, json!({
-        "schema": "nf-draft-diff/1",
-        "from": from.get("digest"),
-        "to": to.get("digest"),
-        "changes": changes,
-    })))
+    Ok((
+        0,
+        json!({
+            "schema": "nf-draft-diff/1",
+            "from": from.get("digest"),
+            "to": to.get("digest"),
+            "changes": changes,
+        }),
+    ))
 }
 
 /// 把草稿投影成 nf-md-spec/1（Quick 的“结构投影”；不复制正文）。
@@ -350,13 +406,22 @@ pub fn draft_to_spec(req: &Value) -> OpOutcome {
     let draft_id = draft.get("id").and_then(|v| v.as_str()).unwrap_or("draft");
     let title = opt_str(req, "title")?
         .map(|s| s.to_string())
-        .or_else(|| draft.get("title").and_then(|v| v.as_str()).map(|s| s.to_string()))
+        .or_else(|| {
+            draft
+                .get("title")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string())
+        })
         .unwrap_or_else(|| "草稿".to_string());
     let spec_id = opt_str(req, "id")?
         .map(|s| s.to_string())
         .unwrap_or_else(|| format!("spec-{}", draft_id.trim_start_matches("d_")));
 
-    let blocks = draft.get("blocks").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let blocks = draft
+        .get("blocks")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     let mut sections: Vec<Value> = Vec::new();
     let mut slots: Vec<Value> = Vec::new();
     let mut current: Option<usize> = None;
@@ -364,7 +429,10 @@ pub fn draft_to_spec(req: &Value) -> OpOutcome {
     let mut section_n = 0usize;
 
     for block in blocks {
-        let ty = block.get("type").and_then(|v| v.as_str()).unwrap_or("paragraph");
+        let ty = block
+            .get("type")
+            .and_then(|v| v.as_str())
+            .unwrap_or("paragraph");
         let text = block.get("text").and_then(|v| v.as_str()).unwrap_or("");
         if ty == "heading" {
             section_n += 1;
@@ -399,7 +467,10 @@ pub fn draft_to_spec(req: &Value) -> OpOutcome {
             }
             slot_n += 1;
             let slot_id = format!("SLT-{slot_n:02}");
-            let sec_id = sections[current.unwrap()]["id"].as_str().unwrap_or("SEC-01").to_string();
+            let sec_id = sections[current.unwrap()]["id"]
+                .as_str()
+                .unwrap_or("SEC-01")
+                .to_string();
             let kind = match ty {
                 "list" => "list",
                 "code" => "code",

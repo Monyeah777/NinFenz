@@ -115,7 +115,6 @@ pub(crate) fn join_rel(root: &Path, p: &Path) -> String {
     out
 }
 
-
 #[cfg(windows)]
 #[repr(C)]
 pub(crate) struct ByHandleFileInformation {

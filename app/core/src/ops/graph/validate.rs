@@ -134,7 +134,11 @@ pub fn validate_graph(graph: &Value) -> Report {
             );
         }
         if is_v2 && kind == "operation" {
-            match n.get("op").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+            match n
+                .get("op")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            {
                 None => report.error(
                     "NF-ASM-006",
                     &format!("$.nodes[{i}].op"),
@@ -165,7 +169,9 @@ pub fn validate_graph(graph: &Value) -> Report {
                     "gate 节点必须声明非空 prompt",
                 );
             }
-            let block_on = gate.and_then(|g| g.get("block_on")).and_then(|v| v.as_str());
+            let block_on = gate
+                .and_then(|g| g.get("block_on"))
+                .and_then(|v| v.as_str());
             if !matches!(block_on, Some("always") | Some("fail")) {
                 report.error(
                     "NF-ASM-006",
@@ -238,7 +244,11 @@ pub fn validate_graph(graph: &Value) -> Report {
         .filter_map(|n| n.get("id").and_then(|v| v.as_str()).map(|s| s.to_string()))
         .collect();
     if modules.is_empty() && !(is_v2 && !operations.is_empty()) {
-        report.error("NF-GRF-005", "$.nodes", "图必须至少有 1 个 module 节点（v2 允许以 operation 代替）");
+        report.error(
+            "NF-GRF-005",
+            "$.nodes",
+            "图必须至少有 1 个 module 节点（v2 允许以 operation 代替）",
+        );
     }
     if let Some(req) = graph
         .get("settings")
@@ -341,7 +351,10 @@ pub fn validate_graph(graph: &Value) -> Report {
         report.error(
             "NF-GRF-004",
             "$.edges",
-            &format!("管线图含环（非 DAG）；环上/受影响节点: {}", remaining.join(",")),
+            &format!(
+                "管线图含环（非 DAG）；环上/受影响节点: {}",
+                remaining.join(",")
+            ),
         );
     }
 

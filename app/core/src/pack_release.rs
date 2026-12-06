@@ -34,24 +34,42 @@ fn trust_load(path: &str) -> Result<Value, CoreError> {
     if v.get("schema").and_then(|x| x.as_str()) != Some("nf-trust-store/1")
         || !v.get("packs").map(|x| x.is_object()).unwrap_or(false)
     {
-        return Err(CoreError::new("NF-PCK-007").with_message("Pack trust store 非法").with_exit(1));
+        return Err(CoreError::new("NF-PCK-007")
+            .with_message("Pack trust store 非法")
+            .with_exit(1));
     }
     Ok(v)
 }
 
-fn trust_check(report: &mut Report, pack_id: &str, release_version: u64, tree: &str, trust: &Value) {
+fn trust_check(
+    report: &mut Report,
+    pack_id: &str,
+    release_version: u64,
+    tree: &str,
+    trust: &Value,
+) {
     if let Some(e) = trust.get("packs").and_then(|p| p.get(pack_id)) {
-        let tv = e.get("release_version").and_then(|v| v.as_u64()).unwrap_or(0);
+        let tv = e
+            .get("release_version")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0);
         let tt = e.get("tree").and_then(|v| v.as_str()).unwrap_or("");
         if release_version < tv {
-            report.error("NF-PCK-009", "$.release_version", &format!("回滚：{release_version} < 已冻结 {tv}"));
+            report.error(
+                "NF-PCK-009",
+                "$.release_version",
+                &format!("回滚：{release_version} < 已冻结 {tv}"),
+            );
         } else if release_version == tv && tree != tt {
             report.error("NF-PCK-009", "$.pack.tree", "冻结：同版本但树摘要不同");
         }
     }
 }
 
-fn check_release(release: &Value, pack_root: Option<&str>) -> (Report, Option<(String, u64, String)>) {
+fn check_release(
+    release: &Value,
+    pack_root: Option<&str>,
+) -> (Report, Option<(String, u64, String)>) {
     let mut report = Report::new("L0", release, "pack-release", "release");
     if release.get("schema").and_then(|v| v.as_str()) != Some("nf-pack-release/1") {
         report.error("NF-PCK-007", "$.schema", "schema 必须是 nf-pack-release/1");
@@ -67,22 +85,46 @@ fn check_release(release: &Value, pack_root: Option<&str>) -> (Report, Option<(S
     let pack_id = pack.get("id").and_then(|v| v.as_str()).unwrap_or("");
     let pack_version = pack.get("version").and_then(|v| v.as_str()).unwrap_or("");
     let tree = pack.get("tree").and_then(|v| v.as_str()).unwrap_or("");
-    let manifest_sha = pack.get("manifest_sha256").and_then(|v| v.as_str()).unwrap_or("");
-    if pack_id.is_empty() || pack_version.is_empty() || !is_hash64(tree) || !is_hash64(manifest_sha) {
-        report.error("NF-PCK-007", "$.pack", "pack.id/version/tree/manifest_sha256 缺失或非法");
+    let manifest_sha = pack
+        .get("manifest_sha256")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    if pack_id.is_empty() || pack_version.is_empty() || !is_hash64(tree) || !is_hash64(manifest_sha)
+    {
+        report.error(
+            "NF-PCK-007",
+            "$.pack",
+            "pack.id/version/tree/manifest_sha256 缺失或非法",
+        );
     }
-    let rv = release.get("release_version").and_then(|v| v.as_u64()).unwrap_or(0);
+    let rv = release
+        .get("release_version")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
     if rv == 0 {
-        report.error("NF-PCK-007", "$.release_version", "release_version 必须 >=1");
+        report.error(
+            "NF-PCK-007",
+            "$.release_version",
+            "release_version 必须 >=1",
+        );
     }
-    if release.get("created_at").and_then(|v| v.as_str()).unwrap_or("").is_empty() {
+    if release
+        .get("created_at")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .is_empty()
+    {
         report.error("NF-PCK-007", "$.created_at", "created_at 必填（确定性）");
     }
     let sig = release.get("signature").cloned().unwrap_or(Value::Null);
     match signing_payload(release) {
         Ok(payload) => {
             if let Err(e) = verify_payload(&sig, &payload) {
-                report.error("NF-PCK-007", "$.signature", &format!("签名验证失败：{}", e.message));
+                report.error(
+                    "NF-PCK-007",
+                    "$.signature",
+                    &format!("签名验证失败：{}", e.message),
+                );
             }
         }
         Err(e) => report.error("NF-PCK-007", "$", &e.message),
@@ -93,7 +135,11 @@ fn check_release(release: &Value, pack_root: Option<&str>) -> (Report, Option<(S
         let manifest = match fsutil::load_json_file(&path.join("nf-pack.json")) {
             Ok(m) => m,
             Err(e) => {
-                report.error("NF-PCK-008", "$.pack", &format!("读 Pack 清单失败：{}", e.message));
+                report.error(
+                    "NF-PCK-008",
+                    "$.pack",
+                    &format!("读 Pack 清单失败：{}", e.message),
+                );
                 return (report, None);
             }
         };
@@ -104,15 +150,23 @@ fn check_release(release: &Value, pack_root: Option<&str>) -> (Report, Option<(S
             report.error("NF-PCK-008", "$.pack.id", "发布 id 与 Pack 清单不一致");
         }
         if manifest.get("version").and_then(|v| v.as_str()) != Some(pack_version) {
-            report.error("NF-PCK-008", "$.pack.version", "发布 version 与 Pack 清单不一致");
+            report.error(
+                "NF-PCK-008",
+                "$.pack.version",
+                "发布 version 与 Pack 清单不一致",
+            );
         }
         match digest_value(&manifest) {
-            Ok(d) if d != manifest_sha => report.error("NF-PCK-008", "$.pack.manifest_sha256", "清单摘要不一致"),
+            Ok(d) if d != manifest_sha => {
+                report.error("NF-PCK-008", "$.pack.manifest_sha256", "清单摘要不一致")
+            }
             Err(e) => report.error("NF-PCK-008", "$.pack.manifest_sha256", &e.message),
             _ => {}
         }
         match fsutil::pack_items(&path, Some(&manifest)) {
-            Ok(items) if items.tree != tree => report.error("NF-PCK-008", "$.pack.tree", "发布树摘要与 Pack 不一致"),
+            Ok(items) if items.tree != tree => {
+                report.error("NF-PCK-008", "$.pack.tree", "发布树摘要与 Pack 不一致")
+            }
             Err(e) => report.error("NF-PCK-008", "$.pack.tree", &e.message),
             _ => {}
         }
@@ -121,10 +175,20 @@ fn check_release(release: &Value, pack_root: Option<&str>) -> (Report, Option<(S
 }
 
 pub fn create(req: &Value) -> OpOutcome {
-    let root = opt_str(req, "pack_root")?.ok_or_else(|| usage("pack-release-create 需要 pack_root"))?;
-    let version = req.get("release_version").and_then(|v| v.as_u64()).ok_or_else(|| usage("需要 release_version"))?;
-    let created_at = opt_str(req, "created_at")?.filter(|s| !s.is_empty()).ok_or_else(|| usage("需要显式 created_at"))?;
-    let seed = opt_str(req, "private_key")?.ok_or_else(|| CoreError::new("NF-EVD-002").with_message("需要 private_key").with_exit(3))?;
+    let root =
+        opt_str(req, "pack_root")?.ok_or_else(|| usage("pack-release-create 需要 pack_root"))?;
+    let version = req
+        .get("release_version")
+        .and_then(|v| v.as_u64())
+        .ok_or_else(|| usage("需要 release_version"))?;
+    let created_at = opt_str(req, "created_at")?
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| usage("需要显式 created_at"))?;
+    let seed = opt_str(req, "private_key")?.ok_or_else(|| {
+        CoreError::new("NF-EVD-002")
+            .with_message("需要 private_key")
+            .with_exit(3)
+    })?;
     let channel = opt_str(req, "channel")?.unwrap_or("stable");
     let normalized = root.replace('\\', "/");
     let path = Path::new(&normalized);
@@ -152,7 +216,10 @@ pub fn create(req: &Value) -> OpOutcome {
         "created_at": created_at
     });
     let payload = canonical_bytes(&release)?;
-    release.as_object_mut().unwrap().insert("signature".into(), sign_payload(seed, &payload)?);
+    release
+        .as_object_mut()
+        .unwrap()
+        .insert("signature".into(), sign_payload(seed, &payload)?);
     Ok((0, release))
 }
 
@@ -186,8 +253,12 @@ pub fn verify(req: &Value) -> OpOutcome {
 
 pub fn freeze(req: &Value) -> OpOutcome {
     let release = req_value(req, "release")?;
-    let trust_path = opt_str(req, "trust_path")?.ok_or_else(|| usage("pack-release-freeze 需要 trust_path"))?;
-    let allow = req.get("allow_rollback").and_then(|v| v.as_bool()).unwrap_or(false);
+    let trust_path =
+        opt_str(req, "trust_path")?.ok_or_else(|| usage("pack-release-freeze 需要 trust_path"))?;
+    let allow = req
+        .get("allow_rollback")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     let (report, info) = check_release(release, opt_str(req, "pack_root")?);
     if report.has_error() {
         return Ok((1, report.to_value()));
@@ -195,13 +266,20 @@ pub fn freeze(req: &Value) -> OpOutcome {
     let (pid, rv, tree) = info.unwrap();
     let mut trust = trust_load(trust_path)?;
     if let Some(e) = trust.get("packs").and_then(|p| p.get(&pid)) {
-        let tv = e.get("release_version").and_then(|v| v.as_u64()).unwrap_or(0);
+        let tv = e
+            .get("release_version")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0);
         let tt = e.get("tree").and_then(|v| v.as_str()).unwrap_or("");
         if rv < tv && !allow {
-            return Err(CoreError::new("NF-PCK-009").with_message(format!("拒绝回滚：{rv} < {tv}")).with_exit(1));
+            return Err(CoreError::new("NF-PCK-009")
+                .with_message(format!("拒绝回滚：{rv} < {tv}"))
+                .with_exit(1));
         }
         if rv == tv && tree != tt {
-            return Err(CoreError::new("NF-PCK-009").with_message("拒绝冻结替换：同版本不同树").with_exit(1));
+            return Err(CoreError::new("NF-PCK-009")
+                .with_message("拒绝冻结替换：同版本不同树")
+                .with_exit(1));
         }
     }
     let frozen_at = opt_str(req, "created_at")?.unwrap_or("").to_string();
@@ -212,9 +290,15 @@ pub fn freeze(req: &Value) -> OpOutcome {
         .unwrap()
         .as_object_mut()
         .unwrap()
-        .insert(pid.clone(), json!({"release_version": rv, "tree": tree, "frozen_at": frozen_at}));
+        .insert(
+            pid.clone(),
+            json!({"release_version": rv, "tree": tree, "frozen_at": frozen_at}),
+        );
     fsutil::write_json_canonical(Path::new(&trust_path.replace('\\', "/")), &trust)?;
-    Ok((0, json!({"schema": "nf-trust-store/1", "pack_id": pid, "release_version": rv, "tree": tree, "trust_path": trust_path})))
+    Ok((
+        0,
+        json!({"schema": "nf-trust-store/1", "pack_id": pid, "release_version": rv, "tree": tree, "trust_path": trust_path}),
+    ))
 }
 
 pub fn pack_update(req: &Value) -> OpOutcome {
@@ -234,9 +318,19 @@ pub fn pack_update(req: &Value) -> OpOutcome {
     update::pack_merge(req)
 }
 
-pub fn reload_op(req: &Value) -> OpOutcome { verify(req) }
+pub fn reload_op(req: &Value) -> OpOutcome {
+    verify(req)
+}
 
-pub fn create_op(req: &Value) -> OpOutcome { create(req) }
-pub fn verify_op(req: &Value) -> OpOutcome { verify(req) }
-pub fn freeze_op(req: &Value) -> OpOutcome { freeze(req) }
-pub fn update_op(req: &Value) -> OpOutcome { pack_update(req) }
+pub fn create_op(req: &Value) -> OpOutcome {
+    create(req)
+}
+pub fn verify_op(req: &Value) -> OpOutcome {
+    verify(req)
+}
+pub fn freeze_op(req: &Value) -> OpOutcome {
+    freeze(req)
+}
+pub fn update_op(req: &Value) -> OpOutcome {
+    pack_update(req)
+}

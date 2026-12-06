@@ -8,7 +8,10 @@ use serde_json::json;
 
 #[test]
 fn quick_assemble_renders_sections_and_slots() {
-    let d = run_ok("draft-create", &json!({"title": "演示", "text": "# 开篇\n\n正文甲\n\n## 结尾\n\n正文乙"}));
+    let d = run_ok(
+        "draft-create",
+        &json!({"title": "演示", "text": "# 开篇\n\n正文甲\n\n## 结尾\n\n正文乙"}),
+    );
     let out = run_ok("quick-assemble", &json!({"draft": d}));
     assert_eq!(out["meta"]["schema"], "nf-assemble-result/1");
     assert!(out["markdown"].as_str().unwrap().contains("开篇"));
@@ -41,12 +44,27 @@ fn quick_assemble_renders_block_types_as_markdown() {
     let md = out["markdown"].as_str().unwrap();
     assert!(md.contains("开篇"), "标题不能丢：{md}");
     assert!(md.contains("正文甲"), "正文不能丢：{md}");
-    assert!(md.contains("> 引用行一") && md.contains("> 引用行二"), "引用要变 blockquote：{md}");
-    assert!(md.contains("- 甲") && md.contains("- 乙"), "列表要变列表项：{md}");
-    assert!(md.contains("let x = 1;") && md.contains("```"), "代码要有围栏：{md}");
-    assert!(md.contains("| 列A | 列B |") && md.contains("|---|---|"), "表格要变表格：{md}");
+    assert!(
+        md.contains("> 引用行一") && md.contains("> 引用行二"),
+        "引用要变 blockquote：{md}"
+    );
+    assert!(
+        md.contains("- 甲") && md.contains("- 乙"),
+        "列表要变列表项：{md}"
+    );
+    assert!(
+        md.contains("let x = 1;") && md.contains("```"),
+        "代码要有围栏：{md}"
+    );
+    assert!(
+        md.contains("| 列A | 列B |") && md.contains("|---|---|"),
+        "表格要变表格：{md}"
+    );
     assert!(md.contains("\n---"), "分隔线要保留：{md}");
-    assert!(md.contains("data:image/png;base64,AAAA"), "图片 markdown 不能丢：{md}");
+    assert!(
+        md.contains("data:image/png;base64,AAAA"),
+        "图片 markdown 不能丢：{md}"
+    );
 }
 
 /// 公式与图表：槽位 kind 是 text，必须在 quick 层先渲染成围栏。
@@ -142,7 +160,10 @@ fn quick_assemble_exposes_slot_placements() {
             String::from_utf16(&units[start..end]).unwrap()
         })
         .collect();
-    assert!(slices.iter().any(|s| s == "正文甲"), "缺「正文甲」的 span：{slices:?}");
+    assert!(
+        slices.iter().any(|s| s == "正文甲"),
+        "缺「正文甲」的 span：{slices:?}"
+    );
     assert!(
         slices.iter().any(|s| s == "> 引用一"),
         "quote 渲染结果缺 span：{slices:?}"

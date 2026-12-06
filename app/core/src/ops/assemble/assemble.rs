@@ -31,7 +31,10 @@ pub fn assemble(req: &Value) -> OpOutcome {
     // D2：带了版本锁就必须先过锁再装配——锁不符时「尽量装配」等于把版本钉死这件事作废。
     if let Some(lock) = req.get("lock") {
         if !lock.is_null() {
-            let available = req.get("available").cloned().unwrap_or(serde_json::json!([]));
+            let available = req
+                .get("available")
+                .cloned()
+                .unwrap_or(serde_json::json!([]));
             crate::packlock::pack_lock_verify(&serde_json::json!({
                 "lock": lock,
                 "available": available,
@@ -171,8 +174,8 @@ pub fn assemble(req: &Value) -> OpOutcome {
         for sec in &ordered {
             if let Some(allowed) = &allowed {
                 let sec_slot_ids = section_slot_ids(sec);
-                let hit = sec_slot_ids.iter().any(|id| allowed.contains(id))
-                    || plan_slots.is_empty();
+                let hit =
+                    sec_slot_ids.iter().any(|id| allowed.contains(id)) || plan_slots.is_empty();
                 if !hit {
                     continue;
                 }
@@ -182,7 +185,11 @@ pub fn assemble(req: &Value) -> OpOutcome {
                 Err(report) => return Ok((1, report)),
             };
             let body = rendered.body.clone();
-            let sid = sec.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let sid = sec
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
             let text = if body.is_empty() {
                 rendered.heading.clone()
             } else {
@@ -281,10 +288,13 @@ pub(crate) fn build_meta(
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
-    let spec_digest = digest_value(spec)
-        .unwrap_or_else(|_| crate::canonical::digest_allow_float(spec));
+    let spec_digest =
+        digest_value(spec).unwrap_or_else(|_| crate::canonical::digest_allow_float(spec));
     let mut meta = Map::new();
-    meta.insert("schema".into(), Value::String("nf-assemble-result/1".into()));
+    meta.insert(
+        "schema".into(),
+        Value::String("nf-assemble-result/1".into()),
+    );
     meta.insert("plan_digest".into(), Value::String(plan_digest));
     meta.insert("spec_digest".into(), Value::String(spec_digest));
     meta.insert(

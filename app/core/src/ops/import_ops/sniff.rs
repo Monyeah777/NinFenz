@@ -90,7 +90,9 @@ pub(crate) fn normalize_text(bytes: &[u8]) -> Result<String, CoreError> {
     };
     let text = decoded.ok_or_else(|| {
         CoreError::new("NF-IMP-001")
-            .with_message("内容不是合法 UTF-8/UTF-16 文本，无法按文本格式导入（GB18030/Big5 请先转码）")
+            .with_message(
+                "内容不是合法 UTF-8/UTF-16 文本，无法按文本格式导入（GB18030/Big5 请先转码）",
+            )
             .with_exit(3)
     })?;
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
@@ -120,7 +122,8 @@ pub(crate) fn content_signals(text: &str, cands: &mut BTreeMap<String, u32>) {
                 && !k.contains(' ')
                 && k.chars()
                     .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
-                && t.ends_with(':') || (k.len() < 64 && t.contains(": "))
+                && t.ends_with(':')
+                || (k.len() < 64 && t.contains(": "))
             {
                 yamlish = true;
                 break;
@@ -152,7 +155,11 @@ pub fn sniff(
     if let Some(b) = bytes {
         if b.starts_with(b"PK\x03\x04") {
             let entries = zipsec::read_zip_bytes(b)?;
-            let has = |needle: &str| entries.iter().any(|e| e.name == needle || e.name.ends_with(needle));
+            let has = |needle: &str| {
+                entries
+                    .iter()
+                    .any(|e| e.name == needle || e.name.ends_with(needle))
+            };
             let epub_mimetype = entries
                 .iter()
                 .find(|e| e.name == "mimetype")

@@ -215,7 +215,9 @@ fn whitelist_and_capability_registry_are_disjoint() {
     }
     assert!(!nf_app_core::ops::agent_exec::is_read_only_tool("export"));
     assert!(!nf_app_core::ops::agent_exec::is_read_only_tool("import"));
-    assert!(!nf_app_core::ops::agent_exec::is_read_only_tool("agent-plan-execute"));
+    assert!(!nf_app_core::ops::agent_exec::is_read_only_tool(
+        "agent-plan-execute"
+    ));
 }
 
 #[test]
@@ -223,12 +225,7 @@ fn invalid_plan_is_a_hard_error() {
     let bad = json!({"schema": "nf-agent-plan/1", "id": "ap_x", "goal": "g", "mode": "co_pilot",
         "steps": [], "budget": {"max_steps": 1, "max_tokens": 1, "max_seconds": 1},
         "permissions": {"profile": "co_pilot", "scopes": ["draft"]}, "status": "planned"});
-    run_err(
-        "agent-plan-execute",
-        &json!({"plan": bad}),
-        3,
-        "NF-E-002",
-    );
+    run_err("agent-plan-execute", &json!({"plan": bad}), 3, "NF-E-002");
 }
 
 /// 契约强度：真实结果必须过 nf-agent-execute/1 自检；把必需字段改坏后必须被拒。
@@ -247,10 +244,7 @@ fn result_must_satisfy_execute_schema() {
     );
 
     let mut broken = out.clone();
-    broken["summary"]
-        .as_object_mut()
-        .unwrap()
-        .remove("failed");
+    broken["summary"].as_object_mut().unwrap().remove("failed");
     let issues = nf_app_core::schema::validate("nf-agent-execute", &broken);
     assert!(
         !issues.is_empty(),

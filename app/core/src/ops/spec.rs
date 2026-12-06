@@ -205,10 +205,8 @@ pub fn validate_spec(spec: &Value) -> Report {
                     .get("slots")
                     .and_then(|v| v.as_array())
                     .map(|a| {
-                        a.iter().any(|x| {
-                            x.as_str()
-                                == slot.get("id").and_then(|v| v.as_str())
-                        })
+                        a.iter()
+                            .any(|x| x.as_str() == slot.get("id").and_then(|v| v.as_str()))
                     })
                     .unwrap_or(false)
         });
@@ -297,11 +295,19 @@ pub fn validate_spec(spec: &Value) -> Report {
     if let Some(budget) = spec.get("budget") {
         let sum_chars: u64 = slots
             .iter()
-            .filter_map(|s| s.get("budget").and_then(|b| b.get("max_chars")).and_then(|v| v.as_u64()))
+            .filter_map(|s| {
+                s.get("budget")
+                    .and_then(|b| b.get("max_chars"))
+                    .and_then(|v| v.as_u64())
+            })
             .sum();
         let sum_tokens: u64 = slots
             .iter()
-            .filter_map(|s| s.get("budget").and_then(|b| b.get("max_tokens")).and_then(|v| v.as_u64()))
+            .filter_map(|s| {
+                s.get("budget")
+                    .and_then(|b| b.get("max_tokens"))
+                    .and_then(|v| v.as_u64())
+            })
             .sum();
         if let Some(max) = budget.get("max_total_chars").and_then(|v| v.as_u64()) {
             if sum_chars > max {
