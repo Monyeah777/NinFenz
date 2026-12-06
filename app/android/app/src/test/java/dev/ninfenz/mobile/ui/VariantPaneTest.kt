@@ -42,6 +42,32 @@ class VariantPaneTest {
     )
 
     @Test
+    fun fidelityBadgeShowsMissingFactsAndBannedTerms() {
+        compose.setContent {
+            NfTheme {
+                VariantPane(
+                    building = false,
+                    error = null,
+                    notice = null,
+                    variants = listOf(variant("summary", "摘要")),
+                    onBuild = {},
+                    onSave = {},
+                    fidelity = mapOf(
+                        "summary" to dev.ninfenz.mobile.data.VariantFidelity(
+                            variantId = "summary",
+                            missingFacts = listOf("2026", "90%"),
+                            bannedHits = listOf("回头")
+                        )
+                    )
+                )
+            }
+        }
+        compose.onNodeWithTag("variant_fidelity_summary").assertIsDisplayed()
+        compose.onNodeWithText("缺少 2 个事实 · 命中禁词 1 个").assertIsDisplayed()
+        compose.onNodeWithText("· 缺失事实：2026").assertIsDisplayed()
+    }
+
+    @Test
     fun emptyStateAndBuildUseDefaultForms() {
         var captured: List<String>? = null
         compose.setContent {

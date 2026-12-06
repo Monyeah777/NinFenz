@@ -135,6 +135,7 @@ internal fun NfEditorDetail(
     var outlineNotice by remember { mutableStateOf<String?>(null) }
     var outlineError by remember { mutableStateOf<String?>(null) }
     var variants by remember { mutableStateOf(emptyList<DraftVariant>()) }
+    var variantFidelity by remember { mutableStateOf(emptyMap<String, dev.ninfenz.mobile.data.VariantFidelity>()) }
     var variantBusy by remember { mutableStateOf(false) }
     var variantNotice by remember { mutableStateOf<String?>(null) }
     var variantError by remember { mutableStateOf<String?>(null) }
@@ -1426,12 +1427,24 @@ internal fun NfEditorDetail(
                     error = variantError,
                     notice = variantNotice,
                     variants = variants,
+                    fidelity = variantFidelity,
                     onBuild = { forms ->
                         scope.launch {
                             variantBusy = true
                             variantError = null
                             variantNotice = null
                             val (built, failed) = session.buildVariants(forms)
+                            if (failed == null) {
+                                // B4 V2：多形态一致校验（事实点 + 禁词），只标记不阻断保存。
+                                val baseText = current.blocks.joinToString("\n") { block ->
+                                    (block["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                                }
+                                variantFidelity = dev.ninfenz.mobile.data.VariantFacts.check(
+                                    baseText,
+                                    built.map { it.kind to dev.ninfenz.mobile.data.VariantOps.plainText(it) },
+                                    selectedStyle?.banned.orEmpty()
+                                ).associateBy { it.variantId }
+                            }
                             variants = built
                             variantError = failed
                             variantBusy = false

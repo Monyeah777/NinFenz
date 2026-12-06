@@ -808,6 +808,8 @@
       "story": "一份内容多处用",
       "data": "variant",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/VariantFacts.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/VariantPane.kt",
         "app/core/src/ops/production.rs"
       ],
       "levels": {
@@ -840,15 +842,15 @@
           ]
         },
         "V2": {
-          "status": "todo",
+          "status": "code",
           "text": "约束传播；多形态一致",
           "accept": "Given 处于「一份内容多处用」场景；When 使用V2「约束传播；多形态一致」；Then 一次≥3 形态；不丢事实",
           "probes": [],
-          "tests": [],
-          "missing": [
-            "约束传播、多形态一致校验全无：`variant_build` 是纯结构切片，无跨形态术语/事实一致检查",
-            "grep `一致`/`consisten` 在 `Variants.kt`/`VariantPane.kt`/`production.rs` 只命中注释"
-          ]
+          "tests": [
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantFactsTest.kt::reportsMissingFactsAndBannedHits",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::fidelityBadgeShowsMissingFactsAndBannedTerms"
+          ],
+          "missing": []
         }
       }
     },

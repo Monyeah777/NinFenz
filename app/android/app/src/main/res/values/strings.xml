@@ -2296,6 +2296,7 @@
     <string name="versions_rename_label">版本名</string>
     <string name="versions_rename_save">保存名称</string>
     <string name="versions_renamed">已命名版本：%1$s</string>
+    <string name="variant_fidelity_missing">缺少 %1$d 个事实 · 命中禁词 %2$d 个</string>
     <string name="variant_compare">对比</string>
     <string name="variant_compare_hint">再点一个变体的「对比」做并排比较</string>
     <string name="variant_compare_title">并排对比</string>

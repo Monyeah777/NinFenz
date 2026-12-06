@@ -47,7 +47,8 @@ internal fun VariantPane(
     variants: List<DraftVariant>,
     onBuild: (List<String>) -> Unit,
     onSave: (DraftVariant) -> Unit,
-    onExport: (DraftVariant) -> Unit = {}
+    onExport: (DraftVariant) -> Unit = {},
+    fidelity: Map<String, dev.ninfenz.mobile.data.VariantFidelity> = emptyMap()
 ) {
     var compareA by remember { mutableStateOf<DraftVariant?>(null) }
     var compareB by remember { mutableStateOf<DraftVariant?>(null) }
@@ -116,6 +117,25 @@ internal fun VariantPane(
                 )
                 VariantOps.preview(variant).forEach { line ->
                     Text(line, style = NfType.body, maxLines = 2)
+                }
+                fidelity[variant.kind]?.let { report ->
+                    if (!report.clean) {
+                        Text(
+                            stringResource(
+                                R.string.variant_fidelity_missing,
+                                report.missingFacts.size, report.bannedHits.size
+                            ),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("variant_fidelity_${variant.kind}")
+                        )
+                        report.missingFacts.take(3).forEach { fact ->
+                            Text("· 缺失事实：$fact", style = NfType.meta)
+                        }
+                        report.bannedHits.take(3).forEach { word ->
+                            Text("· 命中禁词：$word", style = NfType.meta)
+                        }
+                    }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
                     TextButton(
