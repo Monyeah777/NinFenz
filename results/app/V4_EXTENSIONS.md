@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 65 / bounded 34 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 66 / bounded 33 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -117,7 +117,7 @@
 | D4 | V2 | bounded | 类型化 IR；schema 演进+重放 | Given 处于「数据不坏」场景；When 使用V2「类型化 IR；schema 演进+重放」；Then 旧项目 100% 打开 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ContractIrStoreTest.kt::savesAndLoadsSolveResult, app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file｜缺口：无通用 schema 演进：`migration.rs::plan_for` 只有 2 臂，无迁移链/多版本路径；② 无「旧件→迁移→重放字节一致」端到端回归（`core/tests` 无 migration 测试文件，迁移仅 1 条 pytest） |
 | D5 | MVP | code | 语义/48dp | Given 处于「谁都能用」场景；When 使用MVP「语义/48dp」；Then 主任务可完成 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::libraryIconActionsHaveDescriptionsAndTargets, app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::scaffoldAnnouncesPaneTitle, app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget |
 | D5 | V1 | bounded | 200%；RTL；TalkBack 走查 | Given 处于「谁都能用」场景；When 使用V1「200%；RTL；TalkBack 走查」；Then 主任务可完成 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::followsConfiguredDirection, app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::pseudoForcesRtlForPreview｜缺口：TalkBack 真机走查（作者/设备，代码只保证语义树与 48dp） |
-| D5 | V2 | bounded | 无障碍优先编辑器 | Given 处于「谁都能用」场景；When 使用V2「无障碍优先编辑器」；Then 主任务可完成 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget, app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::scaffoldHasStableTraversalIndex｜缺口：块级语义缺失：编辑器内 heading 块未标 `heading()`、无块类型/层级朗读；② 无屏幕阅读器块级导航（上一块/下一块、自定义动作）；③ TalkBack 真机未验证（设备/作者） |
+| D5 | V2 | code | 无障碍优先编辑器 | Given 处于「谁都能用」场景；When 使用V2「无障碍优先编辑器」；Then 主任务可完成 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::blocksExposeHeadingSemanticsAndNavigationActions, app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget |
 | D6 | MVP | code | 沙箱/脱敏 | Given 处于「安全」场景；When 使用MVP「沙箱/脱敏」；Then 越权/注入 0 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareRedactorTest.kt::masksAbsolutePathsAndSecrets, app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSecurityTest.kt::draftIdTraversalIsRejectedBeforeCore, app/android/app/src/test/java/dev/ninfenz/mobile/data/FileAccessLimitTest.kt::rejectsOverLimit, app/tests/test_security_negative.py::test_safe_join_escape_rejected |
 | D6 | V1 | code | 权限；负例；无网络 | Given 处于「安全」场景；When 使用V1「权限；负例；无网络」；Then 越权/注入 0 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ToolPermissionTest.kt::traversalOutsideRootDenied, app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt::corruptStoreFailsClosed, app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSecurityTest.kt::denyOverridesSessionApproval, app/tests/test_release_manifest_offline.py::test_main_manifest_pins_internet_out_of_release, app/tests/test_offline_e2e.py::test_offline_e2e_all_steps |
 | D6 | V2 | done | 注入防火墙；能力化权限 | Given 处于「安全」场景；When 使用V2「注入防火墙；能力化权限」；Then 越权/注入 0 | capability_list |

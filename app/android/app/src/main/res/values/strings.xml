@@ -1858,6 +1858,10 @@
     <string name="editor_move_down">下移</string>
     <string name="editor_insert_above">上方插入段落</string>
     <string name="editor_insert_below">下方插入段落</string>
+    <string name="editor_a11y_heading_block">%1$s（%2$d 级标题）</string>
+    <string name="editor_a11y_block_type">%1$s 块</string>
+    <string name="editor_a11y_prev_block">上一块</string>
+    <string name="editor_a11y_next_block">下一块</string>
     <string name="editor_delete_block">删除块</string>
     <string name="editor_change_type">更改类型</string>
     <string name="editor_type_label">块类型：%1$s</string>

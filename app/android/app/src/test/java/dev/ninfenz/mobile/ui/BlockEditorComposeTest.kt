@@ -16,6 +16,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.EditorSaveState
 import dev.ninfenz.mobile.data.EditorState
@@ -151,6 +153,39 @@ class BlockEditorComposeTest {
         compose.onNodeWithText("引用").assertIsDisplayed()
         compose.onNodeWithText("引用").performClick()
         assertEquals("b_01" to "quote", picked)
+    }
+
+    @Test
+    fun blocksExposeHeadingSemanticsAndNavigationActions() {
+        setEditor()
+        compose.waitForIdle()
+        val headingNodes = compose.onAllNodes(
+            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading),
+            useUnmergedTree = true
+        ).fetchSemanticsNodes()
+        assertTrue("标题块应标 heading()（实际 ${headingNodes.size}）", headingNodes.size >= 1)
+
+        val described = compose.onAllNodes(
+            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription),
+            useUnmergedTree = true
+        ).fetchSemanticsNodes()
+        assertTrue("每块都应有类型/层级 stateDescription（实际 ${described.size}）", described.size >= 2)
+        val descriptions = described.mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
+        assertTrue("标题块要朗读出层级：$descriptions", descriptions.any { it.contains("级标题") })
+
+        val withActions = compose.onAllNodes(
+            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(
+                androidx.compose.ui.semantics.SemanticsActions.CustomActions
+            ),
+            useUnmergedTree = true
+        ).fetchSemanticsNodes()
+        assertTrue("块应有上一块/下一块/删除等自定义动作", withActions.isNotEmpty())
+        val labels = withActions.flatMap { node ->
+            node.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.CustomActions)
+                ?.map { it.label }.orEmpty()
+        }
+        assertTrue("动作标签要可朗读：$labels", labels.any { it.contains("下一块") || it.contains("上一块") })
+        assertTrue("删除动作应在列：$labels", labels.any { it.contains("删除") })
     }
 
     @Test

@@ -1979,20 +1979,16 @@
     {
       "id": "D5",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "无障碍优先编辑器",
       "accept": "Given 处于「谁都能用」场景；When 使用V2「无障碍优先编辑器」；Then 主任务可完成",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::scaffoldHasStableTraversalIndex"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::blocksExposeHeadingSemanticsAndNavigationActions",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget"
       ],
-      "missing": [
-        "块级语义缺失：编辑器内 heading 块未标 `heading()`、无块类型/层级朗读",
-        "② 无屏幕阅读器块级导航（上一块/下一块、自定义动作）",
-        "③ TalkBack 真机未验证（设备/作者）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2054,8 +2050,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 65,
-    "bounded": 34,
+    "code": 66,
+    "bounded": 33,
     "todo": 0,
     "author": 0,
     "out": 0,

@@ -1861,6 +1861,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="editor_move_down">Move down</string>
     <string name="editor_insert_above">Insert paragraph above</string>
     <string name="editor_insert_below">Insert paragraph below</string>
+    <string name="editor_a11y_heading_block">%1$s (heading level %2$d)</string>
+    <string name="editor_a11y_block_type">%1$s block</string>
+    <string name="editor_a11y_prev_block">Previous block</string>
+    <string name="editor_a11y_next_block">Next block</string>
     <string name="editor_delete_block">Delete block</string>
     <string name="editor_change_type">Change type</string>
     <string name="editor_type_label">Block type: %1$s</string>

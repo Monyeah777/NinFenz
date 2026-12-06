@@ -40,7 +40,11 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
@@ -312,6 +316,8 @@ fun BlockEditorScreen(
                     onPickImage = onPickImage,
                     duplicateOf = duplicates[block.blockId()],
                     nearDuplicateOf = nearDuplicates[block.blockId()],
+                    prevId = state.blocks.getOrNull(index - 1)?.blockId(),
+                    nextId = state.blocks.getOrNull(index + 1)?.blockId(),
                     onJumpBlock = onJumpBlock,
                     banned = styleBanned,
                     styleProfile = styleProfile
@@ -393,6 +399,8 @@ private fun BlockRow(
     onPickImage: (String) -> Unit = {},
     duplicateOf: String? = null,
     nearDuplicateOf: String? = null,
+    prevId: String? = null,
+    nextId: String? = null,
     onJumpBlock: (String) -> Unit = {},
     banned: List<String> = emptyList(),
     styleProfile: dev.ninfenz.mobile.data.StyleProfile? = null
@@ -402,8 +410,31 @@ private fun BlockRow(
     val text = block.text()
     var typeMenu by remember(id) { mutableStateOf(false) }
     var actionMenu by remember(id) { mutableStateOf(false) }
+    // D5 V2：块级语义——标题可朗读为标题，类型/层级进 stateDescription，块导航做成自定义动作。
+    val typeLabel = stringResource(BlockTypes.label(type))
+    val stateText = if (type == "heading") {
+        stringResource(R.string.editor_a11y_heading_block, typeLabel, block.level())
+    } else {
+        stringResource(R.string.editor_a11y_block_type, typeLabel)
+    }
+    val prevLabel = stringResource(R.string.editor_a11y_prev_block)
+    val nextLabel = stringResource(R.string.editor_a11y_next_block)
+    val deleteLabel = stringResource(R.string.editor_delete_block)
+    val actions = buildList {
+        prevId?.let { target -> add(CustomAccessibilityAction(prevLabel) { onJumpBlock(target); true }) }
+        nextId?.let { target -> add(CustomAccessibilityAction(nextLabel) { onJumpBlock(target); true }) }
+        add(CustomAccessibilityAction(deleteLabel) { onDelete(id); true })
+    }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics {
+                stateDescription = stateText
+                if (type == "heading") heading()
+                customActions = actions
+            }
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
