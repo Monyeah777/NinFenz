@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.FeatureGate
 import dev.ninfenz.mobile.model.CommandCatalog
+import dev.ninfenz.mobile.model.CommandNl
 import dev.ninfenz.mobile.model.CommandPalette
 import dev.ninfenz.mobile.model.SearchKeyboard
 import dev.ninfenz.mobile.ui.shell.Detail
@@ -146,7 +147,13 @@ internal fun CommandPalettePanel(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var selected by remember { mutableStateOf(0) }
-    val filtered = CommandPalette.filter(items, query)
+    // C8 V1：一句话命中时置顶该命令（Enter 直接执行）；未命中仍按标题/ID 过滤。
+    val nlHit = CommandNl.resolve(query)?.let { id -> items.firstOrNull { it.id == id } }
+    val filtered = if (nlHit != null) {
+        listOf(nlHit) + CommandPalette.filter(items, query).filterNot { it.id == nlHit.id }
+    } else {
+        CommandPalette.filter(items, query)
+    }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(query) { selected = 0 }
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
@@ -193,6 +200,15 @@ internal fun CommandPalettePanel(
                     placeholder = { Text(stringResource(dev.ninfenz.mobile.R.string.commands_placeholder)) },
                     singleLine = true
                 )
+                if (nlHit != null) {
+                    Text(
+                        stringResource(dev.ninfenz.mobile.R.string.commands_nl_hit, nlHit.title),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = NfSpacing.m, vertical = NfSpacing.s)
+                            .testTag("command_nl_hint")
+                    )
+                }
                 if (filtered.isEmpty()) {
                     Text(
                         stringResource(dev.ninfenz.mobile.R.string.commands_no_result),

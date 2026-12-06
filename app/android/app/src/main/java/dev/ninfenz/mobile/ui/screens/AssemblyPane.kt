@@ -60,6 +60,9 @@ internal fun AssemblyPane(
     sectionResult: String? = null,
     sectionDiff: List<dev.ninfenz.mobile.data.DiffSegment> = emptyList(),
     sectionOutsideUnchanged: Boolean = true,
+    lockedSections: Set<String> = emptySet(),
+    onToggleSectionLock: (String) -> Unit = {},
+    sectionStaleHint: String? = null,
     onRecomputeSection: (String) -> Unit = {}
 ) {
     // 折叠的组（按组 index）；只影响组内编排，不影响覆盖率与跨组配额。
@@ -104,13 +107,42 @@ internal fun AssemblyPane(
             Text(stringResource(R.string.assembly_pane_export))
         }
         sections.take(6).forEach { (id, title) ->
-            TextButton(
-                onClick = { onRecomputeSection(id) },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth().height(48.dp)
-            ) {
-                Text(stringResource(R.string.assembly_section_recompute, title))
+            val locked = id in lockedSections
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = { onRecomputeSection(id) },
+                    enabled = !busy && !locked,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        .testTag("section_recompute_$id")
+                ) {
+                    Text(stringResource(R.string.assembly_section_recompute, title))
+                }
+                TextButton(
+                    onClick = { onToggleSectionLock(id) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("section_lock_$id")
+                ) {
+                    Text(
+                        stringResource(
+                            if (locked) R.string.assembly_section_unlock else R.string.assembly_section_lock
+                        )
+                    )
+                }
             }
+        }
+        if (sectionStaleHint != null) {
+            Text(
+                sectionStaleHint,
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("section_stale_hint")
+            )
+        }
+        if (lockedSections.isNotEmpty()) {
+            Text(
+                stringResource(R.string.assembly_section_locked_note, lockedSections.size),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         if (sectionDiff.isNotEmpty()) {
             Text(stringResource(R.string.assembly_section_result), style = NfType.itemTitle)

@@ -118,7 +118,8 @@ internal fun NfEditorDetail(
             store = DraftStore(host.context.filesDir),
             recovery = EditorRecoveryStore(host.context.filesDir),
             scope = scope,
-            commandLog = dev.ninfenz.mobile.data.DraftCommandLog(host.context.filesDir)
+            commandLog = dev.ninfenz.mobile.data.DraftCommandLog(host.context.filesDir),
+            locks = dev.ninfenz.mobile.data.SectionLockStore(host.context.filesDir)
         ).also { it.open(draftId) }
     }
     DisposableEffect(session) {
@@ -142,6 +143,8 @@ internal fun NfEditorDetail(
     var slotEdits by remember(draftId) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var sectionOptions by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     var sectionRecompute by remember { mutableStateOf<SectionRecompute?>(null) }
+    var lockedSections by remember(draftId) { mutableStateOf(session.lockedSections()) }
+    var sectionStaleHint by remember { mutableStateOf<String?>(null) }
     val exportsDir = remember { File(host.context.filesDir, "exports") }
     val styleStore = remember { StyleStore(host.context.filesDir) }
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
@@ -1193,16 +1196,31 @@ internal fun NfEditorDetail(
                     sectionResult = sectionRecompute?.markdown,
                     sectionDiff = sectionRecompute?.diff.orEmpty(),
                     sectionOutsideUnchanged = sectionRecompute?.outsideUnchanged ?: true,
+                    lockedSections = lockedSections,
+                    onToggleSectionLock = { sectionId ->
+                        lockedSections = session.toggleSectionLock(sectionId)
+                        sectionStaleHint = null
+                        assemblyError = null
+                    },
+                    sectionStaleHint = sectionStaleHint,
                     onRecomputeSection = { sectionId ->
                         scope.launch {
                             assemblyBusy = true
                             assemblyError = null
+                            sectionStaleHint = null
+                            val index = sectionOptions.indexOfFirst { it.first == sectionId }
+                            val downstream = if (index >= 0) sectionOptions.size - index - 1 else 0
                             val slots = slotFills?.fills
                                 ?.associate { it.slotId to (slotEdits[it.slotId] ?: it.text) }
                                 ?.filterValues { it.isNotBlank() }
                             val (recompute, failed) = session.assembleSection(sectionId, slots)
                             sectionRecompute = recompute
                             assemblyError = failed
+                            if (failed == null && downstream > 0) {
+                                sectionStaleHint = host.context.getString(
+                                    dev.ninfenz.mobile.R.string.assembly_section_stale_hint, downstream
+                                )
+                            }
                             assemblyBusy = false
                         }
                     },

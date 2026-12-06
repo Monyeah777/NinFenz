@@ -752,9 +752,12 @@
       "story": "只改一段",
       "data": "draft/plan",
       "evidence": [
-        "app/core/src/ops/assemble/assemble.rs",
-        "app/core/src/build_block_ops.rs",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftEditorSession.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SectionLocks.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AssemblyPane.kt",
         "app/core/src/build.rs",
+        "app/core/src/build_block_ops.rs",
+        "app/core/src/ops/assemble/assemble.rs",
         "app/tests/test_hardtech_wave0.py"
       ],
       "levels": {
@@ -775,13 +778,12 @@
           "accept": "Given 处于「只改一段」场景；When 使用V1「diff；锁定；依赖下游提示；重试」；Then 只重算选中范围；<1s",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionDiffTest.kt::lineDiffMarksRemovedAndAddedLines",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionDiffTest.kt::outsideEqualDetectsTargetOnlyChange",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::sectionDiffShowsChangesAndByteVerdict"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionLockStoreTest.kt::togglesAndPersistsPerDraft",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorLockTest.kt::lockedSectionIsNotRecomputedAndCoreIsNotCalled",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::lockedSectionCanBeToggledAndSkipped"
           ],
           "missing": [
-            "**锁定**：无块/节锁定（编辑器与装配代码里无 lock 概念，清空后不会被重算排除）",
-            "**依赖下游提示**：编辑器不展示「哪些节会因这步失效」，`NF-ASM-011` 只在 core/agent 面"
+            "下游失效提示目前只按节序估算并提示复验，未接 core `assemble-run` 的 stale 列表"
           ]
         },
         "V2": {
@@ -1450,6 +1452,8 @@
       "data": "command history",
       "evidence": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/MainActivity.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/model/CommandNl.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/NfShellDialogs.kt",
         "app/core/src/macro.rs"
       ],
       "levels": {
@@ -1465,17 +1469,17 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "快捷键；手势；最近命令；NL 命令",
           "accept": "Given 处于「高频更快」场景；When 使用V1「快捷键；手势；最近命令；NL 命令」；Then 20 动作键盘完成",
           "probes": [],
           "tests": [
+            "app/android/app/src/test/java/dev/ninfenz/mobile/model/CommandNlTest.kt::resolvesCommonPhrases",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandGestureTest.kt::pullDownFromTopOpensPalette",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/CommandHistoryStoreTest.kt::recordsRecentFirstAndDeduplicates"
           ],
-          "missing": [
-            "NL 命令：无自然语言→命令解析（面板过滤是 `title/id` 子串 contains）"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "bounded",

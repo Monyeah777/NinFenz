@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -58,6 +59,35 @@ class AssemblyPaneTest {
         compose.onNodeWithText("目标节以外的字节保持不变").assertIsDisplayed()
         compose.onNodeWithText("− 旧开场正文。", substring = true).assertIsDisplayed()
         compose.onNodeWithText("+ 新开场正文。", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun lockedSectionCanBeToggledAndSkipped() {
+        var locked = setOf("s1")
+        var recomputed: String? = null
+        compose.setContent {
+            NfTheme {
+                AssemblyPane(
+                    markdown = "# 成品",
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onGenerate = {},
+                    onExport = {},
+                    sections = listOf("s1" to "开场", "s2" to "收束"),
+                    lockedSections = locked,
+                    onToggleSectionLock = { id -> locked = if (id in locked) locked - id else locked + id },
+                    sectionStaleHint = "其余 1 节沿用上次结果；改动下游建议复验",
+                    onRecomputeSection = { recomputed = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("section_lock_s1").assertIsDisplayed()
+        compose.onNodeWithTag("section_recompute_s1").assertIsNotEnabled()
+        compose.onNodeWithTag("section_recompute_s2").performClick()
+        assertEquals("s2", recomputed)
+        compose.onNodeWithText("其余 1 节沿用上次结果", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("已锁定 1 节", substring = true).assertIsDisplayed()
     }
 
     @Test

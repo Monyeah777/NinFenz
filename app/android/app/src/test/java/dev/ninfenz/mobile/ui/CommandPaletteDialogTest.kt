@@ -59,6 +59,18 @@ class CommandPaletteDialogTest {
     }
 
     @Test
+    fun naturalLanguagePhraseRunsCommand() {
+        var ran: String? = null
+        render { ran = it }
+        val query = compose.onNodeWithTag("command_query")
+        query.performTextInput("打开设置")
+        compose.waitForIdle()
+        compose.onNodeWithTag("command_nl_hint", useUnmergedTree = true).assertIsDisplayed()
+        query.performKeyInput { pressKey(Key.Enter) }
+        assertEquals("settings", ran)
+    }
+
+    @Test
     fun arrowKeysAndEnterRunSelectedCommand() {
         var ran: String? = null
         render { ran = it }

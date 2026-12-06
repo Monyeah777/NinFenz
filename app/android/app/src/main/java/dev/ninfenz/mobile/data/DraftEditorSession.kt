@@ -104,7 +104,9 @@ class DraftEditorSession(
     /** 连续输入超过该间隔才另起一个撤销单元。 */
     private val burstMs: Long = 1_200,
     /** A4 命令日志：每次块变更追加一条（默认关闭，NfEditor 注入）。 */
-    private val commandLog: DraftCommandLog? = null
+    private val commandLog: DraftCommandLog? = null,
+    /** B3 V1 节锁定：锁住的节不参与「只重算这节」。 */
+    private val locks: SectionLockStore? = null
 ) {
     private val _state = MutableStateFlow<EditorState?>(null)
     val state: StateFlow<EditorState?> = _state.asStateFlow()
@@ -817,6 +819,13 @@ class DraftEditorSession(
         t.message ?: t.javaClass.simpleName
     }
 
+    /** B3 V1：当前草稿被锁定的节（UI 逐行显示锁状态）。 */
+    fun lockedSections(): Set<String> = locks?.load(draftId) ?: emptySet()
+
+    /** B3 V1：开/关一节；返回新集合。 */
+    fun toggleSectionLock(sectionId: String): Set<String> =
+        locks?.toggle(draftId, sectionId) ?: emptySet()
+
     /**
      * B3：只重算一节（core 保证其余字节不变）；base 用本次装配的 markdown。
      * 返回新 markdown + 目标节新旧文本 + 行级 diff + 「节外字节未变」复核。
@@ -824,7 +833,11 @@ class DraftEditorSession(
     suspend fun assembleSection(
         sectionId: String,
         slotValues: Map<String, String>? = null
-    ): Pair<SectionRecompute?, String?> = try {
+    ): Pair<SectionRecompute?, String?> =
+        // 锁定的节既不算也不改：直接返回可读原因，不产生半截结果。
+        if (locks?.load(draftId)?.contains(sectionId) == true) {
+            Pair(null, "本节已锁定：先解锁再重算（锁定用于保护手改过的成品）")
+        } else try {
         val assembled = store.assemble(draft, slotValues)
         val plan = assembled["plan"] as? JsonObject ?: error("装配缺 plan")
         val spec = assembled["spec"] as? JsonObject ?: error("装配缺 spec")

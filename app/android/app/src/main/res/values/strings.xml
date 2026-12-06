@@ -984,6 +984,7 @@
     <string name="delivery_clear_exports">清空记录</string>
     <string name="action_commands">命令</string>
     <string name="commands_title">命令面板</string>
+    <string name="commands_nl_hit">一句话命中：%1$s（Enter 执行）</string>
     <string name="commands_placeholder">搜索命令</string>
     <string name="commands_no_result">没有匹配命令</string>
     <string name="settings_storage_title">存储</string>
@@ -2120,6 +2121,11 @@
     <string name="assembly_fill_insert">把填槽结果插入草稿</string>
     <string name="assembly_fill_ok">达到 80% 自动填槽线</string>
     <string name="assembly_section_recompute">只重算这节：%1$s</string>
+    <string name="assembly_section_lock">锁定</string>
+    <string name="assembly_section_unlock">解锁</string>
+    <string name="assembly_section_locked_note">已锁定 %1$d 节：锁定节不参与重算，保护手改成品的字节</string>
+    <string name="assembly_section_stale_hint">其余 %1$d 节沿用上次结果；改动下游建议复验</string>
+
     <string name="assembly_section_result">重算结果</string>
     <string name="recipe_title">配方</string>
     <string name="recipe_new">新建配方</string>
