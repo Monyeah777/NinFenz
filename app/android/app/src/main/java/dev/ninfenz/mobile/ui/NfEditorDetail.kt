@@ -232,6 +232,7 @@ internal fun NfEditorDetail(
     var guideEnabled by remember { mutableStateOf(guidePrefs.enabled()) }
     var guideOpens by remember { mutableStateOf(guidePrefs.opens()) }
     var guideInserts by remember { mutableStateOf(guidePrefs.inserts()) }
+    var guideScene by remember { mutableStateOf(guidePrefs.scene()) }
     val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetContent()
     ) { uri ->
@@ -994,7 +995,12 @@ internal fun NfEditorDetail(
             },
             guidePane = {
                 GuidePane(
-                    cards = GuidePrompts.cards(current.blocks),
+                    cards = GuidePrompts.cards(current.blocks, scene = guideScene),
+                    scene = guideScene,
+                    onSceneChange = { next ->
+                        guideScene = next
+                        guidePrefs.setScene(next)
+                    },
                     nextBest = nextBest,
                     notice = guideNotice,
                     error = guideError,

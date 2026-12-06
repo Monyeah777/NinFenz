@@ -1,10 +1,14 @@
 package dev.ninfenz.mobile.ui.screens
 
 import dev.ninfenz.mobile.util.orNullLogged
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -56,12 +60,19 @@ fun TemplateGalleryScreen(
     var pendingUse by remember { mutableStateOf<File?>(null) }
     var query by remember { mutableStateOf("") }
 
-    val cards = remember(items) { items.map { file -> TemplateCard(file, store.titleOf(file)) } }
+    val cards = remember(items) {
+        items.map { file -> TemplateCard(file, store.titleOf(file), store.revisionOf(file)) }
+    }
+    var domainFilter by remember { mutableStateOf<String?>(null) }
+    val domains = remember(cards) { cards.map { it.spec.domain.ifBlank { "-" } }.distinct() }
     val filtered = cards.filter { card ->
         val q = query.trim().lowercase()
-        q.isEmpty() || card.spec.title.lowercase().contains(q) ||
-            card.spec.domain.lowercase().contains(q) ||
-            card.spec.sections.any { it.lowercase().contains(q) }
+        val domain = card.spec.domain.ifBlank { "-" }
+        (domainFilter == null || domain == domainFilter) && (
+            q.isEmpty() || card.spec.title.lowercase().contains(q) ||
+                card.spec.domain.lowercase().contains(q) ||
+                card.spec.sections.any { it.lowercase().contains(q) }
+            )
     }
 
     NfScaffold(title = stringResource(R.string.template_gallery_title), onBack = onBack) {
@@ -76,6 +87,27 @@ fun TemplateGalleryScreen(
             if (items.isEmpty()) {
                 EmptyState(stringResource(R.string.template_gallery_empty))
                 return@Column
+            }
+            if (domains.size > 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                ) {
+                    FilterChip(
+                        selected = domainFilter == null,
+                        onClick = { domainFilter = null },
+                        label = { Text(stringResource(R.string.template_gallery_all_domains)) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("template_domain_all")
+                    )
+                    domains.forEachIndexed { index, domain ->
+                        FilterChip(
+                            selected = domainFilter == domain,
+                            onClick = { domainFilter = if (domainFilter == domain) null else domain },
+                            label = { Text(domain) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("template_domain_$index")
+                        )
+                    }
+                }
             }
             note?.let {
                 Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
@@ -99,6 +131,12 @@ fun TemplateGalleryScreen(
                             )
                         },
                         style = NfType.meta
+                    )
+                    Text(
+                        stringResource(R.string.template_gallery_version, card.revision),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("template_version_" + card.file.name)
                     )
                     if (card.spec.sections.isNotEmpty()) {
                         TextButton(
@@ -179,7 +217,7 @@ private data class TemplateSpec(
     val slots: Int
 )
 
-private class TemplateCard(val file: File, fallbackTitle: String) {
+private class TemplateCard(val file: File, fallbackTitle: String, val revision: Int = 1) {
     val raw: String? = runCatching { file.readText(Charsets.UTF_8) }.orNullLogged("TemplateGalleryScreen")
     val spec: TemplateSpec = raw?.let { text ->
         runCatching {

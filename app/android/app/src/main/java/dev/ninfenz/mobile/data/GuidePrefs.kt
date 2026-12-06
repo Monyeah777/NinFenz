@@ -17,12 +17,19 @@ class GuidePrefs(private val prefs: SharedPreferences) {
         private const val KEY_ENABLED = "enabled"
         private const val KEY_OPENS = "opens"
         private const val KEY_INSERTS = "inserts"
+        private const val KEY_SCENE = "scene"
     }
 
     fun enabled(): Boolean = prefs.getBoolean(KEY_ENABLED, true)
 
     fun setEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
+    fun scene(): GuideScene = GuideScene.fromKey(prefs.getString(KEY_SCENE, null))
+
+    fun setScene(scene: GuideScene) {
+        prefs.edit().putString(KEY_SCENE, scene.key).apply()
     }
 
     fun opens(): Int = prefs.getInt(KEY_OPENS, 0)

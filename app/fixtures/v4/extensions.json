@@ -1239,6 +1239,8 @@
       "story": "快速开始",
       "data": "recipe/template",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/TemplateCandidateStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreen.kt",
         "app/core/src/template.rs",
         "app/tests/test_hardtech_wave0.py"
       ],
@@ -1254,17 +1256,16 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "预览；分类/搜索；一键用；版本",
           "accept": "Given 处于「快速开始」场景；When 使用V1「预览；分类/搜索；一键用；版本」；Then 3 击到草稿",
           "probes": [],
           "tests": [
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/TemplateCandidateStoreTest.kt::changedContentBecomesNewRevisionAndKeepsHistory",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters"
           ],
-          "missing": [
-            "分类：无分类维度/筛选器，只有搜索顺带命中 `domain` 文本",
-            "版本：候选 spec 无 `version` 字段（按 id 覆盖写 `candidate-<id>.json`）"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "code",
@@ -1562,6 +1563,7 @@
       "story": "不会写也能开始",
       "data": "prompts",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/GuidePrompts.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/NextBestAction.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/GuidePane.kt"
       ],
@@ -1578,17 +1580,16 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "下一句建议；可关闭；按场景",
           "accept": "Given 处于「不会写也能开始」场景；When 使用V1「下一句建议；可关闭；按场景」；Then 新手完成首稿率提升",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePrefsTest.kt::togglePersists",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsStatsAndDisableEntry"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePromptsTest.kt::sceneChangesOpeningQuestion",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePrefsTest.kt::scenePersistsAndDefaultsToGeneral",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::sceneChipsSwitchAndReportChoice"
           ],
-          "missing": [
-            "按场景：卡片只按结构触发（空稿/空节/补细节），无场景维度（全仓无 scene/场景 概念）"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "code",

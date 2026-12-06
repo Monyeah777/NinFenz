@@ -36,6 +36,15 @@ class GuidePrefsTest {
     }
 
     @Test
+    fun scenePersistsAndDefaultsToGeneral() {
+        assertEquals(GuideScene.GENERAL, prefs().scene())
+        prefs().setScene(GuideScene.NOVEL)
+        assertEquals(GuideScene.NOVEL, GuidePrefs(context()).scene())
+        GuidePrefs(context()).setScene(GuideScene.REPORT)
+        assertEquals(GuideScene.REPORT, GuidePrefs(context()).scene())
+    }
+
+    @Test
     fun countersIncrement() {
         val p = prefs()
         p.recordOpen()

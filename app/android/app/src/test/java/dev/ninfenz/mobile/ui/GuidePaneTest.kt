@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.ninfenz.mobile.data.GuideCard
 import dev.ninfenz.mobile.ui.screens.GuidePane
 import dev.ninfenz.mobile.ui.theme.NfTheme
@@ -57,6 +58,23 @@ class GuidePaneTest {
         compose.onNodeWithText("下一步建议").assertIsDisplayed()
         compose.onNodeWithTag("guide_next_best", useUnmergedTree = true)
             .assertTextEquals("正文已有但没大纲：先生成/保存大纲再写")
+    }
+
+    @Test
+    fun sceneChipsSwitchAndReportChoice() {
+        var picked: dev.ninfenz.mobile.data.GuideScene? = null
+        compose.setContent {
+            NfTheme {
+                GuidePane(
+                    cards = emptyList(),
+                    scene = dev.ninfenz.mobile.data.GuideScene.GENERAL,
+                    onSceneChange = { picked = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("guide_scene_report").performScrollTo().performClick()
+        assertEquals(dev.ninfenz.mobile.data.GuideScene.REPORT, picked)
+        compose.onNodeWithTag("guide_scene_novel").assertExists()
     }
 
     @Test

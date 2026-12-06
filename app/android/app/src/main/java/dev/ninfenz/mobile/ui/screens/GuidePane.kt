@@ -1,5 +1,6 @@
 package dev.ninfenz.mobile.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.GuideCard
+import dev.ninfenz.mobile.data.GuideScene
 import dev.ninfenz.mobile.data.NextBestAction
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.Notice
@@ -39,6 +41,8 @@ internal fun GuidePane(
     inserts: Int = 0,
     onDisable: (() -> Unit)? = null,
     nextBest: NextBestAction? = null,
+    scene: GuideScene = GuideScene.GENERAL,
+    onSceneChange: (GuideScene) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -49,6 +53,21 @@ internal fun GuidePane(
         verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
     ) {
         Text(stringResource(R.string.guide_hint), style = NfType.meta)
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+        ) {
+            GuideScene.entries.forEach { candidate ->
+                androidx.compose.material3.FilterChip(
+                    selected = candidate == scene,
+                    onClick = { onSceneChange(candidate) },
+                    label = { Text(stringResource(candidate.labelRes)) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("guide_scene_" + candidate.key)
+                )
+            }
+        }
         if (opens > 0 || inserts > 0) {
             Text(
                 stringResource(R.string.guide_stats, opens, inserts),

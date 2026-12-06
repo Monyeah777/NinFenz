@@ -2226,6 +2226,8 @@
     <string name="export_center_rerun">重导</string>
     <string name="export_center_remove">删除</string>
     <string name="export_center_done">已导出：成功 %1$d · 失败 %2$d</string>
+    <string name="template_gallery_all_domains">全部</string>
+    <string name="template_gallery_version">第 %1$d 版</string>
     <string name="template_gallery_search">搜索模板</string>
     <string name="template_gallery_domain">%1$s · %2$d 节 · %3$d 槽</string>
     <string name="template_gallery_show_sections">看章节</string>
@@ -2292,6 +2294,11 @@
     <string name="settings_guide_desc">问题卡/示例/开头句；关闭后编辑器不显示引导入口</string>
     <string name="guide_stats">打开 %1$d 次 · 插入 %2$d 段</string>
     <string name="guide_disable">关闭引导</string>
+    <string name="guide_scene_general">通用</string>
+    <string name="guide_scene_report">报告</string>
+    <string name="guide_scene_article">文章</string>
+    <string name="guide_scene_novel">小说</string>
+    <string name="guide_scene_course">课程</string>
     <string name="guide_next_best_title">下一步建议</string>
     <string name="guide_hint">规则生成的问题卡，不联网、不替代你自己写；插一句就切走。</string>
     <string name="guide_use">用这句开头</string>

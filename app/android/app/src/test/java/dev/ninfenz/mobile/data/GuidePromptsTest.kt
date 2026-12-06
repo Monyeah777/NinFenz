@@ -24,6 +24,25 @@ class GuidePromptsTest {
     }
 
     @Test
+    fun sceneChangesOpeningQuestion() {
+        val empty = emptyList<JsonObject>()
+        val general = GuidePrompts.cards(empty).first()
+        val report = GuidePrompts.cards(empty, scene = GuideScene.REPORT).first()
+        val novel = GuidePrompts.cards(empty, scene = GuideScene.NOVEL).first()
+
+        assertEquals("opening", general.id)
+        assertTrue("报告场景要有自己的开场问题", report.question.contains("决定"))
+        assertTrue("小说场景问视角人物", novel.question.contains("视角"))
+        assertTrue("不同场景的问题不能一样", general.question != report.question)
+
+        // 有正文时不弹开场卡：场景只影响「问什么」，不改变「空白才问」的机制
+        val written = listOf(block("b1", "paragraph", "已有正文"))
+        assertTrue(GuidePrompts.cards(written, scene = GuideScene.REPORT).none { it.id.startsWith("opening") })
+        assertEquals(GuideScene.REPORT, GuideScene.fromKey("report"))
+        assertEquals(GuideScene.GENERAL, GuideScene.fromKey("nope"))
+    }
+
+    @Test
     fun sectionWithoutBodyGetsQuestionButWrittenSectionDoesNot() {
         val cards = GuidePrompts.cards(listOf(
             block("b_01", "heading", "已写"),

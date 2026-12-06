@@ -2229,6 +2229,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="export_center_rerun">Re-export</string>
     <string name="export_center_remove">Delete</string>
     <string name="export_center_done">Exported: %1$d succeeded · %2$d failed</string>
+    <string name="template_gallery_all_domains">All</string>
+    <string name="template_gallery_version">Version %1$d</string>
     <string name="template_gallery_search">Search templates</string>
     <string name="template_gallery_domain">%1$s · %2$d sections · %3$d slots</string>
     <string name="template_gallery_show_sections">Show sections</string>
@@ -2296,6 +2298,11 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="settings_guide_desc">Question cards, examples and opening lines; hide the guide entry when off</string>
     <string name="guide_stats">Opened %1$d times · %2$d inserts</string>
     <string name="guide_disable">Turn off guide</string>
+    <string name="guide_scene_general">General</string>
+    <string name="guide_scene_report">Report</string>
+    <string name="guide_scene_article">Article</string>
+    <string name="guide_scene_novel">Fiction</string>
+    <string name="guide_scene_course">Course</string>
     <string name="guide_next_best_title">Suggested next step</string>
     <string name="guide_hint">Rule-generated question cards, offline; insert one line and get back to writing.</string>
     <string name="guide_use">Use this opening</string>

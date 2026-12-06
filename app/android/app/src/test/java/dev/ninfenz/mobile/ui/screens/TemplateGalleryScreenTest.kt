@@ -56,6 +56,32 @@ class TemplateGalleryScreenTest {
     }
 
     @Test
+    fun domainFacetFiltersAndVersionIsShown() {
+        val dir = seedTemplate()
+        File(dir, "candidate-novel.json").writeText(
+            spec.replace("spec-demo", "spec-novel").replace("报告模板", "小说模板").replace("\"报告\"", "\"小说\""),
+            Charsets.UTF_8
+        )
+        compose.setContent {
+            NfTheme {
+                TemplateGalleryScreen(onBack = {})
+            }
+        }
+        compose.onNodeWithText("报告模板").assertIsDisplayed()
+        compose.onNodeWithText("小说模板").assertIsDisplayed()
+        compose.onNodeWithTag("template_version_candidate-report.json").assertIsDisplayed()
+
+        compose.onNodeWithText("小说").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("报告模板").assertDoesNotExist()
+        compose.onNodeWithText("小说模板").assertIsDisplayed()
+
+        compose.onNodeWithTag("template_domain_all").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("报告模板").assertIsDisplayed()
+    }
+
+    @Test
     fun useTemplateIsDisabledWithoutPacks() {
         seedTemplate()
         compose.setContent {
