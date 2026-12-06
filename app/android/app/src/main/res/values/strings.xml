@@ -2396,6 +2396,8 @@
     <string name="bilingual_pane">双语对照</string>
     <string name="bilingual_hint">左边源文、右边目标文；离线时手填，在线模型可用时可一键机器翻译。</string>
     <string name="bilingual_lang_en">英语</string>
+    <string name="bilingual_lang_ar">阿语</string>
+    <string name="bilingual_memory">用记忆：%1$s</string>
     <string name="bilingual_lang_ja">日语</string>
     <string name="bilingual_empty">没有可对照的正文块</string>
     <string name="bilingual_progress">已译 %1$d/%2$d 块</string>

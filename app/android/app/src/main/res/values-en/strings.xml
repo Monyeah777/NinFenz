@@ -2400,6 +2400,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="bilingual_pane">Bilingual</string>
     <string name="bilingual_hint">Source on the left, target on the right; type it offline, or use machine translation when an online model is configured.</string>
     <string name="bilingual_lang_en">English</string>
+    <string name="bilingual_lang_ar">Arabic</string>
+    <string name="bilingual_memory">Use memory: %1$s</string>
     <string name="bilingual_lang_ja">Japanese</string>
     <string name="bilingual_empty">No body blocks to compare</string>
     <string name="bilingual_progress">%1$d/%2$d blocks translated</string>

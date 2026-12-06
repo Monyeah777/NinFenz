@@ -44,8 +44,10 @@ internal fun BilingualPane(
     online: Boolean = false,
     busy: Boolean = false,
     onTranslate: (BilingualRow) -> Unit = {},
-    onTranslateAll: (List<BilingualRow>) -> Unit = { _ -> }
+    onTranslateAll: (List<BilingualRow>) -> Unit = { _ -> },
+    memory: Map<String, String> = emptyMap()
 ) {
+    val rtl = lang in setOf("ar", "he", "fa", "ur")
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -63,7 +65,11 @@ internal fun BilingualPane(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
-            listOf("en" to R.string.bilingual_lang_en, "ja" to R.string.bilingual_lang_ja).forEach { (code, label) ->
+            listOf(
+                "en" to R.string.bilingual_lang_en,
+                "ja" to R.string.bilingual_lang_ja,
+                "ar" to R.string.bilingual_lang_ar
+            ).forEach { (code, label) ->
                 FilterChip(
                     selected = lang == code,
                     onClick = { onLang(code) },
@@ -99,8 +105,20 @@ internal fun BilingualPane(
                     value = targets[row.blockId].orEmpty(),
                     onValueChange = { onTargetChange(row.blockId, it) },
                     label = { Text(stringResource(R.string.bilingual_target)) },
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        textDirection = if (rtl) androidx.compose.ui.text.style.TextDirection.Rtl
+                        else androidx.compose.ui.text.style.TextDirection.Ltr
+                    ),
                     modifier = Modifier.fillMaxWidth().testTag("bilingual_target_" + row.blockId)
                 )
+                memory[row.blockId]?.takeIf { targets[row.blockId].isNullOrBlank() }?.let { remembered ->
+                    TextButton(
+                        onClick = { onTargetChange(row.blockId, remembered) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("bilingual_memory_" + row.blockId)
+                    ) {
+                        Text(stringResource(R.string.bilingual_memory, remembered.take(24)))
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
                     if (online) {
                         TextButton(

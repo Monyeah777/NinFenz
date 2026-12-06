@@ -50,6 +50,27 @@ class BilingualPaneTest {
     }
 
     @Test
+    fun memoryHintFillsTargetWhenTapped() {
+        val rows = listOf(BilingualRow("b_01", "灯灭了。", emptyList()))
+        var targets by mutableStateOf(emptyMap<String, String>())
+        compose.setContent {
+            NfTheme {
+                BilingualPane(
+                    rows = rows,
+                    targets = targets,
+                    lang = "en",
+                    online = false,
+                    memory = mapOf("b_01" to "The lamp went out."),
+                    onTargetChange = { id, value -> targets = targets + (id to value) }
+                )
+            }
+        }
+        compose.onNodeWithTag("bilingual_memory_b_01").performClick()
+        compose.waitForIdle()
+        assertEquals("The lamp went out.", targets["b_01"])
+    }
+
+    @Test
     fun offlineHidesMachineTranslate() {
         val rows = listOf(BilingualRow("b_01", "hello", emptyList()))
         compose.setContent {

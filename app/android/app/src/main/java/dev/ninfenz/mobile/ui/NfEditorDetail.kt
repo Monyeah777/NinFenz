@@ -154,6 +154,8 @@ internal fun NfEditorDetail(
     val styleStore = remember { StyleStore(host.context.filesDir) }
     val recipeStore = remember { dev.ninfenz.mobile.data.RecipeStore(host.context.filesDir) }
     val jobEvents = remember { dev.ninfenz.mobile.data.JobEventLog(host.context.filesDir) }
+    val translationMemory = remember { dev.ninfenz.mobile.data.TranslationMemory(host.context.filesDir) }
+    var bilingualMemory by remember { mutableStateOf(emptyMap<String, String>()) }
     var recipeOptions by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
     var selectedStyle by remember { mutableStateOf<StyleProfile?>(null) }
@@ -326,6 +328,17 @@ internal fun NfEditorDetail(
                 yieldFrame = { androidx.compose.runtime.withFrameNanos { } }
             )
         )
+    }
+
+    // A10 V1：翻译记忆命中（同 source+目标语言、精确匹配），只提示不自动填。
+    LaunchedEffect(current?.blocks, bilingualLang, selectedStyle) {
+        val blocks = current?.blocks ?: return@LaunchedEffect
+        val rows = BilingualPlan.rows(blocks, selectedStyle?.glossary.orEmpty())
+        bilingualMemory = withContext(Dispatchers.IO) {
+            rows.mapNotNull { row ->
+                translationMemory.lookup(row.source, bilingualLang)?.let { row.blockId to it }
+            }.toMap()
+        }
     }
 
     // B7 实时提示：面板打开时，正文/风格变化后防抖 800ms 自动检查一次；关掉面板即停。
@@ -998,11 +1011,18 @@ internal fun NfEditorDetail(
                             }
                         }
                     },
+                    memory = bilingualMemory,
                     onAccept = { row ->
                         scope.launch {
-                            val failed = session.acceptBilingual(row.blockId, bilingualTargets[row.blockId].orEmpty())
+                            val target = bilingualTargets[row.blockId].orEmpty()
+                            val failed = session.acceptBilingual(row.blockId, target)
                             bilingualError = failed
                             if (failed == null) {
+                                // 采纳即入翻译记忆（下次同句同语言可直接取用）。
+                                withContext(Dispatchers.IO) {
+                                    translationMemory.remember(row.source, target, bilingualLang)
+                                }
+                                bilingualMemory = bilingualMemory - row.blockId
                                 bilingualTargets = bilingualTargets - row.blockId
                                 bilingualNotice = context.getString(R.string.bilingual_accepted, row.blockId)
                             }

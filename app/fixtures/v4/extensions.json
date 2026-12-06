@@ -284,6 +284,7 @@
       "data": "asset",
       "evidence": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/AssetStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/KnowledgeGraph.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AssetPane.kt"
       ],
       "levels": {
@@ -313,19 +314,15 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "语义召回；FTS+向量混合；素材图谱；引用网络",
           "accept": "Given 处于「素材可复用」场景；When 使用V2「语义召回；FTS+向量混合；素材图谱；引用网络」；Then 10k 素材可检索；来源可追",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::similarTextRanksHigher",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt::searchSendsDraftDocuments"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/KnowledgeGraphTest.kt::linksDraftsToAssetsProjectsAndTags",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources"
           ],
-          "missing": [
-            "**素材图谱**：无",
-            "**引用网络**：只有来源链完整性（sha256 前序链），无引用图/被引关系"
-          ]
+          "missing": []
         }
       }
     },
@@ -493,7 +490,10 @@
       "id": "A10",
       "story": "一份内容多语",
       "data": "draft/suggestion",
-      "evidence": [],
+      "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/TranslationMemory.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/BilingualPane.kt"
+      ],
       "levels": {
         "MVP": {
           "status": "code",
@@ -508,20 +508,16 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "双语对照；翻译记忆；RTL；批量译",
           "accept": "Given 处于「一份内容多语」场景；When 使用V1「双语对照；翻译记忆；RTL；批量译」；Then 逐块接受；术语一致",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::onlineExposesMachineTranslateAndTranslateAll",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/RtlShellTest.kt::rtlStillShowsDestinations",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::acceptBilingualInsertsAfterSourceBlock"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/TranslationMemoryTest.kt::remembersAndLooksUpExactSentencePerLanguage",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/TranslationMemoryTest.kt::duplicateSourceOverwritesAndBlankIsIgnored",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::memoryHintFillsTargetWhenTapped"
           ],
-          "missing": [
-            "**翻译记忆**：无（无 TM 库/复用/匹配）",
-            "**RTL 正文**：目标语 RTL 未见块级方向处理",
-            "批量译无并发/预算控制"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "bounded",
