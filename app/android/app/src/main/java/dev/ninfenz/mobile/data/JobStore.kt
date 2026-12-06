@@ -41,6 +41,24 @@ class JobStore(private val filesDir: File) {
         return job
     }
 
+    /** B5 V1：把产物路径追加进任务（去重、保持顺序），其余字段原样保留。 */
+    fun addArtifacts(id: String, paths: List<String>): Job? {
+        val current = get(id) ?: return null
+        if (paths.isEmpty()) return current
+        val existing = (current.json["artifacts"] as? kotlinx.serialization.json.JsonArray)
+            ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            ?: emptyList()
+        val merged = (existing + paths).distinct()
+        val next = JsonObject(
+            current.json.toMutableMap().apply {
+                this["artifacts"] = kotlinx.serialization.json.JsonArray(
+                    merged.map { JsonPrimitive(it) }
+                )
+            }
+        )
+        return save(next)
+    }
+
     /** 状态推进：只改 state/progress/error，其余字段原样保留。 */
     fun update(id: String, state: String, progress: Int, error: String? = null): Job? {
         // 状态机护栏：未知状态不落盘，避免 UI/调用方写进拼错的状态后任务永远不可见。

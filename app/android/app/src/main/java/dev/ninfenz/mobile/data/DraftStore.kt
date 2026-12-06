@@ -175,6 +175,17 @@ class DraftStore(
         )
     }
 
+    /** B5：用已编译的 plan/spec 装配（配方/图编译产物），不走草稿投影。 */
+    suspend fun assembleWith(plan: JsonObject, spec: JsonObject, inputs: Map<String, String>): JsonObject =
+        call(
+            "assemble",
+            buildJsonObject {
+                put("plan", plan)
+                put("spec", spec)
+                put("inputs", buildJsonObject { inputs.forEach { (k, v) -> put(k, v) } })
+            }
+        )
+
     /** 交付预设：草稿 → 多格式包 + manifest（核心产 md/docx/json/zip）。 */
     suspend fun exportPreset(draft: JsonObject, preset: String, outDir: File): JsonObject {
         outDir.mkdirs()

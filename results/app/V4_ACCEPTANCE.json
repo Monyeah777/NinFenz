@@ -982,40 +982,36 @@
     {
       "id": "B5",
       "level": "MVP",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "配方+输入→队列",
       "accept": "Given 一个配方 + 10 个输入；When 启动系列生产，第 3 个输入失败；Then 其余 9 个完成，第 3 个标记失败并可重试",
       "probes": [
         "series_plan"
       ],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesCreatorTest.kt::sendsTrimmedLabelsAndPreset",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::createSendsTitleAndLines"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::recipeChipIsPassedToCreate",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesCreatorTest.kt::sendsRecipeIdWhenProvided",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesInputExportTest.kt::exportSeriesInputWithUsesCompiledPlanAndSpec"
       ],
-      "missing": [
-        "**配方未接进队列**：`SeriesCreator` 有 `recipeId` 形参但 UI 不传，执行时也不编译配方（`recipe_id` 只作为字段落盘），队列实际只有「输入」"
-      ],
+      "missing": [],
       "problems": []
     },
     {
       "id": "B5",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "暂停/续跑；失败隔离；预算；整批 manifest",
       "accept": "Given 处于「规模化生产」场景；When 使用V1「暂停/续跑；失败隔离；预算；整批 manifest」；Then 10 份；第 3 份失败不影响其余",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::pauseStopsBeforeNextJobAndKeepsRestQueued",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::budgetStopsAfterMaxJobsAndLeavesRestQueued",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::tenJobsRunWithFailureIsolation",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::rerunSkipsDoneAndRetriesFailed",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt::listsEveryFileWithDigest"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesInputExportTest.kt::exportSeriesInputReturnsWrittenArtifacts"
       ],
-      "missing": [
-        "**预算**：系列无 jobs/token/时间预算，也不会按预算暂停",
-        "**系列级 manifest**：产物是每 job 一目录+各自主 manifest，无系列汇总清单"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2059,8 +2055,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 49,
-    "bounded": 43,
+    "code": 51,
+    "bounded": 41,
     "todo": 7,
     "author": 0,
     "out": 0,

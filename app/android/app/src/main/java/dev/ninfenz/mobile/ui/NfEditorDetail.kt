@@ -58,6 +58,7 @@ import dev.ninfenz.mobile.data.SeriesCreator
 import dev.ninfenz.mobile.data.SeriesRunner
 import dev.ninfenz.mobile.data.SlotFillResult
 import dev.ninfenz.mobile.data.SeriesStore
+import dev.ninfenz.mobile.data.BatchManifest
 import dev.ninfenz.mobile.data.NextBestActions
 import dev.ninfenz.mobile.data.StyleStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
@@ -149,6 +150,8 @@ internal fun NfEditorDetail(
     var sectionStaleHint by remember { mutableStateOf<String?>(null) }
     val exportsDir = remember { File(host.context.filesDir, "exports") }
     val styleStore = remember { StyleStore(host.context.filesDir) }
+    val recipeStore = remember { dev.ninfenz.mobile.data.RecipeStore(host.context.filesDir) }
+    var recipeOptions by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
     var selectedStyle by remember { mutableStateOf<StyleProfile?>(null) }
     var qualityIssues by remember { mutableStateOf(emptyList<QualityIssue>()) }
@@ -416,6 +419,9 @@ internal fun NfEditorDetail(
                 if (next == EditorPane.SERIES) {
                     scope.launch {
                         seriesList = withContext(Dispatchers.IO) { seriesStore.list() }
+                        recipeOptions = withContext(Dispatchers.IO) {
+                            recipeStore.list().map { it.id to it.title.ifBlank { it.id } }
+                        }
                         seriesNotice = null
                         seriesError = null
                     }
@@ -505,12 +511,13 @@ internal fun NfEditorDetail(
                             seriesNotice = context.getString(R.string.series_job_reset_done, jobId)
                         }
                     },
-                    onCreate = { title, labels ->
+                    recipes = recipeOptions,
+                    onCreate = { title, labels, recipeId ->
                         scope.launch {
                             seriesBusy = true
                             seriesError = null
                             seriesNotice = null
-                            val (json, failed) = SeriesCreator().create(title, labels)
+                            val (json, failed) = SeriesCreator().create(title, labels, recipeId)
                             if (json != null) {
                                 withContext(Dispatchers.IO) { seriesStore.save(json) }
                                 seriesList = withContext(Dispatchers.IO) { seriesStore.list() }
@@ -538,12 +545,46 @@ internal fun NfEditorDetail(
                                 ?.associateBy {
                                     (it["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
                                 } ?: emptyMap()
+                            // B5 MVP：系列带 recipe_id 时，先用配方编译一次 plan/spec，执行时走同一装配链。
+                            val seriesRecipeId = (item.json["recipe_id"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+                            var compiledPlan: kotlinx.serialization.json.JsonObject? = null
+                            var compiledSpec: kotlinx.serialization.json.JsonObject? = null
+                            if (!seriesRecipeId.isNullOrBlank()) {
+                                val recipe = recipeStore.get(seriesRecipeId)
+                                if (recipe == null) {
+                                    seriesError = context.getString(R.string.series_recipe_missing, seriesRecipeId)
+                                    seriesBusy = false
+                                    return@launch
+                                }
+                                val installed = withContext(Dispatchers.IO) {
+                                    dev.ninfenz.mobile.data.PackStore(context.filesDir).scan().packs
+                                }
+                                val pack = dev.ninfenz.mobile.data.RecipePackResolver.resolve(recipe.json, installed)
+                                if (pack == null) {
+                                    seriesError = context.getString(R.string.series_recipe_pack_missing, seriesRecipeId)
+                                    seriesBusy = false
+                                    return@launch
+                                }
+                                try {
+                                    val artifacts = withContext(Dispatchers.IO) {
+                                        dev.ninfenz.mobile.data.PackArtifactsLoader.load(pack.dir)
+                                    }
+                                    compiledPlan = dev.ninfenz.mobile.data.RecipeCompiler()
+                                        .compile(recipe.json, artifacts.graph, artifacts.spec)
+                                    compiledSpec = artifacts.spec
+                                } catch (t: Throwable) {
+                                    seriesError = t.message ?: t.javaClass.simpleName
+                                    seriesBusy = false
+                                    return@launch
+                                }
+                            }
                             seriesTotal = jobIds.size
                             seriesDoneCount = 0
                             seriesCancel = false
                             val summary = SeriesRunner(jobStore).run(
                                 jobIds = jobIds,
                                 isCancelled = { seriesCancel },
+                                maxJobs = 100,
                                 onProgress = { snapshot ->
                                     seriesDoneCount = snapshot.done + snapshot.failed
                                 }
@@ -565,13 +606,38 @@ internal fun NfEditorDetail(
                                     ?.mapValues { (_, v) ->
                                         (v as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
                                     } ?: emptyMap()
-                                val failed = session.exportWithInput(
-                                    label, values, File(exportsDir, "series/${item.id}/$jobId")
-                                )
-                                if (failed != null) error(failed)
+                                val outDir = File(exportsDir, "series/${item.id}/$jobId")
+                                val plan = compiledPlan
+                                val spec = compiledSpec
+                                val outcome = if (plan != null && spec != null) {
+                                    session.exportSeriesInputWith(label, values, outDir, plan, spec)
+                                } else {
+                                    session.exportSeriesInput(label, values, outDir)
+                                }
+                                if (outcome.error != null) error(outcome.error)
+                                jobStore.addArtifacts(jobId, outcome.files.map { it.absolutePath })
+                            }
+                            if (!summary.cancelled && !summary.budgetHit) {
+                                // B5 V1 整批清单：把这一系列已产出的文件汇总成一份可复验 manifest。
+                                val seriesDir = File(exportsDir, "series/${item.id}")
+                                val files = jobStore.list()
+                                    .flatMap { job ->
+                                        (job.json["artifacts"] as? kotlinx.serialization.json.JsonArray)
+                                            ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                                            .orEmpty()
+                                    }
+                                    .map { File(it) }
+                                    .filter { it.isFile }
+                                if (files.isNotEmpty()) {
+                                    withContext(Dispatchers.IO) {
+                                        BatchManifest.write(seriesDir.also { it.mkdirs() }, files)
+                                    }
+                                }
                             }
                             seriesNotice = if (summary.cancelled) {
                                 context.getString(R.string.series_paused, seriesDoneCount, seriesTotal)
+                            } else if (summary.budgetHit) {
+                                context.getString(R.string.series_budget_hit, seriesDoneCount, seriesTotal)
                             } else {
                                 context.getString(
                                     R.string.series_result,

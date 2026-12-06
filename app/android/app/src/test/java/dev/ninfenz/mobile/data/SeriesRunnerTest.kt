@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SeriesRunnerTest {
@@ -43,6 +44,22 @@ class SeriesRunnerTest {
         assertEquals(100, store.get("j_10")!!.progress)
         // 失败不拖垮后续
         assertEquals("done", store.get("j_04")!!.state)
+    }
+
+    @Test
+    fun budgetStopsAfterMaxJobsAndLeavesRestQueued() = runBlocking {
+        val (store, ids) = jobStore(5)
+        val summary = SeriesRunner(store).run(ids, maxJobs = 2) { }
+        assertEquals(2, summary.done)
+        assertTrue("预算到顶要标记", summary.budgetHit)
+        assertEquals("queued", store.get("j_03")!!.state)
+        assertEquals("queued", store.get("j_05")!!.state)
+
+        // 续跑：跳过已完成 2 个，跑完剩余 3 个
+        val resumed = SeriesRunner(store).run(ids) { }
+        assertEquals(3, resumed.done)
+        assertEquals(2, resumed.skipped)
+        assertEquals("done", store.get("j_05")!!.state)
     }
 
     @Test

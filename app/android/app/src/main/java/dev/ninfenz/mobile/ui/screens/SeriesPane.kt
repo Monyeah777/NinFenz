@@ -48,7 +48,8 @@ internal fun SeriesPane(
     onRun: (SeriesStore.Series) -> Unit,
     progressText: String? = null,
     onPause: () -> Unit = {},
-    onCreate: (title: String, labels: List<String>) -> Unit = { _, _ -> },
+    onCreate: (title: String, labels: List<String>, recipeId: String?) -> Unit = { _, _, _ -> },
+    recipes: List<Pair<String, String>> = emptyList(),
     jobs: List<JobStore.Job> = emptyList(),
     onResetJob: (String) -> Unit = {},
     importedLabels: List<String> = emptyList(),
@@ -59,6 +60,7 @@ internal fun SeriesPane(
     var showAll by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var inputsText by remember { mutableStateOf("") }
+    var recipeId by remember { mutableStateOf<String?>(null) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -114,10 +116,26 @@ internal fun SeriesPane(
                     ) { Text(stringResource(R.string.series_apply_import)) }
                 }
             }
+            if (recipes.isNotEmpty()) {
+                Text(stringResource(R.string.series_recipe_label), style = NfType.meta)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    recipes.take(4).forEach { (id, name) ->
+                        androidx.compose.material3.FilterChip(
+                            selected = recipeId == id,
+                            onClick = { recipeId = if (recipeId == id) null else id },
+                            label = { Text(name) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("series_recipe_" + id)
+                        )
+                    }
+                }
+            }
             Button(
                 onClick = {
                     val labels = inputsText.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
-                    onCreate(title, labels)
+                    onCreate(title, labels, recipeId)
                     title = ""
                     inputsText = ""
                 },

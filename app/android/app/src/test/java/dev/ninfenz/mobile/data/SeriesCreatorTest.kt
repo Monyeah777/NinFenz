@@ -54,6 +54,17 @@ class SeriesCreatorTest {
     }
 
     @Test
+    fun sendsRecipeIdWhenProvided() = runBlocking {
+        val bridge = SeriesFakeBridge()
+        SeriesCreator(bridge).create("系列R", listOf("一"), recipeId = " r_1 ")
+        assertEquals("r_1", bridge.seen!!["recipe_id"]!!.jsonPrimitive.content)
+
+        val noRecipe = SeriesFakeBridge()
+        SeriesCreator(noRecipe).create("系列N", listOf("一"))
+        assertTrue("没给配方就不要写 recipe_id", noRecipe.seen!!["recipe_id"] == null)
+    }
+
+    @Test
     fun blankTitleOrNoInputsFailsBeforeCore() = runBlocking {
         val bridge = SeriesFakeBridge()
         val (a, failedA) = SeriesCreator(bridge).create(" ", listOf("一"))

@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 49 / bounded 43 / todo 7 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 51 / bounded 41 / todo 7 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -55,8 +55,8 @@
 | B4 | MVP | done | 长文→摘要/问答/卡片 | Given 处于「一份内容多处用」场景；When 使用MVP「长文→摘要/问答/卡片」；Then 一次≥3 形态；不丢事实 | variant_build |
 | B4 | V1 | bounded | 并排对比；独立编辑/导出；事实点保留 | Given 处于「一份内容多处用」场景；When 使用V1「并排对比；独立编辑/导出；事实点保留」；Then 一次≥3 形态；不丢事实 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::compareTwoVariantsSideBySide, app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::exportSendsVariant, app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::rendersVariantsAndSaves｜缺口：**事实点保留**：无事实点抽取/对账（`FidelityReconciler` 只比标题），摘要只取首句会丢内容，且无「事实丢失」提示 |
 | B4 | V2 | todo | 约束传播；多形态一致 | Given 处于「一份内容多处用」场景；When 使用V2「约束传播；多形态一致」；Then 一次≥3 形态；不丢事实 | —｜缺口：约束传播、多形态一致校验全无：`variant_build` 是纯结构切片，无跨形态术语/事实一致检查；grep `一致`/`consisten` 在 `Variants.kt`/`VariantPane.kt`/`production.rs` 只命中注释 |
-| B5 | MVP | bounded | 配方+输入→队列 | Given 一个配方 + 10 个输入；When 启动系列生产，第 3 个输入失败；Then 其余 9 个完成，第 3 个标记失败并可重试 | series_plan｜缺口：**配方未接进队列**：`SeriesCreator` 有 `recipeId` 形参但 UI 不传，执行时也不编译配方（`recipe_id` 只作为字段落盘），队列实际只有「输入」 |
-| B5 | V1 | bounded | 暂停/续跑；失败隔离；预算；整批 manifest | Given 处于「规模化生产」场景；When 使用V1「暂停/续跑；失败隔离；预算；整批 manifest」；Then 10 份；第 3 份失败不影响其余 | app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::pauseStopsBeforeNextJobAndKeepsRestQueued, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::tenJobsRunWithFailureIsolation, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::rerunSkipsDoneAndRetriesFailed, app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt::listsEveryFileWithDigest｜缺口：**预算**：系列无 jobs/token/时间预算，也不会按预算暂停；**系列级 manifest**：产物是每 job 一目录+各自主 manifest，无系列汇总清单 |
+| B5 | MVP | code | 配方+输入→队列 | Given 一个配方 + 10 个输入；When 启动系列生产，第 3 个输入失败；Then 其余 9 个完成，第 3 个标记失败并可重试 | series_plan |
+| B5 | V1 | code | 暂停/续跑；失败隔离；预算；整批 manifest | Given 处于「规模化生产」场景；When 使用V1「暂停/续跑；失败隔离；预算；整批 manifest」；Then 10 份；第 3 份失败不影响其余 | app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::budgetStopsAfterMaxJobsAndLeavesRestQueued, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::tenJobsRunWithFailureIsolation, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::rerunSkipsDoneAndRetriesFailed, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesInputExportTest.kt::exportSeriesInputReturnsWrittenArtifacts |
 | B5 | V2 | todo | 事件溯源 job log；逐份重放 | Given 处于「规模化生产」场景；When 使用V2「事件溯源 job log；逐份重放」；Then 10 份；第 3 份失败不影响其余 | —｜缺口：事件溯源 job log（JobStore 是状态快照覆写，无追加事件流）、逐份重放（无 replay）都没有；core `build-journal` 的 journal 由状态派生且未用于系列 |
 | B6 | MVP | code | 合并 2 稿 | Given 处于「长文与合集」场景；When 使用MVP「合并 2 稿」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::keepsBothSidesAndReportsSectionConflict, app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses |
 | B6 | V1 | code | 三路合并；重复提示；连续性检查；冲突 UI | Given 处于「长文与合集」场景；When 使用V1「三路合并；重复提示；连续性检查；冲突 UI」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityFlagsEmptyDuplicateAndMissingSource, app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityIsCleanForWellFormedDoc, app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock |

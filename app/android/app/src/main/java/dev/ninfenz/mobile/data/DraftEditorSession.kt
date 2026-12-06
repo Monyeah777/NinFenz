@@ -752,11 +752,42 @@ class DraftEditorSession(
     }
 
     /** B5：用系列输入生成一份变体（克隆草稿 + 输入标题/正文），导出到 outDir。 */
+    /** B5 V1：单份系列的产出（错误文案 + 实际写出的文件，供任务产物/manifest 记账）。 */
+    data class SeriesExportOutcome(val error: String?, val files: List<java.io.File>)
+
     suspend fun exportWithInput(
         label: String,
         values: Map<String, String>,
         outDir: java.io.File
-    ): String? {
+    ): String? = exportSeriesInput(label, values, outDir).error
+
+    /** B5：配方系列单份——用编译好的 plan/spec 装配（recipe_id 真正参与执行）。 */
+    suspend fun exportSeriesInputWith(
+        label: String,
+        values: Map<String, String>,
+        outDir: java.io.File,
+        plan: JsonObject,
+        spec: JsonObject,
+    ): SeriesExportOutcome {
+        val result = store.assembleWith(plan, spec, values)
+        val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull
+            ?: return SeriesExportOutcome("配方装配失败", emptyList())
+        val title = draft.textOrNull("title") ?: "草稿"
+        val manifest = store.exportMarkdown(markdown, "$title·$label", outDir)
+        val files = (manifest["files"] as? JsonArray)
+            ?.mapNotNull { file ->
+                val name = (file as? JsonObject)?.get("name")?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                java.io.File(outDir, name).takeIf { it.isFile }
+            }
+            .orEmpty()
+        return SeriesExportOutcome(null, files)
+    }
+
+    suspend fun exportSeriesInput(
+        label: String,
+        values: Map<String, String>,
+        outDir: java.io.File
+    ): SeriesExportOutcome {
         val extra = buildList {
             add(buildJsonObject {
                 put("id", "b_input_heading")
@@ -780,10 +811,16 @@ class DraftEditorSession(
         )
         val result = store.assemble(cloned)
         val markdown = result["markdown"]?.jsonPrimitive?.contentOrNull
-            ?: return "变体装配失败"
+            ?: return SeriesExportOutcome("变体装配失败", emptyList())
         val title = draft.textOrNull("title") ?: "草稿"
-        store.exportMarkdown(markdown, "$title·$label", outDir)
-        return null
+        val manifest = store.exportMarkdown(markdown, "$title·$label", outDir)
+        val files = (manifest["files"] as? JsonArray)
+            ?.mapNotNull { file ->
+                val name = (file as? JsonObject)?.get("name")?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                java.io.File(outDir, name).takeIf { it.isFile }
+            }
+            .orEmpty()
+        return SeriesExportOutcome(null, files)
     }
 
     /** B2：草稿投影成 spec 后跑 zero-slice，得到自动填槽结果。 */

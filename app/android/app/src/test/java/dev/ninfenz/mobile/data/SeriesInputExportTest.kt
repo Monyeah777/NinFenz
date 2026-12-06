@@ -29,11 +29,17 @@ private class InputFakeBridge : CoreBridge {
             lastDraft = payload["draft"] as JsonObject
             CoreResponse.ok(buildJsonObject { put("markdown", "# 变体") })
         }
+        "assemble" -> CoreResponse.ok(buildJsonObject { put("markdown", "# 配方装配") })
         "export" -> {
             exports++
+            val dir = java.io.File(payload["out_dir"]!!.jsonPrimitive.content)
+            dir.mkdirs()
+            java.io.File(dir, "result.md").writeText("# 变体\n")
             CoreResponse.ok(buildJsonObject {
                 put("schema", "nf-export-manifest/1")
-                put("files", JsonArray(emptyList()))
+                put("files", JsonArray(listOf(buildJsonObject {
+                    put("name", "result.md"); put("sha256", "0".repeat(64)); put("bytes", 6)
+                })))
             })
         }
         else -> CoreResponse.failure("NF-E-003", "unexpected $op", "fix")
@@ -67,5 +73,56 @@ class SeriesInputExportTest {
         assertEquals(1, bridge.exports)
         // 原草稿不被改动
         assertEquals(1, store.load("d_in")!!["blocks"]!!.jsonArray.size)
+    }
+
+    @Test
+    fun exportSeriesInputWithUsesCompiledPlanAndSpec() = runBlocking {
+        val dir = Files.createTempDirectory("nf-input-recipe").toFile()
+        val bridge = InputFakeBridge()
+        val store = DraftStore(dir, bridge)
+        store.save(buildJsonObject {
+            put("schema", "nf-draft/1"); put("id", "d_rcp"); put("title", "底稿"); put("lang", "zh")
+            put("blocks", JsonArray(listOf(buildJsonObject {
+                put("id", "b_01"); put("type", "paragraph"); put("text", "原文")
+            })))
+            put("digest", "0".repeat(64))
+        })
+        val session = DraftEditorSession(
+            store, EditorRecoveryStore(dir), CoroutineScope(Dispatchers.Unconfined),
+            debounceMs = 0, journalDispatcher = Dispatchers.Unconfined
+        )
+        assertTrue(session.open("d_rcp"))
+        val outcome = session.exportSeriesInputWith(
+            "配方篇", mapOf("SLT-01" to "内容"), java.io.File(dir, "out3"),
+            buildJsonObject { put("schema", "nf-assembly-plan/1") },
+            buildJsonObject { put("schema", "nf-md-spec/1") }
+        )
+        assertNull(outcome.error)
+        assertEquals(1, outcome.files.size)
+        assertEquals("result.md", outcome.files.single().name)
+    }
+
+    @Test
+    fun exportSeriesInputReturnsWrittenArtifacts() = runBlocking {
+        val dir = Files.createTempDirectory("nf-input-artifacts").toFile()
+        val bridge = InputFakeBridge()
+        val store = DraftStore(dir, bridge)
+        store.save(buildJsonObject {
+            put("schema", "nf-draft/1"); put("id", "d_art"); put("title", "底稿"); put("lang", "zh")
+            put("blocks", JsonArray(listOf(buildJsonObject {
+                put("id", "b_01"); put("type", "paragraph"); put("text", "原文")
+            })))
+            put("digest", "0".repeat(64))
+        })
+        val session = DraftEditorSession(
+            store, EditorRecoveryStore(dir), CoroutineScope(Dispatchers.Unconfined),
+            debounceMs = 0, journalDispatcher = Dispatchers.Unconfined
+        )
+        assertTrue(session.open("d_art"))
+        val outcome = session.exportSeriesInput("第二讲", mapOf("SLT-01" to "内容"), java.io.File(dir, "out2"))
+        assertNull(outcome.error)
+        assertEquals(1, outcome.files.size)
+        assertTrue("产物路径必须真实存在", outcome.files.single().isFile)
+        assertEquals("result.md", outcome.files.single().name)
     }
 }

@@ -2321,6 +2321,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="series_pause">Pause (after current item)</string>
     <string name="series_progress">Running: %1$d/%2$d</string>
     <string name="series_paused">Paused: %1$d/%2$d done, the rest can resume</string>
+    <string name="series_recipe_label">Recipe</string>
+    <string name="series_recipe_missing">Recipe not found: %1$s</string>
+    <string name="series_recipe_pack_missing">Pack referenced by recipe is not installed: %1$s</string>
+    <string name="series_budget_hit">%1$d/%2$d done (budget reached; the rest can resume)</string>
     <string name="series_create_title">New series</string>
     <string name="series_create_name">Series name</string>
     <string name="series_create_inputs">Inputs (one per line)</string>

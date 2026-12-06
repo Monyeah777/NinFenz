@@ -412,7 +412,7 @@ class SeriesPaneTest {
                     notice = null,
                     error = null,
                     onRun = {},
-                    onCreate = { title, labels -> created = title to labels }
+                    onCreate = { title, labels, _ -> created = title to labels }
                 )
             }
         }
@@ -421,6 +421,30 @@ class SeriesPaneTest {
         compose.onNodeWithText("创建系列").performClick()
         compose.waitForIdle()
         assertEquals("系列A" to listOf("一", "二"), created)
+    }
+
+    @Test
+    fun recipeChipIsPassedToCreate() {
+        var recipeId: String? = null
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    recipes = listOf("r_1" to "长文配方", "r_2" to "报告配方"),
+                    onCreate = { _, _, id -> recipeId = id }
+                )
+            }
+        }
+        compose.onNodeWithTag("series_create_title").performScrollTo().performTextInput("系列B")
+        compose.onNodeWithTag("series_create_inputs").performScrollTo().performTextInput("一")
+        compose.onNodeWithTag("series_recipe_r_2").performScrollTo().performClick()
+        compose.onNodeWithText("创建系列").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals("r_2", recipeId)
     }
 
     @Test

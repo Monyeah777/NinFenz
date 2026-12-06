@@ -38,7 +38,7 @@ class SeriesPaneImportTest {
                     notice = null,
                     error = null,
                     onRun = {},
-                    onCreate = { _, labels -> created = labels },
+                    onCreate = { _, labels, _ -> created = labels },
                     importedLabels = listOf("第一章", "第二章"),
                     onImportConsumed = { consumed = true },
                     onPickCsv = { csv++ },
