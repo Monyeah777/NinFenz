@@ -209,11 +209,11 @@
       "accept": "Given 处于「从素材到可编辑首稿」场景；When 使用V1「多源合并、按章节生成、风格模板、失败续跑、来源标注」；Then 500 字≤3 分钟、≤5 击；断网可用",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::outlineFailureStillProducesDraft"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/MultiSourceDraftTest.kt::mergesSourcesInOrderWithHeadings",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::runMultiMergesSourcesIntoOneCapture"
       ],
       "missing": [
-        "**多源合并**（多文件合成一份首稿）：无，`zero-slice` 单文档入参",
-        "**按章节生成**：无（只有整篇一次起稿）",
+        "**按章节生成**：仍只有整篇一次起稿",
         "**风格模板**：`StyleTemplateStore` 只服务导出，不进起稿",
         "**失败续跑**：只有 `quick_again` 重置重来，无断点续跑"
       ],

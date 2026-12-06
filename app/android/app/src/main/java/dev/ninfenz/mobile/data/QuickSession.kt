@@ -51,6 +51,20 @@ class QuickSession(
     private val _state = MutableStateFlow<QuickState>(QuickState.Idle)
     val state: StateFlow<QuickState> = _state.asStateFlow()
 
+    /**
+     * A2 V1：多源合并起稿——每个来源一段（标题+正文）合成一份输入，再走同一流程。
+     * 没有非空来源时明确失败，不建空稿。
+     */
+    suspend fun runMulti(title: String, sources: List<MultiSourceDraft.Source>): QuickState {
+        val merged = MultiSourceDraft.merge(sources)
+        if (merged.isBlank()) {
+            val failed = QuickState.Failed("没有可合并的来源")
+            _state.value = failed
+            return failed
+        }
+        return run(title, merged)
+    }
+
     suspend fun run(title: String, text: String): QuickState {
         val effectiveTitle = title.ifBlank { QuickTitles.suggest(text) }
         var capturedId: String? = null

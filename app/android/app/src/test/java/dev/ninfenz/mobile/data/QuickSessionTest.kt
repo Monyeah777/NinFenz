@@ -191,6 +191,35 @@ class QuickSessionTest {
     }
 
     @Test
+    fun runMultiMergesSourcesIntoOneCapture() = runBlocking {
+        val bridge = QuickFakeBridge()
+        val session = QuickSession(store(bridge))
+        val state = session.runMulti(
+            "",
+            listOf(
+                MultiSourceDraft.Source("甲", "第一份素材"),
+                MultiSourceDraft.Source("乙", "第二份素材"),
+            )
+        )
+        assertTrue(state is QuickState.Done)
+        val create = bridge.payloads.first { it.first == "draft-create" }.second
+        val payload = create.toString()
+        assertTrue("合并稿应带来源标题：$payload", payload.contains("## 甲"))
+        assertTrue(payload.contains("第一份素材"))
+        assertTrue(payload.contains("## 乙"))
+        assertTrue(payload.contains("第二份素材"))
+    }
+
+    @Test
+    fun runMultiWithoutContentFailsClosed() = runBlocking {
+        val bridge = QuickFakeBridge()
+        val session = QuickSession(store(bridge))
+        val state = session.runMulti("", listOf(MultiSourceDraft.Source("空", "  ")))
+        assertTrue(state is QuickState.Failed)
+        assertTrue(bridge.payloads.none { it.first == "draft-create" })
+    }
+
+    @Test
     fun createFailureIsReported() = runBlocking {
         val session = QuickSession(store(QuickFakeBridge(failCreate = true)))
         val state = session.run("快速草稿", "素材第一段")

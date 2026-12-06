@@ -1813,6 +1813,10 @@
     <string name="quick_title">快速起稿</string>
     <string name="quick_hint">粘贴素材，直接生成可读稿；不联网。</string>
     <string name="quick_input">素材</string>
+    <string name="quick_multi">多源起稿</string>
+    <string name="quick_multi_hint">每份素材一段，合成一份首稿（不做语义合并）。</string>
+    <string name="quick_multi_source">来源 %1$d</string>
+    <string name="quick_multi_run">合并起稿</string>
     <string name="quick_run">生成</string>
     <string name="quick_running">生成中…</string>
     <string name="quick_done">已生成</string>

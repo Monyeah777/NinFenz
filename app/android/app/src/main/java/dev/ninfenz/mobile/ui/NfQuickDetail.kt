@@ -59,6 +59,14 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
             lastRunText = text
             job = scope.launch { session.run("", text) }
         },
+        onRunMulti = { sources ->
+            job = scope.launch {
+                session.runMulti(
+                    "",
+                    sources.map { (name, text) -> dev.ninfenz.mobile.data.MultiSourceDraft.Source(name, text) }
+                )
+            }
+        },
         onCancel = { job?.cancel() },
         onRetry = {
             if (lastRunText.isNotBlank()) {

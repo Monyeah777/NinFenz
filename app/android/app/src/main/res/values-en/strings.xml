@@ -1816,6 +1816,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quick_title">Quick draft</string>
     <string name="quick_hint">Paste material to produce a readable draft; offline.</string>
     <string name="quick_input">Material</string>
+    <string name="quick_multi">Multi-source draft</string>
+    <string name="quick_multi_hint">One block per source; merged into one first draft (no semantic merge).</string>
+    <string name="quick_multi_source">Source %1$d</string>
+    <string name="quick_multi_run">Merge and draft</string>
     <string name="quick_run">Generate</string>
     <string name="quick_running">Generating…</string>
     <string name="quick_done">Ready</string>

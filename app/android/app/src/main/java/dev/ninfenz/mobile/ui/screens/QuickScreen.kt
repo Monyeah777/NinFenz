@@ -70,9 +70,13 @@ fun QuickScreen(
     onOpenGraph: () -> Unit = {},
     onOpenModules: () -> Unit = {},
     onOpenAssets: () -> Unit = {},
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    onRunMulti: ((List<Pair<String, String>>) -> Unit)? = null,
 ) {
     var text by rememberSaveable { mutableStateOf("") }
+    var multiOpen by rememberSaveable { mutableStateOf(false) }
+    var multiA by rememberSaveable { mutableStateOf("") }
+    var multiB by rememberSaveable { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     // Paparazzi 快照测试没有真实 filesDir：拿不到就不启用剪贴板历史（不崩）。
@@ -187,6 +191,46 @@ fun QuickScreen(
                         enabled = text.isNotBlank() && state !is QuickState.Running,
                         modifier = Modifier.fillMaxWidth().height(48.dp)
                     ) { Text(stringResource(if (state is QuickState.Running) R.string.quick_running else R.string.quick_run)) }
+                    onRunMulti?.let { runMulti ->
+                        TextButton(
+                            onClick = { multiOpen = !multiOpen },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .testTag("quick_multi_toggle")
+                        ) { Text(stringResource(R.string.quick_multi)) }
+                        if (multiOpen) {
+                            Text(stringResource(R.string.quick_multi_hint), style = NfType.meta)
+                            OutlinedTextField(
+                                value = multiA,
+                                onValueChange = { multiA = it },
+                                label = { Text(stringResource(R.string.quick_multi_source, 1)) },
+                                modifier = Modifier.fillMaxWidth().testTag("quick_multi_a")
+                            )
+                            OutlinedTextField(
+                                value = multiB,
+                                onValueChange = { multiB = it },
+                                label = { Text(stringResource(R.string.quick_multi_source, 2)) },
+                                modifier = Modifier.fillMaxWidth().testTag("quick_multi_b")
+                            )
+                            TextButton(
+                                enabled = (multiA.isNotBlank() || multiB.isNotBlank()) &&
+                                    state !is QuickState.Running,
+                                onClick = {
+                                    runMulti(
+                                        listOfNotNull(
+                                            multiA.takeIf { it.isNotBlank() }?.let {
+                                                context.getString(R.string.quick_multi_source, 1) to it
+                                            },
+                                            multiB.takeIf { it.isNotBlank() }?.let {
+                                                context.getString(R.string.quick_multi_source, 2) to it
+                                            }
+                                        )
+                                    )
+                                },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .testTag("quick_multi_run")
+                            ) { Text(stringResource(R.string.quick_multi_run)) }
+                        }
+                    }
                     if (state is QuickState.Running) {
                         Text(
                             stringResource(phaseLabel(state.phase)),
