@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -87,10 +89,16 @@ fun RecipeScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var pendingDelete by remember { mutableStateOf<RecipeStore.Recipe?>(null) }
+    var projects by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.ProjectEntry>()) }
+    var showProjectPicker by remember { mutableStateOf(false) }
+    var fromProjectBusy by remember { mutableStateOf(false) }
 
     LaunchedEffect(filesDir, installedPacks) {
         if (installedPacks == null) {
             packs = withContext(Dispatchers.IO) { PackStore(filesDir).scan().packs }
+        }
+        projects = withContext(Dispatchers.IO) {
+            dev.ninfenz.mobile.data.LibraryStore(filesDir).loadProjects().projects
         }
     }
 
@@ -160,6 +168,39 @@ fun RecipeScreen(
         }
     }
 
+    /** A8 V1：产出预览——编译后按步列出「步 id:模块」，先看会怎么装配再决定用不用。 */
+    fun preview(r: RecipeStore.Recipe) {
+        scope.launch {
+            busyId = r.id
+            error = null
+            runCatching {
+                val refs = r.json["refs"] as? JsonObject
+                    ?: throw IllegalStateException(context.getString(R.string.recipe_compile_failed))
+                val packRef = refs["pack"] as? JsonObject
+                    ?: throw IllegalStateException(context.getString(R.string.recipe_compile_failed))
+                val packId = J.optString(packRef, "id").orEmpty()
+                val packVersion = J.optString(packRef, "version").orEmpty()
+                val pack = packs.firstOrNull { it.id == packId && it.version == packVersion }
+                    ?: throw IllegalStateException(context.getString(R.string.recipe_pack_missing, "$packId@$packVersion"))
+                val artifacts = withContext(Dispatchers.IO) { PackArtifactsLoader.load(pack.dir) }
+                val plan = compiler.compile(r.json, artifacts.graph, artifacts.spec)
+                val parsed = PlanModel.parse(plan)
+                val head = parsed.steps.take(4).joinToString(" → ") { step ->
+                    step.id + ":" + step.module.ifBlank { step.stage }
+                }
+                context.getString(
+                    R.string.recipe_preview_ok,
+                    parsed.schema,
+                    parsed.steps.size,
+                    parsed.slots.size,
+                    head.ifBlank { "—" }
+                )
+            }.onSuccess { report(r.id, it) }
+                .onFailure { error = it.message ?: it.javaClass.simpleName }
+            busyId = null
+        }
+    }
+
     fun compile(r: RecipeStore.Recipe) {
         scope.launch {
             busyId = r.id
@@ -194,6 +235,55 @@ fun RecipeScreen(
                     Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
                 }
                 error?.let { Notice(it, Tone.ERROR) }
+                TextButton(
+                    onClick = { showProjectPicker = true },
+                    enabled = !fromProjectBusy && projects.isNotEmpty(),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("recipe_from_project")
+                ) { Text(stringResource(R.string.recipe_from_project)) }
+                if (showProjectPicker) {
+                    AlertDialog(
+                        onDismissRequest = { showProjectPicker = false },
+                        title = { Text(stringResource(R.string.recipe_from_project_title)) },
+                        text = {
+                            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                                projects.take(12).forEach { entry ->
+                                    TextButton(
+                                        onClick = {
+                                            showProjectPicker = false
+                                            fromProjectBusy = true
+                                            scope.launch {
+                                                runCatching {
+                                                    val saved = factory.fromProject(
+                                                        project = entry.project,
+                                                        installedPacks = packs,
+                                                        title = entry.project.title.ifBlank { entry.project.id } + context.getString(R.string.recipe_project_title_suffix),
+                                                        form = "other",
+                                                        presets = listOf("longform")
+                                                    )
+                                                    store.save(saved)
+                                                }.onSuccess { saved ->
+                                                    recipes = store.list()
+                                                    notice = context.getString(R.string.recipe_from_project_done, saved.title)
+                                                    error = null
+                                                }.onFailure {
+                                                    error = it.message ?: it.javaClass.simpleName
+                                                }
+                                                fromProjectBusy = false
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                            .testTag("recipe_project_" + entry.project.id)
+                                    ) { Text(entry.project.title.ifBlank { entry.project.id }) }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showProjectPicker = false }) {
+                                Text(stringResource(R.string.action_close))
+                            }
+                        }
+                    )
+                }
                 Button(
                     enabled = busyId == null,
                     modifier = Modifier.heightIn(min = 48.dp),
@@ -248,6 +338,11 @@ fun RecipeScreen(
                                 enabled = busyId == null,
                                 onClick = { validate(recipe) }
                             ) { Text(stringResource(R.string.recipe_validate)) }
+                            TextButton(
+                                enabled = busyId == null,
+                                onClick = { preview(recipe) },
+                                modifier = Modifier.testTag("recipe_preview_" + recipe.id)
+                            ) { Text(stringResource(R.string.recipe_preview)) }
                             TextButton(
                                 enabled = busyId == null,
                                 onClick = { compile(recipe) }

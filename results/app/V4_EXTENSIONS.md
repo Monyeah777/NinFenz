@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 68 / bounded 31 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 69 / bounded 30 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@
 | A7 | V1 | bounded | 从样本提取；逐节风格；可读性提示；术语不一致提示 | Given 处于「成品更像“你”」场景；When 使用V1「从样本提取；逐节风格；可读性提示；术语不一致提示」；Then 术语一致；建议可忽略 | app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases, app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden, app/android/app/src/test/java/dev/ninfenz/mobile/data/PdfStyleExtractorTest.kt::extractsFromMinimalPdfFixture｜缺口：**逐节风格**：无（套用是全篇一次）；**文风档案归纳**：无（不含句长/人称/标点分布，只有用户手填条目） |
 | A7 | V2 | bounded | 约束解码；风格一致性评分；跨语言风格迁移 | Given 处于「成品更像“你”」场景；When 使用V2「约束解码；风格一致性评分；跨语言风格迁移」；Then 术语一致；建议可忽略 | app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::partialOverlapUsesJaccard, app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::identicalStylesScoreFullAndDisjointScoreZero｜缺口：**约束解码**：无（无 grammar/logit 约束，只有 prompt 里带禁词/术语）；**跨语言风格迁移**：无 |
 | A8 | MVP | code | 引用 Pack/Graph/Spec | Given 处于「把结构变成可复用配方」场景；When 使用MVP「引用 Pack/Graph/Spec」；Then 10 分钟建配方；可编译 | app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::buildProducesSchemaValidRecipe, app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile |
-| A8 | V1 | bounded | 可视化编辑；参数；预览；版本；从项目另存 | Given 处于「把结构变成可复用配方」场景；When 使用V1「可视化编辑；参数；预览；版本；从项目另存」；Then 10 分钟建配方；可编译 | app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeOverridesTest.kt::parseReadsWeightsAndParams, app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeOverridesTest.kt::weightsAreClamped, app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::rejectsInvalidOverrides｜缺口：**预览**：无产出预览（只有 validate/compile 结果与错误）；**从项目另存**：无（`RecipeFactory.fromPack` 只能从 Pack 造） |
+| A8 | V1 | code | 可视化编辑；参数；预览；版本；从项目另存 | Given 处于「把结构变成可复用配方」场景；When 使用V1「可视化编辑；参数；预览；版本；从项目另存」；Then 10 分钟建配方；可编译 | app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeFactoryTest.kt::fromProjectSavesRecipeReferencingSamePackAndDigests, app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeFactoryTest.kt::fromProjectRejectsDriftedPackDigests |
 | A8 | V2 | bounded | 配方归纳（从样例）；正交组合；编译期兼容检查 | Given 处于「把结构变成可复用配方」场景；When 使用V2「配方归纳（从样例）；正交组合；编译期兼容检查」；Then 10 分钟建配方；可编译 | app/tests/test_hardtech_wave0.py::test_template_and_schema_induction, app/tests/test_hardtech_wave0.py::test_compose_isolation_and_fusion, app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile｜缺口：**配方归纳**：不能从「项目/样例」归纳出 recipe（只到 spec/template）；**正交组合**：module `compose` 可组合，但 recipe 层面无正交组合/去重 |
 | A9 | MVP | done | 自动版本/命名/恢复 | Given 处于「敢改、能回」场景；When 使用MVP「自动版本/命名/恢复」；Then 任意两版可 diff；恢复不丢当前 | draft_diff |
 | A9 | V1 | code | 块级 diff；并排对比；分支；版本备注 | Given 处于「敢改、能回」场景；When 使用V1「块级 diff；并排对比；分支；版本备注」；Then 任意两版可 diff；恢复不丢当前 | app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorBranchTest.kt::branchCreatesIndependentDraftWithLineage, app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::branchButtonCallsBackWithVersionId, app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionLabelTest.kt::renamePersistsAndClearsBackToDefault |

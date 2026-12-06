@@ -2150,6 +2150,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_section_stale_hint">%1$d downstream section(s) keep the last result; recheck them after this edit</string>
 
     <string name="assembly_section_result">Recomputed result</string>
+    <string name="recipe_from_project">Save from project</string>
+    <string name="recipe_project_title_suffix"> · recipe</string>
+    <string name="recipe_from_project_title">Pick a project</string>
+    <string name="recipe_from_project_done">Recipe saved from project: %1$s</string>
     <string name="recipe_title">Recipes</string>
     <string name="recipe_new">New recipe</string>
     <string name="recipe_edit">Edit recipe</string>
@@ -2174,6 +2178,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="recipe_spec_line">Spec %1$s</string>
     <string name="recipe_save">Save</string>
     <string name="recipe_validate">Validate</string>
+    <string name="recipe_preview">Preview</string>
+    <string name="recipe_preview_ok">Preview: %1$s · %2$d step(s) · %3$d slot(s) (%4$s)</string>
     <string name="recipe_compile">Try compile</string>
     <string name="recipe_validate_ok">Validation passed</string>
     <string name="recipe_validate_failed">Validation failed: %1$d issue(s)</string>

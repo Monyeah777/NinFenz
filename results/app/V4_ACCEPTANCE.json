@@ -529,20 +529,16 @@
     {
       "id": "A8",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "可视化编辑；参数；预览；版本；从项目另存",
       "accept": "Given 处于「把结构变成可复用配方」场景；When 使用V1「可视化编辑；参数；预览；版本；从项目另存」；Then 10 分钟建配方；可编译",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeOverridesTest.kt::parseReadsWeightsAndParams",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeOverridesTest.kt::weightsAreClamped",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::rejectsInvalidOverrides"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeFactoryTest.kt::fromProjectSavesRecipeReferencingSamePackAndDigests",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeFactoryTest.kt::fromProjectRejectsDriftedPackDigests"
       ],
-      "missing": [
-        "**预览**：无产出预览（只有 validate/compile 结果与错误）",
-        "**从项目另存**：无（`RecipeFactory.fromPack` 只能从 Pack 造）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2044,8 +2040,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 68,
-    "bounded": 31,
+    "code": 69,
+    "bounded": 30,
     "todo": 0,
     "author": 0,
     "out": 0,

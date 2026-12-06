@@ -101,4 +101,60 @@ class RecipeFactoryTest {
         }
         assertTrue(failed.isFailure)
     }
+
+    private fun project(graphDigest: String = CANONICAL_DIGEST, specDigest: String = CANONICAL_DIGEST) =
+        dev.ninfenz.mobile.model.Project(
+            id = "p1",
+            title = "演示项目",
+            refs = dev.ninfenz.mobile.model.ProjectRefs(
+                basePackId = "demo-pack",
+                basePackVersion = "1.0.0",
+                basePackTree = "a".repeat(64),
+                protocolId = "proto",
+                protocolDigest = CANONICAL_DIGEST,
+                graphDigest = graphDigest,
+                specDigest = specDigest,
+                assemblyDigest = null,
+            ),
+            status = dev.ninfenz.mobile.model.ProjectStatus.AUTHORING,
+            review = dev.ninfenz.mobile.model.ProjectReview("pending", null, null, null),
+            historyCount = 0,
+        )
+
+    @Test
+    fun fromProjectSavesRecipeReferencingSamePackAndDigests() = runBlocking {
+        val bridge = RecipeCanonicalBridge()
+        val dir = packDir()
+        val json = RecipeFactory(bridge).fromProject(
+            project = project(),
+            installedPacks = listOf(pack(dir)),
+            title = "项目配方",
+            form = "other",
+            presets = listOf("longform")
+        )
+        assertEquals("nf-recipe/1", json["schema"]!!.jsonPrimitive.content)
+        val refs = json["refs"]!!.jsonObject
+        assertEquals("demo-pack", refs["pack"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+        assertEquals("graph-demo", refs["graph"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+        assertEquals(CANONICAL_DIGEST, refs["graph"]!!.jsonObject["digest"]!!.jsonPrimitive.content)
+        assertEquals(CANONICAL_DIGEST, refs["spec"]!!.jsonObject["digest"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun fromProjectRejectsDriftedPackDigests() = runBlocking {
+        val bridge = RecipeCanonicalBridge()
+        val dir = packDir()
+        val failed = runCatching {
+            RecipeFactory(bridge).fromProject(
+                project = project(graphDigest = "d".repeat(64)),
+                installedPacks = listOf(pack(dir)),
+                title = "漂移配方",
+                form = "other",
+                presets = listOf("longform")
+            )
+        }.exceptionOrNull()
+        assertTrue("Pack 更新过必须拒绝另存：${failed?.message}", failed != null)
+        assertTrue(failed!!.message.orEmpty().contains("已变化"))
+    }
+
 }

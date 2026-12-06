@@ -385,11 +385,13 @@
       "story": "把结构变成可复用配方",
       "data": "recipe/pack",
       "evidence": [
-        "app/core/src/ops/recipe.rs",
-        "app/tests/test_v3_contracts.py",
-        "app/core/src/template.rs",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipeFactory.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/RecipeScreen.kt",
         "app/core/src/compose.rs",
-        "app/tests/test_hardtech_wave0.py"
+        "app/core/src/ops/recipe.rs",
+        "app/core/src/template.rs",
+        "app/tests/test_hardtech_wave0.py",
+        "app/tests/test_v3_contracts.py"
       ],
       "levels": {
         "MVP": {
@@ -404,19 +406,15 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "可视化编辑；参数；预览；版本；从项目另存",
           "accept": "Given 处于「把结构变成可复用配方」场景；When 使用V1「可视化编辑；参数；预览；版本；从项目另存」；Then 10 分钟建配方；可编译",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeOverridesTest.kt::parseReadsWeightsAndParams",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeOverridesTest.kt::weightsAreClamped",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::rejectsInvalidOverrides"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeFactoryTest.kt::fromProjectSavesRecipeReferencingSamePackAndDigests",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeFactoryTest.kt::fromProjectRejectsDriftedPackDigests"
           ],
-          "missing": [
-            "**预览**：无产出预览（只有 validate/compile 结果与错误）",
-            "**从项目另存**：无（`RecipeFactory.fromPack` 只能从 Pack 造）"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "bounded",

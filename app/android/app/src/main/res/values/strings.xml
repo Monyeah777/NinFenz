@@ -2147,6 +2147,10 @@
     <string name="assembly_section_stale_hint">其余 %1$d 节沿用上次结果；改动下游建议复验</string>
 
     <string name="assembly_section_result">重算结果</string>
+    <string name="recipe_from_project">从项目另存</string>
+    <string name="recipe_project_title_suffix"> · 配方</string>
+    <string name="recipe_from_project_title">选择项目</string>
+    <string name="recipe_from_project_done">已从项目另存配方：%1$s</string>
     <string name="recipe_title">配方</string>
     <string name="recipe_new">新建配方</string>
     <string name="recipe_edit">编辑配方</string>
@@ -2171,6 +2175,8 @@
     <string name="recipe_spec_line">Spec %1$s</string>
     <string name="recipe_save">保存</string>
     <string name="recipe_validate">校验</string>
+    <string name="recipe_preview">预览</string>
+    <string name="recipe_preview_ok">预览：%1$s · %2$d 步 · %3$d 槽（%4$s）</string>
     <string name="recipe_compile">试编译</string>
     <string name="recipe_validate_ok">校验通过</string>
     <string name="recipe_validate_failed">校验未通过：%1$d 个问题</string>
