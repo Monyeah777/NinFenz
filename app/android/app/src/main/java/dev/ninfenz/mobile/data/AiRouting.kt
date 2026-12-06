@@ -28,8 +28,13 @@ data class AiModel(
     val endpoint: String,
     val model: String,
     val apiKey: String = "",
-    val temperature: Int = 7
+    val temperature: Int = 7,
+    /** B8 Pareto 画像：可空；三者都空时不参与 Pareto（保持池顺序回退）。 */
+    val quality: Double? = null,
+    val costPer1k: Double? = null,
+    val latencyMs: Int? = null,
 ) {
+    val hasProfile: Boolean get() = quality != null
     val isConfigured: Boolean get() = endpoint.isNotBlank() && model.isNotBlank()
 
     /** 显示名：用户没起名就用模型名，不拼中文、不猜。 */
@@ -176,7 +181,10 @@ class AiStore(private val prefs: SharedPreferences) {
                 endpoint = endpoint,
                 model = model,
                 apiKey = obj.field("api_key").orEmpty(),
-                temperature = obj.field("temperature")?.toIntOrNull()?.coerceIn(0, 20) ?: 7
+                temperature = obj.field("temperature")?.toIntOrNull()?.coerceIn(0, 20) ?: 7,
+                quality = obj.field("quality")?.toDoubleOrNull(),
+                costPer1k = obj.field("cost_per_1k")?.toDoubleOrNull(),
+                latencyMs = obj.field("latency_ms")?.toIntOrNull(),
             )
         }.take(MAX_MODELS)
     }.getOrElse { emptyList() }
@@ -193,6 +201,9 @@ class AiStore(private val prefs: SharedPreferences) {
                 put("model", m.model)
                 put("api_key", m.apiKey)
                 put("temperature", m.temperature.coerceIn(0, 20))
+                m.quality?.let { put("quality", it) }
+                m.costPer1k?.let { put("cost_per_1k", it) }
+                m.latencyMs?.let { put("latency_ms", it) }
             })
         }
     }.toString()

@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 76 / bounded 23 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 77 / bounded 22 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -66,7 +66,7 @@
 | B7 | V2 | code | 风格指纹；术语一致性；LLM 评审 | Given 处于「成品更好」场景；When 使用V2「风格指纹；术语一致性；LLM 评审」；Then 建议可忽略；不阻断导出 | app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::computesSentenceAndPunctuationStats, app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::detectsPersonAndConnectors, app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview, app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases |
 | B8 | MVP | done | 模型注册/超时 | Given 处于「成本可控」场景；When 使用MVP「模型注册/超时」；Then 超预算暂停；回退可用 | budget_check |
 | B8 | V1 | code | 预算；失败回退；成本显示；任务画像 | Given 处于「成本可控」场景；When 使用V1「预算；失败回退；成本显示；任务画像」；Then 超预算暂停；回退可用 | app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure, app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::pausedWhenDailyBudgetAlreadyUsedWithoutCalling, app/android/app/src/test/java/dev/ninfenz/mobile/data/AiBudgetLedgerTest.kt::rollsOverOnNextLocalDay |
-| B8 | V2 | bounded | 成本-质量 Pareto 自适应 | Given 处于「成本可控」场景；When 使用V2「成本-质量 Pareto 自适应」；Then 超预算暂停；回退可用 | app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::picksBestQualityWithinBudget, app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::deterministicTieBreak｜缺口：**未接线**：`ModelPareto` 全仓无调用点，`AiRouter.candidates` 仍按池顺序；**无自适应**：无历史反馈/学习（注释自认学习型未做），是规则版 Pareto |
+| B8 | V2 | code | 成本-质量 Pareto 自适应 | Given 处于「成本可控」场景；When 使用V2「成本-质量 Pareto 自适应」；Then 超预算暂停；回退可用 | app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::picksBestQualityWithinBudget, app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterParetoTest.kt::fallbackOrderFollowsQualityThenCostThenLatency |
 | B9 | MVP | code | job 列表 | Given 处于「进度可见」场景；When 使用MVP「job 列表」；Then 杀进程可恢复 | app/android/app/src/test/java/dev/ninfenz/mobile/data/JobStoreTest.kt::saveListUpdateAndDelete, app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsJobStatesAndErrors |
 | B9 | V1 | code | 暂停/重试/产物；失败隔离；断点 | Given 处于「进度可见」场景；When 使用V1「暂停/重试/产物；失败隔离；断点」；Then 杀进程可恢复 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::pausedJobCanBeReset, app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsArtifactCountWhenJobHasArtifacts, app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneResumeTest.kt::partialDoneShowsResumeWithCounts |
 | B9 | V2 | code | 事件溯源时间轴；回放 | Given 处于「进度可见」场景；When 使用V2「事件溯源时间轴；回放」；Then 杀进程可恢复 | app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState, app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::artifactsAreOrderedAndDeduped, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::runnerRecordsEventStreamForEachJob, app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay |

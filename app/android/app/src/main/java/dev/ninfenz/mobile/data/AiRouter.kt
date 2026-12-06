@@ -53,10 +53,32 @@ class AiRouter(
         return models.firstOrNull { it.id == id } ?: models.firstOrNull()
     }
 
-    /** 实际调用顺序：主模型在前，其余按池顺序回退。 */
+    /**
+     * 实际调用顺序：主模型（任务路由）在前；其余回退若带 Pareto 画像，则按质量→成本→延迟排序，
+     * 没画像就保持池顺序（不改变既有行为）。
+     */
     fun candidates(task: AiTask): List<AiModel> {
         val first = primary(task) ?: return emptyList()
-        return listOf(first) + models.filter { it.id != first.id }
+        val rest = models.filter { it.id != first.id }
+        if (rest.none { it.hasProfile }) return listOf(first) + rest
+        val profiles = rest.map { model ->
+            ModelProfile(
+                id = model.id,
+                quality = model.quality ?: 0.0,
+                costPer1k = model.costPer1k ?: 0.0,
+                latencyMs = model.latencyMs ?: 0,
+            )
+        }
+        val decision = ModelPareto.choose(
+            models = profiles,
+            budgetPer1k = Double.MAX_VALUE,
+            maxLatencyMs = null,
+            minQuality = 0.0,
+        ) ?: return listOf(first) + rest
+        val ordered = (listOf(decision.modelId) + decision.fallback).mapNotNull { id ->
+            rest.firstOrNull { it.id == id }
+        }
+        return listOf(first) + ordered.ifEmpty { rest }
     }
 
     suspend fun send(task: AiTask, messages: List<AiMessage>): AiChatOutcome {
