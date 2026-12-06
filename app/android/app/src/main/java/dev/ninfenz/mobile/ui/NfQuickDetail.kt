@@ -38,6 +38,12 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
         )
     }
     val state by session.state.collectAsState()
+    var styles by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.StyleProfile>()) }
+    LaunchedEffect(host.context.filesDir) {
+        styles = withContext(Dispatchers.IO) {
+            dev.ninfenz.mobile.data.StyleStore(host.context.filesDir).list()
+        }
+    }
     val scope = rememberCoroutineScope()
     val library = remember { DraftCatalog(host.context.filesDir) }
     val prefs = remember { AppPrefs(host.context) }
@@ -66,6 +72,11 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
                     sources.map { (name, text) -> dev.ninfenz.mobile.data.MultiSourceDraft.Source(name, text) }
                 )
             }
+        },
+        styles = styles,
+        onRunWithStyle = { text, style ->
+            lastRunText = text
+            job = scope.launch { session.run("", text, style) }
         },
         onRunChapters = { sources ->
             job = scope.launch {

@@ -95,18 +95,17 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "多源合并、按章节生成、风格模板、失败续跑、来源标注",
           "accept": "Given 处于「从素材到可编辑首稿」场景；When 使用V1「多源合并、按章节生成、风格模板、失败续跑、来源标注」；Then 500 字≤3 分钟、≤5 击；断网可用",
           "probes": [],
           "tests": [
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::styleTemplateIsAppliedAtDrafting",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::retryAssembleResumesWithoutNewCapture",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::runChaptersContinuesPastFailures",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::runMultiMergesSourcesIntoOneCapture"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::runMultiMergesSourcesIntoOneCapture",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::runChaptersContinuesPastFailures"
           ],
-          "missing": [
-            "**风格模板进起稿**：`StyleTemplateStore` 仍只服务导出，起稿不套用"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "bounded",

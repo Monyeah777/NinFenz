@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -74,9 +75,13 @@ fun QuickScreen(
     onRunMulti: ((List<Pair<String, String>>) -> Unit)? = null,
     onRetryAssemble: (() -> Unit)? = null,
     onRunChapters: ((List<Pair<String, String>>) -> Unit)? = null,
+    styles: List<dev.ninfenz.mobile.data.StyleProfile> = emptyList(),
+    onRunWithStyle: ((String, dev.ninfenz.mobile.data.StyleProfile?) -> Unit)? = null,
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     var multiOpen by rememberSaveable { mutableStateOf(false) }
+    var styleId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedStyle = styles.firstOrNull { it.id == styleId }
     var multiA by rememberSaveable { mutableStateOf("") }
     var multiB by rememberSaveable { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
@@ -188,8 +193,31 @@ fun QuickScreen(
                             }
                         }
                     }
+                    if (styles.isNotEmpty() && onRunWithStyle != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                        ) {
+                            FilterChip(
+                                selected = styleId == null,
+                                onClick = { styleId = null },
+                                label = { Text(stringResource(R.string.quick_style_none)) },
+                                modifier = Modifier.testTag("quick_style_none")
+                            )
+                            styles.take(3).forEach { style ->
+                                FilterChip(
+                                    selected = styleId == style.id,
+                                    onClick = { styleId = style.id },
+                                    label = { Text(style.name.ifBlank { style.id }, maxLines = 1) },
+                                    modifier = Modifier.testTag("quick_style_" + style.id)
+                                )
+                            }
+                        }
+                    }
                     Button(
-                        onClick = { onRun(text) },
+                        onClick = {
+                            if (onRunWithStyle != null) onRunWithStyle(text, selectedStyle) else onRun(text)
+                        },
                         enabled = text.isNotBlank() && state !is QuickState.Running,
                         modifier = Modifier.fillMaxWidth().height(48.dp)
                     ) { Text(stringResource(if (state is QuickState.Running) R.string.quick_running else R.string.quick_run)) }

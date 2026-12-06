@@ -55,14 +55,18 @@ class QuickSession(
      * A2 V1：多源合并起稿——每个来源一段（标题+正文）合成一份输入，再走同一流程。
      * 没有非空来源时明确失败，不建空稿。
      */
-    suspend fun runMulti(title: String, sources: List<MultiSourceDraft.Source>): QuickState {
+    suspend fun runMulti(
+        title: String,
+        sources: List<MultiSourceDraft.Source>,
+        style: StyleProfile? = null,
+    ): QuickState {
         val merged = MultiSourceDraft.merge(sources)
         if (merged.isBlank()) {
             val failed = QuickState.Failed("没有可合并的来源")
             _state.value = failed
             return failed
         }
-        return run(title, merged)
+        return run(title, merged, style)
     }
 
     /**
@@ -95,13 +99,17 @@ class QuickSession(
     /** A2 V1：按章节分别起稿（每章一份草稿，互不拖累；失败章节记录原因，继续下一章）。 */
     data class Chaptered(val draftIds: List<String>, val failed: Int, val firstError: String?)
 
-    suspend fun runChapters(title: String, chapters: List<MultiSourceDraft.Source>): Chaptered {
+    suspend fun runChapters(
+        title: String,
+        chapters: List<MultiSourceDraft.Source>,
+        style: StyleProfile? = null,
+    ): Chaptered {
         val ids = mutableListOf<String>()
         var failed = 0
         var firstError: String? = null
         chapters.filter { it.text.isNotBlank() }.forEachIndexed { index, chapter ->
             val name = chapter.name.trim().ifBlank { (index + 1).toString() }
-            val state = run(title + " · " + name, chapter.text)
+            val state = run(title + " · " + name, chapter.text, style)
             when (state) {
                 is QuickState.Done -> ids += state.draft.textOrNull("id").orEmpty()
                 is QuickState.Failed -> {
@@ -114,7 +122,7 @@ class QuickSession(
         return Chaptered(ids, failed, firstError)
     }
 
-    suspend fun run(title: String, text: String): QuickState {
+    suspend fun run(title: String, text: String, style: StyleProfile? = null): QuickState {
         val effectiveTitle = title.ifBlank { QuickTitles.suggest(text) }
         var capturedId: String? = null
         _state.value = QuickState.Running(QuickPhase.CAPTURE)
@@ -134,7 +142,22 @@ class QuickSession(
                 created = attachProject(created, projectId)
             }
             _state.value = QuickState.Running(QuickPhase.OUTLINE)
-            val withOutline = applySuggestedOutline(created)
+            var withOutline = applySuggestedOutline(created)
+            // A2 V1：风格模板进起稿——套用规则（禁词/术语），有改动才重算 digest 并落盘。
+            if (style != null) {
+                val result = StyleApplier.apply(blockListOf(withOutline), style)
+                if (result.changed) {
+                    val updated = JsonObject(withOutline.toMutableMap().apply {
+                        this["blocks"] = JsonArray(result.blocks)
+                    })
+                    val digest = store.recomputeDigest(updated)
+                    val withDigest = JsonObject(updated.toMutableMap().apply {
+                        if (digest != null) this["digest"] = JsonPrimitive(digest)
+                    })
+                    store.save(withDigest)
+                    withOutline = withDigest
+                }
+            }
             _state.value = QuickState.Running(QuickPhase.ASSEMBLE)
             val markdown = runCatching { store.assemble(withOutline) }
                 .map { it["markdown"]?.jsonPrimitive?.content.orEmpty() }

@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -51,6 +52,7 @@ private class QuickFakeBridge(
             "outline-apply" -> CoreResponse.ok(
                 payload["draft"]!!.jsonObject.withOutline(payload["outline"]!!)
             )
+            "canonical" -> CoreResponse.ok(buildJsonObject { put("digest", "c".repeat(64)) })
             "quick-assemble" -> if (failAssemble) {
                 CoreResponse.failure("NF-ASM-002", "装配失败", "fix")
             } else {
@@ -188,6 +190,20 @@ class QuickSessionTest {
         state as QuickState.Failed
         assertEquals("要重试的素材", state.input)
         assertNull(state.draftId)
+    }
+
+    @Test
+    fun styleTemplateIsAppliedAtDrafting() = runBlocking {
+        val bridge = QuickFakeBridge()
+        val store = store(bridge)
+        val session = QuickSession(store)
+        val style = StyleProfile(id = "s_quick", name = "去口头词", banned = listOf("素材"))
+        val state = session.run("风格稿", "素材第一段", style)
+        assertTrue(state is QuickState.Done)
+        val saved = store.load("d_quick")!!
+        val text = saved["blocks"]!!.jsonArray.first().jsonObject["text"]!!.jsonPrimitive.content
+        assertFalse("禁词应被起稿阶段套用：$text", text.contains("素材"))
+        assertTrue(text.contains("第一段"))
     }
 
     @Test
