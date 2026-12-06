@@ -70,6 +70,8 @@ internal fun QualityPane(
     reviewNote: String? = null,
     onReview: (() -> Unit)? = null,
     onInduce: ((name: String, sample: String) -> Unit)? = null,
+    score: dev.ninfenz.mobile.data.QualityScore.Result? = null,
+    argument: dev.ninfenz.mobile.data.ArgumentGraph.Graph? = null,
 ) {
     var styleMenu by remember { mutableStateOf(false) }
     var name by remember(selected) { mutableStateOf(selected?.name.orEmpty()) }
@@ -220,6 +222,40 @@ internal fun QualityPane(
                     color = MaterialTheme.colorScheme.error
                 )
             }
+        }
+        score?.let { result ->
+            Text(
+                stringResource(R.string.quality_score, result.score),
+                style = NfType.itemTitle,
+                color = if (result.score >= 80) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("quality_score")
+            )
+            result.components.forEach { component ->
+                Text(
+                    stringResource(
+                        R.string.quality_score_component,
+                        component.label,
+                        component.delta,
+                        component.reason
+                    ),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        argument?.let { graph ->
+            Text(
+                stringResource(
+                    R.string.quality_argument_graph,
+                    graph.claims.size,
+                    graph.evidenceCount,
+                    graph.orphans
+                ),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("quality_argument_graph")
+            )
         }
         if (issues.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {

@@ -124,9 +124,11 @@
       "story": "先结构后正文",
       "data": "spec sections",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/ArgumentGraph.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/ChapterTemplates.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/OutlineSolver.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/OutlinePane.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/QualityPane.kt",
         "app/core/src/ops/production.rs"
       ],
       "levels": {
@@ -156,19 +158,16 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "约束求解大纲；论证图；节奏分析；可解释评分",
           "accept": "Given 处于「先结构后正文」场景；When 使用V2「约束求解大纲；论证图；节奏分析；可解释评分」；Then 10 章拖拽不乱；一键应用建议",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/A3OutlineSolverTest.kt::respectsMaxSectionsAndChars",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/A3OutlineSolverTest.kt::deterministic"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/ArgumentGraphTest.kt::linksEvidenceToPrecedingHeading",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/ArgumentGraphTest.kt::unevenSentencesScoreLowerThanEvenOnes",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/ArgumentGraphTest.kt::deductionsAreItemizedAndCapped"
           ],
-          "missing": [
-            "**论证图**：无（grep `论证` 仅命中文案）",
-            "**节奏分析**：无",
-            "**可解释评分**：无评分（`quality-lite` 只给 issues+counts，无 score）"
-          ]
+          "missing": []
         }
       }
     },

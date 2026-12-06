@@ -2095,6 +2095,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="outline_apply_style">Apply style to this section</string>
     <string name="outline_style_applied">Style applied to this section: %1$d block(s) changed</string>
     <string name="outline_style_no_profile">Pick or create a style profile first</string>
+    <string name="quality_argument_graph">Argument graph: %1$d claim(s) · %2$d evidence · %3$d orphan(s)</string>
+    <string name="quality_score">Explainable score: %1$d / 100</string>
+    <string name="quality_score_component">· %1$s %2$d: %3$s</string>
     <string name="quality_induce">Induce style from sample</string>
     <string name="quality_induce_hint">Paste a sample you like: only sentence-length ceiling and person are induced; tone/banned terms stay yours.</string>
     <string name="quality_induce_name">Profile name</string>

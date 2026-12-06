@@ -2092,6 +2092,9 @@
     <string name="outline_apply_style">套用风格到本节</string>
     <string name="outline_style_applied">本节已套用风格：改动 %1$d 块</string>
     <string name="outline_style_no_profile">先选或新建一个风格档案</string>
+    <string name="quality_argument_graph">论证图：%1$d 个主张 · %2$d 条论据 · 悬空 %3$d</string>
+    <string name="quality_score">可解释评分：%1$d / 100</string>
+    <string name="quality_score_component">· %1$s %2$d：%3$s</string>
     <string name="quality_induce">从样本归纳文风</string>
     <string name="quality_induce_hint">粘贴一段你满意的小样：只归纳句长上限与人称，语气/禁词仍由你填。</string>
     <string name="quality_induce_name">档案名</string>

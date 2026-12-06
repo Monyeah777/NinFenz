@@ -275,20 +275,17 @@
     {
       "id": "A3",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "约束求解大纲；论证图；节奏分析；可解释评分",
       "accept": "Given 处于「先结构后正文」场景；When 使用V2「约束求解大纲；论证图；节奏分析；可解释评分」；Then 10 章拖拽不乱；一键应用建议",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/A3OutlineSolverTest.kt::respectsMaxSectionsAndChars",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/A3OutlineSolverTest.kt::deterministic"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ArgumentGraphTest.kt::linksEvidenceToPrecedingHeading",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ArgumentGraphTest.kt::unevenSentencesScoreLowerThanEvenOnes",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ArgumentGraphTest.kt::deductionsAreItemizedAndCapped"
       ],
-      "missing": [
-        "**论证图**：无（grep `论证` 仅命中文案）",
-        "**节奏分析**：无",
-        "**可解释评分**：无评分（`quality-lite` 只给 issues+counts，无 score）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2012,8 +2009,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 79,
-    "bounded": 20,
+    "code": 80,
+    "bounded": 19,
     "todo": 0,
     "author": 0,
     "out": 0,

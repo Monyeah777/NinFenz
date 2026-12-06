@@ -1241,9 +1241,21 @@ internal fun NfEditorDetail(
                 )
             },
             qualityPane = {
+                val qualityScore = remember(current.blocks, qualityIssues, outlineAnalysis) {
+                    dev.ninfenz.mobile.data.QualityScore.compute(
+                        issues = qualityIssues,
+                        blocks = current.blocks,
+                        coverageMissing = outlineAnalysis?.coverage?.writtenFlags?.count { !it }
+                    )
+                }
+                val argumentGraph = remember(current.blocks) {
+                    dev.ninfenz.mobile.data.ArgumentGraph.build(current.blocks)
+                }
                 QualityPane(
                     styles = styles,
                     fingerprint = styleFingerprint,
+                    score = qualityScore,
+                    argument = argumentGraph,
                     onInduce = { name, sample ->
                         val induced = dev.ninfenz.mobile.data.StyleInduction.induce(
                             sample = sample,
