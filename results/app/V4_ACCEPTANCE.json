@@ -155,12 +155,13 @@
       "accept": "Given 处于「灵感/素材随手存，不丢」场景；When 使用V1「剪贴板历史、网页剪藏、批量导入、来源标签、重复提示」；Then 3 秒开始；杀进程不丢；离线可存",
       "probes": [],
       "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ClipboardHistoryStoreTest.kt::recordsNewestFirstAndDeduplicates",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ImportHistoryStoreTest.kt::duplicateDigestUpdatesInsteadOfAppending",
         "app/android/app/src/test/java/dev/ninfenz/mobile/model/ImportBatchTest.kt::retryCanReturnFailedIndices",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ImportHistoryStoreTest.kt::duplicateDigestUpdatesInsteadOfAppending"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/share/SharePayloadParserTest.kt::sendWithTextOnlyMakesOneItem"
       ],
       "missing": [
-        "**剪贴板历史**：全仓无 ClipboardHistory/剪贴板历史实现（只有单次粘贴）",
-        "**网页剪藏**：只有本地 `.html` 文件导入（`HtmlImporter`），无浏览器分享/URL 抓取，且 core `import` 对 html 显式 fail-closed"
+        "网页 URL 抓取不做（离线优先；网页内容经系统分享/剪贴板进入 Inbox，已可用）"
       ],
       "problems": []
     },

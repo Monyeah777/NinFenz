@@ -25,11 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.ClipboardHistoryStore
 import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.QuickCards
 import dev.ninfenz.mobile.data.QuickState
@@ -68,6 +70,9 @@ fun QuickScreen(
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    val clipStore = remember { ClipboardHistoryStore(context.filesDir) }
+    var clipHistory by remember { mutableStateOf(clipStore.load()) }
     val inputFocus = remember { FocusRequester() }
     NfScaffold(
         title = stringResource(R.string.quick_title),
@@ -144,10 +149,29 @@ fun QuickScreen(
                     )
                     TextButton(
                         onClick = {
-                            clipboard.getText()?.text?.let { text = it }
+                            clipboard.getText()?.text?.let {
+                                text = it
+                                clipHistory = clipStore.record(it)
+                            }
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .testTag("quick_paste")
                     ) { Text(stringResource(R.string.quick_paste)) }
+                    if (clipHistory.isNotEmpty()) {
+                        Text(stringResource(R.string.quick_clip_history), style = NfType.meta)
+                        clipHistory.take(3).forEachIndexed { index, entry ->
+                            TextButton(
+                                onClick = { text = entry.text },
+                                modifier = Modifier.fillMaxWidth().testTag("quick_clip_$index")
+                            ) {
+                                Text(
+                                    entry.text.replace('\n', ' ').take(40),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
                     Button(
                         onClick = { onRun(text) },
                         enabled = text.isNotBlank() && state !is QuickState.Running,
