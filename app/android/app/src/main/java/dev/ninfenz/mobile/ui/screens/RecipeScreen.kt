@@ -35,6 +35,7 @@ import dev.ninfenz.mobile.data.PackEntry
 import dev.ninfenz.mobile.data.PackStore
 import dev.ninfenz.mobile.data.RecipeCompiler
 import dev.ninfenz.mobile.data.RecipeFactory
+import dev.ninfenz.mobile.data.RecipePreflight
 import dev.ninfenz.mobile.data.RecipeStore
 import dev.ninfenz.mobile.data.PackArtifactsLoader
 import dev.ninfenz.mobile.model.PlanModel
@@ -157,14 +158,28 @@ fun RecipeScreen(
                         val message = J.optString(issue, "message").orEmpty()
                         "· $path $message"
                     }
+                    val preflight = RecipePreflight.check(
+                        r.json,
+                        packs,
+                        runCatching { dev.ninfenz.mobile.core.Core.bridge }.getOrNull()
+                    )
+                    val failedRefs = preflight.filter { !it.ok }
+                    val preflightText = if (failedRefs.isEmpty()) {
+                        context.getString(R.string.recipe_preflight_ok)
+                    } else {
+                        context.getString(R.string.recipe_preflight_failed, failedRefs.size) +
+                            "\n" + failedRefs.take(4).joinToString("\n") { row ->
+                                "· " + row.detail + (row.fix?.let { "（" + it + "）" } ?: "")
+                            }
+                    }
                     report(
                         r.id,
-                        if (verdict == "pass" || verdict == "warn") {
+                        (if (verdict == "pass" || verdict == "warn") {
                             context.getString(R.string.recipe_validate_ok)
                         } else {
                             context.getString(R.string.recipe_validate_failed, lines.size) +
                                 "\n" + lines.take(3).joinToString("\n")
-                        }
+                        }) + "\n" + preflightText
                     )
                 }
                 .onFailure { error = it.message ?: it.javaClass.simpleName }

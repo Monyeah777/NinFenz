@@ -2292,6 +2292,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="recipe_preview_ok">Preview: %1$s · %2$d step(s) · %3$d slot(s) (%4$s)</string>
     <string name="recipe_compile">Try compile</string>
     <string name="recipe_validate_ok">Validation passed</string>
+    <string name="recipe_preflight_ok">Reference preflight passed</string>
+    <string name="recipe_preflight_failed">Reference preflight failed on %1$d item(s):</string>
     <string name="recipe_validate_failed">Validation failed: %1$d issue(s)</string>
     <string name="recipe_compile_ok">Compiled: %1$d steps / %2$d slots</string>
     <string name="recipe_compile_failed">Compile failed</string>

@@ -126,7 +126,7 @@ class RecipeScreenTest {
         compose.onNodeWithText("Pack demo-pack@1.0.0 · Graph graph-demo").assertIsDisplayed()
         compose.onNodeWithText("校验").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("校验通过").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("校验通过", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
