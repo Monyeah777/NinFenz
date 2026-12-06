@@ -174,10 +174,11 @@
       "accept": "Given 处于「灵感/素材随手存，不丢」场景；When 使用V2「布局感知 PDF/OCR 双通道；自动聚类/来源图谱；离线队列」；Then 3 秒开始；杀进程不丢；离线可存",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetClustersTest.kt::similarAssetsGroupAndUnrelatedStayOut"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetClustersTest.kt::similarAssetsGroupAndUnrelatedStayOut",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ImportQueueStoreTest.kt::persistsFailuresAndClearsWhenEmpty"
       ],
       "missing": [
-        "**离线队列**：仍无导入离线队列（`ShareQueueStore` 只是分享收件队列）；自动聚类/来源图谱、OCR 入口已可判"
+        "**OCR 抽取**：`:feature:ocr` 的图片/PDF 识别依赖设备端 ML，JVM 只能验「未安装时明确报错、不伪造」；抽取质量需 AUTHOR 真机"
       ],
       "problems": []
     },

@@ -152,6 +152,25 @@ internal suspend fun ImportUiState.effect3() {
                 }
             }
         }
+        // A1 V2：上次失败批次跨重启恢复（可重试；SAF 权限失效时重试会如实报错）。
+        if (batch == null) {
+            val queued = withContext(Dispatchers.IO) {
+                dev.ninfenz.mobile.data.ImportQueueStore(context.filesDir).load()
+            }
+            if (queued.isNotEmpty()) {
+                batch = ImportBatchState(
+                    queued.map { entry ->
+                        dev.ninfenz.mobile.model.ImportBatchItem(
+                            uri = entry.uri,
+                            name = entry.name,
+                            status = ImportBatchStatus.FAILED,
+                            error = entry.error,
+                        )
+                    }
+                )
+                notice = context.getString(dev.ninfenz.mobile.R.string.import_queue_restored, queued.size)
+            }
+        }
     
 }
 

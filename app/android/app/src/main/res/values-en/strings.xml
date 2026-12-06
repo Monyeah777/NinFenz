@@ -1635,6 +1635,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="ccos_queue_remove_selected">Delete selected</string>
     <string name="import_multi">Batch import</string>
     <string name="import_multi_done">Batch import done: %1$d succeeded, %2$d failed</string>
+    <string name="import_queue_restored">%1$d import(s) failed last time; you can retry</string>
     <string name="import_batch_title">Import queue</string>
     <string name="import_batch_progress">Processed %1$d/%2$d · %3$d done · %4$d failed</string>
     <string name="import_batch_retry">Retry failed</string>

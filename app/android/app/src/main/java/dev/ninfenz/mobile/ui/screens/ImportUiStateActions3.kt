@@ -123,6 +123,22 @@ import kotlinx.serialization.json.put
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.ExperimentalFoundationApi
 
+internal fun ImportUiState.persistBatchQueue() {
+    val state = batch ?: return
+    val items = state.items
+    val store = dev.ninfenz.mobile.data.ImportQueueStore(context.filesDir)
+    scope.launch(Dispatchers.IO) {
+        runCatching {
+            store.replace(
+                items.map { it.uri to it.name },
+                items.map { item ->
+                    if (item.status == dev.ninfenz.mobile.model.ImportBatchStatus.FAILED) item.error else null
+                }
+            )
+        }
+    }
+}
+
 internal suspend fun ImportUiState.runBatchIndex(index: Int) {
 
         val state = batch ?: return
@@ -133,6 +149,7 @@ internal suspend fun ImportUiState.runBatchIndex(index: Int) {
             val meta = FileAccess.meta(context, uri)
             if (meta.size > FileAccess.MAX_IMPORT_BYTES) {
                 batch = batch?.markFailure(index, context.getString(dev.ninfenz.mobile.R.string.import_file_too_large))
+                persistBatchQueue()
                 return
             }
             error = null
@@ -147,7 +164,7 @@ internal suspend fun ImportUiState.runBatchIndex(index: Int) {
         } catch (t: Throwable) {
             batch = batch?.markFailure(index, t.message ?: t.javaClass.simpleName)
         }
-    
+        persistBatchQueue()
 }
 
 internal fun ImportUiState.onMultiPickerPicked(uris: List<Uri>) {
