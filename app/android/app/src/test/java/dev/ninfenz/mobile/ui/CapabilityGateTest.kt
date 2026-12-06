@@ -79,11 +79,18 @@ class CapabilityGateTest {
     }
 
     @Test
-    fun registryUnavailableFailsClosed() {
+    fun registryUnavailableDegradesInsteadOfBricking() {
+        // 2026-12-02 真机教训：旧 .so 没有 capability-list 时，fail-closed 会让整个 App 只会报 NF-E-005。
+        // 现在改为「降级放行 + 标记」，让用户至少能干活，且 UI 能显示提示。
         CapabilityGate.installForTest(null, grant("*"))
-        val denial = runBlockingCheck("assemble") { _, _ -> CoreResponse.failure("NF-E-005", "核心缺席", "装核心", 4) }
-        assertNotNull(denial)
-        assertEquals("NF-E-005", denial!!.error?.code)
+        val calls = mutableListOf<String>()
+        val denial = runBlockingCheck("assemble") { op, _ ->
+            calls.add(op)
+            CoreResponse.failure("NF-E-003", "unknown op", "更新核心", 2)
+        }
+        assertNull("降级时不该拦", denial)
+        assertTrue("降级状态要能被 UI 看到", CapabilityGate.degraded)
+        assertEquals("只去过问注册表，且放行给调用方", listOf("capability-list"), calls)
     }
 
     @Test

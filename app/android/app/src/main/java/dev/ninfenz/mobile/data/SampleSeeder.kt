@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.data
 
 import android.content.Context
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.util.orNullLogged
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,14 @@ class SampleSeeder(
     /** 资产目录枚举；测试可注入空实现以复现 list() 不可用的真机形态。 */
     private val listAssets: (String) -> Array<String>? = { context.assets.list(it) }
 ) {
+    /** 资产里随包声明的版本（读不到返回 null）。用于判断"已装的还是不是当前这份"。 */
+    fun expectedVersion(): String? = runCatching {
+        context.assets.open(SAMPLE_ROOT + "/nf-pack.json").use { input ->
+            Json.parseToJsonElement(String(input.readBytes(), Charsets.UTF_8))
+                .jsonObject["version"]?.jsonPrimitive?.content
+        }
+    }.orNullLogged("SampleSeeder")
+
     suspend fun seed(): SeedResult = withContext(Dispatchers.IO) {
         try {
             val stage = prepareStage()
@@ -139,5 +148,6 @@ class SampleSeeder(
 
     private companion object {
         const val SAMPLE_ROOT = "creator-pack"
+        const val SAMPLE_PACK_ID = "creator-pack"
     }
 }
