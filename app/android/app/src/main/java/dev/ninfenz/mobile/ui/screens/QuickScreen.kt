@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.ClipboardHistoryStore
 import dev.ninfenz.mobile.data.DraftSummary
+import dev.ninfenz.mobile.data.QuickBrief
 import dev.ninfenz.mobile.data.QuickCards
 import dev.ninfenz.mobile.data.QuickPhase
 import dev.ninfenz.mobile.data.QuickState
@@ -167,10 +168,14 @@ fun QuickScreen(
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },
-                        modifier = Modifier.fillMaxWidth().focusRequester(inputFocus),
+                        modifier = Modifier.fillMaxWidth().focusRequester(inputFocus).testTag("quick_input"),
                         label = { Text(stringResource(R.string.quick_input)) },
                         minLines = 4
                     )
+                    val brief = remember(text) { QuickBrief.parse(text) }
+                    if (!brief.empty) {
+                        Text(brief.summary(), style = NfType.meta, modifier = Modifier.testTag("quick_brief"))
+                    }
                     TextButton(
                         onClick = {
                             clipboard.getText()?.text?.let {

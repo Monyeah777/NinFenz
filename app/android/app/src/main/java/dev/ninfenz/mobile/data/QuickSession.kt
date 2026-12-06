@@ -158,7 +158,7 @@ class QuickSession(
     }
 
     suspend fun run(title: String, text: String, style: StyleProfile? = null): QuickState {
-        val effectiveTitle = title.ifBlank { QuickTitles.suggest(text) }
+        val effectiveTitle = title.ifBlank { QuickBrief.parse(text).title ?: QuickTitles.suggest(text) }
         var capturedId: String? = null
         _state.value = QuickState.Running(QuickPhase.CAPTURE)
         return try {

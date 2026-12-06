@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.QuickCards
 import dev.ninfenz.mobile.data.QuickModule
@@ -52,6 +53,18 @@ class QuickRecentDraftTest {
     }
 
 
+
+    @Test
+    fun recognizedBriefShowsTitleGenreLength() {
+        compose.setContent {
+            NfTheme {
+                QuickScreen(state = QuickState.Idle, onRun = {}, onReset = {}, onBack = {})
+            }
+        }
+        compose.onNodeWithTag("quick_input").performTextInput("标题：《灯灭之后》，写 800 字小说给初中生")
+        compose.onNodeWithTag("quick_brief").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("体裁：小说", substring = true).assertIsDisplayed()
+    }
 
     @Test
     fun manualModeHidesAgentEntry() {

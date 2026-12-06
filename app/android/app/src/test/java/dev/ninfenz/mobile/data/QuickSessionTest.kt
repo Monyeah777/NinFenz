@@ -119,6 +119,14 @@ class QuickSessionTest {
     }
 
     @Test
+    fun briefTitleIsUsedWhenTitleBlank() = runBlocking {
+        val bridge = QuickFakeBridge()
+        QuickSession(store(bridge)).run("", "标题：《灯灭之后》，写一篇 800 字小说给初中生")
+        val create = bridge.payloads.first { it.first == "draft-create" }.second
+        assertEquals("灯灭之后", create["title"]!!.jsonPrimitive.content)
+    }
+
+    @Test
     fun assembleFailureKeepsDraft() = runBlocking {
         val session = QuickSession(store(QuickFakeBridge(failAssemble = true)))
         val state = session.run("快速草稿", "素材第一段")
