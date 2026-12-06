@@ -2762,4 +2762,6 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="outline_locked">Locked</string>
     <string name="versions_time_travel_preview">Preview</string>
     <string name="versions_command_diff">Will add %1$d · remove %2$d · change %3$d</string>
+    <string name="editor_advice_person">Person drift: style expects %1$s, this block reads %2$s</string>
+    <string name="editor_advice_tone">Formal tone expected; this block uses casual particles</string>
 </resources>

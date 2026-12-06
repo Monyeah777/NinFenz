@@ -888,6 +888,21 @@ private fun BlockRow(
                     modifier = Modifier.testTag("block_style_hint_$id")
                 )
             }
+            val advice = remember(debouncedText, type, styleProfile) {
+                dev.ninfenz.mobile.data.StyleAdviceHints.forBlock(type, debouncedText, styleProfile)
+            }
+            advice.forEach { item ->
+                Text(
+                    if (item.kind == "person") {
+                        stringResource(R.string.editor_advice_person, item.expected, item.detected)
+                    } else {
+                        stringResource(R.string.editor_advice_tone)
+                    },
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("block_style_advice_$id")
+                )
+            }
         }
         if (type != "divider" && nearDuplicateOf != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {

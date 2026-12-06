@@ -2758,4 +2758,6 @@
     <string name="outline_locked">已锁定</string>
     <string name="versions_time_travel_preview">预览</string>
     <string name="versions_command_diff">将新增 %1$d · 删除 %2$d · 修改 %3$d</string>
+    <string name="editor_advice_person">人称漂移：风格要求 %1$s，本段更像 %2$s</string>
+    <string name="editor_advice_tone">风格要求正式，本段有口语词</string>
 </resources>
