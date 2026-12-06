@@ -402,6 +402,37 @@ class SeriesPaneTest {
     }
 
     @Test
+    fun timelineShowsEventsAndReplay() {
+        val job = JobStore.Job(
+            "j_05", "failed", 40, "series_item",
+            buildJsonObject { put("id", "j_05"); put("state", "failed"); put("progress", 40) }
+        )
+        val events = listOf(
+            dev.ninfenz.mobile.data.JobEventLog.Event(1_000L, "running", "running", 0, null),
+            dev.ninfenz.mobile.data.JobEventLog.Event(2_000L, "failed", "failed", 40, "第三份失败")
+        )
+        compose.setContent {
+            NfTheme {
+                SeriesPane(
+                    series = emptyList(),
+                    busy = false,
+                    notice = null,
+                    error = null,
+                    onRun = {},
+                    jobs = listOf(job),
+                    onLoadTimeline = { events }
+                )
+            }
+        }
+        compose.onNodeWithTag("job_timeline_j_05").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("job_timeline_title").assertIsDisplayed()
+        compose.onNodeWithTag("job_replay").assertIsDisplayed()
+        compose.onNodeWithText("回放：failed @ 40%").assertIsDisplayed()
+        compose.onNodeWithTag("job_timeline_event_1", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun createSendsTitleAndLines() {
         var created: Pair<String, List<String>>? = null
         compose.setContent {

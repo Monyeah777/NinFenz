@@ -2394,6 +2394,11 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_share_text_plain">Share text</string>
     <string name="reader_share_text_titled">Share with title</string>
     <string name="reader_share_limit">Limit to 280 chars</string>
+    <string name="series_job_timeline">Timeline</string>
+    <string name="series_timeline_title">Timeline: %1$s</string>
+    <string name="series_timeline_empty">No events yet (older jobs have no event stream)</string>
+    <string name="series_replay_summary">Replay: %1$s @ %2$d%%</string>
+    <string name="series_timeline_event">%1$s · %2$s · %3$d%% %4$s</string>
     <string name="series_job_reset">Reset to queued</string>
     <string name="series_job_reset_done">Reset to queued: %1$s</string>
     <string name="share_watermark_default">NF · on-device</string>

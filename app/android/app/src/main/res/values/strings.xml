@@ -2390,6 +2390,11 @@
     <string name="reader_share_text_plain">分享纯文本</string>
     <string name="reader_share_text_titled">分享带标题</string>
     <string name="reader_share_limit">限 280 字</string>
+    <string name="series_job_timeline">时间轴</string>
+    <string name="series_timeline_title">时间轴：%1$s</string>
+    <string name="series_timeline_empty">暂无事件（旧任务没有事件流）</string>
+    <string name="series_replay_summary">回放：%1$s @ %2$d%%</string>
+    <string name="series_timeline_event">%1$s · %2$s · %3$d%% %4$s</string>
     <string name="series_job_reset">重置为排队</string>
     <string name="series_job_reset_done">已重置为排队：%1$s</string>
     <string name="share_watermark_default">NF · 本地生成</string>

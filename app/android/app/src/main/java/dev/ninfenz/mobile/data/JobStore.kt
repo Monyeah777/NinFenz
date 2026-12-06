@@ -45,14 +45,22 @@ class JobStore(private val filesDir: File) {
     fun addArtifacts(id: String, paths: List<String>): Job? {
         val current = get(id) ?: return null
         if (paths.isEmpty()) return current
+        // 形状与 nf-job/1 既有约定一致：artifacts[] = {kind, path}（导出记录/时间轴都按此读）。
         val existing = (current.json["artifacts"] as? kotlinx.serialization.json.JsonArray)
-            ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            ?.mapNotNull { element ->
+                (element as? JsonObject)?.get("path")?.jsonPrimitive?.contentOrNull
+            }
             ?: emptyList()
         val merged = (existing + paths).distinct()
         val next = JsonObject(
             current.json.toMutableMap().apply {
                 this["artifacts"] = kotlinx.serialization.json.JsonArray(
-                    merged.map { JsonPrimitive(it) }
+                    merged.map { path ->
+                        kotlinx.serialization.json.buildJsonObject {
+                            put("kind", "md")
+                            put("path", path)
+                        }
+                    }
                 )
             }
         )

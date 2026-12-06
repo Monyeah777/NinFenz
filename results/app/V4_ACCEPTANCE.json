@@ -1017,16 +1017,18 @@
     {
       "id": "B5",
       "level": "V2",
-      "status": "todo",
-      "verdict": "todo",
+      "status": "code",
+      "verdict": "code",
       "text": "事件溯源 job log；逐份重放",
       "accept": "Given 处于「规模化生产」场景；When 使用V2「事件溯源 job log；逐份重放」；Then 10 份；第 3 份失败不影响其余",
       "probes": [],
-      "tests": [],
-      "missing": [
-        "事件溯源 job log（JobStore 是状态快照覆写，无追加事件流）、逐份重放（无 replay）都没有",
-        "core `build-journal` 的 journal 由状态派生且未用于系列"
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::artifactsAreOrderedAndDeduped",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::runnerRecordsEventStreamForEachJob",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay"
       ],
+      "missing": [],
       "problems": []
     },
     {
@@ -1211,16 +1213,18 @@
     {
       "id": "B9",
       "level": "V2",
-      "status": "todo",
-      "verdict": "todo",
+      "status": "code",
+      "verdict": "code",
       "text": "事件溯源时间轴；回放",
       "accept": "Given 处于「进度可见」场景；When 使用V2「事件溯源时间轴；回放」；Then 杀进程可恢复",
       "probes": [],
-      "tests": [],
-      "missing": [
-        "事件溯源时间轴（无追加式事件流",
-        "JobStore 只存最后状态，`ExportTimeline` 是 C7 导出记录聚合）、回放（无按事件重放 job）都没有"
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::artifactsAreOrderedAndDeduped",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::runnerRecordsEventStreamForEachJob",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay"
       ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2055,9 +2059,9 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 51,
+    "code": 53,
     "bounded": 41,
-    "todo": 7,
+    "todo": 5,
     "author": 0,
     "out": 0,
     "failed": 0,

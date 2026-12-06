@@ -51,6 +51,7 @@ internal fun SeriesPane(
     onCreate: (title: String, labels: List<String>, recipeId: String?) -> Unit = { _, _, _ -> },
     recipes: List<Pair<String, String>> = emptyList(),
     jobs: List<JobStore.Job> = emptyList(),
+    onLoadTimeline: (String) -> List<dev.ninfenz.mobile.data.JobEventLog.Event> = { emptyList() },
     onResetJob: (String) -> Unit = {},
     importedLabels: List<String> = emptyList(),
     onImportConsumed: () -> Unit = {},
@@ -58,6 +59,8 @@ internal fun SeriesPane(
     onPickFiles: (() -> Unit)? = null
 ) {
     var showAll by remember { mutableStateOf(false) }
+    var timelineJob by remember { mutableStateOf<String?>(null) }
+    var timeline by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.JobEventLog.Event>()) }
     var title by remember { mutableStateOf("") }
     var inputsText by remember { mutableStateOf("") }
     var recipeId by remember { mutableStateOf<String?>(null) }
@@ -261,6 +264,13 @@ internal fun SeriesPane(
                     if (attempts > 0) {
                         Text(stringResource(R.string.series_job_attempts, attempts), style = NfType.meta)
                     }
+                    TextButton(
+                        onClick = {
+                            timelineJob = job.id
+                            timeline = onLoadTimeline(job.id)
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("job_timeline_" + job.id)
+                    ) { Text(stringResource(R.string.series_job_timeline)) }
                     // export 任务没有重跑语义：重置为排队不会真的重跑导出，只对系列内任务开口。
                     val resetable = job.kind != "export" &&
                         (job.state == "failed" || job.state == "running" || job.state == "paused")
@@ -271,6 +281,43 @@ internal fun SeriesPane(
                             modifier = Modifier.heightIn(min = 48.dp).testTag("job_reset_" + job.id)
                         ) { Text(stringResource(R.string.series_job_reset)) }
                     }
+                }
+            }
+            timelineJob?.let { jobId ->
+                Text(
+                    stringResource(R.string.series_timeline_title, jobId),
+                    style = NfType.itemTitle,
+                    modifier = Modifier.testTag("job_timeline_title")
+                )
+                val replay = timeline.lastOrNull {
+                    it.type != dev.ninfenz.mobile.data.JobEventLog.ARTIFACT &&
+                        it.type != dev.ninfenz.mobile.data.JobEventLog.BUDGET
+                }
+                if (replay != null) {
+                    Text(
+                        stringResource(R.string.series_replay_summary, replay.state, replay.progress),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("job_replay")
+                    )
+                }
+                if (timeline.isEmpty()) {
+                    Text(
+                        stringResource(R.string.series_timeline_empty),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                timeline.takeLast(12).forEachIndexed { index, event ->
+                    Text(
+                        stringResource(
+                            R.string.series_timeline_event,
+                            event.type, event.state, event.progress, event.detail.orEmpty()
+                        ).trim(),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("job_timeline_event_$index")
+                    )
                 }
             }
         }

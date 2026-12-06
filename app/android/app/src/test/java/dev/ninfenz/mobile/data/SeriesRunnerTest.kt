@@ -47,6 +47,20 @@ class SeriesRunnerTest {
     }
 
     @Test
+    fun runnerRecordsEventStreamForEachJob() = runBlocking {
+        val (store, ids) = jobStore(3)
+        val log = JobEventLog(Files.createTempDirectory("nf-runner-events").toFile())
+        val runner = SeriesRunner(store, log)
+        runner.run(ids) { id -> if (id == "j_02") error("坏") }
+
+        assertTrue("runner 不负责产物事件", log.artifacts("j_01").isEmpty())
+        assertEquals(listOf("running", "done"), log.read("j_01").map { it.type })
+        assertEquals(listOf("running", "failed"), log.read("j_02").map { it.type })
+        assertEquals("failed", log.replay("j_02")?.state)
+        assertEquals("坏", log.replay("j_02")?.detail)
+    }
+
+    @Test
     fun budgetStopsAfterMaxJobsAndLeavesRestQueued() = runBlocking {
         val (store, ids) = jobStore(5)
         val summary = SeriesRunner(store).run(ids, maxJobs = 2) { }

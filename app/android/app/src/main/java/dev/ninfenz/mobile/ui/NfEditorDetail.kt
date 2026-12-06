@@ -151,6 +151,7 @@ internal fun NfEditorDetail(
     val exportsDir = remember { File(host.context.filesDir, "exports") }
     val styleStore = remember { StyleStore(host.context.filesDir) }
     val recipeStore = remember { dev.ninfenz.mobile.data.RecipeStore(host.context.filesDir) }
+    val jobEvents = remember { dev.ninfenz.mobile.data.JobEventLog(host.context.filesDir) }
     var recipeOptions by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
     var selectedStyle by remember { mutableStateOf<StyleProfile?>(null) }
@@ -504,6 +505,7 @@ internal fun NfEditorDetail(
                     onPickCsv = { seriesCsvPicker.launch("*/*") },
                     onPickFiles = { seriesFilesPicker.launch("text/*") },
                     jobs = seriesJobs,
+                    onLoadTimeline = { jobId -> jobEvents.read(jobId) },
                     onResetJob = { jobId ->
                         scope.launch {
                             withContext(Dispatchers.IO) { jobStore.update(jobId, "queued", 0) }
@@ -581,7 +583,7 @@ internal fun NfEditorDetail(
                             seriesTotal = jobIds.size
                             seriesDoneCount = 0
                             seriesCancel = false
-                            val summary = SeriesRunner(jobStore).run(
+                            val summary = SeriesRunner(jobStore, jobEvents).run(
                                 jobIds = jobIds,
                                 isCancelled = { seriesCancel },
                                 maxJobs = 100,
@@ -616,6 +618,10 @@ internal fun NfEditorDetail(
                                 }
                                 if (outcome.error != null) error(outcome.error)
                                 jobStore.addArtifacts(jobId, outcome.files.map { it.absolutePath })
+                                outcome.files.forEach { file ->
+                                    jobEvents.append(jobId, dev.ninfenz.mobile.data.JobEventLog.ARTIFACT,
+                                        "done", 100, file.absolutePath)
+                                }
                             }
                             if (!summary.cancelled && !summary.budgetHit) {
                                 // B5 V1 整批清单：把这一系列已产出的文件汇总成一份可复验 manifest。
@@ -623,7 +629,11 @@ internal fun NfEditorDetail(
                                 val files = jobStore.list()
                                     .flatMap { job ->
                                         (job.json["artifacts"] as? kotlinx.serialization.json.JsonArray)
-                                            ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                                            ?.mapNotNull { element ->
+                                                (element as? kotlinx.serialization.json.JsonObject)
+                                                    ?.get("path")
+                                                    ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                                            }
                                             .orEmpty()
                                     }
                                     .map { File(it) }
