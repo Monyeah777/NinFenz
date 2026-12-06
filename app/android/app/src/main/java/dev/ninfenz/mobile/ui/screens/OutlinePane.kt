@@ -73,6 +73,8 @@ internal fun OutlinePane(
     chapterTemplates: List<Pair<dev.ninfenz.mobile.data.ChapterTemplate, List<String>>> = emptyList(),
     onApplyChapterTemplate: ((List<String>, Int) -> Unit)? = null,
     onApplyStyleToSection: ((Int) -> Unit)? = null,
+    lockedIds: Set<String> = emptySet(),
+    onToggleLock: (String) -> Unit = {},
 ) {
     var templateMenu by remember { mutableStateOf(false) }
     if (templateMenu) {
@@ -187,7 +189,9 @@ internal fun OutlinePane(
                 onMerge = onMerge,
                 onSplit = onSplit,
                 onDelete = onDelete,
-                onJump = onJump
+                onJump = onJump,
+                locked = item.id in lockedIds,
+                onToggleLock = { onToggleLock(item.id) },
             )
         }
     }
@@ -223,6 +227,8 @@ private fun OutlineRow(
     onDelete: (Int) -> Unit,
     onJump: (String) -> Unit = {},
     onApplyStyle: ((Int) -> Unit)? = null,
+    locked: Boolean = false,
+    onToggleLock: () -> Unit = {},
 ) {
     var menu by remember(item.id) { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -240,7 +246,8 @@ private fun OutlineRow(
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .pointerInput(index, itemCount) {
+                .then(
+                    if (locked) Modifier else Modifier.pointerInput(index, itemCount) {
                     detectDragGesturesAfterLongPress(
                         onDragStart = { dragged = 0f },
                         onDragEnd = { dragged = 0f },
@@ -257,7 +264,8 @@ private fun OutlineRow(
                             }
                         }
                     )
-                },
+                }
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -282,33 +290,42 @@ private fun OutlineRow(
                 style = NfType.meta,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (locked) {
+                Text(stringResource(R.string.outline_locked), style = NfType.meta)
+            }
         }
-        IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp).testTag("outline_menu_$index")) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.outline_menu))
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
+                text = { Text(stringResource(if (locked) R.string.outline_unlock else R.string.outline_lock)) },
+                onClick = { menu = false; onToggleLock() },
+                modifier = Modifier.testTag("outline_lock_$index")
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(R.string.outline_move_up)) },
-                enabled = index > 0,
+                enabled = !locked && index > 0,
                 onClick = { menu = false; onMoveUp(index) }
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.outline_move_down)) },
-                enabled = index < itemCount - 1,
+                enabled = !locked && index < itemCount - 1,
                 onClick = { menu = false; onMoveDown(index) }
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.outline_rename)) },
+                enabled = !locked,
                 onClick = { menu = false; onRenameClick() }
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.outline_merge)) },
-                enabled = index < itemCount - 1,
+                enabled = !locked && index < itemCount - 1,
                 onClick = { menu = false; onMerge(index) }
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.outline_split)) },
-                enabled = item.blockIds.size >= 2,
+                enabled = !locked && item.blockIds.size >= 2,
                 onClick = { menu = false; onSplit(index) }
             )
             if (onApplyStyle != null) {
@@ -319,6 +336,7 @@ private fun OutlineRow(
             }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.outline_delete)) },
+                enabled = !locked,
                 onClick = { menu = false; onDelete(index) }
             )
         }

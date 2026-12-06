@@ -2757,4 +2757,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="ai_latency">Latency ms</string>
     <string name="ai_profile_save">Save profile</string>
     <string name="ai_profile_hint">Optional: used for fallback ordering; blank means no Pareto</string>
+    <string name="outline_lock">Lock section</string>
+    <string name="outline_unlock">Unlock section</string>
+    <string name="outline_locked">Locked</string>
 </resources>

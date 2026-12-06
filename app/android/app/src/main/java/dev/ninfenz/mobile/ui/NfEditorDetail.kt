@@ -156,6 +156,8 @@ internal fun NfEditorDetail(
     var sectionOptions by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     var sectionRecompute by remember { mutableStateOf<SectionRecompute?>(null) }
     var lockedSections by remember(draftId) { mutableStateOf(session.lockedSections()) }
+    val outlineLockStore = remember(draftId) { dev.ninfenz.mobile.data.OutlineLockStore(host.context.filesDir) }
+    var outlineLocks by remember(draftId) { mutableStateOf(outlineLockStore.load(draftId)) }
     var sectionStaleHint by remember { mutableStateOf<String?>(null) }
     val exportsDir = remember { File(host.context.filesDir, "exports") }
     val styleStore = remember { StyleStore(host.context.filesDir) }
@@ -566,7 +568,9 @@ internal fun NfEditorDetail(
                             outlineError = null
                             outlineNotice = null
                         }
-                    }
+                    },
+                    lockedIds = outlineLocks,
+                    onToggleLock = { itemId -> outlineLocks = outlineLockStore.toggle(draftId, itemId) }
                 )
             },
             seriesPane = {

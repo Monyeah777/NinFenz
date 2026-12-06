@@ -55,6 +55,27 @@ class OutlinePaneCoverageTest {
     }
 
     @Test
+    fun lockedSectionShowsBadgeAndToggleCallsBack() {
+        var toggled: String? = null
+        compose.setContent {
+            NfTheme {
+                OutlinePane(
+                    items = listOf(OutlineItem("o_1", "一", 1, listOf("b_02"))),
+                    dirty = false, busy = false, notice = null, error = null,
+                    onApplySuggestion = {}, onSave = {},
+                    onMoveUp = {}, onMoveDown = {}, onRename = { _, _ -> },
+                    onMerge = {}, onSplit = {}, onDelete = {},
+                    lockedIds = setOf("o_1"), onToggleLock = { toggled = it }
+                )
+            }
+        }
+        compose.onNodeWithText("已锁定").assertIsDisplayed()
+        compose.onNodeWithTag("outline_menu_0").performClick()
+        compose.onNodeWithTag("outline_lock_0").performClick()
+        assertEquals("o_1", toggled)
+    }
+
+    @Test
     fun chapterTemplateMenuSendsTitlesAndLevel() {
         var applied: Pair<List<String>, Int>? = null
         compose.setContent {

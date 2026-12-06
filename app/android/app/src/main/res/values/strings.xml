@@ -2753,4 +2753,7 @@
     <string name="ai_latency">延迟 ms</string>
     <string name="ai_profile_save">保存画像</string>
     <string name="ai_profile_hint">可选：用于回退排序；留空表示不参与 Pareto</string>
+    <string name="outline_lock">锁定本节</string>
+    <string name="outline_unlock">解锁本节</string>
+    <string name="outline_locked">已锁定</string>
 </resources>
