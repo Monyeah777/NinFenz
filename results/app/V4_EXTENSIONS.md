@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 54 / bounded 41 / todo 4 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 55 / bounded 41 / todo 3 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -99,7 +99,7 @@
 | C8 | V2 | bounded | 命令合成（Agent 计划→命令） | Given 处于「高频更快」场景；When 使用V2「命令合成（Agent 计划→命令）」；Then 20 动作键盘完成 | app/android/app/src/test/java/dev/ninfenz/mobile/model/MacroRunnerTest.kt::isolatesFailedStepAndContinues｜缺口：Agent 计划→命令：`data/Agent*.kt` 无 macro 引用；宏只能导入 JSON/AI 计划，无 Agent 计划编译成命令序列的桥 |
 | C9 | MVP | code | 离线主流程 | Given 处于「随时可用」场景；When 使用MVP「离线主流程」；Then 飞行模式写→装→导 | app/tests/test_offline_e2e.py::test_offline_e2e_all_steps |
 | C9 | V1 | code | portable 导出/导入；冲突提示 | Given 处于「随时可用」场景；When 使用V1「portable 导出/导入；冲突提示」；Then 飞行模式写→装→导 | app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importSkipsExistingByDefaultAndOverwritesOnChoice, app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/PortableScreenTest.kt::exportShowsBundlePathAndManifest |
-| C9 | V2 | todo | 本地优先合并（CRDT 预留） | Given 处于「随时可用」场景；When 使用V2「本地优先合并（CRDT 预留）」；Then 飞行模式写→装→导 | —｜缺口：本地优先合并/CRDT 预留：全仓 `CRDT` 0 命中；portable 导入是整项目 replace/skip，无字段级三方合并、无变更集/向量时钟 |
+| C9 | V2 | code | 本地优先合并（CRDT 预留） | Given 处于「随时可用」场景；When 使用V2「本地优先合并（CRDT 预留）」；Then 飞行模式写→装→导 | app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableMergeTest.kt::decideMatrix, app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importAppliesRemoteOnlyChangeUsingSyncBase, app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importKeepsLocalOnlyChangeUsingSyncBase |
 | C10 | MVP | code | 问题卡/示例 | Given 处于「不会写也能开始」场景；When 使用MVP「问题卡/示例」；Then 新手完成首稿率提升 | app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePromptsTest.kt::emptyDraftAsksWhoAndWhat, app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsCardsAndInsertsOpeningLine |
 | C10 | V1 | bounded | 下一句建议；可关闭；按场景 | Given 处于「不会写也能开始」场景；When 使用V1「下一句建议；可关闭；按场景」；Then 新手完成首稿率提升 | app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePrefsTest.kt::togglePersists, app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsStatsAndDisableEntry｜缺口：按场景：卡片只按结构触发（空稿/空节/补细节），无场景维度（全仓无 scene/场景 概念） |
 | C10 | V2 | code | 下一最佳动作推荐 | Given 处于「不会写也能开始」场景；When 使用V2「下一最佳动作推荐」；Then 新手完成首稿率提升 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason, app/android/app/src/test/java/dev/ninfenz/mobile/data/NextBestActionTest.kt::versionThenQualityThenStyle |

@@ -48,7 +48,8 @@ data class PortableImportResult(
 class PortableTransfer(
     private val filesDir: File,
     private val bridge: CoreBridge = Core.bridge,
-    private val now: () -> Long = { System.currentTimeMillis() }
+    private val now: () -> Long = { System.currentTimeMillis() },
+    private val bases: PortableBaseIndex = PortableBaseIndex(filesDir),
 ) {
     fun projectFiles(): List<File> = File(filesDir, "projects")
         .listFiles { f -> f.isFile && f.name.endsWith(".nfproject.json") }
@@ -179,13 +180,46 @@ class PortableTransfer(
         for ((path, bytes) in planned) {
             val id = File(path).name.removeSuffix(".nfproject.json")
             val target = File(filesDir, path)
-            if (id in existing && !overwrite) {
-                skipped += id
-                continue
+            val remote = sha256(bytes)
+            val local = if (target.isFile) sha256(target.readBytes()) else null
+            // C9 V2：三值合并（本地 / 同步基线 / 远端）。只有远端改过才自动应用；
+            // 两边都改（或无基线）必须显式选择，不静默覆盖。
+            when (PortableMerge.decide(local, bases.digestOf(id), remote)) {
+                PortableMergeAction.NEW -> {
+                    AtomicFiles.writeBytes(target, bytes)
+                    imported++
+                    bases.set(id, remote)
+                }
+                PortableMergeAction.APPLY_REMOTE -> {
+                    AtomicFiles.writeBytes(target, bytes)
+                    imported++
+                    if (id in existing) overwritten += id
+                    bases.set(id, remote)
+                }
+                PortableMergeAction.SAME -> {
+                    if (!overwrite) {
+                        skipped += id
+                    } else {
+                        AtomicFiles.writeBytes(target, bytes)
+                        if (id in existing) overwritten += id
+                        imported++
+                    }
+                    bases.set(id, remote)
+                }
+                PortableMergeAction.KEEP_LOCAL -> {
+                    skipped += id
+                }
+                PortableMergeAction.CONFLICT -> {
+                    if (!overwrite) {
+                        skipped += id
+                    } else {
+                        AtomicFiles.writeBytes(target, bytes)
+                        imported++
+                        if (id in existing) overwritten += id
+                        bases.set(id, remote)
+                    }
+                }
             }
-            if (id in existing) overwritten += id
-            AtomicFiles.writeBytes(target, bytes)
-            imported++
         }
         var packFilesRestored = 0
         for (element in packs) {

@@ -192,6 +192,37 @@ class PortableTransferTest {
     }
 
     @Test
+    fun importAppliesRemoteOnlyChangeUsingSyncBase() = runBlocking {
+        val root = Files.createTempDirectory("nf-portable-merge").toFile()
+        seedProject(root, "proj-sync", project("proj-sync", "旧标题"))
+        val local = File(root, "projects/proj-sync.nfproject.json").readBytes()
+        PortableBaseIndex(root).set("proj-sync", PortableTransfer.sha256(local))
+        val zip = zip(root, mapOf(
+            "projects/proj-sync.nfproject.json" to project("proj-sync", "远端新标题")
+        ))
+        val (result, failed) = PortableTransfer(root, PortableFakeBridge()).import(zip, overwrite = false)
+        assertNull(failed)
+        assertEquals("本地没改、远端改了 → 应自动应用，不必强制覆盖", 1, result!!.imported)
+        assertTrue(File(root, "projects/proj-sync.nfproject.json").readText().contains("远端新标题"))
+    }
+
+    @Test
+    fun importKeepsLocalOnlyChangeUsingSyncBase() = runBlocking {
+        val root = Files.createTempDirectory("nf-portable-keep").toFile()
+        seedProject(root, "proj-keep", project("proj-keep", "本地改过"))
+        val remoteBaseline = project("proj-keep", "同步时的旧内容")
+        PortableBaseIndex(root).set("proj-keep", PortableTransfer.sha256(remoteBaseline.toByteArray()))
+        val zip = zip(root, mapOf(
+            "projects/proj-keep.nfproject.json" to remoteBaseline
+        ))
+        val (result, failed) = PortableTransfer(root, PortableFakeBridge()).import(zip, overwrite = true)
+        assertNull(failed)
+        assertEquals(0, result!!.imported)
+        assertEquals(listOf("proj-keep"), result.skipped)
+        assertTrue("远端没变，本地改动不能被覆盖", File(root, "projects/proj-keep.nfproject.json").readText().contains("本地改过"))
+    }
+
+    @Test
     fun tamperedZipFailsBeforeWriting() = runBlocking {
         val root = Files.createTempDirectory("nf-portable-3").toFile()
         seedProject(root, "proj-a", project("proj-a", "甲"))

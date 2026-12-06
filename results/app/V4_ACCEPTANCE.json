@@ -1681,16 +1681,17 @@
     {
       "id": "C9",
       "level": "V2",
-      "status": "todo",
-      "verdict": "todo",
+      "status": "code",
+      "verdict": "code",
       "text": "本地优先合并（CRDT 预留）",
       "accept": "Given 处于「随时可用」场景；When 使用V2「本地优先合并（CRDT 预留）」；Then 飞行模式写→装→导",
       "probes": [],
-      "tests": [],
-      "missing": [
-        "本地优先合并/CRDT 预留：全仓 `CRDT` 0 命中",
-        "portable 导入是整项目 replace/skip，无字段级三方合并、无变更集/向量时钟"
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableMergeTest.kt::decideMatrix",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importAppliesRemoteOnlyChangeUsingSyncBase",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importKeepsLocalOnlyChangeUsingSyncBase"
       ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2059,9 +2060,9 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 54,
+    "code": 55,
     "bounded": 41,
-    "todo": 4,
+    "todo": 3,
     "author": 0,
     "out": 0,
     "failed": 0,
