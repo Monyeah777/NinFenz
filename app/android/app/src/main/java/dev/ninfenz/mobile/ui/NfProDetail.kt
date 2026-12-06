@@ -79,6 +79,20 @@ internal fun NfProDetail(host: NfShellHost) {
         schemas = schemas,
         traces = traces,
         onOp = { selected = it; input = "{}"; result = null; error = null; highRiskConfirm = false },
+        onExportTrace = { planId ->
+            scope.launch {
+                val trace = withContext(Dispatchers.IO) {
+                    dev.ninfenz.mobile.data.AgentTaskStore(host.context.filesDir).trace(planId)
+                }
+                val file = dev.ninfenz.mobile.data.TraceExporter.export(
+                    host.context.filesDir, planId, trace?.toString()
+                )
+                host.toast(
+                    if (file != null) host.context.getString(dev.ninfenz.mobile.R.string.pro_trace_export_done, file.absolutePath)
+                    else host.context.getString(dev.ninfenz.mobile.R.string.pro_trace_export_fail)
+                )
+            }
+        },
         onBack = { host.back() }
     )
     selected?.let { op ->

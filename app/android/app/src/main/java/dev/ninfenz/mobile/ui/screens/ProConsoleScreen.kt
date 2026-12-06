@@ -47,6 +47,7 @@ fun ProConsoleScreen(
     schemas: List<String> = emptyList(),
     traces: List<ProTrace> = emptyList(),
     onOp: (ProOp) -> Unit = {},
+    onExportTrace: (String) -> Unit = {},
     onBack: () -> Unit
 ) {
     var tab by rememberSaveable { mutableStateOf("ops") }
@@ -79,7 +80,7 @@ fun ProConsoleScreen(
             }
             when (tab) {
                 "schema" -> SchemaTab(schemas, selectedSchema) { selectedSchema = it }
-                "trace" -> TraceTab(traces, selectedTrace) { selectedTrace = it }
+                "trace" -> TraceTab(traces, selectedTrace, onExportTrace) { selectedTrace = it }
                 else -> OpsTab(capabilities, ops, query, filter, onQuery = { query = it }, onFilter = { filter = it }, onOp = onOp)
             }
         }
@@ -172,7 +173,12 @@ private fun SchemaTab(names: List<String>, selected: String?, onSelect: (String)
 }
 
 @Composable
-private fun TraceTab(traces: List<ProTrace>, selected: ProTrace?, onSelect: (ProTrace) -> Unit) {
+private fun TraceTab(
+    traces: List<ProTrace>,
+    selected: ProTrace?,
+    onExportTrace: (String) -> Unit,
+    onSelect: (ProTrace) -> Unit
+) {
     Text(stringResource(R.string.pro_tab_trace), style = NfType.sectionTitle)
     if (traces.isEmpty()) {
         Text(stringResource(R.string.pro_trace_empty), style = NfType.meta)
@@ -182,6 +188,9 @@ private fun TraceTab(traces: List<ProTrace>, selected: ProTrace?, onSelect: (Pro
         Text(selected.planId + " · " + selected.status, style = NfType.itemTitle)
         selected.events.forEach { line ->
             Text(line, style = NfType.meta)
+        }
+        TextButton(onClick = { onExportTrace(selected.planId) }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.pro_trace_export))
         }
         TextButton(onClick = { onSelect(ProTrace("", "", emptyList())) }, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(R.string.pro_schema_back))

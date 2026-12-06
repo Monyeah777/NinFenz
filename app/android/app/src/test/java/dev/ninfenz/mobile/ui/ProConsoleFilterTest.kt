@@ -24,6 +24,7 @@ class ProConsoleFilterTest {
 
     @Test
     fun schemaAndTraceTabsExposeProSurfaces() {
+        var exported: String? = null
         compose.setContent {
             NfTheme {
                 ProConsoleScreen(
@@ -33,6 +34,7 @@ class ProConsoleFilterTest {
                     ops = listOf(ProOp("assemble", "run")),
                     schemas = listOf("nf-draft.schema.json"),
                     traces = listOf(ProTrace("p_01", "completed", listOf("step_start · S01 · edit_block"))),
+                    onExportTrace = { exported = it },
                     onBack = {}
                 )
             }
@@ -45,6 +47,8 @@ class ProConsoleFilterTest {
         compose.onNodeWithText("p_01 · completed · 1").assertExists()
         compose.onNodeWithText("p_01 · completed · 1").performClick()
         compose.onNodeWithText("step_start · S01 · edit_block", substring = true).assertExists()
+        compose.onNodeWithText("导出轨迹").performClick()
+        assertEquals("p_01", exported)
     }
 
     @Test

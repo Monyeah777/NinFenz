@@ -1947,6 +1947,9 @@
     <string name="pro_schema_empty">没有可用 schema（构建期复制缺失）</string>
     <string name="pro_schema_back">返回列表</string>
     <string name="pro_trace_empty">还没有本地 Agent 任务</string>
+    <string name="pro_trace_export">导出轨迹</string>
+    <string name="pro_trace_export_done">轨迹已导出：%1$s</string>
+    <string name="pro_trace_export_fail">轨迹导出失败（任务或内容不可用）</string>
     <string name="quick_outline_done">首稿已生成：%1$d 章</string>
     <string name="quick_preview_failed">装配预览失败，草稿已保留，可直接编辑或导出。</string>
     <string name="quick_outline">大纲</string>
