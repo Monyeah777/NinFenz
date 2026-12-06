@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -145,7 +146,10 @@ fun BlockEditorScreen(
     onScrollConsumed: () -> Unit = {},
     initialScrollIndex: Int = 0,
     onScrollIndexChange: (Int) -> Unit = {},
+    onDeleteMany: (Set<String>) -> Unit = {},
 ) {
+    var selecting by remember { mutableStateOf(false) }
+    var selectedBlocks by remember { mutableStateOf(emptySet<String>()) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState(
         initialFirstVisibleItemIndex = initialScrollIndex.coerceAtLeast(0)
     )
@@ -190,6 +194,32 @@ fun BlockEditorScreen(
                     enabled = state.canRedo,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.editor_redo)) }
+                TextButton(
+                    onClick = {
+                        selecting = !selecting
+                        selectedBlocks = emptySet()
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("editor_select_toggle")
+                ) {
+                    Text(
+                        stringResource(
+                            if (selecting) R.string.editor_select_cancel else R.string.editor_select_many
+                        )
+                    )
+                }
+                if (selecting) {
+                    TextButton(
+                        enabled = selectedBlocks.isNotEmpty(),
+                        onClick = {
+                            onDeleteMany(selectedBlocks)
+                            selectedBlocks = emptySet()
+                            selecting = false
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("editor_delete_selected")
+                    ) {
+                        Text(stringResource(R.string.editor_delete_selected, selectedBlocks.size))
+                    }
+                }
                 Box {
                     var paneMenu by remember { mutableStateOf(false) }
                     IconButton(
@@ -333,7 +363,12 @@ fun BlockEditorScreen(
                     nextId = state.blocks.getOrNull(index + 1)?.blockId(),
                     onJumpBlock = onJumpBlock,
                     banned = styleBanned,
-                    styleProfile = styleProfile
+                    styleProfile = styleProfile,
+                    selectionMode = selecting,
+                    selected = block.blockId() in selectedBlocks,
+                    onToggleSelect = { id ->
+                        selectedBlocks = if (id in selectedBlocks) selectedBlocks - id else selectedBlocks + id
+                    }
                 )
             }
             item {
@@ -414,6 +449,9 @@ private fun BlockRow(
     nearDuplicateOf: String? = null,
     prevId: String? = null,
     nextId: String? = null,
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    onToggleSelect: (String) -> Unit = {},
     onJumpBlock: (String) -> Unit = {},
     banned: List<String> = emptyList(),
     styleProfile: dev.ninfenz.mobile.data.StyleProfile? = null
@@ -452,6 +490,13 @@ private fun BlockRow(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (selectionMode) {
+                Checkbox(
+                    checked = selected,
+                    onCheckedChange = { onToggleSelect(id) },
+                    modifier = Modifier.size(48.dp).testTag("block_select_" + id)
+                )
+            }
             Box {
                 TextButton(
                     onClick = { typeMenu = true },

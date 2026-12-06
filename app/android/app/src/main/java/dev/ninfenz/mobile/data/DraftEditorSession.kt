@@ -1232,6 +1232,18 @@ class DraftEditorSession(
         replaceBlocks(blocks)
     }
 
+    /** A4 V1：多选批量删除；进撤销栈（一次 undo 全部回来），返回删除块数。 */
+    fun deleteBlocks(ids: Set<String>): Int {
+        if (ids.isEmpty()) return 0
+        val blocks = blockListOf(draft)
+        val next = blocks.filterNot { it.blockId() in ids }
+        val removed = blocks.size - next.size
+        if (removed <= 0 || next.isEmpty()) return 0
+        pushUndo(draft)
+        replaceBlocks(next)
+        return removed
+    }
+
     fun moveBlock(id: String, to: Int) {
         val blocks = blockListOf(draft).toMutableList()
         val pos = blocks.indexOfFirst { it.blockId() == id }

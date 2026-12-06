@@ -405,6 +405,7 @@ internal fun NfEditorDetail(
             onRedo = { scope.launch { session.redo() } },
             onInsert = { type, index -> session.insertBlock(type, index) },
             onDelete = { id -> session.deleteBlock(id) },
+            onDeleteMany = { ids -> session.deleteBlocks(ids) },
             onMove = { id, target -> session.moveBlock(id, target) },
             onChangeType = { id, type -> session.changeType(id, type) },
             onSetLevel = { id, level -> session.setHeadingLevel(id, level) },

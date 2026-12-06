@@ -308,20 +308,16 @@
     {
       "id": "A4",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "表格/图片/公式/脚注；斜杠命令；查找替换；多选",
       "accept": "Given 处于「真正能写长文」场景；When 使用V1「表格/图片/公式/脚注；斜杠命令；查找替换；多选」；Then 5k 字 p95 输入<50ms；杀进程恢复",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/TableImageBlockTest.kt::tableEditorEditsCellsAndRows",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::slashOpensPaletteAndPicksType",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorInlineTest.kt::footnoteBlockTypeIsInsertable",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MathSnapshotTest.kt::formulas"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMultiSelectTest.kt::deletesSelectedBlocksInOneUndoUnit",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::multiSelectDeletesSelectedBlocks"
       ],
-      "missing": [
-        "**多选**：无（只有单块内 `TextSelection` 选区，无多块选中/批量操作）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2009,8 +2005,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 80,
-    "bounded": 19,
+    "code": 81,
+    "bounded": 18,
     "todo": 0,
     "author": 0,
     "out": 0,

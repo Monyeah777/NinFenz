@@ -156,6 +156,37 @@ class BlockEditorComposeTest {
     }
 
     @Test
+    fun multiSelectDeletesSelectedBlocks() {
+        var deleted: Set<String>? = null
+        compose.setContent {
+            NfTheme {
+                BlockEditorScreen(
+                    state = state(),
+                    onBack = {},
+                    onUndo = {},
+                    onRedo = {},
+                    onInsert = { _, _ -> },
+                    onDelete = {},
+                    onMove = { _, _ -> },
+                    onChangeType = { _, _ -> },
+                    onSlash = { _, _ -> },
+                    onTextChange = { _, _ -> },
+                    onBeginEdit = {},
+                    onEndEdit = {},
+                    onDeleteMany = { ids -> deleted = ids }
+                )
+            }
+        }
+        compose.onNodeWithTag("editor_select_toggle").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("block_select_b_01", useUnmergedTree = true).performClick()
+        compose.onNodeWithTag("block_select_b_02", useUnmergedTree = true).performClick()
+        compose.onNodeWithTag("editor_delete_selected").performClick()
+        compose.waitForIdle()
+        assertEquals(setOf("b_01", "b_02"), deleted)
+    }
+
+    @Test
     fun initialScrollIndexRestoresPosition() {
         val many = (1..30).map { i -> block("b_" + i.toString().padStart(2, '0'), "paragraph", "第" + i + "段") }
         compose.setContent {
