@@ -1,6 +1,7 @@
 package dev.ninfenz.mobile.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -41,6 +42,21 @@ class GuidePaneTest {
         compose.onNodeWithText("已追加").assertIsDisplayed()
         compose.onAllNodesWithText("用这句开头")[0].performClick()
         assertEquals("先写一句你最想让读者记住的话。", inserted)
+    }
+
+    @Test
+    fun showsNextBestActionReason() {
+        compose.setContent {
+            NfTheme {
+                GuidePane(
+                    cards = emptyList(),
+                    nextBest = dev.ninfenz.mobile.data.NextBestAction("outline", "正文已有但没大纲：先生成/保存大纲再写")
+                )
+            }
+        }
+        compose.onNodeWithText("下一步建议").assertIsDisplayed()
+        compose.onNodeWithTag("guide_next_best", useUnmergedTree = true)
+            .assertTextEquals("正文已有但没大纲：先生成/保存大纲再写")
     }
 
     @Test

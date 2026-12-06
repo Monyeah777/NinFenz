@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 42 / bounded 50 / todo 7 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 44 / bounded 48 / todo 7 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -90,7 +90,7 @@
 | C5 | V2 | bounded | 个人知识图谱；混合检索 | Given 处于「找得到」场景；When 使用V2「个人知识图谱；混合检索」；Then 1000 项可检索 | app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources｜缺口：个人知识图谱：无跨草稿/素材知识图谱（`GraphScreen` 是项目管线图）；混合检索只被 Agent 只读工具调用，库页搜索未用 |
 | C6 | MVP | code | 文本/文件分享 | Given 处于「发得出去」场景；When 使用MVP「文本/文件分享」；Then 3 击分享；无敏感路径 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareChipOffersTextAndCard, app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareExporterTest.kt::launchChooser_fromApplicationContext_addsNewTask |
 | C6 | V1 | bounded | 图片卡片；脱敏；预设；撤销 | Given 处于「发得出去」场景；When 使用V1「图片卡片；脱敏；预设；撤销」；Then 3 击分享；无敏感路径 | app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareCardRendererTest.kt::rendersPngWithCardWidth, app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareRedactorTest.kt::masksAbsolutePathsAndSecrets｜缺口：撤销：分享无撤销/回收站/重发入口（`UndoStack` 只服务编辑器） |
-| C6 | V2 | bounded | 客户端卡片渲染；水印 | Given 处于「发得出去」场景；When 使用V2「客户端卡片渲染；水印」；Then 3 击分享；无敏感路径 | app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareCardRendererTest.kt::rendersPngWithCardWidth｜缺口：水印：全仓无 watermark/水印实现 |
+| C6 | V2 | code | 客户端卡片渲染；水印 | Given 处于「发得出去」场景；When 使用V2「客户端卡片渲染；水印」；Then 3 击分享；无敏感路径 | app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareCardRendererTest.kt::watermarkChangesRenderedBytesWithoutBreakingPng |
 | C7 | MVP | code | 格式列表 | Given 处于「不迷路」场景；When 使用MVP「格式列表」；Then >98% 成功 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::pickDraftExportAndRerun |
 | C7 | V1 | code | 预设；历史；重导；失败原因 | Given 处于「不迷路」场景；When 使用V1「预设；历史；重导；失败原因」；Then >98% 成功 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportCenterTest.kt::rerunUsesRecordedDraftAndPreset, app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::showsRecentExportsWithStateAndError |
 | C7 | V2 | code | 多格式同源编译；逐项校验 | Given 处于「不迷路」场景；When 使用V2「多格式同源编译；逐项校验」；Then >98% 成功 | app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportVerifierTest.kt::passesMatchingManifest, app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible |
@@ -102,7 +102,7 @@
 | C9 | V2 | todo | 本地优先合并（CRDT 预留） | Given 处于「随时可用」场景；When 使用V2「本地优先合并（CRDT 预留）」；Then 飞行模式写→装→导 | —｜缺口：本地优先合并/CRDT 预留：全仓 `CRDT` 0 命中；portable 导入是整项目 replace/skip，无字段级三方合并、无变更集/向量时钟 |
 | C10 | MVP | code | 问题卡/示例 | Given 处于「不会写也能开始」场景；When 使用MVP「问题卡/示例」；Then 新手完成首稿率提升 | app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePromptsTest.kt::emptyDraftAsksWhoAndWhat, app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsCardsAndInsertsOpeningLine |
 | C10 | V1 | bounded | 下一句建议；可关闭；按场景 | Given 处于「不会写也能开始」场景；When 使用V1「下一句建议；可关闭；按场景」；Then 新手完成首稿率提升 | app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePrefsTest.kt::togglePersists, app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsStatsAndDisableEntry｜缺口：按场景：卡片只按结构触发（空稿/空节/补细节），无场景维度（全仓无 scene/场景 概念） |
-| C10 | V2 | bounded | 下一最佳动作推荐 | Given 处于「不会写也能开始」场景；When 使用V2「下一最佳动作推荐」；Then 新手完成首稿率提升 | app/android/app/src/test/java/dev/ninfenz/mobile/data/NextBestActionTest.kt::versionThenQualityThenStyle｜缺口：有模型有测试，但未接任何 UI（全仓仅 `NextBestAction.kt` 自身引用），用户看不到推荐 |
+| C10 | V2 | code | 下一最佳动作推荐 | Given 处于「不会写也能开始」场景；When 使用V2「下一最佳动作推荐」；Then 新手完成首稿率提升 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason, app/android/app/src/test/java/dev/ninfenz/mobile/data/NextBestActionTest.kt::versionThenQualityThenStyle |
 | D1 | MVP | done | 计划/只读工具 | Given 处于「自然语言生产」场景；When 使用MVP「计划/只读工具」；Then 任务成功率≥85%；越权 0 | agent_plan_check |
 | D1 | V1 | code | 写工具；权限；trace；撤销 | Given 处于「自然语言生产」场景；When 使用V1「写工具；权限；trace；撤销」；Then 任务成功率≥85%；越权 0 | app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::registryIsDailyThirtyAndUnique, app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt::sessionApprovalExpiresAfterThirtyMinutes, app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentRunnerTest.kt::writeFailureRestoresSnapshotAndRecordsUndo, app/tests/test_trace_schema_drift.py::test_trace_schema_const_matches |
 | D1 | V2 | code | Autopilot；批量；能力内核 | Given 处于「自然语言生产」场景；When 使用V2「Autopilot；批量；能力内核」；Then 任务成功率≥85%；越权 0 | app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::autopilotAutoApprovesR2ButNotR3, app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt::runSeriesCreatesDraftsAndExports, app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt::pauseJobUpdatesState, app/tests/test_agent_tools.py::test_android_registry_is_generated_from_same_source, app/tests/test_agent_benchmark.py::test_benchmark_meets_thresholds |

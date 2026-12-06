@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.GuideCard
+import dev.ninfenz.mobile.data.NextBestAction
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.Notice
 import dev.ninfenz.mobile.ui.components.Tone
@@ -36,7 +37,8 @@ internal fun GuidePane(
     onInsert: (String) -> Unit = {},
     opens: Int = 0,
     inserts: Int = 0,
-    onDisable: (() -> Unit)? = null
+    onDisable: (() -> Unit)? = null,
+    nextBest: NextBestAction? = null,
 ) {
     Column(
         modifier = Modifier
@@ -63,6 +65,11 @@ internal fun GuidePane(
         }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
+        if (nextBest != null) {
+            CardBox(title = stringResource(R.string.guide_next_best_title)) {
+                Text(nextBest.reason, style = NfType.meta, modifier = Modifier.testTag("guide_next_best"))
+            }
+        }
         cards.forEach { card ->
             CardBox(title = card.question) {
                 Text(card.example, style = NfType.meta)

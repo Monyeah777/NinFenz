@@ -58,6 +58,7 @@ import dev.ninfenz.mobile.data.SeriesCreator
 import dev.ninfenz.mobile.data.SeriesRunner
 import dev.ninfenz.mobile.data.SlotFillResult
 import dev.ninfenz.mobile.data.SeriesStore
+import dev.ninfenz.mobile.data.NextBestActions
 import dev.ninfenz.mobile.data.StyleStore
 import dev.ninfenz.mobile.ui.components.NfEmptyState
 import dev.ninfenz.mobile.ui.shell.Detail
@@ -198,7 +199,7 @@ internal fun NfEditorDetail(
         }
     }
     var suggestPreset by remember { mutableStateOf<String?>(null) }
-    var versionList by remember { mutableStateOf(emptyList<DraftVersion>()) }
+    var versionList by remember(draftId) { mutableStateOf(session.versions()) }
     var versionDiff by remember { mutableStateOf<DraftDiff?>(null) }
     var versionDiffTarget by remember { mutableStateOf<String?>(null) }
     var versionPairDiff by remember { mutableStateOf<DraftDiff?>(null) }
@@ -310,6 +311,17 @@ internal fun NfEditorDetail(
             qualityCheckedBlocks = session.state.value?.blocks
             qualityBusy = false
         }
+    }
+    // C10 V2：下一最佳动作（纯规则、可解释）；数据取自当前草稿/版本/风格/质量面板。
+    val nextBest = remember(current?.blocks?.size, current?.outline?.size, versionList.size,
+        qualityIssues.size, selectedStyle) {
+        NextBestActions.suggest(
+            blocks = current?.blocks?.size ?: 0,
+            hasOutline = !current?.outline.isNullOrEmpty(),
+            versions = versionList.size,
+            styleName = selectedStyle?.name ?: styleStore.list().firstOrNull()?.name,
+            qualityIssues = qualityIssues.size
+        )
     }
     val deleteBlocked = stringResource(R.string.outline_delete_blocked)
     val savedText = stringResource(R.string.outline_saved)
@@ -853,6 +865,7 @@ internal fun NfEditorDetail(
             guidePane = {
                 GuidePane(
                     cards = GuidePrompts.cards(current.blocks),
+                    nextBest = nextBest,
                     notice = guideNotice,
                     error = guideError,
                     opens = guideOpens,

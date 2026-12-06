@@ -2278,6 +2278,7 @@
     <string name="settings_guide_desc">问题卡/示例/开头句；关闭后编辑器不显示引导入口</string>
     <string name="guide_stats">打开 %1$d 次 · 插入 %2$d 段</string>
     <string name="guide_disable">关闭引导</string>
+    <string name="guide_next_best_title">下一步建议</string>
     <string name="guide_hint">规则生成的问题卡，不联网、不替代你自己写；插一句就切走。</string>
     <string name="guide_use">用这句开头</string>
     <string name="guide_inserted">已把引导句追加到正文末尾</string>
@@ -2376,6 +2377,7 @@
     <string name="reader_share_limit">限 280 字</string>
     <string name="series_job_reset">重置为排队</string>
     <string name="series_job_reset_done">已重置为排队：%1$s</string>
+    <string name="share_watermark_default">NF · 本地生成</string>
     <string name="reader_share_card_default_title">阅读摘录</string>
     <string name="series_job_attempts">已重试 %1$d 次</string>
     <string name="job_state_queued">排队中</string>

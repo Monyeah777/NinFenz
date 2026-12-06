@@ -1558,17 +1558,15 @@
     {
       "id": "C6",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "客户端卡片渲染；水印",
       "accept": "Given 处于「发得出去」场景；When 使用V2「客户端卡片渲染；水印」；Then 3 击分享；无敏感路径",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareCardRendererTest.kt::rendersPngWithCardWidth"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareCardRendererTest.kt::watermarkChangesRenderedBytesWithoutBreakingPng"
       ],
-      "missing": [
-        "水印：全仓无 watermark/水印实现"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -1743,17 +1741,16 @@
     {
       "id": "C10",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "下一最佳动作推荐",
       "accept": "Given 处于「不会写也能开始」场景；When 使用V2「下一最佳动作推荐」；Then 新手完成首稿率提升",
       "probes": [],
       "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason",
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/NextBestActionTest.kt::versionThenQualityThenStyle"
       ],
-      "missing": [
-        "有模型有测试，但未接任何 UI（全仓仅 `NextBestAction.kt` 自身引用），用户看不到推荐"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2079,8 +2076,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 42,
-    "bounded": 50,
+    "code": 44,
+    "bounded": 48,
     "todo": 7,
     "author": 0,
     "out": 0,

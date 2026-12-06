@@ -25,7 +25,7 @@ object ShareCardRenderer {
     private const val TEXT = 0xFF1A1A1A.toInt()
     private const val MUTED = 0xFF6B6B6B.toInt()
 
-    fun render(context: Context, card: ShareCard): File {
+    fun render(context: Context, card: ShareCard, watermark: String? = null): File {
         val textWidth = (WIDTH - PADDING * 2).toInt()
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = TEXT
@@ -60,6 +60,21 @@ object ShareCardRenderer {
         canvas.save(); canvas.translate(PADDING, y); body.draw(canvas); canvas.restore()
         y += bodyHeight + 48
         canvas.save(); canvas.translate(PADDING, y); footer.draw(canvas); canvas.restore()
+
+        // C6 V2 水印：右下角半透明署名（可选；不遮挡正文，不写死作者）。
+        val mark = watermark?.trim().orEmpty()
+        if (mark.isNotEmpty()) {
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = MUTED
+                alpha = 90
+                textSize = 26f
+            }
+            val markLayout = layout(mark.take(40), paint, textWidth)
+            canvas.save()
+            canvas.translate(WIDTH - PADDING - textWidth, height - PADDING - markLayout.height)
+            markLayout.draw(canvas)
+            canvas.restore()
+        }
 
         val name = "card-" + Integer.toHexString(card.hashCode()) + ".png"
         val file = File(ShareExporter.sharedDir(context), name)

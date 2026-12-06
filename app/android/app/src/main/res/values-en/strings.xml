@@ -2282,6 +2282,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="settings_guide_desc">Question cards, examples and opening lines; hide the guide entry when off</string>
     <string name="guide_stats">Opened %1$d times · %2$d inserts</string>
     <string name="guide_disable">Turn off guide</string>
+    <string name="guide_next_best_title">Suggested next step</string>
     <string name="guide_hint">Rule-generated question cards, offline; insert one line and get back to writing.</string>
     <string name="guide_use">Use this opening</string>
     <string name="guide_inserted">Added the opening line to the end of the draft</string>
@@ -2380,6 +2381,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_share_limit">Limit to 280 chars</string>
     <string name="series_job_reset">Reset to queued</string>
     <string name="series_job_reset_done">Reset to queued: %1$s</string>
+    <string name="share_watermark_default">NF · on-device</string>
     <string name="reader_share_card_default_title">Reading excerpt</string>
     <string name="series_job_attempts">Retried %1$d time(s)</string>
     <string name="job_state_queued">Queued</string>
