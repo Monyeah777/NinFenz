@@ -9,6 +9,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.QuickCards
+import dev.ninfenz.mobile.data.QuickModule
+import dev.ninfenz.mobile.data.QuickStep
 import dev.ninfenz.mobile.data.QuickPhase
 import dev.ninfenz.mobile.data.QuickState
 import dev.ninfenz.mobile.ui.screens.QuickScreen
@@ -152,6 +154,46 @@ class QuickRecentDraftTest {
         }
         compose.onNodeWithText("导出").performScrollTo().performClick()
         assertEquals(1, publish)
+    }
+
+
+    @Test
+    fun cardsShowSectionTitlesAndModuleConstraints() {
+        val done = QuickState.Done(
+            buildJsonObject { put("id", "d_01") },
+            "# 首稿",
+            outlineCount = 2,
+            previewFailed = false,
+            projectId = "p_01"
+        )
+        compose.setContent {
+            NfTheme {
+                QuickScreen(
+                    state = done,
+                    onRun = {},
+                    onReset = {},
+                    cards = QuickCards(
+                        projectId = "p_01",
+                        projectTitle = "演示项目",
+                        packId = "creator-pack",
+                        packVersion = "1.0.0",
+                        specTitle = "长文规格",
+                        sections = 2,
+                        steps = 2,
+                        modules = 1,
+                        assets = 0,
+                        stepTitles = listOf("素材", "切片"),
+                        stepDetails = listOf(QuickStep("素材", "stage"), QuickStep("切片", "module")),
+                        moduleDetails = listOf(QuickModule("mod-slice", "切片模块", "paragraph", "每段不超过 800 字")),
+                        sectionTitles = listOf("开篇", "方法")
+                    ),
+                    onBack = null
+                )
+            }
+        }
+        compose.onNodeWithText("开篇 · 方法").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("切片模块").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("paragraph · 每段不超过 800 字").performScrollTo().assertIsDisplayed()
     }
 
     @Test
