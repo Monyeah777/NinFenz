@@ -295,6 +295,27 @@ class QuickSessionTest {
         assertTrue(bridge.payloads.none { it.first == "draft-create" })
     }
 
+
+    @Test
+    fun restoreReloadsLastDraftWithFreshPreview() = runBlocking {
+        val store = store(QuickFakeBridge())
+        QuickSession(store).run("快速草稿", "素材第一段")
+        val restored = QuickSession(store).restore("d_quick")
+        assertTrue(restored is QuickState.Done)
+        restored as QuickState.Done
+        assertTrue(restored.reused)
+        assertEquals(2, restored.outlineCount)
+        assertEquals("# 首稿", restored.markdown)
+        assertFalse(restored.previewFailed)
+    }
+
+    @Test
+    fun restoreMissingDraftKeepsIdle() = runBlocking {
+        val session = QuickSession(store(QuickFakeBridge()))
+        assertNull(session.restore("d_missing"))
+        assertTrue(session.state.value is QuickState.Idle)
+    }
+
     @Test
     fun createFailureIsReported() = runBlocking {
         val session = QuickSession(store(QuickFakeBridge(failCreate = true)))

@@ -50,7 +50,17 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
     var mode by remember { mutableStateOf(prefs.appMode) }
     var recent by remember { mutableStateOf(emptyList<DraftSummary>()) }
     var cards by remember { mutableStateOf<QuickCards?>(null) }
+    LaunchedEffect(Unit) {
+        if (session.state.value is QuickState.Idle) {
+            prefs.quickLastDraftId?.let { id -> session.restore(id) }
+        }
+    }
     LaunchedEffect(state) {
+        (state as? QuickState.Done)?.let { done ->
+            (done.draft["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.let { id ->
+                if (id.isNotBlank()) prefs.quickLastDraftId = id
+            }
+        }
         recent = withContext(Dispatchers.IO) { library.recent() }
         val projectId = (state as? QuickState.Done)?.projectId
         cards = if (projectId == null) null else withContext(Dispatchers.IO) {
@@ -110,7 +120,10 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
                 job = scope.launch { session.run("", lastRunText) }
             }
         },
-        onReset = { session.reset() },
+        onReset = {
+            prefs.quickLastDraftId = null
+            session.reset()
+        },
         onOpenReader = { draft ->
             val id = draft.idString()
             if (!id.isNullOrBlank()) host.open(dev.ninfenz.mobile.ui.shell.Detail.Reader(id))

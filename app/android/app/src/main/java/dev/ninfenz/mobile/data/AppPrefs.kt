@@ -52,6 +52,11 @@ class AppPrefs(context: Context) {
             .getOrDefault(AppMode.QUICK)
         set(value) = sp.edit { putString("app_mode", value.name) }
 
+    /** Quick 最近一次生成的草稿：返回 Quick 时恢复同一份（编辑后不丢上下文）。 */
+    var quickLastDraftId: String?
+        get() = sp.getString("quick_last_draft", null)?.takeIf { it.isNotBlank() }
+        set(value) = sp.edit { if (value.isNullOrBlank()) remove("quick_last_draft") else putString("quick_last_draft", value) }
+
     /** v3 §2.5 Manual：关闭 AI/Agent 建议；写作/装配/导出全部可用。 */
     var manualMode: Boolean
         get() = sp.getBoolean("manual_mode", false)

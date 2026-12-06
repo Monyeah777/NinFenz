@@ -239,6 +239,28 @@ class QuickSession(
         return bound
     }
 
+    /**
+     * 恢复最近一次草稿（v3 F3 联动）：读盘后重算大纲数与装配预览，
+     * 让从编辑器返回 Quick 时看到的是同一份最新内容，而不是空白 Idle。
+     */
+    suspend fun restore(draftId: String): QuickState? {
+        val draft = store.load(draftId) ?: return null
+        val markdown = runCatching { store.assemble(draft) }
+            .map { it["markdown"]?.jsonPrimitive?.content.orEmpty() }
+            .getOrDefault("")
+        val done = QuickState.Done(
+            draft = draft,
+            markdown = markdown,
+            outlineCount = OutlineOps.parse(draft).size,
+            previewFailed = markdown.isBlank(),
+            reused = true,
+            projectId = draft["project_id"]?.jsonPrimitive?.contentOrNull,
+            envelopeNote = null
+        )
+        _state.value = done
+        return done
+    }
+
     fun reset() {
         _state.value = QuickState.Idle
     }

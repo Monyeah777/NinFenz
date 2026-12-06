@@ -29,6 +29,17 @@ class AppPrefsTest {
     }
 
 
+
+    @Test
+    fun quickLastDraftPersistsAndClears() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = AppPrefs(context)
+        prefs.quickLastDraftId = "d_01"
+        assertEquals("d_01", AppPrefs(context).quickLastDraftId)
+        prefs.quickLastDraftId = null
+        assertEquals(null, AppPrefs(context).quickLastDraftId)
+    }
+
     @Test
     fun manualModeDefaultsOffAndPersistsThroughSnapshot() {
         val context = ApplicationProvider.getApplicationContext<Context>()
