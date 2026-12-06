@@ -43,6 +43,24 @@ class BlockQueryTest {
     }
 
     @Test
+    fun dslSupportsLevelRangesAndExclusion() {
+        assertEquals(listOf("b_03", "b_06"), BlockQuery.match(blocks(), "level>=2").map { it.blockId })
+        assertEquals(listOf("b_01"), BlockQuery.match(blocks(), "level<=1").map { it.blockId })
+        assertEquals(listOf("b_03", "b_06"), BlockQuery.match(blocks(), "level>1").map { it.blockId })
+        assertEquals(
+            "排除类型后只留正文段落/引用",
+            listOf("b_02", "b_04"),
+            BlockQuery.match(blocks(), "-type:heading,list").map { it.blockId }
+        )
+        assertEquals(
+            "not:type: 等价写法",
+            listOf("b_02"),
+            BlockQuery.match(blocks(), "not:type:heading,quote,list").map { it.blockId }
+        )
+        assertTrue("区间无交集时不猜", BlockQuery.match(blocks(), "level>=2 level<=1").isEmpty())
+    }
+
+    @Test
     fun emptyOrUnknownQueryReturnsNothing() {
         assertTrue(BlockQuery.match(blocks(), "").isEmpty())
         assertTrue(BlockQuery.match(blocks(), "   ").isEmpty())

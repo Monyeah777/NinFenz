@@ -69,7 +69,9 @@ class DraftEditorFindTest {
         assertEquals("新标题正文", state.blocks[1]["text"]!!.jsonPrimitive.content)
         assertTrue(state.canUndo)
         assertTrue(session.undo())
+        // 批量替换是**一个**撤销单元：一次 undo 把所有命中块一起还原。
         assertEquals("旧标题", session.state.value!!.blocks[0]["text"]!!.jsonPrimitive.content)
+        assertEquals("旧标题正文", session.state.value!!.blocks[1]["text"]!!.jsonPrimitive.content)
     }
 
     @Test

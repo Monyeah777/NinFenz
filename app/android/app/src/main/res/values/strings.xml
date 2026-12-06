@@ -2008,6 +2008,7 @@
     <string name="find_replaced">已替换 %1$d 处</string>
     <string name="find_heading_apply">统一为 %1$d 级</string>
     <string name="find_heading_changed">已调整 %1$d 个标题</string>
+    <string name="find_impact_count">影响面：%1$d 块</string>
     <string name="find_structural">结构查询</string>
     <string name="find_structural_hits">结构命中 %1$d 块</string>
     <string name="find_no_match">无匹配</string>

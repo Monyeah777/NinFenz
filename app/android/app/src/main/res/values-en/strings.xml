@@ -2011,6 +2011,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="find_replaced">Replaced %1$d</string>
     <string name="find_heading_apply">Set heading level %1$d</string>
     <string name="find_heading_changed">Adjusted %1$d headings</string>
+    <string name="find_impact_count">Impact: %1$d block(s)</string>
     <string name="find_structural">Structural query</string>
     <string name="find_structural_hits">%1$d block(s) matched</string>
     <string name="find_no_match">No matches</string>

@@ -21,7 +21,10 @@ object BlockQuery {
 
     private data class Spec(
         val types: Set<String> = emptySet(),
+        val excludedTypes: Set<String> = emptySet(),
         val levels: Set<Int> = emptySet(),
+        val minLevel: Int? = null,
+        val maxLevel: Int? = null,
         val text: String? = null,
     )
 
@@ -37,7 +40,13 @@ object BlockQuery {
             val level = if (type == "heading") block.level() else null
             val text = block.text()
             if (spec.types.isNotEmpty() && type !in spec.types) return@mapNotNull null
+            if (type in spec.excludedTypes) return@mapNotNull null
             if (spec.levels.isNotEmpty() && (level == null || level !in spec.levels)) return@mapNotNull null
+            if (spec.minLevel != null || spec.maxLevel != null) {
+                if (level == null) return@mapNotNull null
+                if (spec.minLevel != null && level < spec.minLevel) return@mapNotNull null
+                if (spec.maxLevel != null && level > spec.maxLevel) return@mapNotNull null
+            }
             if (!spec.text.isNullOrEmpty() && !text.contains(spec.text)) return@mapNotNull null
             StructHit(block.blockId(), type, level, text)
         }
@@ -47,7 +56,10 @@ object BlockQuery {
         val tokens = raw.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return null
         var types = emptySet<String>()
+        var excludedTypes = emptySet<String>()
         var levels = emptySet<Int>()
+        var minLevel: Int? = null
+        var maxLevel: Int? = null
         var text: String? = null
         for (token in tokens) {
             val lower = token.lowercase()
@@ -58,6 +70,29 @@ object BlockQuery {
                     if (n !in 1..6) return null
                     levels = levels + n
                 }
+                // DSL 比较：level>=2 / level<=3 / level>1 / level<6
+                lower.startsWith("level>=") || lower.startsWith("level<=") ||
+                    lower.startsWith("level>") || lower.startsWith("level<") -> {
+                    val op = lower.removePrefix("level").takeWhile { !it.isDigit() }
+                    val n = lower.removePrefix("level" + op).toIntOrNull() ?: return null
+                    if (n !in 1..6) return null
+                    when (op) {
+                        ">=" -> minLevel = maxOf(minLevel ?: n, n)
+                        "<=" -> maxLevel = minOf(maxLevel ?: n, n)
+                        ">" -> minLevel = maxOf(minLevel ?: (n + 1), n + 1)
+                        else -> maxLevel = minOf(maxLevel ?: (n - 1), n - 1)
+                    }
+                }
+                lower.startsWith("not:type:") || lower.startsWith("-type:") -> {
+                    val raw = if (lower.startsWith("not:type:")) {
+                        lower.removePrefix("not:type:")
+                    } else {
+                        lower.removePrefix("-type:")
+                    }
+                    val list = raw.split(",").filter { it.isNotEmpty() }
+                    if (list.isEmpty() || list.any { it !in VALID_TYPES }) return null
+                    excludedTypes = excludedTypes + list
+                }
                 lower.startsWith("type:") -> {
                     val list = lower.removePrefix("type:").split(",").filter { it.isNotEmpty() }
                     if (list.isEmpty() || list.any { it !in VALID_TYPES }) return null
@@ -67,7 +102,12 @@ object BlockQuery {
                 else -> return null
             }
         }
-        if (types.isEmpty() && levels.isEmpty() && text == null) return null
-        return Spec(types, levels, text)
+        if (types.isEmpty() && levels.isEmpty() && minLevel == null && maxLevel == null &&
+            excludedTypes.isEmpty() && text == null
+        ) {
+            return null
+        }
+        if (minLevel != null && maxLevel != null && minLevel > maxLevel) return Spec(types, excludedTypes, levels, 7, 6, text)
+        return Spec(types, excludedTypes, levels, minLevel, maxLevel, text)
     }
 }

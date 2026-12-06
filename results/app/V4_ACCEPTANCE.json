@@ -759,20 +759,17 @@
     {
       "id": "A12",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "查询 DSL；影响面预览；批量撤销",
       "accept": "Given 处于「大文档可维护」场景；When 使用V2「查询 DSL；影响面预览；批量撤销」；Then 10k 块<1s；批量可撤销",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorFindTest.kt::replaceAllUpdatesBlocksAndUndoRestores",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CrossDraftReplaceServiceTest.kt::replacesAcrossDraftsAndKeepsPreChangeSnapshot",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CrossDraftReplaceTest.kt::documentLimitIsEnforced"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockQueryTest.kt::dslSupportsLevelRangesAndExclusion",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::impactPreviewListsAffectedBlocksAndJumps",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorFindTest.kt::replaceAllUpdatesBlocksAndUndoRestores"
       ],
-      "missing": [
-        "**查询 DSL**：无（无表达式/字段过滤语法）",
-        "影响面预览只在跨草稿替换，单稿替换只有样本+计数"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2047,8 +2044,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 67,
-    "bounded": 32,
+    "code": 68,
+    "bounded": 31,
     "todo": 0,
     "author": 0,
     "out": 0,

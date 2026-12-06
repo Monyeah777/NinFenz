@@ -242,6 +242,29 @@ internal fun FindPane(
                     modifier = Modifier.testTag("find_replace_sample")
                 )
             }
+            // A12 V2：影响面预览——替换前先看会影响哪些块，可逐个跳过去核对。
+            if (matches.isNotEmpty()) {
+                val affected = matches.map { it.blockId }.distinct()
+                Text(
+                    stringResource(R.string.find_impact_count, affected.size),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("find_impact_count")
+                )
+                matches.distinctBy { it.blockId }.take(5).forEach { match ->
+                    TextButton(
+                        onClick = { onJumpBlock?.invoke(match.blockId) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .testTag("find_impact_" + match.blockId)
+                    ) {
+                        Text(
+                            match.blockId + " · " + match.snippet,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
         }
         notice?.let { Notice(it, Tone.INFO) }
         if (onSearchAll != null) {

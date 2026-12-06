@@ -56,6 +56,26 @@ class FindPaneTest {
     }
 
     @Test
+    fun impactPreviewListsAffectedBlocksAndJumps() {
+        var jumped: String? = null
+        compose.setContent {
+            NfTheme {
+                FindPane(
+                    blocks = listOf(block("b_01", "cat here"), block("b_02", "another cat")),
+                    onReplaceAll = { _, _, _, _, _ -> 0 },
+                    onSetHeadingLevel = { 0 },
+                    onJumpBlock = { jumped = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("find_query").performTextInput("cat")
+        compose.waitForIdle()
+        compose.onNodeWithTag("find_impact_count").assertTextContains("影响面：2 块", substring = true)
+        compose.onNodeWithTag("find_impact_b_02", useUnmergedTree = true).performClick()
+        assertEquals("b_02", jumped)
+    }
+
+    @Test
     fun structuralQueryListsHitsAndJumps() {
         val heading = JsonObject(
             mapOf(
@@ -112,10 +132,10 @@ class FindPaneTest {
         compose.onNodeWithTag("find_query").performTextInput("cat")
         compose.onNodeWithTag("find_scope_all").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("全库命中 1 处 · 1 篇").assertIsDisplayed()
+        compose.onNodeWithText("全库命中 1 处 · 1 篇").performScrollTo().assertIsDisplayed()
         // 高亮是 AnnotatedString 的 SpanStyle，不改变文本内容：这里断言文本仍然完整（含 snippet）
-        compose.onNodeWithText("甲稿 · …cat…", substring = true).assertIsDisplayed()
-        compose.onNodeWithTag("find_cross_hit_d_01_b_02").performClick()
+        compose.onNodeWithText("甲稿 · …cat…", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("find_cross_hit_d_01_b_02").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals("d_01" to "b_02", opened)
         compose.onNodeWithTag("find_search_all").performClick()
