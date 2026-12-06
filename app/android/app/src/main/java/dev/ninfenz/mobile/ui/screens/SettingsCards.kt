@@ -213,6 +213,55 @@ internal fun SettingsDeveloperCard(onOpenPro: () -> Unit) {
 }
 
 @Composable
+internal fun SettingsOfflineCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var rows by remember { mutableStateOf<List<dev.ninfenz.mobile.data.OfflineCheck>>(emptyList()) }
+    var busy by remember { mutableStateOf(false) }
+    CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_offline_title)) {
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.settings_offline_desc),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Button(
+            enabled = !busy,
+            onClick = {
+                busy = true
+                scope.launch {
+                    rows = dev.ninfenz.mobile.data.OfflineReadiness.check(
+                        context.filesDir,
+                        dev.ninfenz.mobile.data.PackStore(context.filesDir).scan().packs,
+                        Core.bridge
+                    )
+                    busy = false
+                }
+            },
+            modifier = Modifier.heightIn(min = 48.dp)
+        ) {
+            Text(
+                stringResource(
+                    if (busy) dev.ninfenz.mobile.R.string.settings_offline_busy
+                    else dev.ninfenz.mobile.R.string.settings_offline_run
+                )
+            )
+        }
+        rows.forEach { row ->
+            Text(
+                stringResource(
+                    if (row.ok) dev.ninfenz.mobile.R.string.settings_offline_ok
+                    else dev.ninfenz.mobile.R.string.settings_offline_fail,
+                    row.detail
+                ),
+                style = NfType.meta,
+                color = if (row.ok) MaterialTheme.colorScheme.onSurfaceVariant
+                else MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
+@Composable
 internal fun SettingsManualCard() {
     val context = LocalContext.current
     val prefs = remember { dev.ninfenz.mobile.data.AppPrefs(context) }

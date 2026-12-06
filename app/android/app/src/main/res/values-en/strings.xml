@@ -1381,6 +1381,12 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="settings_developer_title">Developer tools</string>
     <string name="settings_developer_desc">Pro tier: Op Explorer, Schema Lab, traces and audit surfaces; hidden on Daily.</string>
     <string name="settings_developer_open">Open Pro console</string>
+    <string name="settings_offline_title">Offline check</string>
+    <string name="settings_offline_desc">Checks whether this device is ready for flight mode (core/packs/drafts/export dir); offline only.</string>
+    <string name="settings_offline_run">Run check</string>
+    <string name="settings_offline_busy">Checking…</string>
+    <string name="settings_offline_ok">✓ %1$s</string>
+    <string name="settings_offline_fail">✗ %1$s</string>
     <string name="settings_manual_title">Manual mode</string>
     <string name="settings_manual_desc">Turns off AI/Agent suggestions; writing, assembly and export stay available offline.</string>
     <string name="quick_manual_note">Manual mode: AI/Agent suggestions are off.</string>

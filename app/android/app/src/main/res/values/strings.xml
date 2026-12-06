@@ -1377,6 +1377,12 @@
     <string name="settings_developer_title">开发者工具</string>
     <string name="settings_developer_desc">Pro 档：Op Explorer、Schema Lab、轨迹与审计面都在这里；Daily 不显示。</string>
     <string name="settings_developer_open">打开 Pro 控制台</string>
+    <string name="settings_offline_title">离线自检</string>
+    <string name="settings_offline_desc">检查本机是否具备飞行模式可用条件（核心/Pack/草稿/导出目录）；不联网。</string>
+    <string name="settings_offline_run">运行自检</string>
+    <string name="settings_offline_busy">自检中…</string>
+    <string name="settings_offline_ok">✓ %1$s</string>
+    <string name="settings_offline_fail">✗ %1$s</string>
     <string name="settings_manual_title">手动模式</string>
     <string name="settings_manual_desc">关闭 AI/Agent 建议；写作、装配、导出全部可用，不联网。</string>
     <string name="quick_manual_note">手动模式：AI/Agent 建议已关闭。</string>

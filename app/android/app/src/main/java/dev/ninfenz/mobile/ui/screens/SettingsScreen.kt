@@ -127,6 +127,7 @@ fun SettingsScreen(
         SettingsCoreDiagCard(s, nav)
         SettingsModeCard(mode, onModeChange)
         SettingsManualCard()
+        SettingsOfflineCard()
         SettingsDeveloperCard(onPro)
         SettingsUpgradeChainCards(s, nav, pickers)
         SettingsTierCard(s)
