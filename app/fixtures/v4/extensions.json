@@ -440,8 +440,10 @@
       "story": "敢改、能回",
       "data": "draft versions",
       "evidence": [
-        "app/core/src/ops/production.rs",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftBranching.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/VersionPane.kt",
         "app/core/src/edit.rs",
+        "app/core/src/ops/production.rs",
         "app/tests/test_edit_cli.py"
       ],
       "levels": {
@@ -460,19 +462,16 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "块级 diff；并排对比；分支；版本备注",
           "accept": "Given 处于「敢改、能回」场景；When 使用V1「块级 diff；并排对比；分支；版本备注」；Then 任意两版可 diff；恢复不丢当前",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionsTest.kt::diffBetweenTwoVersionsComparesThem",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::pairDiffSupportsSideBySideToggle",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::sideBySideShowsOldAndNewColumns"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorBranchTest.kt::branchCreatesIndependentDraftWithLineage",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::branchButtonCallsBackWithVersionId",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionLabelTest.kt::renamePersistsAndClearsBackToDefault"
           ],
-          "missing": [
-            "**分支**：无（grep `branch/分支` 在版本层 0 命中",
-            "版本是线性列表）"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "bounded",

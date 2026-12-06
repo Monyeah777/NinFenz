@@ -590,6 +590,18 @@ class DraftEditorSession(
         Pair(false, t.message ?: t.javaClass.simpleName)
     }
 
+    /** A9 V1：从命名版本开分支——新建草稿（旧稿不动），sources 记血缘。 */
+    suspend fun branchVersion(versionId: String, title: String? = null): Pair<String?, String?> = try {
+        val snapshot = versionStore.load(draftId, versionId) ?: error("版本不存在：$versionId")
+        val parentTitle = draft.textOrNull("title") ?: "草稿"
+        val name = title?.takeIf { it.isNotBlank() } ?: (parentTitle + " · 分支 " + versionId)
+        val created = store.createFromBlocks(name, JsonArray(blockListOf(snapshot)))
+        val branched = DraftBranching.attachLineage(store, created, draftId, versionId, parentTitle)
+        Pair(branched.textOrNull("id"), null)
+    } catch (t: Throwable) {
+        Pair(null, t.message ?: t.javaClass.simpleName)
+    }
+
     /** A9 命名版本：空标签恢复默认名；版本不存在返回错误文案。 */
     fun renameVersion(versionId: String, label: String): String? {
         if (versionStore.load(draftId, versionId) == null) return "版本不存在：$versionId"

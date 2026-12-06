@@ -63,6 +63,7 @@ internal fun VersionPane(
     onClearMerge: () -> Unit = {},
     mergeReplayNote: String? = null,
     onReplayMerge: (() -> Unit)? = null,
+    onBranch: ((String) -> Unit)? = null,
     onRename: (String, String) -> Unit = { _, _ -> },
     onResolveConflict: (String, Boolean) -> Unit = { _, _ -> },
     pairDiff: DraftDiff? = null,
@@ -217,6 +218,13 @@ internal fun VersionPane(
                         onClick = { onRestore(version.id) },
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text(stringResource(R.string.versions_restore)) }
+                    onBranch?.let { branch ->
+                        TextButton(
+                            onClick = { branch(version.id) },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                                .testTag("versions_branch_" + version.id)
+                        ) { Text(stringResource(R.string.versions_branch)) }
+                    }
                     if (versions.size >= 2) {
                         TextButton(
                             enabled = !mergeBusy,

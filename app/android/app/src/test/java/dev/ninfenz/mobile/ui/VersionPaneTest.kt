@@ -37,6 +37,30 @@ class VersionPaneTest {
     private fun version(id: String, blocks: Int) = DraftVersion(id, "a".repeat(64), blocks, id)
 
     @Test
+    fun branchButtonCallsBackWithVersionId() {
+        var branched: String? = null
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1), version("v_002", 2)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    onMerge = { _, _, _ -> },
+                    onBranch = { branched = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("versions_branch_v_001").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals("v_001", branched)
+    }
+
+    @Test
     fun mergeFlowPicksBaseAndTheirs() {
         var picked: Pair<String, String>? = null
         var pickedOurs: String? = "unset"

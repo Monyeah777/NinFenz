@@ -889,6 +889,17 @@ internal fun NfEditorDetail(
                         }
                     },
                     onOpenMerged = { mergedId -> host.open(Detail.Editor(mergedId)) },
+                    onBranch = { versionId ->
+                        scope.launch {
+                            val (branchId, branchError) = session.branchVersion(versionId)
+                            if (branchId != null) {
+                                host.toast(context.getString(R.string.versions_branch_done, branchId))
+                                host.open(Detail.Editor(branchId))
+                            } else {
+                                versionError = branchError
+                            }
+                        }
+                    },
                     onResolveConflict = { blockId, takeTheirs ->
                         val merge = versionMerge
                         if (merge != null) {

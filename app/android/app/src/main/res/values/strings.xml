@@ -2094,6 +2094,8 @@
     <string name="versions_diff_expand">显示全部（%1$d）</string>
     <string name="versions_diff_collapse">收起</string>
     <string name="versions_diff">对比</string>
+    <string name="versions_branch">分支</string>
+    <string name="versions_branch_done">已从该版本开分支：%1$s</string>
     <string name="versions_restore">恢复</string>
     <string name="versions_diff_summary">新增 %1$d · 删除 %2$d · 修改 %3$d · 移动 %4$d</string>
     <string name="versions_restored">已恢复版本：%1$s</string>
