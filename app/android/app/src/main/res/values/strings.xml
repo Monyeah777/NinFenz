@@ -725,6 +725,13 @@
     <string name="packupdate_rollback_fail">回滚失败，请检查存储后重试。</string>
     <string name="packupdate_install_fail">安装更新失败</string>
     <string name="packupdate_install_fix">请检查 storage 与 Pack 目录，然后重试。</string>
+    <string name="packupdate_audit_verify">更新后校准：%1$s</string>
+    <string name="packupdate_audit_tree">Pack tree 与更新单一致：%1$s</string>
+    <string name="packupdate_audit_ok">一致</string>
+    <string name="packupdate_audit_bad">不一致</string>
+    <string name="packupdate_audit_userdata">草稿/覆盖文件未改动（%1$d 个）</string>
+    <string name="packupdate_audit_userdata_changed">草稿/覆盖被改动：%1$s</string>
+    <string name="packupdate_audit_failed">更新后自检未通过，请回滚</string>
     <string name="packupdate_notice">应用/回滚均为原子替换 + 复验；失败时核心返回错误码（NF-PCK-00x）而不是静默部分写入。</string>
     <string name="packupdate_breaking_yes">是（删除/结构变更）</string>
     <string name="packupdate_breaking_no">否</string>

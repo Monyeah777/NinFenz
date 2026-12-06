@@ -104,6 +104,7 @@ internal fun PackUpdateApplyActions(s: PackUpdateState, u: PackUpdate, base: Fil
 @Composable
 internal fun PackUpdateApplyHints(s: PackUpdateState) {
                 s.resultText?.let { MonoText(it) }
+                s.updateAudit.forEach { MonoText(it) }
                 s.preUpdateBackup?.let {
                     Text(
                         stringResource(dev.ninfenz.mobile.R.string.packupdate_pre_backup, it.absolutePath),
