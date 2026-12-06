@@ -2212,6 +2212,12 @@
     <string name="assembly_section_stale_hint">其余 %1$d 节沿用上次结果；改动下游建议复验</string>
 
     <string name="assembly_section_result">重算结果</string>
+    <string name="recipe_induct">从样例归纳</string>
+    <string name="recipe_induct_hint">粘贴一段样例：只归纳体裁与输出预设，引用仍来自已装 Pack。</string>
+    <string name="recipe_induct_sample">样例正文</string>
+    <string name="recipe_induct_apply">归纳并保存配方</string>
+    <string name="recipe_induct_title">样例归纳配方</string>
+    <string name="recipe_induct_done">已从样例归纳：%1$s（%2$s）</string>
     <string name="recipe_from_project">从项目另存</string>
     <string name="recipe_project_title_suffix"> · 配方</string>
     <string name="recipe_from_project_title">选择项目</string>

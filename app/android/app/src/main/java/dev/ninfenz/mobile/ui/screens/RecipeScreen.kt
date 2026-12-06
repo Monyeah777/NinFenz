@@ -92,6 +92,8 @@ fun RecipeScreen(
     var projects by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.ProjectEntry>()) }
     var showProjectPicker by remember { mutableStateOf(false) }
     var fromProjectBusy by remember { mutableStateOf(false) }
+    var inductOpen by remember { mutableStateOf(false) }
+    var inductSample by remember { mutableStateOf("") }
 
     LaunchedEffect(filesDir, installedPacks) {
         if (installedPacks == null) {
@@ -235,6 +237,60 @@ fun RecipeScreen(
                     Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
                 }
                 error?.let { Notice(it, Tone.ERROR) }
+                TextButton(
+                    onClick = {
+                        inductOpen = !inductOpen
+                        inductSample = ""
+                    },
+                    enabled = packs.isNotEmpty(),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("recipe_induct")
+                ) { Text(stringResource(R.string.recipe_induct)) }
+                if (inductOpen) {
+                    Text(stringResource(R.string.recipe_induct_hint), style = NfType.meta)
+                    OutlinedTextField(
+                        value = inductSample,
+                        onValueChange = { inductSample = it },
+                        label = { Text(stringResource(R.string.recipe_induct_sample)) },
+                        modifier = Modifier.fillMaxWidth().testTag("recipe_induct_sample")
+                    )
+                    TextButton(
+                        onClick = {
+                            val pack = packs.firstOrNull()
+                            if (pack == null) {
+                                error = context.getString(R.string.recipe_pack_missing, "")
+                            } else {
+                                inductOpen = false
+                                fromProjectBusy = true
+                                scope.launch {
+                                    runCatching {
+                                        val inferred = dev.ninfenz.mobile.data.RecipeInduction.infer(inductSample)
+                                        val saved = factory.fromPack(
+                                            pack = pack,
+                                            title = context.getString(R.string.recipe_induct_title),
+                                            form = inferred.form,
+                                            presets = inferred.presets
+                                        )
+                                        store.save(saved)
+                                        inferred
+                                    }.onSuccess { inferred ->
+                                        recipes = store.list()
+                                        notice = context.getString(
+                                            R.string.recipe_induct_done,
+                                            inferred.form,
+                                            inferred.reasons.joinToString("；")
+                                        )
+                                        error = null
+                                    }.onFailure {
+                                        error = it.message ?: it.javaClass.simpleName
+                                    }
+                                    fromProjectBusy = false
+                                }
+                            }
+                        },
+                        enabled = inductSample.isNotBlank() && !fromProjectBusy,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("recipe_induct_apply")
+                    ) { Text(stringResource(R.string.recipe_induct_apply)) }
+                }
                 TextButton(
                     onClick = { showProjectPicker = true },
                     enabled = !fromProjectBusy && projects.isNotEmpty(),

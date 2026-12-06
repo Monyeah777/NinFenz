@@ -2215,6 +2215,12 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assembly_section_stale_hint">%1$d downstream section(s) keep the last result; recheck them after this edit</string>
 
     <string name="assembly_section_result">Recomputed result</string>
+    <string name="recipe_induct">Induce from sample</string>
+    <string name="recipe_induct_hint">Paste a sample: only form and output presets are induced; refs still come from the installed pack.</string>
+    <string name="recipe_induct_sample">Sample text</string>
+    <string name="recipe_induct_apply">Induce and save recipe</string>
+    <string name="recipe_induct_title">Sample-induced recipe</string>
+    <string name="recipe_induct_done">Induced from sample: %1$s (%2$s)</string>
     <string name="recipe_from_project">Save from project</string>
     <string name="recipe_project_title_suffix"> · recipe</string>
     <string name="recipe_from_project_title">Pick a project</string>

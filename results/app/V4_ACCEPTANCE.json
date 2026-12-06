@@ -514,20 +514,17 @@
     {
       "id": "A8",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "配方归纳（从样例）；正交组合；编译期兼容检查",
       "accept": "Given 处于「把结构变成可复用配方」场景；When 使用V2「配方归纳（从样例）；正交组合；编译期兼容检查」；Then 10 分钟建配方；可编译",
       "probes": [],
       "tests": [
-        "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
-        "app/tests/test_hardtech_wave0.py::test_compose_isolation_and_fusion",
-        "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeInductionTest.kt::reportHeadingsInduceReportForm",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeInductionTest.kt::dialogueAndHeadingsInduceNovel",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeComposerTest.kt::mergesPresetsWeightsParamsAndStyle"
       ],
-      "missing": [
-        "**配方归纳**：能从项目生成配方（fromProject），但「从样例/文本归纳」未做",
-        "正交组合已做（RecipeComposer：预设并集、权重/参数覆盖、引用不同拒绝）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -1988,8 +1985,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 85,
-    "bounded": 8,
+    "code": 86,
+    "bounded": 7,
     "todo": 0,
     "author": 6,
     "out": 0,
