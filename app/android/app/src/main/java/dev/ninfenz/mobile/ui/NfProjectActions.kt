@@ -42,7 +42,7 @@ internal fun NfShellHost.shareProject(entry: ProjectEntry) {
     }
 }
 
-internal fun NfShellHost.deleteProject(entry: ProjectEntry) {
+internal fun NfShellHost.deleteProject(entry: ProjectEntry, deleteDraft: Boolean = false) {
     scope.launch {
         val snapshot = withContext(Dispatchers.IO) {
             runCatching { BackupService.create(context.filesDir) }.orNullLogged("NfMobileApp")
@@ -51,7 +51,15 @@ internal fun NfShellHost.deleteProject(entry: ProjectEntry) {
             toast(context.getString(dev.ninfenz.mobile.R.string.backup_snapshot_blocked))
             return@launch
         }
-        withContext(Dispatchers.IO) { ProjectArchiver.deleteProject(entry.file, context.filesDir) }
+        withContext(Dispatchers.IO) {
+            ProjectArchiver.deleteProject(entry.file, context.filesDir)
+            // v3 §4.6：删除项目要处理关联草稿（确认后删/保留但解除索引，避免悬空映射）。
+            if (deleteDraft) {
+                dev.ninfenz.mobile.data.LinkedDraftDeleter.delete(context.filesDir, entry.project.id)
+            } else {
+                dev.ninfenz.mobile.data.LinkedDraftDeleter.unlink(context.filesDir, entry.project.id)
+            }
+        }
         refresh()
         select(TopDestination.LIBRARY)
     }

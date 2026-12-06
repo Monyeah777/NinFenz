@@ -150,6 +150,7 @@ fun ProjectDetailScreen(
     onSaveAsTemplate: () -> Unit = {},
     onExportTemplatePackage: () -> Unit = {},
     onDelete: () -> Unit = {},
+    onDeleteProject: ((Boolean) -> Unit)? = null,
     onFlow: () -> Unit = {},
     onOpenDraft: (String) -> Unit = {},
     onCreateDraft: () -> Unit = {},
@@ -187,6 +188,7 @@ fun ProjectDetailScreen(
     s.onSaveAsTemplate = onSaveAsTemplate
     s.onExportTemplatePackage = onExportTemplatePackage
     s.onDelete = onDelete
+    s.onDeleteProject = onDeleteProject ?: { _ -> onDelete() }
     s.onFlow = onFlow
     s.onOpenDraft = onOpenDraft
     s.onCreateDraft = onCreateDraft

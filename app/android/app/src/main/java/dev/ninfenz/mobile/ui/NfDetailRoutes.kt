@@ -349,6 +349,7 @@ private fun NfProjectDetail(host: NfShellHost, id: String) {
             compareCandidates = host.projects,
             onShare = { host.shareProject(entry) },
             onDelete = { host.deleteProject(entry) },
+            onDeleteProject = { deleteDraft -> host.deleteProject(entry, deleteDraft) },
             onShareFull = { host.shareProjectFull(entry) },
             onSaveAsTemplate = { host.saveAsTemplate(entry) },
             onExportTemplatePackage = { host.exportTemplatePackage(entry) },
