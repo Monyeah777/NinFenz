@@ -122,6 +122,9 @@
     <string name="home_start_continue">继续上次</string>
     <string name="home_start_templates">模板</string>
     <string name="home_start_recent">最近</string>
+    <string name="home_offline_note">本地处理 · 无网络权限；断网也能写、生成与导出</string>
+    <string name="home_intent_hint">一句话开始：写 / 继续 / 导入 / 搜索 / 模板 / 导出</string>
+    <string name="home_intent_run">开始</string>
     <string name="library_quick_title">有现成内容？</string>
     <string name="library_quick_body">粘贴一段文字，直接进入导入预览。</string>
     <string name="library_quick_paste">粘贴开始</string>

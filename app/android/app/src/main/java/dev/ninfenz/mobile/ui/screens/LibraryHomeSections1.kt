@@ -348,6 +348,36 @@ internal fun LazyListScope.LibraryHomeQuickCard(s: LibraryHomeState) {
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text(stringResource(dev.ninfenz.mobile.R.string.library_quick_paste)) }
                 }
+                Text(
+                    stringResource(dev.ninfenz.mobile.R.string.home_offline_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().testTag("home_offline_note")
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.s),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = s.intentText,
+                        onValueChange = { s.intentText = it },
+                        modifier = Modifier.weight(1f).testTag("home_intent_input"),
+                        singleLine = true,
+                        placeholder = { Text(stringResource(dev.ninfenz.mobile.R.string.home_intent_hint)) }
+                    )
+                    Button(
+                        enabled = s.intentText.isNotBlank(),
+                        onClick = {
+                            val text = s.intentText.trim()
+                            if (text.isNotEmpty()) {
+                                s.onIntent(text)
+                                s.intentText = ""
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("home_intent_run")
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.home_intent_run)) }
+                }
             }
         }
     }

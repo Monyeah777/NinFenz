@@ -152,6 +152,7 @@ fun LibraryHomeScreen(
     onOpenRecent: (String) -> Unit = {},
     onTemplates: () -> Unit = {},
     onDailyText: (String) -> Unit = {},
+    onIntent: (String) -> Unit = {},
     onNewProject: () -> Unit = {},
     onOpenPack: (PackEntry) -> Unit,
     onOpenProject: (ProjectEntry) -> Unit,
@@ -179,6 +180,7 @@ fun LibraryHomeScreen(
     val projectsExpandedState = rememberSaveable { mutableStateOf(true) }
     val groupModeState = rememberSaveable { mutableStateOf("none") }
     val selectionModeState = rememberSaveable { mutableStateOf(false) }
+    val intentTextState = rememberSaveable { mutableStateOf("") }
     val s = remember {
         LibraryHomeState(
             context = context, clipboard = clipboard, snackbarScope = snackbarScope,
@@ -191,7 +193,8 @@ fun LibraryHomeScreen(
             onOpenFlow = onOpenFlow, onSearch = onSearch, onPackCenter = onPackCenter,
             onSettings = onSettings, onCommands = onCommands, onRestoreArchive = onRestoreArchive,
             onRefresh = onRefresh,
-            dailyTextState = dailyTextState, statusFilterState = statusFilterState, favoritesOnlyState = favoritesOnlyState, viewNameState = viewNameState, tagFilterState = tagFilterState, sortNameState = sortNameState, projectsExpandedState = projectsExpandedState, groupModeState = groupModeState, selectionModeState = selectionModeState
+            dailyTextState = dailyTextState, statusFilterState = statusFilterState, favoritesOnlyState = favoritesOnlyState, viewNameState = viewNameState, tagFilterState = tagFilterState, sortNameState = sortNameState, projectsExpandedState = projectsExpandedState, groupModeState = groupModeState, selectionModeState = selectionModeState,
+            intentTextState = intentTextState
         )
     }
     s.packs = packs
@@ -210,6 +213,7 @@ fun LibraryHomeScreen(
     s.onOpenRecent = onOpenRecent
     s.onTemplates = onTemplates
     s.onDailyText = onDailyText
+    s.onIntent = onIntent
     s.onNewProject = onNewProject
     s.onOpenPack = onOpenPack
     s.onOpenProject = onOpenProject

@@ -1,0 +1,2091 @@
+{
+  "schema": "nf-v4-acceptance/1",
+  "source": "app/fixtures/v4/extensions.json",
+  "probes": {
+    "a2_first_draft": {
+      "ok": true,
+      "detail": {
+        "slices": 1,
+        "blocks": 2,
+        "outline": 1,
+        "chars": 100
+      }
+    },
+    "agent_plan_check": {
+      "ok": true,
+      "detail": {
+        "verdict": "pass",
+        "steps": 1
+      }
+    },
+    "budget_check": {
+      "ok": true,
+      "detail": {
+        "within": true,
+        "over_exit": 1
+      }
+    },
+    "capability_list": {
+      "ok": true,
+      "detail": {
+        "capabilities": 9,
+        "ops": 44,
+        "default_deny": true
+      }
+    },
+    "draft_block_ops": {
+      "ok": true,
+      "detail": {
+        "ops": [
+          "insert",
+          "update",
+          "move",
+          "delete"
+        ],
+        "blocks": 6
+      }
+    },
+    "draft_diff": {
+      "ok": true,
+      "detail": {
+        "changes": 1
+      }
+    },
+    "export_preset": {
+      "ok": true,
+      "detail": {
+        "formats": [
+          "md",
+          "docx",
+          "json",
+          "zip"
+        ],
+        "platform": [
+          "epub",
+          "html",
+          "pdf"
+        ],
+        "deterministic": true
+      }
+    },
+    "fulltext_search": {
+      "ok": true,
+      "detail": {
+        "hits": [
+          "d1",
+          "d2"
+        ]
+      }
+    },
+    "migrate_plan": {
+      "ok": true,
+      "detail": {
+        "steps": 1,
+        "losses": 0
+      }
+    },
+    "outline_flow": {
+      "ok": true,
+      "detail": {
+        "sections": 3,
+        "coverage": 100
+      }
+    },
+    "quality_lite": {
+      "ok": true,
+      "detail": {
+        "issues": 2
+      }
+    },
+    "quick_assemble": {
+      "ok": true,
+      "detail": {
+        "markdown_chars": 44,
+        "plan": "nf-assembly-plan/1"
+      }
+    },
+    "reader_render": {
+      "ok": true,
+      "detail": {
+        "toc": 3,
+        "blocks": 6
+      }
+    },
+    "series_plan": {
+      "ok": true,
+      "detail": {
+        "jobs": 10
+      }
+    },
+    "variant_build": {
+      "ok": true,
+      "detail": {
+        "forms": [
+          "summary",
+          "qa",
+          "cards",
+          "outline"
+        ]
+      }
+    }
+  },
+  "cells": [
+    {
+      "id": "A1",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "分享/文件/剪贴板/拍照；落草稿箱",
+      "accept": "Given 处于「灵感/素材随手存，不丢」场景；When 使用MVP「分享/文件/剪贴板/拍照；落草稿箱」；Then 3 秒开始；杀进程不丢；离线可存",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CaptureInboxTest.kt::captureCreatesThenReusesSameContent",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareQueueStoreTest.kt::savesAndLoadsQueue"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A1",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "剪贴板历史、网页剪藏、批量导入、来源标签、重复提示",
+      "accept": "Given 处于「灵感/素材随手存，不丢」场景；When 使用V1「剪贴板历史、网页剪藏、批量导入、来源标签、重复提示」；Then 3 秒开始；杀进程不丢；离线可存",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/ImportBatchTest.kt::retryCanReturnFailedIndices",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ImportHistoryStoreTest.kt::duplicateDigestUpdatesInsteadOfAppending"
+      ],
+      "missing": [
+        "**剪贴板历史**：全仓无 ClipboardHistory/剪贴板历史实现（只有单次粘贴）",
+        "**网页剪藏**：只有本地 `.html` 文件导入（`HtmlImporter`），无浏览器分享/URL 抓取，且 core `import` 对 html 显式 fail-closed"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A1",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "布局感知 PDF/OCR 双通道；自动聚类/来源图谱；离线队列",
+      "accept": "Given 处于「灵感/素材随手存，不丢」场景；When 使用V2「布局感知 PDF/OCR 双通道；自动聚类/来源图谱；离线队列」；Then 3 秒开始；杀进程不丢；离线可存",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
+        "app/tests/test_hardtech_wave0.py::test_layout_import_pdf_blocks_and_fidelity"
+      ],
+      "missing": [
+        "**自动聚类/来源图谱**：无（`SourceStore` 只有来源链摘要，无聚类/图）",
+        "**离线队列**：无导入离线队列（`ShareQueueStore` 只是分享收件队列）",
+        "OCR 抽取只有「入口可见」级测试，无抽取断言"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A2",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "粘贴→切片→大纲→首稿",
+      "accept": "Given 用户粘贴 500 字中文素材，且处于飞行模式；When 点击「生成首稿」；Then 3 分钟内出现可编辑草稿，点击 ≤5 次，每块可追溯来源",
+      "probes": [
+        "a2_first_draft"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::runAppliesOutlineAndReturnsDraft",
+        "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite",
+        "app/tests/test_quick_cli.py::test_quick_text_to_markdown"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A2",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "多源合并、按章节生成、风格模板、失败续跑、来源标注",
+      "accept": "Given 处于「从素材到可编辑首稿」场景；When 使用V1「多源合并、按章节生成、风格模板、失败续跑、来源标注」；Then 500 字≤3 分钟、≤5 击；断网可用",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::outlineFailureStillProducesDraft"
+      ],
+      "missing": [
+        "**多源合并**（多文件合成一份首稿）：无，`zero-slice` 单文档入参",
+        "**按章节生成**：无（只有整篇一次起稿）",
+        "**风格模板**：`StyleTemplateStore` 只服务导出，不进起稿",
+        "**失败续跑**：只有 `quick_again` 重置重来，无断点续跑"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A2",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "无 AI 结构化起稿；增量起稿只重算变化段；来源可追",
+      "accept": "Given 处于「从素材到可编辑首稿」场景；When 使用V2「无 AI 结构化起稿；增量起稿只重算变化段；来源可追」；Then 500 字≤3 分钟、≤5 击；断网可用",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ZeroSliceSessionTest.kt::savesAndRestoresByDigest",
+        "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite"
+      ],
+      "missing": [
+        "**增量起稿只重算变化段**：无（`build-incremental`/`block-incremental` 属构建链，草稿起稿全量）",
+        "**来源可追**只到 sha256/来源链完整性，无「哪一段来自哪一份素材」的段落级溯源"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A3",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "章节增/删/拖/合并",
+      "accept": "Given 处于「先结构后正文」场景；When 使用MVP「章节增/删/拖/合并」；Then 10 章拖拽不乱；一键应用建议",
+      "probes": [
+        "outline_flow"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineOpsTest.kt::movingTenChaptersKeepsEverySection",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineOpsTest.kt::moveUpDownRespectsBounds"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A3",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "覆盖率/长度/平衡提示；从素材生成章节；章节模板",
+      "accept": "Given 处于「先结构后正文」场景；When 使用V1「覆盖率/长度/平衡提示；从素材生成章节；章节模板」；Then 10 章拖拽不乱；一键应用建议",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineCoverageTest.kt::countsSectionsWithBodyByBlockIds",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorOutlineTest.kt::suggestOutlineReplacesItems"
+      ],
+      "missing": [
+        "**平衡提示**：`OutlineSolver.balance` 存在但无调用点、无测试、无 UI",
+        "**章节模板**：无（Pack 里 module 模板是装配面，不是章节模板）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A3",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "约束求解大纲；论证图；节奏分析；可解释评分",
+      "accept": "Given 处于「先结构后正文」场景；When 使用V2「约束求解大纲；论证图；节奏分析；可解释评分」；Then 10 章拖拽不乱；一键应用建议",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/A3OutlineSolverTest.kt::respectsMaxSectionsAndChars",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/A3OutlineSolverTest.kt::deterministic"
+      ],
+      "missing": [
+        "**论证图**：无（grep `论证` 仅命中文案）",
+        "**节奏分析**：无",
+        "**可解释评分**：无评分（`quality-lite` 只给 issues+counts，无 score）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A4",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "标题/段落/列表/引用/代码",
+      "accept": "Given 一份 5,000 字、500 块的草稿；When 连续编辑 100 次（输入/删除/移动/撤销）；Then 输入 p95 <50ms，撤销/重做正确，杀进程恢复到最后一个块",
+      "probes": [
+        "draft_block_ops"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::textEditFlushesAndRecomputesDigest",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::recoversUnflushedJournal"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A4",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "表格/图片/公式/脚注；斜杠命令；查找替换；多选",
+      "accept": "Given 处于「真正能写长文」场景；When 使用V1「表格/图片/公式/脚注；斜杠命令；查找替换；多选」；Then 5k 字 p95 输入<50ms；杀进程恢复",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/TableImageBlockTest.kt::tableEditorEditsCellsAndRows",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::slashOpensPaletteAndPicksType",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorInlineTest.kt::footnoteBlockTypeIsInsertable",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MathSnapshotTest.kt::formulas"
+      ],
+      "missing": [
+        "**多选**：无（只有单块内 `TextSelection` 选区，无多块选中/批量操作）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A4",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "命令日志/时间旅行；Merkle 块 DAG；协作预留",
+      "accept": "Given 处于「真正能写长文」场景；When 使用V2「命令日志/时间旅行；Merkle 块 DAG；协作预留」；Then 5k 字 p95 输入<50ms；杀进程恢复",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftCommandLogTest.kt::appendsAndReplaysBlockSnapshots",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/A4BlockHashesTest.kt::rootChangesWhenBlockOrOrderChanges"
+      ],
+      "missing": [
+        "**时间旅行**：只有记录与 `blocksAt` 读取 API，无「回到第 N 步」UI",
+        "**块 DAG**：只有顺序根，不是 DAG",
+        "**协作预留**：无"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A5",
+      "level": "MVP",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "选中→改写/续写→diff",
+      "accept": "Given 处于「写得更快更好」场景；When 使用MVP「选中→改写/续写→diff」；Then 采纳/拒绝可控；拒绝不落盘",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::selectionModeReplacesOnlySelection",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::selectionSuggestOnlyRewritesTheSlice",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::rejectIsClientOnlyNoCoreCall"
+      ],
+      "missing": [
+        "**续写**：无 AI 续写",
+        "`editor_continue` 与 `DraftEditorSession` 注释里的「续写」只是末尾追加空段落"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A5",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "扩写/缩写/润色/语气/翻译/摘要；术语约束；批量改",
+      "accept": "Given 处于「写得更快更好」场景；When 使用V1「扩写/缩写/润色/语气/翻译/摘要；术语约束；批量改」；Then 采纳/拒绝可控；拒绝不落盘",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::polishNormalizesPunctuationAndSpaces",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::rewriteDropsBannedAndUnifiesGlossary",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable"
+      ],
+      "missing": [
+        "**扩写**：离线规则直接 Unavailable，只能靠在线模型",
+        "**语气**：无 tone 动作",
+        "**批量改**：无跨块批量生成/批量采纳"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A5",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "流式 diff；局部重写；风格指纹；本地小模型降级",
+      "accept": "Given 处于「写得更快更好」场景；When 使用V2「流式 diff；局部重写；风格指纹；本地小模型降级」；Then 采纳/拒绝可控；拒绝不落盘",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::selectionModeReplacesOnlySelection",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure"
+      ],
+      "missing": [
+        "**流式 diff**：`AiClient` 整包读 body，无 SSE/增量",
+        "**风格指纹**：无统计指纹（只有导出用的 PDF/docx 版式抽取）",
+        "**本地小模型降级**：无端上小模型，`AiRouter` 只在远端模型池里降级"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A6",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "列表/标签/搜索",
+      "accept": "Given 处于「素材可复用」场景；When 使用MVP「列表/标签/搜索」；Then 10k 素材可检索；来源可追",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::searchMatchesNameTagAndKind",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::putTextComputesDigestAndStoresBlob",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::thousandAssetsSearchUnderOneSecond"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A6",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "拖入编辑器；来源/引用；去重；批量打标；收藏",
+      "accept": "Given 处于「素材可复用」场景；When 使用V1「拖入编辑器；来源/引用；去重；批量打标；收藏」；Then 10k 素材可检索；来源可追",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssetTest.kt::insertImageAssetBlockKeepsImageTypeAndAlt",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SourceStoreTest.kt::addsDeduplicatesAndCites",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::sameContentIsReused"
+      ],
+      "missing": [
+        "**批量打标**：无（标签只按单素材编辑）",
+        "**收藏**：只有草稿/项目级 `LibraryMetaStore.favorites`，素材无收藏"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A6",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "语义召回；FTS+向量混合；素材图谱；引用网络",
+      "accept": "Given 处于「素材可复用」场景；When 使用V2「语义召回；FTS+向量混合；素材图谱；引用网络」；Then 10k 素材可检索；来源可追",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::similarTextRanksHigher",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt::searchSendsDraftDocuments"
+      ],
+      "missing": [
+        "**素材图谱**：无",
+        "**引用网络**：只有来源链完整性（sha256 前序链），无引用图/被引关系"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A7",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "风格档案/术语/禁词",
+      "accept": "Given 处于「成品更像“你”」场景；When 使用MVP「风格档案/术语/禁词」；Then 术语一致；建议可忽略",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleAndQualityTest.kt::saveListRoundTripKeepsGlossaryAndBanned",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleApplierTest.kt::unifiesGlossaryAliases"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A7",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "从样本提取；逐节风格；可读性提示；术语不一致提示",
+      "accept": "Given 处于「成品更像“你”」场景；When 使用V1「从样本提取；逐节风格；可读性提示；术语不一致提示」；Then 术语一致；建议可忽略",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PdfStyleExtractorTest.kt::extractsFromMinimalPdfFixture"
+      ],
+      "missing": [
+        "**逐节风格**：无（套用是全篇一次）",
+        "**文风档案归纳**：无（不含句长/人称/标点分布，只有用户手填条目）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A7",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "约束解码；风格一致性评分；跨语言风格迁移",
+      "accept": "Given 处于「成品更像“你”」场景；When 使用V2「约束解码；风格一致性评分；跨语言风格迁移」；Then 术语一致；建议可忽略",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::partialOverlapUsesJaccard",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::identicalStylesScoreFullAndDisjointScoreZero"
+      ],
+      "missing": [
+        "**约束解码**：无（无 grammar/logit 约束，只有 prompt 里带禁词/术语）",
+        "**跨语言风格迁移**：无"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A8",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "引用 Pack/Graph/Spec",
+      "accept": "Given 处于「把结构变成可复用配方」场景；When 使用MVP「引用 Pack/Graph/Spec」；Then 10 分钟建配方；可编译",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::buildProducesSchemaValidRecipe",
+        "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A8",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "可视化编辑；参数；预览；版本；从项目另存",
+      "accept": "Given 处于「把结构变成可复用配方」场景；When 使用V1「可视化编辑；参数；预览；版本；从项目另存」；Then 10 分钟建配方；可编译",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeOverridesTest.kt::parseReadsWeightsAndParams",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeOverridesTest.kt::weightsAreClamped",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::rejectsInvalidOverrides"
+      ],
+      "missing": [
+        "**预览**：无产出预览（只有 validate/compile 结果与错误）",
+        "**从项目另存**：无（`RecipeFactory.fromPack` 只能从 Pack 造）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A8",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "配方归纳（从样例）；正交组合；编译期兼容检查",
+      "accept": "Given 处于「把结构变成可复用配方」场景；When 使用V2「配方归纳（从样例）；正交组合；编译期兼容检查」；Then 10 分钟建配方；可编译",
+      "probes": [],
+      "tests": [
+        "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
+        "app/tests/test_hardtech_wave0.py::test_compose_isolation_and_fusion",
+        "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile"
+      ],
+      "missing": [
+        "**配方归纳**：不能从「项目/样例」归纳出 recipe（只到 spec/template）",
+        "**正交组合**：module `compose` 可组合，但 recipe 层面无正交组合/去重"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A9",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "自动版本/命名/恢复",
+      "accept": "Given 处于「敢改、能回」场景；When 使用MVP「自动版本/命名/恢复」；Then 任意两版可 diff；恢复不丢当前",
+      "probes": [
+        "draft_diff"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionsTest.kt::saveVersionThenRestoreKeepsCurrentAsNewVersion",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionLabelTest.kt::renamePersistsAndClearsBackToDefault",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutputNamingTest.kt::resolvesTemplateAndExtension"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A9",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "块级 diff；并排对比；分支；版本备注",
+      "accept": "Given 处于「敢改、能回」场景；When 使用V1「块级 diff；并排对比；分支；版本备注」；Then 任意两版可 diff；恢复不丢当前",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionsTest.kt::diffBetweenTwoVersionsComparesThem",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::pairDiffSupportsSideBySideToggle",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::sideBySideShowsOldAndNewColumns"
+      ],
+      "missing": [
+        "**分支**：无（grep `branch/分支` 在版本层 0 命中",
+        "版本是线性列表）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A9",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "三路合并；冲突图；时间旅行；可重放",
+      "accept": "Given 处于「敢改、能回」场景；When 使用V2「三路合并；冲突图；时间旅行；可重放」；Then 任意两版可 diff；恢复不丢当前",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergeTest.kt::mergeCreatesNewDraftAndParsesConflicts",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeResolverTest.kt::takingTheirsReplacesOurs",
+        "app/tests/test_edit_cli.py::test_append_then_replay_roundtrip"
+      ],
+      "missing": [
+        "**冲突图**：只有冲突数组，无图/可视化",
+        "**时间旅行**：无时间轴 UI（命令日志只记录，版本只能逐个恢复）",
+        "重放只在 core/CLI，编辑器无入口"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A10",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "逐块翻译/术语表",
+      "accept": "Given 处于「一份内容多语」场景；When 使用MVP「逐块翻译/术语表」；Then 逐块接受；术语一致",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BilingualPlanTest.kt::keepsBodyBlocksAndFlagsGlossaryTerms",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::translateReturnsTextFromModel"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A10",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "双语对照；翻译记忆；RTL；批量译",
+      "accept": "Given 处于「一份内容多语」场景；When 使用V1「双语对照；翻译记忆；RTL；批量译」；Then 逐块接受；术语一致",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::onlineExposesMachineTranslateAndTranslateAll",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/RtlShellTest.kt::rtlStillShowsDestinations",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::acceptBilingualInsertsAfterSourceBlock"
+      ],
+      "missing": [
+        "**翻译记忆**：无（无 TM 库/复用/匹配）",
+        "**RTL 正文**：目标语 RTL 未见块级方向处理",
+        "批量译无并发/预算控制"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A10",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "术语约束解码；段落对齐；风格保持",
+      "accept": "Given 处于「一份内容多语」场景；When 使用V2「术语约束解码；段落对齐；风格保持」；Then 逐块接受；术语一致",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BilingualCheckTest.kt::reportsMissingGlossaryTerms",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BilingualPlanTest.kt::respectsLimit"
+      ],
+      "missing": [
+        "**术语约束解码**：无（不约束模型输出，只 check `missingTerms`）",
+        "**风格保持**：无（翻译 prompt 不带 style profile）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A11",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "表格/图片/代码",
+      "accept": "Given 处于「不止纯文本」场景；When 使用MVP「表格/图片/代码」；Then 每种块可编辑/导出；a11y",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/TableImageBlockTest.kt::tableEditorEditsCellsAndRows",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::changeTypeKeepsTextAndSlashClearsIt"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A11",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "公式/Mermaid/脚注/引用/alt；拖拽排序",
+      "accept": "Given 处于「不止纯文本」场景；When 使用V1「公式/Mermaid/脚注/引用/alt；拖拽排序」；Then 每种块可编辑/导出；a11y",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MathSnapshotTest.kt::formulas",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/components/MermaidDiagramTest.kt::supportedFlowchartRendersCanvas",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MarkdownPreviewTest.kt::footnoteDefinitionRendersAsMeta"
+      ],
+      "missing": [
+        "**拖拽排序**：无块级拖拽手势（只有 `DraftEditorSession.moveBlock` 数据方法与大纲面板拖拽）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A11",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "屏幕/打印同源布局；确定性 PDF/HTML",
+      "accept": "Given 处于「不止纯文本」场景；When 使用V2「屏幕/打印同源布局；确定性 PDF/HTML」；Then 每种块可编辑/导出；a11y",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/HtmlExporterTest.kt::producesStandaloneHtmlAndEscapes",
+        "app/tests/test_l5_contracts.py::test_reader_and_export_share_the_same_blocks",
+        "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible"
+      ],
+      "missing": [
+        "**确定性 HTML**：`HtmlExporter` 无跨次字节断言（`export-preset` 的 html/pdf 只登记为 platform 格式，不产出）",
+        "**确定性 PDF**：core 显式拒产（`NF-EXP-004`，让平台打印另存），Android `PdfExporter`（PdfBox）无字节可复现测试"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A12",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "全文查找/替换",
+      "accept": "Given 处于「大文档可维护」场景；When 使用MVP「全文查找/替换」；Then 10k 块<1s；批量可撤销",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/FindReplaceTest.kt::literalFindIsCaseInsensitive",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "A12",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "正则；结构查询（标题级/块类型）；批量格式",
+      "accept": "Given 处于「大文档可维护」场景；When 使用V1「正则；结构查询（标题级/块类型）；批量格式」；Then 10k 块<1s；批量可撤销",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/FindReplaceTest.kt::regexFindAndBadRegexIsEmpty",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorFindTest.kt::setAllHeadingLevelsOnlyTouchesHeadings"
+      ],
+      "missing": [
+        "**结构查询**：无按块类型/标题级过滤的查找（`levelMenu` 是「设层级」不是「按层级查」）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "A12",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "查询 DSL；影响面预览；批量撤销",
+      "accept": "Given 处于「大文档可维护」场景；When 使用V2「查询 DSL；影响面预览；批量撤销」；Then 10k 块<1s；批量可撤销",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorFindTest.kt::replaceAllUpdatesBlocksAndUndoRestores",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CrossDraftReplaceServiceTest.kt::replacesAcrossDraftsAndKeepsPreChangeSnapshot",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CrossDraftReplaceTest.kt::documentLimitIsEnforced"
+      ],
+      "missing": [
+        "**查询 DSL**：无（无表达式/字段过滤语法）",
+        "影响面预览只在跨草稿替换，单稿替换只有样本+计数"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B1",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "草稿→plan→assemble",
+      "accept": "Given 处于「从草稿到成品一步」场景；When 使用MVP「草稿→plan→assemble」；Then 3 分钟出 1 份；失败可退",
+      "probes": [
+        "quick_assemble"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssemblyTest.kt::assemblePreviewReturnsMarkdown",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/DeliveryCompileTest.kt::compileSuccessStoresPlanInputsAndDraft",
+        "app/tests/test_quick_cli.py::test_quick_text_to_markdown"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B1",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "预览/失败重试；无 AI 也能跑；按节预览",
+      "accept": "Given 处于「从草稿到成品一步」场景；When 使用V1「预览/失败重试；无 AI 也能跑；按节预览」；Then 3 分钟出 1 份；失败可退",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::previewAndExport",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::sectionDiffShowsChangesAndByteVerdict",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssemblyTest.kt::assembleFailureKeepsDraft"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B1",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "增量装配只重算受影响 step；字节稳定",
+      "accept": "Given 处于「从草稿到成品一步」场景；When 使用V2「增量装配只重算受影响 step；字节稳定」；Then 3 分钟出 1 份；失败可退",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ReproCheckerTest.kt::identicalFilesAreStable",
+        "app/tests/test_run_contract.py::test_resume_in_fresh_process_matches_single_run",
+        "app/tests/test_content_flow_e2e.py::test_end_to_end_chain_is_reproducible"
+      ],
+      "missing": [
+        "增量只在 core 执行器（cli/agent `resume_job` 面），App 装配面每次全量 `assemble`，无「受影响 step 集合」用户可见提示",
+        "stale 语义仅有 Rust 测试，无 JVM/pytest 覆盖"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B2",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "从草稿/素材填槽",
+      "accept": "Given 处于「不用手填槽」场景；When 使用MVP「从草稿/素材填槽」；Then 80% 自动；可改",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SlotFillerTest.kt::mapsSlotsToLocalBlockText",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SlotFillerTest.kt::coverageRecomputedFromDeclaredSlots"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B2",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "置信度；逐槽接受/编辑；缺槽提示；批量填",
+      "accept": "Given 处于「不用手填槽」场景；When 使用V1「置信度；逐槽接受/编辑；缺槽提示；批量填」；Then 80% 自动；可改",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::slotValuesAreEditable",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SlotConflictsTest.kt::requiredEmptyIsReported",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/SlotBatchImporterTest.kt::onlyEmptyFillsBlanksAndDropsOverflow",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SlotFillerTest.kt::mapsSlotsToLocalBlockText"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B2",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "约束求解填槽；每槽来源可追",
+      "accept": "Given 处于「不用手填槽」场景；When 使用V2「约束求解填槽；每槽来源可追」；Then 80% 自动；可改",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/B2SlotSolverTest.kt::fillsWithProvenance",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/B2SlotSolverTest.kt::missingRequiredIsViolation",
+        "app/tests/test_hardtech_wave0.py::test_plan_solve_sat_and_unsat"
+      ],
+      "missing": [
+        "求解器**未接线**（`SlotSolver` 全仓无调用点，仅单测调用）",
+        "无跨槽/预算求解",
+        "`contract-solve` 端上未调用（`ContractIrStore` 只 compile）",
+        "「每槽来源」只有数据字段，UI 不显示取自哪个块"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B3",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "选中块/节重写",
+      "accept": "Given 处于「只改一段」场景；When 使用MVP「选中块/节重写」；Then 只重算选中范围；<1s",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionReassembleTest.kt::reassembledSectionReportsDiffAndKeepsOutsideBytes",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionFragmentTest.kt::selectionModeKeepsFragmentAndOnlyTouchesSlice"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B3",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "diff；锁定；依赖下游提示；重试",
+      "accept": "Given 处于「只改一段」场景；When 使用V1「diff；锁定；依赖下游提示；重试」；Then 只重算选中范围；<1s",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionDiffTest.kt::lineDiffMarksRemovedAndAddedLines",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionDiffTest.kt::outsideEqualDetectsTargetOnlyChange",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::sectionDiffShowsChangesAndByteVerdict"
+      ],
+      "missing": [
+        "**锁定**：无块/节锁定（编辑器与装配代码里无 lock 概念，清空后不会被重算排除）",
+        "**依赖下游提示**：编辑器不展示「哪些节会因这步失效」，`NF-ASM-011` 只在 core/agent 面"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B3",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "内容寻址重算；其余字节不变",
+      "accept": "Given 处于「只改一段」场景；When 使用V2「内容寻址重算；其余字节不变」；Then 只重算选中范围；<1s",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionReassembleTest.kt::reassembledSectionReportsDiffAndKeepsOutsideBytes",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::sectionDiffWarnsWhenOutsideBytesChanged",
+        "app/tests/test_hardtech_wave0.py::test_block_plan_parity_and_incremental"
+      ],
+      "missing": [
+        "草稿侧重算仍是「全量 assemble 再切片」，没有内容寻址缓存",
+        "内容寻址只在 SDIR 构建链（core build/block ops），编辑器不调用，也不按块摘要做「改没改」判定"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B4",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "长文→摘要/问答/卡片",
+      "accept": "Given 处于「一份内容多处用」场景；When 使用MVP「长文→摘要/问答/卡片」；Then 一次≥3 形态；不丢事实",
+      "probes": [
+        "variant_build"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::emptyStateAndBuildUseDefaultForms",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantsTest.kt::defaultFormsAreThree",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorVariantTest.kt::buildVariantsParsesForms"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B4",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "并排对比；独立编辑/导出；事实点保留",
+      "accept": "Given 处于「一份内容多处用」场景；When 使用V1「并排对比；独立编辑/导出；事实点保留」；Then 一次≥3 形态；不丢事实",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::compareTwoVariantsSideBySide",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::exportSendsVariant",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::rendersVariantsAndSaves"
+      ],
+      "missing": [
+        "**事实点保留**：无事实点抽取/对账（`FidelityReconciler` 只比标题），摘要只取首句会丢内容，且无「事实丢失」提示"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B4",
+      "level": "V2",
+      "status": "todo",
+      "verdict": "todo",
+      "text": "约束传播；多形态一致",
+      "accept": "Given 处于「一份内容多处用」场景；When 使用V2「约束传播；多形态一致」；Then 一次≥3 形态；不丢事实",
+      "probes": [],
+      "tests": [],
+      "missing": [
+        "约束传播、多形态一致校验全无：`variant_build` 是纯结构切片，无跨形态术语/事实一致检查",
+        "grep `一致`/`consisten` 在 `Variants.kt`/`VariantPane.kt`/`production.rs` 只命中注释"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B5",
+      "level": "MVP",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "配方+输入→队列",
+      "accept": "Given 一个配方 + 10 个输入；When 启动系列生产，第 3 个输入失败；Then 其余 9 个完成，第 3 个标记失败并可重试",
+      "probes": [
+        "series_plan"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesCreatorTest.kt::sendsTrimmedLabelsAndPreset",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::createSendsTitleAndLines"
+      ],
+      "missing": [
+        "**配方未接进队列**：`SeriesCreator` 有 `recipeId` 形参但 UI 不传，执行时也不编译配方（`recipe_id` 只作为字段落盘），队列实际只有「输入」"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B5",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "暂停/续跑；失败隔离；预算；整批 manifest",
+      "accept": "Given 处于「规模化生产」场景；When 使用V1「暂停/续跑；失败隔离；预算；整批 manifest」；Then 10 份；第 3 份失败不影响其余",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::pauseStopsBeforeNextJobAndKeepsRestQueued",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::tenJobsRunWithFailureIsolation",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::rerunSkipsDoneAndRetriesFailed",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt::listsEveryFileWithDigest"
+      ],
+      "missing": [
+        "**预算**：系列无 jobs/token/时间预算，也不会按预算暂停",
+        "**系列级 manifest**：产物是每 job 一目录+各自主 manifest，无系列汇总清单"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B5",
+      "level": "V2",
+      "status": "todo",
+      "verdict": "todo",
+      "text": "事件溯源 job log；逐份重放",
+      "accept": "Given 处于「规模化生产」场景；When 使用V2「事件溯源 job log；逐份重放」；Then 10 份；第 3 份失败不影响其余",
+      "probes": [],
+      "tests": [],
+      "missing": [
+        "事件溯源 job log（JobStore 是状态快照覆写，无追加事件流）、逐份重放（无 replay）都没有",
+        "core `build-journal` 的 journal 由状态派生且未用于系列"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B6",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "合并 2 稿",
+      "accept": "Given 处于「长文与合集」场景；When 使用MVP「合并 2 稿」；Then 合并 3 稿不丢块；冲突可见",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::keepsBothSidesAndReportsSectionConflict",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B6",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "三路合并；重复提示；连续性检查；冲突 UI",
+      "accept": "Given 处于「长文与合集」场景；When 使用V1「三路合并；重复提示；连续性检查；冲突 UI」；Then 合并 3 稿不丢块；冲突可见",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::resolvesConflictByKeepingOneSide",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergerTest.kt::duplicatesPointAtFirstOccurrence",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergeTest.kt::mergeFromSelectedOursUsesThatVersionAsOurs"
+      ],
+      "missing": [
+        "**连续性检查**：无合并后章节序号/标题层级连续性校验（`NfDocMerger`/`DraftMerger` 都不检查 next chapter order）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B6",
+      "level": "V2",
+      "status": "todo",
+      "verdict": "todo",
+      "text": "语义去重；冲突图；可重放",
+      "accept": "Given 处于「长文与合集」场景；When 使用V2「语义去重；冲突图；可重放」；Then 合并 3 稿不丢块；冲突可见",
+      "probes": [],
+      "tests": [],
+      "missing": [
+        "语义去重（只有文本相等/规范化相等，无相似度或嵌入）、冲突图（只有冲突数组）、可重放（merge 无重放入口）都没有"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B7",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "规则型检查",
+      "accept": "Given 处于「成品更好」场景；When 使用MVP「规则型检查」；Then 建议可忽略；不阻断导出",
+      "probes": [
+        "quality_lite"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B7",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "可读性/重复/术语/风格/覆盖；一键修",
+      "accept": "Given 处于「成品更好」场景；When 使用V1「可读性/重复/术语/风格/覆盖；一键修」；Then 建议可忽略；不阻断导出",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::unifiesGlossaryAliases",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::removesDuplicateBodyBlocksButKeepsHeadings",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::splitsLongSentencesWhenStyleHasMax",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityCoverageTest.kt::countsHeadingsWithFollowingBody"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B7",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "风格指纹；术语一致性；LLM 评审",
+      "accept": "Given 处于「成品更好」场景；When 使用V2「风格指纹；术语一致性；LLM 评审」；Then 建议可忽略；不阻断导出",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::unifiesGlossaryAliases"
+      ],
+      "missing": [
+        "**风格指纹**：无统计指纹（句长分布/词频/标点/人称），只有用户声明的 `StyleProfile`",
+        "**LLM 评审**：`SuggestAction` 只有 summarize/shorten/polish/rewrite/expand/translate，无 review/评审动作"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B8",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "模型注册/超时",
+      "accept": "Given 处于「成本可控」场景；When 使用MVP「模型注册/超时」；Then 超预算暂停；回退可用",
+      "probes": [
+        "budget_check"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiConfigStoreTest.kt::roundTrip",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiClientTest.kt::unconfiguredFailsBeforeNetwork",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiClientTest.kt::transportExceptionIsIoError"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B8",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "预算；失败回退；成本显示；任务画像",
+      "accept": "Given 处于「成本可控」场景；When 使用V1「预算；失败回退；成本显示；任务画像」；Then 超预算暂停；回退可用",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::pausedWhenDailyBudgetAlreadyUsedWithoutCalling",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiBudgetLedgerTest.kt::rollsOverOnNextLocalDay"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B8",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "成本-质量 Pareto 自适应",
+      "accept": "Given 处于「成本可控」场景；When 使用V2「成本-质量 Pareto 自适应」；Then 超预算暂停；回退可用",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::picksBestQualityWithinBudget",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::deterministicTieBreak"
+      ],
+      "missing": [
+        "**未接线**：`ModelPareto` 全仓无调用点，`AiRouter.candidates` 仍按池顺序",
+        "**无自适应**：无历史反馈/学习（注释自认学习型未做），是规则版 Pareto"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B9",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "job 列表",
+      "accept": "Given 处于「进度可见」场景；When 使用MVP「job 列表」；Then 杀进程可恢复",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobStoreTest.kt::saveListUpdateAndDelete",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsJobStatesAndErrors"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B9",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "暂停/重试/产物；失败隔离；断点",
+      "accept": "Given 处于「进度可见」场景；When 使用V1「暂停/重试/产物；失败隔离；断点」；Then 杀进程可恢复",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::pausedJobCanBeReset",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsArtifactCountWhenJobHasArtifacts",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneResumeTest.kt::partialDoneShowsResumeWithCounts"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B9",
+      "level": "V2",
+      "status": "todo",
+      "verdict": "todo",
+      "text": "事件溯源时间轴；回放",
+      "accept": "Given 处于「进度可见」场景；When 使用V2「事件溯源时间轴；回放」；Then 杀进程可恢复",
+      "probes": [],
+      "tests": [],
+      "missing": [
+        "事件溯源时间轴（无追加式事件流",
+        "JobStore 只存最后状态，`ExportTimeline` 是 C7 导出记录聚合）、回放（无按事件重放 job）都没有"
+      ],
+      "problems": []
+    },
+    {
+      "id": "B10",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "md/docx 预设",
+      "accept": "Given 处于「一键打包」场景；When 使用MVP「md/docx 预设」；Then 一次 5+ 文件；同输入同字节",
+      "probes": [
+        "export_preset"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssemblyTest.kt::exportPresetReturnsManifest",
+        "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B10",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "多格式包；命名/封面/元数据；历史",
+      "accept": "Given 处于「一键打包」场景；When 使用V1「多格式包；命名/封面/元数据；历史」；Then 一次 5+ 文件；同输入同字节",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutputNamingTest.kt::resolvesTemplateAndExtension",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportPackageTest.kt::writeCopiesCoverAndWritesSidecar",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportHistoryStoreTest.kt::recordsNewestFirstAndDeduplicatesPath"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "B10",
+      "level": "V2",
+      "status": "done",
+      "verdict": "done",
+      "text": "可复现交付包（内容哈希+manifest）",
+      "accept": "Given 处于「一键打包」场景；When 使用V2「可复现交付包（内容哈希+manifest）」；Then 一次 5+ 文件；同输入同字节",
+      "probes": [
+        "export_preset"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt::listsEveryFileWithDigest",
+        "app/tests/test_l5_contracts.py::test_manifest_records_content_hash",
+        "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C1",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "三个动作+最近",
+      "accept": "Given 处于「打开就知道做什么」场景；When 使用MVP「三个动作+最近」；Then 10 秒内开始",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::threePrimaryActionsAndTemplateEntry",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QuickRecentDraftTest.kt::recentDraftOpensEditorTarget"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C1",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "继续上次；模板入口；离线提示",
+      "accept": "Given 处于「打开就知道做什么」场景；When 使用V1「继续上次；模板入口；离线提示」；Then 10 秒内开始",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::threePrimaryActionsAndTemplateEntry"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C1",
+      "level": "V2",
+      "status": "code",
+      "verdict": "code",
+      "text": "本地意图路由（一句话→动作）",
+      "accept": "Given 处于「打开就知道做什么」场景；When 使用V2「本地意图路由（一句话→动作）」；Then 10 秒内开始",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/IntentRouterTest.kt::routesEachActionByKeyword",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::oneLineIntentRoutesToCallback"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C2",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "Quick/Studio/Expert",
+      "accept": "Given 处于「不吓人」场景；When 使用MVP「Quick/Studio/Expert」；Then 切换不丢；可回退",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ModePolicyTest.kt::quickHidesStudioAndExpertSurfaces",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AppModeTest.kt::defaultsToQuickAndPersists"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C2",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "切换不丢状态；高级入口；能力感知",
+      "accept": "Given 处于「不吓人」场景；When 使用V1「切换不丢状态；高级入口；能力感知」；Then 切换不丢；可回退",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft"
+      ],
+      "missing": [
+        "未保存编辑缓冲/滚动位置跨模式保持未验证"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C2",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "同一草稿跨模式无缝",
+      "accept": "Given 处于「不吓人」场景；When 使用V2「同一草稿跨模式无缝」；Then 切换不丢；可回退",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::sameDraftSurvivesModeRoundTrip"
+      ],
+      "missing": [
+        "编辑缓冲/滚动位置跨模式保持未实现"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C3",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "模板卡片",
+      "accept": "Given 处于「快速开始」场景；When 使用MVP「模板卡片」；Then 3 击到草稿",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C3",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "预览；分类/搜索；一键用；版本",
+      "accept": "Given 处于「快速开始」场景；When 使用V1「预览；分类/搜索；一键用；版本」；Then 3 击到草稿",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters"
+      ],
+      "missing": [
+        "分类：无分类维度/筛选器，只有搜索顺带命中 `domain` 文本",
+        "版本：候选 spec 无 `version` 字段（按 id 覆盖写 `candidate-<id>.json`）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C3",
+      "level": "V2",
+      "status": "code",
+      "verdict": "code",
+      "text": "从用户文档归纳配方",
+      "accept": "Given 处于「快速开始」场景；When 使用V2「从用户文档归纳配方」；Then 3 击到草稿",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices",
+        "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C4",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "目录/字号/夜间",
+      "accept": "Given 处于「写完能读」场景；When 使用MVP「目录/字号/夜间」；Then 1 万字可读；位置记忆",
+      "probes": [
+        "reader_render"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::tocListsHeadingsAndClosesOnPick",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::themeChipsReportChoice",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ReaderStateStoreTest.kt::saveLoadAndClamp"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C4",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "进度/书签/专注/分享选中",
+      "accept": "Given 处于「写完能读」场景；When 使用V1「进度/书签/专注/分享选中」；Then 1 万字可读；位置记忆",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::focusModeHidesChromeAndExits",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::bookmarkToggleReportsPositions"
+      ],
+      "missing": [
+        "分享选中：读者页分享只整篇（`safe = ShareRedactor.redact(markdown)`），无选区（无 `SelectionContainer`）、无 `onShareSelection`"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C4",
+      "level": "V2",
+      "status": "todo",
+      "verdict": "todo",
+      "text": "屏幕/打印同源排版",
+      "accept": "Given 处于「写完能读」场景；When 使用V2「屏幕/打印同源排版」；Then 1 万字可读；位置记忆",
+      "probes": [],
+      "tests": [],
+      "missing": [
+        "屏幕/打印同源排版：阅读走 Compose（`MarkdownPreview`），打印走 core 导出（md/docx/pdf/html 各自排版），无共享版式模型"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C5",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "草稿/成品列表",
+      "accept": "Given 处于「找得到」场景；When 使用MVP「草稿/成品列表」；Then 1000 项可检索",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::listsItemsAndOpensDraftFromEditor"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C5",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "标签/收藏/搜索/封面/归档",
+      "accept": "Given 处于「找得到」场景；When 使用V1「标签/收藏/搜索/封面/归档」；Then 1000 项可检索",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/LibraryMetaStoreTest.kt::coverRoundTripsAndClears",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C5",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "个人知识图谱；混合检索",
+      "accept": "Given 处于「找得到」场景；When 使用V2「个人知识图谱；混合检索」；Then 1000 项可检索",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources"
+      ],
+      "missing": [
+        "个人知识图谱：无跨草稿/素材知识图谱（`GraphScreen` 是项目管线图）",
+        "混合检索只被 Agent 只读工具调用，库页搜索未用"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C6",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "文本/文件分享",
+      "accept": "Given 处于「发得出去」场景；When 使用MVP「文本/文件分享」；Then 3 击分享；无敏感路径",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareChipOffersTextAndCard",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareExporterTest.kt::launchChooser_fromApplicationContext_addsNewTask"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C6",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "图片卡片；脱敏；预设；撤销",
+      "accept": "Given 处于「发得出去」场景；When 使用V1「图片卡片；脱敏；预设；撤销」；Then 3 击分享；无敏感路径",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareCardRendererTest.kt::rendersPngWithCardWidth",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareRedactorTest.kt::masksAbsolutePathsAndSecrets"
+      ],
+      "missing": [
+        "撤销：分享无撤销/回收站/重发入口（`UndoStack` 只服务编辑器）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C6",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "客户端卡片渲染；水印",
+      "accept": "Given 处于「发得出去」场景；When 使用V2「客户端卡片渲染；水印」；Then 3 击分享；无敏感路径",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareCardRendererTest.kt::rendersPngWithCardWidth"
+      ],
+      "missing": [
+        "水印：全仓无 watermark/水印实现"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C7",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "格式列表",
+      "accept": "Given 处于「不迷路」场景；When 使用MVP「格式列表」；Then >98% 成功",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::pickDraftExportAndRerun"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C7",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "预设；历史；重导；失败原因",
+      "accept": "Given 处于「不迷路」场景；When 使用V1「预设；历史；重导；失败原因」；Then >98% 成功",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportCenterTest.kt::rerunUsesRecordedDraftAndPreset",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::showsRecentExportsWithStateAndError"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C7",
+      "level": "V2",
+      "status": "code",
+      "verdict": "code",
+      "text": "多格式同源编译；逐项校验",
+      "accept": "Given 处于「不迷路」场景；When 使用V2「多格式同源编译；逐项校验」；Then >98% 成功",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportVerifierTest.kt::passesMatchingManifest",
+        "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C8",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "命令面板",
+      "accept": "Given 处于「高频更快」场景；When 使用MVP「命令面板」；Then 20 动作键盘完成",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::clickingRunsCommand",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/CommandCatalogTest.kt::catalogHasAtLeastTwentyRunableCommandsOutsideAudit"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C8",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "快捷键；手势；最近命令；NL 命令",
+      "accept": "Given 处于「高频更快」场景；When 使用V1「快捷键；手势；最近命令；NL 命令」；Then 20 动作键盘完成",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandGestureTest.kt::pullDownFromTopOpensPalette",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/CommandHistoryStoreTest.kt::recordsRecentFirstAndDeduplicates"
+      ],
+      "missing": [
+        "NL 命令：无自然语言→命令解析（面板过滤是 `title/id` 子串 contains）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C8",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "命令合成（Agent 计划→命令）",
+      "accept": "Given 处于「高频更快」场景；When 使用V2「命令合成（Agent 计划→命令）」；Then 20 动作键盘完成",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/MacroRunnerTest.kt::isolatesFailedStepAndContinues"
+      ],
+      "missing": [
+        "Agent 计划→命令：`data/Agent*.kt` 无 macro 引用",
+        "宏只能导入 JSON/AI 计划，无 Agent 计划编译成命令序列的桥"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C9",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "离线主流程",
+      "accept": "Given 处于「随时可用」场景；When 使用MVP「离线主流程」；Then 飞行模式写→装→导",
+      "probes": [],
+      "tests": [
+        "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C9",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "portable 导出/导入；冲突提示",
+      "accept": "Given 处于「随时可用」场景；When 使用V1「portable 导出/导入；冲突提示」；Then 飞行模式写→装→导",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importSkipsExistingByDefaultAndOverwritesOnChoice",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/PortableScreenTest.kt::exportShowsBundlePathAndManifest"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C9",
+      "level": "V2",
+      "status": "todo",
+      "verdict": "todo",
+      "text": "本地优先合并（CRDT 预留）",
+      "accept": "Given 处于「随时可用」场景；When 使用V2「本地优先合并（CRDT 预留）」；Then 飞行模式写→装→导",
+      "probes": [],
+      "tests": [],
+      "missing": [
+        "本地优先合并/CRDT 预留：全仓 `CRDT` 0 命中",
+        "portable 导入是整项目 replace/skip，无字段级三方合并、无变更集/向量时钟"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C10",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "问题卡/示例",
+      "accept": "Given 处于「不会写也能开始」场景；When 使用MVP「问题卡/示例」；Then 新手完成首稿率提升",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePromptsTest.kt::emptyDraftAsksWhoAndWhat",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsCardsAndInsertsOpeningLine"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "C10",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "下一句建议；可关闭；按场景",
+      "accept": "Given 处于「不会写也能开始」场景；When 使用V1「下一句建议；可关闭；按场景」；Then 新手完成首稿率提升",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/GuidePrefsTest.kt::togglePersists",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsStatsAndDisableEntry"
+      ],
+      "missing": [
+        "按场景：卡片只按结构触发（空稿/空节/补细节），无场景维度（全仓无 scene/场景 概念）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "C10",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "下一最佳动作推荐",
+      "accept": "Given 处于「不会写也能开始」场景；When 使用V2「下一最佳动作推荐」；Then 新手完成首稿率提升",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/NextBestActionTest.kt::versionThenQualityThenStyle"
+      ],
+      "missing": [
+        "有模型有测试，但未接任何 UI（全仓仅 `NextBestAction.kt` 自身引用），用户看不到推荐"
+      ],
+      "problems": []
+    },
+    {
+      "id": "D1",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "计划/只读工具",
+      "accept": "Given 处于「自然语言生产」场景；When 使用MVP「计划/只读工具」；Then 任务成功率≥85%；越权 0",
+      "probes": [
+        "agent_plan_check"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPlannerTest.kt::matchesSharedFixture",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentPolicyTest.kt::validReadOnlyPlanPasses",
+        "app/tests/test_agent_plan.py::test_read_step_allows"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D1",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "写工具；权限；trace；撤销",
+      "accept": "Given 处于「自然语言生产」场景；When 使用V1「写工具；权限；trace；撤销」；Then 任务成功率≥85%；越权 0",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::registryIsDailyThirtyAndUnique",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt::sessionApprovalExpiresAfterThirtyMinutes",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentRunnerTest.kt::writeFailureRestoresSnapshotAndRecordsUndo",
+        "app/tests/test_trace_schema_drift.py::test_trace_schema_const_matches"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D1",
+      "level": "V2",
+      "status": "code",
+      "verdict": "code",
+      "text": "Autopilot；批量；能力内核",
+      "accept": "Given 处于「自然语言生产」场景；When 使用V2「Autopilot；批量；能力内核」；Then 任务成功率≥85%；越权 0",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::autopilotAutoApprovesR2ButNotR3",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt::runSeriesCreatesDraftsAndExports",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentHostToolsTest.kt::pauseJobUpdatesState",
+        "app/tests/test_agent_tools.py::test_android_registry_is_generated_from_same_source",
+        "app/tests/test_agent_benchmark.py::test_benchmark_meets_thresholds"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D2",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "FTS",
+      "accept": "Given 处于「找得到、找得准」场景；When 使用MVP「FTS」；Then 10k 块<80ms",
+      "probes": [
+        "fulltext_search"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchIndexStoreTest.kt::rebuildsAndSearchesWithFtsOrFallback",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchRankingTest.kt::allTermsRequired"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D2",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "中文分词；增量；高亮；过滤",
+      "accept": "Given 处于「找得到、找得准」场景；When 使用V1「中文分词；增量；高亮；过滤」；Then 10k 块<80ms",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchIndexStoreTest.kt::refreshSkipsUnchangedKindsAndReplacesChangedOnes",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchHighlightTest.kt::highlightsCjkSubstring",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/SearchFilterTest.kt::filtersByKind"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D2",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "本地 embedding；混合检索",
+      "accept": "Given 处于「找得到、找得准」场景；When 使用V2「本地 embedding；混合检索」；Then 10k 块<80ms",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::similarTextRanksHigher",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/D2LocalVectorsTest.kt::rrfPrefersBothSources"
+      ],
+      "missing": [
+        "用户搜索页（`SearchScreen`/`SearchIndex`）仍只走 FTS/LIKE，向量与 RRF 未接库页",
+        "② embedding 是哈希字面向量，非学习型语义模型——「真语义质量」不可机检（作者/设备）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "D3",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "预算/基准",
+      "accept": "Given 处于「不卡」场景；When 使用MVP「预算/基准」；Then p95 达标",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/performance/PerformanceBudgetTest.kt::parsesTenThousandBlocksUnderBudget",
+        "app/tests/test_coverage_wave1.py::test_budget_fail_and_warn",
+        "app/tests/test_bench_replace.py::test_replace_latency_stays_well_under_budget"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D3",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "启动/编辑/滚动；真机",
+      "accept": "Given 处于「不卡」场景；When 使用V1「启动/编辑/滚动；真机」；Then p95 达标",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionPerfTest.kt::fiveThousandBlocksEditAndUndoStayUnderBudget",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleApplierPerfTest.kt::tenThousandBlocksApplyUnderBudget"
+      ],
+      "missing": [
+        "启动/滚动无 `app/src/test` 自动化判据（只有设备仪器模块，非 CI 可判）",
+        "② 帧 p95 13.49ms **未达** ≤8ms 目标，P90/jank 仍 no-data"
+      ],
+      "problems": []
+    },
+    {
+      "id": "D3",
+      "level": "V2",
+      "status": "todo",
+      "verdict": "todo",
+      "text": "块级帧预算；零拷贝（评估）",
+      "accept": "Given 处于「不卡」场景；When 使用V2「块级帧预算；零拷贝（评估）」；Then p95 达标",
+      "probes": [],
+      "tests": [],
+      "missing": [
+        "块级帧预算：无任何帧预算代码（全仓无 `withFrameNanos`/16ms/块级渲染预算/帧统计，`块级` 均指 diff/merge）",
+        "② 零拷贝（评估）：仅 `ADR-APP-011.md` 记「无零拷贝通道」+「ABI 成为瓶颈时再评估」，无评估报告/基准"
+      ],
+      "problems": []
+    },
+    {
+      "id": "D4",
+      "level": "MVP",
+      "status": "done",
+      "verdict": "done",
+      "text": "schema/迁移",
+      "accept": "Given 处于「数据不坏」场景；When 使用MVP「schema/迁移」；Then 旧项目 100% 打开",
+      "probes": [
+        "migrate_plan"
+      ],
+      "tests": [
+        "app/tests/test_schema_valid.py::test_every_schema_has_valid_fixture",
+        "app/tests/test_schema_negative.py::test_invalid_fixture_rejected",
+        "app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file",
+        "app/tests/test_v2_schema_dispatch.py::test_v2_schema_is_dispatched_not_hardcoded",
+        "app/tests/test_coverage_wave1.py::test_migration_nf_doc_to_sdir"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D4",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "夹具；向后兼容；文档",
+      "accept": "Given 处于「数据不坏」场景；When 使用V1「夹具；向后兼容；文档」；Then 旧项目 100% 打开",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ProjectCompatTest.kt::allLegacyFixturesOpen",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PreservationUpgraderTest.kt::upgradesLegacyArchiveAndLinksLineage",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/FixtureFilesTest.kt::parsesContractFixtures",
+        "app/tests/test_schema_negative.py::test_expected_covers_exactly_all_invalid_fixtures"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D4",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "类型化 IR；schema 演进+重放",
+      "accept": "Given 处于「数据不坏」场景；When 使用V2「类型化 IR；schema 演进+重放」；Then 旧项目 100% 打开",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ContractIrStoreTest.kt::savesAndLoadsSolveResult",
+        "app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file"
+      ],
+      "missing": [
+        "无通用 schema 演进：`migration.rs::plan_for` 只有 2 臂，无迁移链/多版本路径",
+        "② 无「旧件→迁移→重放字节一致」端到端回归（`core/tests` 无 migration 测试文件，迁移仅 1 条 pytest）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "D5",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "语义/48dp",
+      "accept": "Given 处于「谁都能用」场景；When 使用MVP「语义/48dp」；Then 主任务可完成",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::libraryIconActionsHaveDescriptionsAndTargets",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::scaffoldAnnouncesPaneTitle",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D5",
+      "level": "V1",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "200%；RTL；TalkBack 走查",
+      "accept": "Given 处于「谁都能用」场景；When 使用V1「200%；RTL；TalkBack 走查」；Then 主任务可完成",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yScaleSweepTest.kt::unifiedLibraryAt200Percent",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MacroA11yTest.kt::macroSectionRtlAt200PercentShowsActions",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yRtlScreensTest.kt::unifiedLibraryUnderRtl",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/RtlShellTest.kt::rtlStillShowsDestinations"
+      ],
+      "missing": [
+        "真 RTL 未接线：`MainActivity` 除 `LanguageMode.PSEUDO` 外恒 `LayoutDirection.Ltr`，真机 `debug.force_rtl=1` 未镜像（设备记录标 OPEN）",
+        "② TalkBack 走查未做（`app/docs/DOD.md` OPEN-A11Y",
+        "设备/作者）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "D5",
+      "level": "V2",
+      "status": "bounded",
+      "verdict": "bounded",
+      "text": "无障碍优先编辑器",
+      "accept": "Given 处于「谁都能用」场景；When 使用V2「无障碍优先编辑器」；Then 主任务可完成",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::controlsMeetTouchTarget",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::scaffoldHasStableTraversalIndex"
+      ],
+      "missing": [
+        "块级语义缺失：编辑器内 heading 块未标 `heading()`、无块类型/层级朗读",
+        "② 无屏幕阅读器块级导航（上一块/下一块、自定义动作）",
+        "③ TalkBack 真机未验证（设备/作者）"
+      ],
+      "problems": []
+    },
+    {
+      "id": "D6",
+      "level": "MVP",
+      "status": "code",
+      "verdict": "code",
+      "text": "沙箱/脱敏",
+      "accept": "Given 处于「安全」场景；When 使用MVP「沙箱/脱敏」；Then 越权/注入 0",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareRedactorTest.kt::masksAbsolutePathsAndSecrets",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSecurityTest.kt::draftIdTraversalIsRejectedBeforeCore",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/FileAccessLimitTest.kt::rejectsOverLimit",
+        "app/tests/test_security_negative.py::test_safe_join_escape_rejected"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D6",
+      "level": "V1",
+      "status": "code",
+      "verdict": "code",
+      "text": "权限；负例；无网络",
+      "accept": "Given 处于「安全」场景；When 使用V1「权限；负例；无网络」；Then 越权/注入 0",
+      "probes": [],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ToolPermissionTest.kt::traversalOutsideRootDenied",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt::corruptStoreFailsClosed",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSecurityTest.kt::denyOverridesSessionApproval",
+        "app/tests/test_release_manifest_offline.py::test_main_manifest_pins_internet_out_of_release",
+        "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps"
+      ],
+      "missing": [],
+      "problems": []
+    },
+    {
+      "id": "D6",
+      "level": "V2",
+      "status": "done",
+      "verdict": "done",
+      "text": "注入防火墙；能力化权限",
+      "accept": "Given 处于「安全」场景；When 使用V2「注入防火墙；能力化权限」；Then 越权/注入 0",
+      "probes": [
+        "capability_list"
+      ],
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PromptInjectionTest.kt::blocksEnglishOverride",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentSecurityTest.kt::importContentIsWrappedAndInjectionIsNeutralised",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CapabilityGateTest.kt::writeOpWithoutCapabilityIsDeniedAndTargetNotCalled",
+        "app/tests/test_agent_injection.py::test_planner_ignores_injected_instructions",
+        "app/tests/test_cap_cli.py::test_cap_check_denies_by_default"
+      ],
+      "missing": [],
+      "problems": []
+    }
+  ],
+  "summary": {
+    "cells": 114,
+    "done": 15,
+    "code": 41,
+    "bounded": 51,
+    "todo": 7,
+    "author": 0,
+    "out": 0,
+    "failed": 0,
+    "probe_count": 15,
+    "failed_probes": []
+  }
+}

@@ -13,6 +13,7 @@ import dev.ninfenz.mobile.data.CommandHistoryStore
 import dev.ninfenz.mobile.data.CreateProjectResult
 import dev.ninfenz.mobile.data.ProjectDraftProjector
 import dev.ninfenz.mobile.data.DraftStore
+import dev.ninfenz.mobile.data.IntentRouter
 import dev.ninfenz.mobile.data.LanguageMode
 import dev.ninfenz.mobile.data.LibraryStore
 import dev.ninfenz.mobile.data.PackEntry
@@ -24,6 +25,7 @@ import dev.ninfenz.mobile.data.ProjectCreator
 import dev.ninfenz.mobile.data.ProjectEntry
 import dev.ninfenz.mobile.data.ProjectPackageImporter
 import dev.ninfenz.mobile.data.RecentProjectShortcuts
+import dev.ninfenz.mobile.data.RecentProjectStore
 import dev.ninfenz.mobile.data.SampleSeeder
 import dev.ninfenz.mobile.data.SeedResult
 import dev.ninfenz.mobile.data.ThemeMode
@@ -316,6 +318,36 @@ internal class NfShellHost(
         val draft = ProjectDraftProjector(DraftStore(context.filesDir))
             .project(project.title, project.id, spec) ?: return@withContext null
         (draft["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()
+    }
+
+    /**
+     * C1 V2：首页一句话 → 本地意图路由 → 动作。
+     * 只做「打开哪个面/把这句话交给谁」；不执行写操作、不联网。
+     */
+    fun runIntent(text: String) {
+        val goal = text.trim()
+        if (goal.isEmpty()) return
+        when (IntentRouter.route(goal).kind) {
+            IntentRouter.Kind.CONTINUE -> {
+                val recent = runCatching { RecentProjectStore(context.filesDir).load() }.getOrDefault(emptyList())
+                val target = recent.firstOrNull()?.let { id -> projects.firstOrNull { it.project.id == id }?.project?.id }
+                if (target != null) open(Detail.Project(target)) else open(Detail.Quick)
+            }
+            IntentRouter.Kind.TEMPLATES -> open(Detail.Templates)
+            IntentRouter.Kind.SEARCH -> open(Detail.Search)
+            IntentRouter.Kind.EXPORT -> open(Detail.ExportCenter)
+            IntentRouter.Kind.IMPORT -> {
+                ImportSeed.put(goal)
+                quickPasteImport = true
+                open(Detail.Import)
+            }
+            // WRITE / READ / UNKNOWN：把这句话当素材进导入（素材→起稿），不猜别的动作。
+            else -> {
+                ImportSeed.put(goal)
+                quickPasteImport = false
+                open(Detail.Import)
+            }
+        }
     }
 
     fun open(detail: Detail) {

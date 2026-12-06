@@ -173,6 +173,7 @@ internal class LibraryHomeState(
     projectsExpandedState: androidx.compose.runtime.MutableState<Boolean>,
     groupModeState: androidx.compose.runtime.MutableState<String>,
     selectionModeState: androidx.compose.runtime.MutableState<Boolean>,
+    intentTextState: androidx.compose.runtime.MutableState<String> = androidx.compose.runtime.mutableStateOf(""),
 ) {
     val viewFilesDir = runCatching { context.filesDir }.orNullLogged("TopLevelScreens")
 
@@ -196,6 +197,9 @@ internal class LibraryHomeState(
     var seedNotice: dev.ninfenz.mobile.ui.SeedNotice? by mutableStateOf(null)
 
     var onSeedNoticeShown: () -> Unit = {}
+
+    /** C1 V2：首页「一句话开始」→ 本地意图路由（离线规则，见 IntentRouter）。 */
+    var onIntent: (String) -> Unit = {}
 
     var pendingDeleteArchive by mutableStateOf<File?>(null)
 
@@ -238,6 +242,8 @@ internal class LibraryHomeState(
     var recentIds by mutableStateOf(recentStore?.load() ?: emptyList())
 
     var dailyText by dailyTextState
+
+    var intentText by intentTextState
 
     var statusFilter by statusFilterState
 

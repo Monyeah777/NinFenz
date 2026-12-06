@@ -122,6 +122,9 @@
     <string name="home_start_continue">Continue</string>
     <string name="home_start_templates">Templates</string>
     <string name="home_start_recent">Recent</string>
+    <string name="home_offline_note">On-device · no network permission; write, assemble and export offline</string>
+    <string name="home_intent_hint">One line to start: write / continue / import / search / template / export</string>
+    <string name="home_intent_run">Start</string>
     <string name="library_quick_title">Have something ready?</string>
     <string name="library_quick_body">Paste text and go straight to the import preview.</string>
     <string name="library_quick_paste">Paste to start</string>

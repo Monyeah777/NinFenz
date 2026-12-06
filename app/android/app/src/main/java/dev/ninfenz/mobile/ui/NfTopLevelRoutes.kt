@@ -49,6 +49,7 @@ private fun NfLibraryDestination(host: NfShellHost) {
                 ?: host.open(Detail.Quick)
         },
         onTemplates = { host.open(Detail.Templates) },
+        onIntent = { host.runIntent(it) },
         onDailyText = { text ->
             ImportSeed.put(text)
             host.quickPasteImport = false
