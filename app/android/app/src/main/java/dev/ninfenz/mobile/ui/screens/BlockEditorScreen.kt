@@ -54,6 +54,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.collect
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.CapturedSelection
 import dev.ninfenz.mobile.data.DuplicateParagraphs
@@ -141,9 +142,21 @@ fun BlockEditorScreen(
     styleBanned: List<String> = emptyList(),
     styleProfile: dev.ninfenz.mobile.data.StyleProfile? = null,
     scrollToBlockId: String? = null,
-    onScrollConsumed: () -> Unit = {}
+    onScrollConsumed: () -> Unit = {},
+    initialScrollIndex: Int = 0,
+    onScrollIndexChange: (Int) -> Unit = {},
 ) {
-    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState(
+        initialFirstVisibleItemIndex = initialScrollIndex.coerceAtLeast(0)
+    )
+    // C2 V2：滚动位置按草稿记下来（去抖 400ms），重开/切模式回原位。
+    androidx.compose.runtime.LaunchedEffect(listState) {
+        androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex }
+            .collect { index ->
+                kotlinx.coroutines.delay(400)
+                onScrollIndexChange(index)
+            }
+    }
     val duplicates = remember(state.blocks) { DuplicateParagraphs.duplicates(state.blocks) }
     // B6 V2：语义近重复（向量相似），补规范化完全相等的盲区；只提示，不自动删。
     val nearDuplicates = remember(state.blocks) {

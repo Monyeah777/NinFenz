@@ -130,7 +130,14 @@ internal fun NfEditorDetail(
     }
     val state by session.state.collectAsState()
     val current = state
-    var pane by rememberSaveable(draftId) { mutableStateOf(EditorPane.BODY) }
+    val editorUiStore = remember(draftId) { dev.ninfenz.mobile.data.EditorUiStateStore(host.context.filesDir) }
+    val savedUi = remember(draftId) { editorUiStore.load(draftId) }
+    var pane by rememberSaveable(draftId) {
+        mutableStateOf(
+            savedUi?.pane?.let { raw -> EditorPane.entries.firstOrNull { it.name == raw } } ?: EditorPane.BODY
+        )
+    }
+    var editorScrollIndex by remember(draftId) { mutableStateOf(savedUi?.scrollIndex ?: 0) }
     var outlineBusy by remember { mutableStateOf(false) }
     var outlineNotice by remember { mutableStateOf<String?>(null) }
     var outlineError by remember { mutableStateOf<String?>(null) }
@@ -435,8 +442,14 @@ internal fun NfEditorDetail(
             },
             scrollToBlockId = scrollTarget,
             onScrollConsumed = { scrollTarget = null },
+            initialScrollIndex = editorScrollIndex,
+            onScrollIndexChange = { index ->
+                editorScrollIndex = index
+                editorUiStore.save(draftId, pane.name, index)
+            },
             onPaneChange = { next ->
                 pane = next
+                editorUiStore.save(draftId, next.name, editorScrollIndex)
                 if (next == EditorPane.GUIDE) {
                     guidePrefs.recordOpen()
                     guideOpens = guidePrefs.opens()

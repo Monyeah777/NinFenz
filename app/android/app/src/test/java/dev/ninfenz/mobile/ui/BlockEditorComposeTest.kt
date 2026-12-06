@@ -156,6 +156,32 @@ class BlockEditorComposeTest {
     }
 
     @Test
+    fun initialScrollIndexRestoresPosition() {
+        val many = (1..30).map { i -> block("b_" + i.toString().padStart(2, '0'), "paragraph", "第" + i + "段") }
+        compose.setContent {
+            NfTheme {
+                BlockEditorScreen(
+                    state = state(blocks = many),
+                    onBack = {},
+                    onUndo = {},
+                    onRedo = {},
+                    onInsert = { _, _ -> },
+                    onDelete = {},
+                    onMove = { _, _ -> },
+                    onChangeType = { _, _ -> },
+                    onSlash = { _, _ -> },
+                    onTextChange = { _, _ -> },
+                    onBeginEdit = {},
+                    onEndEdit = {},
+                    initialScrollIndex = 10
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("block_text_b_11", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun blocksExposeHeadingSemanticsAndNavigationActions() {
         setEditor()
         compose.waitForIdle()

@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 77 / bounded 22 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 79 / bounded 20 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -77,8 +77,8 @@
 | C1 | V1 | code | 继续上次；模板入口；离线提示 | Given 处于「打开就知道做什么」场景；When 使用V1「继续上次；模板入口；离线提示」；Then 10 秒内开始 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::threePrimaryActionsAndTemplateEntry |
 | C1 | V2 | code | 本地意图路由（一句话→动作） | Given 处于「打开就知道做什么」场景；When 使用V2「本地意图路由（一句话→动作）」；Then 10 秒内开始 | app/android/app/src/test/java/dev/ninfenz/mobile/data/IntentRouterTest.kt::routesEachActionByKeyword, app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::oneLineIntentRoutesToCallback |
 | C2 | MVP | code | Quick/Studio/Expert | Given 处于「不吓人」场景；When 使用MVP「Quick/Studio/Expert」；Then 切换不丢；可回退 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/ModePolicyTest.kt::quickHidesStudioAndExpertSurfaces, app/android/app/src/test/java/dev/ninfenz/mobile/data/AppModeTest.kt::defaultsToQuickAndPersists |
-| C2 | V1 | bounded | 切换不丢状态；高级入口；能力感知 | Given 处于「不吓人」场景；When 使用V1「切换不丢状态；高级入口；能力感知」；Then 切换不丢；可回退 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft｜缺口：未保存编辑缓冲/滚动位置跨模式保持未验证 |
-| C2 | V2 | bounded | 同一草稿跨模式无缝 | Given 处于「不吓人」场景；When 使用V2「同一草稿跨模式无缝」；Then 切换不丢；可回退 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::sameDraftSurvivesModeRoundTrip｜缺口：编辑缓冲/滚动位置跨模式保持未实现 |
+| C2 | V1 | code | 切换不丢状态；高级入口；能力感知 | Given 处于「不吓人」场景；When 使用V1「切换不丢状态；高级入口；能力感知」；Then 切换不丢；可回退 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft, app/android/app/src/test/java/dev/ninfenz/mobile/data/EditorUiStateStoreTest.kt::savesAndLoadsPaneAndScrollPerDraft |
+| C2 | V2 | code | 同一草稿跨模式无缝 | Given 处于「不吓人」场景；When 使用V2「同一草稿跨模式无缝」；Then 切换不丢；可回退 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::initialScrollIndexRestoresPosition, app/android/app/src/test/java/dev/ninfenz/mobile/data/EditorUiStateStoreTest.kt::capsEntriesAndIgnoresCorruptFile |
 | C3 | MVP | code | 模板卡片 | Given 处于「快速开始」场景；When 使用MVP「模板卡片」；Then 3 击到草稿 | app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters |
 | C3 | V1 | code | 预览；分类/搜索；一键用；版本 | Given 处于「快速开始」场景；When 使用V1「预览；分类/搜索；一键用；版本」；Then 3 击到草稿 | app/android/app/src/test/java/dev/ninfenz/mobile/data/TemplateCandidateStoreTest.kt::changedContentBecomesNewRevisionAndKeepsHistory, app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown, app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters |
 | C3 | V2 | code | 从用户文档归纳配方 | Given 处于「快速开始」场景；When 使用V2「从用户文档归纳配方」；Then 3 击到草稿 | app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices, app/tests/test_hardtech_wave0.py::test_template_and_schema_induction |

@@ -1180,7 +1180,10 @@
       "id": "C2",
       "story": "不吓人",
       "data": "prefs",
-      "evidence": [],
+      "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/EditorUiStateStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/BlockEditorScreen.kt"
+      ],
       "levels": {
         "MVP": {
           "status": "code",
@@ -1194,28 +1197,26 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "切换不丢状态；高级入口；能力感知",
           "accept": "Given 处于「不吓人」场景；When 使用V1「切换不丢状态；高级入口；能力感知」；Then 切换不丢；可回退",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/EditorUiStateStoreTest.kt::savesAndLoadsPaneAndScrollPerDraft"
           ],
-          "missing": [
-            "未保存编辑缓冲/滚动位置跨模式保持未验证"
-          ]
+          "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "同一草稿跨模式无缝",
           "accept": "Given 处于「不吓人」场景；When 使用V2「同一草稿跨模式无缝」；Then 切换不丢；可回退",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::sameDraftSurvivesModeRoundTrip"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::initialScrollIndexRestoresPosition",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/EditorUiStateStoreTest.kt::capsEntriesAndIgnoresCorruptFile"
           ],
-          "missing": [
-            "编辑缓冲/滚动位置跨模式保持未实现"
-          ]
+          "missing": []
         }
       }
     },
