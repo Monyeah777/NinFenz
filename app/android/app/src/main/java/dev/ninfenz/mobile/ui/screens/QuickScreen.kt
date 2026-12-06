@@ -34,6 +34,7 @@ import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.ClipboardHistoryStore
 import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.QuickCards
+import dev.ninfenz.mobile.data.QuickPhase
 import dev.ninfenz.mobile.data.QuickState
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.MarkdownPreview
@@ -49,6 +50,8 @@ fun QuickScreen(
     state: QuickState,
     onRun: (String) -> Unit,
     onReset: () -> Unit,
+    onCancel: () -> Unit = {},
+    onRetry: () -> Unit = {},
     onOpenReader: (kotlinx.serialization.json.JsonObject) -> Unit = {},
     onEdit: (kotlinx.serialization.json.JsonObject) -> Unit = {},
     recentDrafts: List<DraftSummary> = emptyList(),
@@ -56,6 +59,7 @@ fun QuickScreen(
     mode: dev.ninfenz.mobile.data.AppMode = dev.ninfenz.mobile.data.AppMode.QUICK,
     onCycleMode: () -> Unit = {},
     onStartFromSource: () -> Unit = {},
+    onStartFromTemplate: () -> Unit = {},
     onRead: () -> Unit = {},
     onPublish: () -> Unit = {},
     onAgent: () -> Unit = {},
@@ -137,6 +141,10 @@ fun QuickScreen(
                             enabled = recentDrafts.isNotEmpty(),
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) { Text(stringResource(R.string.quick_action_continue)) }
+                        TextButton(
+                            onClick = onStartFromTemplate,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("quick_action_template")
+                        ) { Text(stringResource(R.string.home_start_templates)) }
                     }
                     Text(stringResource(R.string.quick_hint), style = NfType.meta)
                     if (manualMode) {
@@ -179,7 +187,19 @@ fun QuickScreen(
                         enabled = text.isNotBlank() && state !is QuickState.Running,
                         modifier = Modifier.fillMaxWidth().height(48.dp)
                     ) { Text(stringResource(if (state is QuickState.Running) R.string.quick_running else R.string.quick_run)) }
-                    if (state is QuickState.Running) CircularProgressIndicator()
+                    if (state is QuickState.Running) {
+                        Text(
+                            stringResource(phaseLabel(state.phase)),
+                            style = NfType.itemTitle,
+                            modifier = Modifier.testTag("quick_phase")
+                        )
+                        CircularProgressIndicator()
+                        TextButton(
+                            onClick = onCancel,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .testTag("quick_cancel")
+                        ) { Text(stringResource(R.string.quick_cancel)) }
+                    }
                     if (state !is QuickState.Running && recentDrafts.isNotEmpty()) {
                         RecentDrafts(recentDrafts, onOpenDraft)
                     }
@@ -219,12 +239,27 @@ fun QuickScreen(
                     Button(onClick = { onOpenReader(state.draft) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(stringResource(R.string.reader_title))
                     }
+                    Button(onClick = onPublish, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                        Text(stringResource(R.string.quick_done_export))
+                    }
                     Button(onClick = onReset, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(stringResource(R.string.quick_again))
                     }
                 }
                 is QuickState.Failed -> {
                     Text(stringResource(R.string.quick_failed) + "：" + state.message, style = NfType.meta)
+                    if (state.draftId != null) {
+                        Notice(stringResource(R.string.quick_failed_saved), Tone.INFO)
+                        Button(
+                            onClick = { onOpenDraft(state.draftId) },
+                            modifier = Modifier.fillMaxWidth().height(48.dp)
+                        ) { Text(stringResource(R.string.quick_failed_open)) }
+                    }
+                    Button(
+                        onClick = onRetry,
+                        enabled = !state.input.isNullOrBlank(),
+                        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("quick_retry")
+                    ) { Text(stringResource(R.string.quick_retry)) }
                     Button(onClick = onReset, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(stringResource(R.string.quick_again))
                     }
@@ -232,6 +267,12 @@ fun QuickScreen(
             }
         }
     }
+}
+
+private fun phaseLabel(phase: QuickPhase): Int = when (phase) {
+    QuickPhase.CAPTURE -> R.string.quick_phase_capture
+    QuickPhase.OUTLINE -> R.string.quick_phase_outline
+    QuickPhase.ASSEMBLE -> R.string.quick_phase_assemble
 }
 
 @Composable

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.QuickCards
+import dev.ninfenz.mobile.data.QuickPhase
 import dev.ninfenz.mobile.data.QuickState
 import dev.ninfenz.mobile.ui.screens.QuickScreen
 import dev.ninfenz.mobile.ui.theme.NfTheme
@@ -65,6 +66,92 @@ class QuickRecentDraftTest {
         }
         assertEquals(0, compose.onAllNodesWithTag("quick_agent").fetchSemanticsNodes().size)
         compose.onNodeWithText("手动模式：AI/Agent 建议已关闭", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+
+    @Test
+    fun runningShowsPhaseAndCancel() {
+        var cancelled = 0
+        compose.setContent {
+            NfTheme {
+                QuickScreen(
+                    state = QuickState.Running(QuickPhase.OUTLINE),
+                    onRun = {},
+                    onReset = {},
+                    onCancel = { cancelled++ },
+                    onBack = null
+                )
+            }
+        }
+        compose.onNodeWithText("正在生成大纲…").assertIsDisplayed()
+        compose.onNodeWithTag("quick_cancel").performScrollTo().performClick()
+        assertEquals(1, cancelled)
+    }
+
+    @Test
+    fun failedOffersRetryAndSavedDraft() {
+        var retries = 0
+        var opened: String? = null
+        compose.setContent {
+            NfTheme {
+                QuickScreen(
+                    state = QuickState.Failed("装配失败", draftId = "d_01", input = "素材"),
+                    onRun = {},
+                    onReset = {},
+                    onRetry = { retries++ },
+                    onOpenDraft = { opened = it },
+                    onBack = null
+                )
+            }
+        }
+        compose.onNodeWithTag("quick_retry").performClick()
+        assertEquals(1, retries)
+        compose.onNodeWithText("打开已保存草稿").performScrollTo().performClick()
+        assertEquals("d_01", opened)
+    }
+
+
+    @Test
+    fun templateEntryOpensGallery() {
+        var templates = 0
+        compose.setContent {
+            NfTheme {
+                QuickScreen(
+                    state = QuickState.Idle,
+                    onRun = {},
+                    onReset = {},
+                    onStartFromTemplate = { templates++ },
+                    onBack = null
+                )
+            }
+        }
+        compose.onNodeWithTag("quick_action_template").performScrollTo().performClick()
+        assertEquals(1, templates)
+    }
+
+    @Test
+    fun doneOffersExport() {
+        var publish = 0
+        val done = QuickState.Done(
+            buildJsonObject { put("id", "d_01") },
+            "# 首稿",
+            outlineCount = 1,
+            previewFailed = false,
+            projectId = "p_01"
+        )
+        compose.setContent {
+            NfTheme {
+                QuickScreen(
+                    state = done,
+                    onRun = {},
+                    onReset = {},
+                    onPublish = { publish++ },
+                    onBack = null
+                )
+            }
+        }
+        compose.onNodeWithText("导出").performScrollTo().performClick()
+        assertEquals(1, publish)
     }
 
     @Test

@@ -1929,6 +1929,7 @@
     <string name="quick_phase_capture">正在整理素材…</string>
     <string name="quick_phase_outline">正在生成大纲…</string>
     <string name="quick_phase_assemble">正在装配首稿…</string>
+    <string name="quick_done_export">导出</string>
     <string name="quick_cancel">取消</string>
     <string name="quick_retry">重试</string>
     <string name="quick_failed_saved">失败前的草稿已保留，可直接打开继续。</string>

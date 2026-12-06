@@ -1,5 +1,6 @@
 package dev.ninfenz.mobile.data
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,10 +11,13 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
+/** 起稿阶段（F1）：进度可感知，而不是只有一个转圈。 */
+enum class QuickPhase { CAPTURE, OUTLINE, ASSEMBLE }
+
 /** Quick 后端会话状态（无 UI）：素材 → 项目信封 → 草稿 → 大纲 → Markdown 预览。 */
 sealed interface QuickState {
     data object Idle : QuickState
-    data object Running : QuickState
+    data class Running(val phase: QuickPhase = QuickPhase.CAPTURE) : QuickState
     data class Done(
         val draft: JsonObject,
         val markdown: String,
@@ -26,7 +30,13 @@ sealed interface QuickState {
         /** 未绑定原因（示例 Pack 未安装/核心不可用），UI 照实显示。 */
         val envelopeNote: String? = null
     ) : QuickState
-    data class Failed(val message: String) : QuickState
+    data class Failed(
+        val message: String,
+        /** 失败前已落盘的草稿（有则 UI 可直接打开，不丢已捕获内容）。 */
+        val draftId: String? = null,
+        /** 本次输入，供「重试」原样重跑。 */
+        val input: String? = null
+    ) : QuickState
 }
 
 /**
@@ -42,18 +52,23 @@ class QuickSession(
     val state: StateFlow<QuickState> = _state.asStateFlow()
 
     suspend fun run(title: String, text: String): QuickState {
-        _state.value = QuickState.Running
+        val effectiveTitle = title.ifBlank { QuickTitles.suggest(text) }
+        var capturedId: String? = null
+        _state.value = QuickState.Running(QuickPhase.CAPTURE)
         return try {
-            val binding = envelope?.bind(title)
+            val binding = envelope?.bind(effectiveTitle)
             val projectId = (binding as? QuickEnvelope.Bound)?.projectId
             val note = (binding as? QuickEnvelope.Unbound)?.let { it.code + " " + it.reason }
-            val captured = inbox.capture(store, title, text, projectId)
+            val captured = inbox.capture(store, effectiveTitle, text, projectId)
+            capturedId = captured.draftId
             var created = store.load(captured.draftId) ?: error("捕获草稿落盘失败")
             // 复用旧草稿 / 信封晚到时补绑：只加 project_id 并按 core 重算 digest。
             if (projectId != null && created["project_id"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()) {
                 created = attachProject(created, projectId)
             }
+            _state.value = QuickState.Running(QuickPhase.OUTLINE)
             val withOutline = applySuggestedOutline(created)
+            _state.value = QuickState.Running(QuickPhase.ASSEMBLE)
             val markdown = runCatching { store.assemble(withOutline) }
                 .map { it["markdown"]?.jsonPrimitive?.content.orEmpty() }
                 .getOrDefault("")
@@ -66,8 +81,16 @@ class QuickSession(
                 projectId = withOutline["project_id"]?.jsonPrimitive?.contentOrNull,
                 envelopeNote = note
             ).also { _state.value = it }
+        } catch (c: CancellationException) {
+            // 用户取消：回到可再操作的 Idle，不把取消当成失败。
+            _state.value = QuickState.Idle
+            throw c
         } catch (t: Throwable) {
-            QuickState.Failed(t.message ?: t.javaClass.simpleName).also { _state.value = it }
+            QuickState.Failed(
+                message = t.message ?: t.javaClass.simpleName,
+                draftId = capturedId,
+                input = text
+            ).also { _state.value = it }
         }
     }
 

@@ -1932,6 +1932,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quick_phase_capture">Preparing material…</string>
     <string name="quick_phase_outline">Drafting outline…</string>
     <string name="quick_phase_assemble">Assembling first draft…</string>
+    <string name="quick_done_export">Export</string>
     <string name="quick_cancel">Cancel</string>
     <string name="quick_retry">Retry</string>
     <string name="quick_failed_saved">The draft from before the failure is kept; open it to continue.</string>

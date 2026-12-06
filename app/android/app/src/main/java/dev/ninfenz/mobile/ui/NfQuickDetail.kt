@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
@@ -22,6 +23,7 @@ import dev.ninfenz.mobile.data.QuickSession
 import dev.ninfenz.mobile.data.QuickState
 import dev.ninfenz.mobile.ui.screens.QuickScreen
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
@@ -49,10 +51,20 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
             QuickCardsLoader.load(host.context.filesDir, projectId, host.packs.packs)
         }
     }
-    val defaultTitle = stringResource(R.string.quick_default_title)
+    var lastRunText by rememberSaveable { mutableStateOf("") }
+    var job by remember { mutableStateOf<Job?>(null) }
     QuickScreen(
         state = state,
-        onRun = { text -> scope.launch { session.run(defaultTitle, text) } },
+        onRun = { text ->
+            lastRunText = text
+            job = scope.launch { session.run("", text) }
+        },
+        onCancel = { job?.cancel() },
+        onRetry = {
+            if (lastRunText.isNotBlank()) {
+                job = scope.launch { session.run("", lastRunText) }
+            }
+        },
         onReset = { session.reset() },
         onOpenReader = { draft ->
             val id = draft.idString()
@@ -65,6 +77,7 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
         recentDrafts = recent,
         onOpenDraft = { id -> host.open(dev.ninfenz.mobile.ui.shell.Detail.Editor(id)) },
         onStartFromSource = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Import) },
+        onStartFromTemplate = { host.open(dev.ninfenz.mobile.ui.shell.Detail.Templates) },
         onRead = {
             recent.firstOrNull()?.let { host.open(dev.ninfenz.mobile.ui.shell.Detail.Reader(it.id)) }
                 ?: host.select(dev.ninfenz.mobile.ui.shell.TopDestination.LIBRARY)

@@ -27,9 +27,11 @@ private class QuickFakeBridge(
     override val backendName = "fake"
     override fun abiVersion() = "nf-app-core/1"
     val calls = mutableListOf<String>()
+    val payloads = mutableListOf<Pair<String, JsonObject>>()
 
     override suspend fun call(op: String, payload: JsonObject): CoreResponse {
         calls += op
+        payloads += op to payload
         return when (op) {
             "draft-create" -> if (failCreate) {
                 CoreResponse.failure("NF-E-003", "创建失败", "fix")
@@ -165,6 +167,27 @@ class QuickSessionTest {
         assertTrue(projectId != null && projectId.isNotBlank())
         assertEquals(projectId, state.draft["project_id"]!!.jsonPrimitive.content)
         assertEquals("d_quick", DraftIndex(root).load()[projectId]?.draftId)
+    }
+
+
+    @Test
+    fun blankTitleIsDerivedFromContent() = runBlocking {
+        val bridge = QuickFakeBridge()
+        val session = QuickSession(store(bridge))
+        val state = session.run("", "# 雨夜边境\n\n正文第一段")
+        assertTrue(state is QuickState.Done)
+        val create = bridge.payloads.first { it.first == "draft-create" }.second
+        assertEquals("雨夜边境", create["title"]?.jsonPrimitive?.contentOrNull)
+    }
+
+    @Test
+    fun failureKeepsInputForRetry() = runBlocking {
+        val session = QuickSession(store(QuickFakeBridge(failCreate = true)))
+        val state = session.run("", "要重试的素材")
+        assertTrue(state is QuickState.Failed)
+        state as QuickState.Failed
+        assertEquals("要重试的素材", state.input)
+        assertNull(state.draftId)
     }
 
     @Test
