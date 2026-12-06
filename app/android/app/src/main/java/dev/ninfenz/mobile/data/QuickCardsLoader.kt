@@ -7,6 +7,12 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
+/** §4.3 步骤：Graph 节点的标题与类型（stage/module/gate），只做投影。 */
+data class QuickStep(val title: String, val kind: String)
+
+/** §4.2 模块卡：标题 + 类型 + 首条约束（场景/约束来自 Pack 的 modules 条目）。 */
+data class QuickModule(val id: String, val title: String, val kind: String, val constraint: String?)
+
 /**
  * Quick 的「卡片」数据：同一个 Project/Pack 的只读投影（v3 §2.3/§4.2/§4.3/§4.4）。
  *
@@ -26,7 +32,10 @@ data class QuickCards(
     /** §4.3 步骤条：Graph 节点标题（按图内顺序），只做投影。 */
     val stepTitles: List<String> = emptyList(),
     /** §4.2 模块卡：Graph 引用的模块标题（读 Pack 的 modules 目录），回退 id。 */
-    val moduleTitles: List<String> = emptyList()
+    val moduleTitles: List<String> = emptyList(),
+    val stepDetails: List<QuickStep> = emptyList(),
+    val moduleDetails: List<QuickModule> = emptyList(),
+    val sectionTitles: List<String> = emptyList()
 )
 
 object QuickCardsLoader {
@@ -41,14 +50,21 @@ object QuickCardsLoader {
         val graph = read(File(pack.dir, "pipeline/main.nfg.json")) ?: return null
         val sections = spec["sections"]?.jsonArray ?: return null
         val nodes = graph["nodes"]?.jsonArray ?: return null
-        val stepTitles = nodes.mapNotNull { node ->
+        val stepDetails = nodes.mapNotNull { node ->
             val row = node.jsonObject
-            row["title"]?.jsonPrimitive?.contentOrNull ?: row["id"]?.jsonPrimitive?.contentOrNull
+            val title = row["title"]?.jsonPrimitive?.contentOrNull ?: row["id"]?.jsonPrimitive?.contentOrNull
+            if (title == null) null else QuickStep(title, row["kind"]?.jsonPrimitive?.contentOrNull.orEmpty())
         }
+        val stepTitles = stepDetails.map { it.title }
         val moduleIds = nodes.mapNotNull { node ->
             node.jsonObject["module_ref"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull
         }.distinct()
-        val moduleTitles = moduleIds.map { id -> moduleTitle(pack, id) }
+        val moduleDetails = moduleIds.map { id -> moduleInfo(pack, id) }
+        val moduleTitles = moduleDetails.map { it.title }
+        val sectionTitles = sections.mapNotNull { element ->
+            (element as? kotlinx.serialization.json.JsonObject)
+                ?.get("title")?.jsonPrimitive?.contentOrNull
+        }
         val assets = runCatching { AssetStore(filesDir).list().size }.getOrDefault(0)
         return QuickCards(
             projectId = projectId,
@@ -61,14 +77,25 @@ object QuickCardsLoader {
             modules = moduleIds.size,
             assets = assets,
             stepTitles = stepTitles,
-            moduleTitles = moduleTitles
+            moduleTitles = moduleTitles,
+            stepDetails = stepDetails,
+            moduleDetails = moduleDetails,
+            sectionTitles = sectionTitles
         )
     }
 
-    private fun moduleTitle(pack: PackEntry, id: String): String {
+    private fun moduleInfo(pack: PackEntry, id: String): QuickModule {
         val file = File(File(pack.dir, "modules"), "$id.json")
-        val obj = read(file) ?: return id
-        return obj["title"]?.jsonPrimitive?.contentOrNull ?: id
+        val obj = read(file) ?: return QuickModule(id, id, "", null)
+        val constraint = (obj["constraints"] as? kotlinx.serialization.json.JsonArray)
+            ?.mapNotNull { it.jsonPrimitive.contentOrNull }
+            ?.firstOrNull()
+        return QuickModule(
+            id = id,
+            title = obj["title"]?.jsonPrimitive?.contentOrNull ?: id,
+            kind = obj["kind"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            constraint = constraint
+        )
     }
 
     private fun read(file: File) =

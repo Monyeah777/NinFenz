@@ -425,6 +425,7 @@ private fun QuickCardsSection(
         QuickCardRow(
             label = stringResource(R.string.quick_card_structure),
             meta = stringResource(R.string.quick_card_structure_meta, cards.sections, cards.specTitle),
+            detail = cards.sectionTitles.take(3).joinToString(" · ").ifBlank { null },
             action = stringResource(R.string.quick_card_open_structure),
             onClick = { onOpenSpec(cards.projectId) }
         )
@@ -435,10 +436,10 @@ private fun QuickCardsSection(
             action = stringResource(R.string.quick_card_open_pipeline),
             onClick = onOpenGraph
         )
-        if (cards.moduleTitles.isNotEmpty()) {
+        cards.moduleDetails.take(4).forEach { module ->
             QuickCardRow(
-                label = stringResource(R.string.quick_card_modules),
-                meta = cards.moduleTitles.joinToString(" · "),
+                label = module.title,
+                meta = listOfNotNull(module.kind.ifBlank { null }, module.constraint).joinToString(" · "),
                 action = stringResource(R.string.quick_card_open),
                 onClick = onOpenModules
             )
