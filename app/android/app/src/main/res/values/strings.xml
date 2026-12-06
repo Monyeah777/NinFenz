@@ -1218,6 +1218,7 @@
     <string name="nfdoc_merge_need_two">三方合并需要两个对照文档</string>
     <string name="nfdoc_merge_empty">至少需要 2 个 nf-doc（当前 %1$d 个）。请先在交付台导出 nf-doc。</string>
     <string name="nfdoc_merge_action">合并所选</string>
+    <string name="nfdoc_continuity_title">连续性问题 %1$d 条</string>
     <string name="nfdoc_merge_conflicts">冲突：%1$d</string>
     <string name="nfdoc_merge_share">分享合并结果</string>
     <string name="nfdoc_merge_failed">合并失败：%1$s</string>

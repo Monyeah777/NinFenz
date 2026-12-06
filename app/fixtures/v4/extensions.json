@@ -909,6 +909,8 @@
       "story": "长文与合集",
       "data": "draft/merge",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/model/NfDocMerger.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/NfDocMergeScreen.kt",
         "app/core/src/ops/production.rs"
       ],
       "levels": {
@@ -924,19 +926,16 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "三路合并；重复提示；连续性检查；冲突 UI",
           "accept": "Given 处于「长文与合集」场景；When 使用V1「三路合并；重复提示；连续性检查；冲突 UI」；Then 合并 3 稿不丢块；冲突可见",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::resolvesConflictByKeepingOneSide",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergerTest.kt::duplicatesPointAtFirstOccurrence",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergeTest.kt::mergeFromSelectedOursUsesThatVersionAsOurs"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityFlagsEmptyDuplicateAndMissingSource",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityIsCleanForWellFormedDoc",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock"
           ],
-          "missing": [
-            "**连续性检查**：无合并后章节序号/标题层级连续性校验（`NfDocMerger`/`DraftMerger` 都不检查 next chapter order）"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "todo",

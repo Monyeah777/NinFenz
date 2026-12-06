@@ -43,6 +43,32 @@ class NfDocMergerTest {
     }
 
     @Test
+    fun continuityFlagsEmptyDuplicateAndMissingSource() {
+        val empty = NfDoc(
+            title = "空章",
+            sources = listOf("p1"),
+            blocks = listOf(NfDocBlock("b1", "section", "# 空", title = "空"))
+        )
+        val issues = NfDocMerger.continuity(empty)
+        assertTrue(issues.any { it.code == "CONT-EMPTY" })
+        assertTrue(issues.any { it.code == "CONT-NO-SOURCE" })
+
+        val dup = NfDocModel.fromMarkdown("A", "p1", "# 开篇\n\n甲")
+        val merged = NfDocMerger.merge(dup, NfDocModel.fromMarkdown("B", "p2", "# 开篇\n\n乙"), "合并")
+        assertTrue(
+            "同名章节应报重复",
+            NfDocMerger.continuity(merged.doc).any { it.code == "CONT-DUP-TITLE" }
+        )
+    }
+
+    @Test
+    fun continuityIsCleanForWellFormedDoc() {
+        val doc = NfDocModel.fromMarkdown("A", "p1", "# 开篇\n\n甲\n\n# 收束\n\n乙")
+        val issues = NfDocMerger.continuity(doc)
+        assertTrue("正常文档不该报连续性问题：$issues", issues.none { it.code == "CONT-EMPTY" || it.code == "CONT-NO-SOURCE" })
+    }
+
+    @Test
     fun deduplicatesIdenticalBlocks() {
         val a = NfDocModel.fromMarkdown("A", "p1", "同一段")
         val b = NfDocModel.fromMarkdown("B", "p2", "同一段")

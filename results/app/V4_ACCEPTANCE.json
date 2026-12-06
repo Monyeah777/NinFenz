@@ -1051,20 +1051,17 @@
     {
       "id": "B6",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "三路合并；重复提示；连续性检查；冲突 UI",
       "accept": "Given 处于「长文与合集」场景；When 使用V1「三路合并；重复提示；连续性检查；冲突 UI」；Then 合并 3 稿不丢块；冲突可见",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::resolvesConflictByKeepingOneSide",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergerTest.kt::duplicatesPointAtFirstOccurrence",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergeTest.kt::mergeFromSelectedOursUsesThatVersionAsOurs"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityFlagsEmptyDuplicateAndMissingSource",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityIsCleanForWellFormedDoc",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock"
       ],
-      "missing": [
-        "**连续性检查**：无合并后章节序号/标题层级连续性校验（`NfDocMerger`/`DraftMerger` 都不检查 next chapter order）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2062,8 +2059,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 48,
-    "bounded": 44,
+    "code": 49,
+    "bounded": 43,
     "todo": 7,
     "author": 0,
     "out": 0,

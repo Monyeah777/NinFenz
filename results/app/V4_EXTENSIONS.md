@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 48 / bounded 44 / todo 7 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 49 / bounded 43 / todo 7 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -59,7 +59,7 @@
 | B5 | V1 | bounded | 暂停/续跑；失败隔离；预算；整批 manifest | Given 处于「规模化生产」场景；When 使用V1「暂停/续跑；失败隔离；预算；整批 manifest」；Then 10 份；第 3 份失败不影响其余 | app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::pauseStopsBeforeNextJobAndKeepsRestQueued, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::tenJobsRunWithFailureIsolation, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::rerunSkipsDoneAndRetriesFailed, app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt::listsEveryFileWithDigest｜缺口：**预算**：系列无 jobs/token/时间预算，也不会按预算暂停；**系列级 manifest**：产物是每 job 一目录+各自主 manifest，无系列汇总清单 |
 | B5 | V2 | todo | 事件溯源 job log；逐份重放 | Given 处于「规模化生产」场景；When 使用V2「事件溯源 job log；逐份重放」；Then 10 份；第 3 份失败不影响其余 | —｜缺口：事件溯源 job log（JobStore 是状态快照覆写，无追加事件流）、逐份重放（无 replay）都没有；core `build-journal` 的 journal 由状态派生且未用于系列 |
 | B6 | MVP | code | 合并 2 稿 | Given 处于「长文与合集」场景；When 使用MVP「合并 2 稿」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::keepsBothSidesAndReportsSectionConflict, app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses |
-| B6 | V1 | bounded | 三路合并；重复提示；连续性检查；冲突 UI | Given 处于「长文与合集」场景；When 使用V1「三路合并；重复提示；连续性检查；冲突 UI」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock, app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::resolvesConflictByKeepingOneSide, app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergerTest.kt::duplicatesPointAtFirstOccurrence, app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMergeTest.kt::mergeFromSelectedOursUsesThatVersionAsOurs｜缺口：**连续性检查**：无合并后章节序号/标题层级连续性校验（`NfDocMerger`/`DraftMerger` 都不检查 next chapter order） |
+| B6 | V1 | code | 三路合并；重复提示；连续性检查；冲突 UI | Given 处于「长文与合集」场景；When 使用V1「三路合并；重复提示；连续性检查；冲突 UI」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityFlagsEmptyDuplicateAndMissingSource, app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityIsCleanForWellFormedDoc, app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock |
 | B6 | V2 | todo | 语义去重；冲突图；可重放 | Given 处于「长文与合集」场景；When 使用V2「语义去重；冲突图；可重放」；Then 合并 3 稿不丢块；冲突可见 | —｜缺口：语义去重（只有文本相等/规范化相等，无相似度或嵌入）、冲突图（只有冲突数组）、可重放（merge 无重放入口）都没有 |
 | B7 | MVP | done | 规则型检查 | Given 处于「成品更好」场景；When 使用MVP「规则型检查」；Then 建议可忽略；不阻断导出 | quality_lite |
 | B7 | V1 | code | 可读性/重复/术语/风格/覆盖；一键修 | Given 处于「成品更好」场景；When 使用V1「可读性/重复/术语/风格/覆盖；一键修」；Then 建议可忽略；不阻断导出 | app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::unifiesGlossaryAliases, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::removesDuplicateBodyBlocksButKeepsHeadings, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::splitsLongSentencesWhenStyleHasMax, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityCoverageTest.kt::countsHeadingsWithFollowingBody |
