@@ -1287,7 +1287,9 @@
       "story": "写完能读",
       "data": "reader state",
       "evidence": [
-        "app/core/src/ops/production.rs"
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/PrintLayout.kt",
+        "app/core/src/ops/production.rs",
+        "results/app/C4_PRINT.md"
       ],
       "levels": {
         "MVP": {
@@ -1318,14 +1320,16 @@
           ]
         },
         "V2": {
-          "status": "todo",
+          "status": "code",
           "text": "屏幕/打印同源排版",
           "accept": "Given 处于「写完能读」场景；When 使用V2「屏幕/打印同源排版」；Then 1 万字可读；位置记忆",
           "probes": [],
-          "tests": [],
-          "missing": [
-            "屏幕/打印同源排版：阅读走 Compose（`MarkdownPreview`），打印走 core 导出（md/docx/pdf/html 各自排版），无共享版式模型"
-          ]
+          "tests": [
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::fitZoomNeverEnlargesBeyondOne",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::printPreviewShowsPageFrameAndNote"
+          ],
+          "missing": []
         }
       }
     },

@@ -55,6 +55,28 @@ class ReaderScreenTest {
     }
 
     @Test
+    fun printPreviewShowsPageFrameAndNote() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("reader_print_page").assertDoesNotExist()
+        compose.onNodeWithTag("reader_print_preview").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("reader_print_page").assertIsDisplayed()
+        compose.onNodeWithTag("reader_print_note").assertIsDisplayed()
+        compose.onNodeWithTag("reader_print_preview").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("reader_print_page").assertDoesNotExist()
+    }
+
+    @Test
     fun themeChipsReportChoice() {
         var theme: String? = null
         compose.setContent {

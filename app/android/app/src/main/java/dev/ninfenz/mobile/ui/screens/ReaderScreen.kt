@@ -4,6 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -83,6 +88,8 @@ fun ReaderScreen(
     var showShare by remember { mutableStateOf(false) }
     var shareLimit by remember { mutableStateOf(false) }
     var focus by remember { mutableStateOf(false) }
+    // C4 V2：打印版式预览——整页按屏宽缩放，正文与打印共用同一版式模型。
+    var printPreview by remember { mutableStateOf(false) }
     var showBookmarks by remember { mutableStateOf(false) }
     var bookmarks by remember(state.bookmarks) { mutableStateOf(state.bookmarks) }
     LaunchedEffect(state.bookmarks) { bookmarks = state.bookmarks }
@@ -223,14 +230,54 @@ fun ReaderScreen(
                     style = NfType.meta,
                     modifier = Modifier.padding(horizontal = NfSpacing.page, vertical = NfSpacing.s)
                 )
-                MarkdownPreviewLazy(
-                    markdown = markdown,
-                    listState = listState,
+                androidx.compose.material3.FilterChip(
+                    selected = printPreview,
+                    onClick = { printPreview = !printPreview },
+                    label = { Text(stringResource(R.string.reader_print_preview)) },
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
                         .padding(horizontal = NfSpacing.page)
+                        .heightIn(min = 48.dp)
+                        .testTag("reader_print_preview")
                 )
+                if (printPreview) {
+                    val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+                    val layout = dev.ninfenz.mobile.data.PrintLayout.A4
+                    val zoom = dev.ninfenz.mobile.data.ReaderColumn.fitZoom(screenWidth, layout)
+                    val pageWidth = (layout.pageWidthDp * zoom).dp
+                    val pageMargin = (layout.marginDp * zoom).dp
+                    Box(
+                        modifier = Modifier.fillMaxWidth().weight(1f).testTag("reader_print_page"),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        Surface(
+                            modifier = Modifier.width(pageWidth).fillMaxHeight(),
+                            color = MaterialTheme.colorScheme.surface
+                        ) {
+                            MarkdownPreviewLazy(
+                                markdown = markdown,
+                                listState = listState,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = pageMargin)
+                            )
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.reader_print_layout_note, (zoom * 100).toInt()),
+                        style = NfType.meta,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .padding(horizontal = NfSpacing.page)
+                            .testTag("reader_print_note")
+                    )
+                } else {
+                    MarkdownPreviewLazy(
+                        markdown = markdown,
+                        listState = listState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(horizontal = NfSpacing.page)
+                    )
+                }
             }
         }
 

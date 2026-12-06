@@ -1455,15 +1455,17 @@
     {
       "id": "C4",
       "level": "V2",
-      "status": "todo",
-      "verdict": "todo",
+      "status": "code",
+      "verdict": "code",
       "text": "屏幕/打印同源排版",
       "accept": "Given 处于「写完能读」场景；When 使用V2「屏幕/打印同源排版」；Then 1 万字可读；位置记忆",
       "probes": [],
-      "tests": [],
-      "missing": [
-        "屏幕/打印同源排版：阅读走 Compose（`MarkdownPreview`），打印走 core 导出（md/docx/pdf/html 各自排版），无共享版式模型"
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::fitZoomNeverEnlargesBeyondOne",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::printPreviewShowsPageFrameAndNote"
       ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2063,9 +2065,9 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 57,
+    "code": 58,
     "bounded": 41,
-    "todo": 1,
+    "todo": 0,
     "author": 0,
     "out": 0,
     "failed": 0,

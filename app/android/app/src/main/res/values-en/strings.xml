@@ -1821,6 +1821,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_title">Reader</string>
     <string name="reader_font_smaller">Smaller text</string>
     <string name="reader_font_larger">Larger text</string>
+    <string name="reader_print_preview">Print layout</string>
+    <string name="reader_print_layout_note">A4 layout · fitted to screen at %1$d%% (same source as print)</string>
     <string name="reader_progress">Read %1$d%% · text %2$d%%</string>
     <string name="editor_title">Edit</string>
     <string name="editor_open">Continue editing</string>
