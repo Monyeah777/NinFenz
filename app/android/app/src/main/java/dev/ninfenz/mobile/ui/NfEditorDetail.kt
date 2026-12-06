@@ -1280,7 +1280,7 @@ internal fun NfEditorDetail(
                             val patchBlock = patch?.get("block") as? kotlinx.serialization.json.JsonObject
                             val after = (patchBlock?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content ?: before
                             val kind = (json["kind"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "polish"
-                            val rationale = (json["rationale"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "自定义变换"
+                            val rationale = (json["rationale"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: context.getString(R.string.suggest_custom_transforms)
                             suggestion = SuggestionDraft(json, kind, before, after, rationale)
                             suggestError = null
                             suggestNotice = null

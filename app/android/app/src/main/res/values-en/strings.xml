@@ -2156,6 +2156,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quality_empty">No issues found</string>
     <string name="suggest_pane">Suggest</string>
     <string name="suggest_hint">AI only suggests: review the diff, then accept; rejecting writes nothing.</string>
+    <string name="suggest_custom_transforms">Custom transforms</string>
     <string name="suggest_block">Block</string>
     <string name="suggest_batch_polish">Batch polish (accept all)</string>
     <string name="suggest_batch_done">Batch polish: %1$d generated, %2$d accepted</string>

@@ -2153,6 +2153,7 @@
     <string name="quality_empty">没有发现问题</string>
     <string name="suggest_pane">建议</string>
     <string name="suggest_hint">AI 只产出建议：先看 diff，再决定采纳；拒绝不落盘。</string>
+    <string name="suggest_custom_transforms">自定义变换</string>
     <string name="suggest_block">块</string>
     <string name="suggest_batch_polish">批量润色（全部采纳）</string>
     <string name="suggest_batch_done">批量润色：生成 %1$d 条，采纳 %2$d 条</string>

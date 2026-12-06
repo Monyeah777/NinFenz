@@ -128,7 +128,7 @@ internal fun SuggestPane(
             }
         }
         if (customTransforms.isNotEmpty()) {
-            Text("自定义变换", style = NfType.meta)
+            Text(stringResource(R.string.suggest_custom_transforms), style = NfType.meta)
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)
