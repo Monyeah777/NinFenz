@@ -437,6 +437,7 @@ private fun AiSettingsPanel(
     var daily by remember(budget) { mutableStateOf(budget.dailyTokens.toString()) }
     var perCall by remember(budget) { mutableStateOf(budget.perCallTokens.toString()) }
     var saved by remember { mutableStateOf(false) }
+    var profileId by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier
@@ -477,6 +478,59 @@ private fun AiSettingsPanel(
                     },
                     enabled = !busy
                 ) { Text(stringResource(R.string.ai_model_delete)) }
+                TextButton(
+                    onClick = { profileId = if (profileId == model.id) null else model.id },
+                    modifier = Modifier.testTag("ai_model_profile_" + model.id)
+                ) { Text(stringResource(R.string.ai_profile)) }
+            }
+            if (profileId == model.id) {
+                var q by remember(model.id, model.quality) { mutableStateOf(model.quality?.toString().orEmpty()) }
+                var c by remember(model.id, model.costPer1k) { mutableStateOf(model.costPer1k?.toString().orEmpty()) }
+                var l by remember(model.id, model.latencyMs) { mutableStateOf(model.latencyMs?.toString().orEmpty()) }
+                Column(
+                    modifier = Modifier.fillMaxWidth().testTag("ai_profile_editor_" + model.id),
+                    verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                ) {
+                    Text(stringResource(R.string.ai_profile_hint), style = NfType.meta)
+                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                        OutlinedTextField(
+                            value = q, onValueChange = { q = it },
+                            label = { Text(stringResource(R.string.ai_quality)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).testTag("ai_quality_" + model.id)
+                        )
+                        OutlinedTextField(
+                            value = c, onValueChange = { c = it },
+                            label = { Text(stringResource(R.string.ai_cost)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).testTag("ai_cost_" + model.id)
+                        )
+                        OutlinedTextField(
+                            value = l, onValueChange = { l = it },
+                            label = { Text(stringResource(R.string.ai_latency)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).testTag("ai_latency_" + model.id)
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            onModels(
+                                models.map {
+                                    if (it.id == model.id) {
+                                        it.copy(
+                                            quality = q.trim().toDoubleOrNull(),
+                                            costPer1k = c.trim().toDoubleOrNull(),
+                                            latencyMs = l.trim().toIntOrNull()
+                                        )
+                                    } else it
+                                }
+                            )
+                            profileId = null
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.testTag("ai_profile_save_" + model.id)
+                    ) { Text(stringResource(R.string.ai_profile_save)) }
+                }
             }
         }
 

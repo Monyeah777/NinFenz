@@ -43,6 +43,19 @@ class AiStoreTest {
     }
 
     @Test
+    fun profileFieldsSurviveRoundTrip() {
+        val prefs = prefs()
+        AiStore(prefs).saveModels(
+            listOf(AiModel("m1", "", "https://h", "m", quality = 0.9, costPer1k = 2.5, latencyMs = 800))
+        )
+        val model = AiStore(prefs).models().single()
+        assertEquals(0.9, model.quality!!, 0.0001)
+        assertEquals(2.5, model.costPer1k!!, 0.0001)
+        assertEquals(800, model.latencyMs)
+        assertTrue(model.hasProfile)
+    }
+
+    @Test
     fun legacySingleConfigIsMigratedReadOnly() {
         val prefs = prefs()
         AiConfigStore(prefs).save(AiConfig(endpoint = "https://legacy", model = "old"))

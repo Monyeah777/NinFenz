@@ -2747,4 +2747,10 @@
     <string name="agent_metrics">指标：任务 %1$d · 成功 %2$d%% · 审批 %3$d</string>
     <string name="quick_clip_clear">清空</string>
     <string name="quick_clip_secret_skipped">疑似密钥，未写入历史（仍可粘贴）</string>
+    <string name="ai_profile">模型画像</string>
+    <string name="ai_quality">质量（0–1）</string>
+    <string name="ai_cost">成本/1k tokens</string>
+    <string name="ai_latency">延迟 ms</string>
+    <string name="ai_profile_save">保存画像</string>
+    <string name="ai_profile_hint">可选：用于回退排序；留空表示不参与 Pareto</string>
 </resources>

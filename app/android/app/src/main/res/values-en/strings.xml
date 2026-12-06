@@ -2751,4 +2751,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="agent_metrics">Metrics: %1$d tasks · %2$d%% success · %3$d approvals</string>
     <string name="quick_clip_clear">Clear</string>
     <string name="quick_clip_secret_skipped">Looks like a secret; not saved to history</string>
+    <string name="ai_profile">Model profile</string>
+    <string name="ai_quality">Quality (0–1)</string>
+    <string name="ai_cost">Cost /1k tokens</string>
+    <string name="ai_latency">Latency ms</string>
+    <string name="ai_profile_save">Save profile</string>
+    <string name="ai_profile_hint">Optional: used for fallback ordering; blank means no Pareto</string>
 </resources>
