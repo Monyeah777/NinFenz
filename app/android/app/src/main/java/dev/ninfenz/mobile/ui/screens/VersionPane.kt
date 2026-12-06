@@ -64,6 +64,8 @@ internal fun VersionPane(
     mergeReplayNote: String? = null,
     onReplayMerge: (() -> Unit)? = null,
     onBranch: ((String) -> Unit)? = null,
+    commands: List<dev.ninfenz.mobile.data.DraftEditorSession.CommandPoint> = emptyList(),
+    onTravel: ((Int) -> Unit)? = null,
     onRename: (String, String) -> Unit = { _, _ -> },
     onResolveConflict: (String, Boolean) -> Unit = { _, _ -> },
     pairDiff: DraftDiff? = null,
@@ -131,6 +133,26 @@ internal fun VersionPane(
                     onClick = onClearPair,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("versions_pair_close")
                 ) { Text(stringResource(R.string.versions_pair_close)) }
+            }
+        }
+        if (commands.isNotEmpty() && onTravel != null) {
+            CardBox(title = stringResource(R.string.versions_time_travel_title)) {
+                Text(
+                    stringResource(R.string.versions_time_travel_hint),
+                    style = NfType.meta,
+                    modifier = Modifier.testTag("versions_time_travel_title")
+                )
+                commands.takeLast(8).reversed().forEach { point ->
+                    TextButton(
+                        onClick = { onTravel(point.index) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .testTag("time_travel_" + point.index)
+                    ) {
+                        Text(
+                            stringResource(R.string.versions_time_travel_point, point.seq, point.blocks)
+                        )
+                    }
+                }
             }
         }
         if (versions.isEmpty()) {

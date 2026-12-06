@@ -590,6 +590,32 @@ class DraftEditorSession(
         Pair(false, t.message ?: t.javaClass.simpleName)
     }
 
+    /** A4 V2：命令时间轴（从命令日志派生，最多 limit 条）。 */
+    data class CommandPoint(val index: Int, val seq: Int, val at: Long, val blocks: Int)
+
+    fun commandTimeline(): List<CommandPoint> =
+        commandLog?.list(draftId)?.mapIndexed { index, obj ->
+            CommandPoint(
+                index = index,
+                seq = (obj["seq"] as? JsonPrimitive)?.content?.toIntOrNull() ?: index,
+                at = (obj["at"] as? JsonPrimitive)?.content?.toLongOrNull() ?: 0L,
+                blocks = (obj["blocks"] as? JsonArray)?.size ?: 0,
+            )
+        }.orEmpty()
+
+    /** A4 V2：回到第 index 条命令的快照（进撤销栈，可再撤销回来）；失败返回可读原因。 */
+    suspend fun travelToCommand(index: Int): String? {
+        val snapshot = commandLog?.blocksAt(draftId, index) ?: return "命令不存在：$index"
+        val blocks = snapshot.mapNotNull { it as? JsonObject }
+        if (blocks.isEmpty()) return "该命令没有可恢复的块"
+        pushUndo(draft)
+        replaceBlocks(blocks)
+        return null
+    }
+
+    /** A4 V2：协作基线（块头摘要 + 根），送给对端用 `draft-merge` 做三路合并。 */
+    fun collaborationBase(): CollaborationBase.Base = CollaborationBase.fromDraft(draft)
+
     /** A9 V1：从命名版本开分支——新建草稿（旧稿不动），sources 记血缘。 */
     suspend fun branchVersion(versionId: String, title: String? = null): Pair<String?, String?> = try {
         val snapshot = versionStore.load(draftId, versionId) ?: error("版本不存在：$versionId")

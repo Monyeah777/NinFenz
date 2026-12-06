@@ -2098,6 +2098,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_diff_expand">Show all (%1$d)</string>
     <string name="versions_diff_collapse">Collapse</string>
     <string name="versions_diff">Diff</string>
+    <string name="versions_time_travel_title">Command time travel</string>
+    <string name="versions_time_travel_hint">Jump back to an edit step (it goes on the undo stack)</string>
+    <string name="versions_time_travel_point">Step %1$d · %2$d blocks</string>
+    <string name="versions_time_travel_done">Jumped back to step %1$d (undoable)</string>
     <string name="versions_branch">Branch</string>
     <string name="versions_branch_done">Branched from that version: %1$s</string>
     <string name="versions_restore">Restore</string>

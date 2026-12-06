@@ -2095,6 +2095,10 @@
     <string name="versions_diff_expand">显示全部（%1$d）</string>
     <string name="versions_diff_collapse">收起</string>
     <string name="versions_diff">对比</string>
+    <string name="versions_time_travel_title">命令时间旅行</string>
+    <string name="versions_time_travel_hint">回到某个编辑步骤（会进撤销栈，可再撤回）</string>
+    <string name="versions_time_travel_point">第 %1$d 步 · %2$d 块</string>
+    <string name="versions_time_travel_done">已回到第 %1$d 步（可撤销）</string>
     <string name="versions_branch">分支</string>
     <string name="versions_branch_done">已从该版本开分支：%1$s</string>
     <string name="versions_restore">恢复</string>

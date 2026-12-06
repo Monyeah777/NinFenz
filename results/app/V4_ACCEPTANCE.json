@@ -332,20 +332,18 @@
     {
       "id": "A4",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "命令日志/时间旅行；Merkle 块 DAG；协作预留",
       "accept": "Given 处于「真正能写长文」场景；When 使用V2「命令日志/时间旅行；Merkle 块 DAG；协作预留」；Then 5k 字 p95 输入<50ms；杀进程恢复",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftCommandLogTest.kt::appendsAndReplaysBlockSnapshots",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/A4BlockHashesTest.kt::rootChangesWhenBlockOrOrderChanges"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftTimeTravelTest.kt::travelsToCommandSnapshotAndUndoReturns",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMerkleDagTest.kt::changedBlockGetsChainAndRootMoves",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMerkleDagTest.kt::collaborationBaseCarriesHeadsAndRoot",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::timeTravelListsCommandsAndCallsBack"
       ],
-      "missing": [
-        "**时间旅行**：只有记录与 `blocksAt` 读取 API，无「回到第 N 步」UI",
-        "**块 DAG**：只有顺序根，不是 DAG",
-        "**协作预留**：无"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2032,8 +2030,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 71,
-    "bounded": 28,
+    "code": 72,
+    "bounded": 27,
     "todo": 0,
     "author": 0,
     "out": 0,

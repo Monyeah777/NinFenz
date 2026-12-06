@@ -215,6 +215,9 @@ internal fun NfEditorDetail(
     }
     var suggestPreset by remember { mutableStateOf<String?>(null) }
     var versionList by remember(draftId) { mutableStateOf(session.versions()) }
+    var versionCommands by remember(draftId) {
+        mutableStateOf(emptyList<dev.ninfenz.mobile.data.DraftEditorSession.CommandPoint>())
+    }
     var versionDiff by remember { mutableStateOf<DraftDiff?>(null) }
     var versionDiffTarget by remember { mutableStateOf<String?>(null) }
     var versionPairDiff by remember { mutableStateOf<DraftDiff?>(null) }
@@ -454,7 +457,10 @@ internal fun NfEditorDetail(
                 guideError = null
                 bilingualNotice = null
                 bilingualError = null
-                if (next == EditorPane.VERSIONS) versionList = session.versions()
+                if (next == EditorPane.VERSIONS) {
+                    versionList = session.versions()
+                    versionCommands = session.commandTimeline()
+                }
                 if (next == EditorPane.SERIES) {
                     scope.launch {
                         seriesList = withContext(Dispatchers.IO) { seriesStore.list() }
@@ -902,6 +908,20 @@ internal fun NfEditorDetail(
                         }
                     },
                     onOpenMerged = { mergedId -> host.open(Detail.Editor(mergedId)) },
+                    commands = versionCommands,
+                    onTravel = { index ->
+                        scope.launch {
+                            val failed = session.travelToCommand(index)
+                            if (failed != null) {
+                                versionError = failed
+                            } else {
+                                versionList = session.versions()
+                                versionCommands = session.commandTimeline()
+                                versionError = null
+                                versionNotice = context.getString(R.string.versions_time_travel_done, index)
+                            }
+                        }
+                    },
                     onBranch = { versionId ->
                         scope.launch {
                             val (branchId, branchError) = session.branchVersion(versionId)

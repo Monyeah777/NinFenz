@@ -37,6 +37,35 @@ class VersionPaneTest {
     private fun version(id: String, blocks: Int) = DraftVersion(id, "a".repeat(64), blocks, id)
 
     @Test
+    fun timeTravelListsCommandsAndCallsBack() {
+        var travelled: Int? = null
+        compose.setContent {
+            NfTheme {
+                VersionPane(
+                    versions = listOf(version("v_001", 1)),
+                    diff = null,
+                    diffTarget = null,
+                    notice = null,
+                    error = null,
+                    onSave = {},
+                    onDiff = {},
+                    onRestore = {},
+                    onMerge = { _, _, _ -> },
+                    commands = listOf(
+                        dev.ninfenz.mobile.data.DraftEditorSession.CommandPoint(0, 1, 0L, 3),
+                        dev.ninfenz.mobile.data.DraftEditorSession.CommandPoint(1, 2, 0L, 3)
+                    ),
+                    onTravel = { travelled = it }
+                )
+            }
+        }
+        compose.onNodeWithTag("versions_time_travel_title", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("time_travel_1").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(1, travelled)
+    }
+
+    @Test
     fun branchButtonCallsBackWithVersionId() {
         var branched: String? = null
         compose.setContent {
