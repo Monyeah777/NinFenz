@@ -11,6 +11,7 @@
 - 全量 pytest：**1528 passed / 9 skipped / 0 failed**；v5 专项 37 条。
 - Android 受影响 JVM 单测：v5 相关 14 条通过（MetaRegistry/MetaConsumer/MetaCatalog/MetaPane/RecipeCompiler）。
 - 红线：元对象是数据；模板只做 `{{name}}` 字面替换；无脚本/网络/任意代码；未知对象 fail-closed；Daily 不展示元对象。
+- 提交：`f08e7d0e0`（编译器/registry/消费面）、`abfe803e9`（Daily 自定义块菜单 + Pro Meta tab）。
 
 ## 1. 逐元功能（证据）
 
