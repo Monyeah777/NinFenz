@@ -21,6 +21,9 @@ object ProjectPaths {
 
     fun zeroSlice(filesDir: File, projectId: String): File = File(authoringDir(filesDir, projectId), "zero-slice.json")
 
+    /** 交付页进入 assembled 时写入的装配 Markdown（旧项目→草稿投影优先读它）。 */
+    fun assemblyMd(filesDir: File, projectId: String): File = File(authoringDir(filesDir, projectId), "assembly.md")
+
     fun projectJson(filesDir: File, projectId: String): File = File(projectsDir(filesDir), projectId + ".nfproject.json")
 
     fun draftsDir(filesDir: File): File = File(filesDir, "drafts")

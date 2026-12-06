@@ -22,6 +22,8 @@ import dev.ninfenz.mobile.data.PackSpecCatalog
 import dev.ninfenz.mobile.data.PackStore
 import dev.ninfenz.mobile.data.ProjectArchiver
 import dev.ninfenz.mobile.data.ProjectCreator
+import dev.ninfenz.mobile.data.ProjectPaths
+import dev.ninfenz.mobile.data.LinkedDraftResolver
 import dev.ninfenz.mobile.data.ProjectEntry
 import dev.ninfenz.mobile.data.ProjectPackageImporter
 import dev.ninfenz.mobile.data.RecentProjectShortcuts
@@ -110,7 +112,6 @@ internal class NfShellHost(
      * 当前目的地被新模式隐藏时按 ModePolicy 回落，不丢当前明细与选择。
      */
     fun setMode(next: dev.ninfenz.mobile.data.AppMode) {
-        if (appMode == next) return
         appMode = next
         prefs.appMode = next
         // 详情（编辑器/项目/交付）不因模式切换被清掉；只处理被隐藏的顶层目的地。
@@ -308,15 +309,20 @@ internal class NfShellHost(
         val pack = packs.packs.firstOrNull {
             it.id == project.refs.basePackId && it.version == project.refs.basePackVersion
         } ?: return@withContext null
+        LinkedDraftResolver.resolve(context.filesDir, project.id)?.let { return@withContext it.draftId }
         val raw = project.refs.specPath ?: PackSpecCatalog.MAIN
         val rel = if (raw.startsWith("pack/")) raw.removePrefix("pack/") else raw
         val specFile = File(pack.dir, rel)
         val spec = runCatching {
             kotlinx.serialization.json.Json
                 .parseToJsonElement(specFile.readText(Charsets.UTF_8)) as? kotlinx.serialization.json.JsonObject
-        }.getOrNull() ?: return@withContext null
+        }.getOrNull()
+        val assemblyFile = ProjectPaths.assemblyMd(context.filesDir, project.id)
+        val assembly = assemblyFile.takeIf { it.isFile }?.let { runCatching { it.readText(Charsets.UTF_8) }.getOrNull() }
+        if (spec == null && assembly == null) return@withContext null
         val draft = ProjectDraftProjector(DraftStore(context.filesDir))
-            .project(project.title, project.id, spec) ?: return@withContext null
+            .project(project.title, project.id, spec ?: kotlinx.serialization.json.JsonObject(emptyMap()), assembly)
+            ?: return@withContext null
         (draft["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()
     }
 

@@ -65,6 +65,8 @@ class ProjectDraftProjector(
         spec: JsonObject,
         assemblyMarkdown: String? = null
     ): JsonObject? {
+        // 幂等：同一项目已有草稿（索引或可从草稿重建）时直接复用，不重复建稿。
+        existingDraft(projectId)?.let { return it }
         val text = assemblyMarkdown?.takeIf { it.isNotBlank() }
         val blocks = if (text == null) blocksFromSpec(spec) else emptyList()
         if (text == null && blocks.isEmpty()) return null
@@ -79,5 +81,15 @@ class ProjectDraftProjector(
         }
         val result = runCatching { store.createFromPayload(payload) }.getOrNull() ?: return null
         return result
+    }
+
+    private fun existingDraft(projectId: String): JsonObject? {
+        val index = DraftIndex(store.root)
+        val entry = runCatching { index.load()[projectId] }.getOrNull()
+            ?: runCatching { index.rebuild()[projectId] }.getOrNull()
+            ?: return null
+        val draft = store.load(entry.draftId) ?: return null
+        val owner = draft["project_id"]?.jsonPrimitive?.contentOrNull
+        return if (owner == projectId) draft else null
     }
 }

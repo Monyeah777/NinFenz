@@ -22,11 +22,13 @@ private class ProjectorBridge(private val fail: Boolean = false) : CoreBridge {
     override val backendName = "fake"
     override fun abiVersion() = "nf-app-core/1"
     var seen: JsonObject? = null
+    var seenCount = 0
 
     override suspend fun call(op: String, payload: JsonObject): CoreResponse {
         if (op != "draft-create") return CoreResponse.failure("NF-E-003", "unknown $op", "fix")
         if (fail) return CoreResponse.failure("NF-E-003", "创建失败", "fix")
         seen = payload
+        seenCount += 1
         val blocks = payload["blocks"] ?: kotlinx.serialization.json.buildJsonArray {
             add(buildJsonObject { put("id", "b_001"); put("type", "paragraph"); put("text", "来自装配") })
         }
@@ -99,6 +101,32 @@ class ProjectDraftProjectorTest {
         assertNotNull(draft)
         assertEquals("来自装配", (draft!!["blocks"] as JsonArray)[0].jsonObject["text"]?.jsonPrimitive?.contentOrNull)
         assertNull(bridge.seen?.get("blocks"))
+    }
+
+
+    @Test
+    fun secondProjectionReusesExistingDraft() = runBlocking {
+        val bridge = ProjectorBridge()
+        val store = store(bridge)
+        val projector = ProjectDraftProjector(store)
+        val first = projector.project("演示", "project-e", spec)
+        val second = projector.project("演示", "project-e", spec)
+        assertNotNull(first)
+        assertEquals(first!!["id"]?.jsonPrimitive?.contentOrNull, second!!["id"]?.jsonPrimitive?.contentOrNull)
+        assertEquals(1, bridge.seenCount)
+        assertEquals("d_proj", DraftIndex(store.root).load()["project-e"]?.draftId)
+    }
+
+    @Test
+    fun assemblyOnlyProjectionNeedsNoSpec() = runBlocking {
+        val bridge = ProjectorBridge()
+        val store = store(bridge)
+        val draft = ProjectDraftProjector(store).project(
+            "装配项目", "project-f", kotlinx.serialization.json.JsonObject(emptyMap()), "# 装配结果\n\n正文"
+        )
+        assertNotNull(draft)
+        assertEquals("project-f", draft!!["project_id"]?.jsonPrimitive?.contentOrNull)
+        assertTrue(bridge.seen?.get("text")?.jsonPrimitive?.contentOrNull?.contains("装配结果") == true)
     }
 
     @Test
