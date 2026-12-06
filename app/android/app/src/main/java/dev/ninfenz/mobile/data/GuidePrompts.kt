@@ -40,7 +40,7 @@ object GuidePrompts {
         GuideScene.ARTICLE -> GuideCard(
             "opening-article",
             "这篇文章的读者是谁？读完要带走什么？",
-            "例：写给同行的公众号读者，带走一个可复用的检查清单。",
+            "例：写给同行的专业读者，带走一个可复用的检查清单。",
             "先写一句读者能带走的话。"
         )
         GuideScene.NOVEL -> GuideCard(
