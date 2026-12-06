@@ -215,6 +215,8 @@ internal fun NfEditorDetail(
     var versionMerge by remember { mutableStateOf<MergeResult?>(null) }
     var versionMergeBusy by remember { mutableStateOf(false) }
     var versionMergeError by remember { mutableStateOf<String?>(null) }
+    var versionMergeIds by remember { mutableStateOf<Triple<String?, String, String>?>(null) }
+    var versionMergeReplay by remember { mutableStateOf<String?>(null) }
     var versionError by remember { mutableStateOf<String?>(null) }
     val assetStore = remember { AssetStore(host.context.filesDir) }
     var assetList by remember { mutableStateOf(emptyList<Asset>()) }
@@ -846,14 +848,30 @@ internal fun NfEditorDetail(
                     merge = versionMerge,
                     mergeBusy = versionMergeBusy,
                     mergeError = versionMergeError,
+                    mergeReplayNote = versionMergeReplay,
+                    onReplayMerge = {
+                        val ids = versionMergeIds
+                        val merged = versionMerge
+                        if (ids != null && merged != null) {
+                            scope.launch {
+                                val (ok, note) = session.replayMerge(
+                                    ids.first, ids.second, ids.third, merged.draftId
+                                )
+                                versionMergeReplay = (if (ok) "回放一致" else "回放不一致") +
+                                    (note?.takeIf { it != "回放一致" && it != "回放不一致" }?.let { "：$it" } ?: "")
+                            }
+                        }
+                    },
                     onMerge = { oursId, baseId, theirsId ->
                         scope.launch {
                             versionMergeBusy = true
                             versionMergeError = null
                             versionMerge = null
+                            versionMergeReplay = null
                             val (result, failed) = session.mergeVersionsFrom(oursId, baseId, theirsId)
                             versionMerge = result
                             versionMergeError = failed
+                            versionMergeIds = if (result != null) Triple(oursId, baseId, theirsId) else null
                             versionMergeBusy = false
                         }
                     },

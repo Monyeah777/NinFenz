@@ -557,6 +557,39 @@ class DraftEditorSession(
 
     fun saveVersion(): DraftVersion = versionStore.save(draft)
 
+    /**
+     * B6 V2 合并可重放：用同样的三个输入再合并一次，与已落盘合并稿比对（同 id 下 canonical 摘要）。
+     * 返回 (是否一致, 错误/说明)。
+     */
+    suspend fun replayMerge(
+        oursId: String?,
+        baseId: String,
+        theirsId: String,
+        mergedDraftId: String,
+    ): Pair<Boolean, String?> = try {
+        val baseDraft = versionStore.load(draftId, baseId) ?: error("版本不存在：$baseId")
+        val theirsDraft = versionStore.load(draftId, theirsId) ?: error("版本不存在：$theirsId")
+        val oursDraft = if (oursId == null) draft else versionStore.load(draftId, oursId)
+            ?: error("版本不存在：$oursId")
+        val replayed = MergeResult.parse(store.merge(baseDraft, oursDraft, theirsDraft)).draft
+        val stored = store.load(mergedDraftId) ?: error("合并稿不存在：$mergedDraftId")
+        // 合并稿 id 每次可能不同：以「同 id + 去掉 digest」后的 canonical 摘要比对内容。
+        val mergedId = stored["id"] ?: error("合并稿缺 id")
+        val replayDigest = store.recomputeDigest(
+            JsonObject(replayed.toMutableMap().apply {
+                this["id"] = mergedId
+                remove("digest")
+            })
+        ) ?: error("回放摘要计算失败")
+        // 不信任落盘 digest 字段：直接对「当前实际内容」重算摘要，才能发现内容被改。
+        val storedDigest = store.recomputeDigest(
+            JsonObject(stored.toMutableMap().apply { remove("digest") })
+        ) ?: error("合并稿摘要计算失败")
+        Pair(replayDigest == storedDigest, if (replayDigest == storedDigest) "回放一致" else "回放不一致")
+    } catch (t: Throwable) {
+        Pair(false, t.message ?: t.javaClass.simpleName)
+    }
+
     /** A9 命名版本：空标签恢复默认名；版本不存在返回错误文案。 */
     fun renameVersion(versionId: String, label: String): String? {
         if (versionStore.load(draftId, versionId) == null) return "版本不存在：$versionId"

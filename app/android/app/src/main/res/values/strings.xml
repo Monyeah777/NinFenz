@@ -1843,6 +1843,7 @@
     <string name="assets_replace_cancel">取消替换</string>
     <string name="editor_continue">续写</string>
     <string name="editor_merge_drafts">合并其他草稿</string>
+    <string name="editor_near_duplicate_hint">与块 %1$s 语义相近（近重复）</string>
     <string name="editor_duplicate_hint">与块 %1$s 内容重复</string>
     <string name="editor_jump">定位</string>
     <string name="merge_pick_title">选择要合并的草稿</string>
@@ -2186,6 +2187,8 @@
     <string name="versions_merge_need_two">至少两个版本才能合并</string>
     <string name="versions_merge_result">合并稿 %1$s</string>
     <string name="versions_merge_stats">%1$d 块 · 采纳对方 %2$d · 保留当前 %3$d · 冲突 %4$d</string>
+    <string name="versions_conflict_graph">冲突图：%1$d 节点 · %2$d 边</string>
+    <string name="versions_replay">回放校验</string>
     <string name="versions_merge_open">打开合并稿</string>
     <string name="versions_merge_close">关闭</string>
     <string name="assembly_section_bytes_kept">目标节以外的字节保持不变</string>

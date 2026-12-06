@@ -141,6 +141,11 @@ fun BlockEditorScreen(
 ) {
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val duplicates = remember(state.blocks) { DuplicateParagraphs.duplicates(state.blocks) }
+    // B6 V2：语义近重复（向量相似），补规范化完全相等的盲区；只提示，不自动删。
+    val nearDuplicates = remember(state.blocks) {
+        dev.ninfenz.mobile.data.SemanticDuplicates.nearDuplicates(state.blocks)
+            .associate { it.second to it.first }
+    }
     androidx.compose.runtime.LaunchedEffect(scrollToBlockId, pane) {
         val target = scrollToBlockId
         if (target != null && pane == EditorPane.BODY) {
@@ -306,6 +311,7 @@ fun BlockEditorScreen(
                     onPasteBlocks = onPasteBlocks,
                     onPickImage = onPickImage,
                     duplicateOf = duplicates[block.blockId()],
+                    nearDuplicateOf = nearDuplicates[block.blockId()],
                     onJumpBlock = onJumpBlock,
                     banned = styleBanned,
                     styleProfile = styleProfile
@@ -386,6 +392,7 @@ private fun BlockRow(
     onPasteBlocks: (String, List<dev.ninfenz.mobile.data.PastedBlock>) -> Unit = { _, _ -> },
     onPickImage: (String) -> Unit = {},
     duplicateOf: String? = null,
+    nearDuplicateOf: String? = null,
     onJumpBlock: (String) -> Unit = {},
     banned: List<String> = emptyList(),
     styleProfile: dev.ninfenz.mobile.data.StyleProfile? = null
@@ -741,6 +748,20 @@ private fun BlockRow(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("block_style_hint_$id")
                 )
+            }
+        }
+        if (type != "divider" && nearDuplicateOf != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.editor_near_duplicate_hint, nearDuplicateOf),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f).testTag("editor_near_duplicate_" + block.blockId())
+                )
+                TextButton(
+                    onClick = { onJumpBlock(nearDuplicateOf) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("block_near_duplicate_jump_" + block.blockId())
+                ) { Text(stringResource(R.string.editor_jump)) }
             }
         }
         if (type != "divider" && duplicateOf != null) {

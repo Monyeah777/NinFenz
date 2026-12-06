@@ -78,3 +78,72 @@ object DuplicateParagraphs {
 
     fun normalize(text: String): String = text.trim().replace(Regex("\\s+"), " ")
 }
+
+
+/**
+ * B6 V2 语义去重：用本地 64 维向量（[LocalVectors]）找「字面相近」的正文块，
+ * 补上规范化完全相等的盲区。只报告，不自动删——删正文必须由用户裁决。
+ */
+object SemanticDuplicates {
+    const val DEFAULT_THRESHOLD = 0.85
+    const val MIN_CHARS = 20
+    const val MAX_BLOCKS = 2_000
+
+    data class Pair(val first: String, val second: String, val similarity: Double)
+
+    fun nearDuplicates(blocks: List<JsonObject>, threshold: Double = DEFAULT_THRESHOLD): List<Pair> {
+        val candidates = blocks
+            .filter { it.type() in setOf("paragraph", "quote", "list") }
+            .map { it.blockId() to it.text().trim() }
+            .filter { it.second.length >= MIN_CHARS }
+            .take(MAX_BLOCKS)
+        if (candidates.size < 2) return emptyList()
+        val vectors = candidates.map { LocalVectors.embed(it.second) }
+        val out = mutableListOf<Pair>()
+        for (i in candidates.indices) {
+            for (j in i + 1 until candidates.size) {
+                val similarity = LocalVectors.cosine(vectors[i], vectors[j])
+                if (similarity >= threshold) {
+                    out += Pair(candidates[i].first, candidates[j].first, similarity)
+                }
+            }
+        }
+        return out.sortedWith(compareByDescending<Pair> { it.similarity }.thenBy { it.first })
+    }
+}
+
+/**
+ * B6 V2 冲突图：把 core 的冲突数组变成「块 → 双方版本」的节点/边，供 UI 画图或按图裁决。
+ * 只读、确定性；同一冲突不会重复出边。
+ */
+object ConflictGraph {
+    data class Node(val id: String, val kind: String, val label: String)
+    data class Edge(val from: String, val to: String, val kind: String)
+    data class Graph(val nodes: List<Node>, val edges: List<Edge>)
+
+    fun build(conflicts: List<MergeConflict>): Graph {
+        val nodes = mutableListOf<Node>()
+        val edges = mutableListOf<Edge>()
+        val seenNodes = mutableSetOf<String>()
+        val seenEdges = mutableSetOf<String>()
+        conflicts.forEach { conflict ->
+            val blockNode = "blk:" + conflict.blockId
+            if (seenNodes.add(blockNode)) {
+                nodes += Node(blockNode, "block", conflict.blockId.ifBlank { conflict.kind })
+            }
+            if (conflict.ours != null) {
+                val oursNode = "ours:" + conflict.blockId
+                if (seenNodes.add(oursNode)) nodes += Node(oursNode, "ours", conflict.ours.take(40))
+                val edge = blockNode + "->" + oursNode
+                if (seenEdges.add(edge)) edges += Edge(blockNode, oursNode, "ours")
+            }
+            if (conflict.theirs != null) {
+                val theirsNode = "theirs:" + conflict.blockId
+                if (seenNodes.add(theirsNode)) nodes += Node(theirsNode, "theirs", conflict.theirs.take(40))
+                val edge = blockNode + "->" + theirsNode
+                if (seenEdges.add(edge)) edges += Edge(blockNode, theirsNode, "theirs")
+            }
+        }
+        return Graph(nodes, edges)
+    }
+}

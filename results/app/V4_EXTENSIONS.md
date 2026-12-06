@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 56 / bounded 41 / todo 2 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 57 / bounded 41 / todo 1 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -60,7 +60,7 @@
 | B5 | V2 | code | 事件溯源 job log；逐份重放 | Given 处于「规模化生产」场景；When 使用V2「事件溯源 job log；逐份重放」；Then 10 份；第 3 份失败不影响其余 | app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState, app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::artifactsAreOrderedAndDeduped, app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::runnerRecordsEventStreamForEachJob, app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay |
 | B6 | MVP | code | 合并 2 稿 | Given 处于「长文与合集」场景；When 使用MVP「合并 2 稿」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::keepsBothSidesAndReportsSectionConflict, app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses |
 | B6 | V1 | code | 三路合并；重复提示；连续性检查；冲突 UI | Given 处于「长文与合集」场景；When 使用V1「三路合并；重复提示；连续性检查；冲突 UI」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityFlagsEmptyDuplicateAndMissingSource, app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityIsCleanForWellFormedDoc, app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock |
-| B6 | V2 | todo | 语义去重；冲突图；可重放 | Given 处于「长文与合集」场景；When 使用V2「语义去重；冲突图；可重放」；Then 合并 3 稿不丢块；冲突可见 | —｜缺口：语义去重（只有文本相等/规范化相等，无相似度或嵌入）、冲突图（只有冲突数组）、可重放（merge 无重放入口）都没有 |
+| B6 | V2 | code | 语义去重；冲突图；可重放 | Given 处于「长文与合集」场景；When 使用V2「语义去重；冲突图；可重放」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::findsNearDuplicatesButNotUnrelatedParagraphs, app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::conflictGraphBuildsBlockToSideNodesAndEdges, app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMergeReplayTest.kt::replayIsConsistentAfterMergeAndDetectsTampering |
 | B7 | MVP | done | 规则型检查 | Given 处于「成品更好」场景；When 使用MVP「规则型检查」；Then 建议可忽略；不阻断导出 | quality_lite |
 | B7 | V1 | code | 可读性/重复/术语/风格/覆盖；一键修 | Given 处于「成品更好」场景；When 使用V1「可读性/重复/术语/风格/覆盖；一键修」；Then 建议可忽略；不阻断导出 | app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::unifiesGlossaryAliases, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::removesDuplicateBodyBlocksButKeepsHeadings, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::splitsLongSentencesWhenStyleHasMax, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityCoverageTest.kt::countsHeadingsWithFollowingBody |
 | B7 | V2 | bounded | 风格指纹；术语一致性；LLM 评审 | Given 处于「成品更好」场景；When 使用V2「风格指纹；术语一致性；LLM 评审」；Then 建议可忽略；不阻断导出 | app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::unifiesGlossaryAliases｜缺口：**风格指纹**：无统计指纹（句长分布/词频/标点/人称），只有用户声明的 `StyleProfile`；**LLM 评审**：`SuggestAction` 只有 summarize/shorten/polish/rewrite/expand/translate，无 review/评审动作 |

@@ -1065,15 +1065,17 @@
     {
       "id": "B6",
       "level": "V2",
-      "status": "todo",
-      "verdict": "todo",
+      "status": "code",
+      "verdict": "code",
       "text": "语义去重；冲突图；可重放",
       "accept": "Given 处于「长文与合集」场景；When 使用V2「语义去重；冲突图；可重放」；Then 合并 3 稿不丢块；冲突可见",
       "probes": [],
-      "tests": [],
-      "missing": [
-        "语义去重（只有文本相等/规范化相等，无相似度或嵌入）、冲突图（只有冲突数组）、可重放（merge 无重放入口）都没有"
+      "tests": [
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::findsNearDuplicatesButNotUnrelatedParagraphs",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::conflictGraphBuildsBlockToSideNodesAndEdges",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMergeReplayTest.kt::replayIsConsistentAfterMergeAndDetectsTampering"
       ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2061,9 +2063,9 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 56,
+    "code": 57,
     "bounded": 41,
-    "todo": 2,
+    "todo": 1,
     "author": 0,
     "out": 0,
     "failed": 0,

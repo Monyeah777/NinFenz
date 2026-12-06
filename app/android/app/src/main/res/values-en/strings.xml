@@ -1846,6 +1846,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="assets_replace_cancel">Cancel replace</string>
     <string name="editor_continue">Continue</string>
     <string name="editor_merge_drafts">Merge another draft</string>
+    <string name="editor_near_duplicate_hint">Semantically close to block %1$s (near duplicate)</string>
     <string name="editor_duplicate_hint">Duplicates block %1$s</string>
     <string name="editor_jump">Jump</string>
     <string name="merge_pick_title">Pick a draft to merge</string>
@@ -2189,6 +2190,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_merge_need_two">At least two versions are needed to merge</string>
     <string name="versions_merge_result">Merged draft %1$s</string>
     <string name="versions_merge_stats">%1$d blocks · %2$d taken from their side · %3$d kept from ours · %4$d conflicts</string>
+    <string name="versions_conflict_graph">Conflict graph: %1$d node(s) · %2$d edge(s)</string>
+    <string name="versions_replay">Verify replay</string>
     <string name="versions_merge_open">Open merged draft</string>
     <string name="versions_merge_close">Close</string>
     <string name="assembly_section_bytes_kept">Bytes outside the target section are unchanged</string>

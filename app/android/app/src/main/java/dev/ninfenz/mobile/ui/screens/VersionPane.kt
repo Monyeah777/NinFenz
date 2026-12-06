@@ -61,6 +61,8 @@ internal fun VersionPane(
     onMerge: (oursId: String?, baseId: String, theirsId: String) -> Unit = { _, _, _ -> },
     onOpenMerged: (String) -> Unit = {},
     onClearMerge: () -> Unit = {},
+    mergeReplayNote: String? = null,
+    onReplayMerge: (() -> Unit)? = null,
     onRename: (String, String) -> Unit = { _, _ -> },
     onResolveConflict: (String, Boolean) -> Unit = { _, _ -> },
     pairDiff: DraftDiff? = null,
@@ -98,7 +100,9 @@ internal fun VersionPane(
                 result = result,
                 onOpen = { onOpenMerged(result.draftId) },
                 onClose = onClearMerge,
-                onResolveConflict = onResolveConflict
+                onResolveConflict = onResolveConflict,
+                replayNote = mergeReplayNote,
+                onReplay = onReplayMerge
             )
         }
         pairDiff?.let { pd ->
@@ -351,7 +355,9 @@ private fun MergeCard(
     result: MergeResult,
     onOpen: () -> Unit,
     onClose: () -> Unit,
-    onResolveConflict: (String, Boolean) -> Unit = { _, _ -> }
+    onResolveConflict: (String, Boolean) -> Unit = { _, _ -> },
+    replayNote: String? = null,
+    onReplay: (() -> Unit)? = null
 ) {
     CardBox(title = stringResource(R.string.versions_merge_result, result.draftId)) {
         Text(
@@ -364,6 +370,26 @@ private fun MergeCard(
             ),
             style = NfType.meta
         )
+        val graph = dev.ninfenz.mobile.data.ConflictGraph.build(result.conflicts)
+        if (graph.nodes.isNotEmpty()) {
+            Text(
+                stringResource(R.string.versions_conflict_graph, graph.nodes.size, graph.edges.size),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("versions_conflict_graph")
+            )
+        }
+        if (onReplay != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = onReplay,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("versions_replay")
+                ) { Text(stringResource(R.string.versions_replay)) }
+                replayNote?.let {
+                    Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
         result.conflicts.take(5).forEach { conflict ->
             Column(modifier = Modifier.fillMaxWidth().testTag("conflict_" + conflict.blockId)) {
                 Text(
