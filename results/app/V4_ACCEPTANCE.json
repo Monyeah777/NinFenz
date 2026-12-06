@@ -228,12 +228,11 @@
       "accept": "Given 处于「从素材到可编辑首稿」场景；When 使用V2「无 AI 结构化起稿；增量起稿只重算变化段；来源可追」；Then 500 字≤3 分钟、≤5 击；断网可用",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ZeroSliceSessionTest.kt::savesAndRestoresByDigest",
-        "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftProvenanceTest.kt::attributesBlocksToShortestContainingSource",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QuickSessionTest.kt::runArchivesSourceTextForProvenance"
       ],
       "missing": [
-        "**增量起稿只重算变化段**：无（`build-incremental`/`block-incremental` 属构建链，草稿起稿全量）",
-        "**来源可追**只到 sha256/来源链完整性，无「哪一段来自哪一份素材」的段落级溯源"
+        "**增量起稿只重算变化段**：仍无（`build-incremental`/`block-incremental` 属构建链，草稿起稿全量）"
       ],
       "problems": []
     },

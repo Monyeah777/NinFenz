@@ -167,6 +167,7 @@ internal fun NfEditorDetail(
     var styles by remember { mutableStateOf(emptyList<StyleProfile>()) }
     var selectedStyle by remember { mutableStateOf<StyleProfile?>(null) }
     var qualityIssues by remember { mutableStateOf(emptyList<QualityIssue>()) }
+    var provenance by remember(draftId) { mutableStateOf<dev.ninfenz.mobile.data.DraftProvenance.Report?>(null) }
     var stylePreview by remember { mutableStateOf<dev.ninfenz.mobile.data.StyleApplyResult?>(null) }
     val qualityIgnoreStore = remember { dev.ninfenz.mobile.data.QualityIgnoreStore(host.context.filesDir) }
     var qualityIgnored by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -1275,9 +1276,20 @@ internal fun NfEditorDetail(
                 val argumentGraph = remember(current.blocks) {
                     dev.ninfenz.mobile.data.ArgumentGraph.build(current.blocks)
                 }
+                LaunchedEffect(current.blocks) {
+                    provenance = withContext(Dispatchers.IO) {
+                        val sources = dev.ninfenz.mobile.data.SourceTextStore(host.context.filesDir).all()
+                        if (sources.isEmpty()) {
+                            null
+                        } else {
+                            dev.ninfenz.mobile.data.DraftProvenance.attribute(current.blocks, sources)
+                        }
+                    }
+                }
                 QualityPane(
                     styles = styles,
                     fingerprint = styleFingerprint,
+                    provenance = provenance,
                     score = qualityScore,
                     argument = argumentGraph,
                     onInduce = { name, sample ->

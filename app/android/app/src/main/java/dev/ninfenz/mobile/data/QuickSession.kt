@@ -70,7 +70,11 @@ class QuickSession(
         var capturedId: String? = null
         _state.value = QuickState.Running(QuickPhase.CAPTURE)
         return try {
-            val binding = envelope?.bind(effectiveTitle)
+            // A2 V2：素材原文存档，供段落级溯源（失败不影响起稿）。
+        runCatching {
+            SourceTextStore(store.root).save(effectiveTitle, text)
+        }
+        val binding = envelope?.bind(effectiveTitle)
             val projectId = (binding as? QuickEnvelope.Bound)?.projectId
             val note = (binding as? QuickEnvelope.Unbound)?.let { it.code + " " + it.reason }
             val captured = inbox.capture(store, effectiveTitle, text, projectId)

@@ -72,6 +72,7 @@ internal fun QualityPane(
     onInduce: ((name: String, sample: String) -> Unit)? = null,
     score: dev.ninfenz.mobile.data.QualityScore.Result? = null,
     argument: dev.ninfenz.mobile.data.ArgumentGraph.Graph? = null,
+    provenance: dev.ninfenz.mobile.data.DraftProvenance.Report? = null,
 ) {
     var styleMenu by remember { mutableStateOf(false) }
     var name by remember(selected) { mutableStateOf(selected?.name.orEmpty()) }
@@ -243,6 +244,24 @@ internal fun QualityPane(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+        provenance?.let { report ->
+            val names = report.hits.map { it.source.name }.filter { it.isNotBlank() }.distinct()
+            Text(
+                if (names.isEmpty()) {
+                    stringResource(R.string.quality_provenance_none, report.total)
+                } else {
+                    stringResource(
+                        R.string.quality_provenance,
+                        report.attributed,
+                        report.total,
+                        names.take(3).joinToString(" / ")
+                    )
+                },
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("quality_provenance")
+            )
         }
         argument?.let { graph ->
             Text(

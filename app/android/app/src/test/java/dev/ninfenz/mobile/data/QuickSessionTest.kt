@@ -191,6 +191,18 @@ class QuickSessionTest {
     }
 
     @Test
+    fun runArchivesSourceTextForProvenance() = runBlocking {
+        val bridge = QuickFakeBridge()
+        val store = store(bridge)
+        val session = QuickSession(store)
+        assertTrue(session.run("溯源稿", "素材原文第一段") is QuickState.Done)
+        val sources = SourceTextStore(store.root).all()
+        assertEquals(1, sources.size)
+        assertEquals("素材原文第一段", sources.first().text)
+        assertEquals("溯源稿", sources.first().name)
+    }
+
+    @Test
     fun runMultiMergesSourcesIntoOneCapture() = runBlocking {
         val bridge = QuickFakeBridge()
         val session = QuickSession(store(bridge))
