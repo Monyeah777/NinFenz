@@ -949,19 +949,16 @@
     {
       "id": "B4",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "并排对比；独立编辑/导出；事实点保留",
       "accept": "Given 处于「一份内容多处用」场景；When 使用V1「并排对比；独立编辑/导出；事实点保留」；Then 一次≥3 形态；不丢事实",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::compareTwoVariantsSideBySide",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::exportSendsVariant",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::rendersVariantsAndSaves"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantFactsTest.kt::reportsMissingFactsAndBannedHits",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::fidelityBadgeShowsMissingFactsAndBannedTerms"
       ],
-      "missing": [
-        "**事实点保留**：无事实点抽取/对账（`FidelityReconciler` 只比标题），摘要只取首句会丢内容，且无「事实丢失」提示"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -1532,18 +1529,17 @@
     {
       "id": "C6",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "图片卡片；脱敏；预设；撤销",
       "accept": "Given 处于「发得出去」场景；When 使用V1「图片卡片；脱敏；预设；撤销」；Then 3 击分享；无敏感路径",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/share/ShareCardRendererTest.kt::rendersPngWithCardWidth",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareRedactorTest.kt::masksAbsolutePathsAndSecrets"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareHistoryStoreTest.kt::recordsAndUndoesLatestFileShare",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareHistoryStoreTest.kt::neverDeletesFilesOutsideSharedDir",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareDialogOffersUndoWhenLocalFileExists"
       ],
-      "missing": [
-        "撤销：分享无撤销/回收站/重发入口（`UndoStack` 只服务编辑器）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2065,8 +2061,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 58,
-    "bounded": 41,
+    "code": 60,
+    "bounded": 39,
     "todo": 0,
     "author": 0,
     "out": 0,

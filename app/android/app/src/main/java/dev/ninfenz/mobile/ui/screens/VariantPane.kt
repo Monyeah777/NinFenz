@@ -130,10 +130,16 @@ internal fun VariantPane(
                             modifier = Modifier.testTag("variant_fidelity_${variant.kind}")
                         )
                         report.missingFacts.take(3).forEach { fact ->
-                            Text("· 缺失事实：$fact", style = NfType.meta)
+                            Text(
+                                stringResource(R.string.variant_fact_line, fact),
+                                style = NfType.meta
+                            )
                         }
                         report.bannedHits.take(3).forEach { word ->
-                            Text("· 命中禁词：$word", style = NfType.meta)
+                            Text(
+                                stringResource(R.string.variant_banned_line, word),
+                                style = NfType.meta
+                            )
                         }
                     }
                 }

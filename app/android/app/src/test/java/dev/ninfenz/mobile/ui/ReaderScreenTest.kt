@@ -121,6 +121,49 @@ class ReaderScreenTest {
     }
 
     @Test
+    fun shareDialogOffersUndoWhenLocalFileExists() {
+        var undone = 0
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {},
+                    onShareCard = {},
+                    canUndoShare = true,
+                    onUndoShare = { undone++ }
+                )
+            }
+        }
+        compose.onNodeWithText("分享").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("reader_share_undo").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        assertEquals(1, undone)
+    }
+
+    @Test
+    fun shareDialogHidesUndoWithoutLocalFile() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = markdown,
+                    state = ReaderState("d_01"),
+                    onFontScale = {},
+                    onBack = {},
+                    onShareCard = {},
+                    canUndoShare = false,
+                    onUndoShare = {}
+                )
+            }
+        }
+        compose.onNodeWithText("分享").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("reader_share_undo").assertDoesNotExist()
+    }
+
+    @Test
     fun shareChipOffersTextAndCard() {
         var text = 0
         var presets = mutableListOf<dev.ninfenz.mobile.data.ShareTextPreset>()

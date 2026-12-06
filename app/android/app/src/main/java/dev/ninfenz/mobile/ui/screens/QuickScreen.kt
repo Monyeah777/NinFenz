@@ -71,8 +71,10 @@ fun QuickScreen(
     var text by rememberSaveable { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
-    val clipStore = remember { ClipboardHistoryStore(context.filesDir) }
-    var clipHistory by remember { mutableStateOf(clipStore.load()) }
+    // Paparazzi 快照测试没有真实 filesDir：拿不到就不启用剪贴板历史（不崩）。
+    val clipDir = remember { runCatching { context.filesDir }.getOrNull() }
+    val clipStore = remember(clipDir) { clipDir?.let { ClipboardHistoryStore(it) } }
+    var clipHistory by remember(clipDir) { mutableStateOf(clipStore?.load().orEmpty()) }
     val inputFocus = remember { FocusRequester() }
     NfScaffold(
         title = stringResource(R.string.quick_title),
@@ -151,7 +153,7 @@ fun QuickScreen(
                         onClick = {
                             clipboard.getText()?.text?.let {
                                 text = it
-                                clipHistory = clipStore.record(it)
+                                clipStore?.record(it)?.let { updated -> clipHistory = updated }
                             }
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)

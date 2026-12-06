@@ -77,7 +77,9 @@ fun ReaderScreen(
     onShareText: ((dev.ninfenz.mobile.data.ShareTextPreset, Int) -> Unit)? = null,
     onShareCard: (() -> Unit)? = null,
     onBookmarks: (List<Int>) -> Unit = {},
-    onShareFile: (() -> Unit)? = null
+    onShareFile: (() -> Unit)? = null,
+    canUndoShare: Boolean = false,
+    onUndoShare: (() -> Unit)? = null
 ) {
     val elements = remember(markdown) { MarkdownOutline.elements(markdown) }
     val headings = remember(elements) { MarkdownOutline.headings(elements) }
@@ -390,6 +392,13 @@ fun ReaderScreen(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                     .testTag("reader_share_file")
                             ) { Text(stringResource(R.string.reader_share_file)) }
+                        }
+                        if (onUndoShare != null && canUndoShare) {
+                            TextButton(
+                                onClick = { showShare = false; onUndoShare() },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .testTag("reader_share_undo")
+                            ) { Text(stringResource(R.string.reader_share_undo)) }
                         }
                     }
                 },

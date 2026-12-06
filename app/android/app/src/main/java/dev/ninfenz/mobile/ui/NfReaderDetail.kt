@@ -26,6 +26,15 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
     var markdown by remember(draftId) { mutableStateOf<String?>(null) }
     var draftTitle by remember(draftId) { mutableStateOf("") }
     var prefs by remember(draftId) { mutableStateOf(states.load(draftId) ?: ReaderState(draftId)) }
+    val shareHistory = remember {
+        dev.ninfenz.mobile.data.ShareHistoryStore(
+            host.context.filesDir,
+            ShareExporter.sharedDir(host.context)
+        )
+    }
+    var canUndoShare by remember {
+        mutableStateOf(shareHistory.load().any { !it.path.isNullOrBlank() })
+    }
     LaunchedEffect(draftId) {
         markdown = withContext(Dispatchers.IO) {
             val draft = store.load(draftId) ?: return@withContext ""
@@ -47,6 +56,20 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
             onTheme = { theme ->
                 prefs = prefs.copy(theme = theme)
                 states.save(prefs)
+            },
+            canUndoShare = canUndoShare,
+            onUndoShare = {
+                val undone = shareHistory.undoLast()
+                canUndoShare = shareHistory.load().any { !it.path.isNullOrBlank() }
+                host.toast(
+                    host.context.getString(
+                        if (undone != null) {
+                            dev.ninfenz.mobile.R.string.share_undo_done
+                        } else {
+                            dev.ninfenz.mobile.R.string.share_undo_none
+                        }
+                    )
+                )
             },
             onBookmarks = { list ->
                 prefs = prefs.copy(bookmarks = list)
@@ -80,6 +103,8 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
                     "md",
                     safe
                 )
+                shareHistory.record("file", draftTitle, file.absolutePath)
+                canUndoShare = true
                 val intent = ShareExporter.shareFileIntent(
                     host.context,
                     file,
@@ -102,6 +127,8 @@ internal fun NfReaderDetail(host: NfShellHost, draftId: String) {
                     card,
                     host.context.getString(dev.ninfenz.mobile.R.string.share_watermark_default)
                 )
+                shareHistory.record("card", heading, file.absolutePath)
+                canUndoShare = true
                 val intent = ShareExporter.shareFileIntent(host.context, file, "image/png", heading)
                 ShareExporter.launchChooser(
                     host.context,

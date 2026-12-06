@@ -857,8 +857,14 @@ internal fun NfEditorDetail(
                                 val (ok, note) = session.replayMerge(
                                     ids.first, ids.second, ids.third, merged.draftId
                                 )
-                                versionMergeReplay = (if (ok) "回放一致" else "回放不一致") +
-                                    (note?.takeIf { it != "回放一致" && it != "回放不一致" }?.let { "：$it" } ?: "")
+                                versionMergeReplay = if (ok) {
+                                    context.getString(R.string.versions_replay_same)
+                                } else {
+                                    context.getString(
+                                        R.string.versions_replay_diff_reason,
+                                        note ?: context.getString(R.string.versions_replay_diff)
+                                    )
+                                }
                             }
                         }
                     },

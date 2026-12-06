@@ -2194,6 +2194,11 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_merge_stats">%1$d blocks · %2$d taken from their side · %3$d kept from ours · %4$d conflicts</string>
     <string name="versions_conflict_graph">Conflict graph: %1$d node(s) · %2$d edge(s)</string>
     <string name="versions_replay">Verify replay</string>
+    <string name="versions_replay_same">Replay matched</string>
+    <string name="versions_replay_diff">Replay mismatch</string>
+    <string name="versions_replay_diff_reason">Replay mismatch: %1$s</string>
+    <string name="variant_fact_line">· Missing fact: %1$s</string>
+    <string name="variant_banned_line">· Banned term hit: %1$s</string>
     <string name="versions_merge_open">Open merged draft</string>
     <string name="versions_merge_close">Close</string>
     <string name="assembly_section_bytes_kept">Bytes outside the target section are unchanged</string>
@@ -2298,6 +2303,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="reader_share">Share</string>
     <string name="reader_share_text">Share text (redacted)</string>
     <string name="reader_share_card">Share image card</string>
+    <string name="reader_share_undo">Undo last share (delete local file)</string>
+    <string name="share_undo_done">Last share undone: local file deleted</string>
+    <string name="share_undo_none">No file share to undo</string>
     <string name="reader_share_file">Share Markdown file (redacted)</string>
     <string name="find_whole_word">Whole word</string>
     <string name="import_take_photo">Photo OCR</string>

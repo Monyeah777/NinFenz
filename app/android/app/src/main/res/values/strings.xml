@@ -2191,6 +2191,11 @@
     <string name="versions_merge_stats">%1$d 块 · 采纳对方 %2$d · 保留当前 %3$d · 冲突 %4$d</string>
     <string name="versions_conflict_graph">冲突图：%1$d 节点 · %2$d 边</string>
     <string name="versions_replay">回放校验</string>
+    <string name="versions_replay_same">回放一致</string>
+    <string name="versions_replay_diff">回放不一致</string>
+    <string name="versions_replay_diff_reason">回放不一致：%1$s</string>
+    <string name="variant_fact_line">· 缺失事实：%1$s</string>
+    <string name="variant_banned_line">· 命中禁词：%1$s</string>
     <string name="versions_merge_open">打开合并稿</string>
     <string name="versions_merge_close">关闭</string>
     <string name="assembly_section_bytes_kept">目标节以外的字节保持不变</string>
@@ -2294,6 +2299,9 @@
     <string name="reader_share">分享</string>
     <string name="reader_share_text">分享文本（脱敏）</string>
     <string name="reader_share_card">分享图片卡片</string>
+    <string name="reader_share_undo">撤回上次分享（删除本机文件）</string>
+    <string name="share_undo_done">已撤回上次分享：本机文件已删除</string>
+    <string name="share_undo_none">没有可撤回的文件分享</string>
     <string name="reader_share_file">分享 Markdown 文件（脱敏）</string>
     <string name="find_whole_word">全词</string>
     <string name="import_take_photo">拍照 OCR</string>
