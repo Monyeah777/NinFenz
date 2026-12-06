@@ -63,6 +63,7 @@ class AgentScreenTest {
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("agent_approval").fetchSemanticsNodes().isNotEmpty()
         }
+        compose.onNodeWithText("将导出到本机导出目录").assertExists()
         compose.onNodeWithTag("agent_approve_deny").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("已拒绝", substring = true).assertExists()

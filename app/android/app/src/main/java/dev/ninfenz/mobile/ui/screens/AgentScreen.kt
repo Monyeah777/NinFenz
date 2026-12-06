@@ -198,22 +198,6 @@ internal fun AgentScreen(
         is AgentRunOutcome.Cancelled -> "idle"
     }
 
-    fun impactLabel(step: JsonObject): String? {
-        val args = step["args"] as? JsonObject ?: return null
-        fun label(element: kotlinx.serialization.json.JsonElement?): String? = when (element) {
-            is kotlinx.serialization.json.JsonPrimitive -> element.contentOrNull
-            is JsonObject -> element["\$from_step"]?.jsonPrimitive?.contentOrNull?.let { "←" + it }
-            else -> null
-        }
-        val draft = label(args["draft_id"])
-        val asset = label(args["asset_id"])
-        return when {
-            draft != null -> "draft|" + draft
-            asset != null -> "asset|" + asset
-            else -> null
-        }
-    }
-
     fun run(resumeFrom: Int, approvals: Map<String, AgentApprovalKind>, stopAfter: Int? = null) {
         val plan = session.plan ?: return
         val id = planId(plan) ?: return
@@ -392,14 +376,21 @@ internal fun AgentScreen(
                         )
                         val pendingStep = (session.plan?.get("steps") as? JsonArray)
                             ?.getOrNull(pendingApproval.stepIndex) as? JsonObject
-                        val impact = pendingStep?.let { impactLabel(it) }
-                        if (impact != null) {
-                            val text = when {
-                                impact.startsWith("draft|") ->
-                                    stringResource(R.string.agent_impact_draft, impact.removePrefix("draft|"))
-                                impact.startsWith("asset|") ->
-                                    stringResource(R.string.agent_impact_asset, impact.removePrefix("asset|"))
-                                else -> impact
+                        val pendingArgs = pendingStep?.get("args") as? JsonObject
+                        if (pendingArgs != null) {
+                            val impact = dev.ninfenz.mobile.data.AgentApprovalImpact.describe(pendingApproval.tool, pendingArgs)
+                            val text = when (impact.kind) {
+                                dev.ninfenz.mobile.data.AgentApprovalImpact.Kind.DRAFT ->
+                                    stringResource(R.string.agent_impact_draft, impact.target ?: "—")
+                                dev.ninfenz.mobile.data.AgentApprovalImpact.Kind.ASSET ->
+                                    stringResource(R.string.agent_impact_asset, impact.target ?: "—")
+                                dev.ninfenz.mobile.data.AgentApprovalImpact.Kind.EXPORT ->
+                                    stringResource(R.string.agent_impact_export)
+                                dev.ninfenz.mobile.data.AgentApprovalImpact.Kind.BATCH ->
+                                    impact.target?.let { stringResource(R.string.agent_impact_batch_draft, it) }
+                                        ?: stringResource(R.string.agent_impact_batch)
+                                dev.ninfenz.mobile.data.AgentApprovalImpact.Kind.TASK ->
+                                    stringResource(R.string.agent_impact_task)
                             }
                             Text(text, style = NfType.meta)
                         }

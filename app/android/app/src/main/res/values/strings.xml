@@ -2723,6 +2723,10 @@
     <string name="agent_diff_line">差异 %1$s：+%2$d −%3$d ~%4$d</string>
     <string name="agent_impact_draft">影响：草稿 %1$s</string>
     <string name="agent_impact_asset">影响：素材 %1$s</string>
+    <string name="agent_impact_export">将导出到本机导出目录</string>
+    <string name="agent_impact_batch">系列批量任务</string>
+    <string name="agent_impact_batch_draft">系列批量（基于草稿 %1$s）</string>
+    <string name="agent_impact_task">本次任务对象</string>
     <string name="agent_memory_line">记忆：%1$s</string>
     <string name="settings_agent_tools">Agent 工具权限（Custom）</string>
     <string name="settings_agent_tool_cycle">切换</string>
