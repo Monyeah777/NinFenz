@@ -24,13 +24,15 @@ data class ExportRun(
     val draftId: String,
     val artifacts: List<ExportArtifact>,
     val platform: List<String>,
-    val manifest: String?
+    val manifest: String?,
+    /** 产物落点（绝对路径）；旧调用可缺省，缺省时不做对账。 */
+    val outDir: String? = null
 ) {
     val ok: Int get() = artifacts.count { it.status == "ok" }
     val failed: Int get() = artifacts.count { it.status != "ok" }
 
     companion object {
-        fun parse(result: JsonObject, draftId: String, preset: String): ExportRun {
+        fun parse(result: JsonObject, draftId: String, preset: String, outDir: String? = null): ExportRun {
             val artifacts = (result["files"] as? JsonArray).orEmpty().mapNotNull { element ->
                 val obj = element as? JsonObject ?: return@mapNotNull null
                 val format = obj["format"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
@@ -49,7 +51,8 @@ data class ExportRun(
                 artifacts = artifacts,
                 platform = (result["platform"] as? JsonArray).orEmpty()
                     .mapNotNull { it.jsonPrimitive.contentOrNull },
-                manifest = result["manifest"]?.jsonPrimitive?.contentOrNull
+                manifest = result["manifest"]?.jsonPrimitive?.contentOrNull,
+                outDir = outDir
             )
         }
     }
@@ -97,7 +100,7 @@ class ExportCenter(
         return try {
             val exportDraft = pkg?.let { ExportPackageWriter.applyTitle(draft, it) } ?: draft
             val result = store.exportPreset(exportDraft, preset, outDir)
-            val run = ExportRun.parse(result, draftId, preset)
+            val run = ExportRun.parse(result, draftId, preset, outDir.absolutePath)
             record(run, outDir, jobId)
             pkg?.let { ExportPackageWriter.write(filesDir, outDir, it, preset) }
             val firstArtifact = run.artifacts

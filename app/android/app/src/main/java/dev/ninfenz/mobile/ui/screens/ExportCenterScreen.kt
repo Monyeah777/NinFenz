@@ -34,6 +34,7 @@ import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.DraftSummary
 import dev.ninfenz.mobile.data.ExportCenter
 import dev.ninfenz.mobile.data.ExportHistoryStore
+import dev.ninfenz.mobile.data.ExportAudit
 import dev.ninfenz.mobile.data.ExportRun
 import dev.ninfenz.mobile.data.exportStats
 import dev.ninfenz.mobile.data.JobStore
@@ -433,6 +434,23 @@ private fun ExportRunCard(result: ExportRun) {
         }
         result.manifest?.let {
             Text(stringResource(R.string.export_center_manifest, it), style = NfType.meta)
+        }
+        val audit = ExportAudit.verify(result)
+        if (audit.isNotEmpty()) {
+            val passed = ExportAudit.passed(audit)
+            Text(
+                stringResource(R.string.export_center_audit, passed, audit.size),
+                style = NfType.meta,
+                color = if (passed == audit.size) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.error
+            )
+            audit.filter { !it.ok }.forEach { row ->
+                Text(
+                    stringResource(R.string.export_center_audit_fail, row.file, row.detail),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
         }
     }
 }

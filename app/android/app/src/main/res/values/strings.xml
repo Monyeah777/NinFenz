@@ -2323,6 +2323,8 @@
     <string name="export_center_artifact">%1$s · %2$s</string>
     <string name="export_center_platform">端上导出器负责：%1$s</string>
     <string name="export_center_manifest">manifest：%1$s</string>
+    <string name="export_center_audit">对账：%1$d/%2$d 件与 manifest 一致</string>
+    <string name="export_center_audit_fail">对账不一致：%1$s · %2$s</string>
     <string name="export_package_title">包信息（命名 / 封面 / 元数据）</string>
     <string name="export_package_name">交付包名（用于文件名）</string>
     <string name="export_package_author">作者</string>

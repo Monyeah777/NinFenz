@@ -2326,6 +2326,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="export_center_artifact">%1$s · %2$s</string>
     <string name="export_center_platform">Handled on-device: %1$s</string>
     <string name="export_center_manifest">Manifest: %1$s</string>
+    <string name="export_center_audit">Reconciled: %1$d/%2$d files match the manifest</string>
+    <string name="export_center_audit_fail">Mismatch: %1$s · %2$s</string>
     <string name="export_package_title">Package info (name / cover / metadata)</string>
     <string name="export_package_name">Package name (used for file names)</string>
     <string name="export_package_author">Author</string>
