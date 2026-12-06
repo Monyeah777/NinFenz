@@ -2031,6 +2031,12 @@
     <string name="quality_restore">恢复</string>
     <string name="quality_show_ignored">显示已忽略（%1$d）</string>
     <string name="quality_hide_ignored">隐藏已忽略</string>
+    <string name="quality_fingerprint">指纹：%1$d 句 · 平均 %2$s 字 · 长句 %3$d%% · 逗号 %4$s/百字 · %5$s</string>
+    <string name="quality_fingerprint_unknown">人称未定</string>
+    <string name="quality_fingerprint_mixed_person">人称混用：我 %1$d · 你 %2$d · 他/她 %3$d</string>
+    <string name="quality_ai_review">AI 评审（可选）</string>
+    <string name="quality_ai_reviewing">评审中…</string>
+    <string name="quality_ai_review_unavailable">没有可用模型：AI 评审不可用（离线规则建议仍可用）</string>
     <string name="quality_check">检查</string>
     <string name="quality_checking">检查中…</string>
     <string name="quality_style">风格</string>

@@ -3,7 +3,7 @@
 > 生成物：`python app/scripts/v4_acceptance.py`。矩阵见 `app/fixtures/v4/extensions.json`，
 > 行为探针见 `app/scripts/v4_probes.py`（真实 core）。手改本文件会被下一次生成覆盖。
 
-> 汇总：114 格 = done 15 / code 62 / bounded 37 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
+> 汇总：114 格 = done 15 / code 63 / bounded 36 / todo 0 / author 0 / out 0 / failed 0；探针 15 条，失败 0 条。
 
 | 模块 | 级 | 状态 | 单元格 | 验收 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -63,7 +63,7 @@
 | B6 | V2 | code | 语义去重；冲突图；可重放 | Given 处于「长文与合集」场景；When 使用V2「语义去重；冲突图；可重放」；Then 合并 3 稿不丢块；冲突可见 | app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::findsNearDuplicatesButNotUnrelatedParagraphs, app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::conflictGraphBuildsBlockToSideNodesAndEdges, app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMergeReplayTest.kt::replayIsConsistentAfterMergeAndDetectsTampering |
 | B7 | MVP | done | 规则型检查 | Given 处于「成品更好」场景；When 使用MVP「规则型检查」；Then 建议可忽略；不阻断导出 | quality_lite |
 | B7 | V1 | code | 可读性/重复/术语/风格/覆盖；一键修 | Given 处于「成品更好」场景；When 使用V1「可读性/重复/术语/风格/覆盖；一键修」；Then 建议可忽略；不阻断导出 | app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::unifiesGlossaryAliases, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::removesDuplicateBodyBlocksButKeepsHeadings, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::splitsLongSentencesWhenStyleHasMax, app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityCoverageTest.kt::countsHeadingsWithFollowingBody |
-| B7 | V2 | bounded | 风格指纹；术语一致性；LLM 评审 | Given 处于「成品更好」场景；When 使用V2「风格指纹；术语一致性；LLM 评审」；Then 建议可忽略；不阻断导出 | app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::unifiesGlossaryAliases｜缺口：**风格指纹**：无统计指纹（句长分布/词频/标点/人称），只有用户声明的 `StyleProfile`；**LLM 评审**：`SuggestAction` 只有 summarize/shorten/polish/rewrite/expand/translate，无 review/评审动作 |
+| B7 | V2 | code | 风格指纹；术语一致性；LLM 评审 | Given 处于「成品更好」场景；When 使用V2「风格指纹；术语一致性；LLM 评审」；Then 建议可忽略；不阻断导出 | app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::computesSentenceAndPunctuationStats, app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::detectsPersonAndConnectors, app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview, app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases |
 | B8 | MVP | done | 模型注册/超时 | Given 处于「成本可控」场景；When 使用MVP「模型注册/超时」；Then 超预算暂停；回退可用 | budget_check |
 | B8 | V1 | code | 预算；失败回退；成本显示；任务画像 | Given 处于「成本可控」场景；When 使用V1「预算；失败回退；成本显示；任务画像」；Then 超预算暂停；回退可用 | app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure, app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::pausedWhenDailyBudgetAlreadyUsedWithoutCalling, app/android/app/src/test/java/dev/ninfenz/mobile/data/AiBudgetLedgerTest.kt::rollsOverOnNextLocalDay |
 | B8 | V2 | bounded | 成本-质量 Pareto 自适应 | Given 处于「成本可控」场景；When 使用V2「成本-质量 Pareto 自适应」；Then 超预算暂停；回退可用 | app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::picksBestQualityWithinBudget, app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::deterministicTieBreak｜缺口：**未接线**：`ModelPareto` 全仓无调用点，`AiRouter.candidates` 仍按池顺序；**无自适应**：无历史反馈/学习（注释自认学习型未做），是规则版 Pareto |

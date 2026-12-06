@@ -1112,18 +1112,18 @@
     {
       "id": "B7",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "风格指纹；术语一致性；LLM 评审",
       "accept": "Given 处于「成品更好」场景；When 使用V2「风格指纹；术语一致性；LLM 评审」；Then 建议可忽略；不阻断导出",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/data/QualityAutoFixTest.kt::unifiesGlossaryAliases"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::computesSentenceAndPunctuationStats",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::detectsPersonAndConnectors",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases"
       ],
-      "missing": [
-        "**风格指纹**：无统计指纹（句长分布/词频/标点/人称），只有用户声明的 `StyleProfile`",
-        "**LLM 评审**：`SuggestAction` 只有 summarize/shorten/polish/rewrite/expand/translate，无 review/评审动作"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2059,8 +2059,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 62,
-    "bounded": 37,
+    "code": 63,
+    "bounded": 36,
     "todo": 0,
     "author": 0,
     "out": 0,

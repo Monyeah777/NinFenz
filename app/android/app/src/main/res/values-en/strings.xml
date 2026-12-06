@@ -2034,6 +2034,12 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quality_restore">Restore</string>
     <string name="quality_show_ignored">Show ignored (%1$d)</string>
     <string name="quality_hide_ignored">Hide ignored</string>
+    <string name="quality_fingerprint">Fingerprint: %1$d sentences · avg %2$s chars · long %3$d%% · commas %4$s/100 chars · %5$s</string>
+    <string name="quality_fingerprint_unknown">person n/a</string>
+    <string name="quality_fingerprint_mixed_person">Mixed person: I %1$d · you %2$d · he/she %3$d</string>
+    <string name="quality_ai_review">AI review (optional)</string>
+    <string name="quality_ai_reviewing">Reviewing…</string>
+    <string name="quality_ai_review_unavailable">No model configured: AI review unavailable (offline rule checks still work)</string>
     <string name="quality_check">Check</string>
     <string name="quality_checking">Checking…</string>
     <string name="quality_style">Style</string>

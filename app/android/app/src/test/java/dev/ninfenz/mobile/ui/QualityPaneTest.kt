@@ -52,6 +52,38 @@ class QualityPaneTest {
     }
 
     @Test
+    fun fingerprintAndAiReviewSurface() {
+        var reviews = 0
+        compose.setContent {
+            NfTheme {
+                QualityPane(
+                    styles = emptyList(),
+                    selected = null,
+                    issues = emptyList(),
+                    busy = false,
+                    error = null,
+                    notice = null,
+                    onSelect = {},
+                    onCheck = {},
+                    onSaveStyle = {},
+                    fingerprint = dev.ninfenz.mobile.data.StyleFingerprint(
+                        sentences = 12, meanSentence = 18.5, longSentenceRatio = 0.25,
+                        commaPer100 = 3.2, firstPerson = 4, secondPerson = 0, thirdPerson = 2, connectors = 3
+                    ),
+                    reviewNote = "1. 开头太长",
+                    onReview = { reviews++ }
+                )
+            }
+        }
+        compose.onNodeWithTag("quality_fingerprint").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("指纹：", substring = true).assertIsDisplayed()
+        compose.onNodeWithTag("quality_fingerprint_person").assertIsDisplayed()
+        compose.onNodeWithTag("quality_ai_review").performScrollTo().performClick()
+        assertEquals(1, reviews)
+        compose.onNodeWithTag("quality_ai_review_note").assertIsDisplayed()
+    }
+
+    @Test
     fun freshResultShowsNoStaleMarker() {
         compose.setContent {
             NfTheme {

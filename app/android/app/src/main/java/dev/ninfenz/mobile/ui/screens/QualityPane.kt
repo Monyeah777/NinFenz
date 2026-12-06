@@ -64,7 +64,11 @@ internal fun QualityPane(
     onRestore: (QualityIssue) -> Unit = {},
     onIgnoreCode: ((String) -> Unit)? = null,
     coverage: dev.ninfenz.mobile.data.QualityCoverage? = null,
-    stale: Boolean = false
+    stale: Boolean = false,
+    fingerprint: dev.ninfenz.mobile.data.StyleFingerprint? = null,
+    reviewBusy: Boolean = false,
+    reviewNote: String? = null,
+    onReview: (() -> Unit)? = null,
 ) {
     var styleMenu by remember { mutableStateOf(false) }
     var name by remember(selected) { mutableStateOf(selected?.name.orEmpty()) }
@@ -143,6 +147,43 @@ internal fun QualityPane(
         if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp))
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
+        fingerprint?.let { fp ->
+            Text(
+                stringResource(
+                    R.string.quality_fingerprint,
+                    fp.sentences, fp.meanSentence, (fp.longSentenceRatio * 100).toInt(),
+                    fp.commaPer100, fp.dominantPerson ?: stringResource(R.string.quality_fingerprint_unknown),
+                ),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("quality_fingerprint")
+            )
+            if (fp.mixedPerson) {
+                Text(
+                    stringResource(R.string.quality_fingerprint_mixed_person, fp.firstPerson, fp.secondPerson, fp.thirdPerson),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("quality_fingerprint_person")
+                )
+            }
+        }
+        if (onReview != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = onReview,
+                    enabled = !reviewBusy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("quality_ai_review")
+                ) { Text(stringResource(if (reviewBusy) R.string.quality_ai_reviewing else R.string.quality_ai_review)) }
+            }
+            reviewNote?.let {
+                Text(
+                    it,
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("quality_ai_review_note")
+                )
+            }
+        }
         if (stale) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

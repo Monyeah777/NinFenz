@@ -167,6 +167,12 @@ internal fun NfEditorDetail(
     var qualityBusy by remember { mutableStateOf(false) }
     // B7：记录「上次检查时的正文块」；与当前块内容比较即知结果是否过期。
     var qualityCheckedBlocks by remember { mutableStateOf<List<kotlinx.serialization.json.JsonObject>?>(null) }
+    var qualityReviewBusy by remember { mutableStateOf(false) }
+    var qualityReviewNote by remember { mutableStateOf<String?>(null) }
+    // B7 V2：风格指纹（确定性统计，随正文变化重算）。
+    val styleFingerprint = remember(current?.blocks) {
+        current?.let { dev.ninfenz.mobile.data.StyleFingerprints.of(it.blocks) }
+    }
     var qualityError by remember { mutableStateOf<String?>(null) }
     var qualityNotice by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
@@ -1139,6 +1145,26 @@ internal fun NfEditorDetail(
             qualityPane = {
                 QualityPane(
                     styles = styles,
+                    fingerprint = styleFingerprint,
+                    reviewBusy = qualityReviewBusy,
+                    reviewNote = qualityReviewNote,
+                    onReview = {
+                        val router = aiRouterNow()
+                        if (router == null) {
+                            qualityReviewNote = context.getString(R.string.quality_ai_review_unavailable)
+                        } else {
+                            scope.launch {
+                                qualityReviewBusy = true
+                                qualityReviewNote = null
+                                val text = current.blocks.joinToString("\n") { block ->
+                                    (block["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                                }
+                                val (note, failed) = dev.ninfenz.mobile.data.AiReview.review(router, text)
+                                qualityReviewNote = note ?: (failed ?: context.getString(R.string.quality_ai_review_unavailable))
+                                qualityReviewBusy = false
+                            }
+                        }
+                    },
                     selected = selectedStyle,
                     issues = qualityIssues,
                     busy = qualityBusy,
