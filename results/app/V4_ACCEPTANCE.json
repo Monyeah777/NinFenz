@@ -656,19 +656,16 @@
     {
       "id": "A11",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "code",
+      "verdict": "code",
       "text": "公式/Mermaid/脚注/引用/alt；拖拽排序",
       "accept": "Given 处于「不止纯文本」场景；When 使用V1「公式/Mermaid/脚注/引用/alt；拖拽排序」；Then 每种块可编辑/导出；a11y",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MathSnapshotTest.kt::formulas",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/components/MermaidDiagramTest.kt::supportedFlowchartRendersCanvas",
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MarkdownPreviewTest.kt::footnoteDefinitionRendersAsMeta"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::dragHandleReordersBlockDownward",
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::structuralOpsRespectOrderAndMinimum"
       ],
-      "missing": [
-        "**拖拽排序**：无块级拖拽手势（只有 `DraftEditorSession.moveBlock` 数据方法与大纲面板拖拽）"
-      ],
+      "missing": [],
       "problems": []
     },
     {
@@ -2005,8 +2002,8 @@
   "summary": {
     "cells": 114,
     "done": 15,
-    "code": 81,
-    "bounded": 18,
+    "code": 82,
+    "bounded": 17,
     "todo": 0,
     "author": 0,
     "out": 0,

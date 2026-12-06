@@ -1826,6 +1826,7 @@
     <string name="editor_title">编辑</string>
     <string name="editor_open">继续编辑</string>
     <string name="editor_undo">撤销</string>
+    <string name="editor_drag_handle">拖动排序</string>
     <string name="editor_select_many">多选</string>
     <string name="editor_select_cancel">取消多选</string>
     <string name="editor_delete_selected">删除选中（%1$d）</string>

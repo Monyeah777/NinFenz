@@ -1,6 +1,7 @@
 package dev.ninfenz.mobile.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -37,6 +39,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
@@ -461,6 +466,10 @@ private fun BlockRow(
     val text = block.text()
     var typeMenu by remember(id) { mutableStateOf(false) }
     var actionMenu by remember(id) { mutableStateOf(false) }
+    // A11 V1：长按标题栏左侧拖柄上下拖，按行高换算目标块位置。
+    var dragOffset by remember(id) { mutableStateOf(0f) }
+    var dragging by remember(id) { mutableStateOf(false) }
+    var rowHeight by remember(id) { mutableStateOf(1f) }
     // D5 V2：块级语义——标题可朗读为标题，类型/层级进 stateDescription，块导航做成自定义动作。
     val typeLabel = stringResource(BlockTypes.label(type))
     val stateText = if (type == "heading") {
@@ -480,6 +489,13 @@ private fun BlockRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                rowHeight = coordinates.size.height.toFloat().coerceAtLeast(1f)
+            }
+            .graphicsLayer {
+                translationY = dragOffset
+                alpha = if (dragging) 0.7f else 1f
+            }
             .semantics {
                 stateDescription = stateText
                 if (type == "heading") heading()
@@ -495,6 +511,40 @@ private fun BlockRow(
                     checked = selected,
                     onCheckedChange = { onToggleSelect(id) },
                     modifier = Modifier.size(48.dp).testTag("block_select_" + id)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .pointerInput(id, index, blockCount) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = {
+                                dragging = true
+                                dragOffset = 0f
+                            },
+                            onDragEnd = {
+                                val delta = kotlin.math.round(dragOffset / rowHeight).toInt()
+                                val target = (index + delta).coerceIn(0, blockCount - 1)
+                                dragging = false
+                                dragOffset = 0f
+                                if (target != index) onMove(id, target)
+                            },
+                            onDragCancel = {
+                                dragging = false
+                                dragOffset = 0f
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                dragOffset += amount.y
+                            }
+                        )
+                    }
+                    .testTag("block_drag_" + id),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Menu,
+                    contentDescription = stringResource(R.string.editor_drag_handle)
                 )
             }
             Box {

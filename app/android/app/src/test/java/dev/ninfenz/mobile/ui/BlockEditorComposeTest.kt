@@ -3,6 +3,7 @@ package dev.ninfenz.mobile.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -153,6 +155,39 @@ class BlockEditorComposeTest {
         compose.onNodeWithText("引用").assertIsDisplayed()
         compose.onNodeWithText("引用").performClick()
         assertEquals("b_01" to "quote", picked)
+    }
+
+    @Test
+    fun dragHandleReordersBlockDownward() {
+        var moved: Pair<String, Int>? = null
+        compose.setContent {
+            NfTheme {
+                BlockEditorScreen(
+                    state = state(),
+                    onBack = {},
+                    onUndo = {},
+                    onRedo = {},
+                    onInsert = { _, _ -> },
+                    onDelete = {},
+                    onMove = { id, target -> moved = id to target },
+                    onChangeType = { _, _ -> },
+                    onSlash = { _, _ -> },
+                    onTextChange = { _, _ -> },
+                    onBeginEdit = {},
+                    onEndEdit = {}
+                )
+            }
+        }
+        compose.onNodeWithTag("block_drag_b_01").performTouchInput {
+            down(center)
+            advanceEventTime(800)
+            moveBy(Offset(0f, 300f))
+            advanceEventTime(120)
+            up()
+        }
+        compose.waitForIdle()
+        assertEquals("b_01", moved?.first)
+        assertTrue("应移到更后位置：$moved", moved!!.second > 0)
     }
 
     @Test
