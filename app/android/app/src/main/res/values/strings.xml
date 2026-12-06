@@ -1813,6 +1813,9 @@
     <string name="quick_title">快速起稿</string>
     <string name="quick_hint">粘贴素材，直接生成可读稿；不联网。</string>
     <string name="quick_input">素材</string>
+    <string name="quick_run_chapters">按章节分别起稿</string>
+    <string name="quick_chapters_done">已生成 %1$d 份章节草稿，失败 %2$d 章</string>
+    <string name="quick_retry_assemble">重试装配</string>
     <string name="quick_multi">多源起稿</string>
     <string name="quick_multi_hint">每份素材一段，合成一份首稿（不做语义合并）。</string>
     <string name="quick_multi_source">来源 %1$d</string>

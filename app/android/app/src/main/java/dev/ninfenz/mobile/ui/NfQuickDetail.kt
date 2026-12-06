@@ -67,6 +67,24 @@ internal fun NfQuickDetail(host: NfShellHost, topLevel: Boolean = false) {
                 )
             }
         },
+        onRunChapters = { sources ->
+            job = scope.launch {
+                val result = session.runChapters(
+                    "",
+                    sources.map { (name, text) -> dev.ninfenz.mobile.data.MultiSourceDraft.Source(name, text) }
+                )
+                host.toast(
+                    host.context.getString(
+                        dev.ninfenz.mobile.R.string.quick_chapters_done,
+                        result.draftIds.size,
+                        result.failed
+                    )
+                )
+            }
+        },
+        onRetryAssemble = {
+            job = scope.launch { session.retryAssemble() }
+        },
         onCancel = { job?.cancel() },
         onRetry = {
             if (lastRunText.isNotBlank()) {

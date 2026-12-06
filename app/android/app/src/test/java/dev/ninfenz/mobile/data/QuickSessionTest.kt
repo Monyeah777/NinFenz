@@ -20,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private class QuickFakeBridge(
-    private val failAssemble: Boolean = false,
+    var failAssemble: Boolean = false,
     private val failOutline: Boolean = false,
     private val failCreate: Boolean = false
 ) : CoreBridge {
@@ -188,6 +188,40 @@ class QuickSessionTest {
         state as QuickState.Failed
         assertEquals("要重试的素材", state.input)
         assertNull(state.draftId)
+    }
+
+    @Test
+    fun retryAssembleResumesWithoutNewCapture() = runBlocking {
+        val bridge = QuickFakeBridge(failAssemble = true)
+        val session = QuickSession(store(bridge))
+        val first = session.run("续跑稿", "一段素材")
+        first as QuickState.Done
+        assertTrue("装配失败应标记 previewFailed", first.previewFailed)
+        val createsBefore = bridge.payloads.count { it.first == "draft-create" }
+
+        bridge.failAssemble = false
+        val resumed = session.retryAssemble()
+        resumed as QuickState.Done
+        assertFalse(resumed.previewFailed)
+        assertTrue("续跑应复用草稿", resumed.reused)
+        assertEquals(first.draft["id"], resumed.draft["id"])
+        assertEquals("续跑不得重新捕获建稿", createsBefore, bridge.payloads.count { it.first == "draft-create" })
+    }
+
+    @Test
+    fun runChaptersContinuesPastFailures() = runBlocking {
+        val bridge = QuickFakeBridge(failCreate = true)
+        val session = QuickSession(store(bridge))
+        val result = session.runChapters(
+            "分章",
+            listOf(
+                MultiSourceDraft.Source("甲", "甲章正文"),
+                MultiSourceDraft.Source("乙", "乙章正文"),
+            )
+        )
+        assertEquals(0, result.draftIds.size)
+        assertEquals(2, result.failed)
+        assertTrue(result.firstError!!.contains("甲"))
     }
 
     @Test

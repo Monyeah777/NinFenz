@@ -65,6 +65,55 @@ class QuickSession(
         return run(title, merged)
     }
 
+    /**
+     * A2 V1：断点续跑——装配失败后只重跑装配，不重新捕获/大纲。
+     * 只有当前状态是 Done（且草稿还在盘上）才续跑，否则明确失败。
+     */
+    suspend fun retryAssemble(): QuickState {
+        val current = _state.value as? QuickState.Done
+            ?: return QuickState.Failed("没有可续跑的草稿").also { _state.value = it }
+        val draftId = current.draft.textOrNull("id").orEmpty()
+        val draft = store.load(draftId)
+            ?: return QuickState.Failed("续跑草稿不存在：$draftId", draftId = draftId).also { _state.value = it }
+        _state.value = QuickState.Running(QuickPhase.ASSEMBLE)
+        val markdown = runCatching { store.assemble(draft) }
+            .map { it["markdown"]?.jsonPrimitive?.content.orEmpty() }
+            .getOrDefault("")
+        val done = QuickState.Done(
+            draft = draft,
+            markdown = markdown,
+            outlineCount = OutlineOps.parse(draft).size,
+            previewFailed = markdown.isBlank(),
+            reused = true,
+            projectId = draft["project_id"]?.jsonPrimitive?.contentOrNull,
+            envelopeNote = current.envelopeNote,
+        )
+        _state.value = done
+        return done
+    }
+
+    /** A2 V1：按章节分别起稿（每章一份草稿，互不拖累；失败章节记录原因，继续下一章）。 */
+    data class Chaptered(val draftIds: List<String>, val failed: Int, val firstError: String?)
+
+    suspend fun runChapters(title: String, chapters: List<MultiSourceDraft.Source>): Chaptered {
+        val ids = mutableListOf<String>()
+        var failed = 0
+        var firstError: String? = null
+        chapters.filter { it.text.isNotBlank() }.forEachIndexed { index, chapter ->
+            val name = chapter.name.trim().ifBlank { (index + 1).toString() }
+            val state = run(title + " · " + name, chapter.text)
+            when (state) {
+                is QuickState.Done -> ids += state.draft.textOrNull("id").orEmpty()
+                is QuickState.Failed -> {
+                    failed++
+                    if (firstError == null) firstError = name + "：" + state.message
+                }
+                else -> {}
+            }
+        }
+        return Chaptered(ids, failed, firstError)
+    }
+
     suspend fun run(title: String, text: String): QuickState {
         val effectiveTitle = title.ifBlank { QuickTitles.suggest(text) }
         var capturedId: String? = null

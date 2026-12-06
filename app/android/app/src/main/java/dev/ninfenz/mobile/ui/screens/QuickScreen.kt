@@ -72,6 +72,8 @@ fun QuickScreen(
     onOpenAssets: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     onRunMulti: ((List<Pair<String, String>>) -> Unit)? = null,
+    onRetryAssemble: (() -> Unit)? = null,
+    onRunChapters: ((List<Pair<String, String>>) -> Unit)? = null,
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     var multiOpen by rememberSaveable { mutableStateOf(false) }
@@ -229,7 +231,34 @@ fun QuickScreen(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                     .testTag("quick_multi_run")
                             ) { Text(stringResource(R.string.quick_multi_run)) }
+                            onRunChapters?.let { runChapters ->
+                                TextButton(
+                                    enabled = (multiA.isNotBlank() || multiB.isNotBlank()) &&
+                                        state !is QuickState.Running,
+                                    onClick = {
+                                        runChapters(
+                                            listOfNotNull(
+                                                multiA.takeIf { it.isNotBlank() }?.let {
+                                                    context.getString(R.string.quick_multi_source, 1) to it
+                                                },
+                                                multiB.takeIf { it.isNotBlank() }?.let {
+                                                    context.getString(R.string.quick_multi_source, 2) to it
+                                                }
+                                            )
+                                        )
+                                    },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                        .testTag("quick_run_chapters")
+                                ) { Text(stringResource(R.string.quick_run_chapters)) }
+                            }
                         }
+                    }
+                    if (state is QuickState.Done && state.previewFailed && onRetryAssemble != null) {
+                        TextButton(
+                            onClick = onRetryAssemble,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .testTag("quick_retry_assemble")
+                        ) { Text(stringResource(R.string.quick_retry_assemble)) }
                     }
                     if (state is QuickState.Running) {
                         Text(
