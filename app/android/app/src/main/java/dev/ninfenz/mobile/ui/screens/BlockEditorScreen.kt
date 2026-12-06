@@ -66,6 +66,7 @@ import dev.ninfenz.mobile.data.CapturedSelection
 import dev.ninfenz.mobile.data.DuplicateParagraphs
 import dev.ninfenz.mobile.data.MarkdownTable
 import dev.ninfenz.mobile.data.EditorSaveState
+import dev.ninfenz.mobile.data.MetaSummary
 import dev.ninfenz.mobile.data.EditorState
 import dev.ninfenz.mobile.data.blockId
 import dev.ninfenz.mobile.data.level
@@ -152,6 +153,8 @@ fun BlockEditorScreen(
     initialScrollIndex: Int = 0,
     onScrollIndexChange: (Int) -> Unit = {},
     onDeleteMany: (Set<String>) -> Unit = {},
+    metaBlocks: List<MetaSummary> = emptyList(),
+    onInsertMeta: (String, Int) -> Unit = { _, _ -> },
 ) {
     var selecting by remember { mutableStateOf(false) }
     var selectedBlocks by remember { mutableStateOf(emptySet<String>()) }
@@ -390,6 +393,26 @@ fun BlockEditorScreen(
                         onClick = onContinue,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("editor_continue")
                     ) { Text(stringResource(R.string.editor_continue)) }
+                    if (metaBlocks.isNotEmpty()) {
+                        var metaMenu by remember { mutableStateOf(false) }
+                        Box {
+                            TextButton(
+                                onClick = { metaMenu = true },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("editor_meta_block")
+                            ) { Text("+ " + metaBlocks.first().title) }
+                            DropdownMenu(expanded = metaMenu, onDismissRequest = { metaMenu = false }) {
+                                metaBlocks.forEach { item ->
+                                    DropdownMenuItem(
+                                        text = { Text(item.title) },
+                                        onClick = {
+                                            metaMenu = false
+                                            onInsertMeta(item.id, state.blocks.size)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
             item {

@@ -42,6 +42,7 @@ internal fun NfProDetail(host: NfShellHost) {
     var highRiskConfirm by remember { mutableStateOf(false) }
     var schemas by remember { mutableStateOf<List<String>>(emptyList()) }
     var traces by remember { mutableStateOf<List<ProTrace>>(emptyList()) }
+    var metaObjects by remember { mutableStateOf<List<dev.ninfenz.mobile.data.MetaSummary>>(emptyList()) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         val res: CoreResponse = Core.bridge.call("capability-list", buildJsonObject {})
@@ -53,6 +54,11 @@ internal fun NfProDetail(host: NfShellHost) {
             ProOp(name, ro["capability"]?.jsonPrimitive?.contentOrNull.orEmpty())
         }.orEmpty()
         schemas = dev.ninfenz.mobile.data.SchemaCatalog.names()
+        metaObjects = withContext(Dispatchers.IO) {
+            dev.ninfenz.mobile.data.MetaCatalog.proObjects(
+                dev.ninfenz.mobile.data.MetaRegistry(host.context.filesDir)
+            )
+        }
         traces = withContext(Dispatchers.IO) {
             val store = dev.ninfenz.mobile.data.AgentTaskStore(host.context.filesDir)
             store.list().map { task ->
@@ -78,6 +84,7 @@ internal fun NfProDetail(host: NfShellHost) {
         ops = ops,
         schemas = schemas,
         traces = traces,
+        metaObjects = metaObjects,
         onOp = { selected = it; input = "{}"; result = null; error = null; highRiskConfirm = false },
         onExportTrace = { planId ->
             scope.launch {

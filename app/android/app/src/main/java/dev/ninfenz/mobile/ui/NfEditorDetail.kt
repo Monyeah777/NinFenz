@@ -115,6 +115,8 @@ internal fun NfEditorDetail(
             }
         )
     }
+    val metaRegistry = remember { dev.ninfenz.mobile.data.MetaRegistry(host.context.filesDir) }
+    val metaBlocks = remember(metaRegistry) { dev.ninfenz.mobile.data.MetaCatalog.dailyBlocks(metaRegistry) }
     val session = remember(draftId) {
         DraftEditorSession(
             store = DraftStore(host.context.filesDir),
@@ -122,7 +124,8 @@ internal fun NfEditorDetail(
             scope = scope,
             commandLog = dev.ninfenz.mobile.data.DraftCommandLog(host.context.filesDir),
             locks = dev.ninfenz.mobile.data.SectionLockStore(host.context.filesDir),
-            sectionCache = dev.ninfenz.mobile.data.SectionCacheStore(host.context.filesDir)
+            sectionCache = dev.ninfenz.mobile.data.SectionCacheStore(host.context.filesDir),
+            metaRegistry = metaRegistry
         ).also { it.open(draftId) }
     }
     DisposableEffect(session) {
@@ -428,6 +431,8 @@ internal fun NfEditorDetail(
             },
             guideEnabled = guideEnabled,
             onPasteBlocks = { id, blocks -> session.replaceBlockWithBlocks(id, blocks) },
+            metaBlocks = metaBlocks,
+            onInsertMeta = { id, index -> session.insertMetaBlock(id, index) },
             onJumpBlock = { target -> scrollTarget = target },
             onMergeDrafts = {
                 mergeError = null

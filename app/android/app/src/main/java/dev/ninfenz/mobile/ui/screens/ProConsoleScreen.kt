@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.MetaSummary
 import dev.ninfenz.mobile.data.SchemaCatalog
 import dev.ninfenz.mobile.ui.components.NfScaffold
 import dev.ninfenz.mobile.ui.design.NfType
@@ -46,6 +47,7 @@ fun ProConsoleScreen(
     opCount: Int = ops.size,
     schemas: List<String> = emptyList(),
     traces: List<ProTrace> = emptyList(),
+    metaObjects: List<MetaSummary> = emptyList(),
     onOp: (ProOp) -> Unit = {},
     onExportTrace: (String) -> Unit = {},
     onBack: () -> Unit
@@ -78,9 +80,15 @@ fun ProConsoleScreen(
                     )
                 }
             }
+            FilterChip(
+                selected = tab == "meta",
+                onClick = { tab = "meta" },
+                label = { Text("Meta") }
+            )
             when (tab) {
                 "schema" -> SchemaTab(schemas, selectedSchema) { selectedSchema = it }
                 "trace" -> TraceTab(traces, selectedTrace, onExportTrace) { selectedTrace = it }
+                "meta" -> MetaPane(metaObjects)
                 else -> OpsTab(capabilities, ops, query, filter, onQuery = { query = it }, onFilter = { filter = it }, onOp = onOp)
             }
         }

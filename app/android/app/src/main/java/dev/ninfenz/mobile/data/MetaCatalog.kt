@@ -30,7 +30,7 @@ object MetaCatalog {
     fun counts(registry: MetaRegistry): Map<String, Int> =
         summaries(registry).groupingBy { it.kind }.eachCount().toSortedMap()
 
-    fun dailyBlocks(registry: MetaRegistry): List<MetaSummary> = summaries(registry, "block")
+    fun dailyBlocks(registry: MetaRegistry): List<MetaSummary> = summaries(registry, "block").filter { it.active }
 
     fun proObjects(registry: MetaRegistry): List<MetaSummary> = summaries(registry)
 }

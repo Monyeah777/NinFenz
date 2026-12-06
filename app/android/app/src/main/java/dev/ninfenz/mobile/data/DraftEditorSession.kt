@@ -108,7 +108,9 @@ class DraftEditorSession(
     /** B3 V1 节锁定：锁住的节不参与「只重算这节」。 */
     private val locks: SectionLockStore? = null,
     /** B3 V2 内容寻址缓存：键没变就复用上次成品（不调 core）。 */
-    private val sectionCache: SectionCacheStore? = null
+    private val sectionCache: SectionCacheStore? = null,
+    /** v5 元能力：已安装 block-spec 的本地 registry；Daily 只消费。 */
+    private val metaRegistry: MetaRegistry? = null
 ) {
     private val _state = MutableStateFlow<EditorState?>(null)
     val state: StateFlow<EditorState?> = _state.asStateFlow()
@@ -1242,6 +1244,28 @@ class DraftEditorSession(
         pushUndo(draft)
         blocks.add(at, newBlock(type, blocks))
         replaceBlocks(blocks)
+    }
+
+    /**
+     * v5 6.1：按已安装 block-spec 插入自定义块。展开成内置块后再进草稿，
+     * core 的 nf-draft 类型白名单保持不变；未知 spec 不插入。
+     */
+    fun insertMetaBlock(specId: String, index: Int): Int {
+        val spec = metaRegistry?.activeObject("block", specId)?.spec ?: return 0
+        val blocks = blockListOf(draft).toMutableList()
+        val at = index.coerceIn(0, blocks.size)
+        val title = spec.textOrNull("title") ?: "自定义块"
+        val created = MetaBlockExpander.blocksFor(spec, mapOf("title" to title, "text" to "正文"))
+        if (created.isEmpty()) return 0
+        pushUndo(draft)
+        created.forEachIndexed { offset, block ->
+            val base = newBlock(block["type"]?.let { (it as? JsonPrimitive)?.content } ?: "paragraph", blocks).toMutableMap()
+            block["text"]?.let { base["text"] = it }
+            block["level"]?.let { base["level"] = it }
+            blocks.add((at + offset).coerceAtMost(blocks.size), JsonObject(base))
+        }
+        replaceBlocks(blocks)
+        return created.size
     }
 
     fun deleteBlock(id: String) {

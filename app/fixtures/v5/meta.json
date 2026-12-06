@@ -224,6 +224,7 @@
         "accept": "Given 元能力 Block SDK 的 ui 面；When 按 v5 §6.1 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMetaTest.kt::insertsMetaBlockThroughEditorSession",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::insertsCustomBlockForEditorPalette",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::expandsCustomBlockToBuiltinBlocks",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks"
@@ -708,6 +709,7 @@
         "accept": "Given 元能力 Tool Builder 的 ui 面；When 按 v5 §6.6 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks",
           "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MetaPaneTest.kt::showsInstalledMetaObjects"
         ],
@@ -805,6 +807,7 @@
         "accept": "Given 元能力 Prompt / Skill Studio 的 ui 面；When 按 v5 §6.7 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks"
         ],
         "missing": ""
@@ -901,6 +904,7 @@
         "accept": "Given 元能力 Registry / Pack 签名 的 ui 面；When 按 v5 §6.8 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaRegistryTest.kt::importsPackVerifiesDigestAndRollsBack",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaRegistryTest.kt::rollbackMovesActiveToOlderVersion"
         ],
@@ -998,6 +1002,7 @@
         "accept": "Given 元能力 Eval Harness 的 ui 面；When 按 v5 §6.9 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks"
         ],
         "missing": ""
@@ -1094,6 +1099,7 @@
         "accept": "Given 元能力 Policy / Capability Kernel 的 ui 面；When 按 v5 §6.10 执行；Then 对象/编译/运行结果可复算且有证据",
         "probes": [],
         "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
           "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks",
           "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MetaPaneTest.kt::showsInstalledMetaObjects"
         ],

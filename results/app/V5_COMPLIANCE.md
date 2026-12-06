@@ -71,7 +71,7 @@ python -m nf_app meta pack --id mpk-demo --out pack.json
 
 ## 3. 偏差与边界（不写成全绿）
 
-1. **UI 的 10 个 code 格是「消费逻辑 + 组件 + JVM 单测」**：`MetaBlockExpander.blocksFor/insert`、`MetaTransformRunner`、`MetaLayoutSpec`、`MetaCatalog`、`MetaPane` 已可测；**`BlockEditorScreen` 的调色板尚未读 registry，`ProConsoleScreen` 尚未挂 MetaPane tab，桌面 NF Studio 未新增 Meta Studio 屏**。v5 的视觉入口验收不把「组件存在」当「已挂载」。
+1. **UI 的 10 个 code 格是「消费逻辑 + 组件 + JVM 单测」**：`BlockEditorScreen` 已接 registry 的自定义块菜单（`DraftEditorMetaTest`），`ProConsoleScreen` 已挂 Meta tab（`ProConsoleMetaTest`），`MetaTransformRunner`/`MetaLayoutSpec` 有消费测试；**桌面 NF Studio 未新增 Meta Studio 屏；Transform 的编辑器选区按钮未接（只有 runner + suggestion 数据层）**。
 2. **Android 不在设备上编译元对象**：预编译 `libnf_app_core.so` 无 NDK 可重编；端上只消费 `nf-meta-pack/1`（Kotlin 做展开/规则变换/布局映射），编译器在 CLI/Studio 侧。
 3. **Recipe `overrides.params`**：Python 编译器与 Android `RecipeCompiler` 包装层都先合并 params 再交 core；**core `recipe-compile` 本身仍只合并 weights**（改 Rust 会让 jniLibs `.so` 过期，而本机无 NDK）。直接调 core op 的调用方仍会忽略 params，这是已知缺口。
 4. **Layout 不产 PDF**：产出 `nf-layout-tree/1` + html + print 输入；PDF 仍由平台打印器生成（与 C4 既有边界一致），`tree_digest` 保证屏幕/打印同源，不是像素级一致。
