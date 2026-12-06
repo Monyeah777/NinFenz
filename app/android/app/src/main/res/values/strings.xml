@@ -2167,6 +2167,9 @@
     <string name="quick_reused">已存在相同内容草稿，直接复用，没有重复建稿。</string>
     <string name="assets_pane">素材</string>
     <string name="assets_hint">本地素材库；插入为带 digest 的引用块。</string>
+    <string name="assets_clusters">自动聚类</string>
+    <string name="assets_clusters_empty">没有足够相近的素材（至少 2 个）</string>
+    <string name="assets_cluster_line">组 %1$d：%2$s（相似度 %3$.2f）</string>
     <string name="assets_search">搜索素材</string>
     <string name="assets_empty">素材库是空的</string>
     <string name="assets_insert">插入引用</string>

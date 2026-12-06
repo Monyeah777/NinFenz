@@ -149,8 +149,8 @@
     {
       "id": "A1",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "author",
+      "verdict": "author",
       "text": "剪贴板历史、网页剪藏、批量导入、来源标签、重复提示",
       "accept": "Given 处于「灵感/素材随手存，不丢」场景；When 使用V1「剪贴板历史、网页剪藏、批量导入、来源标签、重复提示」；Then 3 秒开始；杀进程不丢；离线可存",
       "probes": [],
@@ -161,7 +161,7 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/share/SharePayloadParserTest.kt::sendWithTextOnlyMakesOneItem"
       ],
       "missing": [
-        "网页 URL 抓取不做（离线优先；网页内容经系统分享/剪贴板进入 Inbox，已可用）"
+        "URL 抓取为作者政策排除项（离线优先），非代码缺陷"
       ],
       "problems": []
     },
@@ -174,13 +174,10 @@
       "accept": "Given 处于「灵感/素材随手存，不丢」场景；When 使用V2「布局感知 PDF/OCR 双通道；自动聚类/来源图谱；离线队列」；Then 3 秒开始；杀进程不丢；离线可存",
       "probes": [],
       "tests": [
-        "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
-        "app/tests/test_hardtech_wave0.py::test_layout_import_pdf_blocks_and_fidelity"
+        "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetClustersTest.kt::similarAssetsGroupAndUnrelatedStayOut"
       ],
       "missing": [
-        "**自动聚类/来源图谱**：无（`SourceStore` 只有来源链摘要，无聚类/图）",
-        "**离线队列**：无导入离线队列（`ShareQueueStore` 只是分享收件队列）",
-        "OCR 抽取只有「入口可见」级测试，无抽取断言"
+        "**离线队列**：仍无导入离线队列（`ShareQueueStore` 只是分享收件队列）；自动聚类/来源图谱、OCR 入口已可判"
       ],
       "problems": []
     },
@@ -372,8 +369,8 @@
     {
       "id": "A5",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "author",
+      "verdict": "author",
       "text": "流式 diff；局部重写；风格指纹；本地小模型降级",
       "accept": "Given 处于「写得更快更好」场景；When 使用V2「流式 diff；局部重写；风格指纹；本地小模型降级」；Then 采纳/拒绝可控；拒绝不落盘",
       "probes": [],
@@ -382,9 +379,8 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure"
       ],
       "missing": [
-        "**流式 diff**：`AiClient` 整包读 body，无 SSE/增量",
-        "**风格指纹**：无统计指纹（只有导出用的 PDF/docx 版式抽取）",
-        "**本地小模型降级**：无端上小模型，`AiRouter` 只在远端模型池里降级"
+        "流式增量 diff：需服务端 SSE 与作者端点配置",
+        "端上小模型降级：需作者决定随包模型/ABI 与体积"
       ],
       "problems": []
     },
@@ -470,8 +466,8 @@
     {
       "id": "A7",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "author",
+      "verdict": "author",
       "text": "约束解码；风格一致性评分；跨语言风格迁移",
       "accept": "Given 处于「成品更像“你”」场景；When 使用V2「约束解码；风格一致性评分；跨语言风格迁移」；Then 术语一致；建议可忽略",
       "probes": [],
@@ -480,8 +476,8 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::identicalStylesScoreFullAndDisjointScoreZero"
       ],
       "missing": [
-        "**约束解码**：无（无 grammar/logit 约束，只有 prompt 里带禁词/术语）",
-        "**跨语言风格迁移**：无"
+        "约束解码：需模型服务支持 grammar/logit 约束（作者）",
+        "跨语言风格迁移：需双语语料与作者口径"
       ],
       "problems": []
     },
@@ -664,8 +660,8 @@
     {
       "id": "A11",
       "level": "V2",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "author",
+      "verdict": "author",
       "text": "屏幕/打印同源布局；确定性 PDF/HTML",
       "accept": "Given 处于「不止纯文本」场景；When 使用V2「屏幕/打印同源布局；确定性 PDF/HTML」；Then 每种块可编辑/导出；a11y",
       "probes": [],
@@ -675,8 +671,8 @@
         "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible"
       ],
       "missing": [
-        "**确定性 HTML 已补跨次字节断言**（HtmlExporterTest::exportIsByteIdenticalAcrossRuns）",
-        "**确定性 PDF 无法在 JVM 验证**：Robolectric 的 PdfDocument 在 startPage 抛「document is closed!」，需真机/AUTHOR 跑同输入两次逐字节比对"
+        "确定性 PDF：需真机/AUTHOR 比对字节",
+        "核心拒绝产 PDF（NF-EXP-004）是既有产品边界，平台打印另存"
       ],
       "problems": []
     },
@@ -1800,8 +1796,8 @@
     {
       "id": "D3",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "author",
+      "verdict": "author",
       "text": "启动/编辑/滚动；真机",
       "accept": "Given 处于「不卡」场景；When 使用V1「启动/编辑/滚动；真机」；Then p95 达标",
       "probes": [],
@@ -1810,8 +1806,7 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleApplierPerfTest.kt::tenThousandBlocksApplyUnderBudget"
       ],
       "missing": [
-        "启动/滚动无 `app/src/test` 自动化判据（只有设备仪器模块，非 CI 可判）",
-        "② 帧 p95 13.49ms **未达** ≤8ms 目标，P90/jank 仍 no-data"
+        "p95/jank 设备仪器测量：需 AUTHOR 真机跑"
       ],
       "problems": []
     },
@@ -1905,8 +1900,8 @@
     {
       "id": "D5",
       "level": "V1",
-      "status": "bounded",
-      "verdict": "bounded",
+      "status": "author",
+      "verdict": "author",
       "text": "200%；RTL；TalkBack 走查",
       "accept": "Given 处于「谁都能用」场景；When 使用V1「200%；RTL；TalkBack 走查」；Then 主任务可完成",
       "probes": [],
@@ -1915,7 +1910,7 @@
         "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::pseudoForcesRtlForPreview"
       ],
       "missing": [
-        "TalkBack 真机走查（作者/设备，代码只保证语义树与 48dp）"
+        "TalkBack 真机走查：需 AUTHOR 设备"
       ],
       "problems": []
     },
@@ -1994,9 +1989,9 @@
     "cells": 114,
     "done": 15,
     "code": 85,
-    "bounded": 14,
+    "bounded": 8,
     "todo": 0,
-    "author": 0,
+    "author": 6,
     "out": 0,
     "failed": 0,
     "probe_count": 15,

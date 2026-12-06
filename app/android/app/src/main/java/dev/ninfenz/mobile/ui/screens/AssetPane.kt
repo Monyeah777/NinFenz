@@ -95,6 +95,47 @@ internal fun AssetPane(
             onClick = onPickImage,
             modifier = Modifier.heightIn(min = 48.dp).testTag("asset_pick_image")
         ) { Text(stringResource(R.string.assets_import_image)) }
+        // A1 V2：自动聚类（本地向量单链接），只列 ≥2 个素材的组。
+        var clusters by remember { mutableStateOf(emptyList<dev.ninfenz.mobile.data.AssetClusters.Group>()) }
+        var showClusters by remember { mutableStateOf(false) }
+        TextButton(
+            onClick = {
+                clusters = dev.ninfenz.mobile.data.AssetClusters.cluster(visibleAssets)
+                showClusters = true
+            },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("asset_clusters")
+        ) { Text(stringResource(R.string.assets_clusters)) }
+        if (showClusters) {
+            AlertDialog(
+                onDismissRequest = { showClusters = false },
+                title = { Text(stringResource(R.string.assets_clusters)) },
+                text = {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        if (clusters.isEmpty()) {
+                            Text(stringResource(R.string.assets_clusters_empty))
+                        } else {
+                            clusters.take(8).forEachIndexed { index, group ->
+                                Text(
+                                    stringResource(
+                                        R.string.assets_cluster_line,
+                                        index + 1,
+                                        group.names.joinToString(" / "),
+                                        group.cohesion
+                                    ),
+                                    style = NfType.meta,
+                                    modifier = Modifier.testTag("asset_cluster_" + index)
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showClusters = false }) {
+                        Text(stringResource(R.string.action_close))
+                    }
+                }
+            )
+        }
         error?.let { Notice(it, Tone.ERROR) }
         notice?.let { Notice(it, Tone.INFO) }
         Row(

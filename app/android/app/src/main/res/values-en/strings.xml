@@ -2170,6 +2170,9 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quick_reused">Same content already exists; reused it instead of creating a duplicate.</string>
     <string name="assets_pane">Assets</string>
     <string name="assets_hint">Local asset library; inserts a reference block with digest.</string>
+    <string name="assets_clusters">Auto clusters</string>
+    <string name="assets_clusters_empty">No similar assets (need at least 2)</string>
+    <string name="assets_cluster_line">Group %1$d: %2$s (similarity %3$.2f)</string>
     <string name="assets_search">Search assets</string>
     <string name="assets_empty">Asset library is empty</string>
     <string name="assets_insert">Insert reference</string>
