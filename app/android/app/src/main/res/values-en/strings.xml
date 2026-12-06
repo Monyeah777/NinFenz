@@ -1072,6 +1072,8 @@ Local-only · No network permission · No telemetry
 App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercial use needs a license) · see app/docs/LEGAL.md</string>
     <string name="project_delete_title">Permanently delete project</string>
     <string name="project_delete_body">Permanently delete “%1$s”? Its JSON and authoring/assembly data are removed and cannot be undone. Archive or share the full project first.</string>
+    <string name="project_delete_draft">Also delete the linked draft (%1$d blocks)</string>
+    <string name="project_delete_draft_hint">Uncheck to keep the draft and only unlink it; it stays available under recent drafts.</string>
     <string name="project_delete_confirm">Delete permanently</string>
     <string name="project_import_missing_pack_body">The project was imported, but bound pack %1$s@%2$s is not installed; install it to validate/assemble.</string>
     <string name="project_import_missing_pack_action">Go to Pack center</string>
@@ -2090,6 +2092,16 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="quality_banned">Banned words (comma separated)</string>
     <string name="quality_glossary">Glossary (one per line: term=alias1,alias2)</string>
     <string name="quality_max_sentence">Max sentence length</string>
+    <string name="outline_apply_style">Apply style to this section</string>
+    <string name="outline_style_applied">Style applied to this section: %1$d block(s) changed</string>
+    <string name="outline_style_no_profile">Pick or create a style profile first</string>
+    <string name="quality_induce">Induce style from sample</string>
+    <string name="quality_induce_hint">Paste a sample you like: only sentence-length ceiling and person are induced; tone/banned terms stay yours.</string>
+    <string name="quality_induce_name">Profile name</string>
+    <string name="quality_induce_sample">Sample text</string>
+    <string name="quality_induce_apply">Induce and save</string>
+    <string name="quality_induce_failed">Sample too short: at least three sentences</string>
+    <string name="quality_induce_done">Style induced from sample: %1$s</string>
     <string name="quality_save_style">Save style</string>
     <string name="quality_saved">Style saved: %1$s</string>
     <string name="quality_issues">%1$d issues</string>

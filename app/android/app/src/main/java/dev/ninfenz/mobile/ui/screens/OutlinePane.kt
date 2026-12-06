@@ -72,6 +72,7 @@ internal fun OutlinePane(
     balance: Int? = null,
     chapterTemplates: List<Pair<dev.ninfenz.mobile.data.ChapterTemplate, List<String>>> = emptyList(),
     onApplyChapterTemplate: ((List<String>, Int) -> Unit)? = null,
+    onApplyStyleToSection: ((Int) -> Unit)? = null,
 ) {
     var templateMenu by remember { mutableStateOf(false) }
     if (templateMenu) {
@@ -176,6 +177,7 @@ internal fun OutlinePane(
         items.forEachIndexed { index, item ->
             OutlineRow(
                 index = index,
+                onApplyStyle = onApplyStyleToSection,
                 item = item,
                 written = coverage?.writtenFlags?.getOrNull(index) == true,
                 itemCount = items.size,
@@ -219,7 +221,8 @@ private fun OutlineRow(
     onMerge: (Int) -> Unit,
     onSplit: (Int) -> Unit,
     onDelete: (Int) -> Unit,
-    onJump: (String) -> Unit = {}
+    onJump: (String) -> Unit = {},
+    onApplyStyle: ((Int) -> Unit)? = null,
 ) {
     var menu by remember(item.id) { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -308,6 +311,12 @@ private fun OutlineRow(
                 enabled = item.blockIds.size >= 2,
                 onClick = { menu = false; onSplit(index) }
             )
+            if (onApplyStyle != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.outline_apply_style)) },
+                    onClick = { menu = false; onApplyStyle.invoke(index) }
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.outline_delete)) },
                 onClick = { menu = false; onDelete(index) }

@@ -1147,6 +1147,26 @@ class DraftEditorSession(
         replaceBlocks(blocks)
     }
 
+    /**
+     * A7 V1：只对指定块（通常是一节）套用风格规则；返回改动块数。
+     * 不碰未选中块，有改动才进撤销栈。
+     */
+    fun applyStyleToBlocks(blockIds: Set<String>, profile: StyleProfile?): Int {
+        if (profile == null || blockIds.isEmpty()) return 0
+        var changed = 0
+        val next = blockListOf(draft).map { block ->
+            if (block.blockId() !in blockIds) return@map block
+            val result = StyleApplier.apply(listOf(block), profile)
+            if (result.changedBlocks > 0) changed += result.changedBlocks
+            result.blocks.firstOrNull() ?: block
+        }
+        if (changed > 0) {
+            pushUndo(draft)
+            replaceBlocks(next)
+        }
+        return changed
+    }
+
     /** A7 套用整篇：按风格档案删禁词/统一术语；有改动才进撤销栈并触发保存。 */
     fun applyStyleToDraft(profile: StyleProfile): StyleApplyResult {
         val result = StyleApplier.apply(blockListOf(draft), profile)

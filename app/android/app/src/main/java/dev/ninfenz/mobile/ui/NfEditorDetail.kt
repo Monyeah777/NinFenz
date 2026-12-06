@@ -488,6 +488,19 @@ internal fun NfEditorDetail(
                 OutlinePane(
                     coverage = outlineAnalysis?.coverage,
                     chapterTemplates = chapterTemplates,
+                    onApplyStyleToSection = { index ->
+                        val item = current.outline.getOrNull(index)
+                        val profile = selectedStyle
+                        when {
+                            item == null -> outlineError = context.getString(R.string.outline_style_no_profile)
+                            profile == null -> outlineError = context.getString(R.string.outline_style_no_profile)
+                            else -> {
+                                val changed = session.applyStyleToBlocks(item.blockIds.toSet(), profile)
+                                outlineError = null
+                                outlineNotice = context.getString(R.string.outline_style_applied, changed)
+                            }
+                        }
+                    },
                     onApplyChapterTemplate = { titles, level ->
                         val added = session.appendChapterSections(titles, level)
                         outlineNotice = if (added > 0) {
@@ -1005,7 +1018,10 @@ internal fun NfEditorDetail(
                             scope.launch {
                                 bilingualBusy = true
                                 bilingualError = null
-                                val result = AiTranslate.translate(router, row.source, bilingualLang)
+                                val result = AiTranslate.translate(
+                                    router, row.source, bilingualLang,
+                                    style = selectedStyle, terms = row.glossaryTerms
+                                )
                                 bilingualBusy = false
                                 if (result.text != null) {
                                     bilingualTargets = bilingualTargets + (row.blockId to result.text)
@@ -1028,7 +1044,10 @@ internal fun NfEditorDetail(
                                 var failed = 0
                                 var collected = bilingualTargets
                                 for (row in all) {
-                                    val result = AiTranslate.translate(router, row.source, bilingualLang)
+                                    val result = AiTranslate.translate(
+                                    router, row.source, bilingualLang,
+                                    style = selectedStyle, terms = row.glossaryTerms
+                                )
                                     if (result.text != null) {
                                         collected = collected + (row.blockId to result.text)
                                         done++
@@ -1212,6 +1231,24 @@ internal fun NfEditorDetail(
                 QualityPane(
                     styles = styles,
                     fingerprint = styleFingerprint,
+                    onInduce = { name, sample ->
+                        val induced = dev.ninfenz.mobile.data.StyleInduction.induce(
+                            sample = sample,
+                            id = StyleProfile.styleId(name.trim().ifBlank { "induced" }),
+                            name = name
+                        )
+                        if (induced == null) {
+                            qualityError = context.getString(R.string.quality_induce_failed)
+                        } else {
+                            scope.launch {
+                                val saved = withContext(Dispatchers.IO) { styleStore.save(induced) }
+                                styles = withContext(Dispatchers.IO) { styleStore.list() }
+                                selectedStyle = saved
+                                qualityError = null
+                                qualityNotice = context.getString(R.string.quality_induce_done, saved.name)
+                            }
+                        }
+                    },
                     reviewBusy = qualityReviewBusy,
                     reviewNote = qualityReviewNote,
                     onReview = {

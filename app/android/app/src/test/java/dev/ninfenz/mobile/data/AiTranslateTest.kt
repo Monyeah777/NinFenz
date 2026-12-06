@@ -43,6 +43,30 @@ class AiTranslateTest {
     }
 
     @Test
+    fun requestCarriesTermsAndStyleConstraints() {
+        val style = StyleProfile(
+            id = "s1", name = "报告风", tone = "dry", person = "third",
+            maxSentence = 30, banned = listOf("非常")
+        )
+        val messages = AiTranslate.request(
+            "原文", "en", style = style, terms = listOf("灯", " 灯 ", "钥匙")
+        )
+        val system = messages.first { it.role == "system" }.content
+        assertTrue(system, system.contains("must_use_terms=灯|钥匙"))
+        assertTrue(system, system.contains("tone=dry"))
+        assertTrue(system, system.contains("person=third"))
+        assertTrue(system, system.contains("banned=非常"))
+        assertTrue(system, system.contains("verbatim"))
+    }
+
+    @Test
+    fun requestWithoutStyleOrTermsStaysSimple() {
+        val system = AiTranslate.request("原文", "ja").first { it.role == "system" }.content
+        assertTrue(system.contains("Japanese"))
+        assertTrue("没有约束就不写约束段", !system.contains("must_use_terms"))
+    }
+
+    @Test
     fun normalizeStripsFences() {
         assertEquals("hello", AiTranslate.normalize("```\nhello\n```"))
         assertEquals("hello", AiTranslate.normalize("```en\nhello\n```"))

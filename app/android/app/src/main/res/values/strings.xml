@@ -1068,6 +1068,8 @@
 应用许可：PolyForm Noncommercial 1.0.0（非商业使用免费，商业使用需授权）· 详见仓库 app/docs/LEGAL.md</string>
     <string name="project_delete_title">永久删除项目</string>
     <string name="project_delete_body">确定永久删除「%1$s」？项目 JSON 与 authoring/assembly 数据一并删除，不可撤销。建议先归档或分享完整项目。</string>
+    <string name="project_delete_draft">同时删除关联草稿（%1$d 块）</string>
+    <string name="project_delete_draft_hint">取消勾选则保留草稿并解除项目关联；草稿可从「最近草稿」继续编辑。</string>
     <string name="project_delete_confirm">永久删除</string>
     <string name="project_import_missing_pack_body">项目已导入，但绑定的 Pack %1$s@%2$s 未安装；安装后可正常校验/装配。</string>
     <string name="project_import_missing_pack_action">前往 Pack 中心</string>
@@ -2087,6 +2089,16 @@
     <string name="quality_banned">禁词（逗号分隔）</string>
     <string name="quality_glossary">术语（每行 术语=别名1,别名2）</string>
     <string name="quality_max_sentence">句长上限</string>
+    <string name="outline_apply_style">套用风格到本节</string>
+    <string name="outline_style_applied">本节已套用风格：改动 %1$d 块</string>
+    <string name="outline_style_no_profile">先选或新建一个风格档案</string>
+    <string name="quality_induce">从样本归纳文风</string>
+    <string name="quality_induce_hint">粘贴一段你满意的小样：只归纳句长上限与人称，语气/禁词仍由你填。</string>
+    <string name="quality_induce_name">档案名</string>
+    <string name="quality_induce_sample">样本正文</string>
+    <string name="quality_induce_apply">归纳并保存</string>
+    <string name="quality_induce_failed">样本太短：至少三句话才能归纳</string>
+    <string name="quality_induce_done">已从样本归纳风格：%1$s</string>
     <string name="quality_save_style">保存风格</string>
     <string name="quality_saved">已保存风格：%1$s</string>
     <string name="quality_issues">问题 %1$d 条</string>

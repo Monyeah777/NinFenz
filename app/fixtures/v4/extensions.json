@@ -331,6 +331,8 @@
       "story": "成品更像“你”",
       "data": "style",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/StyleInduction.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/OutlinePane.kt",
         "app/core/src/ops/production.rs"
       ],
       "levels": {
@@ -347,19 +349,15 @@
           "missing": []
         },
         "V1": {
-          "status": "bounded",
+          "status": "code",
           "text": "从样本提取；逐节风格；可读性提示；术语不一致提示",
           "accept": "Given 处于「成品更像“你”」场景；When 使用V1「从样本提取；逐节风格；可读性提示；术语不一致提示」；Then 术语一致；建议可忽略",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/PdfStyleExtractorTest.kt::extractsFromMinimalPdfFixture"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleInductionTest.kt::inducesSentenceCeilingAndPerson",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleSectionApplyTest.kt::appliesOnlyToListedBlocksAndUndoRestores"
           ],
-          "missing": [
-            "**逐节风格**：无（套用是全篇一次）",
-            "**文风档案归纳**：无（不含句长/人称/标点分布，只有用户手填条目）"
-          ]
+          "missing": []
         },
         "V2": {
           "status": "bounded",
@@ -488,6 +486,7 @@
       "story": "一份内容多语",
       "data": "draft/suggestion",
       "evidence": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AiTranslate.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/TranslationMemory.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/BilingualPane.kt"
       ],
@@ -517,18 +516,15 @@
           "missing": []
         },
         "V2": {
-          "status": "bounded",
+          "status": "code",
           "text": "术语约束解码；段落对齐；风格保持",
           "accept": "Given 处于「一份内容多语」场景；When 使用V2「术语约束解码；段落对齐；风格保持」；Then 逐块接受；术语一致",
           "probes": [],
           "tests": [
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/BilingualCheckTest.kt::reportsMissingGlossaryTerms",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/BilingualPlanTest.kt::respectsLimit"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::requestCarriesTermsAndStyleConstraints",
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::requestWithoutStyleOrTermsStaysSimple"
           ],
-          "missing": [
-            "**术语约束解码**：无（不约束模型输出，只 check `missingTerms`）",
-            "**风格保持**：无（翻译 prompt 不带 style profile）"
-          ]
+          "missing": []
         }
       }
     },

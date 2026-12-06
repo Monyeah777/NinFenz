@@ -69,6 +69,7 @@ internal fun QualityPane(
     reviewBusy: Boolean = false,
     reviewNote: String? = null,
     onReview: (() -> Unit)? = null,
+    onInduce: ((name: String, sample: String) -> Unit)? = null,
 ) {
     var styleMenu by remember { mutableStateOf(false) }
     var name by remember(selected) { mutableStateOf(selected?.name.orEmpty()) }
@@ -85,6 +86,9 @@ internal fun QualityPane(
     var person by remember(selected) { mutableStateOf(selected?.person.orEmpty()) }
     val defaultName = stringResource(R.string.quality_default_name)
     var showIgnored by remember { mutableStateOf(false) }
+    var induceOpen by remember { mutableStateOf(false) }
+    var induceName by remember { mutableStateOf("") }
+    var induceSample by remember { mutableStateOf("") }
     var severityFilter by remember { mutableStateOf<String?>(null) }
     val visibleIssues = remember(issues, ignored, showIgnored, severityFilter) {
         QualityFilter.visible(issues, ignored, showIgnored, severityFilter)
@@ -359,6 +363,39 @@ internal fun QualityPane(
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
             Text(stringResource(R.string.quality_save_style))
+        }
+        if (onInduce != null) {
+            TextButton(
+                onClick = {
+                    induceOpen = true
+                    induceName = name
+                    induceSample = ""
+                },
+                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("quality_induce")
+            ) { Text(stringResource(R.string.quality_induce)) }
+        }
+        if (induceOpen) {
+            Text(stringResource(R.string.quality_induce_hint), style = NfType.meta)
+            OutlinedTextField(
+                value = induceName,
+                onValueChange = { induceName = it },
+                label = { Text(stringResource(R.string.quality_induce_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("quality_induce_name")
+            )
+            OutlinedTextField(
+                value = induceSample,
+                onValueChange = { induceSample = it },
+                label = { Text(stringResource(R.string.quality_induce_sample)) },
+                modifier = Modifier.fillMaxWidth().testTag("quality_induce_sample")
+            )
+            TextButton(
+                onClick = {
+                    induceOpen = false
+                    onInduce?.invoke(induceName, induceSample)
+                },
+                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("quality_induce_apply")
+            ) { Text(stringResource(R.string.quality_induce_apply)) }
         }
         if (selected != null && onDeleteStyle != null) {
             TextButton(

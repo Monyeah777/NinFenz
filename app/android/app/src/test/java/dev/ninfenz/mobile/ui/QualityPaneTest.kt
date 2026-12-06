@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import dev.ninfenz.mobile.data.QualityIssue
 import dev.ninfenz.mobile.data.StyleProfile
 import dev.ninfenz.mobile.data.key
