@@ -54,3 +54,11 @@ def test_valid_fixtures_are_canonicalizable() -> None:
             canonical_bytes(doc)
         except CanonicalError as exc:  # pragma: no cover - 夹具错误时给出可读信息
             pytest.fail(f"{path} 不可 canonical: {exc}")
+
+
+def test_sync_bundle_accepts_nf_project_id() -> None:
+    """Android nf-project/1 的 id 形如 demo-project；同步 schema 必须兼容，不能只收 p_ 前缀。"""
+    doc = json.loads((VALID_DIR / "nf-sync-bundle" / "minimal.json").read_text(encoding="utf-8"))
+    doc["project_id"] = "demo-project"
+    errors = sorted(_validator("nf-sync-bundle").iter_errors(doc), key=lambda e: list(e.absolute_path))
+    assert errors == [], [e.message for e in errors]

@@ -8,7 +8,7 @@
   "required": ["schema", "project_id", "object_kind", "object_id", "base_digest", "local_digest", "remote_digest"],
   "properties": {
     "schema": { "const": "nf-conflict/1" },
-    "project_id": { "type": "string", "pattern": "^p_[a-z0-9][a-z0-9-]{1,62}$" },
+    "project_id": { "type": "string", "pattern": "^(p_[a-z0-9][a-z0-9-]{1,62}|[a-z][a-z0-9-]{1,63})$" },
     "object_kind": { "enum": ["project", "draft", "asset", "pack", "style", "settings"] },
     "object_id": { "type": "string", "minLength": 1 },
     "base_digest": { "type": "string", "pattern": "^([0-9a-f]{64})?$" },
