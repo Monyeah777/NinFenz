@@ -119,6 +119,14 @@ class SyncServiceTest {
         assertTrue("删除/编辑冲突应拒绝自动删除", !guarded.ok)
         assertTrue("本地编辑不能被墓碑删除", File(target, "drafts/d1.json").isFile)
 
+        val keepLocal = service.importBundle(deleteBundle, target, deletePolicy = "keep")
+        assertTrue(keepLocal.error?.message ?: "keep local failed", keepLocal.ok)
+        assertTrue("保留本地后 draft 仍在", File(target, "drafts/d1.json").isFile)
+
+        val confirmDelete = service.importBundle(deleteBundle, target, deletePolicy = "delete")
+        assertTrue(confirmDelete.error?.message ?: "confirm delete failed", confirmDelete.ok)
+        assertTrue("确认删除后 draft 应消失", !File(target, "drafts/d1.json").exists())
+
         val objectFile = File(out, "objects").listFiles()!!.first()
         objectFile.writeText("tampered", Charsets.UTF_8)
         assertTrue(!service.inspect(out).ok)

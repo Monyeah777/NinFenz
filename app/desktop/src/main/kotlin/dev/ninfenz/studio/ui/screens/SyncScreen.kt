@@ -44,6 +44,27 @@ fun SyncScreen() {
     var conflictRows by remember { mutableStateOf<List<ConflictView>>(emptyList()) }
     var choices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
+    fun runDeletePolicy(policy: String) {
+        val bundle = bundleDir?.let(::File) ?: return
+        val target = targetDir?.let(::File) ?: return
+        scope.launch {
+            busy = true
+            error = null
+            try {
+                val response = service.importBundle(bundle, target, deletePolicy = policy)
+                if (response.ok) {
+                    message = if (policy == "delete") "已确认删除远端对象" else "已保留本地并继续"
+                    conflictRows = emptyList()
+                    conflictCount = 0
+                } else {
+                    error = response.error
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -223,7 +244,13 @@ fun SyncScreen() {
         }
 
         error?.let { ErrorCard(it) }
+        if (error?.message?.contains("删除/编辑冲突") == true) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !busy, onClick = { runDeletePolicy("keep") }) { Text("保留本地并继续") }
+                OutlinedButton(enabled = !busy, onClick = { runDeletePolicy("delete") }) { Text("确认删除远端对象") }
+            }
+        }
         message?.let { Notice(it) }
-        Text("v1 同步包：导出、校验、无冲突导入写回；冲突选择/Android 端未接。", style = MaterialTheme.typography.bodySmall)
+        Text("v1 同步包：导出、校验、无冲突导入写回；删除/编辑可选保留或确认删除；Android 端未接。", style = MaterialTheme.typography.bodySmall)
     }
 }
