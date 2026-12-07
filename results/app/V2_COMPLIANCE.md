@@ -1,3 +1,5 @@
+> 2026-12-07 注：V2 条款是历史验收记录；当前 38 模块/114 格以 `app/fixtures/v4/extensions.json` 与 `app/fixtures/app/features.json` 为准。
+
 # v2 原文条款对照（代码侧）
 
 > 对象：`NF-APP-生产优先大方案-v2-Agent内核与五级标准-2026-12-02.md`。

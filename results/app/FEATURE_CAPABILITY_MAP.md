@@ -1,3 +1,5 @@
+> 2026-12-07 注：本文件是 **0.2.0 的 92 节点 UI 可达面**，已过时；当前功能真源见 `app/docs/APP_FEATURES.md`，平台交付面见 `app/docs/PARITY.md`。不要用本文件判定“全部功能/完成度”。
+
 # NF Mobile 功能能力链地图
 
 > 口径：以当前 Android **NF Mobile 0.2.0** 的可达界面与已接线能力为准；共享核心只记录被 APP 调用的部分。Desktop NF Studio、Python CLI/TUI、CCOS 执行面不计入本图。

@@ -1,3 +1,5 @@
+> 2026-12-07 注：V3 条款是历史验收记录；当前功能/平台状态见 `app/docs/APP_FEATURES.md` 与 `app/docs/PARITY.md`。
+
 # v3 原文条款对照（融合式系统）
 
 > 对象：`.nf-logs/research/NF-APP-生产优先大方案-v3-融合式系统-2026-12-02.md`。
