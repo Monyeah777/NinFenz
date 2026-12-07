@@ -26,6 +26,13 @@
 3. 产物哈希/校验和与 release notes。
 4. 签名/公证步骤见 `app/docs/RELEASE_SIGNING.md`；证书/密钥未提供前保持 `OPEN`。
 
+## 3.5 MSI 管理安装校验（2026-12-07）
+
+- `msiexec /a NFStudio-0.1.0.msi /qn TARGETDIR=.nf-logs/msi-extract` 成功解包；
+- 产物含 `NFStudio/NFStudio.exe`；
+- 主 jar `nf-studio-*.jar` 内含 `native/nf_app_core.dll`（6,375,220 B）与 `CoreBridgeJna`，运行时解包到临时目录；
+- 没有做系统级安装；未签名状态不变。
+
 ## 4. 实跑记录（2026-12-07）
 
 - Windows `desktop-windows-latest`：**通过**（6m17s；core 构建、desktop tests、packageMsi、上传工件）。
