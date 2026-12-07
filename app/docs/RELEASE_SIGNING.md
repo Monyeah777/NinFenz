@@ -43,6 +43,9 @@ signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
 signtool verify /pa /v app\desktop\build\compose\binaries\main\msi\NFStudio-0.1.0.msi
 ```
 
+Git Bash 下要 `MSYS_NO_PATHCONV=1`，否则 `/fd` 会被改写成 Windows 路径。
+自签名证书空跑见 `results/app/SIGNING_DRYRUN-2026-12-07.md`；`UnknownError` 表示链不受信任，不是发布签名。
+
 未签名时 `Get-AuthenticodeSignature` 必须是 `NotSigned`；不得写成“已签”。
 
 ## 3. macOS
