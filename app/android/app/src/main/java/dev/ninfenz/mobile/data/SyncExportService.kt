@@ -113,6 +113,20 @@ class SyncExportService(
             }))
         }
         entries += Triple("manifest.json", manifest.toString().toByteArray(Charsets.UTF_8), "")
+        SyncBaseStore(filesDir).save(objects.map { obj ->
+            val kind = obj["kind"]?.jsonPrimitive?.content ?: ""
+            val id = obj["id"]?.jsonPrimitive?.content ?: ""
+            val digest = obj["digest"]?.jsonPrimitive?.content ?: ""
+            buildJsonObject {
+                put("kind", kind)
+                put("id", id)
+                put("digest", digest)
+                if (kind != "asset") {
+                    val text = sources["$kind:$id"]?.toString(Charsets.UTF_8)
+                    if (text != null) put("payload", Json.parseToJsonElement(text).jsonObject)
+                }
+            }
+        })
         ZipOutputStream(target.outputStream()).use { out ->
             entries.forEach { (path, bytes, _) ->
                 out.putNextEntry(ZipEntry(path).apply { time = 0L })

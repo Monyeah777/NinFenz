@@ -11,7 +11,8 @@
 
 ## 导入（第二批）
 
-- `SyncImportService`：读 zip → core `sync-merge`（base 空 + 本地）→ 无冲突才写 `projects/`、`drafts/<id>/draft.json`、`assets/`；冲突只报数，不覆盖。
+- `SyncImportService`：读 zip → core `sync-merge`（本地 + **本机 sync-base.json**）→ 无冲突才写 `projects/`、`drafts/<id>/draft.json`、`assets/`；冲突只报数，不覆盖。
+- `SyncBaseStore`：导入/导出后保存最近对象（project/draft payload + asset digest），供下一次三方合并；仍无跨设备版本向量。
 - PortableScreen 增加“导入同步包”SAF 选择器。
 - 夹具测试：直接导入桌面夹具 `android-export-2026-12-07.zip`，写出 `demo-project.nfproject.json`。
 - 模拟器实际点按导入：把夹具推到 `/sdcard/Download/nf-sync-import.zip`，PortableScreen → 导入同步包 → 文件选择器 → 显示“已导入 3 个对象”；`run-as` 确认 `files/projects/demo-project.nfproject.json` 与 drafts 落盘。

@@ -37,6 +37,7 @@ class SyncImportServiceTest {
         assertTrue(error ?: "import failed", result != null)
         assertTrue(result!!.imported > 0)
         assertTrue(File(filesDir, "projects/demo-project.nfproject.json").isFile)
+        assertTrue("导入后应写同步基线", File(filesDir, "sync-base.json").isFile)
     }
     private class ConflictBridge : CoreBridge {
         override val backendName: String = "fake"

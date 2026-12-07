@@ -87,9 +87,10 @@ class SyncImportService(
             }
         }
         val local = localObjects()
+        val base = SyncBaseStore(filesDir).load()
         val response = bridge.call("sync-merge", buildJsonObject {
             put("project_id", projectId)
-            put("base", JsonArray(emptyList()))
+            put("base", JsonArray(base))
             put("local", JsonArray(local.first))
             put("remote", JsonArray(remote))
         })
@@ -138,8 +139,10 @@ class SyncImportService(
                 return SyncImportResult(0, conflictItems.size, bundleId, conflictItems) to null
             }
         }
+        val mergedObjects = (effective["objects"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
+        SyncBaseStore(filesDir).save(mergedObjects)
         var imported = 0
-        for (row in (effective["objects"] as? JsonArray) ?: emptyList()) {
+        for (row in mergedObjects) {
             val obj = row as? JsonObject ?: continue
             val kind = obj["kind"]?.jsonPrimitive?.content ?: continue
             val id = obj["id"]?.jsonPrimitive?.content ?: continue

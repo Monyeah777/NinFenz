@@ -6,15 +6,15 @@
       "name": "app-release-unsigned.apk",
       "path": "app/android/app/build/outputs/apk/release/app-release-unsigned.apk",
       "size": 21081288,
-      "sha256": "5fd7c1389bab69b1dab637f9b29633df046e0bb2d917b47de30adad0fd6736fc",
+      "sha256": "bb07fa42a4f3c2dd962b4a1044ed05b6f8644e8f044fe3184f09b9912462bd59",
       "signed": null
     },
     {
       "kind": "aab",
       "name": "app-release.aab",
       "path": "app/android/app/build/outputs/bundle/release/app-release.aab",
-      "size": 35102210,
-      "sha256": "a6d26e8107b3be7e6ae1db3466caaace3a0ad632141e2536ed053cf57c8b85c7",
+      "size": 35103955,
+      "sha256": "e2168a8a017a21bbd08cdced1a68c6129d206fc1fbb4977bd5fe63c6331bd0ee",
       "signed": null
     },
     {

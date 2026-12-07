@@ -51,6 +51,7 @@ class SyncExportServiceTest {
         assertTrue(error ?: "export failed", result != null)
         val zip = result!!.file
         assertTrue(zip.isFile)
+        assertTrue("导出后应写同步基线", File(root, "sync-base.json").isFile)
         ZipFile(zip).use { zf ->
             val names = zf.entries().asSequence().map { it.name }.toSet()
             assertTrue("sync.json" in names)
