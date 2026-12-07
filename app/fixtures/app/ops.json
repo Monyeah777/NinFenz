@@ -204,6 +204,7 @@
       "documented": true,
       "surfaces": [
         "android",
+        "desktop",
         "cli"
       ],
       "android_sites": [
@@ -216,7 +217,12 @@
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipePreflight.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AgentScreen.kt"
       ],
-      "desktop_sites": [],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectCreator.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectEditor.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/SyncService.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/ProjectManagerScreen.kt"
+      ],
       "cli_sites": [
         "app/cli/nf_app/agent_exec.py",
         "app/cli/nf_app/commands/selftest_cmd.py"
@@ -338,12 +344,15 @@
       "documented": true,
       "surfaces": [
         "android",
+        "desktop",
         "cli"
       ],
       "android_sites": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
       ],
-      "desktop_sites": [],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
       "cli_sites": [
         "app/cli/nf_app/commands/draft_cmd.py",
         "app/cli/nf_app/commands/quick_cmd.py",
@@ -438,6 +447,7 @@
       "documented": true,
       "surfaces": [
         "android",
+        "desktop",
         "cli"
       ],
       "android_sites": [
@@ -446,7 +456,9 @@
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryRunExport.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryUiStateActions2.kt"
       ],
-      "desktop_sites": [],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
       "cli_sites": [
         "app/cli/nf_app/commands/flow_cmd.py",
         "app/cli/nf_app/commands/selftest_cmd.py"
@@ -542,13 +554,16 @@
       "documented": true,
       "surfaces": [
         "android",
+        "desktop",
         "cli"
       ],
       "android_sites": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryMacroExecutor.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportTemplatePackageApply.kt"
       ],
-      "desktop_sites": [],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
       "cli_sites": [
         "app/cli/nf_app/commands/import_cmd.py",
         "app/cli/nf_app/commands/selftest_cmd.py"
@@ -677,6 +692,7 @@
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt"
       ],
       "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectCreator.kt",
         "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/PackManagerScreen.kt"
       ],
       "cli_sites": [
@@ -767,6 +783,7 @@
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/PackVerifier.kt"
       ],
       "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/PackInstaller.kt",
         "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/PackManagerScreen.kt"
       ],
       "cli_sites": [
@@ -818,6 +835,7 @@
       "documented": true,
       "surfaces": [
         "android",
+        "desktop",
         "cli"
       ],
       "android_sites": [
@@ -827,7 +845,11 @@
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectReviewStore.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectStatusStore.kt"
       ],
-      "desktop_sites": [],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectCreator.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectEditor.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/ProjectManagerScreen.kt"
+      ],
       "cli_sites": [
         "app/cli/nf_app/commands/flow_cmd.py",
         "app/cli/nf_app/commands/project_cmd.py",
@@ -899,12 +921,15 @@
       "documented": true,
       "surfaces": [
         "android",
+        "desktop",
         "cli"
       ],
       "android_sites": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
       ],
-      "desktop_sites": [],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
       "cli_sites": [
         "app/cli/nf_app/commands/draft_cmd.py",
         "app/cli/nf_app/commands/quick_cmd.py"
@@ -970,12 +995,15 @@
       "side_effect": "none",
       "documented": true,
       "surfaces": [
-        "android"
+        "android",
+        "desktop"
       ],
       "android_sites": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/SeriesCreator.kt"
       ],
-      "desktop_sites": [],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
       "cli_sites": []
     },
     {
@@ -1137,21 +1165,22 @@
     "trust-root-rotate",
     "trust-root-verify"
   ],
-  "desktop_only": [],
+  "desktop_only": [
+    "sync-apply",
+    "sync-export",
+    "sync-merge"
+  ],
   "cli_only": [
     "ccos-build-task",
     "edit-append",
     "edit-replay",
-    "sync-apply",
-    "sync-export",
-    "sync-merge",
     "sync-status"
   ],
   "summary": {
     "total_ops": 131,
     "app_facing": 64,
     "engine_only": 67,
-    "desktop_static": 7,
+    "desktop_static": 17,
     "cli_static": 34,
     "unknown_documented": 16
   }
