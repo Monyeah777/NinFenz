@@ -1,0 +1,177 @@
+package dev.ninfenz.mobile.data
+
+import dev.ninfenz.mobile.core.Core
+import dev.ninfenz.mobile.core.CoreBridge
+import dev.ninfenz.mobile.core.CoreResponse
+import java.io.File
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+data class SyncImportResult(
+    val imported: Int,
+    val conflicts: Int,
+    val bundleId: String?,
+)
+
+/**
+ * Android 同步包导入（v1 显式 zip）。
+ *
+ * 只做“无冲突导入”：bundle remote + 本地 local → core sync-merge；ok 才写回 projects/drafts/assets。
+ * 有冲突时不覆盖，返回冲突数；冲突选择 UI 仍待接。
+ */
+class SyncImportService(
+    private val filesDir: File,
+    private val bridge: CoreBridge = Core.bridge,
+) {
+    suspend fun import(zip: File): Pair<SyncImportResult?, String?> {
+        if (!zip.isFile) return null to "同步包不存在"
+        val bundle: JsonObject
+        val objects: List<JsonObject>
+        val sources = mutableMapOf<String, ByteArray>()
+        try {
+            ZipFile(zip).use { zf ->
+                val entry = zf.getEntry("sync.json") ?: return null to "同步包缺 sync.json"
+                bundle = Json.parseToJsonElement(zf.getInputStream(entry).readBytes().toString(Charsets.UTF_8)).jsonObject
+                objects = (bundle["objects"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
+                for (obj in objects) {
+                    val kind = obj["kind"]?.jsonPrimitive?.content ?: continue
+                    val id = obj["id"]?.jsonPrimitive?.content ?: continue
+                    val digest = obj["digest"]?.jsonPrimitive?.content ?: continue
+                    val objEntry = zf.getEntry("objects/$digest") ?: return null to "同步包缺对象 $id"
+                    val bytes = zf.getInputStream(objEntry).readBytes()
+                    if (sha256(bytes) != digest) return null to "同步包对象摘要不符 $id"
+                    sources["$kind:$id"] = bytes
+                }
+            }
+        } catch (e: Exception) {
+            return null to "同步包读取失败：" + (e.message ?: "unknown")
+        }
+        val projectId = bundle["project_id"]?.jsonPrimitive?.content ?: return null to "bundle 缺 project_id"
+        val remote = mutableListOf<JsonObject>()
+        for (obj in objects) {
+            val kind = obj["kind"]?.jsonPrimitive?.content ?: continue
+            val id = obj["id"]?.jsonPrimitive?.content ?: continue
+            val digest = obj["digest"]?.jsonPrimitive?.content ?: continue
+            val payload = if (kind == "asset") null else runCatching {
+                Json.parseToJsonElement(sources["$kind:$id"]!!.toString(Charsets.UTF_8)).jsonObject
+            }.getOrNull()
+            remote += buildJsonObject {
+                put("kind", kind)
+                put("id", id)
+                put("digest", digest)
+                if (payload != null) put("payload", payload)
+            }
+        }
+        val local = localObjects()
+        val response = bridge.call("sync-merge", buildJsonObject {
+            put("project_id", projectId)
+            put("base", JsonArray(emptyList()))
+            put("local", JsonArray(local.first))
+            put("remote", JsonArray(remote))
+        })
+        if (!response.ok) return null to (response.error?.message ?: "sync-merge 失败")
+        val result = response.resultObject() ?: return null to "sync-merge 无结果"
+        val conflicts = (result["conflicts"] as? JsonArray)?.size ?: 0
+        val bundleId = bundle["bundle_id"]?.jsonPrimitive?.content
+        if (result["ok"]?.jsonPrimitive?.content != "true" || conflicts > 0) {
+            return SyncImportResult(0, conflicts, bundleId) to null
+        }
+        var imported = 0
+        for (row in (result["objects"] as? JsonArray) ?: emptyList()) {
+            val obj = row as? JsonObject ?: continue
+            val kind = obj["kind"]?.jsonPrimitive?.content ?: continue
+            val id = obj["id"]?.jsonPrimitive?.content ?: continue
+            when (kind) {
+                "project" -> {
+                    val payload = obj["payload"] as? JsonObject ?: continue
+                    File(filesDir, "projects").mkdirs()
+                    File(filesDir, "projects/$id.nfproject.json").writeText(payload.toString(), Charsets.UTF_8)
+                    imported++
+                }
+                "draft" -> {
+                    val payload = obj["payload"] as? JsonObject ?: continue
+                    File(filesDir, "drafts/$id").mkdirs()
+                    File(filesDir, "drafts/$id/draft.json").writeText(payload.toString(), Charsets.UTF_8)
+                    imported++
+                }
+                "asset" -> {
+                    val bytes = sources["asset:$id"] ?: continue
+                    File(filesDir, "assets").mkdirs()
+                    File(filesDir, "assets/$id").writeBytes(bytes)
+                    imported++
+                }
+            }
+        }
+        return SyncImportResult(imported, 0, bundleId) to null
+    }
+
+    private suspend fun localObjects(): Pair<List<JsonObject>, Map<String, ByteArray>> {
+        val objects = mutableListOf<JsonObject>()
+        val sources = mutableMapOf<String, ByteArray>()
+        val projects = File(filesDir, "projects")
+        if (projects.isDirectory) {
+            projects.listFiles { f -> f.isFile && f.name.endsWith(".nfproject.json") }?.forEach { file ->
+                val doc = runCatching { Json.parseToJsonElement(file.readText(Charsets.UTF_8)).jsonObject }.getOrNull()
+                    ?: return@forEach
+                val id = doc["id"]?.jsonPrimitive?.content ?: return@forEach
+                val canonical = canonical(doc) ?: return@forEach
+                sources["project:$id"] = canonical.second
+                objects += buildJsonObject {
+                    put("kind", "project")
+                    put("id", id)
+                    put("digest", canonical.first)
+                    put("payload", doc)
+                }
+            }
+        }
+        val drafts = File(filesDir, "drafts")
+        if (drafts.isDirectory) {
+            drafts.walkTopDown().filter { it.isFile && it.name == "draft.json" }.forEach { file ->
+                val doc = runCatching { Json.parseToJsonElement(file.readText(Charsets.UTF_8)).jsonObject }.getOrNull()
+                    ?: return@forEach
+                val id = doc["id"]?.jsonPrimitive?.content ?: return@forEach
+                val canonical = canonical(doc) ?: return@forEach
+                sources["draft:$id"] = canonical.second
+                objects += buildJsonObject {
+                    put("kind", "draft")
+                    put("id", id)
+                    put("digest", canonical.first)
+                    put("payload", doc)
+                }
+            }
+        }
+        val assets = File(filesDir, "assets")
+        if (assets.isDirectory) {
+            assets.walkTopDown().filter { it.isFile }.forEach { file ->
+                val bytes = file.readBytes()
+                val digest = sha256(bytes)
+                sources["asset:a_$digest"] = bytes
+                objects += buildJsonObject {
+                    put("kind", "asset")
+                    put("id", "a_$digest")
+                    put("digest", digest)
+                }
+            }
+        }
+        return objects to sources
+    }
+
+    private suspend fun canonical(doc: JsonObject): Pair<String, ByteArray>? {
+        val response = bridge.call("canonical", buildJsonObject { put("value", doc) })
+        if (!response.ok) return null
+        val result = response.resultObject() ?: return null
+        val digest = result["digest"]?.jsonPrimitive?.content ?: return null
+        val canonical = result["canonical"]?.jsonPrimitive?.content ?: doc.toString()
+        return digest to canonical.toByteArray(Charsets.UTF_8)
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+}

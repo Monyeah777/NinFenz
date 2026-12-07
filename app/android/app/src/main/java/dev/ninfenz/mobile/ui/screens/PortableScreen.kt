@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +31,7 @@ import dev.ninfenz.mobile.data.PortableExport
 import dev.ninfenz.mobile.data.PortablePreview
 import dev.ninfenz.mobile.data.PortableTransfer
 import dev.ninfenz.mobile.data.SyncExportService
+import dev.ninfenz.mobile.data.SyncImportService
 import dev.ninfenz.mobile.data.UriIo
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.NfScaffold
@@ -83,6 +85,29 @@ fun PortableScreen(
             pendingZip = if (result != null) target else null
             error = failed
             overwrite = false
+            busy = false
+        }
+    }
+
+    val syncPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            busy = true
+            syncMessage = null
+            val target = File(context.cacheDir, "sync-import.zip")
+            val copied = withContext(Dispatchers.IO) { UriIo.copyTo(context, uri, target) }
+            if (!copied) {
+                syncMessage = context.getString(R.string.sync_import_failed)
+                busy = false
+                return@launch
+            }
+            val (result, failed) = SyncImportService(filesDir).import(target)
+            syncMessage = when {
+                failed != null -> failed
+                result == null -> context.getString(R.string.sync_import_failed)
+                result.conflicts > 0 -> context.getString(R.string.sync_import_conflicts, result.conflicts)
+                else -> context.getString(R.string.sync_imported, result.imported)
+            }
             busy = false
         }
     }
@@ -164,6 +189,11 @@ fun PortableScreen(
                     }
                 }
             ) { Text(context.getString(R.string.sync_export_action)) }
+            OutlinedButton(
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                onClick = { syncPicker.launch(arrayOf("application/zip", "application/octet-stream")) }
+            ) { Text(stringResource(R.string.sync_import)) }
             syncMessage?.let { Notice(it, Tone.INFO) }
         }
     }

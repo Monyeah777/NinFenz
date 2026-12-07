@@ -9,9 +9,16 @@
 - `PortableScreen` 增加“同步包 v1”区：导出首个项目并拉起系统分享（FileProvider）。
 - 测试：`SyncExportServiceTest` 用 fake 桥验证 zip 含 sync/manifest/objects；全量 Android JVM **2030 tests / 0 failed / 2 skipped**。
 
+## 导入（第二批）
+
+- `SyncImportService`：读 zip → core `sync-merge`（base 空 + 本地）→ 无冲突才写 `projects/`、`drafts/<id>/draft.json`、`assets/`；冲突只报数，不覆盖。
+- PortableScreen 增加“导入同步包”SAF 选择器。
+- 夹具测试：直接导入桌面夹具 `android-export-2026-12-07.zip`，写出 `demo-project.nfproject.json`。
+- 仍未做 Android 冲突选择 UI；Android↔桌面完整往返尚未真机双端验证。
+
 ## 边界
 
-- **只有导出**；导入/合并/冲突写回仍在桌面/CLI。
+- **导入只在无冲突时写回**；冲突选择仍在桌面/CLI。
 - Android 导出 zip 是 `nf-sync-bundle` 标准布局；CLI `nf sync import` 可校验；桌面 UI 尚未接 zip 读取。
 - 已在 `nf-api36` 模拟器点按：QUICK 建项目 `demo-project` → 我的 → 便携迁移 → “导出同步包”；生成 `nf-sync-sb_572cc975e61a17db60a0.zip`（2038 B，含 2 objects + sync/manifest）。
 - 首次 CLI 校验失败：Android 项目 id `demo-project` 不匹配同步 schema 的 `^p_...`；已把 `nf-sync-state/bundle/conflict` 的 project_id 放宽为 `^(p_...|[a-z][a-z0-9-]{1,63})$`，CLI 重新校验通过。

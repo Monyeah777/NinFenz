@@ -4,10 +4,10 @@
 |---|---|
 | 命令 | `cd app/android && ./gradlew :app:testDebugUnitTest` |
 | 结果 | BUILD SUCCESSFUL（1m12s） |
-| 测试类 | 519 |
-| 用例 | **2030** |
+| 测试类 | 520 |
+| 用例 | **2031** |
 | 失败/错误 | **0** |
-| 跳过 | 2 |
+| 跳过 | 3 |
 | 报告 | `app/android/app/build/reports/tests/testDebugUnitTest/`、Paparazzi `.../paparazzi/debug/index.html` |
 
 ## 口径

@@ -2434,6 +2434,10 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="sync_export_failed">Sync bundle export failed</string>
     <string name="sync_export_done">Exported %1$s · %2$d objects</string>
     <string name="sync_export_action">Export sync bundle</string>
+    <string name="sync_import">Import sync bundle</string>
+    <string name="sync_imported">Imported %1$d objects</string>
+    <string name="sync_import_conflicts">%1$d conflicts; nothing was written</string>
+    <string name="sync_import_failed">Sync bundle import failed</string>
     <string name="search_kind_draft">Draft</string>
     <string name="search_kind_asset">Asset</string>
     <string name="search_kind_product">Product</string>
