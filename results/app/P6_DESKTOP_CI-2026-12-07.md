@@ -24,6 +24,7 @@
 1. Windows Authenticode 证书 secret；签名步骤。
 2. Apple Developer ID/notarytool/staple secret；公证步骤。
 3. 产物哈希/校验和与 release notes。
+4. 签名/公证步骤见 `app/docs/RELEASE_SIGNING.md`；证书/密钥未提供前保持 `OPEN`。
 
 ## 4. 实跑记录（2026-12-07）
 
