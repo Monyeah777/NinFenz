@@ -1,6 +1,7 @@
 package dev.ninfenz.studio.core
 
 import com.sun.jna.Library
+import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +20,7 @@ class CoreBridgeJna : CoreBridge {
 
     private interface NativeLib : Library {
         fun nf_app_core_abi_version(): Pointer?
-        fun nf_app_core_call(reqJson: String): Pointer?
+        fun nf_app_core_call(reqJson: Pointer?): Pointer?
         fun nf_app_core_free(ptr: Pointer?)
     }
 
@@ -66,8 +67,12 @@ class CoreBridgeJna : CoreBridge {
             put("op", op)
             put("in", payload)
         }.toString()
+        val requestBytes = request.toByteArray(Charsets.UTF_8)
+        val requestMemory = Memory((requestBytes.size + 1).toLong())
+        requestMemory.write(0, requestBytes, 0, requestBytes.size)
+        requestMemory.setByte(requestBytes.size.toLong(), 0)
         val handle: Pointer = try {
-            native.nf_app_core_call(request)
+            native.nf_app_core_call(requestMemory)
         } catch (t: Throwable) {
             return@withContext CoreResponse.failure("NF-E-005", "核心调用失败（JNA）：" + (t.message ?: t.javaClass.simpleName),
                 "确认 DLL 与 JDK 位数一致（x64），查看 stderr 日志", 4)

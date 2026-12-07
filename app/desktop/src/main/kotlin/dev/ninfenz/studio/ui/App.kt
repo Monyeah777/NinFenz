@@ -21,6 +21,7 @@ import dev.ninfenz.studio.ui.screens.AgentScreen
 import dev.ninfenz.studio.ui.screens.AuthorScreen
 import dev.ninfenz.studio.ui.screens.PackManagerScreen
 import dev.ninfenz.studio.ui.screens.PrintScreen
+import dev.ninfenz.studio.ui.screens.ProduceScreen
 import dev.ninfenz.studio.ui.screens.ProjectManagerScreen
 import dev.ninfenz.studio.ui.screens.ReviewScreen
 import dev.ninfenz.studio.ui.screens.TuiTerminalScreen
@@ -28,6 +29,7 @@ import dev.ninfenz.studio.ui.screens.ValidationPanelScreen
 
 enum class StudioScreen(val title: String) {
     PROJECTS("项目"),
+    PRODUCE("生产"),
     AUTHOR("作者"),
     PACKS("Pack"),
     REVIEW("评审"),
@@ -55,6 +57,7 @@ fun NfStudioApp() {
             Text("NF Studio · " + screen.title, style = MaterialTheme.typography.headlineSmall)
             when (screen) {
                 StudioScreen.PROJECTS -> ProjectManagerScreen()
+                StudioScreen.PRODUCE -> ProduceScreen()
                 StudioScreen.AUTHOR -> AuthorScreen()
                 StudioScreen.PACKS -> PackManagerScreen()
                 StudioScreen.REVIEW -> ReviewScreen()
