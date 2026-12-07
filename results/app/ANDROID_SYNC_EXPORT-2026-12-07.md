@@ -15,6 +15,7 @@
 - Android 导出 zip 是 `nf-sync-bundle` 标准布局；CLI `nf sync import` 可校验；桌面 UI 尚未接 zip 读取。
 - 已在 `nf-api36` 模拟器点按：QUICK 建项目 `demo-project` → 我的 → 便携迁移 → “导出同步包”；生成 `nf-sync-sb_572cc975e61a17db60a0.zip`（2038 B，含 2 objects + sync/manifest）。
 - 首次 CLI 校验失败：Android 项目 id `demo-project` 不匹配同步 schema 的 `^p_...`；已把 `nf-sync-state/bundle/conflict` 的 project_id 放宽为 `^(p_...|[a-z][a-z0-9-]{1,63})$`，CLI 重新校验通过。
+- 桌面已用该实际 zip 做真实 FFI 导入测试：`app/fixtures/sync/android-export-2026-12-07.zip` → `demo-project.nfproject.json` + draft 写出。
 - 仍不是完整双端往返：Android 导入/合并/冲突写回未接。
 
 ## 下一步

@@ -162,4 +162,18 @@ class SyncServiceTest {
         assertTrue(File(target, "drafts/d1.json").isFile)
     }
 
+    @Test
+    fun importsRealAndroidExportFixture() = runBlocking {
+        assumeTrue("nf_app_core.dll 不在场，跳过", CoreBridgeJna.locateDll() != null)
+        val repo = java.nio.file.Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize()
+        val zip = repo.resolve("../fixtures/sync/android-export-2026-12-07.zip").normalize().toFile()
+        assumeTrue("android sync fixture 不在场，跳过", zip.isFile)
+        val service = SyncService(CoreBridgeJna())
+        assertTrue("fixture 应可校验", service.inspect(zip).ok)
+        val target = Files.createTempDirectory("nf-android-import-").toFile()
+        val imported = service.importBundle(zip, target)
+        assertTrue(imported.error?.message ?: "android zip import failed", imported.ok)
+        assertTrue(File(target, "demo-project.nfproject.json").isFile)
+    }
+
 }
