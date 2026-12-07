@@ -338,9 +338,7 @@
       "always_run": false,
       "reads": [
         "docs/quickstart.md",
-        "engine/dotnet/**/obj",
         "engine/rust/.gitignore",
-        "engine/rust/target",
         "scripts/nf",
         "scripts/nf.py",
         "scripts/quickstart_check.sh",

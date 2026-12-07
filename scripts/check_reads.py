@@ -62,6 +62,10 @@ def _clean(token: str) -> str:
 
 def _resolvable(tok: str) -> bool:
     """能落到真实文件/目录才算读面（glob 至少命中一个）。"""
+    # 构建产物不是读面依赖；干净检出时这些目录不存在，不能让它们进 golden。
+    bare = tok.rstrip("/")
+    if bare.endswith(("/obj", "/target", "/bin", "/node_modules", "/.gradle", "/build")):
+        return False
     if any(ch in tok for ch in "*?[]"):
         return any(ROOT.glob(tok))
     return (ROOT / tok).exists()
