@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "91f0edfef0b785e72b1e6ca9448a738d47d3b557648a2044c3d420cf12b3882f",
+  "source_sha256": "15916d1170cc3ea2942f7c301bbce489633c77a19b1a309c8c2c74d6d1dc9ba8",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1141,14 +1141,18 @@
   "cli_only": [
     "ccos-build-task",
     "edit-append",
-    "edit-replay"
+    "edit-replay",
+    "sync-apply",
+    "sync-export",
+    "sync-merge",
+    "sync-status"
   ],
   "summary": {
     "total_ops": 131,
     "app_facing": 64,
     "engine_only": 67,
     "desktop_static": 7,
-    "cli_static": 30,
-    "unknown_documented": 20
+    "cli_static": 34,
+    "unknown_documented": 16
   }
 }

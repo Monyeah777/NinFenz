@@ -8,7 +8,7 @@
     "doc": "app/docs/CLI.md §3"
   },
   "count": 131,
-  "documented_count": 111,
+  "documented_count": 115,
   "undocumented": [
     "ai-plan",
     "ai-run-verify",
@@ -25,11 +25,7 @@
     "source-add",
     "source-chain-build",
     "source-chain-verify",
-    "source-verify",
-    "sync-apply",
-    "sync-export",
-    "sync-merge",
-    "sync-status"
+    "source-verify"
   ],
   "side_effects": {
     "none": 87,
@@ -2047,11 +2043,13 @@
     },
     {
       "name": "sync-apply",
-      "documented": false,
-      "request_fields": [],
-      "request": "",
-      "result": "",
-      "exit": "",
+      "documented": true,
+      "request_fields": [
+        "project_id"
+      ],
+      "request": "`project_id`, `base[]`, `local[]`, `remote[]`, `resolutions[]`",
+      "result": "`nf-sync-apply/1`（objects + 未解决 conflicts + applied）",
+      "exit": "未知 resolution/对象不存在 → 2",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -2061,11 +2059,17 @@
     },
     {
       "name": "sync-export",
-      "documented": false,
-      "request_fields": [],
-      "request": "",
-      "result": "",
-      "exit": "",
+      "documented": true,
+      "request_fields": [
+        "project_id",
+        "device_id",
+        "created_at",
+        "base_digest",
+        "state"
+      ],
+      "request": "`project_id`, `device_id`, `created_at`, `base_digest?`, `state?`, `objects[]`, `tombstones[]?`",
+      "result": "`nf-sync-bundle/1`（按 state 过滤；bundle_id/manifest_sha256 确定性）",
+      "exit": "缺字段/未知 kind/digest → 2；无写盘",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -2075,11 +2079,13 @@
     },
     {
       "name": "sync-merge",
-      "documented": false,
-      "request_fields": [],
-      "request": "",
-      "result": "",
-      "exit": "",
+      "documented": true,
+      "request_fields": [
+        "project_id"
+      ],
+      "request": "`project_id`, `base[]`, `local[]`, `remote[]`",
+      "result": "`nf-sync-merge/1`（objects + conflicts；草稿块级合并）",
+      "exit": "未知 kind/digest/重复对象 → 2；同块冲突 exit 0 + ok=false",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -2089,11 +2095,13 @@
     },
     {
       "name": "sync-status",
-      "documented": false,
-      "request_fields": [],
-      "request": "",
-      "result": "",
-      "exit": "",
+      "documented": true,
+      "request_fields": [
+        "state"
+      ],
+      "request": "`state?`: nf-sync-state/1, `objects[]`: `{kind,id,digest,deleted?}`",
+      "result": "`nf-sync-status/1`（added/changed/removed + counts）",
+      "exit": "未知 kind/digest/重复对象 → 2（NF-E-003）",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -2245,5 +2253,5 @@
       ]
     }
   ],
-  "digest": "3264330354a678c8fb630f1e78f22a834762b694e01de7225c162e9cf706fa03"
+  "digest": "976c1c279154b559cb8734a657e80aa2848a0bbfd403fa55c26ce4519b6e3067"
 }

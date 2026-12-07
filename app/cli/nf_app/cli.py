@@ -29,6 +29,7 @@ from .commands import (
     quick_cmd,
     selftest_cmd,
     share_cmd,
+    sync_cmd,
 )
 from .commands.common import STATE_ORDER, json_pretty
 from .errors import AppError, ok_envelope
@@ -223,6 +224,35 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--project")
     p.add_argument("--task", help="给定时校验 task_digest 回钉")
     p.add_argument("--force", action="store_true", help="已审过再改判")
+
+    # ---------------------------------------------------------------- sync
+    sync = sub.add_parser("sync", help="同步包：status/export/import/merge/resolve（v1 显式包，无云）")
+    _add_json_flag(sync)
+    sync_sub = sync.add_subparsers(dest="sync_cmd", required=True, parser_class=NfParser)
+    p = leaf(sync_sub, "status", "比较 sync-state 与当前对象", sync_cmd.cmd_sync_status)
+    p.add_argument("--state", required=True, help="nf-sync-state/1")
+    p.add_argument("--objects", required=True, help="对象数组 JSON（或含 objects 的对象）")
+    p.add_argument("--out")
+    p = leaf(sync_sub, "export", "生成同步包目录或 zip", sync_cmd.cmd_sync_export)
+    p.add_argument("--input", required=True, help="sync-export 请求 JSON（project_id/device_id/created_at/objects/state?）")
+    p.add_argument("--out", required=True, help="输出目录；--zip 时为 .zip 路径（不得已存在）")
+    p.add_argument("--zip", action="store_true")
+    p = leaf(sync_sub, "import", "校验同步包（目录或 zip），输出 bundle", sync_cmd.cmd_sync_import)
+    p.add_argument("bundle", help="同步包目录或 zip")
+    p.add_argument("--out")
+    p = leaf(sync_sub, "merge", "三路合并（base/local/remote）", sync_cmd.cmd_sync_merge)
+    p.add_argument("--project-id", required=True)
+    p.add_argument("--base", required=True)
+    p.add_argument("--local", required=True)
+    p.add_argument("--remote", required=True)
+    p.add_argument("--out")
+    p = leaf(sync_sub, "resolve", "应用冲突选择（local/remote/merge）", sync_cmd.cmd_sync_resolve)
+    p.add_argument("--project-id", required=True)
+    p.add_argument("--base", required=True)
+    p.add_argument("--local", required=True)
+    p.add_argument("--remote", required=True)
+    p.add_argument("--choose", action="append", default=[], help="kind:id=local|remote|merge，可重复")
+    p.add_argument("--out")
 
     # ---------------------------------------------------------------- cap
     cap = sub.add_parser("cap", help="能力注册表与会话授权判定（D3）；不含隐式默认授权")

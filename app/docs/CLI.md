@@ -126,6 +126,10 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `report-fidelity` / `report-a11y` | `sdir` | `nf-report/1` | blocker → 1 |
 | `extension-list/verify/apply` | `dir` / `manifest,strict?` | `nf-extension-list/1` / report | 非法/未签名 strict → 1 |
 | `preset-list` / `preset-apply` | `presets?` / `preset,prefs?` | `nf-preset-list/1` / apply | 预设非法 → 1 |
+| `sync-status` | `state?`: nf-sync-state/1, `objects[]`: `{kind,id,digest,deleted?}` | `nf-sync-status/1`（added/changed/removed + counts） | 未知 kind/digest/重复对象 → 2（NF-E-003） |
+| `sync-export` | `project_id`, `device_id`, `created_at`, `base_digest?`, `state?`, `objects[]`, `tombstones[]?` | `nf-sync-bundle/1`（按 state 过滤；bundle_id/manifest_sha256 确定性） | 缺字段/未知 kind/digest → 2；无写盘 |
+| `sync-merge` | `project_id`, `base[]`, `local[]`, `remote[]` | `nf-sync-merge/1`（objects + conflicts；草稿块级合并） | 未知 kind/digest/重复对象 → 2；同块冲突 exit 0 + ok=false |
+| `sync-apply` | `project_id`, `base[]`, `local[]`, `remote[]`, `resolutions[]` | `nf-sync-apply/1`（objects + 未解决 conflicts + applied） | 未知 resolution/对象不存在 → 2 |
 | `portable-export/import/exit` | `created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?` | `nf-portable/1` | 清单/冲突 → 1 |
 | `sdir-export` / `sdir-load` | `sdir` | `nf-sdir/1` JSON | 非法 → 1 |
 
