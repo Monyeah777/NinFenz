@@ -83,6 +83,16 @@ jobs:
         working-directory: app/desktop
         run: ./gradlew packageDmg --no-daemon --console=plain
 
+      - name: release gate (unsigned RC)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python app/scripts/release_artifacts.py --msi app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi --out ci-release.json
+          else
+            python app/scripts/release_artifacts.py --dmg app/desktop/build/compose/binaries/main/dmg/NFStudio-1.0.0.dmg --out ci-release.json
+          fi
+          python app/scripts/release_gate.py --manifest ci-release.json --allow-unsigned
+
       - name: upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -91,5 +101,6 @@ jobs:
           path: |
             app/desktop/build/compose/binaries/main/msi/*.msi
             app/desktop/build/compose/binaries/main/dmg/*.dmg
+            ci-release.json
           if-no-files-found: warn
           retention-days: 7
