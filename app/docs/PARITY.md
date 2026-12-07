@@ -25,7 +25,7 @@
 | 项目新建/状态/评审写回 | yes | yes（nf-project/1） | partial | yes |
 | Pack 安装/校验/列表 | yes | yes | partial | yes |
 | 批量/系列 | partial（批量） | yes（批量 + series-plan） | partial | no |
-| 同步包导出/导入/冲突 | partial（导出 + 无冲突导入 + 整包 local/remote；无逐对象 diff） | yes（目录 bundle；冲突策略/墓碑） | partial（同代码，未运行） | yes |
+| 同步包导出/导入/冲突 | partial（导出 + 导入 + 整包/逐对象 local/remote；无三栏 diff） | yes（目录 bundle；冲突策略/墓碑） | partial（同代码，未运行） | yes |
 | 许可/Pro 授权 | yes（离线码） | no | no | core verify |
 | 签名/公证 | 未签名 | 未签名 | 未签名/未公证 | — |
 

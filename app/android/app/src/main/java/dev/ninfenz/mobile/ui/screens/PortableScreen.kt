@@ -67,6 +67,8 @@ fun PortableScreen(
     var overwrite by remember { mutableStateOf(false) }
     var syncMessage by remember { mutableStateOf<String?>(null) }
     var pendingSyncZip by remember { mutableStateOf<File?>(null) }
+    var syncConflictItems by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var syncChoices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -110,6 +112,8 @@ fun PortableScreen(
                 else -> context.getString(R.string.sync_imported, result.imported)
             }
             pendingSyncZip = if (result != null && result.conflicts > 0) target else null
+            syncConflictItems = result?.conflictItems ?: emptyList()
+            syncChoices = emptyMap()
             busy = false
         }
     }
@@ -223,6 +227,34 @@ fun PortableScreen(
                         }
                     ) { Text(stringResource(R.string.sync_use_remote)) }
                 }
+            }
+            if (syncConflictItems.isNotEmpty()) {
+                for ((kind, id) in syncConflictItems) {
+                    val key = "$kind:$id"
+                    Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                        Text(key, modifier = Modifier.weight(1f), style = NfType.meta)
+                        TextButton(onClick = { syncChoices = syncChoices + (key to "local") }) {
+                            Text((if (syncChoices[key] == "local") "● " else "") + stringResource(R.string.sync_keep_local))
+                        }
+                        TextButton(onClick = { syncChoices = syncChoices + (key to "remote") }) {
+                            Text((if (syncChoices[key] == "remote") "● " else "") + stringResource(R.string.sync_use_remote))
+                        }
+                    }
+                }
+                Button(
+                    enabled = !busy && syncChoices.size == syncConflictItems.size,
+                    onClick = {
+                        val zip = pendingSyncZip ?: return@Button
+                        scope.launch {
+                            busy = true
+                            val (result, failed) = SyncImportService(filesDir).import(zip, choices = syncChoices)
+                            syncMessage = failed ?: context.getString(R.string.sync_imported, result?.imported ?: 0)
+                            pendingSyncZip = null
+                            syncConflictItems = emptyList()
+                            busy = false
+                        }
+                    }
+                ) { Text(stringResource(R.string.sync_apply_choices)) }
             }
             syncMessage?.let { Notice(it, Tone.INFO) }
         }

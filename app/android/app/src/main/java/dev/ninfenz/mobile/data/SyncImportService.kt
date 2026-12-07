@@ -31,7 +31,11 @@ class SyncImportService(
     private val filesDir: File,
     private val bridge: CoreBridge = Core.bridge,
 ) {
-    suspend fun import(zip: File, resolution: String? = null): Pair<SyncImportResult?, String?> {
+    suspend fun import(
+        zip: File,
+        resolution: String? = null,
+        choices: Map<String, String> = emptyMap()
+    ): Pair<SyncImportResult?, String?> {
         if (!zip.isFile) return null to "同步包不存在"
         val bundle: JsonObject
         val objects: List<JsonObject>
@@ -88,14 +92,17 @@ class SyncImportService(
         }
         val bundleId = bundle["bundle_id"]?.jsonPrimitive?.content
         if (effective["ok"]?.jsonPrimitive?.content != "true" || conflictItems.isNotEmpty()) {
-            if (resolution !in setOf("local", "remote") || conflictItems.isEmpty()) {
+            val selected = conflictItems.map { (kind, id) ->
+                Triple(kind, id, choices["$kind:$id"] ?: resolution)
+            }
+            if (selected.any { it.third !in setOf("local", "remote") } || selected.isEmpty()) {
                 return SyncImportResult(0, conflictItems.size, bundleId, conflictItems) to null
             }
-            val resolutions = conflictItems.map { (kind, id) ->
+            val resolutions = selected.map { (kind, id, choice) ->
                 buildJsonObject {
                     put("object_kind", kind)
                     put("object_id", id)
-                    put("resolution", if (resolution == "local") "keep_local" else "keep_remote")
+                    put("resolution", if (choice == "local") "keep_local" else "keep_remote")
                 }
             }
             val applied = bridge.call("sync-apply", buildJsonObject {

@@ -14,8 +14,8 @@
 - `SyncImportService`：读 zip → core `sync-merge`（base 空 + 本地）→ 无冲突才写 `projects/`、`drafts/<id>/draft.json`、`assets/`；冲突只报数，不覆盖。
 - PortableScreen 增加“导入同步包”SAF 选择器。
 - 夹具测试：直接导入桌面夹具 `android-export-2026-12-07.zip`，写出 `demo-project.nfproject.json`。
-- 冲突 UI：无选择时只报数；可选“冲突保留本地/冲突用远端覆盖”（整包策略），调 core sync-apply 后再写。
-- 仍未做逐对象冲突选择；Android↔桌面完整往返尚未真机双端验证。
+- 冲突 UI：无选择时只报数；支持整包 local/remote，也支持逐对象 `kind:id -> local/remote` 后再调 core sync-apply 写回。
+- 仍未做 base/local/remote 三栏 diff；Android↔桌面完整往返尚未真机双端验证。
 
 ## 边界
 

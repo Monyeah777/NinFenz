@@ -71,8 +71,8 @@ class SyncImportServiceTest {
         val (noChoice, _) = service.import(fixture)
         assertTrue(noChoice!!.conflicts == 1)
         assertTrue(!File(filesDir, "projects/demo-project.nfproject.json").exists())
-        val (remote, error) = service.import(fixture, "remote")
-        assertTrue(error ?: "remote resolution failed", remote != null)
+        val (remote, error) = service.import(fixture, choices = mapOf("project:demo-project" to "remote"))
+        assertTrue(error ?: "per-object resolution failed", remote != null)
         assertTrue(remote!!.imported > 0)
         assertTrue(File(filesDir, "projects/demo-project.nfproject.json").isFile)
     }
