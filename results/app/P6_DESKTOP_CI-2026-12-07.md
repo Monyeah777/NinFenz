@@ -6,7 +6,7 @@
 
 `.github/workflows/app-desktop.yml`：
 
-- matrix：`windows-latest`、`macos-14`；
+- matrix：`windows-latest`、`macos-latest`；
 - Rust core 构建（macOS 显式 aarch64-apple-darwin）；
 - JDK 21 + Gradle `test`；
 - Windows `packageMsi`、macOS `packageDmg`；
@@ -17,7 +17,7 @@
 - 不签名、不公证；`NotSigned` 仍是当前状态。
 - macOS 只 arm64；Intel 不做。
 - 工作流改动需 push 后在 GitHub Actions 实跑；本机 Windows 只做 YAML 解析与本地构建。
-- 本地：`./app/desktop/gradlew test packageMsi` 通过；33 tests。
+- 本地：`./app/desktop/gradlew test packageMsi` 通过；40 tests。
 
 ## 3. 下一步
 
@@ -40,4 +40,8 @@
 - 第二次运行：Windows **5m22s 通过**，macOS **通过**；工件：
   - `NFStudio-0.1.0.msi` 67,666,433 B（Windows）
   - `NFStudio-1.0.0.dmg` 76,458,967 B（macOS arm64）
+- **最新（shared/allowlist 后）**：run `47786005256` Windows/macOS 均通过；工件：
+  - `NFStudio-0.1.0.msi` 67,769,008 B，sha256 `92c36dd9…86b`
+  - `NFStudio-1.0.0.dmg` 76,667,493 B，sha256 `7dc855c0…1a81`
 - 哈希见 `results/app/CI_ARTIFACTS-2026-12-07.json`；两者均未签名/未公证。
+- `app-ci` run `47788261980`：python-app/rust-core/app-gates 通过；android-jvm 首次因 Paparazzi Maven 工件网络拉取失败（98 classMethod）， rerun 后 **success**。该失败是环境网络，不是断言失败。
