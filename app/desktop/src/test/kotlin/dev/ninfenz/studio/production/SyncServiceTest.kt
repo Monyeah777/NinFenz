@@ -52,6 +52,18 @@ class SyncServiceTest {
         assertTrue("同 id 两边不同应冲突", J.optBool(conflicted.resultObject()!!, "ok") == false)
         assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("local change"))
 
+        val remoteWins = service.importBundle(out, target, "remote")
+        assertTrue(remoteWins.error?.message ?: "remote resolution failed", remoteWins.ok)
+        assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("source"))
+
+        File(target, "drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"local only"}]}""",
+            Charsets.UTF_8
+        )
+        val localWins = service.importBundle(out, target, "local")
+        assertTrue(localWins.error?.message ?: "local resolution failed", localWins.ok)
+        assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("local only"))
+
         val objectFile = File(out, "objects").listFiles()!!.first()
         objectFile.writeText("tampered", Charsets.UTF_8)
         assertTrue(!service.inspect(out).ok)

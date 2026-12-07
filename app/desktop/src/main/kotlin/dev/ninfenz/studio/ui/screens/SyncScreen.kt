@@ -39,6 +39,7 @@ fun SyncScreen() {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<CoreError?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var conflictCount by remember { mutableStateOf(0) }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -115,10 +116,11 @@ fun SyncScreen() {
                         val merge = result?.get("merge") as? kotlinx.serialization.json.JsonObject
                         val ok = merge?.let { dev.ninfenz.studio.core.J.optBool(it, "ok") } ?: false
                         val conflicts = merge?.let { (it["conflicts"] as? kotlinx.serialization.json.JsonArray)?.size } ?: 0
+                        conflictCount = conflicts
                         message = when {
                             response.error != null -> response.error!!.message
                             ok -> "合并完成并写回：" + target.absolutePath
-                            else -> "检测到 $conflicts 个冲突，未写回；冲突选择 UI 待接。"
+                            else -> "检测到 $conflicts 个冲突，未写回；选择整包策略。"
                         }
                         if (response.error != null) error = response.error
                     } finally {
@@ -126,7 +128,51 @@ fun SyncScreen() {
                     }
                 }
             }) { Text(if (busy) "处理中…" else "合并并写回（无冲突时）") }
-            Notice("同 id 两边都改会产生冲突；当前只显示数量、不覆盖本地。冲突选择/三方合并 UI 下一批。")
+            if (conflictCount > 0) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(enabled = !busy, onClick = {
+                        val bundle = bundleDir?.let(::File) ?: return@Button
+                        val target = targetDir?.let(::File) ?: return@Button
+                        scope.launch {
+                            busy = true
+                            error = null
+                            try {
+                                val response = service.importBundle(bundle, target, "local")
+                                if (response.ok) {
+                                    message = "已按“保留本地”解决冲突并写回"
+                                    conflictCount = 0
+                                } else {
+                                    error = response.error
+                                }
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    }) { Text("冲突全部保留本地") }
+                    OutlinedButton(enabled = !busy, onClick = {
+                        val bundle = bundleDir?.let(::File) ?: return@OutlinedButton
+                        val target = targetDir?.let(::File) ?: return@OutlinedButton
+                        scope.launch {
+                            busy = true
+                            error = null
+                            try {
+                                val response = service.importBundle(bundle, target, "remote")
+                                if (response.ok) {
+                                    message = "已按“远端覆盖”解决冲突并写回"
+                                    conflictCount = 0
+                                } else {
+                                    error = response.error
+                                }
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    }) { Text("冲突全部用远端") }
+                }
+                Notice("整包策略只用于当前冲突；逐对象选择/三方合并 UI 下一批。")
+            } else {
+                Notice("同 id 两边都改会产生冲突；无冲突时自动写回。")
+            }
         }
 
         error?.let { ErrorCard(it) }

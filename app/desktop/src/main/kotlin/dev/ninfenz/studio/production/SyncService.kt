@@ -146,7 +146,7 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
      * 导入/合并：bundle 作为 remote，目标目录作为 local；无冲突才写回。
      * 冲突时返回核心 sync-merge 结果（ok=false），不落盘。
      */
-    suspend fun importBundle(bundleDir: File, targetDir: File): CoreResponse {
+    suspend fun importBundle(bundleDir: File, targetDir: File, resolution: String? = null): CoreResponse {
         val sync = File(bundleDir, "sync.json")
         if (!sync.isFile) return CoreResponse.failure("NF-E-002", "同步包缺 sync.json", "重新导出", 2)
         val bundle = runCatching { J.parseObject(sync.readText(Charsets.UTF_8), "nf-sync-bundle") }.getOrNull()
@@ -184,15 +184,37 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         if (!merged.ok) return merged
         val result = merged.resultObject()
             ?: return CoreResponse.failure("NF-E-002", "sync-merge 未返回对象", "检查核心版本", 4)
-        if (J.optBool(result, "ok") != true) return merged
-        val objects = J.optArray(result, "objects")
+        var effective = result
+        if (J.optBool(result, "ok") != true) {
+            if (resolution !in setOf("local", "remote")) return merged
+            val resolutions = J.optArray(result, "conflicts").mapNotNull { row ->
+                val conflict = row as? JsonObject ?: return@mapNotNull null
+                buildJsonObject {
+                    put("object_kind", J.optString(conflict, "object_kind") ?: return@mapNotNull null)
+                    put("object_id", J.optString(conflict, "object_id") ?: return@mapNotNull null)
+                    put("resolution", if (resolution == "local") "keep_local" else "keep_remote")
+                }
+            }
+            val applied = bridge.call("sync-apply", buildJsonObject {
+                put("project_id", projectId)
+                put("base", JsonArray(emptyList()))
+                put("local", JsonArray(local.first))
+                put("remote", JsonArray(remoteObjects))
+                put("resolutions", JsonArray(resolutions))
+            })
+            if (!applied.ok) return applied
+            effective = applied.resultObject()
+                ?: return CoreResponse.failure("NF-E-002", "sync-apply 未返回对象", "检查核心版本", 4)
+            if (J.optBool(effective, "ok") != true) return applied
+        }
+        val objects = J.optArray(effective, "objects")
         val sources = remoteSources + local.second
         return try {
             applyMerged(targetDir, objects, sources)
             CoreResponse.ok(buildJsonObject {
                 put("path", targetDir.absolutePath)
                 put("objects", objects.size)
-                put("merge", result)
+                put("merge", effective)
             })
         } catch (e: Exception) {
             CoreResponse.failure("NF-E-004", "写回失败：" + (e.message ?: "unknown"), "检查目录权限", 2)
