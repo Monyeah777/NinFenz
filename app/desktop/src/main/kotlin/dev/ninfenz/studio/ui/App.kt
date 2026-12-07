@@ -22,6 +22,7 @@ import dev.ninfenz.studio.ui.screens.BatchScreen
 import dev.ninfenz.studio.ui.screens.AuthorScreen
 import dev.ninfenz.studio.ui.screens.PackManagerScreen
 import dev.ninfenz.studio.ui.screens.PrintScreen
+import dev.ninfenz.studio.ui.screens.SettingsScreen
 import dev.ninfenz.studio.ui.screens.SyncScreen
 import dev.ninfenz.studio.ui.screens.ProduceScreen
 import dev.ninfenz.studio.ui.screens.ProjectManagerScreen
@@ -40,7 +41,8 @@ enum class StudioScreen(val title: String) {
     VALIDATION("校验"),
     TUI("TUI"),
     AGENT("Agent"),
-    PRINT("打印")
+    PRINT("打印"),
+    SETTINGS("设置")
 }
 
 @Composable
@@ -71,6 +73,7 @@ fun NfStudioApp() {
                 StudioScreen.TUI -> TuiTerminalScreen()
                 StudioScreen.AGENT -> AgentScreen()
                 StudioScreen.PRINT -> PrintScreen()
+                StudioScreen.SETTINGS -> SettingsScreen()
             }
         }
     }

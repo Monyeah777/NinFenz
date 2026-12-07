@@ -1,0 +1,68 @@
+package dev.ninfenz.studio.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.studio.core.Core
+import dev.ninfenz.studio.ui.KeyValue
+import dev.ninfenz.studio.ui.Notice
+import dev.ninfenz.studio.ui.Section
+import java.awt.Desktop
+import java.io.File
+
+@Composable
+fun SettingsScreen() {
+    var diagnostic by remember { mutableStateOf(Core.bridge.loadDiagnostic()) }
+    val home = File(System.getProperty("user.home"), "NFStudio")
+    val projects = File(home, "projects")
+    val packs = File(home, "packs")
+
+    fun open(file: File) {
+        runCatching { Desktop.getDesktop().open(file) }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Section("核心与版本") {
+            KeyValue("Studio", "0.1.0（P2 生产链）")
+            KeyValue("Core backend", Core.bridge.backendName)
+            KeyValue("Core ABI", Core.bridge.abiVersion() ?: "不可用")
+            diagnostic?.let { Notice(it) }
+            Button(onClick = { diagnostic = Core.bridge.loadDiagnostic() }) { Text("刷新诊断") }
+        }
+
+        Section("本地数据") {
+            KeyValue("Studio home", home.absolutePath)
+            KeyValue("Projects", projects.absolutePath)
+            KeyValue("Packs", packs.absolutePath)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { home.mkdirs(); open(home) }) { Text("打开数据目录") }
+                OutlinedButton(onClick = { packs.mkdirs(); open(packs) }) { Text("打开 Pack 目录") }
+            }
+            Notice("项目/草稿/同步状态均在本机；无账号、无遥测。")
+        }
+
+        Section("同步与授权") {
+            KeyValue("同步", "v1 显式包：导出/校验/导入/冲突策略；无后台服务")
+            KeyValue("授权", "桌面许可证 UI 未接（P2 余项）")
+            Text("桌面 MSI 未签名；macOS Dmg 未公证。发布签名是外部条件。", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
