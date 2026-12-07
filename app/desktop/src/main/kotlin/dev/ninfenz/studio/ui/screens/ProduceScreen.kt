@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.studio.core.CoreError
 import dev.ninfenz.studio.core.J
 import dev.ninfenz.studio.production.ProductionService
+import dev.ninfenz.studio.production.TemplateLibrary
 import dev.ninfenz.studio.ui.ErrorCard
 import dev.ninfenz.studio.ui.FileDialogs
 import dev.ninfenz.studio.ui.KeyValue
@@ -123,6 +124,20 @@ fun ProduceScreen() {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Section("0 · 模板") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (template in TemplateLibrary.builtin) {
+                    OutlinedButton(enabled = !busy, onClick = {
+                        title = template.title
+                        text = template.starter
+                        markdown = ""
+                        message = "已载入模板：" + template.title
+                    }) { Text(template.title) }
+                }
+            }
+            Notice("模板只是可编辑起点；正式结构仍由 Pack/Spec 与核心校验决定。")
+        }
+
         Section("1 · 输入") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(enabled = !busy, onClick = {
