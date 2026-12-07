@@ -53,8 +53,9 @@ python app/scripts/release_gate.py --manifest results/app/RELEASE_ARTIFACTS-2026
 - 第二次运行：Windows **5m22s 通过**，macOS **通过**；工件：
   - `NFStudio-0.1.0.msi` 67,666,433 B（Windows）
   - `NFStudio-1.0.0.dmg` 76,458,967 B（macOS arm64）
-- **最新（shared/allowlist 后）**：run `47786005256` Windows/macOS 均通过；工件：
-  - `NFStudio-0.1.0.msi` 67,769,008 B，sha256 `92c36dd9…86b`
-  - `NFStudio-1.0.0.dmg` 76,667,493 B，sha256 `7dc855c0…1a81`
+- **最新（shared/allowlist/授权后）**：run `47826801516` Windows/macOS 均通过；工件：
+  - `NFStudio-0.1.0.msi` 67,781,297 B，sha256 `720a4504…0144`
+  - `NFStudio-1.0.0.dmg` 76,582,134 B，sha256 `0171fa87…5e0f`
+- 最新 `app-ci` run `47827525011`：**success**（python-app 1597 passed、android-jvm、app-gates）。
 - 哈希见 `results/app/CI_ARTIFACTS-2026-12-07.json`；两者均未签名/未公证。
 - `app-ci` run `47788261980`：python-app/rust-core/app-gates 通过；android-jvm 首次因 Paparazzi Maven 工件网络拉取失败（98 classMethod）， rerun 后 **success**。该失败是环境网络，不是断言失败。
