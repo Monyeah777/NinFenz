@@ -58,5 +58,6 @@ python app/scripts/release_gate.py --manifest results/app/RELEASE_ARTIFACTS-2026
   - `NFStudio-1.0.0.dmg` 76,582,134 B，sha256 `0171fa87…5e0f`
 - 最新 `app-ci` run `47827525011`：**success**（python-app 1597 passed、android-jvm、app-gates）。
 - 工作流加 `release gate (unsigned RC)`：构建后生成 `ci-release.json`，跑 `release_gate --allow-unsigned`；run `47829677134` Windows/macOS **均 success**，门禁步骤通过。
+- **最新（授权持久化后）**：run `47831040196` Windows/macOS 均 success；工件 MSI 67,785,393 B、Dmg 76,625,408 B；`app-ci` 47831040215 success。
 - 哈希见 `results/app/CI_ARTIFACTS-2026-12-07.json`；两者均未签名/未公证。
 - `app-ci` run `47788261980`：python-app/rust-core/app-gates 通过；android-jvm 首次因 Paparazzi Maven 工件网络拉取失败（98 classMethod）， rerun 后 **success**。该失败是环境网络，不是断言失败。

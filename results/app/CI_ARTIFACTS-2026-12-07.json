@@ -4,17 +4,17 @@
     {
       "kind": "msi",
       "name": "NFStudio-0.1.0.msi",
-      "path": ".nf-logs/ci-artifacts-3/nf-studio-windows-latest/msi/NFStudio-0.1.0.msi",
-      "size": 67781297,
-      "sha256": "720a45040aa9c8009a3d6b22d1bee616907b7e5671a70b00798acd6371b40144",
+      "path": ".nf-logs/ci-artifacts-4/nf-studio-windows-latest/app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi",
+      "size": 67785393,
+      "sha256": "3767b2ddac8782f85dd0664370fc0bd6fe419a2630db92e13cc2ce7e5ebb343d",
       "signed": null
     },
     {
       "kind": "dmg",
       "name": "NFStudio-1.0.0.dmg",
-      "path": ".nf-logs/ci-artifacts-3/nf-studio-macos-latest/dmg/NFStudio-1.0.0.dmg",
-      "size": 76582134,
-      "sha256": "0171fa879d415d56aada253506cd41510b012bd4f4e44e84055b61cc4e0faecf",
+      "path": ".nf-logs/ci-artifacts-4/nf-studio-macos-latest/app/desktop/build/compose/binaries/main/dmg/NFStudio-1.0.0.dmg",
+      "size": 76625408,
+      "sha256": "a332b9124f5c52a07c1a281f3e719b83f91dcfcddd21768ca9610209470ca4f1",
       "signed": null
     }
   ]
