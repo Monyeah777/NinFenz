@@ -32,6 +32,7 @@
 - 产物含 `NFStudio/NFStudio.exe`；
 - 主 jar `nf-studio-*.jar` 内含 `native/nf_app_core.dll`（6,375,220 B）与 `CoreBridgeJna`，运行时解包到临时目录；
 - 没有做系统级安装；未签名状态不变。
+- 启动冒烟：从解包目录运行 `NFStudio.exe`，进程保持存活 8s 后手动结束（pid 18640）；未做 UI 断言，只证明 jpackage 解包可启动。
 
 ## 4. 实跑记录（2026-12-07）
 
