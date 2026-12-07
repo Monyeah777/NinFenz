@@ -176,4 +176,34 @@ class SyncServiceTest {
         assertTrue(File(target, "demo-project.nfproject.json").isFile)
     }
 
+    @Test
+    fun writesModifiedBundleForAndroidWhenRequested() = runBlocking {
+        val outPath = System.getenv("NF_SYNC_EXPORT_PATH") ?: return@runBlocking
+        assumeTrue("nf_app_core.dll 不在场，跳过", CoreBridgeJna.locateDll() != null)
+        val repo = java.nio.file.Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize()
+        val fixture = repo.resolve("../fixtures/sync/android-export-2026-12-07.zip").normalize().toFile()
+        assumeTrue("android fixture 不在场，跳过", fixture.isFile)
+        val service = SyncService(CoreBridgeJna())
+        val projectDir = Files.createTempDirectory("nf-desktop-roundtrip-").toFile()
+        val imported = service.importBundle(fixture, projectDir)
+        assertTrue(imported.error?.message ?: "fixture import failed", imported.ok)
+        val draftFile = projectDir.resolve("drafts").walkTopDown().first { it.isFile && it.extension == "json" }
+        val draft = kotlinx.serialization.json.Json.parseToJsonElement(draftFile.readText(Charsets.UTF_8)) as kotlinx.serialization.json.JsonObject
+        val blocks = (draft["blocks"] as? kotlinx.serialization.json.JsonArray)?.map { block ->
+            val obj = block as kotlinx.serialization.json.JsonObject
+            kotlinx.serialization.json.JsonObject(obj + mapOf("text" to kotlinx.serialization.json.JsonPrimitive("desktop edit")))
+        } ?: emptyList()
+        draftFile.writeText(
+            kotlinx.serialization.json.JsonObject(draft + mapOf("blocks" to kotlinx.serialization.json.JsonArray(blocks))).toString(),
+            Charsets.UTF_8
+        )
+        File(projectDir, "sync-state.json").delete()
+        File(projectDir, "sync-base.json").delete()
+        val out = File(outPath)
+        out.delete()
+        val exported = service.export(projectDir, out, zip = true)
+        assertTrue(exported.error?.message ?: "desktop export failed", exported.ok)
+        assertTrue("desktop export zip 应生成", out.isFile)
+    }
+
 }
