@@ -7,6 +7,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import dev.ninfenz.studio.model.Project
 import dev.ninfenz.studio.model.ProjectModel
 import dev.ninfenz.studio.model.ProjectStatus
 import dev.ninfenz.studio.production.ProjectCreator
+import dev.ninfenz.studio.production.ProjectEditor
 import dev.ninfenz.studio.ui.Field
 import dev.ninfenz.studio.ui.FileDialogs
 import dev.ninfenz.studio.ui.KeyValue
@@ -52,7 +54,33 @@ fun ProjectManagerScreen() {
     var error by remember { mutableStateOf<CoreError?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var reviewer by remember { mutableStateOf("") }
+    var reviewNote by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+
+    fun review(currentProject: Project, approve: Boolean) {
+        scope.launch {
+            busy = true
+            error = null
+            try {
+                val response = ProjectEditor().review(currentProject, approve, reviewer, reviewNote)
+                if (response.ok) {
+                    val path = currentProject.sourcePath ?: ""
+                    if (path.isNotBlank()) {
+                        val parsed = ProjectModel.parse(File(path).readText(Charsets.UTF_8), path)
+                        projects = projects.map { if (it.id == parsed.id) parsed else it }
+                        selected = parsed
+                    }
+                    message = (if (approve) "已通过评审" else "已驳回评审") + "（已写回）"
+                } else {
+                    error = response.error
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
+
 
     fun scan(dir: File) {
         error = null
@@ -214,6 +242,33 @@ fun ProjectManagerScreen() {
             if (!ProjectModel.reviewOk(current.review)) {
                 Notice("评审约束不满足：approved 必须 reviewer + note + subject_digest；rejected 必须 note。")
             }
+        }
+    }
+
+    Section("评审写回（project-validate 通过才落盘）") {
+        val currentProject = selected
+        if (currentProject == null) {
+            Text("先选一个项目。", style = MaterialTheme.typography.bodySmall)
+        } else {
+            OutlinedTextField(
+                value = reviewer,
+                onValueChange = { reviewer = it },
+                label = { Text("评审人") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+            OutlinedTextField(
+                value = reviewNote,
+                onValueChange = { reviewNote = it },
+                label = { Text("评审意见") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = false
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !busy, onClick = { review(currentProject, true) }) { Text("通过评审并写回") }
+                OutlinedButton(enabled = !busy, onClick = { review(currentProject, false) }) { Text("驳回并写回") }
+            }
+            Notice("通过会把状态推进到 reviewed；subject_digest = 评审前项目摘要；history 追加 review:approve/reject。")
         }
     }
 }
