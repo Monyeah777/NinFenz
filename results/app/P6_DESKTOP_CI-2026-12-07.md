@@ -24,3 +24,9 @@
 1. Windows Authenticode 证书 secret；签名步骤。
 2. Apple Developer ID/notarytool/staple secret；公证步骤。
 3. 产物哈希/校验和与 release notes。
+
+## 4. 实跑记录（2026-12-07）
+
+- Windows `desktop-windows-latest`：**通过**（6m17s；core 构建、desktop tests、packageMsi、上传工件）。
+- macOS `desktop-macos-14`：启动即失败，日志 `The configuration 'macos-14-arm64-us-default' is not supported`；已把矩阵改为 `macos-latest` 重跑。
+- 结论：Windows CI 构建链已实跑通过；macOS 仍需确认 runner 标签/架构，未产出 Dmg。
