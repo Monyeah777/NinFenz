@@ -29,12 +29,14 @@ import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.PortableExport
 import dev.ninfenz.mobile.data.PortablePreview
 import dev.ninfenz.mobile.data.PortableTransfer
+import dev.ninfenz.mobile.data.SyncExportService
 import dev.ninfenz.mobile.data.UriIo
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.NfScaffold
 import dev.ninfenz.mobile.ui.components.Notice
 import dev.ninfenz.mobile.ui.components.Tone
 import dev.ninfenz.mobile.ui.design.NfType
+import dev.ninfenz.mobile.share.ShareExporter
 import dev.ninfenz.mobile.ui.theme.NfSpacing
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +63,7 @@ fun PortableScreen(
     var pendingZip by remember { mutableStateOf<File?>(null) }
     var preview by remember { mutableStateOf<PortablePreview?>(null) }
     var overwrite by remember { mutableStateOf(false) }
+    var syncMessage by remember { mutableStateOf<String?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -130,6 +133,38 @@ fun PortableScreen(
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream")) }
             ) { Text(stringResource(R.string.portable_import)) }
+
+            Text("同步包 v1（项目 + 草稿 + 素材）", style = NfType.sectionTitle)
+            Text("导出标准 nf-sync-bundle zip；导入/冲突写回在桌面端完成。", style = NfType.meta)
+            Button(
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                onClick = {
+                    scope.launch {
+                        busy = true
+                        syncMessage = null
+                        val project = ops.projectFiles().firstOrNull()
+                        if (project == null) {
+                            syncMessage = "没有可导出的项目"
+                            busy = false
+                            return@launch
+                        }
+                        val (result, failed) = SyncExportService(filesDir).export(project, ShareExporter.sharedDir(context))
+                        if (result == null) {
+                            syncMessage = failed ?: "同步包导出失败"
+                        } else {
+                            syncMessage = "已导出 " + result.file.name + " · " + result.objects + " 个对象"
+                            ShareExporter.launchChooser(
+                                context,
+                                ShareExporter.shareFileIntent(context, result.file, "application/zip", "NF sync bundle"),
+                                "导出同步包"
+                            )
+                        }
+                        busy = false
+                    }
+                }
+            ) { Text("导出同步包") }
+            syncMessage?.let { Notice(it, Tone.INFO) }
         }
     }
 

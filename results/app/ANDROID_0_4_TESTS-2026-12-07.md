@@ -4,8 +4,8 @@
 |---|---|
 | 命令 | `cd app/android && ./gradlew :app:testDebugUnitTest` |
 | 结果 | BUILD SUCCESSFUL（1m12s） |
-| 测试类 | 518 |
-| 用例 | **2029** |
+| 测试类 | 519 |
+| 用例 | **2030** |
 | 失败/错误 | **0** |
 | 跳过 | 2 |
 | 报告 | `app/android/app/build/reports/tests/testDebugUnitTest/`、Paparazzi `.../paparazzi/debug/index.html` |
