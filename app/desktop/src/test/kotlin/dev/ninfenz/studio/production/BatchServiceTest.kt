@@ -33,6 +33,10 @@ class BatchServiceTest {
                 }
                 "draft-create" -> CoreResponse.ok(buildJsonObject { put("schema", "nf-draft/1") })
                 "quick-assemble" -> CoreResponse.ok(buildJsonObject { put("markdown", "# demo\n\nbody") })
+                "series-plan" -> CoreResponse.ok(buildJsonObject {
+                    put("schema", "nf-series/1")
+                    put("jobs", kotlinx.serialization.json.JsonArray(emptyList()))
+                })
                 "export" -> {
                     val out = J.optString(payload, "out_dir") ?: "."
                     File(out).mkdirs()
@@ -60,5 +64,6 @@ class BatchServiceTest {
         val series = File(out, "series.json")
         assertTrue("系列清单应生成", series.isFile)
         assertTrue(series.readText(Charsets.UTF_8).contains("Demo Series"))
+        assertTrue("核心 series-plan 应落盘", File(out, "series-plan.json").isFile)
     }
 }

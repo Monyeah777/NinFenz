@@ -79,17 +79,22 @@ class BatchService(private val production: ProductionService = ProductionService
             )
         }
         if (!seriesTitle.isNullOrBlank()) {
-            writeSeriesManifest(outRoot, seriesTitle, results)
+            val plan = production.seriesPlan(seriesTitle, results.map { it.item.title }, format)
+            if (plan.ok) {
+                plan.resultObject()?.let { File(outRoot, "series-plan.json").writeText(it.toString(), Charsets.UTF_8) }
+            }
+            writeSeriesManifest(outRoot, seriesTitle, results, plan.ok)
         }
         return results
     }
 
-    private fun writeSeriesManifest(outRoot: File, title: String, results: List<BatchResult>) {
+    private fun writeSeriesManifest(outRoot: File, title: String, results: List<BatchResult>, planOk: Boolean = false) {
         val manifest = buildJsonObject {
             put("schema", "nf-series-run/1")
             put("title", title)
             put("created_at", Instant.now().toString())
             put("format", "batch")
+            put("plan_path", if (planOk) "series-plan.json" else "")
             put("items", JsonArray(results.map { result ->
                 buildJsonObject {
                     put("title", result.item.title)

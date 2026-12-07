@@ -58,6 +58,15 @@ class ProductionService(private val bridge: CoreBridge = Core.bridge) {
         })
     }
 
+    suspend fun seriesPlan(title: String, labels: List<String>, outputPreset: String): CoreResponse =
+        bridge.call("series-plan", buildJsonObject {
+            put("title", title)
+            put("inputs", kotlinx.serialization.json.JsonArray(labels.map { label ->
+                buildJsonObject { put("label", label) }
+            }))
+            put("output_preset", outputPreset)
+        })
+
     fun markdownOf(response: CoreResponse): String {
         val result = response.resultObject() ?: return ""
         return J.optString(result, "markdown") ?: ""
