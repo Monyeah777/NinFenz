@@ -33,6 +33,21 @@ class SyncServiceTest {
         assertTrue(File(out, "sync.json").isFile)
         assertTrue(File(out, "manifest.json").isFile)
         assertTrue(File(out, "objects").isDirectory)
+        assertTrue(File(root, "sync-state.json").isFile)
+
+        val out2 = root.resolve("bundle2")
+        val second = service.export(root, out2)
+        assertTrue(second.error?.message ?: "second export failed", second.ok)
+        assertTrue("无变更时 bundle 对象应为 0", (second.resultObject()?.get("objects")?.toString() ?: "0") == "0")
+
+        root.resolve("drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"changed"}]}""",
+            Charsets.UTF_8
+        )
+        val out3 = root.resolve("bundle3")
+        val third = service.export(root, out3)
+        assertTrue(third.error?.message ?: "third export failed", third.ok)
+        assertTrue("仅变更 draft 应只有 1 个对象", (third.resultObject()?.get("objects")?.toString() ?: "0") == "1")
 
         val inspected = service.inspect(out)
         assertTrue(inspected.error?.message ?: "inspect failed", inspected.ok)

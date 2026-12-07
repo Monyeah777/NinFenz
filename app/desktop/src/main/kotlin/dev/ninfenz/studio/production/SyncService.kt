@@ -85,10 +85,12 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             }
         }
 
+        val state = loadState(projectDir)
         val request = buildJsonObject {
             put("project_id", projectId)
             put("device_id", deviceId())
             put("created_at", Instant.now().toString())
+            if (state != null) put("state", state)
             put("objects", JsonArray(objects))
         }
         val exported = bridge.call("sync-export", request)
@@ -97,10 +99,11 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             ?: return CoreResponse.failure("NF-E-002", "sync-export 未返回 bundle", "检查核心版本", 4)
         return try {
             writeBundle(outDir, bundle, sources)
+            writeState(projectDir, projectId, objects, J.optString(bundle, "manifest_sha256") ?: "")
             CoreResponse.ok(buildJsonObject {
                 put("bundle", bundle)
                 put("path", outDir.absolutePath)
-                put("objects", objects.size)
+                put("objects", (bundle["objects"] as? JsonArray)?.size ?: 0)
             })
         } catch (e: Exception) {
             CoreResponse.failure("NF-E-004", "写同步包失败：" + (e.message ?: "unknown"), "检查目录权限", 2)
@@ -211,6 +214,7 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         val sources = remoteSources + local.second
         return try {
             applyMerged(targetDir, objects, sources)
+            writeState(targetDir, projectId, objects, J.optString(effective, "manifest_sha256") ?: "")
             CoreResponse.ok(buildJsonObject {
                 put("path", targetDir.absolutePath)
                 put("objects", objects.size)
@@ -300,6 +304,37 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
                 }
             }
         }
+    }
+
+    private fun loadState(root: File): JsonObject? {
+        val file = File(root, "sync-state.json")
+        if (!file.isFile) return null
+        return runCatching { J.parseObject(file.readText(Charsets.UTF_8), "nf-sync-state") }.getOrNull()
+    }
+
+    private fun writeState(root: File, projectId: String, objects: List<kotlinx.serialization.json.JsonElement>, baseDigest: String) {
+        val map = buildJsonObject {
+            for (row in objects) {
+                val obj = row as? JsonObject ?: continue
+                val kind = J.optString(obj, "kind") ?: continue
+                val id = J.optString(obj, "id") ?: continue
+                val digest = J.optString(obj, "digest") ?: continue
+                put("$kind:$id", buildJsonObject {
+                    put("digest", digest)
+                    put("version_vector", buildJsonObject { put(deviceId(), 1) })
+                })
+            }
+        }
+        val state = buildJsonObject {
+            put("schema", "nf-sync-state/1")
+            put("device_id", deviceId())
+            put("project_id", projectId)
+            put("base_digest", baseDigest)
+            put("last_bundle_id", "sb_local")
+            put("objects", map)
+            put("tombstones", buildJsonObject {})
+        }
+        File(root, "sync-state.json").writeText(state.toString(), Charsets.UTF_8)
     }
 
     private fun writeBundle(outDir: File, bundle: JsonObject, sources: Map<String, ByteArray>) {
