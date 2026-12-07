@@ -41,6 +41,7 @@ fun SyncScreen() {
     var error by remember { mutableStateOf<CoreError?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var conflictCount by remember { mutableStateOf(0) }
+    var zipOutput by remember { mutableStateOf(false) }
     var conflictRows by remember { mutableStateOf<List<ConflictView>>(emptyList()) }
     var choices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var deleteRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
@@ -77,8 +78,15 @@ fun SyncScreen() {
                     FileDialogs.openDirectory("选择项目目录（含 *.nfproject.json）")?.let { projectDir = it.absolutePath }
                 }) { Text("选择项目目录…") }
                 OutlinedButton(enabled = !busy, onClick = {
-                    FileDialogs.openDirectory("选择同步包输出目录")?.let { bundleDir = it.absolutePath }
-                }) { Text("选择输出目录…") }
+                    if (zipOutput) {
+                        FileDialogs.saveFile("输出同步包 zip", "nf-sync.zip", "zip")?.let { bundleDir = it.absolutePath }
+                    } else {
+                        FileDialogs.openDirectory("选择同步包输出目录")?.let { bundleDir = it.absolutePath }
+                    }
+                }) { Text(if (zipOutput) "选择输出 zip…" else "选择输出目录…") }
+                OutlinedButton(enabled = !busy, onClick = { zipOutput = !zipOutput; bundleDir = null }) {
+                    Text(if (zipOutput) "● zip" else "zip")
+                }
             }
             projectDir?.let { KeyValue("项目", it) }
             bundleDir?.let { KeyValue("输出", it) }
@@ -90,7 +98,7 @@ fun SyncScreen() {
                     error = null
                     message = null
                     try {
-                        val response = service.export(source, out)
+                        val response = service.export(source, out, zipOutput)
                         if (response.ok) {
                             message = "同步包已导出：" + out.absolutePath
                         } else {

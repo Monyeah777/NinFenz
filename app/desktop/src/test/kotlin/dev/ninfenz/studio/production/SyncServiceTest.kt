@@ -135,4 +135,31 @@ class SyncServiceTest {
         objectFile.writeText("tampered", Charsets.UTF_8)
         assertTrue(!service.inspect(out).ok)
     }
+    @Test
+    fun zipRoundtrip() = runBlocking {
+        assumeTrue("nf_app_core.dll 不在场，跳过", CoreBridgeJna.locateDll() != null)
+        val root = Files.createTempDirectory("nf-sync-zip-src-").toFile()
+        root.resolve("p_demo.nfproject.json").writeText(
+            """{"schema":"nf-project/1","id":"p_demo","title":"Demo"}""",
+            Charsets.UTF_8
+        )
+        root.resolve("drafts").mkdirs()
+        root.resolve("drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[]}""",
+            Charsets.UTF_8
+        )
+        root.resolve("assets").mkdirs()
+        root.resolve("assets/note.txt").writeText("hello", Charsets.UTF_8)
+        val service = SyncService(CoreBridgeJna())
+        val zipPath = root.resolve("bundle.zip")
+        val zipExport = service.export(root, zipPath, zip = true)
+        assertTrue(zipExport.error?.message ?: "zip export failed", zipExport.ok)
+        assertTrue("zip 应生成", zipPath.isFile)
+        assertTrue("zip 应可校验", service.inspect(zipPath).ok)
+        val target = Files.createTempDirectory("nf-sync-zip-target-").toFile()
+        val zipImport = service.importBundle(zipPath, target)
+        assertTrue(zipImport.error?.message ?: "zip import failed", zipImport.ok)
+        assertTrue(File(target, "drafts/d1.json").isFile)
+    }
+
 }

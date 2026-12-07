@@ -13,6 +13,9 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.time.Instant
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 /**
  * 桌面同步 v1：项目目录 → nf-sync-bundle 目录；以及只读校验。
@@ -29,7 +32,7 @@ data class ConflictView(
 
 class SyncService(private val bridge: CoreBridge = Core.bridge) {
 
-    suspend fun export(projectDir: File, outDir: File): CoreResponse {
+    suspend fun export(projectDir: File, outDir: File, zip: Boolean = false): CoreResponse {
         if (!projectDir.isDirectory) {
             return CoreResponse.failure("NF-E-004", "项目目录不存在：" + projectDir.absolutePath, "选择项目目录", 2)
         }
@@ -120,7 +123,18 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         val bundle = exported.resultObject()
             ?: return CoreResponse.failure("NF-E-002", "sync-export 未返回 bundle", "检查核心版本", 4)
         return try {
-            writeBundle(outDir, bundle, sources)
+            if (zip) {
+                val parent = Files.createTempDirectory(outDir.absoluteFile.parentFile.toPath(), ".nf-sync-zip-").toFile()
+                val bundleRoot = File(parent, "bundle")
+                try {
+                    writeBundle(bundleRoot, bundle, sources)
+                    writeZip(bundleRoot, outDir)
+                } finally {
+                    parent.deleteRecursively()
+                }
+            } else {
+                writeBundle(outDir, bundle, sources)
+            }
             writeState(projectDir, projectId, objects, projectDigest)
             writeBase(projectDir, objects, sources)
             CoreResponse.ok(buildJsonObject {
@@ -135,6 +149,15 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
     }
 
     fun inspect(bundleDir: File): CoreResponse {
+        if (bundleDir.isFile && bundleDir.name.endsWith(".zip")) {
+            val tmp = extractZip(bundleDir)
+                ?: return CoreResponse.failure("NF-E-002", "同步包 zip 解压失败", "检查 zip 完整性", 2)
+            return try {
+                inspect(tmp)
+            } finally {
+                tmp.deleteRecursively()
+            }
+        }
         val sync = File(bundleDir, "sync.json")
         val manifestFile = File(bundleDir, "manifest.json")
         if (!sync.isFile || !manifestFile.isFile) {
@@ -181,6 +204,15 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         deletePolicy: String? = null,
         deleteChoices: Map<String, String> = emptyMap()
     ): CoreResponse {
+        if (bundleDir.isFile && bundleDir.name.endsWith(".zip")) {
+            val tmp = extractZip(bundleDir)
+                ?: return CoreResponse.failure("NF-E-002", "同步包 zip 解压失败", "检查 zip 完整性", 2)
+            return try {
+                importBundle(tmp, targetDir, resolution, choices, deletePolicy, deleteChoices)
+            } finally {
+                tmp.deleteRecursively()
+            }
+        }
         val sync = File(bundleDir, "sync.json")
         if (!sync.isFile) return CoreResponse.failure("NF-E-002", "同步包缺 sync.json", "重新导出", 2)
         val bundle = runCatching { J.parseObject(sync.readText(Charsets.UTF_8), "nf-sync-bundle") }.getOrNull()
@@ -484,6 +516,41 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             put("tombstones", buildJsonObject {})
         }
         File(root, "sync-state.json").writeText(state.toString(), Charsets.UTF_8)
+    }
+
+    private fun writeZip(root: File, target: File) {
+        if (target.exists()) throw IllegalStateException("输出已存在: " + target.absolutePath)
+        target.absoluteFile.parentFile.mkdirs()
+        ZipOutputStream(target.outputStream()).use { zipOut ->
+            for (path in root.walkTopDown().filter { it.isFile }.sortedBy { it.path }) {
+                val name = path.relativeTo(root).invariantSeparatorsPath
+                zipOut.putNextEntry(ZipEntry(name).apply { time = 0L })
+                path.inputStream().use { it.copyTo(zipOut) }
+                zipOut.closeEntry()
+            }
+        }
+    }
+
+    private fun extractZip(zip: File): File? {
+        val tmp = runCatching { Files.createTempDirectory("nf-sync-unzip-").toFile() }.getOrNull() ?: return null
+        return try {
+            ZipInputStream(zip.inputStream()).use { input ->
+                while (true) {
+                    val entry = input.nextEntry ?: break
+                    if (entry.isDirectory) continue
+                    val target = File(tmp, entry.name)
+                    if (!target.canonicalPath.startsWith(tmp.canonicalPath + File.separator)) {
+                        throw IllegalStateException("zip 路径越界: " + entry.name)
+                    }
+                    target.parentFile?.mkdirs()
+                    target.outputStream().use { input.copyTo(it) }
+                }
+            }
+            tmp
+        } catch (e: Exception) {
+            tmp.deleteRecursively()
+            null
+        }
     }
 
     private fun writeBundle(outDir: File, bundle: JsonObject, sources: Map<String, ByteArray>) {
