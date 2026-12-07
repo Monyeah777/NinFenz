@@ -34,6 +34,18 @@
 - 没有做系统级安装；未签名状态不变。
 - 启动冒烟：从解包目录运行 `NFStudio.exe`，进程保持存活 8s 后手动结束（pid 18640）；未做 UI 断言，只证明 jpackage 解包可启动。
 
+## 3.6 发布门禁
+
+```bash
+python app/scripts/release_gate.py --manifest results/app/RELEASE_ARTIFACTS-2026-12-07.json
+python app/scripts/release_gate.py --manifest results/app/RELEASE_ARTIFACTS-2026-12-07.json --allow-unsigned  # 仅内部 RC
+```
+
+- 校验 size/sha256；
+- APK 用 `apksigner verify`，AAB 用 `jarsigner -verify -strict`（英文 locale 防误判），MSI 用 `Get-AuthenticodeSignature`，Dmg 在 Windows 标 `unknown`；
+- 未签名默认 exit 1；`--allow-unsigned` 只给内部 RC；
+- 测试 `app/tests/test_release_gate.py` 2 条。
+
 ## 4. 实跑记录（2026-12-07）
 
 - Windows `desktop-windows-latest`：**通过**（6m17s；core 构建、desktop tests、packageMsi、上传工件）。
