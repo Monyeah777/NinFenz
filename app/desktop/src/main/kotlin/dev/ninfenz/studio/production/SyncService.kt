@@ -176,7 +176,8 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         targetDir: File,
         resolution: String? = null,
         choices: Map<String, String> = emptyMap(),
-        deletePolicy: String? = null
+        deletePolicy: String? = null,
+        deleteChoices: Map<String, String> = emptyMap()
     ): CoreResponse {
         val sync = File(bundleDir, "sync.json")
         if (!sync.isFile) return CoreResponse.failure("NF-E-002", "同步包缺 sync.json", "重新导出", 2)
@@ -226,19 +227,24 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             localDigest != baseDigest
         }
         if (unsafeDeletes.isNotEmpty()) {
-            when (deletePolicy) {
-                "delete" -> Unit
-                "keep" -> tombstones = tombstones - unsafeDeletes.toSet()
-                else -> {
-                    val names = unsafeDeletes.joinToString(", ") { (k, id) -> "$k:$id" }
-                    return CoreResponse.failure(
-                        "NF-E-002",
-                        "删除/编辑冲突：$names 本地有修改，未执行删除",
-                        "选择“保留本地并继续”或“确认删除远端对象”；不自动覆盖作者修改",
-                        1
-                    )
-                }
+            val decisions = unsafeDeletes.associateWith { (kind, id) ->
+                deleteChoices["$kind:$id"] ?: deletePolicy
             }
+            if (decisions.values.any { it == null }) {
+                return CoreResponse.ok(buildJsonObject {
+                    put("schema", "nf-sync-delete-conflicts/1")
+                    put("ok", false)
+                    put("project_id", projectId)
+                    put("delete_conflicts", JsonArray(unsafeDeletes.map { (kind, id) ->
+                        buildJsonObject {
+                            put("kind", kind)
+                            put("id", id)
+                        }
+                    }))
+                })
+            }
+            val keep = decisions.filterValues { it == "keep" }.keys
+            tombstones = tombstones - keep
         }
         // 增量 bundle 只含变更对象；远端缺失的对象按 base 原样补齐，避免被当成“删除”。
         val remoteMap = remoteObjects.associateBy { (J.optString(it, "kind") ?: "") + ":" + (J.optString(it, "id") ?: "") }

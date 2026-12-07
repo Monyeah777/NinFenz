@@ -43,6 +43,8 @@ fun SyncScreen() {
     var conflictCount by remember { mutableStateOf(0) }
     var conflictRows by remember { mutableStateOf<List<ConflictView>>(emptyList()) }
     var choices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var deleteRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var deleteChoices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     fun runDeletePolicy(policy: String) {
         val bundle = bundleDir?.let(::File) ?: return
@@ -143,9 +145,18 @@ fun SyncScreen() {
                         conflictRows = service.conflictViews(response)
                         conflictCount = conflictRows.size
                         choices = emptyMap()
+                        val deleteArray = result?.get("delete_conflicts") as? kotlinx.serialization.json.JsonArray
+                        deleteRows = deleteArray?.mapNotNull { row ->
+                            val c = row as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                            val kind = c["kind"]?.toString()?.trim('"') ?: return@mapNotNull null
+                            val id = c["id"]?.toString()?.trim('"') ?: return@mapNotNull null
+                            kind to id
+                        } ?: emptyList()
+                        deleteChoices = emptyMap()
                         message = when {
                             response.error != null -> response.error!!.message
                             ok -> "合并完成并写回：" + target.absolutePath
+                            deleteRows.isNotEmpty() -> "检测到 ${deleteRows.size} 个删除/编辑冲突，未写回；选择保留或删除。"
                             else -> "检测到 $conflicts 个冲突，未写回；选择整包策略。"
                         }
                         if (response.error != null) error = response.error
@@ -238,7 +249,41 @@ fun SyncScreen() {
                     }
                 }) { Text("应用逐项选择") }
             }
-            if (conflictRows.isEmpty()) {
+            if (deleteRows.isNotEmpty()) {
+                for ((kind, id) in deleteRows) {
+                    val key = "$kind:$id"
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("删除冲突 $key", modifier = Modifier.weight(1f))
+                        OutlinedButton(enabled = !busy, onClick = {
+                            deleteChoices = deleteChoices + (key to "keep")
+                        }) { Text((if (deleteChoices[key] == "keep") "● " else "") + "保留本地") }
+                        OutlinedButton(enabled = !busy, onClick = {
+                            deleteChoices = deleteChoices + (key to "delete")
+                        }) { Text((if (deleteChoices[key] == "delete") "● " else "") + "确认删除") }
+                    }
+                }
+                Button(enabled = !busy && deleteChoices.size == deleteRows.size, onClick = {
+                    val bundle = bundleDir?.let(::File) ?: return@Button
+                    val target = targetDir?.let(::File) ?: return@Button
+                    scope.launch {
+                        busy = true
+                        error = null
+                        try {
+                            val response = service.importBundle(bundle, target, deleteChoices = deleteChoices)
+                            if (response.ok) {
+                                message = "已按逐对象删除选择写回"
+                                deleteRows = emptyList()
+                                conflictCount = 0
+                            } else {
+                                error = response.error
+                            }
+                        } finally {
+                            busy = false
+                        }
+                    }
+                }) { Text("应用删除选择") }
+            }
+            if (conflictRows.isEmpty() && deleteRows.isEmpty()) {
                 Notice("同 id 两边都改会产生冲突；无冲突时自动写回。")
             }
         }

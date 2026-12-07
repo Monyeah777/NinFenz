@@ -116,16 +116,18 @@ class SyncServiceTest {
             Charsets.UTF_8
         )
         val guarded = service.importBundle(deleteBundle, target)
-        assertTrue("删除/编辑冲突应拒绝自动删除", !guarded.ok)
+        assertTrue("删除/编辑冲突应返回冲突结果", guarded.ok)
+        assertTrue("删除/编辑冲突不得自动删除", J.optBool(guarded.resultObject()!!, "ok") == false)
+        assertTrue("删除冲突应可展示", (guarded.resultObject()!!["delete_conflicts"] as? kotlinx.serialization.json.JsonArray)?.size == 1)
         assertTrue("本地编辑不能被墓碑删除", File(target, "drafts/d1.json").isFile)
 
-        val keepLocal = service.importBundle(deleteBundle, target, deletePolicy = "keep")
-        assertTrue(keepLocal.error?.message ?: "keep local failed", keepLocal.ok)
-        assertTrue("保留本地后 draft 仍在", File(target, "drafts/d1.json").isFile)
+        val keepOne = service.importBundle(deleteBundle, target, deleteChoices = mapOf("draft:d1" to "keep"))
+        assertTrue(keepOne.error?.message ?: "keep one failed", keepOne.ok)
+        assertTrue("逐对象保留本地后 draft 仍在", File(target, "drafts/d1.json").isFile)
 
-        val confirmDelete = service.importBundle(deleteBundle, target, deletePolicy = "delete")
+        val confirmDelete = service.importBundle(deleteBundle, target, deleteChoices = mapOf("draft:d1" to "delete"))
         assertTrue(confirmDelete.error?.message ?: "confirm delete failed", confirmDelete.ok)
-        assertTrue("确认删除后 draft 应消失", !File(target, "drafts/d1.json").exists())
+        assertTrue("逐对象确认删除后 draft 应消失", !File(target, "drafts/d1.json").exists())
 
         val objectFile = File(out, "objects").listFiles()!!.first()
         objectFile.writeText("tampered", Charsets.UTF_8)
