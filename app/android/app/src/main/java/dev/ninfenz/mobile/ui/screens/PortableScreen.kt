@@ -134,8 +134,8 @@ fun PortableScreen(
                 onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream")) }
             ) { Text(stringResource(R.string.portable_import)) }
 
-            Text("同步包 v1（项目 + 草稿 + 素材）", style = NfType.sectionTitle)
-            Text("导出标准 nf-sync-bundle zip；导入/冲突写回在桌面端完成。", style = NfType.meta)
+            Text(stringResource(R.string.sync_export_title), style = NfType.sectionTitle)
+            Text(stringResource(R.string.sync_export_hint), style = NfType.meta)
             Button(
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -145,25 +145,25 @@ fun PortableScreen(
                         syncMessage = null
                         val project = ops.projectFiles().firstOrNull()
                         if (project == null) {
-                            syncMessage = "没有可导出的项目"
+                            syncMessage = context.getString(R.string.sync_export_no_project)
                             busy = false
                             return@launch
                         }
                         val (result, failed) = SyncExportService(filesDir).export(project, ShareExporter.sharedDir(context))
                         if (result == null) {
-                            syncMessage = failed ?: "同步包导出失败"
+                            syncMessage = failed ?: context.getString(R.string.sync_export_failed)
                         } else {
-                            syncMessage = "已导出 " + result.file.name + " · " + result.objects + " 个对象"
+                            syncMessage = context.getString(R.string.sync_export_done, result.file.name, result.objects)
                             ShareExporter.launchChooser(
                                 context,
                                 ShareExporter.shareFileIntent(context, result.file, "application/zip", "NF sync bundle"),
-                                "导出同步包"
+                                context.getString(R.string.sync_export_action)
                             )
                         }
                         busy = false
                     }
                 }
-            ) { Text("导出同步包") }
+            ) { Text(context.getString(R.string.sync_export_action)) }
             syncMessage?.let { Notice(it, Tone.INFO) }
         }
     }

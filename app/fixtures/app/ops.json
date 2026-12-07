@@ -65,6 +65,7 @@
     "series-plan",
     "spec-validate",
     "suggestion-apply",
+    "sync-export",
     "validate",
     "variant-build",
     "zero-slice"
@@ -215,6 +216,7 @@
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectStatusStore.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipeFactory.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipePreflight.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SyncExportService.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AgentScreen.kt"
       ],
       "desktop_sites": [
@@ -1045,6 +1047,25 @@
       ]
     },
     {
+      "name": "sync-export",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SyncExportService.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/SyncService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/sync_cmd.py"
+      ]
+    },
+    {
       "name": "validate",
       "side_effect": "none",
       "documented": true,
@@ -1155,7 +1176,6 @@
     "source-chain-verify",
     "source-verify",
     "sync-apply",
-    "sync-export",
     "sync-merge",
     "sync-status",
     "template-induce",
@@ -1167,7 +1187,6 @@
   ],
   "desktop_only": [
     "sync-apply",
-    "sync-export",
     "sync-merge"
   ],
   "cli_only": [
@@ -1178,8 +1197,8 @@
   ],
   "summary": {
     "total_ops": 131,
-    "app_facing": 64,
-    "engine_only": 67,
+    "app_facing": 65,
+    "engine_only": 66,
     "desktop_static": 17,
     "cli_static": 34,
     "unknown_documented": 16

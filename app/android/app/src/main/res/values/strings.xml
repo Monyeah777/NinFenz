@@ -2424,6 +2424,12 @@
     <string name="portable_import_action">导入</string>
     <string name="portable_imported">已导入 %1$d 个（覆盖 %2$d，跳过 %3$d）</string>
     <string name="portable_zip_missing">读取 zip 失败</string>
+    <string name="sync_export_title">同步包 v1（项目 + 草稿 + 素材）</string>
+    <string name="sync_export_hint">导出标准 nf-sync-bundle zip；导入/冲突写回在桌面端完成。</string>
+    <string name="sync_export_no_project">没有可导出的项目</string>
+    <string name="sync_export_failed">同步包导出失败</string>
+    <string name="sync_export_done">已导出 %1$s · %2$d 个对象</string>
+    <string name="sync_export_action">导出同步包</string>
     <string name="search_kind_draft">草稿</string>
     <string name="search_kind_asset">素材</string>
     <string name="search_kind_product">成品</string>

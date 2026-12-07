@@ -2428,6 +2428,12 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="portable_import_action">Import</string>
     <string name="portable_imported">Imported %1$d (overwrote %2$d, skipped %3$d)</string>
     <string name="portable_zip_missing">Failed to read the zip</string>
+    <string name="sync_export_title">Sync bundle v1 (project + drafts + assets)</string>
+    <string name="sync_export_hint">Export a standard nf-sync-bundle zip; import/conflict write-back happens on desktop.</string>
+    <string name="sync_export_no_project">No project to export</string>
+    <string name="sync_export_failed">Sync bundle export failed</string>
+    <string name="sync_export_done">Exported %1$s · %2$d objects</string>
+    <string name="sync_export_action">Export sync bundle</string>
     <string name="search_kind_draft">Draft</string>
     <string name="search_kind_asset">Asset</string>
     <string name="search_kind_product">Product</string>
