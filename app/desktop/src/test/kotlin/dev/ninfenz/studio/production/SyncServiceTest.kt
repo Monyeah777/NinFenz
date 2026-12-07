@@ -79,6 +79,14 @@ class SyncServiceTest {
         assertTrue(localWins.error?.message ?: "local resolution failed", localWins.ok)
         assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("local only"))
 
+        File(target, "drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"local again"}]}""",
+            Charsets.UTF_8
+        )
+        val perObject = service.importBundle(out, target, choices = mapOf("draft:d1" to "remote"))
+        assertTrue(perObject.error?.message ?: "per-object resolution failed", perObject.ok)
+        assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("source"))
+
         val objectFile = File(out, "objects").listFiles()!!.first()
         objectFile.writeText("tampered", Charsets.UTF_8)
         assertTrue(!service.inspect(out).ok)

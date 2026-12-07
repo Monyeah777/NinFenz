@@ -40,6 +40,8 @@ fun SyncScreen() {
     var error by remember { mutableStateOf<CoreError?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var conflictCount by remember { mutableStateOf(0) }
+    var conflictRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var choices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -117,6 +119,15 @@ fun SyncScreen() {
                         val ok = merge?.let { dev.ninfenz.studio.core.J.optBool(it, "ok") } ?: false
                         val conflicts = merge?.let { (it["conflicts"] as? kotlinx.serialization.json.JsonArray)?.size } ?: 0
                         conflictCount = conflicts
+                        val mergeObj = result?.get("merge") as? kotlinx.serialization.json.JsonObject
+                        val conflictArray = mergeObj?.get("conflicts") as? kotlinx.serialization.json.JsonArray
+                        conflictRows = conflictArray?.mapNotNull { row ->
+                            val c = row as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                            val kind = c["object_kind"]?.toString()?.trim('"') ?: return@mapNotNull null
+                            val id = c["object_id"]?.toString()?.trim('"') ?: return@mapNotNull null
+                            kind to id
+                        } ?: emptyList()
+                        choices = emptyMap()
                         message = when {
                             response.error != null -> response.error!!.message
                             ok -> "合并完成并写回：" + target.absolutePath
@@ -169,8 +180,46 @@ fun SyncScreen() {
                         }
                     }) { Text("冲突全部用远端") }
                 }
-                Notice("整包策略只用于当前冲突；逐对象选择/三方合并 UI 下一批。")
-            } else {
+                Notice("整包策略只用于当前冲突；下面可按对象选择。")
+            }
+            if (conflictRows.isNotEmpty()) {
+                for ((kind, id) in conflictRows) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("$kind:$id", modifier = Modifier.weight(1f))
+                        for (choice in listOf("local", "remote", "merge")) {
+                            OutlinedButton(enabled = !busy, onClick = {
+                                choices = choices + ("$kind:$id" to choice)
+                            }) {
+                                Text((if (choices["$kind:$id"] == choice) "● " else "") + choice)
+                            }
+                        }
+                    }
+                }
+                Button(enabled = !busy && choices.size == conflictRows.size, onClick = {
+                    val bundle = bundleDir?.let(::File) ?: return@Button
+                    val target = targetDir?.let(::File) ?: return@Button
+                    scope.launch {
+                        busy = true
+                        error = null
+                        try {
+                            val response = service.importBundle(bundle, target, choices = choices)
+                            val merge = response.resultObject()?.get("merge") as? kotlinx.serialization.json.JsonObject
+                            val ok = merge?.let { dev.ninfenz.studio.core.J.optBool(it, "ok") } ?: false
+                            if (response.ok && ok) {
+                                message = "已按逐项选择写回"
+                                conflictRows = emptyList()
+                                conflictCount = 0
+                            } else {
+                                error = response.error
+                                message = "仍有未解决冲突；检查 merge 选择或改用 local/remote"
+                            }
+                        } finally {
+                            busy = false
+                        }
+                    }
+                }) { Text("应用逐项选择") }
+            }
+            if (conflictRows.isEmpty()) {
                 Notice("同 id 两边都改会产生冲突；无冲突时自动写回。")
             }
         }

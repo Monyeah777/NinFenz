@@ -149,7 +149,12 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
      * 导入/合并：bundle 作为 remote，目标目录作为 local；无冲突才写回。
      * 冲突时返回核心 sync-merge 结果（ok=false），不落盘。
      */
-    suspend fun importBundle(bundleDir: File, targetDir: File, resolution: String? = null): CoreResponse {
+    suspend fun importBundle(
+        bundleDir: File,
+        targetDir: File,
+        resolution: String? = null,
+        choices: Map<String, String> = emptyMap()
+    ): CoreResponse {
         val sync = File(bundleDir, "sync.json")
         if (!sync.isFile) return CoreResponse.failure("NF-E-002", "同步包缺 sync.json", "重新导出", 2)
         val bundle = runCatching { J.parseObject(sync.readText(Charsets.UTF_8), "nf-sync-bundle") }.getOrNull()
@@ -189,13 +194,25 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             ?: return CoreResponse.failure("NF-E-002", "sync-merge 未返回对象", "检查核心版本", 4)
         var effective = result
         if (J.optBool(result, "ok") != true) {
-            if (resolution !in setOf("local", "remote")) return merged
-            val resolutions = J.optArray(result, "conflicts").mapNotNull { row ->
+            val conflicts = J.optArray(result, "conflicts").mapNotNull { row ->
                 val conflict = row as? JsonObject ?: return@mapNotNull null
+                val kind = J.optString(conflict, "object_kind") ?: return@mapNotNull null
+                val id = J.optString(conflict, "object_id") ?: return@mapNotNull null
+                Triple(kind, id, conflict)
+            }
+            val selected = conflicts.map { (kind, id, _) ->
+                kind to id to (choices["$kind:$id"] ?: resolution)
+            }
+            if (selected.any { it.second == null }) return merged
+            val resolutions = selected.map { (key, choice) ->
                 buildJsonObject {
-                    put("object_kind", J.optString(conflict, "object_kind") ?: return@mapNotNull null)
-                    put("object_id", J.optString(conflict, "object_id") ?: return@mapNotNull null)
-                    put("resolution", if (resolution == "local") "keep_local" else "keep_remote")
+                    put("object_kind", key.first)
+                    put("object_id", key.second)
+                    put("resolution", when (choice) {
+                        "local" -> "keep_local"
+                        "remote" -> "keep_remote"
+                        else -> "merge"
+                    })
                 }
             }
             val applied = bridge.call("sync-apply", buildJsonObject {
