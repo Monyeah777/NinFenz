@@ -70,6 +70,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: chmod wrapper
         run: chmod +x gradlew
+      - name: publish nf-shared
+        run: ./gradlew -p ../shared publishToMavenLocal --no-daemon
       - name: testDebugUnitTest
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 

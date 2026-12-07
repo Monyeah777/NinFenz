@@ -22,12 +22,10 @@ import java.util.zip.ZipOutputStream
  *
  * 收集 project、drafts 下的 JSON、assets 下的文件；不自动合并/写回（P4 下一批）。
  */
-data class ConflictBlockView(val base: String, val local: String, val remote: String)
-
 data class ConflictView(
     val kind: String,
     val id: String,
-    val blocks: List<ConflictBlockView>,
+    val blocks: List<dev.ninfenz.shared.sync.ConflictBlock>,
 )
 
 class SyncService(private val bridge: CoreBridge = Core.bridge) {
@@ -454,7 +452,12 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
                 val base = J.optString(b, "base") ?: ""
                 val local = J.optString(b, "local") ?: ""
                 val remote = J.optString(b, "remote") ?: ""
-                ConflictBlockView(base, local, remote)
+                dev.ninfenz.shared.sync.ConflictBlock(
+                    blockId = J.optString(b, "block_id") ?: "",
+                    local = local,
+                    remote = remote,
+                    base = base,
+                )
             }
             ConflictView(kind, id, blocks)
         } ?: emptyList()

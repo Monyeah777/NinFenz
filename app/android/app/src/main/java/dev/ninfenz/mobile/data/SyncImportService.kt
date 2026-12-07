@@ -14,16 +14,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-data class SyncConflictBlock(
-    val base: String,
-    val local: String,
-    val remote: String,
-)
-
 data class SyncConflictItem(
     val kind: String,
     val id: String,
-    val blocks: List<SyncConflictBlock> = emptyList(),
+    val blocks: List<dev.ninfenz.shared.sync.ConflictBlock> = emptyList(),
 )
 
 data class SyncImportResult(
@@ -103,10 +97,11 @@ class SyncImportService(
             val id = obj["object_id"]?.jsonPrimitive?.content ?: return@mapNotNull null
             val blocks = (obj["blocks"] as? JsonArray)?.mapNotNull { b ->
                 val block = b as? JsonObject ?: return@mapNotNull null
-                SyncConflictBlock(
-                    base = block["base"]?.jsonPrimitive?.content ?: "",
+                dev.ninfenz.shared.sync.ConflictBlock(
+                    blockId = block["block_id"]?.jsonPrimitive?.content ?: "",
                     local = block["local"]?.jsonPrimitive?.content ?: "",
                     remote = block["remote"]?.jsonPrimitive?.content ?: "",
+                    base = block["base"]?.jsonPrimitive?.content ?: "",
                 )
             } ?: emptyList()
             SyncConflictItem(kind, id, blocks)

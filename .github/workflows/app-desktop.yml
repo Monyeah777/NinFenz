@@ -46,7 +46,12 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.os == 'macos-14' && 'aarch64-apple-darwin' || '' }}
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin' || '' }}
+
+      - name: publish nf-shared
+        shell: bash
+        working-directory: app/desktop
+        run: ./gradlew -p ../shared publishToMavenLocal --no-daemon --console=plain
 
       - name: build core
         shell: bash
