@@ -242,4 +242,34 @@ class SyncServiceTest {
         assertTrue("应合并 b2=B2", text.contains("B2"))
     }
 
+    @Test
+    fun manualMergedLocalBlockWins() = runBlocking {
+        assumeTrue("nf_app_core.dll 不在场，跳过", CoreBridgeJna.locateDll() != null)
+        val root = Files.createTempDirectory("nf-merge-src-").toFile()
+        root.resolve("p_demo.nfproject.json").writeText(
+            """{"schema":"nf-project/1","id":"p_demo","title":"Merge"}""", Charsets.UTF_8
+        )
+        root.resolve("drafts").mkdirs()
+        root.resolve("drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"B"}]}""", Charsets.UTF_8
+        )
+        val service = SyncService(CoreBridgeJna())
+        val first = root.resolve("first.zip")
+        assertTrue(service.export(root, first, zip = true).ok)
+        val target = Files.createTempDirectory("nf-merge-target-").toFile()
+        assertTrue(service.importBundle(first, target).ok)
+        root.resolve("drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"R"}]}""", Charsets.UTF_8
+        )
+        target.resolve("drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"L"}]}""", Charsets.UTF_8
+        )
+        val conflictZip = root.resolve("conflict.zip")
+        assertTrue(service.export(root, conflictZip, zip = true).ok)
+        assertTrue(service.editLocalDraftBlock(target, "d1", "b1", "MERGED").ok)
+        val merged = service.importBundle(conflictZip, target, resolution = "local")
+        assertTrue(merged.error?.message ?: "manual merge failed", merged.ok)
+        assertTrue(target.resolve("drafts/d1.json").readText(Charsets.UTF_8).contains("MERGED"))
+    }
+
 }

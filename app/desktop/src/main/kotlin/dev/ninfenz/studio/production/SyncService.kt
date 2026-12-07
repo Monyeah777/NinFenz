@@ -146,6 +146,34 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         }
     }
 
+    /** 手工合并：把本地草稿的指定块改成用户编辑后的文本，去掉 stale digest；随后走 local resolution。 */
+    fun editLocalDraftBlock(targetDir: File, draftId: String, blockId: String, text: String): CoreResponse {
+        val candidates = listOf(
+            File(targetDir, "drafts/$draftId.json"),
+            File(targetDir, "drafts/$draftId/draft.json")
+        )
+        val file = candidates.firstOrNull { it.isFile }
+            ?: return CoreResponse.failure("NF-E-004", "本地草稿不存在：$draftId", "先导入同步包", 2)
+        val doc = runCatching { J.parseObject(file.readText(Charsets.UTF_8), "nf-draft") }.getOrNull()
+            ?: return CoreResponse.failure("NF-E-002", "草稿解析失败", "检查草稿 JSON", 1)
+        val blocks = (doc["blocks"] as? kotlinx.serialization.json.JsonArray)?.toMutableList()
+            ?: return CoreResponse.failure("NF-E-002", "草稿缺 blocks", "检查草稿 JSON", 1)
+        val index = blocks.indexOfFirst { (it as? kotlinx.serialization.json.JsonObject)?.let { b -> J.optString(b, "id") } == blockId }
+        if (index < 0) return CoreResponse.failure("NF-E-003", "草稿块不存在：$blockId", "刷新后重试", 2)
+        val block = blocks[index] as kotlinx.serialization.json.JsonObject
+        blocks[index] = kotlinx.serialization.json.JsonObject(block + mapOf("text" to kotlinx.serialization.json.JsonPrimitive(text)))
+        val updated = kotlinx.serialization.json.JsonObject(doc.toMutableMap().apply {
+            put("blocks", kotlinx.serialization.json.JsonArray(blocks))
+            remove("digest")
+        })
+        return try {
+            file.writeText(updated.toString(), Charsets.UTF_8)
+            CoreResponse.ok(buildJsonObject { put("path", file.absolutePath) })
+        } catch (e: Exception) {
+            CoreResponse.failure("NF-E-004", "写草稿失败：" + (e.message ?: "unknown"), "检查权限", 2)
+        }
+    }
+
     fun inspect(bundleDir: File): CoreResponse {
         if (bundleDir.isFile && bundleDir.name.endsWith(".zip")) {
             val tmp = extractZip(bundleDir)

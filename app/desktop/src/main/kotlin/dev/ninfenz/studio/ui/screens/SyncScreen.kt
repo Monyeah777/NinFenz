@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +44,7 @@ fun SyncScreen() {
     var conflictCount by remember { mutableStateOf(0) }
     var zipOutput by remember { mutableStateOf(false) }
     var conflictRows by remember { mutableStateOf<List<ConflictView>>(emptyList()) }
+    var editedTexts by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var choices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var deleteRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var deleteChoices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
@@ -221,7 +223,7 @@ fun SyncScreen() {
                     val key = "${row.kind}:${row.id}"
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(key, modifier = Modifier.weight(1f))
-                        for (choice in listOf("local", "remote", "merge")) {
+                        for (choice in listOf("local", "remote")) {
                             OutlinedButton(enabled = !busy, onClick = {
                                 choices = choices + (key to choice)
                             }) {
@@ -236,6 +238,30 @@ fun SyncScreen() {
                         Text(block.local.take(240), style = MaterialTheme.typography.bodySmall)
                         Text("REMOTE", style = MaterialTheme.typography.labelSmall)
                         Text(block.remote.take(240), style = MaterialTheme.typography.bodySmall)
+                        if (row.kind == "draft" && block.blockId.isNotBlank()) {
+                            val editKey = row.id + ":" + block.blockId
+                            OutlinedTextField(
+                                value = editedTexts[editKey] ?: block.local,
+                                onValueChange = { editedTexts = editedTexts + (editKey to it) },
+                                label = { Text("合并文本（保存后选 local）") },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 2,
+                            )
+                            OutlinedButton(enabled = !busy, onClick = {
+                                val target = targetDir?.let(::File) ?: return@OutlinedButton
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    val response = service.editLocalDraftBlock(
+                                        target, row.id, block.blockId,
+                                        editedTexts[editKey] ?: block.local
+                                    )
+                                    message = if (response.ok) "已保存合并文本到本地；请选 local 并应用" else null
+                                    error = response.error
+                                    busy = false
+                                }
+                            }) { Text("保存合并文本") }
+                        }
                     }
                 }
                 Button(enabled = !busy && choices.size == conflictRows.size, onClick = {
