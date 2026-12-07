@@ -241,10 +241,9 @@ fun PortableScreen(
                         }
                     }
                     for (block in item.blocks) {
-                        Text(
-                            "base: " + block.base.take(80) + " | local: " + block.local.take(80) + " | remote: " + block.remote.take(80),
-                            style = NfType.meta
-                        )
+                        Text("BASE: " + block.base.take(120), style = NfType.meta)
+                        Text("LOCAL: " + block.local.take(120), style = NfType.meta)
+                        Text("REMOTE: " + block.remote.take(120), style = NfType.meta)
                     }
                 }
                 Button(

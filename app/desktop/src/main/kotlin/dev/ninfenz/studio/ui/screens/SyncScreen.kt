@@ -230,12 +230,12 @@ fun SyncScreen() {
                         }
                     }
                     for (block in row.blocks) {
-                        Text(
-                            "base：" + block.base.take(80) +
-                                " ｜ 本地：" + block.local.take(80) +
-                                " ｜ 远端：" + block.remote.take(80),
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        Text("BASE", style = MaterialTheme.typography.labelSmall)
+                        Text(block.base.take(240), style = MaterialTheme.typography.bodySmall)
+                        Text("LOCAL", style = MaterialTheme.typography.labelSmall)
+                        Text(block.local.take(240), style = MaterialTheme.typography.bodySmall)
+                        Text("REMOTE", style = MaterialTheme.typography.labelSmall)
+                        Text(block.remote.take(240), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Button(enabled = !busy && choices.size == conflictRows.size, onClick = {
