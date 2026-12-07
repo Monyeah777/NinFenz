@@ -24,6 +24,7 @@ import dev.ninfenz.studio.core.CoreResponse
 import dev.ninfenz.studio.model.Project
 import dev.ninfenz.studio.model.ProjectModel
 import dev.ninfenz.studio.model.ProjectStatus
+import dev.ninfenz.studio.production.ProjectCreator
 import dev.ninfenz.studio.ui.Field
 import dev.ninfenz.studio.ui.FileDialogs
 import dev.ninfenz.studio.ui.KeyValue
@@ -83,6 +84,30 @@ fun ProjectManagerScreen() {
                     scan(dir)
                 }
             }) { Text("选择目录…") }
+            OutlinedButton(enabled = !busy, onClick = {
+                val target = FileDialogs.saveFile("新建项目文件", "project.nfproject.json", "json") ?: return@OutlinedButton
+                val pack = FileDialogs.openDirectory("选择 Pack 根目录（含 nf-pack.json）") ?: return@OutlinedButton
+                val graph = FileDialogs.openFile("选择 Graph（nf-pipeline-graph）", "json") ?: return@OutlinedButton
+                val spec = FileDialogs.openFile("选择 Spec（nf-md-spec）", "json") ?: return@OutlinedButton
+                val stem = target.name.removeSuffix(".nfproject.json").removeSuffix(".json")
+                val id = ("p-" + stem.lowercase().replace(Regex("[^a-z0-9-]"), "-")).trim('-').take(64)
+                scope.launch {
+                    busy = true
+                    error = null
+                    try {
+                        val response = ProjectCreator().create(target, id, stem, pack, graph, spec)
+                        if (response.ok) {
+                            scan(target.parentFile)
+                            selected = ProjectModel.parse(target.readText(Charsets.UTF_8), target.absolutePath)
+                            message = "已新建 " + target.absolutePath
+                        } else {
+                            error = response.error
+                        }
+                    } finally {
+                        busy = false
+                    }
+                }
+            }) { Text("从 Pack/Graph/Spec 新建…") }
             OutlinedButton(onClick = {
                 val file = FileDialogs.openFile("打开 .nfproject.json", "json")
                 if (file != null) {

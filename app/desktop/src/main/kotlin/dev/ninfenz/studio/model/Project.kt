@@ -58,7 +58,7 @@ object ProjectModel {
         J.schema(o, SCHEMA)
         val refs = J.child(o, "refs", "")
         val base = J.child(refs, "base_pack", "/refs")
-        val protocol = J.child(refs, "protocol", "/refs")
+        val protocol = J.optChild(refs, "protocol")
         val graph = J.child(refs, "graph", "/refs")
         val spec = J.child(refs, "spec", "/refs")
         val assembly = J.optChild(refs, "assembly")
@@ -73,8 +73,8 @@ object ProjectModel {
                 basePackId = J.string(base, "id", "/refs/base_pack"),
                 basePackVersion = J.string(base, "version", "/refs/base_pack"),
                 basePackTree = J.optString(base, "tree") ?: "",
-                protocolId = J.optString(protocol, "id") ?: "",
-                protocolDigest = J.optString(protocol, "digest") ?: "",
+                protocolId = protocol?.let { J.optString(it, "id") } ?: "",
+                protocolDigest = protocol?.let { J.optString(it, "digest") } ?: "",
                 graphDigest = J.optString(graph, "digest") ?: "",
                 specDigest = J.optString(spec, "digest") ?: "",
                 assemblyDigest = assembly?.let { J.optString(it, "digest") }
