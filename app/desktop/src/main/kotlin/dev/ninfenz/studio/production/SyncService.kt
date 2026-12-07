@@ -1,0 +1,196 @@
+package dev.ninfenz.studio.production
+
+import dev.ninfenz.studio.core.Core
+import dev.ninfenz.studio.core.CoreBridge
+import dev.ninfenz.studio.core.CoreResponse
+import dev.ninfenz.studio.core.J
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.time.Instant
+
+/**
+ * 桌面同步 v1：项目目录 → nf-sync-bundle 目录；以及只读校验。
+ *
+ * 收集 project、drafts 下的 JSON、assets 下的文件；不自动合并/写回（P4 下一批）。
+ */
+class SyncService(private val bridge: CoreBridge = Core.bridge) {
+
+    suspend fun export(projectDir: File, outDir: File): CoreResponse {
+        if (!projectDir.isDirectory) {
+            return CoreResponse.failure("NF-E-004", "项目目录不存在：" + projectDir.absolutePath, "选择项目目录", 2)
+        }
+        if (outDir.exists()) {
+            return CoreResponse.failure("NF-E-003", "输出已存在：" + outDir.absolutePath, "换一个新路径", 2)
+        }
+        val projectFile = projectDir.listFiles { f -> f.isFile && f.name.endsWith(".nfproject.json") }?.firstOrNull()
+            ?: return CoreResponse.failure("NF-E-004", "项目目录缺 *.nfproject.json", "选择含项目文件的目录", 2)
+        val project = try {
+            J.parseObject(projectFile.readText(Charsets.UTF_8), "nf-project")
+        } catch (e: Exception) {
+            return CoreResponse.failure("NF-E-002", "项目 JSON 解析失败：" + (e.message ?: "unknown"), "按 schema 修正", 1)
+        }
+        val projectId = J.optString(project, "id")
+            ?: return CoreResponse.failure("NF-E-002", "项目缺 id", "按 schema 修正", 1)
+
+        val sources = LinkedHashMap<String, ByteArray>()
+        val objects = mutableListOf<JsonObject>()
+        val projectCanonical = bridge.call("canonical", buildJsonObject { put("value", project) })
+        if (!projectCanonical.ok) return projectCanonical
+        val projectDigest = projectCanonical.resultObject()?.let { J.optString(it, "digest") }
+            ?: return CoreResponse.failure("NF-E-002", "canonical 未返回 digest", "检查核心版本", 4)
+        val projectCanonicalText = projectCanonical.resultObject()?.let { J.optString(it, "canonical") } ?: project.toString()
+        sources["project:$projectId"] = projectCanonicalText.toByteArray(Charsets.UTF_8)
+        objects += buildJsonObject {
+            put("kind", "project")
+            put("id", projectId)
+            put("digest", projectDigest)
+        }
+
+        val draftsDir = File(projectDir, "drafts")
+        if (draftsDir.isDirectory) {
+            draftsDir.walkTopDown().filter { it.isFile && it.extension == "json" }.forEach { file ->
+                val draft = runCatching { J.parseObject(file.readText(Charsets.UTF_8), "nf-draft") }.getOrNull() ?: return@forEach
+                val id = J.optString(draft, "id") ?: file.nameWithoutExtension
+                val canonical = bridge.call("canonical", buildJsonObject { put("value", draft) })
+                if (!canonical.ok) return@forEach
+                val digest = canonical.resultObject()?.let { J.optString(it, "digest") } ?: return@forEach
+                val text = canonical.resultObject()?.let { J.optString(it, "canonical") } ?: draft.toString()
+                sources["draft:$id"] = text.toByteArray(Charsets.UTF_8)
+                objects += buildJsonObject {
+                    put("kind", "draft")
+                    put("id", id)
+                    put("digest", digest)
+                }
+            }
+        }
+
+        val assetsDir = File(projectDir, "assets")
+        if (assetsDir.isDirectory) {
+            assetsDir.walkTopDown().filter { it.isFile }.forEach { file ->
+                val bytes = file.readBytes()
+                val digest = sha256(bytes)
+                val id = "a_" + digest
+                sources["asset:$id"] = bytes
+                objects += buildJsonObject {
+                    put("kind", "asset")
+                    put("id", id)
+                    put("digest", digest)
+                }
+            }
+        }
+
+        val request = buildJsonObject {
+            put("project_id", projectId)
+            put("device_id", deviceId())
+            put("created_at", Instant.now().toString())
+            put("objects", JsonArray(objects))
+        }
+        val exported = bridge.call("sync-export", request)
+        if (!exported.ok) return exported
+        val bundle = exported.resultObject()
+            ?: return CoreResponse.failure("NF-E-002", "sync-export 未返回 bundle", "检查核心版本", 4)
+        return try {
+            writeBundle(outDir, bundle, sources)
+            CoreResponse.ok(buildJsonObject {
+                put("bundle", bundle)
+                put("path", outDir.absolutePath)
+                put("objects", objects.size)
+            })
+        } catch (e: Exception) {
+            CoreResponse.failure("NF-E-004", "写同步包失败：" + (e.message ?: "unknown"), "检查目录权限", 2)
+        }
+    }
+
+    fun inspect(bundleDir: File): CoreResponse {
+        val sync = File(bundleDir, "sync.json")
+        val manifestFile = File(bundleDir, "manifest.json")
+        if (!sync.isFile || !manifestFile.isFile) {
+            return CoreResponse.failure("NF-E-002", "同步包缺 sync.json/manifest.json", "重新导出", 2)
+        }
+        val bundle = runCatching { J.parseObject(sync.readText(Charsets.UTF_8), "nf-sync-bundle") }.getOrNull()
+            ?: return CoreResponse.failure("NF-E-002", "sync.json 解析失败", "重新导出", 2)
+        val manifest = runCatching { J.parseObject(manifestFile.readText(Charsets.UTF_8), "nf-sync-manifest") }.getOrNull()
+            ?: return CoreResponse.failure("NF-E-002", "manifest.json 解析失败", "重新导出", 2)
+        for (row in J.optArray(bundle, "objects")) {
+            val obj = row as? JsonObject ?: continue
+            val digest = J.optString(obj, "digest") ?: continue
+            val target = File(bundleDir, "objects/$digest")
+            if (!target.isFile || sha256(target.readBytes()) != digest) {
+                return CoreResponse.failure("NF-E-002", "同步包对象摘要不符：$digest", "重新导出", 2)
+            }
+        }
+        for (row in J.optArray(manifest, "files")) {
+            val obj = row as? JsonObject ?: continue
+            val rel = J.optString(obj, "path") ?: continue
+            val target = File(bundleDir, rel)
+            if (!target.isFile) return CoreResponse.failure("NF-E-002", "同步包缺文件：$rel", "重新导出", 2)
+            val expected = J.optString(obj, "sha256")
+            if (expected != null && sha256(target.readBytes()) != expected) {
+                return CoreResponse.failure("NF-E-002", "同步包文件摘要不符：$rel", "重新导出", 2)
+            }
+        }
+        return CoreResponse.ok(buildJsonObject {
+            put("bundle", bundle)
+            put("objects", (bundle["objects"] as? JsonArray)?.size ?: 0)
+            put("tombstones", (bundle["tombstones"] as? JsonArray)?.size ?: 0)
+        })
+    }
+
+    private fun writeBundle(outDir: File, bundle: JsonObject, sources: Map<String, ByteArray>) {
+        val tmp = Files.createTempDirectory(outDir.absoluteFile.parentFile.toPath(), ".nf-sync-").toFile()
+        try {
+            val objectsDir = File(tmp, "objects")
+            objectsDir.mkdirs()
+            val files = mutableListOf<JsonObject>()
+            for (row in (bundle["objects"] as? JsonArray) ?: emptyList()) {
+                val obj = row as? JsonObject ?: continue
+                val key = (J.optString(obj, "kind") ?: "") + ":" + (J.optString(obj, "id") ?: "")
+                val bytes = sources[key] ?: continue
+                val digest = J.optString(obj, "digest") ?: continue
+                val target = File(objectsDir, digest)
+                target.writeBytes(bytes)
+                files += buildJsonObject {
+                    put("path", "objects/$digest")
+                    put("size", bytes.size)
+                    put("sha256", sha256(bytes))
+                }
+            }
+            val syncBytes = bundle.toString().toByteArray(Charsets.UTF_8)
+            File(tmp, "sync.json").writeBytes(syncBytes)
+            files += buildJsonObject {
+                put("path", "sync.json")
+                put("size", syncBytes.size)
+                put("sha256", sha256(syncBytes))
+            }
+            val manifest = buildJsonObject {
+                put("schema", "nf-sync-manifest/1")
+                put("files", JsonArray(files.sortedBy { J.optString(it, "path") ?: "" }))
+            }
+            File(tmp, "manifest.json").writeText(manifest.toString(), Charsets.UTF_8)
+            outDir.absoluteFile.parentFile.mkdirs()
+            try {
+                Files.move(tmp.toPath(), outDir.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            } catch (e: Exception) {
+                Files.move(tmp.toPath(), outDir.toPath())
+            }
+        } finally {
+            if (tmp.exists()) tmp.deleteRecursively()
+        }
+    }
+
+    private fun deviceId(): String {
+        val host = runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrDefault("desktop")
+        return "dev_" + sha256(host.toByteArray()).take(12)
+    }
+
+    private fun sha256(bytes: ByteArray): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        return md.digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    }
+}

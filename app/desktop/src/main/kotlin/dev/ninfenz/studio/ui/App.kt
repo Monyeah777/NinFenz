@@ -22,6 +22,7 @@ import dev.ninfenz.studio.ui.screens.BatchScreen
 import dev.ninfenz.studio.ui.screens.AuthorScreen
 import dev.ninfenz.studio.ui.screens.PackManagerScreen
 import dev.ninfenz.studio.ui.screens.PrintScreen
+import dev.ninfenz.studio.ui.screens.SyncScreen
 import dev.ninfenz.studio.ui.screens.ProduceScreen
 import dev.ninfenz.studio.ui.screens.ProjectManagerScreen
 import dev.ninfenz.studio.ui.screens.ReviewScreen
@@ -32,6 +33,7 @@ enum class StudioScreen(val title: String) {
     PROJECTS("项目"),
     PRODUCE("生产"),
     BATCH("批量"),
+    SYNC("同步"),
     AUTHOR("作者"),
     PACKS("Pack"),
     REVIEW("评审"),
@@ -61,6 +63,7 @@ fun NfStudioApp() {
                 StudioScreen.PROJECTS -> ProjectManagerScreen()
                 StudioScreen.PRODUCE -> ProduceScreen()
                 StudioScreen.BATCH -> BatchScreen()
+                StudioScreen.SYNC -> SyncScreen()
                 StudioScreen.AUTHOR -> AuthorScreen()
                 StudioScreen.PACKS -> PackManagerScreen()
                 StudioScreen.REVIEW -> ReviewScreen()
