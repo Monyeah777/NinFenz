@@ -14,6 +14,7 @@
 - `SyncImportService`：读 zip → core `sync-merge`（base 空 + 本地）→ 无冲突才写 `projects/`、`drafts/<id>/draft.json`、`assets/`；冲突只报数，不覆盖。
 - PortableScreen 增加“导入同步包”SAF 选择器。
 - 夹具测试：直接导入桌面夹具 `android-export-2026-12-07.zip`，写出 `demo-project.nfproject.json`。
+- 模拟器实际点按导入：把夹具推到 `/sdcard/Download/nf-sync-import.zip`，PortableScreen → 导入同步包 → 文件选择器 → 显示“已导入 3 个对象”；`run-as` 确认 `files/projects/demo-project.nfproject.json` 与 drafts 落盘。
 - 冲突 UI：无选择时只报数；支持整包 local/remote，也支持逐对象 `kind:id -> local/remote` 后再调 core sync-apply 写回。
 - 冲突项显示 base/local/remote 文本（截断），但无并排编辑/块定位；Android↔桌面完整往返尚未真机双端验证。
 
