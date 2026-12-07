@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 127,
+  "count": 131,
   "documented_count": 111,
   "undocumented": [
     "ai-plan",
@@ -25,10 +25,14 @@
     "source-add",
     "source-chain-build",
     "source-chain-verify",
-    "source-verify"
+    "source-verify",
+    "sync-apply",
+    "sync-export",
+    "sync-merge",
+    "sync-status"
   ],
   "side_effects": {
-    "none": 83,
+    "none": 87,
     "fs_write": 44,
     "unknown": 0
   },
@@ -2042,6 +2046,62 @@
       ]
     },
     {
+      "name": "sync-apply",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sync-export",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sync-merge",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "sync-status",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "template-induce",
       "documented": true,
       "request_fields": [
@@ -2185,5 +2245,5 @@
       ]
     }
   ],
-  "digest": "1c4bab299dc2860988762fb990486d75796df5f335f9d56643bdc54eb8f28067"
+  "digest": "3264330354a678c8fb630f1e78f22a834762b694e01de7225c162e9cf706fa03"
 }

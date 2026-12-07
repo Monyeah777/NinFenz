@@ -21,6 +21,7 @@ pub mod recipe;
 pub mod run;
 pub mod search;
 pub mod spec;
+pub mod sync;
 pub mod update;
 
 use crate::canonical::{canonical_string, digest_value, find_float_path, parse_json_bytes};
@@ -288,6 +289,10 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "pack-lock-verify" => crate::packlock::pack_lock_verify(req),
         "capability-list" => crate::capability::capability_list(req),
         "cap-check" => crate::capability::cap_check(req),
+        "sync-status" => sync::sync_status(req),
+        "sync-export" => sync::sync_export(req),
+        "sync-merge" => sync::sync_merge(req),
+        "sync-apply" => sync::sync_apply(req),
         "macro-validate" => crate::macros::validate_op(req),
         "macro-plan" => crate::macros::plan_op(req),
         "source-add" => crate::source::add_op(req),

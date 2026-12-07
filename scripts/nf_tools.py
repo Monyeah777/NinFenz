@@ -53,6 +53,7 @@ READ_OPS = frozenset({
     "source-chain-verify", "source-verify", "spec-validate",
     "template-induce", "trust-root-verify", "validate", "zero-slice",
     "assemble-inspect", "module-recall", "plan-replace", "edit-append", "edit-replay", "pack-resolve", "pack-lock-verify", "capability-list", "cap-check",
+    "sync-status", "sync-export", "sync-merge", "sync-apply",
 })
 
 #: 落盘 / 生成件 / 改状态：调用即可能写文件（含 out_dir、append、apply、import 一族）。

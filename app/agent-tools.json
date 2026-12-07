@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 163
+    "pro": 167
   },
   "daily": [
     {
@@ -2718,6 +2718,70 @@
         "export"
       ],
       "title": "suggestion-apply"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "sync-apply",
+      "ops": [
+        "sync-apply"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sync-apply"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "sync-export",
+      "ops": [
+        "sync-export"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sync-export"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "sync-merge",
+      "ops": [
+        "sync-merge"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sync-merge"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "sync-status",
+      "ops": [
+        "sync-status"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "sync-status"
     },
     {
       "default": "allow",

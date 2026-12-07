@@ -22,7 +22,8 @@ def test_allowlist_shape() -> None:
     assert doc["source"] == "app/nf-tools.json"
     assert doc["app_facing"], "app-facing 不能为空"
     assert len(doc["app_facing"]) == len(set(doc["app_facing"]))
-    assert doc["summary"]["total_ops"] == 127
+    tools = {o["name"] for o in json.loads(TOOLS.read_text(encoding="utf-8"))["ops"]}
+    assert doc["summary"]["total_ops"] == len(tools)
     assert doc["summary"]["app_facing"] == len(doc["app_facing"])
     assert doc["summary"]["engine_only"] == len(doc["engine_only"])
     tools = {o["name"] for o in json.loads(TOOLS.read_text(encoding="utf-8"))["ops"]}

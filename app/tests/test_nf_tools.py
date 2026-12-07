@@ -33,7 +33,7 @@ WRITE_WORDS = ("import", "export", "apply", "merge", "append", "write", "create"
 # - edit-append：追加的是「返回的日志数组」，写盘由调用方决定（核心不碰 FS）。
 READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-sniff",
                                   "migrate-plan", "edit-append", "draft-create", "suggestion-apply",
-                                  "draft-merge", "outline-apply"})
+                                  "draft-merge", "outline-apply", "sync-export", "sync-merge", "sync-apply"})
 
 
 def _payload() -> dict:

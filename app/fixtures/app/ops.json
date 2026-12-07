@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "b9546621b5f2e44f32f11fb99fa4af67ec4623c3574d3ccf349829b6a2cf51b8",
+  "source_sha256": "91f0edfef0b785e72b1e6ca9448a738d47d3b557648a2044c3d420cf12b3882f",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1126,6 +1126,10 @@
     "source-chain-build",
     "source-chain-verify",
     "source-verify",
+    "sync-apply",
+    "sync-export",
+    "sync-merge",
+    "sync-status",
     "template-induce",
     "template-migrate",
     "trust-root-add",
@@ -1140,11 +1144,11 @@
     "edit-replay"
   ],
   "summary": {
-    "total_ops": 127,
+    "total_ops": 131,
     "app_facing": 64,
-    "engine_only": 63,
+    "engine_only": 67,
     "desktop_static": 7,
     "cli_static": 30,
-    "unknown_documented": 16
+    "unknown_documented": 20
   }
 }
