@@ -22,6 +22,7 @@
         "required": ["block_id", "local", "remote"],
         "properties": {
           "block_id": { "type": "string", "minLength": 1 },
+          "base": { "type": "string" },
           "local": { "type": "string" },
           "remote": { "type": "string" }
         }

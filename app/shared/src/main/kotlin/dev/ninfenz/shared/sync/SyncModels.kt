@@ -80,6 +80,7 @@ data class ConflictBlock(
     @SerialName("block_id") val blockId: String,
     val local: String,
     val remote: String,
+    val base: String = "",
 )
 
 @Serializable

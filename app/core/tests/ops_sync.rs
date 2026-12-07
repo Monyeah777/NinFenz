@@ -134,6 +134,7 @@ fn merge_same_block_conflicts_and_keeps_both() {
     let conflict = &out["conflicts"][0];
     assert_eq!(conflict["schema"], "nf-conflict/1");
     assert_eq!(conflict["blocks"][0]["block_id"], "b_01");
+    assert_eq!(conflict["blocks"][0]["base"], "B");
     assert_eq!(conflict["blocks"][0]["local"], "L");
     assert_eq!(conflict["blocks"][0]["remote"], "R");
 }

@@ -76,7 +76,7 @@ class SyncServiceTest {
         assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("local change"))
         val views = service.conflictViews(conflicted)
         assertTrue("冲突应可展示", views.isNotEmpty())
-        assertTrue(views.any { it.blocks.any { pair -> pair.first.contains("local change") && pair.second.contains("source change") } })
+        assertTrue(views.any { view -> view.blocks.any { it.base.isNotBlank() && it.local.contains("local change") && it.remote.contains("source change") } })
 
         val remoteWins = service.importBundle(conflictBundle, target, "remote")
         assertTrue(remoteWins.error?.message ?: "remote resolution failed", remoteWins.ok)

@@ -191,10 +191,12 @@ fn merge_draft(
             }
             continue;
         }
+        let base_text = b.map(block_text).unwrap_or_default();
         let local_text = l.map(block_text).unwrap_or_default();
         let remote_text = r.map(block_text).unwrap_or_default();
         conflicts.push(json!({
             "block_id": block,
+            "base": base_text,
             "local": local_text,
             "remote": remote_text
         }));
