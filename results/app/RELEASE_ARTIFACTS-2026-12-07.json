@@ -1,0 +1,29 @@
+{
+  "schema": "nf-release-artifacts/1",
+  "files": [
+    {
+      "kind": "apk",
+      "name": "app-release-unsigned.apk",
+      "path": "app/android/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "size": 21058224,
+      "sha256": "b995cb491ecfa6e8fbb2c62099cf5a5666114e77b16bb5f73ebd87146216f7f4",
+      "signed": null
+    },
+    {
+      "kind": "aab",
+      "name": "app-release.aab",
+      "path": "app/android/app/build/outputs/bundle/release/app-release.aab",
+      "size": 35071011,
+      "sha256": "dcec92c475344e42d449734a6b67fa1d84840709f509766458868026569e05b8",
+      "signed": null
+    },
+    {
+      "kind": "msi",
+      "name": "NFStudio-0.1.0.msi",
+      "path": "app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi",
+      "size": 68023390,
+      "sha256": "f4776ee9df7a85fc79b4aecb8ac790e8adeac51a0ebd114e85c784471a8a36aa",
+      "signed": null
+    }
+  ]
+}

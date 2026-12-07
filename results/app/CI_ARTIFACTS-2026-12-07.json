@@ -1,0 +1,21 @@
+{
+  "schema": "nf-release-artifacts/1",
+  "files": [
+    {
+      "kind": "msi",
+      "name": "NFStudio-0.1.0.msi",
+      "path": ".nf-logs/ci-artifacts/nf-studio-windows-latest/msi/NFStudio-0.1.0.msi",
+      "size": 67666433,
+      "sha256": "ecd41d28ead0cb3e120325a31731cb4d73c906275b0cb3cc8429f0dcba28e7cf",
+      "signed": null
+    },
+    {
+      "kind": "dmg",
+      "name": "NFStudio-1.0.0.dmg",
+      "path": ".nf-logs/ci-artifacts/nf-studio-macos-latest/dmg/NFStudio-1.0.0.dmg",
+      "size": 76458967,
+      "sha256": "9c359ec658e8aa79fe92e010dff81a148341f09787f25366451095b2889c9b7f",
+      "signed": null
+    }
+  ]
+}

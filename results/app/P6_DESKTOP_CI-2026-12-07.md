@@ -28,5 +28,8 @@
 ## 4. 实跑记录（2026-12-07）
 
 - Windows `desktop-windows-latest`：**通过**（6m17s；core 构建、desktop tests、packageMsi、上传工件）。
-- macOS `desktop-macos-14`：启动即失败，日志 `The configuration 'macos-14-arm64-us-default' is not supported`；已把矩阵改为 `macos-latest` 重跑。
-- 结论：Windows CI 构建链已实跑通过；macOS 仍需确认 runner 标签/架构，未产出 Dmg。
+- macOS `desktop-macos-14` 初次失败（runner 标签不支持）；改为 `macos-latest` 后 **desktop-macos-latest 通过**。
+- 第二次运行：Windows **5m22s 通过**，macOS **通过**；工件：
+  - `NFStudio-0.1.0.msi` 67,666,433 B（Windows）
+  - `NFStudio-1.0.0.dmg` 76,458,967 B（macOS arm64）
+- 哈希见 `results/app/CI_ARTIFACTS-2026-12-07.json`；两者均未签名/未公证。
