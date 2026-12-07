@@ -2438,6 +2438,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="sync_imported">Imported %1$d objects</string>
     <string name="sync_import_conflicts">%1$d conflicts; nothing was written</string>
     <string name="sync_import_failed">Sync bundle import failed</string>
+    <string name="sync_keep_local">Keep local on conflicts</string>
+    <string name="sync_use_remote">Use remote on conflicts</string>
     <string name="search_kind_draft">Draft</string>
     <string name="search_kind_asset">Asset</string>
     <string name="search_kind_product">Product</string>

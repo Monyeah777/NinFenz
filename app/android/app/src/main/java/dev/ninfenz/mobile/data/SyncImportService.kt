@@ -18,6 +18,7 @@ data class SyncImportResult(
     val imported: Int,
     val conflicts: Int,
     val bundleId: String?,
+    val conflictItems: List<Pair<String, String>> = emptyList(),
 )
 
 /**
@@ -30,7 +31,7 @@ class SyncImportService(
     private val filesDir: File,
     private val bridge: CoreBridge = Core.bridge,
 ) {
-    suspend fun import(zip: File): Pair<SyncImportResult?, String?> {
+    suspend fun import(zip: File, resolution: String? = null): Pair<SyncImportResult?, String?> {
         if (!zip.isFile) return null to "同步包不存在"
         val bundle: JsonObject
         val objects: List<JsonObject>
@@ -77,14 +78,41 @@ class SyncImportService(
             put("remote", JsonArray(remote))
         })
         if (!response.ok) return null to (response.error?.message ?: "sync-merge 失败")
-        val result = response.resultObject() ?: return null to "sync-merge 无结果"
-        val conflicts = (result["conflicts"] as? JsonArray)?.size ?: 0
+        var effective = response.resultObject() ?: return null to "sync-merge 无结果"
+        val conflictArray = (effective["conflicts"] as? JsonArray) ?: JsonArray(emptyList())
+        val conflictItems = conflictArray.mapNotNull { row ->
+            val obj = row as? JsonObject ?: return@mapNotNull null
+            val kind = obj["object_kind"]?.jsonPrimitive?.content ?: return@mapNotNull null
+            val id = obj["object_id"]?.jsonPrimitive?.content ?: return@mapNotNull null
+            kind to id
+        }
         val bundleId = bundle["bundle_id"]?.jsonPrimitive?.content
-        if (result["ok"]?.jsonPrimitive?.content != "true" || conflicts > 0) {
-            return SyncImportResult(0, conflicts, bundleId) to null
+        if (effective["ok"]?.jsonPrimitive?.content != "true" || conflictItems.isNotEmpty()) {
+            if (resolution !in setOf("local", "remote") || conflictItems.isEmpty()) {
+                return SyncImportResult(0, conflictItems.size, bundleId, conflictItems) to null
+            }
+            val resolutions = conflictItems.map { (kind, id) ->
+                buildJsonObject {
+                    put("object_kind", kind)
+                    put("object_id", id)
+                    put("resolution", if (resolution == "local") "keep_local" else "keep_remote")
+                }
+            }
+            val applied = bridge.call("sync-apply", buildJsonObject {
+                put("project_id", projectId)
+                put("base", JsonArray(emptyList()))
+                put("local", JsonArray(local.first))
+                put("remote", JsonArray(remote))
+                put("resolutions", JsonArray(resolutions))
+            })
+            if (!applied.ok) return null to (applied.error?.message ?: "sync-apply 失败")
+            effective = applied.resultObject() ?: return null to "sync-apply 无结果"
+            if (effective["ok"]?.jsonPrimitive?.content != "true") {
+                return SyncImportResult(0, conflictItems.size, bundleId, conflictItems) to null
+            }
         }
         var imported = 0
-        for (row in (result["objects"] as? JsonArray) ?: emptyList()) {
+        for (row in (effective["objects"] as? JsonArray) ?: emptyList()) {
             val obj = row as? JsonObject ?: continue
             val kind = obj["kind"]?.jsonPrimitive?.content ?: continue
             val id = obj["id"]?.jsonPrimitive?.content ?: continue

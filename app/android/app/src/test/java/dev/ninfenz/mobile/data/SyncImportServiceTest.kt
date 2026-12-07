@@ -38,4 +38,43 @@ class SyncImportServiceTest {
         assertTrue(result!!.imported > 0)
         assertTrue(File(filesDir, "projects/demo-project.nfproject.json").isFile)
     }
+    private class ConflictBridge : CoreBridge {
+        override val backendName: String = "fake"
+        override fun abiVersion(): String? = "nf-app-core/1"
+        override suspend fun call(op: String, payload: JsonObject): CoreResponse = when (op) {
+            "sync-merge" -> CoreResponse.ok(buildJsonObject {
+                put("schema", "nf-sync-merge/1")
+                put("project_id", "demo-project")
+                put("ok", false)
+                put("objects", payload["remote"] ?: JsonArray(emptyList()))
+                put("conflicts", JsonArray(listOf(buildJsonObject {
+                    put("object_kind", "project")
+                    put("object_id", "demo-project")
+                })))
+            })
+            "sync-apply" -> CoreResponse.ok(buildJsonObject {
+                put("schema", "nf-sync-apply/1")
+                put("ok", true)
+                put("objects", payload["remote"] ?: JsonArray(emptyList()))
+                put("conflicts", JsonArray(emptyList()))
+            })
+            else -> CoreResponse.failure("NF-E-003", "unexpected", "fix", 2)
+        }
+    }
+
+    @Test
+    fun conflictRequiresExplicitResolution() = runBlocking {
+        val fixture = File("../fixtures/sync/android-export-2026-12-07.zip")
+        assumeTrue("fixture 不在场，跳过", fixture.isFile)
+        val filesDir = File.createTempFile("nf-sync-conflict-", "").apply { delete(); mkdirs() }
+        val service = SyncImportService(filesDir, ConflictBridge())
+        val (noChoice, _) = service.import(fixture)
+        assertTrue(noChoice!!.conflicts == 1)
+        assertTrue(!File(filesDir, "projects/demo-project.nfproject.json").exists())
+        val (remote, error) = service.import(fixture, "remote")
+        assertTrue(error ?: "remote resolution failed", remote != null)
+        assertTrue(remote!!.imported > 0)
+        assertTrue(File(filesDir, "projects/demo-project.nfproject.json").isFile)
+    }
+
 }

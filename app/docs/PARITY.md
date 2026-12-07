@@ -7,7 +7,7 @@
 
 | 端 | 构建/测试 | 发布状态 |
 |---|---|---|
-| Android | JVM 2031 tests / 0 failed；connected 3/3；QUICK→导出冒烟 | `0.4.0-preview.1` APK/AAB **未签名** |
+| Android | JVM 2032 tests / 0 failed；connected 3/3；QUICK→导出冒烟 | `0.4.0-preview.1` APK/AAB **未签名** |
 | Windows | 34 tests；CI `desktop-windows-latest` 通过 | MSI 67.7MB **未签名** |
 | macOS | CI `desktop-macos-latest` 通过 | Dmg 1.0.0 76.5MB **未签名/未公证** |
 | CLI | core/pytest 1589 passed | 开发者面 |
@@ -25,7 +25,7 @@
 | 项目新建/状态/评审写回 | yes | yes（nf-project/1） | partial | yes |
 | Pack 安装/校验/列表 | yes | yes | partial | yes |
 | 批量/系列 | partial（批量） | yes（批量 + series-plan） | partial | no |
-| 同步包导出/导入/冲突 | partial（导出 + 无冲突导入；冲突只报数） | yes（目录 bundle；冲突策略/墓碑） | partial（同代码，未运行） | yes |
+| 同步包导出/导入/冲突 | partial（导出 + 无冲突导入 + 整包 local/remote；无逐对象 diff） | yes（目录 bundle；冲突策略/墓碑） | partial（同代码，未运行） | yes |
 | 许可/Pro 授权 | yes（离线码） | no | no | core verify |
 | 签名/公证 | 未签名 | 未签名 | 未签名/未公证 | — |
 

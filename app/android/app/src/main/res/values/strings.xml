@@ -2434,6 +2434,8 @@
     <string name="sync_imported">已导入 %1$d 个对象</string>
     <string name="sync_import_conflicts">有 %1$d 个冲突，未写回</string>
     <string name="sync_import_failed">同步包导入失败</string>
+    <string name="sync_keep_local">冲突保留本地</string>
+    <string name="sync_use_remote">冲突用远端覆盖</string>
     <string name="search_kind_draft">草稿</string>
     <string name="search_kind_asset">素材</string>
     <string name="search_kind_product">成品</string>

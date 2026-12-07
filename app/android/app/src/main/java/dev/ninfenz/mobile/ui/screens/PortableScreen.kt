@@ -66,6 +66,7 @@ fun PortableScreen(
     var preview by remember { mutableStateOf<PortablePreview?>(null) }
     var overwrite by remember { mutableStateOf(false) }
     var syncMessage by remember { mutableStateOf<String?>(null) }
+    var pendingSyncZip by remember { mutableStateOf<File?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -108,6 +109,7 @@ fun PortableScreen(
                 result.conflicts > 0 -> context.getString(R.string.sync_import_conflicts, result.conflicts)
                 else -> context.getString(R.string.sync_imported, result.imported)
             }
+            pendingSyncZip = if (result != null && result.conflicts > 0) target else null
             busy = false
         }
     }
@@ -194,6 +196,34 @@ fun PortableScreen(
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 onClick = { syncPicker.launch(arrayOf("application/zip", "application/octet-stream")) }
             ) { Text(stringResource(R.string.sync_import)) }
+            pendingSyncZip?.let { zip ->
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    Button(
+                        enabled = !busy,
+                        onClick = {
+                            scope.launch {
+                                busy = true
+                                val (result, failed) = SyncImportService(filesDir).import(zip, "local")
+                                syncMessage = failed ?: context.getString(R.string.sync_imported, result?.imported ?: 0)
+                                pendingSyncZip = null
+                                busy = false
+                            }
+                        }
+                    ) { Text(stringResource(R.string.sync_keep_local)) }
+                    Button(
+                        enabled = !busy,
+                        onClick = {
+                            scope.launch {
+                                busy = true
+                                val (result, failed) = SyncImportService(filesDir).import(zip, "remote")
+                                syncMessage = failed ?: context.getString(R.string.sync_imported, result?.imported ?: 0)
+                                pendingSyncZip = null
+                                busy = false
+                            }
+                        }
+                    ) { Text(stringResource(R.string.sync_use_remote)) }
+                }
+            }
             syncMessage?.let { Notice(it, Tone.INFO) }
         }
     }

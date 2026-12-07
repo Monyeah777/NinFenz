@@ -65,6 +65,7 @@
     "series-plan",
     "spec-validate",
     "suggestion-apply",
+    "sync-apply",
     "sync-export",
     "sync-merge",
     "validate",
@@ -1049,6 +1050,25 @@
       ]
     },
     {
+      "name": "sync-apply",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SyncImportService.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/SyncService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/sync_cmd.py"
+      ]
+    },
+    {
       "name": "sync-export",
       "side_effect": "none",
       "documented": true,
@@ -1196,7 +1216,6 @@
     "source-chain-build",
     "source-chain-verify",
     "source-verify",
-    "sync-apply",
     "sync-status",
     "template-induce",
     "template-migrate",
@@ -1205,9 +1224,7 @@
     "trust-root-rotate",
     "trust-root-verify"
   ],
-  "desktop_only": [
-    "sync-apply"
-  ],
+  "desktop_only": [],
   "cli_only": [
     "ccos-build-task",
     "edit-append",
@@ -1216,8 +1233,8 @@
   ],
   "summary": {
     "total_ops": 131,
-    "app_facing": 66,
-    "engine_only": 65,
+    "app_facing": 67,
+    "engine_only": 64,
     "desktop_static": 17,
     "cli_static": 34,
     "unknown_documented": 16
