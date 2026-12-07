@@ -1,0 +1,45 @@
+package dev.ninfenz.studio.production
+
+import dev.ninfenz.studio.core.CoreBridge
+import dev.ninfenz.studio.core.CoreResponse
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class IadeServiceTest {
+    private class FakeBridge : CoreBridge {
+        override val backendName: String = "fake"
+        override fun abiVersion(): String? = "nf-app-core/1"
+        override fun loadDiagnostic(): String? = null
+        override suspend fun call(op: String, payload: JsonObject): CoreResponse = when (op) {
+            "import" -> CoreResponse.ok(buildJsonObject {
+                put("schema", "nf-import/1")
+                put("text", "# 第三章\n\n2024 年市场规模为 120 亿元。\n\n这是第二段。")
+                put("text_digest", "a".repeat(64))
+            })
+            else -> CoreResponse.failure("NF-E-003", "unexpected $op", "fix", 2)
+        }
+    }
+
+    @Test
+    fun importsCreatesBlocksAndAnnotations() = runBlocking {
+        val home = File.createTempFile("nf-iade-", "").apply { delete(); mkdirs() }
+        val file = File(home, "sample.md").apply { writeText("# 第三章\n\n2024 年市场规模为 120 亿元。", Charsets.UTF_8) }
+        val service = IadeService(home, FakeBridge())
+        val response = service.import(file)
+        assertTrue(response.error?.message ?: "import failed", response.ok)
+        assertEquals(1, service.sources().size)
+        val doc = service.document(service.sources().single().id)!!
+        val blocks = service.blocks(doc)
+        assertTrue(blocks.size >= 2)
+        val numeric = blocks.first { it.text.contains("120") }
+        assertTrue(service.evidenceCandidates(numeric).isNotEmpty())
+        assertTrue(service.addAnnotation(doc.id, blocks.first().id, "需补来源"))
+        assertEquals(1, service.annotations(doc.id).size)
+    }
+}

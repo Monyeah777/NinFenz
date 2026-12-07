@@ -24,6 +24,7 @@ import dev.ninfenz.studio.ui.screens.PackManagerScreen
 import dev.ninfenz.studio.ui.screens.PrintScreen
 import dev.ninfenz.studio.ui.screens.SettingsScreen
 import dev.ninfenz.studio.ui.screens.SyncScreen
+import dev.ninfenz.studio.ui.screens.IadeScreen
 import dev.ninfenz.studio.ui.screens.ProduceScreen
 import dev.ninfenz.studio.ui.screens.ProjectManagerScreen
 import dev.ninfenz.studio.ui.screens.ReviewScreen
@@ -32,6 +33,7 @@ import dev.ninfenz.studio.ui.screens.ValidationPanelScreen
 
 enum class StudioScreen(val title: String) {
     PROJECTS("项目"),
+    IADE("IADE"),
     PRODUCE("生产"),
     BATCH("批量"),
     SYNC("同步"),
@@ -63,6 +65,7 @@ fun NfStudioApp() {
             Text("NF Studio · " + screen.title, style = MaterialTheme.typography.headlineSmall)
             when (screen) {
                 StudioScreen.PROJECTS -> ProjectManagerScreen()
+                StudioScreen.IADE -> IadeScreen()
                 StudioScreen.PRODUCE -> ProduceScreen()
                 StudioScreen.BATCH -> BatchScreen()
                 StudioScreen.SYNC -> SyncScreen()

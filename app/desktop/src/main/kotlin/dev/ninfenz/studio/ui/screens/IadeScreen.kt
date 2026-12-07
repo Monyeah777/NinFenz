@@ -1,0 +1,149 @@
+package dev.ninfenz.studio.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.studio.production.IadeAnnotation
+import dev.ninfenz.studio.production.IadeBlock
+import dev.ninfenz.studio.production.IadeDocument
+import dev.ninfenz.studio.production.IadeService
+import dev.ninfenz.studio.production.IadeSource
+import dev.ninfenz.studio.ui.FileDialogs
+import dev.ninfenz.studio.ui.Section
+import java.io.File
+import kotlinx.coroutines.launch
+
+@Composable
+fun IadeScreen() {
+    val home = remember { File(System.getProperty("user.home"), "NFStudio") }
+    val service = remember { IadeService(home) }
+    val scope = rememberCoroutineScope()
+    var sources by remember { mutableStateOf(service.sources()) }
+    var selectedSource by remember { mutableStateOf<IadeSource?>(null) }
+    var document by remember { mutableStateOf<IadeDocument?>(null) }
+    var blocks by remember { mutableStateOf<List<IadeBlock>>(emptyList()) }
+    var selectedBlock by remember { mutableStateOf<IadeBlock?>(null) }
+    var annotations by remember { mutableStateOf<List<IadeAnnotation>>(emptyList()) }
+    var annotationText by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun open(source: IadeSource) {
+        selectedSource = source
+        val doc = service.document(source.id)
+        document = doc
+        blocks = doc?.let(service::blocks) ?: emptyList()
+        selectedBlock = blocks.firstOrNull()
+        annotations = service.annotations(source.id)
+    }
+
+    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(enabled = !busy, onClick = {
+                val file = FileDialogs.openFile("导入本地资料", "md", "txt", "pdf", "docx", "html", "csv", "json")
+                    ?: return@Button
+                scope.launch {
+                    busy = true
+                    message = null
+                    val response = service.import(file!!)
+                    if (!response.ok) {
+                        message = response.error?.message ?: "导入失败"
+                    } else {
+                        sources = service.sources()
+                        sources.firstOrNull { it.name == file.name }?.let(::open)
+                        message = "已导入：" + file.name
+                    }
+                    busy = false
+                }
+            }) { Text("导入本地资料") }
+            OutlinedButton(enabled = !busy, onClick = {
+                sources = service.sources()
+                message = "已刷新供给库"
+            }) { Text("刷新") }
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+
+        Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(modifier = Modifier.weight(0.28f).fillMaxSize().verticalScroll(rememberScrollState())) {
+                Section("供给库") {
+                    if (sources.isEmpty()) Text("把本地文件拖进这里之前，先用“导入本地资料”。")
+                    for (source in sources) {
+                        val selected = selectedSource?.id == source.id
+                        Text(
+                            (if (selected) "● " else "") + source.name,
+                            modifier = Modifier.fillMaxWidth().clickable { open(source) }.padding(vertical = 6.dp),
+                            style = if (selected) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium
+                        )
+                        Text(source.textDigest.take(12) + "…", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+
+            Column(modifier = Modifier.weight(0.44f).fillMaxSize().verticalScroll(rememberScrollState())) {
+                Section(document?.name ?: "语义块") {
+                    if (document == null) Text("选择左侧资料后显示段落块。")
+                    for (block in blocks) {
+                        val selected = selectedBlock?.id == block.id
+                        Text(
+                            "[" + block.kind + "] " + block.text,
+                            modifier = Modifier.fillMaxWidth().clickable { selectedBlock = block }.padding(vertical = 4.dp),
+                            style = if (selected) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            }
+
+            Column(modifier = Modifier.weight(0.28f).fillMaxSize().verticalScroll(rememberScrollState())) {
+                Section("反向标注") {
+                    val block = selectedBlock
+                    if (block == null) {
+                        Text("先选中一个语义块。")
+                    } else {
+                        Text(block.text.take(240), style = MaterialTheme.typography.bodySmall)
+                        Text("证据候选（启发式）", style = MaterialTheme.typography.labelMedium)
+                        for (candidate in service.evidenceCandidates(block)) {
+                            Text("· " + candidate, style = MaterialTheme.typography.bodySmall)
+                        }
+                        OutlinedTextField(
+                            value = annotationText,
+                            onValueChange = { annotationText = it },
+                            label = { Text("标注/待核") },
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 2,
+                        )
+                        Button(enabled = !busy && annotationText.isNotBlank(), onClick = {
+                            val ok = service.addAnnotation(document!!.id, block.id, annotationText)
+                            if (ok) {
+                                annotations = service.annotations(document!!.id)
+                                annotationText = ""
+                            }
+                        }) { Text("保存标注") }
+                        Text("已保存 " + annotations.size + " 条", style = MaterialTheme.typography.labelSmall)
+                        for (annotation in annotations.takeLast(8)) {
+                            Text("· " + annotation.text, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
