@@ -1,5 +1,7 @@
 # Daily / Pro / CCOS 分层
 
+> 2026-12-07：功能真源/索引见 [`APP_FEATURES.md`](APP_FEATURES.md)（生成物）；本件只保留 tier 策略，不再作为“全部功能”清单。
+
 > 依据 v2 增量补丁 §2/§3（D21–D24）与 0.3.3 去审计化。当前不写计费；`FeaturePolicy` 是策略即代码的规则表，`FeatureGate` 默认 Daily，未接 Pro/CCOS 购买入口。
 
 ## Daily（FREE）永不锁
