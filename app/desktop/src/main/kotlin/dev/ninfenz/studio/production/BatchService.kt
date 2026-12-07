@@ -2,7 +2,11 @@ package dev.ninfenz.studio.production
 
 import dev.ninfenz.studio.core.CoreError
 import dev.ninfenz.studio.core.J
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.io.File
+import java.time.Instant
 
 data class BatchItem(val file: File, val title: String = file.nameWithoutExtension)
 
@@ -21,7 +25,12 @@ data class BatchResult(
  */
 class BatchService(private val production: ProductionService = ProductionService()) {
 
-    suspend fun run(items: List<BatchItem>, outRoot: File, format: String = "md"): List<BatchResult> {
+    suspend fun run(
+        items: List<BatchItem>,
+        outRoot: File,
+        format: String = "md",
+        seriesTitle: String? = null
+    ): List<BatchResult> {
         outRoot.mkdirs()
         val results = mutableListOf<BatchResult>()
         items.forEachIndexed { index, item ->
@@ -69,7 +78,29 @@ class BatchService(private val production: ProductionService = ProductionService
                 error = exported.error
             )
         }
+        if (!seriesTitle.isNullOrBlank()) {
+            writeSeriesManifest(outRoot, seriesTitle, results)
+        }
         return results
+    }
+
+    private fun writeSeriesManifest(outRoot: File, title: String, results: List<BatchResult>) {
+        val manifest = buildJsonObject {
+            put("schema", "nf-series-run/1")
+            put("title", title)
+            put("created_at", Instant.now().toString())
+            put("format", "batch")
+            put("items", JsonArray(results.map { result ->
+                buildJsonObject {
+                    put("title", result.item.title)
+                    put("file", result.item.file.absolutePath)
+                    put("ok", result.ok)
+                    put("message", result.message)
+                    put("output_dir", result.outputDir?.absolutePath ?: "")
+                }
+            }))
+        }
+        File(outRoot, "series.json").writeText(manifest.toString(), Charsets.UTF_8)
     }
 
     private fun safeName(raw: String): String {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ fun BatchScreen() {
     var files by remember { mutableStateOf<List<File>>(emptyList()) }
     var outDir by remember { mutableStateOf<String?>(null) }
     var format by remember { mutableStateOf("md") }
+    var seriesTitle by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<CoreError?>(null) }
     var results by remember { mutableStateOf<List<BatchResult>>(emptyList()) }
@@ -75,6 +77,13 @@ fun BatchScreen() {
                 }
             }
             outDir?.let { KeyValue("输出根目录", it) }
+            OutlinedTextField(
+                value = seriesTitle,
+                onValueChange = { seriesTitle = it },
+                label = { Text("系列名（可选；填写后写 series.json）") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
             Button(enabled = !busy && files.isNotEmpty() && outDir != null, onClick = {
                 val root = PathOrNull(outDir) ?: return@Button
                 scope.launch {
@@ -82,7 +91,7 @@ fun BatchScreen() {
                     error = null
                     results = emptyList()
                     try {
-                        results = service.run(files.map { BatchItem(it) }, root, format)
+                        results = service.run(files.map { BatchItem(it) }, root, format, seriesTitle.ifBlank { null })
                     } finally {
                         busy = false
                     }

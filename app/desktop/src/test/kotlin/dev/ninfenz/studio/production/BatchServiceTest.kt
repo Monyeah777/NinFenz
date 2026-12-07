@@ -51,11 +51,14 @@ class BatchServiceTest {
         val bad = File(root, "b.docx").apply { writeText("bad", Charsets.UTF_8) }
         val out = File(root, "out")
         val service = BatchService(ProductionService(FakeBridge()))
-        val results = service.run(listOf(BatchItem(good), BatchItem(bad)), out, "md")
+        val results = service.run(listOf(BatchItem(good), BatchItem(bad)), out, "md", "Demo Series")
         assertEquals(2, results.size)
         assertTrue(results[0].ok)
         assertTrue(!results[1].ok)
         assertTrue(results[0].outputDir!!.isDirectory)
         assertTrue(File(results[0].outputDir, "result.md").isFile)
+        val series = File(out, "series.json")
+        assertTrue("系列清单应生成", series.isFile)
+        assertTrue(series.readText(Charsets.UTF_8).contains("Demo Series"))
     }
 }
