@@ -4,7 +4,7 @@
 |---|---|
 | 设备 | Android Emulator `nf-api36`（API 36） |
 | 命令 | `cd app/android && ./gradlew :app:connectedDebugAndroidTest` |
-| 结果 | BUILD SUCCESSFUL（1m14s） |
+| 结果 | BUILD SUCCESSFUL（1m03s；2026-12-07 末次复跑） |
 | 用例 | **3 / 3 passed** |
 | 覆盖 | `CoreVectorAndroidTest`、`DeliveryPipelineAndroidTest`、`LicenseActivationAndroidTest` |
 
@@ -16,5 +16,5 @@
 
 ## 相关证据
 
-- JVM 全量：`ANDROID_0_4_TESTS-2026-12-07.md`（2029/0 failed）。
+- JVM 全量：`ANDROID_0_4_TESTS-2026-12-07.md`（2034/0 failed）。
 - QUICK 冒烟：`ANDROID_0_4_SMOKE-2026-12-07.md`。
