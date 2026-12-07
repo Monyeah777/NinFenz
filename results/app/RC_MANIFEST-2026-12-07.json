@@ -1,0 +1,88 @@
+{
+  "schema": "nf-release-candidate/1",
+  "date": "2026-12-07",
+  "commit": "f26cd831bc6c38e851e5f857a19e185e7c237dc5",
+  "versions": {
+    "android": "0.4.0-preview.1 (versionCode 12)",
+    "desktop": "0.1.0 (Windows) / 1.0.0 (macOS Dmg)"
+  },
+  "tests": {
+    "android_jvm": 2033,
+    "android_connected": 3,
+    "desktop": 38,
+    "pytest": 1593,
+    "cargo": "50 test binaries"
+  },
+  "artifacts": [
+    {
+      "kind": "apk",
+      "name": "app-release-unsigned.apk",
+      "path": "app/android/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "size": 21081288,
+      "sha256": "ea917ab1766fde18d537fb3dd181655467915dd348919e8b7be12a1c04628f4c",
+      "signed": null
+    },
+    {
+      "kind": "aab",
+      "name": "app-release.aab",
+      "path": "app/android/app/build/outputs/bundle/release/app-release.aab",
+      "size": 35103860,
+      "sha256": "5a2874bf51cd55b840f511d41ebeb6656e03209f5e8631dedf5413cf8757acb4",
+      "signed": null
+    },
+    {
+      "kind": "msi",
+      "name": "NFStudio-0.1.0.msi",
+      "path": "app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi",
+      "size": 68064351,
+      "sha256": "85216829da49e6c5602d8e7388657b13dfff872cad464dfb5770c7160721eaaf",
+      "signed": null
+    }
+  ],
+  "ci_artifacts": [
+    {
+      "kind": "msi",
+      "name": "NFStudio-0.1.0.msi",
+      "path": ".nf-logs/ci-artifacts/nf-studio-windows-latest/msi/NFStudio-0.1.0.msi",
+      "size": 67666433,
+      "sha256": "ecd41d28ead0cb3e120325a31731cb4d73c906275b0cb3cc8429f0dcba28e7cf",
+      "signed": null
+    },
+    {
+      "kind": "dmg",
+      "name": "NFStudio-1.0.0.dmg",
+      "path": ".nf-logs/ci-artifacts/nf-studio-macos-latest/dmg/NFStudio-1.0.0.dmg",
+      "size": 76458967,
+      "sha256": "9c359ec658e8aa79fe92e010dff81a148341f09787f25366451095b2889c9b7f",
+      "signed": null
+    }
+  ],
+  "sync": {
+    "sequential_roundtrip": true,
+    "concurrent_different_blocks": true,
+    "same_block": "explicit conflict"
+  },
+  "signed": {
+    "android": false,
+    "windows": false,
+    "macos": false,
+    "notarized": false
+  },
+  "blockers": [
+    "Android APK/AAB 未正式签名（缺 keystore）",
+    "Windows MSI 未 Authenticode 签名（缺证书）",
+    "macOS Dmg 未签名/公证（缺 Developer ID/Apple 环境）",
+    "同块冲突无合并编辑器；只能选 local/remote",
+    "仅模拟器验证，未真机 34 Detail/TalkBack/OCR/性能"
+  ],
+  "evidence": [
+    "results/app/P0_BASELINE-2026-12-07.md",
+    "results/app/P2_WINDOWS-2026-12-07.md",
+    "results/app/P3_MACOS-2026-12-07.md",
+    "results/app/P4_SYNC-2026-12-07.md",
+    "results/app/SYNC_ROUNDTRIP-2026-12-07.md",
+    "results/app/SYNC_CONCURRENT-2026-12-07.md",
+    "results/app/ANDROID_0_4_TESTS-2026-12-07.md",
+    "results/app/ANDROID_0_4_CONNECTED-2026-12-07.md"
+  ]
+}
