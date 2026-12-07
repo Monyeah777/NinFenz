@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.studio.core.Core
+import dev.ninfenz.studio.production.LicenseStore
 import dev.ninfenz.studio.ui.KeyValue
 import dev.ninfenz.studio.ui.Notice
 import dev.ninfenz.studio.ui.Section
@@ -34,10 +35,11 @@ import java.io.File
 fun SettingsScreen() {
     var diagnostic by remember { mutableStateOf(Core.bridge.loadDiagnostic()) }
     val scope = rememberCoroutineScope()
-    var licenseCode by remember { mutableStateOf("") }
+    val home = File(System.getProperty("user.home"), "NFStudio")
+    val licenseStore = remember { LicenseStore(home) }
+    var licenseCode by remember { mutableStateOf(licenseStore.load() ?: "") }
     var licenseMessage by remember { mutableStateOf<String?>(null) }
     var licenseBusy by remember { mutableStateOf(false) }
-    val home = File(System.getProperty("user.home"), "NFStudio")
     val projects = File(home, "projects")
     val packs = File(home, "packs")
 
@@ -87,13 +89,17 @@ fun SettingsScreen() {
                     val valid = result?.get("valid")?.toString() == "true"
                     licenseMessage = when {
                         !response.ok -> response.error?.message ?: "验证失败"
-                        valid -> "授权有效：" + (result?.get("edition")?.toString() ?: "?") + " · major " + (result?.get("major")?.toString() ?: "?")
+                        valid -> {
+                            licenseStore.save(licenseCode.trim())
+                            "授权有效：" + (result?.get("edition")?.toString() ?: "?") + " · major " + (result?.get("major")?.toString() ?: "?")
+                        }
                         else -> "授权无效：" + (result?.get("reason")?.toString() ?: "unknown")
                     }
                     licenseBusy = false
                 }
             }) { Text(if (licenseBusy) "验证中…" else "验证授权") }
             licenseMessage?.let { Notice(it) }
+            Text("已验证的授权码保存在本机 license.code；不上传。", style = MaterialTheme.typography.bodySmall)
             Text("桌面 MSI 未签名；macOS Dmg 未公证。发布签名是外部条件。", style = MaterialTheme.typography.bodySmall)
         }
     }
