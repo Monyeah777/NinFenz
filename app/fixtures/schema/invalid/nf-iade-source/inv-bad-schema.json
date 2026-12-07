@@ -1,0 +1,25 @@
+{
+  "schema": "nf-iade-wrong/1",
+  "id": "src-demo",
+  "name": "demo.md",
+  "kind": "file",
+  "access": "local-file",
+  "capabilities": [
+    "local"
+  ],
+  "license": "author-owned",
+  "license_status": "cleared",
+  "tier": "A",
+  "scope": "publishable",
+  "ingest": "local-import",
+  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "text_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "provenance": {
+    "provider": "local",
+    "version": "1",
+    "retrieved_at": "2026-12-07T00:00:00Z",
+    "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "imported_at": "2026-12-07T00:00:00Z",
+  "notes": ""
+}

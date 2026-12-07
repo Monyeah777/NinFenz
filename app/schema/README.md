@@ -85,3 +85,18 @@ PY
 - 未知版本 fail-closed（`NF-E-001`）；未知 enum/op fail-closed（`NF-E-002`）。
 - `additionalProperties: false` 是默认；`x-` 前缀是唯一合法扩展位。
 - 确定性：canonical 产物禁时间戳/随机/绝对路径（契约 §7）；`nf-project.history[].at` / `ccos-*.provenance.*_at` 是人读例外，按其 schema 注解从 digest 剔除。
+## IADE 本地数据面（ADR-APP-021）
+
+| 文件 | schema | 说明 |
+|---|---|---|
+| `nf-iade-workspace.schema.json` | `nf-iade-workspace/1` | 本地工作区索引（sources/documents/annotations；不存原始内容） |
+| `nf-iade-source.schema.json` | `nf-iade-source/1` | 通用来源（许可/tier/scope/provenance） |
+| `nf-iade-document.schema.json` | `nf-iade-document/1` | 归一化文档（正文在 CAS） |
+| `nf-iade-block.schema.json` | `nf-iade-block/1` | 语义块（稳定 id + content_digest） |
+| `nf-iade-annotation.schema.json` | `nf-iade-annotation/1` | 人工/候选标注 |
+| `nf-iade-claim.schema.json` | `nf-iade-claim/1` | 断言/证据候选（不自动视为事实） |
+| `nf-iade-asset.schema.json` | `nf-iade-asset/1` | 可发布资产（签名/来源/许可） |
+| `nf-iade-receipt.schema.json` | `nf-iade-receipt/1` | 签名回执（只证字节未被篡改） |
+| `nf-iade-catalog.schema.json` | `nf-iade-catalog/1` | 网站/客户端资产目录（不含原始内容） |
+
+> 这些契约与现有 `nf-source/1`（来源摘录）、`nf-block/1`（正文块）、`nf-asset/1`（素材）**不同义**，禁止混用。

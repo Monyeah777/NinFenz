@@ -1364,6 +1364,132 @@
       "codes": [
         "NF-E-002"
       ]
+    },
+    "invalid/nf-iade-workspace/inv-missing-required.json": {
+      "schema": "nf-iade-workspace",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-workspace/inv-bad-schema.json": {
+      "schema": "nf-iade-workspace",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-source/inv-missing-required.json": {
+      "schema": "nf-iade-source",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-source/inv-bad-schema.json": {
+      "schema": "nf-iade-source",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-document/inv-missing-required.json": {
+      "schema": "nf-iade-document",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-document/inv-bad-schema.json": {
+      "schema": "nf-iade-document",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-block/inv-missing-required.json": {
+      "schema": "nf-iade-block",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-block/inv-bad-schema.json": {
+      "schema": "nf-iade-block",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-annotation/inv-missing-required.json": {
+      "schema": "nf-iade-annotation",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-annotation/inv-bad-schema.json": {
+      "schema": "nf-iade-annotation",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-claim/inv-missing-required.json": {
+      "schema": "nf-iade-claim",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-claim/inv-bad-schema.json": {
+      "schema": "nf-iade-claim",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-asset/inv-missing-required.json": {
+      "schema": "nf-iade-asset",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-asset/inv-bad-schema.json": {
+      "schema": "nf-iade-asset",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-receipt/inv-missing-required.json": {
+      "schema": "nf-iade-receipt",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-receipt/inv-bad-schema.json": {
+      "schema": "nf-iade-receipt",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-catalog/inv-missing-required.json": {
+      "schema": "nf-iade-catalog",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-catalog/inv-bad-schema.json": {
+      "schema": "nf-iade-catalog",
+      "violated": "schema const",
+      "codes": [
+        "NF-VAL-001"
+      ]
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

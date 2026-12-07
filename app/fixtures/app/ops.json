@@ -567,6 +567,7 @@
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportTemplatePackageApply.kt"
       ],
       "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/IadeService.kt",
         "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
       ],
       "cli_sites": [

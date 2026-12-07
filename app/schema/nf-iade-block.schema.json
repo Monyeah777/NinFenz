@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-iade-block.schema.json",
+  "title": "NF IADE 语义块（nf-iade-block/1）",
+  "description": "文档切块；id 稳定，content_digest 单独校验。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-iade-block/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^b_[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "document_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$"
+    },
+    "ordinal": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "heading",
+        "paragraph",
+        "table",
+        "code",
+        "quote",
+        "list",
+        "figure",
+        "claim"
+      ]
+    },
+    "text": {
+      "type": "string"
+    },
+    "anchor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "document_id",
+    "ordinal",
+    "kind",
+    "text",
+    "anchor",
+    "content_digest"
+  ]
+}

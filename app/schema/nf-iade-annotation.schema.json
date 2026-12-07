@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-iade-annotation.schema.json",
+  "title": "NF IADE 标注（nf-iade-annotation/1）",
+  "description": "人工/候选标注；候选状态与已确认状态分开。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-iade-annotation/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^a_[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "document_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$"
+    },
+    "block_id": {
+      "type": "string",
+      "pattern": "^b_[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "evidence",
+        "claim",
+        "entity",
+        "qa",
+        "todo"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "candidate",
+        "accepted",
+        "rejected"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "document_id",
+    "block_id",
+    "kind",
+    "text",
+    "status",
+    "created_at"
+  ]
+}

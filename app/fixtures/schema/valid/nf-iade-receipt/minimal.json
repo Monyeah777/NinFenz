@@ -1,0 +1,10 @@
+{
+  "schema": "nf-iade-receipt/1",
+  "id": "r_demo1",
+  "subject_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "operation": "export",
+  "actor": "local",
+  "created_at": "2026-12-07T00:00:00Z",
+  "signature": "sig_demo",
+  "payload_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+}
