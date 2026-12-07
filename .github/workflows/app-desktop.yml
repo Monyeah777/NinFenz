@@ -51,7 +51,9 @@ jobs:
       - name: publish nf-shared
         shell: bash
         working-directory: app/desktop
-        run: ./gradlew -p ../shared publishToMavenLocal --no-daemon --console=plain
+        run: |
+          chmod +x gradlew
+          ./gradlew -p ../shared publishToMavenLocal --no-daemon --console=plain
 
       - name: build core
         shell: bash

@@ -49,6 +49,9 @@ jobs:
           cache-dependency-path: .github/requirements-ci.txt
       - name: install test deps
         run: pip install pytest jsonschema pyyaml
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build core for probes
+        run: cargo build --release --manifest-path app/core/Cargo.toml
       - name: pytest app/tests
         run: python -m pytest app/tests -q
 
