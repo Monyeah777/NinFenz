@@ -19,26 +19,33 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
-// 原生核心（Windows cdylib）在构建时从 app/core/target/release 复制进 resources；
+// 原生核心（Windows/macOS/Linux 平台库）在构建时从 app/core/target 复制进 resources；
 // 找不到时不失败、不造假：UI 显示 NF-E-005 与安装指引。
 val coreResourceDir = layout.buildDirectory.dir("generated/core-resources")
 
+val osName = System.getProperty("os.name").lowercase()
+val nativeName = when {
+    osName.contains("mac") -> "libnf_app_core.dylib"
+    osName.contains("linux") -> "libnf_app_core.so"
+    else -> "nf_app_core.dll"
+}
+val nativeCandidates = listOf(
+    "../core/target/release/$nativeName",
+    "../core/target/aarch64-apple-darwin/release/$nativeName",
+    "../core/target/x86_64-apple-darwin/release/$nativeName",
+    "../core/target/debug/$nativeName"
+).map { rootProject.projectDir.toPath().resolve(it).normalize().toFile() }
+
 val copyCoreNative = tasks.register<Copy>("copyCoreNative") {
-    val release = rootProject.projectDir.toPath().resolve("../core/target/release/nf_app_core.dll").normalize().toFile()
-    val debug = rootProject.projectDir.toPath().resolve("../core/target/debug/nf_app_core.dll").normalize().toFile()
-    val src = when {
-        release.exists() -> release
-        debug.exists() -> debug
-        else -> null
-    }
+    val src = nativeCandidates.firstOrNull { it.exists() }
     if (src != null) {
         from(src)
     }
-    // 资源路径固定为 /native/nf_app_core.dll（CoreBridgeJna 先按此查找）
+    // 资源路径固定为 /native/<平台库名>（CoreBridgeJna 先按此查找）
     into(coreResourceDir.map { dir -> dir.dir("native") })
     doFirst {
         if (src == null) {
-            logger.warn("[nf-studio] 未找到 nf_app_core.dll（app/core/target/release）：Studio 可启动，但 CoreBridge 显示 NF-E-005。修复：cd app/core && cargo build --release")
+            logger.warn("[nf-studio] 未找到 $nativeName（app/core/target/release 或目标三元组）：Studio 可启动，但 CoreBridge 显示 NF-E-005。修复：cd app/core && cargo build --release")
         } else {
             logger.lifecycle("[nf-studio] 打包原生核心：" + src.absolutePath)
         }
@@ -63,9 +70,10 @@ compose.desktop {
     application {
         mainClass = "dev.ninfenz.studio.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            // Windows 侧只配置 Msi；macOS 侧只配置 Dmg（Compose 的 Dmg 版本要求 > 0）。
+            if (osName.contains("mac")) targetFormats(TargetFormat.Dmg) else targetFormats(TargetFormat.Msi)
             packageName = "NFStudio"
-            packageVersion = "0.1.0"
+            packageVersion = if (osName.contains("mac")) "1.0.0" else "0.1.0"
             description = "NF Studio - local authoring control plane"
             vendor = "NinFenz"
             modules("java.desktop", "java.logging", "java.naming", "jdk.unsupported")
