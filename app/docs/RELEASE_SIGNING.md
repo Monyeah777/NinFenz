@@ -17,9 +17,12 @@
 cd app/android
 ./gradlew :app:assembleRelease :app:bundleRelease
 # 任一 env 缺失时脚本会 exit，不产出“假签名”
+# PATH 没有 apksigner 时：APKSIGNER=$ANDROID_HOME/build-tools/<ver>/apksigner
 bash app/scripts/sign_release.sh
 apksigner verify --print-certs app/android/app/build/outputs/apk/release/app-release-signed.apk
 ```
+
+测试证书空跑记录见 `results/app/SIGNING_DRYRUN-2026-12-07.md`；那不是发布签名。
 
 验证：
 
