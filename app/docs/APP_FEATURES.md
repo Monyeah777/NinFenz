@@ -2,7 +2,7 @@
 
 > 真源：`app/fixtures/v4/extensions.json` → `app/fixtures/app/features.json`；
 > 生成器：`app/scripts/app_features_doc.py`。不要手改本文件。
-> 三端 `platforms` 在 P1 前为 `unknown`；能力对齐以 `PARITY.md`/实际验收为准。
+> 三端 `platforms` 仍为 `unknown`；平台交付面见 [`PARITY.md`](PARITY.md)。
 
 ## 摘要
 
