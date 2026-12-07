@@ -206,4 +206,40 @@ class SyncServiceTest {
         assertTrue("desktop export zip 应生成", out.isFile)
     }
 
+    @Test
+    fun concurrentDifferentBlocksAutoMerge() = runBlocking {
+        assumeTrue("nf_app_core.dll 不在场，跳过", CoreBridgeJna.locateDll() != null)
+        val root = Files.createTempDirectory("nf-concurrent-src-").toFile()
+        root.resolve("p_demo.nfproject.json").writeText(
+            """{"schema":"nf-project/1","id":"p_demo","title":"Concurrent"}""",
+            Charsets.UTF_8
+        )
+        root.resolve("drafts").mkdirs()
+        root.resolve("drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"A"},{"id":"b2","type":"paragraph","text":"B"}]}""",
+            Charsets.UTF_8
+        )
+        val service = SyncService(CoreBridgeJna())
+        val first = root.resolve("first.zip")
+        assertTrue(service.export(root, first, zip = true).ok)
+        val target = Files.createTempDirectory("nf-concurrent-target-").toFile()
+        assertTrue(service.importBundle(first, target).ok)
+
+        root.resolve("drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"A2"},{"id":"b2","type":"paragraph","text":"B"}]}""",
+            Charsets.UTF_8
+        )
+        target.resolve("drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"A"},{"id":"b2","type":"paragraph","text":"B2"}]}""",
+            Charsets.UTF_8
+        )
+        val second = root.resolve("second.zip")
+        assertTrue(service.export(root, second, zip = true).ok)
+        val merged = service.importBundle(second, target)
+        assertTrue(merged.error?.message ?: "concurrent merge failed", merged.ok)
+        val text = target.resolve("drafts/d1.json").readText(Charsets.UTF_8)
+        assertTrue("应合并 b1=A2", text.contains("A2"))
+        assertTrue("应合并 b2=B2", text.contains("B2"))
+    }
+
 }
