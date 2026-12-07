@@ -119,7 +119,7 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             ?: return CoreResponse.failure("NF-E-002", "sync-export 未返回 bundle", "检查核心版本", 4)
         return try {
             writeBundle(outDir, bundle, sources)
-            writeState(projectDir, projectId, objects, J.optString(bundle, "manifest_sha256") ?: "")
+            writeState(projectDir, projectId, objects, projectDigest)
             writeBase(projectDir, objects, sources)
             CoreResponse.ok(buildJsonObject {
                 put("bundle", bundle)
@@ -303,7 +303,7 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         val sources = remoteSources + local.second
         return try {
             applyMerged(targetDir, objects, sources, tombstones)
-            writeState(targetDir, projectId, objects, J.optString(effective, "manifest_sha256") ?: "")
+            writeState(targetDir, projectId, objects, J.optArray(effective, "objects").firstOrNull { row -> (row as? JsonObject)?.let { J.optString(it, "kind") } == "project" }?.let { row -> J.optString(row as JsonObject, "digest") } ?: "")
             writeBase(targetDir, objects, sources)
             CoreResponse.ok(buildJsonObject {
                 put("path", targetDir.absolutePath)

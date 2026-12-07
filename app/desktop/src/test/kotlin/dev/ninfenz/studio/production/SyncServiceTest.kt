@@ -34,6 +34,8 @@ class SyncServiceTest {
         assertTrue(File(out, "manifest.json").isFile)
         assertTrue(File(out, "objects").isDirectory)
         assertTrue(File(root, "sync-state.json").isFile)
+        val stateDoc = J.parseObject(File(root, "sync-state.json").readText(Charsets.UTF_8), "nf-sync-state")
+        assertTrue("base_digest 应是项目摘要", (J.optString(stateDoc, "base_digest") ?: "").length == 64)
 
         val out2 = root.resolve("bundle2")
         val second = service.export(root, out2)
