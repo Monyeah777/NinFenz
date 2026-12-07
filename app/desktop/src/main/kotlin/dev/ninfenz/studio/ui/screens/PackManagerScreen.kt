@@ -19,6 +19,7 @@ import dev.ninfenz.studio.core.CoreError
 import dev.ninfenz.studio.core.CoreResponse
 import dev.ninfenz.studio.core.J
 import dev.ninfenz.studio.model.ReportModel
+import dev.ninfenz.studio.production.PackInstaller
 import dev.ninfenz.studio.model.ValidateReport
 import dev.ninfenz.studio.ui.ErrorCard
 import dev.ninfenz.studio.ui.Field
@@ -44,6 +45,7 @@ fun PackManagerScreen() {
     var hashSummary by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<CoreError?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
 
     fun scan(dir: File) {
         error = null
@@ -73,7 +75,27 @@ fun PackManagerScreen() {
                     report = null
                 }
             }) { Text("选择 Pack…") }
+            OutlinedButton(enabled = !busy, onClick = {
+                val source = FileDialogs.openDirectory("选择要安装的 Pack 目录") ?: return@OutlinedButton
+                scope.launch {
+                    busy = true
+                    error = null
+                    message = null
+                    try {
+                        val response = PackInstaller().install(source, File(rootText))
+                        if (response.ok) {
+                            scan(File(rootText))
+                            message = "已安装 Pack 到 " + rootText
+                        } else {
+                            error = response.error
+                        }
+                    } finally {
+                        busy = false
+                    }
+                }
+            }) { Text("安装 Pack…") }
         }
+        message?.let { Notice(it) }
         if (packDirs.isEmpty()) {
             Text("未扫描到子目录。Pack 目录需含 nf-pack.json。", style = MaterialTheme.typography.bodySmall)
         }
