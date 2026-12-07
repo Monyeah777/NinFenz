@@ -19,6 +19,12 @@ import java.time.Instant
  *
  * 收集 project、drafts 下的 JSON、assets 下的文件；不自动合并/写回（P4 下一批）。
  */
+data class ConflictView(
+    val kind: String,
+    val id: String,
+    val blocks: List<Pair<String, String>>,
+)
+
 class SyncService(private val bridge: CoreBridge = Core.bridge) {
 
     suspend fun export(projectDir: File, outDir: File): CoreResponse {
@@ -321,6 +327,23 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
                 }
             }
         }
+    }
+
+    fun conflictViews(response: CoreResponse): List<ConflictView> {
+        val result = response.resultObject() ?: return emptyList()
+        val merge = (result["merge"] as? JsonObject) ?: result
+        return (merge["conflicts"] as? JsonArray)?.mapNotNull { row ->
+            val conflict = row as? JsonObject ?: return@mapNotNull null
+            val kind = J.optString(conflict, "object_kind") ?: return@mapNotNull null
+            val id = J.optString(conflict, "object_id") ?: return@mapNotNull null
+            val blocks = J.optArray(conflict, "blocks").mapNotNull { block ->
+                val b = block as? JsonObject ?: return@mapNotNull null
+                val local = J.optString(b, "local") ?: ""
+                val remote = J.optString(b, "remote") ?: ""
+                local to remote
+            }
+            ConflictView(kind, id, blocks)
+        } ?: emptyList()
     }
 
     private fun loadState(root: File): JsonObject? {

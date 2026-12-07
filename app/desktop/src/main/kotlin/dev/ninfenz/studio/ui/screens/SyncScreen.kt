@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.studio.core.CoreError
+import dev.ninfenz.studio.production.ConflictView
 import dev.ninfenz.studio.production.SyncService
 import dev.ninfenz.studio.ui.ErrorCard
 import dev.ninfenz.studio.ui.FileDialogs
@@ -40,7 +41,7 @@ fun SyncScreen() {
     var error by remember { mutableStateOf<CoreError?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var conflictCount by remember { mutableStateOf(0) }
-    var conflictRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var conflictRows by remember { mutableStateOf<List<ConflictView>>(emptyList()) }
     var choices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     Column(
@@ -118,15 +119,8 @@ fun SyncScreen() {
                         val merge = result?.get("merge") as? kotlinx.serialization.json.JsonObject
                         val ok = merge?.let { dev.ninfenz.studio.core.J.optBool(it, "ok") } ?: false
                         val conflicts = merge?.let { (it["conflicts"] as? kotlinx.serialization.json.JsonArray)?.size } ?: 0
-                        conflictCount = conflicts
-                        val mergeObj = result?.get("merge") as? kotlinx.serialization.json.JsonObject
-                        val conflictArray = mergeObj?.get("conflicts") as? kotlinx.serialization.json.JsonArray
-                        conflictRows = conflictArray?.mapNotNull { row ->
-                            val c = row as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
-                            val kind = c["object_kind"]?.toString()?.trim('"') ?: return@mapNotNull null
-                            val id = c["object_id"]?.toString()?.trim('"') ?: return@mapNotNull null
-                            kind to id
-                        } ?: emptyList()
+                        conflictRows = service.conflictViews(response)
+                        conflictCount = conflictRows.size
                         choices = emptyMap()
                         message = when {
                             response.error != null -> response.error!!.message
@@ -183,16 +177,20 @@ fun SyncScreen() {
                 Notice("整包策略只用于当前冲突；下面可按对象选择。")
             }
             if (conflictRows.isNotEmpty()) {
-                for ((kind, id) in conflictRows) {
+                for (row in conflictRows) {
+                    val key = "${row.kind}:${row.id}"
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("$kind:$id", modifier = Modifier.weight(1f))
+                        Text(key, modifier = Modifier.weight(1f))
                         for (choice in listOf("local", "remote", "merge")) {
                             OutlinedButton(enabled = !busy, onClick = {
-                                choices = choices + ("$kind:$id" to choice)
+                                choices = choices + (key to choice)
                             }) {
-                                Text((if (choices["$kind:$id"] == choice) "● " else "") + choice)
+                                Text((if (choices[key] == choice) "● " else "") + choice)
                             }
                         }
+                    }
+                    for ((local, remote) in row.blocks) {
+                        Text("本地：" + local.take(120) + " ｜ 远端：" + remote.take(120), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Button(enabled = !busy && choices.size == conflictRows.size, onClick = {
