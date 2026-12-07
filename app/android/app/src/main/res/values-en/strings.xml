@@ -2441,6 +2441,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="sync_keep_local">Keep local on conflicts</string>
     <string name="sync_use_remote">Use remote on conflicts</string>
     <string name="sync_apply_choices">Apply per-object choices</string>
+    <string name="sync_merge_text">Merged text</string>
+    <string name="sync_save_merge">Save merged text</string>
     <string name="search_kind_draft">Draft</string>
     <string name="search_kind_asset">Asset</string>
     <string name="search_kind_product">Product</string>

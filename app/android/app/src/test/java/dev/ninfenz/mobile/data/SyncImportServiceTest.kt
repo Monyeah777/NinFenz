@@ -13,7 +13,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class SyncImportServiceTest {
-    private class FakeBridge : CoreBridge {
+    internal class FakeBridge : CoreBridge {
         override val backendName: String = "fake"
         override fun abiVersion(): String? = "nf-app-core/1"
         override suspend fun call(op: String, payload: JsonObject): CoreResponse = when (op) {
@@ -87,4 +87,21 @@ class SyncImportServiceTest {
         assertTrue(File(filesDir, "projects/demo-project.nfproject.json").isFile)
     }
 
+}
+
+class SyncImportEditTest {
+    @Test
+    fun editsLocalDraftBlockText() {
+        val filesDir = File.createTempFile("nf-sync-edit-", "").apply { delete(); mkdirs() }
+        val draft = File(filesDir, "drafts/d1/draft.json")
+        draft.parentFile?.mkdirs()
+        draft.writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"L"}]}""",
+            Charsets.UTF_8
+        )
+        val service = SyncImportService(filesDir, SyncImportServiceTest.FakeBridge())
+        val (ok, error) = service.editLocalDraftBlock("d1", "b1", "MERGED")
+        assertTrue(error ?: "edit failed", ok)
+        assertTrue(draft.readText(Charsets.UTF_8).contains("MERGED"))
+    }
 }

@@ -13,6 +13,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,6 +70,7 @@ fun PortableScreen(
     var pendingSyncZip by remember { mutableStateOf<File?>(null) }
     var syncConflictItems by remember { mutableStateOf<List<dev.ninfenz.mobile.data.SyncConflictItem>>(emptyList()) }
     var syncChoices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var syncEditTexts by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -244,6 +246,28 @@ fun PortableScreen(
                         Text("BASE: " + block.base.take(120), style = NfType.meta)
                         Text("LOCAL: " + block.local.take(120), style = NfType.meta)
                         Text("REMOTE: " + block.remote.take(120), style = NfType.meta)
+                        if (item.kind == "draft" && block.blockId.isNotBlank()) {
+                            val editKey = item.id + ":" + block.blockId
+                            OutlinedTextField(
+                                value = syncEditTexts[editKey] ?: block.local,
+                                onValueChange = { syncEditTexts = syncEditTexts + (editKey to it) },
+                                label = { Text(stringResource(R.string.sync_merge_text)) },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 2,
+                            )
+                            TextButton(enabled = !busy, onClick = {
+                                scope.launch {
+                                    busy = true
+                                    val (ok, error) = withContext(Dispatchers.IO) {
+                                        SyncImportService(filesDir).editLocalDraftBlock(
+                                            item.id, block.blockId, syncEditTexts[editKey] ?: block.local
+                                        )
+                                    }
+                                    syncMessage = error ?: if (ok) context.getString(R.string.sync_save_merge) else context.getString(R.string.sync_import_failed)
+                                    busy = false
+                                }
+                            }) { Text(stringResource(R.string.sync_save_merge)) }
+                        }
                     }
                 }
                 Button(

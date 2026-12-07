@@ -165,6 +165,38 @@ class SyncImportService(
         return SyncImportResult(imported, 0, bundleId) to null
     }
 
+    /** 手工合并：改本地草稿指定块的 text，去掉 stale digest；随后用 local 选择写回。 */
+    fun editLocalDraftBlock(draftId: String, blockId: String, text: String): Pair<Boolean, String?> {
+        val candidates = listOf(
+            File(filesDir, "drafts/$draftId/draft.json"),
+            File(filesDir, "drafts/$draftId.json")
+        )
+        val file = candidates.firstOrNull { it.isFile } ?: return false to "本地草稿不存在：$draftId"
+        val doc = runCatching {
+            Json.parseToJsonElement(file.readText(Charsets.UTF_8)).jsonObject
+        }.getOrNull() ?: return false to "草稿解析失败"
+        val blocks = (doc["blocks"] as? JsonArray)?.toMutableList() ?: return false to "草稿缺 blocks"
+        val index = blocks.indexOfFirst { b ->
+            (b as? JsonObject)?.get("id")?.jsonPrimitive?.content == blockId
+        }
+        if (index < 0) return false to "草稿块不存在：$blockId"
+        val block = blocks[index] as JsonObject
+        blocks[index] = buildJsonObject {
+            for ((k, v) in block) put(k, v)
+            put("text", text)
+        }
+        val updated = buildJsonObject {
+            for ((k, v) in doc) if (k != "digest") put(k, v)
+            put("blocks", JsonArray(blocks))
+        }
+        return try {
+            file.writeText(updated.toString(), Charsets.UTF_8)
+            true to null
+        } catch (e: Exception) {
+            false to ("写草稿失败：" + (e.message ?: "unknown"))
+        }
+    }
+
     private suspend fun localObjects(): Pair<List<JsonObject>, Map<String, ByteArray>> {
         val objects = mutableListOf<JsonObject>()
         val sources = mutableMapOf<String, ByteArray>()

@@ -2437,6 +2437,8 @@
     <string name="sync_keep_local">冲突保留本地</string>
     <string name="sync_use_remote">冲突用远端覆盖</string>
     <string name="sync_apply_choices">应用逐项选择</string>
+    <string name="sync_merge_text">合并文本</string>
+    <string name="sync_save_merge">保存合并文本</string>
     <string name="search_kind_draft">草稿</string>
     <string name="search_kind_asset">素材</string>
     <string name="search_kind_product">成品</string>

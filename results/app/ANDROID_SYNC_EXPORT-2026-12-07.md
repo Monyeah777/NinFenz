@@ -18,7 +18,7 @@
 - 模拟器实际点按导入：把夹具推到 `/sdcard/Download/nf-sync-import.zip`，PortableScreen → 导入同步包 → 文件选择器 → 显示“已导入 3 个对象”；`run-as` 确认 `files/projects/demo-project.nfproject.json` 与 drafts 落盘。
 - 冲突 UI 实机点按：把本地 `demo-project` 标题改为 “Local edit before import”，再导入夹具；页面出现 `project:demo-project` + “冲突保留本地/冲突用远端覆盖”；点远端 + 应用逐项选择后显示“已导入 3 个对象”，`run-as` 确认项目标题回到夹具的“演示项目”。
 - 无选择时只报数；支持整包 local/remote，也支持逐对象 `kind:id -> local/remote` 后再调 core sync-apply 写回。
-- 冲突项按 BASE/LOCAL/REMOTE 三行显示（截断），但无并排编辑/块定位；Android↔桌面完整往返尚未真机双端验证。
+- 冲突项按 BASE/LOCAL/REMOTE 三行显示（截断），草稿块可编辑“合并文本”保存到本地后选 local；仍无并排编辑/块定位；Android↔桌面完整往返尚未真机双端验证。
 
 ## 边界
 
