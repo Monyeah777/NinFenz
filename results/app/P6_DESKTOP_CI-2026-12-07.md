@@ -44,7 +44,7 @@ python app/scripts/release_gate.py --manifest results/app/RELEASE_ARTIFACTS-2026
 - 校验 size/sha256；
 - APK 用 `apksigner verify`，AAB 用 `jarsigner -verify -strict`（英文 locale 防误判），MSI 用 `Get-AuthenticodeSignature`，Dmg 在 Windows 标 `unknown`；
 - 未签名默认 exit 1；`--allow-unsigned` 只给内部 RC；
-- 测试 `app/tests/test_release_gate.py` 2 条。
+- 测试 `app/tests/test_release_gate.py` 2 条；2026-12-07 严格门禁结果 `RELEASE_GATE-2026-12-07.json`：hash ok、APK/AAB/MSI 全 unsigned、exit 1。
 
 ## 4. 实跑记录（2026-12-07）
 
