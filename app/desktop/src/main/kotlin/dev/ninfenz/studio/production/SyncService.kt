@@ -106,6 +106,7 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         return try {
             writeBundle(outDir, bundle, sources)
             writeState(projectDir, projectId, objects, J.optString(bundle, "manifest_sha256") ?: "")
+            writeBase(projectDir, objects, sources)
             CoreResponse.ok(buildJsonObject {
                 put("bundle", bundle)
                 put("path", outDir.absolutePath)
@@ -189,11 +190,18 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             }
         }
         val local = localObjects(targetDir)
+        val base = loadBase(targetDir)
+        // 增量 bundle 只含变更对象；远端缺失的对象按 base 原样补齐，避免被当成“删除”。
+        val remoteMap = remoteObjects.associateBy { (J.optString(it, "kind") ?: "") + ":" + (J.optString(it, "id") ?: "") }
+        val remoteComplete = remoteObjects + base.filter { row ->
+            val key = (J.optString(row as JsonObject, "kind") ?: "") + ":" + (J.optString(row as JsonObject, "id") ?: "")
+            key !in remoteMap
+        }
         val merged = bridge.call("sync-merge", buildJsonObject {
             put("project_id", projectId)
-            put("base", JsonArray(emptyList()))
+            put("base", JsonArray(base))
             put("local", JsonArray(local.first))
-            put("remote", JsonArray(remoteObjects))
+            put("remote", JsonArray(remoteComplete))
         })
         if (!merged.ok) return merged
         val result = merged.resultObject()
@@ -223,9 +231,9 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             }
             val applied = bridge.call("sync-apply", buildJsonObject {
                 put("project_id", projectId)
-                put("base", JsonArray(emptyList()))
+                put("base", JsonArray(base))
                 put("local", JsonArray(local.first))
-                put("remote", JsonArray(remoteObjects))
+                put("remote", JsonArray(remoteComplete))
                 put("resolutions", JsonArray(resolutions))
             })
             if (!applied.ok) return applied
@@ -238,6 +246,7 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         return try {
             applyMerged(targetDir, objects, sources)
             writeState(targetDir, projectId, objects, J.optString(effective, "manifest_sha256") ?: "")
+            writeBase(targetDir, objects, sources)
             CoreResponse.ok(buildJsonObject {
                 put("path", targetDir.absolutePath)
                 put("objects", objects.size)
@@ -344,6 +353,33 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
             }
             ConflictView(kind, id, blocks)
         } ?: emptyList()
+    }
+
+    private fun writeBase(root: File, objects: List<kotlinx.serialization.json.JsonElement>, sources: Map<String, ByteArray>) {
+        val rows = objects.mapNotNull { row ->
+            val obj = row as? JsonObject ?: return@mapNotNull null
+            val kind = J.optString(obj, "kind") ?: return@mapNotNull null
+            val id = J.optString(obj, "id") ?: return@mapNotNull null
+            val digest = J.optString(obj, "digest") ?: return@mapNotNull null
+            buildJsonObject {
+                put("kind", kind)
+                put("id", id)
+                put("digest", digest)
+                if (kind != "asset") {
+                    val text = sources["$kind:$id"]?.toString(Charsets.UTF_8) ?: return@buildJsonObject
+                    runCatching { J.parseObject(text, kind) }.getOrNull()?.let { put("payload", it) }
+                }
+            }
+        }
+        File(root, "sync-base.json").writeText(JsonArray(rows).toString(), Charsets.UTF_8)
+    }
+
+    private fun loadBase(root: File): List<kotlinx.serialization.json.JsonElement> {
+        val file = File(root, "sync-base.json")
+        if (!file.isFile) return emptyList()
+        val parsed = runCatching { J.parseObject("""{"base":${file.readText(Charsets.UTF_8)}}""", "nf-sync-base") }.getOrNull()
+            ?: return emptyList()
+        return parsed["base"] as? JsonArray ?: emptyList()
     }
 
     private fun loadState(root: File): JsonObject? {

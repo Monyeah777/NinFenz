@@ -59,36 +59,48 @@ class SyncServiceTest {
         assertTrue(File(target, "drafts/d1.json").isFile)
         assertTrue(File(target, "assets").listFiles()!!.isNotEmpty())
 
+        File(root, "drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"source change"}]}""",
+            Charsets.UTF_8
+        )
+        val conflictBundle = root.resolve("bundle-conflict")
+        assertTrue(service.export(root, conflictBundle).ok)
         File(target, "drafts/d1.json").writeText(
             """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"local change"}]}""",
             Charsets.UTF_8
         )
-        val conflicted = service.importBundle(out, target)
+        val conflicted = service.importBundle(conflictBundle, target)
         assertTrue("同 id 两边不同应冲突", J.optBool(conflicted.resultObject()!!, "ok") == false)
         assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("local change"))
         val views = service.conflictViews(conflicted)
         assertTrue("冲突应可展示", views.isNotEmpty())
-        assertTrue(views.any { it.blocks.any { pair -> pair.first.contains("local change") && pair.second.contains("source") } })
+        assertTrue(views.any { it.blocks.any { pair -> pair.first.contains("local change") && pair.second.contains("source change") } })
 
-        val remoteWins = service.importBundle(out, target, "remote")
+        val remoteWins = service.importBundle(conflictBundle, target, "remote")
         assertTrue(remoteWins.error?.message ?: "remote resolution failed", remoteWins.ok)
-        assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("source"))
+        assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("source change"))
 
         File(target, "drafts/d1.json").writeText(
             """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"local only"}]}""",
             Charsets.UTF_8
         )
-        val localWins = service.importBundle(out, target, "local")
+        val localWins = service.importBundle(conflictBundle, target, "local")
         assertTrue(localWins.error?.message ?: "local resolution failed", localWins.ok)
         assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("local only"))
 
+        File(root, "drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"source again"}]}""",
+            Charsets.UTF_8
+        )
+        val conflictBundle2 = root.resolve("bundle-conflict-2")
+        assertTrue(service.export(root, conflictBundle2).ok)
         File(target, "drafts/d1.json").writeText(
             """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"local again"}]}""",
             Charsets.UTF_8
         )
-        val perObject = service.importBundle(out, target, choices = mapOf("draft:d1" to "remote"))
+        val perObject = service.importBundle(conflictBundle2, target, choices = mapOf("draft:d1" to "remote"))
         assertTrue(perObject.error?.message ?: "per-object resolution failed", perObject.ok)
-        assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("source"))
+        assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("source again"))
 
         val objectFile = File(out, "objects").listFiles()!!.first()
         objectFile.writeText("tampered", Charsets.UTF_8)
