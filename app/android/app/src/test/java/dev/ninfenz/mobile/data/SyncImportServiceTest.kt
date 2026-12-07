@@ -50,6 +50,12 @@ class SyncImportServiceTest {
                 put("conflicts", JsonArray(listOf(buildJsonObject {
                     put("object_kind", "project")
                     put("object_id", "demo-project")
+                    put("blocks", JsonArray(listOf(buildJsonObject {
+                        put("block_id", "b1")
+                        put("base", "base")
+                        put("local", "local")
+                        put("remote", "remote")
+                    })))
                 })))
             })
             "sync-apply" -> CoreResponse.ok(buildJsonObject {
@@ -70,6 +76,9 @@ class SyncImportServiceTest {
         val service = SyncImportService(filesDir, ConflictBridge())
         val (noChoice, _) = service.import(fixture)
         assertTrue(noChoice!!.conflicts == 1)
+        assertTrue(noChoice!!.conflictItems.single().blocks.single().base == "base")
+        assertTrue(noChoice!!.conflictItems.single().blocks.single().local == "local")
+        assertTrue(noChoice!!.conflictItems.single().blocks.single().remote == "remote")
         assertTrue(!File(filesDir, "projects/demo-project.nfproject.json").exists())
         val (remote, error) = service.import(fixture, choices = mapOf("project:demo-project" to "remote"))
         assertTrue(error ?: "per-object resolution failed", remote != null)

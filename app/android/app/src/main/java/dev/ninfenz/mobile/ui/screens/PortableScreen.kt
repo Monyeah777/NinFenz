@@ -67,7 +67,7 @@ fun PortableScreen(
     var overwrite by remember { mutableStateOf(false) }
     var syncMessage by remember { mutableStateOf<String?>(null) }
     var pendingSyncZip by remember { mutableStateOf<File?>(null) }
-    var syncConflictItems by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var syncConflictItems by remember { mutableStateOf<List<dev.ninfenz.mobile.data.SyncConflictItem>>(emptyList()) }
     var syncChoices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -229,8 +229,8 @@ fun PortableScreen(
                 }
             }
             if (syncConflictItems.isNotEmpty()) {
-                for ((kind, id) in syncConflictItems) {
-                    val key = "$kind:$id"
+                for (item in syncConflictItems) {
+                    val key = "${item.kind}:${item.id}"
                     Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
                         Text(key, modifier = Modifier.weight(1f), style = NfType.meta)
                         TextButton(onClick = { syncChoices = syncChoices + (key to "local") }) {
@@ -239,6 +239,12 @@ fun PortableScreen(
                         TextButton(onClick = { syncChoices = syncChoices + (key to "remote") }) {
                             Text((if (syncChoices[key] == "remote") "● " else "") + stringResource(R.string.sync_use_remote))
                         }
+                    }
+                    for (block in item.blocks) {
+                        Text(
+                            "base: " + block.base.take(80) + " | local: " + block.local.take(80) + " | remote: " + block.remote.take(80),
+                            style = NfType.meta
+                        )
                     }
                 }
                 Button(

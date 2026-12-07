@@ -15,7 +15,7 @@
 - PortableScreen 增加“导入同步包”SAF 选择器。
 - 夹具测试：直接导入桌面夹具 `android-export-2026-12-07.zip`，写出 `demo-project.nfproject.json`。
 - 冲突 UI：无选择时只报数；支持整包 local/remote，也支持逐对象 `kind:id -> local/remote` 后再调 core sync-apply 写回。
-- 仍未做 base/local/remote 三栏 diff；Android↔桌面完整往返尚未真机双端验证。
+- 冲突项显示 base/local/remote 文本（截断），但无并排编辑/块定位；Android↔桌面完整往返尚未真机双端验证。
 
 ## 边界
 

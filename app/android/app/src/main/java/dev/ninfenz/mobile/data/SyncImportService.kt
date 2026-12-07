@@ -14,11 +14,23 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
+data class SyncConflictBlock(
+    val base: String,
+    val local: String,
+    val remote: String,
+)
+
+data class SyncConflictItem(
+    val kind: String,
+    val id: String,
+    val blocks: List<SyncConflictBlock> = emptyList(),
+)
+
 data class SyncImportResult(
     val imported: Int,
     val conflicts: Int,
     val bundleId: String?,
-    val conflictItems: List<Pair<String, String>> = emptyList(),
+    val conflictItems: List<SyncConflictItem> = emptyList(),
 )
 
 /**
@@ -88,12 +100,20 @@ class SyncImportService(
             val obj = row as? JsonObject ?: return@mapNotNull null
             val kind = obj["object_kind"]?.jsonPrimitive?.content ?: return@mapNotNull null
             val id = obj["object_id"]?.jsonPrimitive?.content ?: return@mapNotNull null
-            kind to id
+            val blocks = (obj["blocks"] as? JsonArray)?.mapNotNull { b ->
+                val block = b as? JsonObject ?: return@mapNotNull null
+                SyncConflictBlock(
+                    base = block["base"]?.jsonPrimitive?.content ?: "",
+                    local = block["local"]?.jsonPrimitive?.content ?: "",
+                    remote = block["remote"]?.jsonPrimitive?.content ?: "",
+                )
+            } ?: emptyList()
+            SyncConflictItem(kind, id, blocks)
         }
         val bundleId = bundle["bundle_id"]?.jsonPrimitive?.content
         if (effective["ok"]?.jsonPrimitive?.content != "true" || conflictItems.isNotEmpty()) {
-            val selected = conflictItems.map { (kind, id) ->
-                Triple(kind, id, choices["$kind:$id"] ?: resolution)
+            val selected = conflictItems.map { item ->
+                Triple(item.kind, item.id, choices["${item.kind}:${item.id}"] ?: resolution)
             }
             if (selected.any { it.third !in setOf("local", "remote") } || selected.isEmpty()) {
                 return SyncImportResult(0, conflictItems.size, bundleId, conflictItems) to null
