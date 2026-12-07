@@ -12,12 +12,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.studio.core.CoreError
+import dev.ninfenz.studio.core.J
 import dev.ninfenz.studio.core.CoreResponse
 import dev.ninfenz.studio.model.Project
 import dev.ninfenz.studio.model.ProjectModel
@@ -27,7 +29,16 @@ import dev.ninfenz.studio.ui.FileDialogs
 import dev.ninfenz.studio.ui.KeyValue
 import dev.ninfenz.studio.ui.Notice
 import dev.ninfenz.studio.ui.Section
+import dev.ninfenz.studio.ui.safeCall
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.io.File
+import java.time.Instant
 
 @Composable
 fun ProjectManagerScreen() {
@@ -39,6 +50,8 @@ fun ProjectManagerScreen() {
     var force by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<CoreError?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     fun scan(dir: File) {
         error = null
@@ -50,7 +63,7 @@ fun ProjectManagerScreen() {
         val failures = mutableListOf<String>()
         dir.listFiles { f -> f.isFile && f.name.endsWith(".nfproject.json") }?.sortedBy { it.name }?.forEach { f ->
             try {
-                loaded.add(ProjectModel.parse(f.readText(Charsets.UTF_8)))
+                loaded.add(ProjectModel.parse(f.readText(Charsets.UTF_8), f.absolutePath))
             } catch (e: Exception) {
                 failures.add(f.name + "：" + (e.message ?: e.javaClass.simpleName))
             }
@@ -74,7 +87,7 @@ fun ProjectManagerScreen() {
                 val file = FileDialogs.openFile("打开 .nfproject.json", "json")
                 if (file != null) {
                     try {
-                        val project = ProjectModel.parse(file.readText(Charsets.UTF_8))
+                        val project = ProjectModel.parse(file.readText(Charsets.UTF_8), file.absolutePath)
                         projects = projects + project
                         selected = project
                         message = "已打开 " + file.absolutePath
@@ -126,14 +139,53 @@ fun ProjectManagerScreen() {
                 Text("force（回退/跳跃必须显式）", style = MaterialTheme.typography.bodySmall)
                 Switch(checked = force, onCheckedChange = { force = it })
             }
-            Button(onClick = {
+            Button(enabled = !busy, onClick = {
                 val result = ProjectModel.transition(current.status, target, force)
                 message = result.message
-                if (result.ok) {
-                    projects = projects.map { if (it.id == current.id) it.copy(status = result.status) else it }
-                    selected = current.copy(status = result.status)
+                if (!result.ok) return@Button
+                val file = current.sourcePath?.let { File(it) }
+                val raw = current.raw
+                if (file == null || raw == null) {
+                    error = CoreResponse.failure("NF-E-004", "项目缺源文件路径，无法写回", "用“打开项目文件…”重新打开", 2).error
+                    return@Button
                 }
-            }) { Text("执行迁移") }
+                scope.launch {
+                    busy = true
+                    error = null
+                    try {
+                        val canonical = safeCall("canonical", buildJsonObject { put("value", raw) })
+                        if (!canonical.ok) {
+                            error = canonical.error
+                            return@launch
+                        }
+                        val preDigest = canonical.resultObject()?.let { J.optString(it, "digest") } ?: ""
+                        val history = (raw["history"] as? JsonArray)?.toMutableList() ?: mutableListOf()
+                        history.add(buildJsonObject {
+                            put("op", "status")
+                            put("at", Instant.now().toString())
+                            put("digest", preDigest)
+                        })
+                        val updated = JsonObject(
+                            raw + mapOf(
+                                "status" to JsonPrimitive(result.status.wire),
+                                "history" to JsonArray(history)
+                            )
+                        )
+                        val validated = safeCall("project-validate", buildJsonObject { put("project", updated) })
+                        if (!validated.ok) {
+                            error = validated.error
+                            return@launch
+                        }
+                        file.writeText(Json.encodeToString(JsonObject.serializer(), updated) + System.lineSeparator(), Charsets.UTF_8)
+                        val parsed = ProjectModel.parse(updated, file.absolutePath)
+                        projects = projects.map { if (it.id == current.id) parsed else it }
+                        selected = parsed
+                        message = result.message + "（已写回 " + file.name + "）"
+                    } finally {
+                        busy = false
+                    }
+                }
+            }) { Text(if (busy) "写回中…" else "执行迁移") }
             if (!ProjectModel.reviewOk(current.review)) {
                 Notice("评审约束不满足：approved 必须 reviewer + note + subject_digest；rejected 必须 note。")
             }

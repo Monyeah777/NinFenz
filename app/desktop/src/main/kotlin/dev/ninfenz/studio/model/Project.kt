@@ -41,7 +41,9 @@ data class Project(
     val refs: ProjectRefs,
     val status: ProjectStatus,
     val review: ProjectReview,
-    val historyCount: Int
+    val historyCount: Int,
+    val sourcePath: String? = null,
+    val raw: JsonObject? = null
 )
 
 data class TransitionResult(val ok: Boolean, val status: ProjectStatus, val message: String)
@@ -50,9 +52,9 @@ object ProjectModel {
     const val SCHEMA = "nf-project/1"
     private val ORDER = ProjectStatus.values().toList()
 
-    fun parse(text: String): Project = parse(J.parseObject(text, SCHEMA))
+    fun parse(text: String, sourcePath: String? = null): Project = parse(J.parseObject(text, SCHEMA), sourcePath)
 
-    fun parse(o: JsonObject): Project {
+    fun parse(o: JsonObject, sourcePath: String? = null): Project {
         J.schema(o, SCHEMA)
         val refs = J.child(o, "refs", "")
         val base = J.child(refs, "base_pack", "/refs")
@@ -84,7 +86,9 @@ object ProjectModel {
                 note = J.optString(review, "note"),
                 subjectDigest = J.optString(review, "subject_digest")
             ),
-            historyCount = J.optArray(o, "history").size
+            historyCount = J.optArray(o, "history").size,
+            sourcePath = sourcePath,
+            raw = o
         )
     }
 
