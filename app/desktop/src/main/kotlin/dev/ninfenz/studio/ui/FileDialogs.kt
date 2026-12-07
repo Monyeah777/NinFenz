@@ -17,6 +17,21 @@ object FileDialogs {
         return if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
     }
 
+    fun openFiles(title: String, vararg extensions: String): List<File> {
+        val chooser = JFileChooser()
+        chooser.dialogTitle = title
+        chooser.fileSelectionMode = JFileChooser.FILES_ONLY
+        chooser.isMultiSelectionEnabled = true
+        if (extensions.isNotEmpty()) {
+            chooser.fileFilter = FileNameExtensionFilter(extensions.joinToString(", "), *extensions)
+        }
+        return if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+            chooser.selectedFiles?.toList() ?: emptyList()
+        } else {
+            emptyList()
+        }
+    }
+
     fun saveFile(title: String, defaultName: String, vararg extensions: String): File? {
         val chooser = JFileChooser()
         chooser.dialogTitle = title
