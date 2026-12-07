@@ -579,12 +579,15 @@
       "side_effect": "none",
       "documented": true,
       "surfaces": [
-        "android"
+        "android",
+        "desktop"
       ],
       "android_sites": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/EntitlementStore.kt"
       ],
-      "desktop_sites": [],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/SettingsScreen.kt"
+      ],
       "cli_sites": []
     },
     {
@@ -1235,7 +1238,7 @@
     "total_ops": 131,
     "app_facing": 67,
     "engine_only": 64,
-    "desktop_static": 17,
+    "desktop_static": 18,
     "cli_static": 34,
     "unknown_documented": 16
   }
