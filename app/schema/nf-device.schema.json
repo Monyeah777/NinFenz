@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-device.schema.json",
+  "title": "NF 设备身份（nf-device/1）",
+  "description": "同步 v1 的设备身份；只用于本地项目同步，不含账号/遥测。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "device_id", "platform", "created_at"],
+  "properties": {
+    "schema": { "const": "nf-device/1" },
+    "device_id": { "type": "string", "pattern": "^dev_[a-z0-9][a-z0-9-]{0,62}$" },
+    "platform": { "enum": ["android", "windows", "macos"] },
+    "name": { "type": "string" },
+    "created_at": { "type": "string", "minLength": 1 },
+    "public_key": { "type": "string", "minLength": 1 }
+  }
+}

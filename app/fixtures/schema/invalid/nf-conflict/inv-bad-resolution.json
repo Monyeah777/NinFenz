@@ -1,0 +1,17 @@
+{
+  "schema": "nf-conflict/1",
+  "project_id": "p_demo",
+  "object_kind": "draft",
+  "object_id": "d_demo",
+  "base_digest": "",
+  "local_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "remote_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "blocks": [
+    {
+      "block_id": "b_03",
+      "local": "L",
+      "remote": "R"
+    }
+  ],
+  "resolution": "keep_both"
+}

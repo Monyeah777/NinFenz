@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-conflict.schema.json",
+  "title": "NF 同步冲突（nf-conflict/1）",
+  "description": "同步 v1 的冲突记录：同对象 base/local/remote 与块级差异；resolution 由用户选择。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "project_id", "object_kind", "object_id", "base_digest", "local_digest", "remote_digest"],
+  "properties": {
+    "schema": { "const": "nf-conflict/1" },
+    "project_id": { "type": "string", "pattern": "^p_[a-z0-9][a-z0-9-]{1,62}$" },
+    "object_kind": { "enum": ["project", "draft", "asset", "pack", "style", "settings"] },
+    "object_id": { "type": "string", "minLength": 1 },
+    "base_digest": { "type": "string", "pattern": "^([0-9a-f]{64})?$" },
+    "local_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "remote_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["block_id", "local", "remote"],
+        "properties": {
+          "block_id": { "type": "string", "minLength": 1 },
+          "local": { "type": "string" },
+          "remote": { "type": "string" }
+        }
+      }
+    },
+    "resolution": { "enum": ["unresolved", "keep_local", "keep_remote", "merge"] }
+  }
+}

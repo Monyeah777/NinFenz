@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-sync-state.schema.json",
+  "title": "NF 同步状态（nf-sync-state/1）",
+  "description": "每设备/每项目的上次同步基线、对象 digest 与墓碑；不是内容真源。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "device_id", "project_id", "base_digest", "last_bundle_id", "objects"],
+  "properties": {
+    "schema": { "const": "nf-sync-state/1" },
+    "device_id": { "type": "string", "pattern": "^dev_[a-z0-9][a-z0-9-]{0,62}$" },
+    "project_id": { "type": "string", "pattern": "^p_[a-z0-9][a-z0-9-]{1,62}$" },
+    "base_digest": { "type": "string", "pattern": "^([0-9a-f]{64})?$" },
+    "last_bundle_id": { "type": "string", "pattern": "^sb_[a-z0-9][a-z0-9-]{1,62}$" },
+    "objects": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/objectState" }
+    },
+    "tombstones": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "objectState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest"],
+      "properties": {
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "version_vector": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

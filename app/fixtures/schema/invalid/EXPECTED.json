@@ -1308,6 +1308,62 @@
       "codes": [
         "NF-E-002"
       ]
+    },
+    "invalid/nf-device/inv-platform.json": {
+      "schema": "nf-device",
+      "violated": "platform enum android/windows/macos",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-device/inv-missing-id.json": {
+      "schema": "nf-device",
+      "violated": "device_id required",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-sync-state/inv-missing-project.json": {
+      "schema": "nf-sync-state",
+      "violated": "project_id required",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-sync-state/inv-bad-digest.json": {
+      "schema": "nf-sync-state",
+      "violated": "objects[].digest pattern",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-sync-bundle/inv-bad-kind.json": {
+      "schema": "nf-sync-bundle",
+      "violated": "objects[].kind enum",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-sync-bundle/inv-bad-digest.json": {
+      "schema": "nf-sync-bundle",
+      "violated": "objects[].digest pattern",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-conflict/inv-bad-resolution.json": {
+      "schema": "nf-conflict",
+      "violated": "resolution enum",
+      "codes": [
+        "NF-E-002"
+      ]
+    },
+    "invalid/nf-conflict/inv-missing-local.json": {
+      "schema": "nf-conflict",
+      "violated": "local_digest required",
+      "codes": [
+        "NF-E-002"
+      ]
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
