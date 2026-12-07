@@ -92,12 +92,26 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         }
 
         val state = loadState(projectDir)
+        val baseObjects = loadBase(projectDir)
+        val currentKeys = objects.map { (J.optString(it, "kind") ?: "") + ":" + (J.optString(it, "id") ?: "") }.toSet()
+        val tombstones = baseObjects.mapNotNull { row ->
+            val obj = row as? JsonObject ?: return@mapNotNull null
+            val kind = J.optString(obj, "kind") ?: return@mapNotNull null
+            val id = J.optString(obj, "id") ?: return@mapNotNull null
+            if ("$kind:$id" in currentKeys) return@mapNotNull null
+            buildJsonObject {
+                put("kind", kind)
+                put("id", id)
+                put("deleted_at", Instant.now().toString())
+            }
+        }
         val request = buildJsonObject {
             put("project_id", projectId)
             put("device_id", deviceId())
             put("created_at", Instant.now().toString())
             if (state != null) put("state", state)
             put("objects", JsonArray(objects))
+            put("tombstones", JsonArray(tombstones))
         }
         val exported = bridge.call("sync-export", request)
         if (!exported.ok) return exported
@@ -111,6 +125,7 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
                 put("bundle", bundle)
                 put("path", outDir.absolutePath)
                 put("objects", (bundle["objects"] as? JsonArray)?.size ?: 0)
+                put("tombstones", (bundle["tombstones"] as? JsonArray)?.size ?: 0)
             })
         } catch (e: Exception) {
             CoreResponse.failure("NF-E-004", "写同步包失败：" + (e.message ?: "unknown"), "检查目录权限", 2)
@@ -189,6 +204,12 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
                 if (payload != null) put("payload", payload)
             }
         }
+        val tombstones = J.optArray(bundle, "tombstones").mapNotNull { row ->
+            val obj = row as? JsonObject ?: return@mapNotNull null
+            val kind = J.optString(obj, "kind") ?: return@mapNotNull null
+            val id = J.optString(obj, "id") ?: return@mapNotNull null
+            kind to id
+        }.toSet()
         val local = localObjects(targetDir)
         val base = loadBase(targetDir)
         // 增量 bundle 只含变更对象；远端缺失的对象按 base 原样补齐，避免被当成“删除”。
@@ -241,10 +262,13 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
                 ?: return CoreResponse.failure("NF-E-002", "sync-apply 未返回对象", "检查核心版本", 4)
             if (J.optBool(effective, "ok") != true) return applied
         }
-        val objects = J.optArray(effective, "objects")
+        val objects = J.optArray(effective, "objects").filterNot { row ->
+            val obj = row as? JsonObject ?: return@filterNot false
+            (J.optString(obj, "kind") ?: "") to (J.optString(obj, "id") ?: "") in tombstones
+        }
         val sources = remoteSources + local.second
         return try {
-            applyMerged(targetDir, objects, sources)
+            applyMerged(targetDir, objects, sources, tombstones)
             writeState(targetDir, projectId, objects, J.optString(effective, "manifest_sha256") ?: "")
             writeBase(targetDir, objects, sources)
             CoreResponse.ok(buildJsonObject {
@@ -311,8 +335,20 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         return objects to sources
     }
 
-    private fun applyMerged(root: File, objects: List<kotlinx.serialization.json.JsonElement>, sources: Map<String, ByteArray>) {
+    private fun applyMerged(
+        root: File,
+        objects: List<kotlinx.serialization.json.JsonElement>,
+        sources: Map<String, ByteArray>,
+        tombstones: Set<Pair<String, String>> = emptySet()
+    ) {
         root.mkdirs()
+        for ((kind, id) in tombstones) {
+            when (kind) {
+                "draft" -> File(root, "drafts/$id.json").delete()
+                "asset" -> File(root, "assets/$id").delete()
+                "project" -> Unit // 不删除整个项目；项目删除需显式操作
+            }
+        }
         for (row in objects) {
             val obj = row as? JsonObject ?: continue
             val kind = J.optString(obj, "kind") ?: continue

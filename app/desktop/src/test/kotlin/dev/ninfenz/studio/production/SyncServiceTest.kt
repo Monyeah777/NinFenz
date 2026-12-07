@@ -102,6 +102,15 @@ class SyncServiceTest {
         assertTrue(perObject.error?.message ?: "per-object resolution failed", perObject.ok)
         assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("source again"))
 
+        root.resolve("drafts/d1.json").delete()
+        val deleteBundle = root.resolve("bundle-delete")
+        val deletedExport = service.export(root, deleteBundle)
+        assertTrue(deletedExport.error?.message ?: "delete export failed", deletedExport.ok)
+        assertTrue("删除应产生 tombstone", (deletedExport.resultObject()?.get("tombstones")?.toString() ?: "0") == "1")
+        val deletedImport = service.importBundle(deleteBundle, target)
+        assertTrue(deletedImport.error?.message ?: "delete import failed", deletedImport.ok)
+        assertTrue("目标 draft 应被删除", !File(target, "drafts/d1.json").exists())
+
         val objectFile = File(out, "objects").listFiles()!!.first()
         objectFile.writeText("tampered", Charsets.UTF_8)
         assertTrue(!service.inspect(out).ok)
