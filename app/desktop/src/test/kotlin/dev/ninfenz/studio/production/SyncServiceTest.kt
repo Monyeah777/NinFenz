@@ -111,6 +111,14 @@ class SyncServiceTest {
         assertTrue(deletedImport.error?.message ?: "delete import failed", deletedImport.ok)
         assertTrue("目标 draft 应被删除", !File(target, "drafts/d1.json").exists())
 
+        File(target, "drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"edited after delete"}]}""",
+            Charsets.UTF_8
+        )
+        val guarded = service.importBundle(deleteBundle, target)
+        assertTrue("删除/编辑冲突应拒绝自动删除", !guarded.ok)
+        assertTrue("本地编辑不能被墓碑删除", File(target, "drafts/d1.json").isFile)
+
         val objectFile = File(out, "objects").listFiles()!!.first()
         objectFile.writeText("tampered", Charsets.UTF_8)
         assertTrue(!service.inspect(out).ok)

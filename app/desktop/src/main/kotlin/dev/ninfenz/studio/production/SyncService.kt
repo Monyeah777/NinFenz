@@ -212,6 +212,27 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         }.toSet()
         val local = localObjects(targetDir)
         val base = loadBase(targetDir)
+        // 删除 vs 编辑：本地对象相对 base 有变更时，不自动执行墓碑删除。
+        val localMap = local.first.associateBy { (J.optString(it, "kind") ?: "") + ":" + (J.optString(it, "id") ?: "") }
+        val baseMap = base.associateBy { (J.optString(it as JsonObject, "kind") ?: "") + ":" + (J.optString(it as JsonObject, "id") ?: "") }
+        val unsafeDeletes = tombstones.filter { (kind, id) ->
+            val key = "$kind:$id"
+            val localObj = localMap[key]
+            if (localObj == null) return@filter false
+            val baseObj = baseMap[key]
+            val localDigest = J.optString(localObj, "digest")
+            val baseDigest = baseObj?.let { J.optString(it as JsonObject, "digest") }
+            localDigest != baseDigest
+        }
+        if (unsafeDeletes.isNotEmpty()) {
+            val names = unsafeDeletes.joinToString(", ") { (k, id) -> "$k:$id" }
+            return CoreResponse.failure(
+                "NF-E-002",
+                "删除/编辑冲突：$names 本地有修改，未执行删除",
+                "先保留本地或确认后手动删除；不自动覆盖作者修改",
+                1
+            )
+        }
         // 增量 bundle 只含变更对象；远端缺失的对象按 base 原样补齐，避免被当成“删除”。
         val remoteMap = remoteObjects.associateBy { (J.optString(it, "kind") ?: "") + ":" + (J.optString(it, "id") ?: "") }
         val remoteComplete = remoteObjects + base.filter { row ->
