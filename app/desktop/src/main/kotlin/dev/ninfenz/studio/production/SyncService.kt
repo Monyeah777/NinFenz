@@ -142,6 +142,144 @@ class SyncService(private val bridge: CoreBridge = Core.bridge) {
         })
     }
 
+    /**
+     * 导入/合并：bundle 作为 remote，目标目录作为 local；无冲突才写回。
+     * 冲突时返回核心 sync-merge 结果（ok=false），不落盘。
+     */
+    suspend fun importBundle(bundleDir: File, targetDir: File): CoreResponse {
+        val sync = File(bundleDir, "sync.json")
+        if (!sync.isFile) return CoreResponse.failure("NF-E-002", "同步包缺 sync.json", "重新导出", 2)
+        val bundle = runCatching { J.parseObject(sync.readText(Charsets.UTF_8), "nf-sync-bundle") }.getOrNull()
+            ?: return CoreResponse.failure("NF-E-002", "sync.json 解析失败", "重新导出", 2)
+        val projectId = J.optString(bundle, "project_id")
+            ?: return CoreResponse.failure("NF-E-002", "bundle 缺 project_id", "重新导出", 2)
+        val remoteSources = mutableMapOf<String, ByteArray>()
+        val remoteObjects = mutableListOf<JsonObject>()
+        for (row in J.optArray(bundle, "objects")) {
+            val obj = row as? JsonObject ?: continue
+            val kind = J.optString(obj, "kind") ?: continue
+            val id = J.optString(obj, "id") ?: continue
+            val digest = J.optString(obj, "digest") ?: continue
+            val bytes = File(bundleDir, "objects/$digest").takeIf { it.isFile }?.readBytes()
+                ?: return CoreResponse.failure("NF-E-002", "同步包缺对象：$id", "重新导出", 2)
+            if (sha256(bytes) != digest) return CoreResponse.failure("NF-E-002", "同步包对象摘要不符：$id", "重新导出", 2)
+            remoteSources["$kind:$id"] = bytes
+            val payload = if (kind == "asset") null else runCatching {
+                J.parseObject(bytes.toString(Charsets.UTF_8), kind)
+            }.getOrNull()
+            remoteObjects += buildJsonObject {
+                put("kind", kind)
+                put("id", id)
+                put("digest", digest)
+                if (payload != null) put("payload", payload)
+            }
+        }
+        val local = localObjects(targetDir)
+        val merged = bridge.call("sync-merge", buildJsonObject {
+            put("project_id", projectId)
+            put("base", JsonArray(emptyList()))
+            put("local", JsonArray(local.first))
+            put("remote", JsonArray(remoteObjects))
+        })
+        if (!merged.ok) return merged
+        val result = merged.resultObject()
+            ?: return CoreResponse.failure("NF-E-002", "sync-merge 未返回对象", "检查核心版本", 4)
+        if (J.optBool(result, "ok") != true) return merged
+        val objects = J.optArray(result, "objects")
+        val sources = remoteSources + local.second
+        return try {
+            applyMerged(targetDir, objects, sources)
+            CoreResponse.ok(buildJsonObject {
+                put("path", targetDir.absolutePath)
+                put("objects", objects.size)
+                put("merge", result)
+            })
+        } catch (e: Exception) {
+            CoreResponse.failure("NF-E-004", "写回失败：" + (e.message ?: "unknown"), "检查目录权限", 2)
+        }
+    }
+
+    private suspend fun localObjects(root: File): Pair<List<JsonObject>, Map<String, ByteArray>> {
+        val projectFile = root.listFiles { f -> f.isFile && f.name.endsWith(".nfproject.json") }?.firstOrNull()
+            ?: return emptyList<JsonObject>() to emptyMap()
+        val objects = mutableListOf<JsonObject>()
+        val sources = mutableMapOf<String, ByteArray>()
+        val project = runCatching { J.parseObject(projectFile.readText(Charsets.UTF_8), "nf-project") }.getOrNull()
+            ?: return emptyList<JsonObject>() to emptyMap()
+        val projectId = J.optString(project, "id") ?: return emptyList<JsonObject>() to emptyMap()
+        val projectCanonical = bridge.call("canonical", buildJsonObject { put("value", project) })
+        if (projectCanonical.ok) {
+            val digest = projectCanonical.resultObject()?.let { J.optString(it, "digest") } ?: ""
+            val text = projectCanonical.resultObject()?.let { J.optString(it, "canonical") } ?: project.toString()
+            sources["project:$projectId"] = text.toByteArray(Charsets.UTF_8)
+            objects += buildJsonObject {
+                put("kind", "project")
+                put("id", projectId)
+                put("digest", digest)
+                put("payload", project)
+            }
+        }
+        val draftsDir = File(root, "drafts")
+        if (draftsDir.isDirectory) {
+            draftsDir.walkTopDown().filter { it.isFile && it.extension == "json" }.forEach { file ->
+                val draft = runCatching { J.parseObject(file.readText(Charsets.UTF_8), "nf-draft") }.getOrNull() ?: return@forEach
+                val id = J.optString(draft, "id") ?: file.nameWithoutExtension
+                val canonical = bridge.call("canonical", buildJsonObject { put("value", draft) })
+                if (!canonical.ok) return@forEach
+                val digest = canonical.resultObject()?.let { J.optString(it, "digest") } ?: return@forEach
+                val text = canonical.resultObject()?.let { J.optString(it, "canonical") } ?: draft.toString()
+                sources["draft:$id"] = text.toByteArray(Charsets.UTF_8)
+                objects += buildJsonObject {
+                    put("kind", "draft")
+                    put("id", id)
+                    put("digest", digest)
+                    put("payload", draft)
+                }
+            }
+        }
+        val assetsDir = File(root, "assets")
+        if (assetsDir.isDirectory) {
+            assetsDir.walkTopDown().filter { it.isFile }.forEach { file ->
+                val bytes = file.readBytes()
+                val digest = sha256(bytes)
+                sources["asset:a_$digest"] = bytes
+                objects += buildJsonObject {
+                    put("kind", "asset")
+                    put("id", "a_$digest")
+                    put("digest", digest)
+                }
+            }
+        }
+        return objects to sources
+    }
+
+    private fun applyMerged(root: File, objects: List<kotlinx.serialization.json.JsonElement>, sources: Map<String, ByteArray>) {
+        root.mkdirs()
+        for (row in objects) {
+            val obj = row as? JsonObject ?: continue
+            val kind = J.optString(obj, "kind") ?: continue
+            val id = J.optString(obj, "id") ?: continue
+            when (kind) {
+                "project" -> {
+                    val payload = obj["payload"] as? JsonObject ?: continue
+                    val existing = root.listFiles { f -> f.isFile && f.name.endsWith(".nfproject.json") }?.firstOrNull()
+                    val target = existing ?: File(root, "$id.nfproject.json")
+                    target.writeText(payload.toString(), Charsets.UTF_8)
+                }
+                "draft" -> {
+                    val payload = obj["payload"] as? JsonObject ?: continue
+                    File(root, "drafts").mkdirs()
+                    File(root, "drafts/$id.json").writeText(payload.toString(), Charsets.UTF_8)
+                }
+                "asset" -> {
+                    val bytes = sources["asset:$id"] ?: continue
+                    File(root, "assets").mkdirs()
+                    File(root, "assets/$id").writeBytes(bytes)
+                }
+            }
+        }
+    }
+
     private fun writeBundle(outDir: File, bundle: JsonObject, sources: Map<String, ByteArray>) {
         val tmp = Files.createTempDirectory(outDir.absoluteFile.parentFile.toPath(), ".nf-sync-").toFile()
         try {

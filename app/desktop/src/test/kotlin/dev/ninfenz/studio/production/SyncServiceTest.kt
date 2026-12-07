@@ -1,6 +1,7 @@
 package dev.ninfenz.studio.production
 
 import dev.ninfenz.studio.core.CoreBridgeJna
+import dev.ninfenz.studio.core.J
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -10,7 +11,7 @@ import java.nio.file.Files
 
 class SyncServiceTest {
     @Test
-    fun exportAndInspectProjectBundle() = runBlocking {
+    fun exportInspectImportAndConflict() = runBlocking {
         assumeTrue("nf_app_core.dll 不在场，跳过", CoreBridgeJna.locateDll() != null)
         val root = Files.createTempDirectory("nf-sync-src-").toFile()
         root.resolve("p_demo.nfproject.json").writeText(
@@ -19,7 +20,7 @@ class SyncServiceTest {
         )
         root.resolve("drafts").mkdirs()
         root.resolve("drafts/d1.json").writeText(
-            """{"schema":"nf-draft/1","id":"d1","blocks":[]}""",
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"source"}]}""",
             Charsets.UTF_8
         )
         root.resolve("assets").mkdirs()
@@ -36,9 +37,23 @@ class SyncServiceTest {
         val inspected = service.inspect(out)
         assertTrue(inspected.error?.message ?: "inspect failed", inspected.ok)
 
+        val target = Files.createTempDirectory("nf-sync-target-").toFile()
+        val imported = service.importBundle(out, target)
+        assertTrue(imported.error?.message ?: "import failed", imported.ok)
+        assertTrue(target.listFiles { f -> f.name.endsWith(".nfproject.json") }!!.isNotEmpty())
+        assertTrue(File(target, "drafts/d1.json").isFile)
+        assertTrue(File(target, "assets").listFiles()!!.isNotEmpty())
+
+        File(target, "drafts/d1.json").writeText(
+            """{"schema":"nf-draft/1","id":"d1","blocks":[{"id":"b1","type":"paragraph","text":"local change"}]}""",
+            Charsets.UTF_8
+        )
+        val conflicted = service.importBundle(out, target)
+        assertTrue("同 id 两边不同应冲突", J.optBool(conflicted.resultObject()!!, "ok") == false)
+        assertTrue(File(target, "drafts/d1.json").readText(Charsets.UTF_8).contains("local change"))
+
         val objectFile = File(out, "objects").listFiles()!!.first()
         objectFile.writeText("tampered", Charsets.UTF_8)
-        val bad = service.inspect(out)
-        assertTrue(!bad.ok)
+        assertTrue(!service.inspect(out).ok)
     }
 }

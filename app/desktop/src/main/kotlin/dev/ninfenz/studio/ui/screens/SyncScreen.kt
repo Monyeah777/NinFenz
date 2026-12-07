@@ -35,6 +35,7 @@ fun SyncScreen() {
     val service = remember { SyncService() }
     var projectDir by remember { mutableStateOf<String?>(null) }
     var bundleDir by remember { mutableStateOf<String?>(null) }
+    var targetDir by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<CoreError?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -93,8 +94,43 @@ fun SyncScreen() {
             bundleDir?.let { KeyValue("同步包", it) }
         }
 
+        Section("3 · 导入 / 合并 / 写回") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(enabled = !busy, onClick = {
+                    FileDialogs.openDirectory("选择目标项目目录")?.let { targetDir = it.absolutePath }
+                }) { Text("选择目标目录…") }
+            }
+            bundleDir?.let { KeyValue("同步包", it) }
+            targetDir?.let { KeyValue("目标", it) }
+            Button(enabled = !busy && bundleDir != null && targetDir != null, onClick = {
+                val bundle = bundleDir?.let(::File) ?: return@Button
+                val target = targetDir?.let(::File) ?: return@Button
+                scope.launch {
+                    busy = true
+                    error = null
+                    message = null
+                    try {
+                        val response = service.importBundle(bundle, target)
+                        val result = response.resultObject()
+                        val merge = result?.get("merge") as? kotlinx.serialization.json.JsonObject
+                        val ok = merge?.let { dev.ninfenz.studio.core.J.optBool(it, "ok") } ?: false
+                        val conflicts = merge?.let { (it["conflicts"] as? kotlinx.serialization.json.JsonArray)?.size } ?: 0
+                        message = when {
+                            response.error != null -> response.error!!.message
+                            ok -> "合并完成并写回：" + target.absolutePath
+                            else -> "检测到 $conflicts 个冲突，未写回；冲突选择 UI 待接。"
+                        }
+                        if (response.error != null) error = response.error
+                    } finally {
+                        busy = false
+                    }
+                }
+            }) { Text(if (busy) "处理中…" else "合并并写回（无冲突时）") }
+            Notice("同 id 两边都改会产生冲突；当前只显示数量、不覆盖本地。冲突选择/三方合并 UI 下一批。")
+        }
+
         error?.let { ErrorCard(it) }
         message?.let { Notice(it) }
-        Text("合并/冲突写回尚未接 UI；当前桌面只做 v1 同步包导出与校验。", style = MaterialTheme.typography.bodySmall)
+        Text("v1 同步包：导出、校验、无冲突导入写回；冲突选择/Android 端未接。", style = MaterialTheme.typography.bodySmall)
     }
 }
