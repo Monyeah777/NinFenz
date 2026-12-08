@@ -23,6 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.studio.production.IadeAnnotation
 import dev.ninfenz.studio.production.IadeBlock
@@ -65,6 +73,7 @@ fun IadeScreen() {
     var lastBlockEdit by remember { mutableStateOf<Pair<String, String>?>(null) }
     var lastDeletedAnnotation by remember { mutableStateOf<dev.ninfenz.studio.production.IadeAnnotation?>(null) }
     var historyVersion by remember { mutableStateOf(0) }
+    val searchFocus = remember { FocusRequester() }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -84,7 +93,14 @@ fun IadeScreen() {
         annotations = service.annotations(source.id)
     }
 
-    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        modifier = Modifier.fillMaxSize().onPreviewKeyEvent { event ->
+            if (event.type == KeyEventType.KeyDown && event.isCtrlPressed && event.key == Key.K) {
+                searchFocus.requestFocus(); true
+            } else false
+        },
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(enabled = !busy, onClick = {
                 val file = FileDialogs.openFile("导入本地资料", "md", "txt", "pdf", "docx", "html", "csv", "json")
@@ -113,8 +129,8 @@ fun IadeScreen() {
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                label = { Text("搜索块") },
-                modifier = Modifier.weight(1f),
+                label = { Text("搜索块（Ctrl+K）") },
+                modifier = Modifier.weight(1f).focusRequester(searchFocus),
                 singleLine = true,
             )
             OutlinedButton(enabled = searchQuery.isNotBlank(), onClick = {
