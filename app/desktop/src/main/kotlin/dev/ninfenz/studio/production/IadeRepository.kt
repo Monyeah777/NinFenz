@@ -42,12 +42,13 @@ class IadeRepository(home: File) : AutoCloseable {
         db.createStatement().use { st ->
             st.execute("PRAGMA journal_mode=WAL")
             st.execute("PRAGMA foreign_keys=ON")
-            st.execute("CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, name TEXT NOT NULL, digest TEXT NOT NULL, text_digest TEXT NOT NULL, license_status TEXT NOT NULL DEFAULT 'needs-review', tier TEXT NOT NULL DEFAULT 'C', imported_at TEXT NOT NULL)")
+            st.execute("CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, name TEXT NOT NULL, digest TEXT NOT NULL, text_digest TEXT NOT NULL, license_status TEXT NOT NULL DEFAULT 'needs-review', tier TEXT NOT NULL DEFAULT 'C', imported_at TEXT NOT NULL, license TEXT NOT NULL DEFAULT 'unknown')")
             st.execute("CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, source_id TEXT NOT NULL, name TEXT NOT NULL, text_digest TEXT NOT NULL, created_at TEXT NOT NULL)")
             st.execute("CREATE TABLE IF NOT EXISTS blocks(id TEXT PRIMARY KEY, document_id TEXT NOT NULL, ordinal INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, anchor TEXT NOT NULL, content_digest TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 0)")
             st.execute("CREATE TABLE IF NOT EXISTS annotations(id TEXT PRIMARY KEY, document_id TEXT NOT NULL, block_id TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'candidate', created_at TEXT NOT NULL)")
             st.execute("CREATE TABLE IF NOT EXISTS block_history(id INTEGER PRIMARY KEY AUTOINCREMENT, block_id TEXT NOT NULL, document_id TEXT NOT NULL, old_text TEXT NOT NULL, created_at TEXT NOT NULL)")
             runCatching { st.execute("ALTER TABLE blocks ADD COLUMN level INTEGER NOT NULL DEFAULT 0") }
+            runCatching { st.execute("ALTER TABLE sources ADD COLUMN license TEXT NOT NULL DEFAULT 'unknown'") }
             st.execute("CREATE VIRTUAL TABLE IF NOT EXISTS blocks_fts USING fts5(block_id UNINDEXED, text)")
         }
         migrateLegacyBlockIds()
@@ -82,13 +83,13 @@ class IadeRepository(home: File) : AutoCloseable {
         ps.executeQuery().use { rs -> if (rs.next()) rs.getInt(1) else 0 }
     }
 
-    fun sources(): List<IadeSource> = db.prepareStatement("SELECT id,name,digest,text_digest,license_status,tier,imported_at FROM sources ORDER BY imported_at DESC").use { ps ->
+    fun sources(): List<IadeSource> = db.prepareStatement("SELECT id,name,digest,text_digest,license_status,tier,imported_at,license FROM sources ORDER BY imported_at DESC").use { ps ->
         ps.executeQuery().use { rs ->
             buildList {
                 while (rs.next()) add(IadeSource(
                     id = rs.getString(1), name = rs.getString(2), digest = rs.getString(3),
                     textDigest = rs.getString(4), licenseStatus = rs.getString(5),
-                    tier = rs.getString(6), importedAt = rs.getString(7),
+                    tier = rs.getString(6), importedAt = rs.getString(7), license = rs.getString(8),
                 ))
             }
         }
@@ -121,10 +122,10 @@ class IadeRepository(home: File) : AutoCloseable {
         val previous = db.autoCommit
         db.autoCommit = false
         try {
-            db.prepareStatement("INSERT OR REPLACE INTO sources(id,name,digest,text_digest,license_status,tier,imported_at) VALUES(?,?,?,?,?,?,?)").use { ps ->
+            db.prepareStatement("INSERT OR REPLACE INTO sources(id,name,digest,text_digest,license_status,tier,imported_at,license) VALUES(?,?,?,?,?,?,?,?)").use { ps ->
                 ps.setString(1, source.id); ps.setString(2, source.name); ps.setString(3, source.digest)
                 ps.setString(4, source.textDigest); ps.setString(5, source.licenseStatus); ps.setString(6, source.tier)
-                ps.setString(7, source.importedAt); ps.executeUpdate()
+                ps.setString(7, source.importedAt); ps.setString(8, source.license); ps.executeUpdate()
             }
             db.prepareStatement("INSERT OR REPLACE INTO documents(id,source_id,name,text_digest,created_at) VALUES(?,?,?,?,?)").use { ps ->
                 ps.setString(1, documentMeta.id); ps.setString(2, documentMeta.sourceId); ps.setString(3, documentMeta.name)

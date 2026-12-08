@@ -24,6 +24,7 @@ data class IadeSource(
     val importedAt: String,
     val licenseStatus: String = "needs-review",
     val tier: String = "C",
+    val license: String = "unknown",
 )
 
 @Serializable

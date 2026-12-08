@@ -33,7 +33,8 @@ class IadeCatalogService(
                 json.parseToJsonElement(manifestFile.readText(Charsets.UTF_8)) as JsonObject
             }.getOrNull() ?: return@forEach
             val signature = manifest["signature"]?.jsonPrimitive?.content ?: ""
-            val license = manifest["license"]?.jsonPrimitive?.content ?: ""
+            val license = manifest["license"]?.jsonPrimitive?.content ?: "unknown"
+            val licenseStatus = manifest["license_status"]?.jsonPrimitive?.content ?: license
             val files = manifest["files"] as? JsonArray ?: JsonArray(emptyList())
             val contentOk = files.all { row ->
                 val obj = row as? JsonObject ?: return@all false
@@ -51,7 +52,7 @@ class IadeCatalogService(
                 signatureOk = publicKey.isNotBlank() &&
                     signing.verify(payload.toString().toByteArray(Charsets.UTF_8), signature, publicKey)
             }
-            if (!signatureOk || license != "cleared" || !contentOk) {
+            if (!signatureOk || licenseStatus != "cleared" || !contentOk) {
                 blocked++
                 return@forEach
             }
@@ -59,6 +60,7 @@ class IadeCatalogService(
                 put("id", manifest["id"]?.jsonPrimitive?.content ?: dir.name)
                 put("digest", manifest["digest"]?.jsonPrimitive?.content ?: "")
                 put("license", license)
+                put("license_status", licenseStatus)
                 put("title", manifest["title"]?.jsonPrimitive?.content ?: dir.name)
             }
         }

@@ -87,6 +87,10 @@
     "signed_at": {
       "type": "string",
       "minLength": 1
+    },
+    "license_status": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [

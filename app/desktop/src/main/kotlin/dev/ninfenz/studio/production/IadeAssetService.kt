@@ -42,7 +42,8 @@ class IadeAssetService(
                     put("digest", contentDigest)
                 })
             }
-            put("license", source?.licenseStatus ?: "needs-review")
+            put("license", source?.license ?: "unknown")
+            put("license_status", source?.licenseStatus ?: "needs-review")
             put("digest", contentDigest)
             put("created_at", Instant.now().toString())
         }

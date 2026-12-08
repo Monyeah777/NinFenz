@@ -84,9 +84,10 @@ class ProjectEditor(private val bridge: CoreBridge = Core.bridge) {
         val tmp = Files.createTempFile(dir.toPath(), ".nf-project-", ".json").toFile()
         tmp.writeText(project.toString() + System.lineSeparator(), Charsets.UTF_8)
         try {
-            Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-        } catch (e: Exception) {
             Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } catch (e: Exception) {
+            Files.copy(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            tmp.delete()
         }
     }
 }

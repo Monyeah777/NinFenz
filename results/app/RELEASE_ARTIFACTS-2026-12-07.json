@@ -21,8 +21,8 @@
       "kind": "msi",
       "name": "NFStudio-0.1.0.msi",
       "path": "app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi",
-      "size": 82490820,
-      "sha256": "35d1f031ec46986fd23e402f67c1760d39b8745df7f12bc1479bbe894b89fbdd",
+      "size": 82490816,
+      "sha256": "278d46e15675065875274db5d1fcdb041cc76ae8638b32176de466751c78f961",
       "signed": null
     }
   ]

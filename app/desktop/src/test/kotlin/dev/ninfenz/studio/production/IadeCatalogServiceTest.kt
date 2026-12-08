@@ -17,7 +17,7 @@ class IadeCatalogServiceTest {
     fun onlySignedClearedAssetsEnterCatalog() {
         val home = File.createTempFile("nf-catalog-", "").apply { delete(); mkdirs() }
         val signing = IadeSigningService(home)
-        fun asset(id: String, signed: Boolean, license: String) {
+        fun asset(id: String, signed: Boolean, licenseStatus: String) {
             val dir = File(File(File(home, "iade"), "assets"), id)
             dir.mkdirs()
             val content = "content " + id
@@ -33,7 +33,8 @@ class IadeCatalogServiceTest {
                 putJsonArray("files") {
                     add(buildJsonObject { put("path", "content.md"); put("digest", digest) })
                 }
-                put("license", license)
+                put("license", "author-owned")
+                put("license_status", licenseStatus)
                 put("digest", digest)
             }
             val signature = if (signed) signing.sign(payload.toString().toByteArray(Charsets.UTF_8)) else "UNSIGNED"
