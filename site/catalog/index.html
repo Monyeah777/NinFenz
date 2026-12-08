@@ -21,7 +21,7 @@
 <footer><p><a href="../">返回 NinFenz</a> · <a href="../iade/">IADE</a></p></footer>
 </div>
 <script>
-fetch('catalog.json', {cache: 'no-store'}).then(r => r.json()).then(doc => {
+fetch('catalog.json', {cache: 'no-store'}).then(r => r.json()).then(async (doc) => {
   const root = document.getElementById('catalog');
   root.innerHTML = '';
   const assets = Array.isArray(doc.assets) ? doc.assets : [];
