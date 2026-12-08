@@ -282,7 +282,7 @@ class IadeService(
 
     fun searchHits(query: String): List<IadeSearchHit> = repo.searchHits(query)
 
-    fun setLicense(id: String, status: String, tier: String) = repo.setLicense(id, status, tier)
+    fun setLicense(id: String, status: String, tier: String, license: String? = null) = repo.setLicense(id, status, tier, license)
 
     fun close() = repo.close()
 

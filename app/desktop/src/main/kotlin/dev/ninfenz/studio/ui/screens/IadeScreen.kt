@@ -81,6 +81,10 @@ fun IadeScreen() {
     var lastDeletedAnnotation by remember { mutableStateOf<dev.ninfenz.studio.production.IadeAnnotation?>(null) }
     var historyVersion by remember { mutableStateOf(0) }
     var confirmDelete by remember { mutableStateOf<IadeDocument?>(null) }
+    var licenseTarget by remember { mutableStateOf<IadeSource?>(null) }
+    var licenseStatusEdit by remember { mutableStateOf("") }
+    var licenseTierEdit by remember { mutableStateOf("") }
+    var licenseTextEdit by remember { mutableStateOf("") }
     var collapsedHeadings by remember { mutableStateOf<Set<String>>(emptySet()) }
     val searchFocus = remember { FocusRequester() }
     var message by remember { mutableStateOf<String?>(null) }
@@ -243,11 +247,19 @@ fun IadeScreen() {
                     if (sources.isEmpty()) Text("把本地文件拖进这里之前，先用“导入本地资料”。")
                     for (source in sources) {
                         val selected = selectedSource?.id == source.id
-                        Text(
-                            (if (selected) "● " else "") + source.name,
-                            modifier = Modifier.fillMaxWidth().clickable { open(source) }.padding(vertical = 6.dp),
-                            style = if (selected) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                (if (selected) "● " else "") + source.name,
+                                modifier = Modifier.weight(1f).clickable { open(source) }.padding(vertical = 6.dp),
+                                style = if (selected) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium
+                            )
+                            TextButton(onClick = {
+                                licenseTarget = source
+                                licenseStatusEdit = source.licenseStatus
+                                licenseTierEdit = source.tier
+                                licenseTextEdit = source.license
+                            }) { Text("许可") }
+                        }
                         Text(source.textDigest.take(12) + "… · " + source.licenseStatus + "/" + source.tier, style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -486,6 +498,29 @@ fun IadeScreen() {
                 }) { Text("删除") }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } }
+        )
+    }
+
+    licenseTarget?.let { source ->
+        AlertDialog(
+            onDismissRequest = { licenseTarget = null },
+            title = { Text("编辑许可") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(value = licenseStatusEdit, onValueChange = { licenseStatusEdit = it }, label = { Text("license_status") }, singleLine = true)
+                    OutlinedTextField(value = licenseTierEdit, onValueChange = { licenseTierEdit = it }, label = { Text("tier") }, singleLine = true)
+                    OutlinedTextField(value = licenseTextEdit, onValueChange = { licenseTextEdit = it }, label = { Text("license（实际许可）") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    service.setLicense(source.id, licenseStatusEdit.trim(), licenseTierEdit.trim(), licenseTextEdit.trim())
+                    sources = service.sources()
+                    licenseTarget = null
+                    message = "许可信息已更新（本地）"
+                }) { Text("保存") }
+            },
+            dismissButton = { TextButton(onClick = { licenseTarget = null }) { Text("取消") } }
         )
     }
 }
