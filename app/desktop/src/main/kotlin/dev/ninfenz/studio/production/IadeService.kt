@@ -111,7 +111,7 @@ class IadeService(
         )
         val document = IadeDocument(id = digest, name = file.name, text = text)
         val meta = IadeDocumentMeta(digest, digest, file.name, textDigest, source.importedAt)
-        repo.insertImported(source, document, meta, blocks(document))
+        repo.insertImported(source, document, meta, storedOrGenerated(document))
         return CoreResponse.ok(buildJsonObject { put("id", digest); put("text", text) })
     }
 
@@ -160,7 +160,7 @@ class IadeService(
         val source = IadeSource(id = id, name = name, digest = id, textDigest = textDigest, importedAt = Instant.now().toString())
         val document = IadeDocument(id = id, name = name, text = text)
         val meta = IadeDocumentMeta(id, id, name, textDigest, source.importedAt)
-        repo.insertImported(source, document, meta, blocks(document))
+        repo.insertImported(source, document, meta, storedOrGenerated(document))
         return CoreResponse.ok(buildJsonObject { put("id", id); put("text", text) })
     }
 
@@ -171,6 +171,11 @@ class IadeService(
     }
 
     fun blocks(document: IadeDocument): List<IadeBlock> {
+        if (repo.documentMeta(document.id) == null) return emptyList()
+        return storedOrGenerated(document)
+    }
+
+    private fun storedOrGenerated(document: IadeDocument): List<IadeBlock> {
         val stored = repo.blocks(document.id)
         if (stored.isNotEmpty()) return stored
         val parts = document.text.replace("\r\n", "\n").split(Regex("\n{2,}"))

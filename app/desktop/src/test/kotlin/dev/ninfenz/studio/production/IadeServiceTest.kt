@@ -72,5 +72,6 @@ class IadeServiceTest {
         assertTrue(!File(home, "iade/objects/" + textDigest).isFile)
         assertTrue(service.sources().isEmpty())
         assertTrue(service.document(doc.id) == null)
+        assertTrue(service.blocks(doc).isEmpty())
     }
 }
