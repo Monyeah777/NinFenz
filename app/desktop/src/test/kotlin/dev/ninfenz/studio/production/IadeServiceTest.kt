@@ -63,6 +63,9 @@ class IadeServiceTest {
         val export = service.exportBlock(doc, blocks.first(), home)
         assertTrue(export.ok)
         assertTrue(service.exportBlocks(doc, blocks.take(2), home).ok)
+        val csv = service.exportAnnotations(doc, home)
+        assertTrue(csv.ok)
+        assertTrue(File(home, "iade-annotations-" + doc.id.take(8) + ".csv").readText(Charsets.UTF_8).contains("需补来源"))
         val textDigest = service.source(doc.id)!!.textDigest
         assertTrue(service.deleteDocument(doc))
         assertTrue(!File(home, "iade/objects/" + textDigest).isFile)

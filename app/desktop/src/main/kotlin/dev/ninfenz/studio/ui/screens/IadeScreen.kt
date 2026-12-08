@@ -229,6 +229,12 @@ fun IadeScreen() {
                     busy = false
                 }
             }) { Text("导出选中（" + selectedBlockIds.size + "）") }
+            OutlinedButton(enabled = !busy && document != null, onClick = {
+                val doc = document ?: return@OutlinedButton
+                val out = FileDialogs.openDirectory("导出标注 CSV") ?: return@OutlinedButton
+                val response = service.exportAnnotations(doc, out)
+                message = if (response.ok) "已导出标注 CSV" else (response.error?.message ?: "导出标注失败")
+            }) { Text("导出标注 CSV") }
         }
 
         Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

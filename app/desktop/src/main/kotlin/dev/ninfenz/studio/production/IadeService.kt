@@ -209,6 +209,20 @@ class IadeService(
         return true
     }
 
+    fun exportAnnotations(document: IadeDocument, outDir: File): CoreResponse {
+        val rows = annotations(document.id)
+        outDir.mkdirs()
+        val out = File(outDir, "iade-annotations-" + document.id.take(8) + ".csv")
+        val header = "block_id,kind,text,created_at\n"
+        val body = rows.joinToString("") { a ->
+            listOf(a.blockId, a.kind, a.text, a.createdAt).joinToString(",") { cell ->
+                "\"" + cell.replace("\"", "\"\"") + "\""
+            } + "\n"
+        }
+        out.writeText(header + body, Charsets.UTF_8)
+        return CoreResponse.ok(buildJsonObject { put("path", out.absolutePath); put("rows", rows.size) })
+    }
+
     suspend fun exportBlocks(document: IadeDocument, blocks: List<IadeBlock>, outDir: File): CoreResponse {
         if (blocks.isEmpty()) return CoreResponse.failure("NF-E-003", "没有选中的块", "先选块", 2)
         return bridge.call("export", buildJsonObject {
