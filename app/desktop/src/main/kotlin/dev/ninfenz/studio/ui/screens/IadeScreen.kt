@@ -27,6 +27,7 @@ import dev.ninfenz.studio.production.IadeBlock
 import dev.ninfenz.studio.production.IadeDocument
 import dev.ninfenz.studio.production.IadeAssetService
 import dev.ninfenz.studio.production.IadeCatalogService
+import dev.ninfenz.studio.production.IadeCheckService
 import dev.ninfenz.studio.production.IadeSearchHit
 import dev.ninfenz.studio.production.IadeService
 import dev.ninfenz.studio.production.IadeSource
@@ -41,6 +42,7 @@ fun IadeScreen() {
     val service = remember { IadeService(home) }
     val assets = remember { IadeAssetService(home, service) }
     val catalog = remember { IadeCatalogService(home) }
+    val checks = remember { IadeCheckService(service) }
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(service.sources()) }
     var selectedSource by remember { mutableStateOf<IadeSource?>(null) }
@@ -100,6 +102,17 @@ fun IadeScreen() {
             OutlinedButton(enabled = searchQuery.isNotBlank(), onClick = {
                 searchHits = service.searchHits(searchQuery.trim())
             }) { Text("搜索") }
+            OutlinedButton(enabled = !busy && document != null, onClick = {
+                val doc = document ?: return@OutlinedButton
+                val chosen = blocks.filter { it.id in selectedBlockIds }.ifEmpty { selectedBlock?.let { listOf(it) } ?: emptyList() }
+                val response = checks.check(doc, chosen)
+                val result = response.resultObject()
+                val ready = result?.get("ready")?.toString() == "true"
+                val n = (result?.get("issues") as? kotlinx.serialization.json.JsonArray)?.size ?: 0
+                message = if (response.ok) {
+                    if (ready) "预检通过" else "预检：$n 个问题（许可/标注/选择）"
+                } else (response.error?.message ?: "预检失败")
+            }) { Text("预检") }
             OutlinedButton(enabled = !busy && document != null && selectedBlockIds.isNotEmpty(), onClick = {
                 val doc = document ?: return@OutlinedButton
                 val out = FileDialogs.openDirectory("保存资产到目录") ?: return@OutlinedButton
