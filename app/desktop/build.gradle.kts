@@ -19,6 +19,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     implementation("net.java.dev.jna:jna:5.17.0")
     implementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    implementation("org.apache.pdfbox:pdfbox:2.0.31")
+    implementation("org.jsoup:jsoup:1.17.2")
+    implementation("org.apache.poi:poi-ooxml:5.2.5")
     testImplementation("junit:junit:4.13.2")
 }
 

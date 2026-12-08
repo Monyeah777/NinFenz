@@ -5,7 +5,12 @@ import dev.ninfenz.studio.core.CoreBridge
 import dev.ninfenz.studio.core.CoreResponse
 import dev.ninfenz.studio.core.J
 import java.io.File
+import java.io.FileInputStream
 import java.security.MessageDigest
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.text.PDFTextStripper
+import org.apache.poi.xwpf.usermodel.XWPFDocument
+import org.jsoup.Jsoup
 import java.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -79,17 +84,25 @@ class IadeService(
         repo.source(digest)?.let { existing ->
             return CoreResponse.ok(buildJsonObject { put("id", existing.id); put("deduplicated", true) })
         }
-        val response = bridge.call("import", buildJsonObject {
-            put("file", file.absolutePath)
-            put("source", buildJsonObject {
-                put("kind", "file")
-                put("name", file.name)
+        val localText = runCatching { extractLocal(file) }.getOrElse { e ->
+            return CoreResponse.failure("NF-E-003", "本地格式抽取失败：" + (e.message ?: "unknown"), "换文件或先做 OCR", 2)
+        }
+        val text: String
+        if (localText != null) {
+            text = localText
+        } else {
+            val response = bridge.call("import", buildJsonObject {
+                put("file", file.absolutePath)
+                put("source", buildJsonObject {
+                    put("kind", "file")
+                    put("name", file.name)
+                })
             })
-        })
-        if (!response.ok) return response
-        val result = response.resultObject()
-            ?: return CoreResponse.failure("NF-E-002", "import 无结果", "检查核心 ABI", 4)
-        val text = J.optString(result, "text") ?: ""
+            if (!response.ok) return response
+            val result = response.resultObject()
+                ?: return CoreResponse.failure("NF-E-002", "import 无结果", "检查核心 ABI", 4)
+            text = J.optString(result, "text") ?: ""
+        }
         if (text.isBlank()) return CoreResponse.failure("NF-E-003", "导入结果无正文", "换文件或先做 OCR", 2)
         val textDigest = cas.putText(text)
         val source = IadeSource(
@@ -240,6 +253,28 @@ class IadeService(
                 createdAt = annotation.createdAt, documentId = annotation.documentId, kind = annotation.kind,
             ))
         }
+    }
+
+    private fun extractLocal(file: File): String? = when (file.extension.lowercase()) {
+        "pdf" -> PDDocument.load(file).use { doc -> PDFTextStripper().getText(doc) }
+        "docx" -> FileInputStream(file).use { input ->
+            XWPFDocument(input).use { doc ->
+                buildString {
+                    for (paragraph in doc.paragraphs) {
+                        if (paragraph.text.isNotBlank()) append(paragraph.text).append("\\n\\n")
+                    }
+                    for (table in doc.tables) {
+                        for (row in table.rows) {
+                            val cells = row.tableCells.map { it.text.trim() }.filter { it.isNotBlank() }
+                            if (cells.isNotEmpty()) append(cells.joinToString(" | ")).append("\\n\\n")
+                        }
+                    }
+                }
+            }
+        }
+        "html", "htm" -> Jsoup.parse(file, "UTF-8").body().wholeText()
+        "csv" -> file.readText(Charsets.UTF_8).lines().filter { it.isNotBlank() }.joinToString("\\n\\n")
+        else -> null
     }
 
     private fun blockId(document: IadeDocument, index: Int): String =
