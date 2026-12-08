@@ -73,6 +73,7 @@ fun IadeScreen() {
     var lastBlockEdit by remember { mutableStateOf<Pair<String, String>?>(null) }
     var lastDeletedAnnotation by remember { mutableStateOf<dev.ninfenz.studio.production.IadeAnnotation?>(null) }
     var historyVersion by remember { mutableStateOf(0) }
+    var collapsedHeadings by remember { mutableStateOf<Set<String>>(emptySet()) }
     val searchFocus = remember { FocusRequester() }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -230,11 +231,19 @@ fun IadeScreen() {
                     if (outline.isNotEmpty()) {
                         Section("大纲") {
                             for (heading in outline) {
-                                Text(
-                                    "  ".repeat(heading.level.coerceAtLeast(1) - 1) + "§ " + heading.text.take(100),
-                                    modifier = Modifier.fillMaxWidth().clickable { selectedBlock = heading }.padding(vertical = 2.dp),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        (if (heading.id in collapsedHeadings) "▸ " else "▾ ") +
+                                            "  ".repeat(heading.level.coerceAtLeast(1) - 1) + "§ " + heading.text.take(100),
+                                        modifier = Modifier.weight(1f).clickable { selectedBlock = heading }.padding(vertical = 2.dp),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                    TextButton(onClick = {
+                                        collapsedHeadings = if (heading.id in collapsedHeadings) {
+                                            collapsedHeadings - heading.id
+                                        } else collapsedHeadings + heading.id
+                                    }) { Text(if (heading.id in collapsedHeadings) "展开" else "折叠") }
+                                }
                             }
                         }
                     }
@@ -252,7 +261,18 @@ fun IadeScreen() {
                             }
                         }) { Text("重建文档快照") }
                     }
-                    for (block in blocks) {
+                    val visibleBlocks = buildList {
+                        var hiddenAt: Int? = null
+                        for (block in blocks) {
+                            if (block.kind == "heading" && hiddenAt != null && block.level <= hiddenAt) hiddenAt = null
+                            if (hiddenAt == null && block.kind == "heading" && block.id in collapsedHeadings) {
+                                hiddenAt = block.level
+                                continue
+                            }
+                            if (hiddenAt == null) add(block)
+                        }
+                    }
+                    for (block in visibleBlocks) {
                         val selected = selectedBlock?.id == block.id
                         Text(
                             (if (block.id in selectedBlockIds) "● " else "○ ") + "[" + block.kind + "] " + block.text,
