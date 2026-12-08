@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -73,6 +74,7 @@ fun IadeScreen() {
     var lastBlockEdit by remember { mutableStateOf<Pair<String, String>?>(null) }
     var lastDeletedAnnotation by remember { mutableStateOf<dev.ninfenz.studio.production.IadeAnnotation?>(null) }
     var historyVersion by remember { mutableStateOf(0) }
+    var confirmDelete by remember { mutableStateOf<IadeDocument?>(null) }
     var collapsedHeadings by remember { mutableStateOf<Set<String>>(emptySet()) }
     val searchFocus = remember { FocusRequester() }
     var message by remember { mutableStateOf<String?>(null) }
@@ -270,6 +272,7 @@ fun IadeScreen() {
                                 message = response.error?.message ?: "重建失败"
                             }
                         }) { Text("重建文档快照") }
+                        TextButton(enabled = !busy, onClick = { confirmDelete = doc }) { Text("删除资料") }
                     }
                     val visibleBlocks = buildList {
                         var hiddenAt: Int? = null
@@ -429,5 +432,27 @@ fun IadeScreen() {
                 }
             }
         }
+    }
+
+    confirmDelete?.let { doc ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("删除本地资料？") },
+            text = { Text("会删除该资料、块、标注、历史与索引；原始文件不动。CAS 对象可能残留。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    service.deleteDocument(doc)
+                    sources = service.sources()
+                    document = null
+                    blocks = emptyList()
+                    annotations = emptyList()
+                    selectedBlock = null
+                    selectedBlockIds = emptyList()
+                    confirmDelete = null
+                    message = "资料已从本地库删除（原始文件未动）"
+                }) { Text("删除") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } }
+        )
     }
 }
