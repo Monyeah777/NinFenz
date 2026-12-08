@@ -13,10 +13,12 @@ import org.junit.Test
 
 class IadeServiceTest {
     private class FakeBridge : CoreBridge {
+        var lastPayload: JsonObject? = null
         override val backendName: String = "fake"
         override fun abiVersion(): String? = "nf-app-core/1"
         override fun loadDiagnostic(): String? = null
         override suspend fun call(op: String, payload: JsonObject): CoreResponse = when (op) {
+            "export" -> CoreResponse.ok(buildJsonObject { lastPayload = payload; put("schema", "nf-export-manifest/1") })
             "import" -> CoreResponse.ok(buildJsonObject {
                 put("schema", "nf-import/1")
                 put("text", "# 第三章\n\n2024 年市场规模为 120 亿元。\n\n这是第二段。")
@@ -47,5 +49,7 @@ class IadeServiceTest {
         assertTrue("重复导入应去重", again.resultObject()?.get("deduplicated")?.toString() == "true")
         service.setLicense(doc.id, "cleared", "A")
         assertEquals("cleared", service.sources().single().licenseStatus)
+        val export = service.exportBlock(doc, blocks.first(), home)
+        assertTrue(export.ok)
     }
 }

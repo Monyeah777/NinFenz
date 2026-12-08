@@ -140,6 +140,14 @@ class IadeService(
         return true
     }
 
+    suspend fun exportBlock(document: IadeDocument, block: IadeBlock, outDir: File): CoreResponse =
+        bridge.call("export", buildJsonObject {
+            put("format", "md")
+            put("out_dir", outDir.absolutePath)
+            put("markdown", "# " + document.name + "\\n\\n" + block.text)
+            put("title", document.name + " · " + block.id)
+        })
+
     fun search(query: String): List<IadeBlock> = repo.search(query)
 
     fun setLicense(id: String, status: String, tier: String) = repo.setLicense(id, status, tier)

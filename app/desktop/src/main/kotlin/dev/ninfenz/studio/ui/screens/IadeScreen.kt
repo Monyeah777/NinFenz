@@ -130,6 +130,15 @@ fun IadeScreen() {
                             modifier = Modifier.fillMaxWidth(),
                             minLines = 2,
                         )
+                        OutlinedButton(enabled = !busy, onClick = {
+                            val out = FileDialogs.openDirectory("导出到目录") ?: return@OutlinedButton
+                            scope.launch {
+                                busy = true
+                                val response = service.exportBlock(document!!, block, out)
+                                message = if (response.ok) "已导出当前块" else (response.error?.message ?: "导出失败")
+                                busy = false
+                            }
+                        }) { Text("导出当前块") }
                         Button(enabled = !busy && annotationText.isNotBlank(), onClick = {
                             val ok = service.addAnnotation(document!!.id, block.id, annotationText)
                             if (ok) {
