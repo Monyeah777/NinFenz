@@ -126,6 +126,30 @@ class IadeService(
         return ok to errors
     }
 
+    fun loadSample(): CoreResponse {
+        val text = """
+            # 示例：夜间噪声研究（演示数据，非真实研究）
+
+            ## 方法
+
+            这是一份用于演示 IADE 工作流的示例材料，不对应真实城市或真实测量。
+
+            ## 观察
+
+            示例中把“夜间噪声”拆成路段、时段和测量方式，方便检查证据链。
+
+            ## 结论
+
+            演示文档只展示块、标注、证据候选和导出流程，不构成研究结论。
+        """.trimIndent()
+        val id = sha256(text.toByteArray(Charsets.UTF_8))
+        val response = importTextBundle(id, "示例：夜间噪声研究（演示）.md", text)
+        if (!response.ok) return response
+        val first = blocks(IadeDocument(id, "示例", text)).getOrNull(1)
+        if (first != null && annotations(id).isEmpty()) addAnnotation(id, first.id, "示例标注：需补来源", "evidence")
+        return CoreResponse.ok(buildJsonObject { put("id", id) })
+    }
+
     fun importTextBundle(id: String, name: String, text: String): CoreResponse {
         if (!id.matches(Regex("^[0-9a-f]{64}$"))) {
             return CoreResponse.failure("NF-E-003", "同步包 id 非法", "检查导出", 2)

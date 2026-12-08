@@ -127,6 +127,11 @@ fun IadeScreen() {
                 }
             }) { Text("导入本地资料") }
             OutlinedButton(enabled = !busy, onClick = {
+                val response = service.loadSample()
+                sources = service.sources()
+                message = if (response.ok) "已载入示例（演示数据，非真实研究）" else (response.error?.message ?: "载入示例失败")
+            }) { Text("载入示例") }
+            OutlinedButton(enabled = !busy, onClick = {
                 val dir = FileDialogs.openDirectory("导入文件夹") ?: return@OutlinedButton
                 scope.launch {
                     busy = true
