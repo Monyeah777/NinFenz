@@ -300,6 +300,11 @@ fun IadeScreen() {
                 Section("本机签名") {
                     Text("公钥指纹 " + signing.fingerprint().take(24) + "…", style = MaterialTheme.typography.labelSmall)
                     Text("只证明本机签名，不是第三方身份背书。", style = MaterialTheme.typography.labelSmall)
+                    TextButton(enabled = !busy, onClick = {
+                        val out = FileDialogs.saveFile("导出本机公钥", "nf-iade-public-key.txt", "txt") ?: return@TextButton
+                        out.writeText("fingerprint: " + signing.fingerprint() + "\npublic_key: " + signing.publicKeyBase64() + "\n", Charsets.UTF_8)
+                        message = "已导出本机公钥"
+                    }) { Text("导出公钥") }
                 }
                 Section("装配托盘") {
                     if (selectedBlockIds.isEmpty()) Text("在中间点块加入装配。", style = MaterialTheme.typography.bodySmall)
