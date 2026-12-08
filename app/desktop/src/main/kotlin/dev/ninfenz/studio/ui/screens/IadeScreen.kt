@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,7 +60,7 @@ fun IadeScreen() {
     var busy by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var searchHits by remember { mutableStateOf<List<IadeSearchHit>>(emptyList()) }
-    var selectedBlockIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var selectedBlockIds by remember { mutableStateOf<List<String>>(emptyList()) }
 
     fun open(source: IadeSource) {
         selectedSource = source
@@ -149,7 +150,7 @@ fun IadeScreen() {
                 val out = FileDialogs.openDirectory("导出选中块") ?: return@OutlinedButton
                 scope.launch {
                     busy = true
-                    val response = service.exportBlocks(doc, blocks.filter { it.id in selectedBlockIds }, out)
+                    val response = service.exportBlocks(doc, selectedBlockIds.mapNotNull { id -> blocks.firstOrNull { it.id == id } }, out)
                     message = if (response.ok) "已导出 ${selectedBlockIds.size} 个块" else (response.error?.message ?: "导出失败")
                     busy = false
                 }
@@ -206,6 +207,31 @@ fun IadeScreen() {
             }
 
             Column(modifier = Modifier.weight(0.28f).fillMaxSize().verticalScroll(rememberScrollState())) {
+                Section("装配托盘") {
+                    if (selectedBlockIds.isEmpty()) Text("在中间点块加入装配。", style = MaterialTheme.typography.bodySmall)
+                    for (id in selectedBlockIds) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(id, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
+                            TextButton(onClick = {
+                                val index = selectedBlockIds.indexOf(id)
+                                if (index > 0) {
+                                    selectedBlockIds = selectedBlockIds.toMutableList().apply {
+                                        removeAt(index); add(index - 1, id)
+                                    }
+                                }
+                            }) { Text("↑") }
+                            TextButton(onClick = {
+                                val index = selectedBlockIds.indexOf(id)
+                                if (index in 0 until selectedBlockIds.size - 1) {
+                                    selectedBlockIds = selectedBlockIds.toMutableList().apply {
+                                        removeAt(index); add(index + 1, id)
+                                    }
+                                }
+                            }) { Text("↓") }
+                            TextButton(onClick = { selectedBlockIds = selectedBlockIds - id }) { Text("移除") }
+                        }
+                    }
+                }
                 Section("反向标注") {
                     val block = selectedBlock
                     if (block == null) {
