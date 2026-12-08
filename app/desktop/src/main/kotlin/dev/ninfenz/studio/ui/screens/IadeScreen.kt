@@ -104,8 +104,8 @@ fun IadeScreen() {
                 val doc = document ?: return@OutlinedButton
                 val out = FileDialogs.openDirectory("保存资产到目录") ?: return@OutlinedButton
                 val response = assets.create(doc, blocks.filter { it.id in selectedBlockIds }, out)
-                message = if (response.ok) "已保存未签名资产（UNSIGNED）" else (response.error?.message ?: "保存资产失败")
-            }) { Text("保存资产（未签名）") }
+                message = if (response.ok) "已保存并签名（本地 Ed25519）" else (response.error?.message ?: "保存资产失败")
+            }) { Text("保存并签名资产") }
             OutlinedButton(enabled = !busy, onClick = {
                 val manifest = FileDialogs.openFile("校验资产 manifest", "json") ?: return@OutlinedButton
                 val response = assets.verify(manifest)

@@ -16,7 +16,10 @@ import kotlinx.serialization.json.putJsonArray
  * P3/P4 发布门禁：只把已签名且许可 cleared 的资产放进目录。
  * UNSIGNED / needs-review / licensed-only 全部 blocked，不静默发布。
  */
-class IadeCatalogService(private val home: File) {
+class IadeCatalogService(
+    private val home: File,
+    private val signing: IadeSigningService = IadeSigningService(home),
+) {
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
 
     fun build(): CoreResponse {
@@ -39,7 +42,16 @@ class IadeCatalogService(private val home: File) {
                 val file = File(dir, path)
                 file.isFile && sha256(file.readBytes()) == digest
             }
-            if (signature == "UNSIGNED" || signature.isBlank() || license != "cleared" || !contentOk) {
+            var signatureOk = false
+            if (signature.isNotBlank() && signature != "UNSIGNED") {
+                val publicKey = manifest["public_key"]?.jsonPrimitive?.content ?: ""
+                val payload = JsonObject(manifest.filterKeys {
+                    it !in setOf("signature", "public_key", "signature_alg", "signed_at")
+                })
+                signatureOk = publicKey.isNotBlank() &&
+                    signing.verify(payload.toString().toByteArray(Charsets.UTF_8), signature, publicKey)
+            }
+            if (!signatureOk || license != "cleared" || !contentOk) {
                 blocked++
                 return@forEach
             }

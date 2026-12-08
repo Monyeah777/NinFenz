@@ -16,7 +16,11 @@ import kotlinx.serialization.json.putJsonArray
  * P3 首片：把选中的块打包成本地资产 manifest + content.md。
  * 当前 sign 字段显式为 UNSIGNED；签名/发布门禁在后续步骤。
  */
-class IadeAssetService(private val home: File, private val iade: IadeService) {
+class IadeAssetService(
+    private val home: File,
+    private val iade: IadeService,
+    private val signing: IadeSigningService = IadeSigningService(home),
+) {
     private val json = Json { prettyPrint = true }
 
     fun create(document: IadeDocument, blocks: List<IadeBlock>, outDir: File): CoreResponse {
@@ -25,7 +29,7 @@ class IadeAssetService(private val home: File, private val iade: IadeService) {
         val contentDigest = sha256(content.toByteArray(Charsets.UTF_8))
         val id = "as_" + contentDigest.take(16)
         val source = iade.source(document.id)
-        val manifest = buildJsonObject {
+        val payload = buildJsonObject {
             put("schema", "nf-iade-asset/1")
             put("id", id)
             put("version", "0.1.0")
@@ -40,8 +44,15 @@ class IadeAssetService(private val home: File, private val iade: IadeService) {
             }
             put("license", source?.licenseStatus ?: "needs-review")
             put("digest", contentDigest)
-            put("signature", "UNSIGNED")
             put("created_at", Instant.now().toString())
+        }
+        val signature = signing.sign(payload.toString().toByteArray(Charsets.UTF_8))
+        val manifest = buildJsonObject {
+            for ((k, v) in payload) put(k, v)
+            put("signature_alg", "Ed25519")
+            put("public_key", signing.publicKeyBase64())
+            put("signed_at", Instant.now().toString())
+            put("signature", signature)
         }
         val dir = File(File(File(home, "iade"), "assets"), id)
         dir.mkdirs()
@@ -66,7 +77,17 @@ class IadeAssetService(private val home: File, private val iade: IadeService) {
                 return CoreResponse.failure("NF-E-003", "资产内容摘要不符：$path", "重新打包", 1)
             }
         }
-        val signed = (manifest["signature"]?.jsonPrimitive?.content ?: "") != "UNSIGNED"
+        val signature = manifest["signature"]?.jsonPrimitive?.content ?: ""
+        val publicKey = manifest["public_key"]?.jsonPrimitive?.content ?: ""
+        val signed = signature.isNotBlank() && signature != "UNSIGNED" && publicKey.isNotBlank()
+        if (signed) {
+            val payload = kotlinx.serialization.json.JsonObject(manifest.filterKeys {
+                it !in setOf("signature", "public_key", "signature_alg", "signed_at")
+            })
+            if (!signing.verify(payload.toString().toByteArray(Charsets.UTF_8), signature, publicKey)) {
+                return CoreResponse.failure("NF-E-003", "资产签名校验失败", "内容或签名被篡改", 1)
+            }
+        }
         return CoreResponse.ok(buildJsonObject { put("signed", signed); put("id", manifest["id"]?.jsonPrimitive?.content ?: "") })
     }
 

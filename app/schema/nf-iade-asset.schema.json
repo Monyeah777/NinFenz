@@ -73,6 +73,20 @@
     },
     "preview": {
       "type": "string"
+    },
+    "signature_alg": {
+      "type": "string",
+      "enum": [
+        "Ed25519"
+      ]
+    },
+    "public_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signed_at": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [

@@ -25,7 +25,7 @@ class IadeAssetServiceTest {
     }
 
     @Test
-    fun writesUnsignedAssetManifest() = runBlocking {
+    fun writesSignedAssetManifest() = runBlocking {
         val home = File.createTempFile("nf-iade-asset-", "").apply { delete(); mkdirs() }
         val src = File(home, "s.md").apply { writeText("# 资产\n\n2024 年数据 120。", Charsets.UTF_8) }
         val iade = IadeService(home, FakeBridge())
@@ -38,6 +38,8 @@ class IadeAssetServiceTest {
         assertTrue(File(home, "iade/assets/$id/manifest.json").isFile)
         assertTrue(File(home, "iade/assets/$id/content.md").isFile)
         val manifest = File(home, "iade/assets/$id/manifest.json")
+        val text = manifest.readText(Charsets.UTF_8)
+        assertTrue("应使用 Ed25519 签名", text.contains("Ed25519") && !text.contains("UNSIGNED"))
         assertTrue(IadeAssetService(home, iade).verify(manifest).ok)
         File(home, "iade/assets/$id/content.md").writeText("tampered", Charsets.UTF_8)
         assertTrue(!IadeAssetService(home, iade).verify(manifest).ok)
