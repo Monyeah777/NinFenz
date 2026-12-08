@@ -126,6 +126,11 @@ class IadeRepository(home: File) : AutoCloseable {
         }
     }
 
+    fun deleteAnnotation(id: String): Boolean =
+        db.prepareStatement("DELETE FROM annotations WHERE id=?").use { ps ->
+            ps.setString(1, id); ps.executeUpdate() > 0
+        }
+
     fun setLicense(id: String, status: String, tier: String) {
         db.prepareStatement("UPDATE sources SET license_status=?,tier=? WHERE id=?").use { ps ->
             ps.setString(1, status); ps.setString(2, tier); ps.setString(3, id); ps.executeUpdate()

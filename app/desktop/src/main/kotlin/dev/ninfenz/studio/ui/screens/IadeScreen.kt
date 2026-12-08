@@ -282,7 +282,13 @@ fun IadeScreen() {
                         }) { Text("保存标注") }
                         Text("已保存 " + annotations.size + " 条", style = MaterialTheme.typography.labelSmall)
                         for (annotation in annotations.takeLast(8)) {
-                            Text("· " + annotation.text, style = MaterialTheme.typography.bodySmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("· " + annotation.text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = {
+                                    service.deleteAnnotation(annotation.id)
+                                    annotations = service.annotations(document!!.id)
+                                }) { Text("删除") }
+                            }
                         }
                     }
                 }

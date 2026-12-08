@@ -160,6 +160,8 @@ class IadeService(
             put("title", document.name + " · " + block.id)
         })
 
+    fun deleteAnnotation(id: String): Boolean = repo.deleteAnnotation(id)
+
     fun search(query: String): List<IadeBlock> = repo.search(query)
 
     fun outline(document: IadeDocument): List<IadeBlock> = blocks(document).filter { it.kind == "heading" }
