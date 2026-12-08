@@ -27,6 +27,7 @@ import dev.ninfenz.studio.production.IadeBlock
 import dev.ninfenz.studio.production.IadeDocument
 import dev.ninfenz.studio.production.IadeAssetService
 import dev.ninfenz.studio.production.IadeCatalogService
+import dev.ninfenz.studio.production.IadeCcosTaskService
 import dev.ninfenz.studio.production.IadeCheckService
 import dev.ninfenz.studio.production.IadeSearchHit
 import dev.ninfenz.studio.production.IadeService
@@ -43,6 +44,7 @@ fun IadeScreen() {
     val assets = remember { IadeAssetService(home, service) }
     val catalog = remember { IadeCatalogService(home) }
     val checks = remember { IadeCheckService(service) }
+    val ccos = remember { IadeCcosTaskService(service) }
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(service.sources()) }
     var selectedSource by remember { mutableStateOf<IadeSource?>(null) }
@@ -102,6 +104,13 @@ fun IadeScreen() {
             OutlinedButton(enabled = searchQuery.isNotBlank(), onClick = {
                 searchHits = service.searchHits(searchQuery.trim())
             }) { Text("搜索") }
+            OutlinedButton(enabled = !busy && document != null, onClick = {
+                val doc = document ?: return@OutlinedButton
+                val chosen = blocks.filter { it.id in selectedBlockIds }.ifEmpty { selectedBlock?.let { listOf(it) } ?: emptyList() }
+                val out = FileDialogs.openDirectory("导出 CCOS 任务") ?: return@OutlinedButton
+                val response = ccos.write(doc, chosen, out)
+                message = if (response.ok) "已导出 CCOS 任务（无密钥，不自动发布）" else (response.error?.message ?: "导出任务失败")
+            }) { Text("导出 CCOS 任务") }
             OutlinedButton(enabled = !busy && document != null, onClick = {
                 val doc = document ?: return@OutlinedButton
                 val chosen = blocks.filter { it.id in selectedBlockIds }.ifEmpty { selectedBlock?.let { listOf(it) } ?: emptyList() }

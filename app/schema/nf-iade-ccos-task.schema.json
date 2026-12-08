@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-iade-ccos-task.schema.json",
+  "title": "NF IADE CCOS 交接任务（nf-iade-ccos-task/1）",
+  "description": "本地 IADE 生成给 CCOS 的只读任务；不携带模型密钥，不自动发布。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "created_at",
+    "source_ids",
+    "block_ids",
+    "constraints",
+    "instructions",
+    "policy"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-iade-ccos-task/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ct_[a-z0-9][a-z0-9-]{7,63}$"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "block_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "license_status",
+        "selected_blocks"
+      ],
+      "properties": {
+        "license_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected_blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_annotations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "instructions": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keys",
+        "auto_publish"
+      ],
+      "properties": {
+        "keys": {
+          "const": "ccos-only"
+        },
+        "auto_publish": {
+          "const": false
+        }
+      }
+    }
+  }
+}
