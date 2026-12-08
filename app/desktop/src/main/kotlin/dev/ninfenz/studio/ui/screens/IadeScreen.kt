@@ -140,6 +140,11 @@ fun IadeScreen() {
                 } else (response.error?.message ?: "校验失败")
             }) { Text("校验资产") }
             OutlinedButton(enabled = !busy, onClick = {
+                val out = FileDialogs.openDirectory("导出资产目录") ?: return@OutlinedButton
+                val response = catalog.export(out)
+                message = if (response.ok) "已导出 catalog.json（仅门禁通过的资产）" else (response.error?.message ?: "导出目录失败")
+            }) { Text("导出资产目录") }
+            OutlinedButton(enabled = !busy, onClick = {
                 val response = catalog.build()
                 val included = response.resultObject()?.get("included")?.toString() ?: "?"
                 val blocked = response.resultObject()?.get("blocked")?.toString() ?: "?"

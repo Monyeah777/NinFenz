@@ -77,6 +77,16 @@ class IadeCatalogService(
         })
     }
 
+    fun export(outDir: File): CoreResponse {
+        val built = build()
+        if (!built.ok) return built
+        val local = File(File(home, "iade"), "catalog.json")
+        if (!local.isFile) return CoreResponse.failure("NF-E-002", "本地目录不存在", "先生成目录", 1)
+        outDir.mkdirs()
+        local.copyTo(File(outDir, "catalog.json"), overwrite = true)
+        return built
+    }
+
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
 }
