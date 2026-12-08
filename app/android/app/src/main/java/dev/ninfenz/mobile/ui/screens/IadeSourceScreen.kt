@@ -1,0 +1,116 @@
+package dev.ninfenz.mobile.ui.screens
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.IadeLocalDocument
+import dev.ninfenz.mobile.data.IadeSourceStore
+import dev.ninfenz.mobile.data.UriIo
+import dev.ninfenz.mobile.ui.components.CardBox
+import dev.ninfenz.mobile.ui.components.EmptyState
+import dev.ninfenz.mobile.ui.components.NfScaffold
+import dev.ninfenz.mobile.ui.components.Notice
+import dev.ninfenz.mobile.ui.components.Tone
+import dev.ninfenz.mobile.ui.design.NfType
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val store = remember { IadeSourceStore(filesDir) }
+    var docs by remember { mutableStateOf(store.documents()) }
+    var selected by remember { mutableStateOf<IadeLocalDocument?>(null) }
+    var annotation by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            busy = true
+            val target = File(context.cacheDir, "iade-source")
+            val copied = withContext(Dispatchers.IO) { UriIo.copyTo(context, uri, target) }
+            if (!copied) {
+                message = context.getString(R.string.iade_review_failed)
+            } else {
+                val (doc, error) = withContext(Dispatchers.IO) { store.import(target) }
+                if (doc != null) {
+                    selected = doc
+                    docs = store.documents()
+                }
+                message = error
+            }
+            busy = false
+        }
+    }
+
+    NfScaffold(title = stringResource(R.string.iade_source_title), onBack = onBack) {
+        Button(
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            onClick = { picker.launch(arrayOf("text/*", "application/pdf", "application/json")) }
+        ) { Text(stringResource(R.string.iade_source_import)) }
+        message?.let { Notice(it, Tone.INFO) }
+        if (docs.isEmpty()) {
+            EmptyState(stringResource(R.string.iade_source_empty))
+            return@NfScaffold
+        }
+        for (doc in docs) {
+            Text(
+                (if (selected?.id == doc.id) "● " else "○ ") + doc.name,
+                modifier = Modifier.fillMaxWidth().clickable { selected = doc }.padding(vertical = 6.dp),
+                style = NfType.body
+            )
+        }
+        val doc = selected ?: return@NfScaffold
+        for ((blockId, text) in store.blocks(doc).take(200)) {
+            CardBox(title = blockId) {
+                Text(text.take(400), style = NfType.body)
+                OutlinedButton(enabled = !busy, onClick = {
+                    scope.launch {
+                        busy = true
+                        store.addAnnotation(doc.id, blockId, annotation.ifBlank { "待核" })
+                        annotation = ""
+                        message = "已保存标注"
+                        busy = false
+                    }
+                }) { Text(stringResource(R.string.iade_source_save)) }
+            }
+        }
+        OutlinedTextField(
+            value = annotation,
+            onValueChange = { annotation = it },
+            label = { Text(stringResource(R.string.iade_source_annotation)) },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 2,
+        )
+    }
+}

@@ -2446,6 +2446,12 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="iade_review_saved">Review saved</string>
     <string name="iade_review_failed">Failed to import result</string>
     <string name="iade_review_open">Review CCOS candidates</string>
+    <string name="iade_source_title">Review local source</string>
+    <string name="iade_source_import">Import local file</string>
+    <string name="iade_source_empty">No local source imported yet.</string>
+    <string name="iade_source_annotation">Annotation / to verify</string>
+    <string name="iade_source_save">Save annotation</string>
+    <string name="iade_source_open">Review local source</string>
     <string name="sync_keep_local">Keep local on conflicts</string>
     <string name="sync_use_remote">Use remote on conflicts</string>
     <string name="sync_apply_choices">Apply per-object choices</string>

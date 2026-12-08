@@ -7,7 +7,7 @@
 
 | 端 | 构建/测试 | 发布状态 |
 |---|---|---|
-| Android | JVM 2035 tests / 0 failed；connected 3/3；QUICK→导出冒烟 | `0.4.0-preview.1` APK/AAB **未签名** |
+| Android | JVM 2036 tests / 0 failed；connected 3/3；QUICK→导出冒烟 | `0.4.0-preview.1` APK/AAB **未签名** |
 | Windows | 34 tests；CI `desktop-windows-latest` 通过 | MSI 67.7MB **未签名** |
 | macOS | CI `desktop-macos-latest` 通过 | Dmg 1.0.0 76.5MB **未签名/未公证** |
 | CLI | core/pytest 1589 passed | 开发者面 |

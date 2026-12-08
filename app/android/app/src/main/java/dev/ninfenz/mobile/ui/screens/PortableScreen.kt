@@ -55,7 +55,8 @@ fun PortableScreen(
     filesDir: File,
     onBack: () -> Unit,
     transfer: PortableTransfer? = null,
-    onOpenReview: (() -> Unit)? = null
+    onOpenReview: (() -> Unit)? = null,
+    onOpenSource: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -209,6 +210,13 @@ fun PortableScreen(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     onClick = openReview
                 ) { Text(stringResource(R.string.iade_review_open)) }
+            }
+            onOpenSource?.let { openSource ->
+                OutlinedButton(
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    onClick = openSource
+                ) { Text(stringResource(R.string.iade_source_open)) }
             }
             pendingSyncZip?.let { zip ->
                 Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {

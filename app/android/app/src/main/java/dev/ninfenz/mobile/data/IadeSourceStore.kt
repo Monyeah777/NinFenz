@@ -1,0 +1,123 @@
+package dev.ninfenz.mobile.data
+
+import dev.ninfenz.mobile.core.Core
+import dev.ninfenz.mobile.core.CoreBridge
+import dev.ninfenz.mobile.core.CoreResponse
+import dev.ninfenz.mobile.core.J
+import java.io.File
+import java.security.MessageDigest
+import java.time.Instant
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+@Serializable
+data class IadeLocalDocument(
+    val id: String,
+    val name: String,
+    val textDigest: String,
+    val text: String,
+    val createdAt: String,
+)
+
+@Serializable
+data class IadeLocalAnnotation(
+    val id: String,
+    val documentId: String,
+    val blockId: String,
+    val text: String,
+    val kind: String = "evidence",
+    val createdAt: String,
+)
+
+/** Android 本地 IADE 资料库：文件 → 核心 import → 文档/块/标注；JSON 落盘，不上传。 */
+class IadeSourceStore(
+    private val filesDir: File,
+    private val bridge: CoreBridge = Core.bridge,
+) {
+    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
+    private val root = File(filesDir, "iade")
+    private val docs = File(root, "documents")
+    private val anns = File(root, "annotations")
+    private val indexFile = File(root, "index.json")
+
+    fun documents(): List<IadeLocalDocument> {
+        if (!indexFile.isFile) return emptyList()
+        return runCatching {
+            val ids = json.parseToJsonElement(indexFile.readText(Charsets.UTF_8)).let {
+                (it as? kotlinx.serialization.json.JsonArray)?.mapNotNull { row ->
+                    (row as? kotlinx.serialization.json.JsonObject)?.get("id")?.let { id ->
+                        id.toString().trim('"')
+                    }
+                }
+            } ?: emptyList()
+            ids.mapNotNull { id -> loadDocument(id) }
+        }.getOrDefault(emptyList())
+    }
+
+    fun loadDocument(id: String): IadeLocalDocument? {
+        val file = File(docs, "$id.json")
+        if (!file.isFile) return null
+        return runCatching { json.decodeFromString(IadeLocalDocument.serializer(), file.readText(Charsets.UTF_8)) }.getOrNull()
+    }
+
+    suspend fun import(file: File): Pair<IadeLocalDocument?, String?> {
+        if (!file.isFile) return null to "文件不存在"
+        val digest = sha256(file.readBytes())
+        loadDocument(digest)?.let { return it to null }
+        val response = bridge.call("import", buildJsonObject {
+            put("file", file.absolutePath)
+            put("source", buildJsonObject { put("kind", "file"); put("name", file.name) })
+        })
+        if (!response.ok) return null to (response.error?.message ?: "导入失败")
+        val result = response.resultObject() ?: return null to "import 无结果"
+        val text = J.optString(result, "text") ?: return null to "导入结果无正文"
+        val doc = IadeLocalDocument(
+            id = digest, name = file.name, textDigest = J.optString(result, "text_digest") ?: sha256(text.toByteArray()),
+            text = text, createdAt = Instant.now().toString(),
+        )
+        docs.mkdirs()
+        File(docs, "$digest.json").writeText(json.encodeToString(IadeLocalDocument.serializer(), doc), Charsets.UTF_8)
+        val ids = documents().map { it.id } + digest
+        root.mkdirs()
+        indexFile.writeText(
+            kotlinx.serialization.json.JsonArray(ids.distinct().map { id -> buildJsonObject { put("id", id) } }).toString(),
+            Charsets.UTF_8
+        )
+        return doc to null
+    }
+
+    fun blocks(document: IadeLocalDocument): List<Pair<String, String>> {
+        val parts = document.text.replace("\r\n", "\n").split(Regex("\n{2,}"))
+        return parts.mapIndexedNotNull { i, raw ->
+            val text = raw.trim()
+            if (text.isBlank()) null else ("b${i + 1}" to text)
+        }
+    }
+
+    fun annotations(documentId: String): List<IadeLocalAnnotation> {
+        val file = File(anns, "$documentId.json")
+        if (!file.isFile) return emptyList()
+        return runCatching {
+            json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(IadeLocalAnnotation.serializer()), file.readText(Charsets.UTF_8))
+        }.getOrDefault(emptyList())
+    }
+
+    fun addAnnotation(documentId: String, blockId: String, text: String): Boolean {
+        if (text.isBlank()) return false
+        anns.mkdirs()
+        val next = annotations(documentId) + IadeLocalAnnotation(
+            id = "a_" + System.currentTimeMillis().toString(36),
+            documentId = documentId, blockId = blockId, text = text.trim(), createdAt = Instant.now().toString(),
+        )
+        File(anns, "$documentId.json").writeText(
+            json.encodeToString(kotlinx.serialization.builtins.ListSerializer(IadeLocalAnnotation.serializer()), next),
+            Charsets.UTF_8
+        )
+        return true
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+}
