@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NF 资产校验 · NinFenz</title>
+<meta name="description" content="在浏览器里校验 NF IADE 资产 manifest 的文件摘要；签名验证请用本地 CLI。">
+<link rel="canonical" href="https://ninfenz.dev/verify/">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">宁封子 <small>NinFenz · NF</small></div>
+  <nav><a href="../">首页</a><a href="../iade/">IADE</a><a href="../catalog/">资产目录</a><a href="../download/">下载</a></nav>
+</header>
+<h1>NF 资产校验</h1>
+<p class="lede sub">选择 <code>manifest.json</code> 和它列出的文件，在浏览器里逐项比对 SHA-256。签名用的是 Ed25519；浏览器不支持时，签名校验请用本地 IADE/CLI。</p>
+<p><input id="files" type="file" multiple></p>
+<div id="out"><p class="src">尚未选择文件。</p></div>
+<p class="src">这里只证明“文件字节与 manifest 摘要一致”；不证明内容为真，也不替代公钥信任根。</p>
+<footer><p><a href="../">返回 NinFenz</a> · <a href="../catalog/">资产目录</a></p></footer>
+</div>
+<script>
+const out = document.getElementById('out');
+const input = document.getElementById('files');
+function hex(buf) {
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function sha256(buf) {
+  return hex(await crypto.subtle.digest('SHA-256', buf));
+}
+input.addEventListener('change', async () => {
+  out.innerHTML = '';
+  const files = [...input.files];
+  const manifestFile = files.find(f => f.name === 'manifest.json');
+  if (!manifestFile) {
+    out.innerHTML = '<p class="src">没有找到 manifest.json。</p>';
+    return;
+  }
+  let manifest;
+  try {
+    manifest = JSON.parse(await manifestFile.text());
+  } catch (e) {
+    out.innerHTML = '<p class="src">manifest.json 解析失败。</p>';
+    return;
+  }
+  const list = document.createElement('ul');
+  for (const row of (manifest.files || [])) {
+    const file = files.find(f => f.name === row.path || f.webkitRelativePath.endsWith(row.path));
+    const li = document.createElement('li');
+    if (!file) {
+      li.textContent = row.path + '：缺文件';
+    } else {
+      const digest = await sha256(await file.arrayBuffer());
+      li.textContent = row.path + '：' + (digest === row.digest ? '摘要一致' : '摘要不一致');
+    }
+    list.appendChild(li);
+  }
+  out.appendChild(list);
+  const sig = document.createElement('p');
+  sig.className = 'src';
+  sig.textContent = manifest.signature
+    ? 'manifest 签名标记：' + (manifest.signature === 'UNSIGNED' ? 'UNSIGNED（未签名）' : '已签名；请用本地 IADE/CLI 验证 Ed25519')
+    : 'manifest 无签名字段';
+  out.appendChild(sig);
+});
+</script>
+</body>
+</html>
