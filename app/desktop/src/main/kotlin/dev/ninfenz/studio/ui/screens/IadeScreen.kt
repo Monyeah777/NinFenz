@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.studio.production.IadeAnnotation
 import dev.ninfenz.studio.production.IadeBlock
 import dev.ninfenz.studio.production.IadeDocument
+import dev.ninfenz.studio.production.IadeAssetService
 import dev.ninfenz.studio.production.IadeSearchHit
 import dev.ninfenz.studio.production.IadeService
 import dev.ninfenz.studio.production.IadeSource
@@ -37,6 +38,7 @@ import kotlinx.coroutines.launch
 fun IadeScreen() {
     val home = remember { File(System.getProperty("user.home"), "NFStudio") }
     val service = remember { IadeService(home) }
+    val assets = remember { IadeAssetService(home, service) }
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(service.sources()) }
     var selectedSource by remember { mutableStateOf<IadeSource?>(null) }
@@ -96,6 +98,12 @@ fun IadeScreen() {
             OutlinedButton(enabled = searchQuery.isNotBlank(), onClick = {
                 searchHits = service.searchHits(searchQuery.trim())
             }) { Text("搜索") }
+            OutlinedButton(enabled = !busy && document != null && selectedBlockIds.isNotEmpty(), onClick = {
+                val doc = document ?: return@OutlinedButton
+                val out = FileDialogs.openDirectory("保存资产到目录") ?: return@OutlinedButton
+                val response = assets.create(doc, blocks.filter { it.id in selectedBlockIds }, out)
+                message = if (response.ok) "已保存未签名资产（UNSIGNED）" else (response.error?.message ?: "保存资产失败")
+            }) { Text("保存资产（未签名）") }
             OutlinedButton(enabled = !busy && document != null && selectedBlockIds.isNotEmpty(), onClick = {
                 val doc = document ?: return@OutlinedButton
                 val out = FileDialogs.openDirectory("导出选中块") ?: return@OutlinedButton

@@ -68,6 +68,8 @@ class IadeService(
 
     fun sources(): List<IadeSource> = repo.sources()
 
+    fun source(id: String): IadeSource? = repo.source(id)
+
     suspend fun import(file: File): CoreResponse {
         if (!file.isFile) return CoreResponse.failure("NF-E-004", "文件不存在：" + file.absolutePath, "重新选择", 2)
         val bytes = file.readBytes()
