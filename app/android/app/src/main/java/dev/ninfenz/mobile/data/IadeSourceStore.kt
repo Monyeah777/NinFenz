@@ -133,6 +133,7 @@ class IadeSourceStore(
 
     /** 导入 nf-iade-sync/1 的文档；已有文档不覆盖。 */
     fun importBundle(id: String, name: String, text: String): Pair<IadeLocalDocument?, String?> {
+        if (!id.matches(Regex("^[0-9a-f]{64}$"))) return null to "同步包 id 非法"
         if (text.isBlank()) return null to "同步包正文为空"
         loadDocument(id)?.let { return it to null }
         val digest = sha256(text.toByteArray(Charsets.UTF_8))

@@ -35,5 +35,10 @@ class IadeSyncExporterTest {
         val (count, syncError) = IadeSyncImporter(targetStore).import(out)
         assertTrue(syncError ?: "import failed", count == 1)
         assertTrue(targetStore.annotations(doc.id).isNotEmpty())
+        val bad = File(filesDir, "bad.json").apply {
+            writeText("""{"schema":"nf-iade-sync/1","exported_at":"t","documents":[{"id":"../../escape","name":"x","text":"x","annotations":[]}]}""", Charsets.UTF_8)
+        }
+        val (_, badError) = IadeSyncImporter(targetStore).import(bad)
+        assertTrue(badError != null)
     }
 }

@@ -127,6 +127,9 @@ class IadeService(
     }
 
     fun importTextBundle(id: String, name: String, text: String): CoreResponse {
+        if (!id.matches(Regex("^[0-9a-f]{64}$"))) {
+            return CoreResponse.failure("NF-E-003", "同步包 id 非法", "检查导出", 2)
+        }
         if (text.isBlank()) return CoreResponse.failure("NF-E-003", "同步包正文为空", "检查导出", 2)
         repo.documentMeta(id)?.let { return CoreResponse.ok(buildJsonObject { put("id", id); put("deduplicated", true) }) }
         val textDigest = cas.putText(text)
