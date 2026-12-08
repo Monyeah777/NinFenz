@@ -132,12 +132,12 @@ class IadeService(
 
     fun annotations(documentId: String): List<IadeAnnotation> = repo.annotations(documentId)
 
-    fun addAnnotation(documentId: String, blockId: String, text: String): Boolean {
+    fun addAnnotation(documentId: String, blockId: String, text: String, kind: String = "evidence"): Boolean {
         if (text.isBlank()) return false
         repo.addAnnotation(IadeAnnotation(
             id = "a_" + System.currentTimeMillis().toString(36),
             blockId = blockId, text = text.trim(), createdAt = Instant.now().toString(),
-            documentId = documentId,
+            documentId = documentId, kind = kind,
         ))
         return true
     }

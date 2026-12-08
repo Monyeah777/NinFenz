@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-iade-ccos-result.schema.json",
+  "title": "NF IADE CCOS 结果（nf-iade-ccos-result/1）",
+  "description": "外部 CCOS 返回的候选；只进候选区，必须人审后才可接受。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "document_id",
+    "status",
+    "candidates",
+    "human_review"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-iade-ccos-result/1"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^ct_[a-z0-9][a-z0-9-]{7,63}$"
+    },
+    "document_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "partial"
+      ]
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "block_id",
+          "kind",
+          "text",
+          "confidence"
+        ],
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confidence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "human_review": {
+      "const": false
+    }
+  }
+}

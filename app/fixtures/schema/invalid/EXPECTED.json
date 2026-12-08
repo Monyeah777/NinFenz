@@ -1504,6 +1504,20 @@
       "codes": [
         "NF-VAL-001"
       ]
+    },
+    "invalid/nf-iade-ccos-result/inv-missing-required.json": {
+      "schema": "nf-iade-ccos-result",
+      "violated": "required/schema",
+      "codes": [
+        "NF-VAL-001"
+      ]
+    },
+    "invalid/nf-iade-ccos-result/inv-bad-review.json": {
+      "schema": "nf-iade-ccos-result",
+      "violated": "schema const/human_review",
+      "codes": [
+        "NF-VAL-001"
+      ]
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
