@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NF IADE · 本地内容工作台 · NinFenz</title>
+<meta name="description" content="NF IADE 是本地优先的内容工作台：把本地资料变成可引用、可复用、可签名的内容资产。不上传、不注册；Win/Mac 工作，Android 捕获与审阅。">
+<link rel="canonical" href="https://ninfenz.dev/iade/">
+<link rel="alternate" hreflang="zh-CN" href="https://ninfenz.dev/iade/">
+<link rel="alternate" hreflang="x-default" href="https://ninfenz.dev/iade/">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">宁封子 <small>NinFenz · NF</small></div>
+  <nav><a href="../">首页</a><a href="../catalog/">资产目录</a><a href="../download/">下载</a><a href="../pro/">Pro</a><a href="../en/">English</a></nav>
+</header>
+<h1>NF IADE · 本地内容工作台</h1>
+<p class="lede sub">把本地资料变成可引用、可复用、可签名的内容资产。数据默认留在本机；不上传、不注册。</p>
+<p class="src"><span class="pill">本地优先</span><span class="pill">通用数据接入</span><span class="pill">证据型长文</span><span class="pill">Win / Mac</span><span class="pill">Android 捕获</span></p>
+
+<div class="grid">
+  <div class="card"><span class="pill">供给库</span><h3>来源进来</h3><p>本地文件/文件夹、PDF、Markdown、DOCX、CSV；许可与 provenance 逐条记录。</p></div>
+  <div class="card"><span class="pill">语义块</span><h3>块级工作</h3><p>文档 → 语义块 → 证据候选 → 标注；不是一次性生成，而是可复用资产。</p></div>
+  <div class="card"><span class="pill">反向标注</span><h3>人审优先</h3><p>启发式候选/Agent 结果进入候选区，人审后才进入资产；默认不覆盖。</p></div>
+  <div class="card"><span class="pill">签名资产</span><h3>可验证交付</h3><p>导出 manifest + content，本地 Ed25519 签名；签名只证字节未被篡改，不证内容为真。</p></div>
+</div>
+
+<h2>现在是什么状态</h2>
+<ul>
+<li>Windows/macOS Studio 已有 IADE 三栏原型：供给库、语义块、反向标注。</li>
+<li>本地 SQLite/FTS + 内容寻址存储；导入去重；许可门禁。</li>
+<li>资产目录只收“已签名 + 许可 cleared + 摘要匹配”的资产；当前未开放公开目录。</li>
+<li>Android 仍是捕获/审阅伴侣，不是完整 IADE。</li>
+</ul>
+<p class="src">这是工作原型，不是已完成的 SaaS；没有账号、没有上传、没有遥测。下载见 <a href="../download/">下载页</a>。</p>
+
+<footer><p><a href="../">返回 NinFenz</a> · <a href="../catalog/">资产目录</a> · <a href="https://github.com/Monyeah777/NinFenz">GitHub</a></p></footer>
+</div>
+</body>
+</html>

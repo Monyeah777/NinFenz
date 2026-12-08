@@ -39,7 +39,7 @@
     "short_name": "NF",
     "zh_name": "宁封子",
     "kind": "content production base（内容生产底座）",
-    "definition_zh": "宁封子（NinFenz，简称 NF）是内容生产的底座：把「写长内容」从个体手艺变成可装载、可批量、可复用的规范装配——素材切片进槽位，模块与管线按契约装配成稿，产物多格式导出，质量门禁兜底。主业是规范组装生产，审计与回执只是兜底；协议与资产域中立、模型无关、不绑定任何外部平台。",
+    "definition_zh": "宁封子（NinFenz，简称 NF）是内容契约层（content contract layer）：用「协议 + 确定性门禁 + 可验证产物」把「AI 稳定产出长内容」变成可装载、可质检、可复现的工程；协议本体域中立、模型无关，叙事只是官方第一个域包。",
     "definition_en": "NinFenz (NF) is the base layer for content production: it turns long-form writing from a personal craft into loadable, batchable, reusable spec-driven assembly (assets into slots, modules and pipelines assembling the draft, multi-format export, gates as a safety net). Production is the main job; audit and receipts are only the fallback. The protocol and assets are domain-neutral, model-agnostic, and bound to no external platform.",
     "is_not": [
       "模型 (a model)",
