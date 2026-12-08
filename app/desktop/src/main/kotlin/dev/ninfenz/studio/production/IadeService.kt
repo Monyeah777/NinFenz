@@ -127,13 +127,13 @@ class IadeService(
             if (text.isBlank()) return@mapNotNull null
             val index = parts.indexOf(raw)
             when {
-                text.startsWith("```") -> IadeBlock("b${index + 1}", "code", text)
+                text.startsWith("```") -> IadeBlock(blockId(document, index), "code", text)
                 text.startsWith("#") -> IadeBlock(
-                    "b${index + 1}", "heading", text.trimStart('#').trim(),
+                    blockId(document, index), "heading", text.trimStart('#').trim(),
                     text.takeWhile { it == '#' }.length
                 )
-                text.length < 80 && !text.endsWith("。") && !text.endsWith(".") -> IadeBlock("b${index + 1}", "heading", text)
-                else -> IadeBlock("b${index + 1}", "paragraph", text)
+                text.length < 80 && !text.endsWith("。") && !text.endsWith(".") -> IadeBlock(blockId(document, index), "heading", text)
+                else -> IadeBlock(blockId(document, index), "paragraph", text)
             }
         }.take(2000)
     }
@@ -240,6 +240,9 @@ class IadeService(
             ))
         }
     }
+
+    private fun blockId(document: IadeDocument, index: Int): String =
+        "b_" + document.id.take(8) + "-" + (index + 1)
 
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
