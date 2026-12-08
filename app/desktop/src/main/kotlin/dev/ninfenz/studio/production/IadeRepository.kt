@@ -1,0 +1,142 @@
+package dev.ninfenz.studio.production
+
+import java.io.File
+import java.sql.Connection
+import java.sql.DriverManager
+import java.time.Instant
+
+data class IadeDocumentMeta(
+    val id: String,
+    val sourceId: String,
+    val name: String,
+    val textDigest: String,
+    val createdAt: String,
+)
+
+/**
+ * 本地 IADE 索引（SQLite + FTS5）。
+ *
+ * 只存元数据/块/标注；正文在 CAS。所有写操作走事务。
+ */
+class IadeRepository(home: File) : AutoCloseable {
+    private val dbFile = File(File(home, "iade"), "index.sqlite")
+    private val db: Connection
+
+    init {
+        dbFile.parentFile.mkdirs()
+        Class.forName("org.sqlite.JDBC")
+        db = DriverManager.getConnection("jdbc:sqlite:" + dbFile.absolutePath)
+        db.createStatement().use { st ->
+            st.execute("PRAGMA journal_mode=WAL")
+            st.execute("PRAGMA foreign_keys=ON")
+            st.execute("CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, name TEXT NOT NULL, digest TEXT NOT NULL, text_digest TEXT NOT NULL, license_status TEXT NOT NULL DEFAULT 'needs-review', tier TEXT NOT NULL DEFAULT 'C', imported_at TEXT NOT NULL)")
+            st.execute("CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, source_id TEXT NOT NULL, name TEXT NOT NULL, text_digest TEXT NOT NULL, created_at TEXT NOT NULL)")
+            st.execute("CREATE TABLE IF NOT EXISTS blocks(id TEXT PRIMARY KEY, document_id TEXT NOT NULL, ordinal INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, anchor TEXT NOT NULL, content_digest TEXT NOT NULL)")
+            st.execute("CREATE TABLE IF NOT EXISTS annotations(id TEXT PRIMARY KEY, document_id TEXT NOT NULL, block_id TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'candidate', created_at TEXT NOT NULL)")
+            st.execute("CREATE VIRTUAL TABLE IF NOT EXISTS blocks_fts USING fts5(block_id UNINDEXED, text)")
+        }
+    }
+
+    fun countSources(): Int = db.prepareStatement("SELECT COUNT(*) FROM sources").use { ps ->
+        ps.executeQuery().use { rs -> if (rs.next()) rs.getInt(1) else 0 }
+    }
+
+    fun sources(): List<IadeSource> = db.prepareStatement("SELECT id,name,digest,text_digest,license_status,tier,imported_at FROM sources ORDER BY imported_at DESC").use { ps ->
+        ps.executeQuery().use { rs ->
+            buildList {
+                while (rs.next()) add(IadeSource(
+                    id = rs.getString(1), name = rs.getString(2), digest = rs.getString(3),
+                    textDigest = rs.getString(4), licenseStatus = rs.getString(5),
+                    tier = rs.getString(6), importedAt = rs.getString(7),
+                ))
+            }
+        }
+    }
+
+    fun source(id: String): IadeSource? = sources().firstOrNull { it.id == id }
+
+    fun documentMeta(id: String): IadeDocumentMeta? = db.prepareStatement("SELECT id,source_id,name,text_digest,created_at FROM documents WHERE id=?").use { ps ->
+        ps.setString(1, id)
+        ps.executeQuery().use { rs ->
+            if (!rs.next()) null else IadeDocumentMeta(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5))
+        }
+    }
+
+    fun blocks(documentId: String): List<IadeBlock> = db.prepareStatement("SELECT id,kind,text FROM blocks WHERE document_id=? ORDER BY ordinal").use { ps ->
+        ps.setString(1, documentId)
+        ps.executeQuery().use { rs ->
+            buildList { while (rs.next()) add(IadeBlock(rs.getString(1), rs.getString(2), rs.getString(3))) }
+        }
+    }
+
+    fun annotations(documentId: String): List<IadeAnnotation> = db.prepareStatement("SELECT id,block_id,text,created_at FROM annotations WHERE document_id=? ORDER BY created_at").use { ps ->
+        ps.setString(1, documentId)
+        ps.executeQuery().use { rs ->
+            buildList { while (rs.next()) add(IadeAnnotation(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4))) }
+        }
+    }
+
+    fun insertImported(source: IadeSource, document: IadeDocument, documentMeta: IadeDocumentMeta, blocks: List<IadeBlock>) {
+        val previous = db.autoCommit
+        db.autoCommit = false
+        try {
+            db.prepareStatement("INSERT OR REPLACE INTO sources(id,name,digest,text_digest,license_status,tier,imported_at) VALUES(?,?,?,?,?,?,?)").use { ps ->
+                ps.setString(1, source.id); ps.setString(2, source.name); ps.setString(3, source.digest)
+                ps.setString(4, source.textDigest); ps.setString(5, source.licenseStatus); ps.setString(6, source.tier)
+                ps.setString(7, source.importedAt); ps.executeUpdate()
+            }
+            db.prepareStatement("INSERT OR REPLACE INTO documents(id,source_id,name,text_digest,created_at) VALUES(?,?,?,?,?)").use { ps ->
+                ps.setString(1, documentMeta.id); ps.setString(2, documentMeta.sourceId); ps.setString(3, documentMeta.name)
+                ps.setString(4, documentMeta.textDigest); ps.setString(5, documentMeta.createdAt); ps.executeUpdate()
+            }
+            db.prepareStatement("DELETE FROM blocks_fts WHERE block_id IN (SELECT id FROM blocks WHERE document_id=?)").use { ps -> ps.setString(1, document.id); ps.executeUpdate() }
+            db.prepareStatement("DELETE FROM blocks WHERE document_id=?").use { ps -> ps.setString(1, document.id); ps.executeUpdate() }
+            db.prepareStatement("INSERT INTO blocks(id,document_id,ordinal,kind,text,anchor,content_digest) VALUES(?,?,?,?,?,?,?)").use { ps ->
+                for ((i, block) in blocks.withIndex()) {
+                    ps.setString(1, block.id); ps.setString(2, document.id); ps.setInt(3, i)
+                    ps.setString(4, block.kind); ps.setString(5, block.text); ps.setString(6, "/$i")
+                    ps.setString(7, sha256(block.text.toByteArray(Charsets.UTF_8))); ps.addBatch()
+                }
+                ps.executeBatch()
+            }
+            db.prepareStatement("INSERT INTO blocks_fts(block_id,text) VALUES(?,?)").use { ps ->
+                for (block in blocks) { ps.setString(1, block.id); ps.setString(2, block.text); ps.addBatch() }
+                ps.executeBatch()
+            }
+            db.commit()
+        } catch (e: Exception) {
+            db.rollback()
+            throw e
+        } finally {
+            db.autoCommit = previous
+        }
+    }
+
+    fun addAnnotation(annotation: IadeAnnotation) {
+        db.prepareStatement("INSERT OR REPLACE INTO annotations(id,document_id,block_id,kind,text,status,created_at) VALUES(?,?,?,?,?,?,?)").use { ps ->
+            ps.setString(1, annotation.id); ps.setString(2, annotation.documentId); ps.setString(3, annotation.blockId)
+            ps.setString(4, annotation.kind); ps.setString(5, annotation.text); ps.setString(6, "candidate")
+            ps.setString(7, annotation.createdAt); ps.executeUpdate()
+        }
+    }
+
+    fun setLicense(id: String, status: String, tier: String) {
+        db.prepareStatement("UPDATE sources SET license_status=?,tier=? WHERE id=?").use { ps ->
+            ps.setString(1, status); ps.setString(2, tier); ps.setString(3, id); ps.executeUpdate()
+        }
+    }
+
+    fun search(query: String): List<IadeBlock> {
+        if (query.isBlank()) return emptyList()
+        return db.prepareStatement("SELECT b.id,b.kind,b.text FROM blocks_fts f JOIN blocks b ON b.id=f.block_id WHERE blocks_fts MATCH ? LIMIT 50").use { ps ->
+            ps.setString(1, query)
+            runCatching { ps.executeQuery().use { rs -> buildList { while (rs.next()) add(IadeBlock(rs.getString(1), rs.getString(2), rs.getString(3))) } } }
+                .getOrDefault(emptyList())
+        }
+    }
+
+    override fun close() { db.close() }
+
+    private fun sha256(bytes: ByteArray): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+}

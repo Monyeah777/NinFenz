@@ -18,6 +18,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     implementation("net.java.dev.jna:jna:5.17.0")
+    implementation("org.xerial:sqlite-jdbc:3.46.1.3")
     testImplementation("junit:junit:4.13.2")
 }
 

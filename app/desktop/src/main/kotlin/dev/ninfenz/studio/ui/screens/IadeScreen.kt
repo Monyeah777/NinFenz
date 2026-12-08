@@ -93,7 +93,7 @@ fun IadeScreen() {
                             modifier = Modifier.fillMaxWidth().clickable { open(source) }.padding(vertical = 6.dp),
                             style = if (selected) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium
                         )
-                        Text(source.textDigest.take(12) + "…", style = MaterialTheme.typography.labelSmall)
+                        Text(source.textDigest.take(12) + "… · " + source.licenseStatus + "/" + source.tier, style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }

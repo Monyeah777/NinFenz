@@ -9,7 +9,10 @@ import java.security.MessageDigest
 import java.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 @Serializable
@@ -19,6 +22,8 @@ data class IadeSource(
     val digest: String,
     val textDigest: String,
     val importedAt: String,
+    val licenseStatus: String = "needs-review",
+    val tier: String = "C",
 )
 
 @Serializable
@@ -41,18 +46,14 @@ data class IadeAnnotation(
     val blockId: String,
     val text: String,
     val createdAt: String,
+    val documentId: String = "",
+    val kind: String = "evidence",
 )
 
-@Serializable
-private data class IadeIndex(val sources: List<IadeSource> = emptyList())
-
-@Serializable
-private data class IadeAnnotationFile(val annotations: List<IadeAnnotation> = emptyList())
-
 /**
- * 本地 IADE 数据面 v0：只做通用文件接入、段落块、本地标注。
+ * 本地 IADE 数据面 v1：SQLite 索引 + CAS + v0 迁移。
  *
- * 不做：云端上传、账号、Agent 调度、行业专用 schema。
+ * 只做本地；不联网、不上传、不自动发布。
  */
 class IadeService(
     private val home: File,
@@ -60,16 +61,20 @@ class IadeService(
 ) {
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
     private val root = File(home, "iade")
-    private val documents = File(root, "documents")
-    private val annotations = File(root, "annotations")
-    private val indexFile = File(root, "index.json")
+    private val cas = IadeCas(File(root, "objects"))
+    private val repo = IadeRepository(home)
 
-    fun sources(): List<IadeSource> = readIndex().sources
+    init { seedIfEmpty() }
+
+    fun sources(): List<IadeSource> = repo.sources()
 
     suspend fun import(file: File): CoreResponse {
         if (!file.isFile) return CoreResponse.failure("NF-E-004", "文件不存在：" + file.absolutePath, "重新选择", 2)
         val bytes = file.readBytes()
         val digest = sha256(bytes)
+        repo.source(digest)?.let { existing ->
+            return CoreResponse.ok(buildJsonObject { put("id", existing.id); put("deduplicated", true) })
+        }
         val response = bridge.call("import", buildJsonObject {
             put("file", file.absolutePath)
             put("source", buildJsonObject {
@@ -82,39 +87,36 @@ class IadeService(
             ?: return CoreResponse.failure("NF-E-002", "import 无结果", "检查核心 ABI", 4)
         val text = J.optString(result, "text") ?: ""
         if (text.isBlank()) return CoreResponse.failure("NF-E-003", "导入结果无正文", "换文件或先做 OCR", 2)
-        val doc = IadeDocument(id = digest, name = file.name, text = text)
-        documents.mkdirs()
-        File(documents, "$digest.json").writeText(json.encodeToString(IadeDocument.serializer(), doc), Charsets.UTF_8)
+        val textDigest = cas.putText(text)
         val source = IadeSource(
-            id = digest,
-            name = file.name,
-            digest = digest,
-            textDigest = J.optString(result, "text_digest") ?: sha256(text.toByteArray(Charsets.UTF_8)),
+            id = digest, name = file.name, digest = digest, textDigest = textDigest,
             importedAt = Instant.now().toString(),
         )
-        val current = readIndex()
-        if (current.sources.none { it.id == source.id }) {
-            writeIndex(IadeIndex(current.sources + source))
-        }
+        val document = IadeDocument(id = digest, name = file.name, text = text)
+        val meta = IadeDocumentMeta(digest, digest, file.name, textDigest, source.importedAt)
+        repo.insertImported(source, document, meta, blocks(document))
         return CoreResponse.ok(buildJsonObject { put("id", digest); put("text", text) })
     }
 
     fun document(id: String): IadeDocument? {
-        val file = File(documents, "$id.json")
-        if (!file.isFile) return null
-        return runCatching { json.decodeFromString(IadeDocument.serializer(), file.readText(Charsets.UTF_8)) }.getOrNull()
+        val meta = repo.documentMeta(id) ?: return null
+        val text = cas.readText(meta.textDigest) ?: return null
+        return IadeDocument(id = meta.id, name = meta.name, text = text)
     }
 
     fun blocks(document: IadeDocument): List<IadeBlock> {
+        val stored = repo.blocks(document.id)
+        if (stored.isNotEmpty()) return stored
         val parts = document.text.replace("\r\n", "\n").split(Regex("\n{2,}"))
         return parts.mapNotNull { raw ->
             val text = raw.trim()
             if (text.isBlank()) return@mapNotNull null
+            val index = parts.indexOf(raw)
             when {
-                text.startsWith("```") -> IadeBlock("b${parts.indexOf(raw) + 1}", "code", text)
-                text.startsWith("#") -> IadeBlock("b${parts.indexOf(raw) + 1}", "heading", text.trimStart('#'))
-                text.length < 80 && !text.endsWith("。") && !text.endsWith(".") -> IadeBlock("b${parts.indexOf(raw) + 1}", "heading", text)
-                else -> IadeBlock("b${parts.indexOf(raw) + 1}", "paragraph", text)
+                text.startsWith("```") -> IadeBlock("b${index + 1}", "code", text)
+                text.startsWith("#") -> IadeBlock("b${index + 1}", "heading", text.trimStart('#'))
+                text.length < 80 && !text.endsWith("。") && !text.endsWith(".") -> IadeBlock("b${index + 1}", "heading", text)
+                else -> IadeBlock("b${index + 1}", "paragraph", text)
             }
         }.take(2000)
     }
@@ -126,40 +128,52 @@ class IadeService(
             .filter { it.isNotBlank() && (it.any(Char::isDigit) || it.contains('"') || it.contains('“')) }
             .take(8)
 
-    fun annotations(documentId: String): List<IadeAnnotation> {
-        val file = File(annotations, "$documentId.json")
-        if (!file.isFile) return emptyList()
-        return runCatching {
-            json.decodeFromString(IadeAnnotationFile.serializer(), file.readText(Charsets.UTF_8)).annotations
-        }.getOrDefault(emptyList())
-    }
+    fun annotations(documentId: String): List<IadeAnnotation> = repo.annotations(documentId)
 
     fun addAnnotation(documentId: String, blockId: String, text: String): Boolean {
         if (text.isBlank()) return false
-        annotations.mkdirs()
-        val current = annotations(documentId)
-        val next = current + IadeAnnotation(
+        repo.addAnnotation(IadeAnnotation(
             id = "a_" + System.currentTimeMillis().toString(36),
-            blockId = blockId,
-            text = text.trim(),
-            createdAt = Instant.now().toString(),
-        )
-        File(annotations, "$documentId.json").writeText(
-            json.encodeToString(IadeAnnotationFile.serializer(), IadeAnnotationFile(next)),
-            Charsets.UTF_8,
-        )
+            blockId = blockId, text = text.trim(), createdAt = Instant.now().toString(),
+            documentId = documentId,
+        ))
         return true
     }
 
-    private fun readIndex(): IadeIndex {
-        if (!indexFile.isFile) return IadeIndex()
-        return runCatching { json.decodeFromString(IadeIndex.serializer(), indexFile.readText(Charsets.UTF_8)) }
-            .getOrDefault(IadeIndex())
-    }
+    fun search(query: String): List<IadeBlock> = repo.search(query)
 
-    private fun writeIndex(index: IadeIndex) {
-        root.mkdirs()
-        indexFile.writeText(json.encodeToString(IadeIndex.serializer(), index), Charsets.UTF_8)
+    fun setLicense(id: String, status: String, tier: String) = repo.setLicense(id, status, tier)
+
+    fun close() = repo.close()
+
+    private fun seedIfEmpty() {
+        if (repo.countSources() > 0) return
+        val workspaceFile = File(root, "workspace.json")
+        if (!workspaceFile.isFile) IadeWorkspaceMigrator(home).migrate()
+        if (!workspaceFile.isFile) return
+        val workspace = runCatching {
+            json.decodeFromString(IadeWorkspaceV1.serializer(), workspaceFile.readText(Charsets.UTF_8))
+        }.getOrNull() ?: return
+        for (source in workspace.sources) {
+            val oldDoc = File(File(root, "documents"), source.id + ".json")
+            val text = if (oldDoc.isFile) {
+                runCatching { (json.parseToJsonElement(oldDoc.readText(Charsets.UTF_8)) as JsonObject)["text"]?.jsonPrimitive?.content }.getOrNull()
+            } else null
+            if (text == null) continue
+            val textDigest = cas.putText(text)
+            val document = IadeDocument(source.id, source.name, text)
+            val meta = IadeDocumentMeta(source.id, source.id, source.name, textDigest, source.importedAt)
+            repo.insertImported(IadeSource(
+                id = source.id, name = source.name, digest = source.digest, textDigest = textDigest,
+                importedAt = source.importedAt, licenseStatus = source.licenseStatus, tier = source.tier,
+            ), document, meta, blocks(document))
+        }
+        for (annotation in workspace.annotations) {
+            repo.addAnnotation(IadeAnnotation(
+                id = annotation.id, blockId = annotation.blockId, text = annotation.text,
+                createdAt = annotation.createdAt, documentId = annotation.documentId, kind = annotation.kind,
+            ))
+        }
     }
 
     private fun sha256(bytes: ByteArray): String =

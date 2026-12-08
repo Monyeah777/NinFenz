@@ -41,5 +41,11 @@ class IadeServiceTest {
         assertTrue(service.evidenceCandidates(numeric).isNotEmpty())
         assertTrue(service.addAnnotation(doc.id, blocks.first().id, "需补来源"))
         assertEquals(1, service.annotations(doc.id).size)
+        assertTrue("搜索应命中数字", service.search("120").isNotEmpty())
+        val again = service.import(file)
+        assertTrue(again.ok)
+        assertTrue("重复导入应去重", again.resultObject()?.get("deduplicated")?.toString() == "true")
+        service.setLicense(doc.id, "cleared", "A")
+        assertEquals("cleared", service.sources().single().licenseStatus)
     }
 }
