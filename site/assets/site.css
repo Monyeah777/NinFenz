@@ -51,3 +51,5 @@ input[type=search]{width:100%;background:#0a0e14;color:var(--fg);border:1px soli
 .result{border-bottom:1px solid var(--line);padding:10px 0}
 .result:last-child{border-bottom:0}
 .result .m{color:var(--dim);font-size:12px}
+
+.price{font-size:1.5rem;font-weight:800;color:var(--acc);margin:6px 0}
