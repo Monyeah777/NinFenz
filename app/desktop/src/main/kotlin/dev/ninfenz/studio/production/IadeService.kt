@@ -210,7 +210,14 @@ class IadeService(
 
     fun blockHistory(id: String): List<IadeBlockHistory> = repo.blockHistory(id)
 
-    fun deleteDocument(document: IadeDocument): Boolean = repo.deleteDocument(document.id)
+    fun deleteDocument(document: IadeDocument): Boolean {
+        val digest = source(document.id)?.textDigest
+        val deleted = repo.deleteDocument(document.id)
+        if (deleted && digest != null && repo.countDocumentsByTextDigest(digest) == 0) {
+            cas.delete(digest)
+        }
+        return deleted
+    }
 
     fun updateBlock(id: String, text: String): Boolean {
         if (text.isBlank()) return false

@@ -181,6 +181,11 @@ class IadeRepository(home: File) : AutoCloseable {
         }
     }
 
+    fun countDocumentsByTextDigest(digest: String): Int =
+        db.prepareStatement("SELECT COUNT(*) FROM documents WHERE text_digest=?").use { ps ->
+            ps.setString(1, digest); ps.executeQuery().use { rs -> if (rs.next()) rs.getInt(1) else 0 }
+        }
+
     fun updateDocumentText(id: String, textDigest: String): Boolean =
         db.prepareStatement("UPDATE documents SET text_digest=? WHERE id=?").use { ps ->
             ps.setString(1, textDigest); ps.setString(2, id); ps.executeUpdate() > 0

@@ -63,7 +63,9 @@ class IadeServiceTest {
         val export = service.exportBlock(doc, blocks.first(), home)
         assertTrue(export.ok)
         assertTrue(service.exportBlocks(doc, blocks.take(2), home).ok)
+        val textDigest = service.source(doc.id)!!.textDigest
         assertTrue(service.deleteDocument(doc))
+        assertTrue(!File(home, "iade/objects/" + textDigest).isFile)
         assertTrue(service.sources().isEmpty())
         assertTrue(service.document(doc.id) == null)
     }

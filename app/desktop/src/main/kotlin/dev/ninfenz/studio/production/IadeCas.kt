@@ -36,6 +36,9 @@ class IadeCas(private val root: File) {
 
     fun exists(digest: String): Boolean = File(root, digest).isFile
 
+    fun delete(digest: String): Boolean =
+        digest.matches(Regex("^[0-9a-f]{64}$")) && runCatching { File(root, digest).delete() }.getOrDefault(false)
+
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
 }
