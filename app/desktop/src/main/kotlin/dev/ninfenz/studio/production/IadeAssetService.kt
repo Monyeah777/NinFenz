@@ -4,7 +4,10 @@ import dev.ninfenz.studio.core.CoreResponse
 import java.io.File
 import java.security.MessageDigest
 import java.time.Instant
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -45,6 +48,26 @@ class IadeAssetService(private val home: File, private val iade: IadeService) {
         File(dir, "content.md").writeText(content, Charsets.UTF_8)
         File(dir, "manifest.json").writeText(json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), manifest), Charsets.UTF_8)
         return CoreResponse.ok(manifest)
+    }
+
+    fun verify(manifestFile: File): CoreResponse {
+        if (!manifestFile.isFile) return CoreResponse.failure("NF-E-004", "manifest 不存在", "选择 manifest.json", 2)
+        val manifest = runCatching {
+            json.parseToJsonElement(manifestFile.readText(Charsets.UTF_8)) as JsonObject
+        }.getOrNull() ?: return CoreResponse.failure("NF-E-002", "manifest 解析失败", "检查 JSON", 1)
+        val dir = manifestFile.parentFile
+        val files = manifest["files"] as? JsonArray ?: JsonArray(emptyList())
+        for (row in files) {
+            val obj = row as? JsonObject ?: continue
+            val path = obj["path"]?.jsonPrimitive?.content ?: continue
+            val digest = obj["digest"]?.jsonPrimitive?.content ?: continue
+            val file = File(dir, path)
+            if (!file.isFile || sha256(file.readBytes()) != digest) {
+                return CoreResponse.failure("NF-E-003", "资产内容摘要不符：$path", "重新打包", 1)
+            }
+        }
+        val signed = (manifest["signature"]?.jsonPrimitive?.content ?: "") != "UNSIGNED"
+        return CoreResponse.ok(buildJsonObject { put("signed", signed); put("id", manifest["id"]?.jsonPrimitive?.content ?: "") })
     }
 
     private fun sha256(bytes: ByteArray): String =

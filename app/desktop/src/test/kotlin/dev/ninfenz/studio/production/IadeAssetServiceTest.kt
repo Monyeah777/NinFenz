@@ -37,5 +37,9 @@ class IadeAssetServiceTest {
         val id = response.resultObject()?.get("id")?.toString()?.trim('"') ?: ""
         assertTrue(File(home, "iade/assets/$id/manifest.json").isFile)
         assertTrue(File(home, "iade/assets/$id/content.md").isFile)
+        val manifest = File(home, "iade/assets/$id/manifest.json")
+        assertTrue(IadeAssetService(home, iade).verify(manifest).ok)
+        File(home, "iade/assets/$id/content.md").writeText("tampered", Charsets.UTF_8)
+        assertTrue(!IadeAssetService(home, iade).verify(manifest).ok)
     }
 }

@@ -107,6 +107,14 @@ fun IadeScreen() {
                 message = if (response.ok) "已保存未签名资产（UNSIGNED）" else (response.error?.message ?: "保存资产失败")
             }) { Text("保存资产（未签名）") }
             OutlinedButton(enabled = !busy, onClick = {
+                val manifest = FileDialogs.openFile("校验资产 manifest", "json") ?: return@OutlinedButton
+                val response = assets.verify(manifest)
+                message = if (response.ok) {
+                    val signed = response.resultObject()?.get("signed")?.toString() == "true"
+                    if (signed) "资产摘要与签名标记校验通过" else "资产摘要通过，但仍是 UNSIGNED"
+                } else (response.error?.message ?: "校验失败")
+            }) { Text("校验资产") }
+            OutlinedButton(enabled = !busy, onClick = {
                 val response = catalog.build()
                 val included = response.resultObject()?.get("included")?.toString() ?: "?"
                 val blocked = response.resultObject()?.get("blocked")?.toString() ?: "?"
