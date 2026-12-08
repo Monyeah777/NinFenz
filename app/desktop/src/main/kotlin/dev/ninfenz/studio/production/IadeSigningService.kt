@@ -2,6 +2,7 @@ package dev.ninfenz.studio.production
 
 import java.io.File
 import java.security.KeyFactory
+import java.security.MessageDigest
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.Signature
@@ -21,6 +22,10 @@ class IadeSigningService(private val home: File) {
     private val publicFile = File(keyDir, "ed25519-public.x509")
 
     fun publicKeyBase64(): String = Base64.getEncoder().encodeToString(loadOrCreate().public.encoded)
+
+    fun fingerprint(): String =
+        MessageDigest.getInstance("SHA-256").digest(loadOrCreate().public.encoded)
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
     fun sign(payload: ByteArray): String {
         val key = loadOrCreate()

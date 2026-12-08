@@ -15,5 +15,7 @@ class IadeSigningServiceTest {
         assertTrue(!first.verify("tampered".toByteArray(Charsets.UTF_8), signature, first.publicKeyBase64()))
         val second = IadeSigningService(home)
         assertTrue(second.verify(payload, signature, second.publicKeyBase64()))
+        assertTrue(first.fingerprint() == second.fingerprint())
+        assertTrue(first.fingerprint().length == 64)
     }
 }

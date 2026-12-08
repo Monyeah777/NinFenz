@@ -34,6 +34,7 @@ import dev.ninfenz.studio.production.IadeCcosResultService
 import dev.ninfenz.studio.production.IadeCcosTaskService
 import dev.ninfenz.studio.production.IadeCheckService
 import dev.ninfenz.studio.production.IadeSearchHit
+import dev.ninfenz.studio.production.IadeSigningService
 import dev.ninfenz.studio.production.IadeService
 import dev.ninfenz.studio.production.IadeSource
 import dev.ninfenz.studio.ui.FileDialogs
@@ -50,6 +51,7 @@ fun IadeScreen() {
     val checks = remember { IadeCheckService(service) }
     val ccos = remember { IadeCcosTaskService(service, home) }
     val ccosResults = remember { IadeCcosResultService(service, home) }
+    val signing = remember { IadeSigningService(home) }
     val localExecutor = remember { IadeCcosLocalExecutor(home) }
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(service.sources()) }
@@ -246,6 +248,10 @@ fun IadeScreen() {
             }
 
             Column(modifier = Modifier.weight(0.28f).fillMaxSize().verticalScroll(rememberScrollState())) {
+                Section("本机签名") {
+                    Text("公钥指纹 " + signing.fingerprint().take(24) + "…", style = MaterialTheme.typography.labelSmall)
+                    Text("只证明本机签名，不是第三方身份背书。", style = MaterialTheme.typography.labelSmall)
+                }
                 Section("装配托盘") {
                     if (selectedBlockIds.isEmpty()) Text("在中间点块加入装配。", style = MaterialTheme.typography.bodySmall)
                     for (id in selectedBlockIds) {
