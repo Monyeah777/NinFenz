@@ -29,6 +29,7 @@ import dev.ninfenz.studio.production.IadeBlock
 import dev.ninfenz.studio.production.IadeDocument
 import dev.ninfenz.studio.production.IadeAssetService
 import dev.ninfenz.studio.production.IadeCatalogService
+import dev.ninfenz.studio.production.IadeCcosLocalExecutor
 import dev.ninfenz.studio.production.IadeCcosResultService
 import dev.ninfenz.studio.production.IadeCcosTaskService
 import dev.ninfenz.studio.production.IadeCheckService
@@ -49,6 +50,7 @@ fun IadeScreen() {
     val checks = remember { IadeCheckService(service) }
     val ccos = remember { IadeCcosTaskService(service, home) }
     val ccosResults = remember { IadeCcosResultService(service, home) }
+    val localExecutor = remember { IadeCcosLocalExecutor(home) }
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(service.sources()) }
     var selectedSource by remember { mutableStateOf<IadeSource?>(null) }
