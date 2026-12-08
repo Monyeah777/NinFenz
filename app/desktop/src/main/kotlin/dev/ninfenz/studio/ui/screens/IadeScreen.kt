@@ -215,7 +215,7 @@ fun IadeScreen() {
                         Section("大纲") {
                             for (heading in outline) {
                                 Text(
-                                    "§ " + heading.text.take(100),
+                                    "  ".repeat(heading.level.coerceAtLeast(1) - 1) + "§ " + heading.text.take(100),
                                     modifier = Modifier.fillMaxWidth().clickable { selectedBlock = heading }.padding(vertical = 2.dp),
                                     style = MaterialTheme.typography.bodySmall
                                 )

@@ -40,6 +40,7 @@ class IadeServiceTest {
         val blocks = service.blocks(doc)
         assertTrue(blocks.size >= 2)
         assertTrue(service.outline(doc).isNotEmpty())
+        assertTrue(service.outline(doc).first().level >= 1)
         assertTrue(service.updateBlock(blocks.first().id, "改过的块 999"))
         assertTrue(service.search("999").isNotEmpty())
         assertTrue(service.updateBlock(blocks.first().id, "改过的块 1000"))

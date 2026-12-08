@@ -38,6 +38,7 @@ data class IadeBlock(
     val id: String,
     val kind: String,
     val text: String,
+    val level: Int = 0,
 )
 
 @Serializable
@@ -116,7 +117,10 @@ class IadeService(
             val index = parts.indexOf(raw)
             when {
                 text.startsWith("```") -> IadeBlock("b${index + 1}", "code", text)
-                text.startsWith("#") -> IadeBlock("b${index + 1}", "heading", text.trimStart('#'))
+                text.startsWith("#") -> IadeBlock(
+                    "b${index + 1}", "heading", text.trimStart('#').trim(),
+                    text.takeWhile { it == '#' }.length
+                )
                 text.length < 80 && !text.endsWith("。") && !text.endsWith(".") -> IadeBlock("b${index + 1}", "heading", text)
                 else -> IadeBlock("b${index + 1}", "paragraph", text)
             }
