@@ -190,6 +190,21 @@ fun IadeScreen() {
                         }
                     }
                 }
+                val docForOutline = document
+                if (docForOutline != null) {
+                    val outline = service.outline(docForOutline)
+                    if (outline.isNotEmpty()) {
+                        Section("大纲") {
+                            for (heading in outline) {
+                                Text(
+                                    "§ " + heading.text.take(100),
+                                    modifier = Modifier.fillMaxWidth().clickable { selectedBlock = heading }.padding(vertical = 2.dp),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                }
                 Section(document?.name ?: "语义块") {
                     if (document == null) Text("选择左侧资料后显示段落块。")
                     for (block in blocks) {

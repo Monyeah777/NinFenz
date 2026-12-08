@@ -162,6 +162,8 @@ class IadeService(
 
     fun search(query: String): List<IadeBlock> = repo.search(query)
 
+    fun outline(document: IadeDocument): List<IadeBlock> = blocks(document).filter { it.kind == "heading" }
+
     fun searchHits(query: String): List<IadeSearchHit> = repo.searchHits(query)
 
     fun setLicense(id: String, status: String, tier: String) = repo.setLicense(id, status, tier)

@@ -39,6 +39,7 @@ class IadeServiceTest {
         val doc = service.document(service.sources().single().id)!!
         val blocks = service.blocks(doc)
         assertTrue(blocks.size >= 2)
+        assertTrue(service.outline(doc).isNotEmpty())
         val numeric = blocks.first { it.text.contains("120") }
         assertTrue(service.evidenceCandidates(numeric).isNotEmpty())
         assertTrue(service.addAnnotation(doc.id, blocks.first().id, "需补来源"))
