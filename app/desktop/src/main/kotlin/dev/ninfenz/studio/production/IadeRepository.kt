@@ -126,6 +126,11 @@ class IadeRepository(home: File) : AutoCloseable {
         }
     }
 
+    fun updateDocumentText(id: String, textDigest: String): Boolean =
+        db.prepareStatement("UPDATE documents SET text_digest=? WHERE id=?").use { ps ->
+            ps.setString(1, textDigest); ps.setString(2, id); ps.executeUpdate() > 0
+        }
+
     fun updateBlock(id: String, text: String): Boolean {
         val documentId = db.prepareStatement("SELECT document_id FROM blocks WHERE id=?").use { ps ->
             ps.setString(1, id); ps.executeQuery().use { rs -> if (rs.next()) rs.getString(1) else null }

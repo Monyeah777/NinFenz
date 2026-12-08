@@ -218,6 +218,17 @@ fun IadeScreen() {
                 }
                 Section(document?.name ?: "语义块") {
                     if (document == null) Text("选择左侧资料后显示段落块。")
+                    document?.let { doc ->
+                        OutlinedButton(enabled = !busy, onClick = {
+                            val response = service.rebuildDocument(doc)
+                            if (response.ok) {
+                                document = service.document(doc.id)
+                                message = "文档快照已从块重建（覆盖快照，不改原始文件）"
+                            } else {
+                                message = response.error?.message ?: "重建失败"
+                            }
+                        }) { Text("重建文档快照") }
+                    }
                     for (block in blocks) {
                         val selected = selectedBlock?.id == block.id
                         Text(

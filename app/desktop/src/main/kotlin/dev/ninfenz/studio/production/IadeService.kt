@@ -162,6 +162,23 @@ class IadeService(
 
     fun deleteAnnotation(id: String): Boolean = repo.deleteAnnotation(id)
 
+    fun rebuildDocument(document: IadeDocument): CoreResponse {
+        val current = blocks(document)
+        if (current.isEmpty()) return CoreResponse.failure("NF-E-003", "没有块可重建", "先导入", 2)
+        val markdown = current.joinToString("\n\n") { block ->
+            when (block.kind) {
+                "heading" -> if (block.text.startsWith("#")) block.text else "# " + block.text
+                "code" -> if (block.text.startsWith("```")) block.text else "```\n" + block.text + "\n```"
+                else -> block.text
+            }
+        }
+        val digest = cas.putText(markdown)
+        if (!repo.updateDocumentText(document.id, digest)) {
+            return CoreResponse.failure("NF-E-002", "更新文档快照失败", "重试", 1)
+        }
+        return CoreResponse.ok(buildJsonObject { put("id", document.id); put("text_digest", digest) })
+    }
+
     fun updateBlock(id: String, text: String): Boolean {
         if (text.isBlank()) return false
         return repo.updateBlock(id, text)
