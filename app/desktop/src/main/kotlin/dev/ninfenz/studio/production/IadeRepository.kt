@@ -126,6 +126,29 @@ class IadeRepository(home: File) : AutoCloseable {
         }
     }
 
+    fun updateBlock(id: String, text: String): Boolean {
+        val documentId = db.prepareStatement("SELECT document_id FROM blocks WHERE id=?").use { ps ->
+            ps.setString(1, id); ps.executeQuery().use { rs -> if (rs.next()) rs.getString(1) else null }
+        } ?: return false
+        val previous = db.autoCommit
+        db.autoCommit = false
+        try {
+            db.prepareStatement("DELETE FROM blocks_fts WHERE block_id=?").use { ps -> ps.setString(1, id); ps.executeUpdate() }
+            db.prepareStatement("UPDATE blocks SET text=?,content_digest=? WHERE id=?").use { ps ->
+                ps.setString(1, text); ps.setString(2, sha256(text.toByteArray(Charsets.UTF_8))); ps.setString(3, id); ps.executeUpdate()
+            }
+            db.prepareStatement("INSERT INTO blocks_fts(block_id,text) VALUES(?,?)").use { ps ->
+                ps.setString(1, id); ps.setString(2, text); ps.executeUpdate()
+            }
+            db.commit()
+            return true
+        } catch (e: Exception) {
+            db.rollback(); throw e
+        } finally {
+            db.autoCommit = previous
+        }
+    }
+
     fun deleteAnnotation(id: String): Boolean =
         db.prepareStatement("DELETE FROM annotations WHERE id=?").use { ps ->
             ps.setString(1, id); ps.executeUpdate() > 0

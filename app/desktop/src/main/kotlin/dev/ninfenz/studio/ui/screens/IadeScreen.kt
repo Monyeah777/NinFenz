@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,11 +57,16 @@ fun IadeScreen() {
     var selectedBlock by remember { mutableStateOf<IadeBlock?>(null) }
     var annotations by remember { mutableStateOf<List<IadeAnnotation>>(emptyList()) }
     var annotationText by remember { mutableStateOf("") }
+    var blockEdit by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var searchHits by remember { mutableStateOf<List<IadeSearchHit>>(emptyList()) }
     var selectedBlockIds by remember { mutableStateOf<List<String>>(emptyList()) }
+
+    LaunchedEffect(selectedBlock?.id) {
+        blockEdit = selectedBlock?.text ?: ""
+    }
 
     fun open(source: IadeSource) {
         selectedSource = source
@@ -257,7 +263,20 @@ fun IadeScreen() {
                     if (block == null) {
                         Text("先选中一个语义块。")
                     } else {
-                        Text(block.text.take(240), style = MaterialTheme.typography.bodySmall)
+                        OutlinedTextField(
+                            value = blockEdit,
+                            onValueChange = { blockEdit = it },
+                            label = { Text("编辑块") },
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 3,
+                        )
+                        OutlinedButton(enabled = !busy && blockEdit.isNotBlank(), onClick = {
+                            val ok = service.updateBlock(block.id, blockEdit)
+                            if (ok) {
+                                blocks = document?.let(service::blocks) ?: blocks
+                                message = "块已更新（本地）"
+                            }
+                        }) { Text("保存块修改") }
                         Text("证据候选（启发式）", style = MaterialTheme.typography.labelMedium)
                         for (candidate in service.evidenceCandidates(block)) {
                             Text("· " + candidate, style = MaterialTheme.typography.bodySmall)

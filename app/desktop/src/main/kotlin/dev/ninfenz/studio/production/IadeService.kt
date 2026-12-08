@@ -162,6 +162,11 @@ class IadeService(
 
     fun deleteAnnotation(id: String): Boolean = repo.deleteAnnotation(id)
 
+    fun updateBlock(id: String, text: String): Boolean {
+        if (text.isBlank()) return false
+        return repo.updateBlock(id, text)
+    }
+
     fun search(query: String): List<IadeBlock> = repo.search(query)
 
     fun outline(document: IadeDocument): List<IadeBlock> = blocks(document).filter { it.kind == "heading" }
