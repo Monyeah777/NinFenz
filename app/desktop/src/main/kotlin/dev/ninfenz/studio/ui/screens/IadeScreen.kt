@@ -62,6 +62,8 @@ fun IadeScreen() {
     var annotations by remember { mutableStateOf<List<IadeAnnotation>>(emptyList()) }
     var annotationText by remember { mutableStateOf("") }
     var blockEdit by remember { mutableStateOf("") }
+    var lastBlockEdit by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var lastDeletedAnnotation by remember { mutableStateOf<dev.ninfenz.studio.production.IadeAnnotation?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -290,12 +292,23 @@ fun IadeScreen() {
                             minLines = 3,
                         )
                         OutlinedButton(enabled = !busy && blockEdit.isNotBlank(), onClick = {
+                            val previous = blocks.firstOrNull { it.id == block.id }?.text ?: ""
                             val ok = service.updateBlock(block.id, blockEdit)
                             if (ok) {
+                                lastBlockEdit = block.id to previous
                                 blocks = document?.let(service::blocks) ?: blocks
                                 message = "块已更新（本地）"
                             }
                         }) { Text("保存块修改") }
+                        lastBlockEdit?.let { (id, previous) ->
+                            TextButton(enabled = !busy, onClick = {
+                                if (service.updateBlock(id, previous)) {
+                                    blocks = document?.let(service::blocks) ?: blocks
+                                    lastBlockEdit = null
+                                    message = "已撤销块修改"
+                                }
+                            }) { Text("撤销块修改") }
+                        }
                         Text("证据候选（启发式）", style = MaterialTheme.typography.labelMedium)
                         for (candidate in service.evidenceCandidates(block)) {
                             Text("· " + candidate, style = MaterialTheme.typography.bodySmall)
@@ -324,10 +337,18 @@ fun IadeScreen() {
                             }
                         }) { Text("保存标注") }
                         Text("已保存 " + annotations.size + " 条", style = MaterialTheme.typography.labelSmall)
+                        lastDeletedAnnotation?.let { deleted ->
+                            TextButton(onClick = {
+                                service.addAnnotation(deleted.documentId, deleted.blockId, deleted.text, deleted.kind)
+                                annotations = service.annotations(document!!.id)
+                                lastDeletedAnnotation = null
+                            }) { Text("撤销删除标注") }
+                        }
                         for (annotation in annotations.takeLast(8)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text("· " + annotation.text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                                 TextButton(onClick = {
+                                    lastDeletedAnnotation = annotation
                                     service.deleteAnnotation(annotation.id)
                                     annotations = service.annotations(document!!.id)
                                 }) { Text("删除") }
