@@ -1,0 +1,70 @@
+package dev.ninfenz.studio.production
+
+import dev.ninfenz.studio.core.CoreResponse
+import java.io.File
+import java.security.MessageDigest
+import java.time.Instant
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+
+/**
+ * P3/P4 发布门禁：只把已签名且许可 cleared 的资产放进目录。
+ * UNSIGNED / needs-review / licensed-only 全部 blocked，不静默发布。
+ */
+class IadeCatalogService(private val home: File) {
+    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
+
+    fun build(): CoreResponse {
+        val assetsDir = File(File(home, "iade"), "assets")
+        val included = mutableListOf<JsonObject>()
+        var blocked = 0
+        assetsDir.listFiles { f -> f.isDirectory }?.forEach { dir ->
+            val manifestFile = File(dir, "manifest.json")
+            if (!manifestFile.isFile) return@forEach
+            val manifest = runCatching {
+                json.parseToJsonElement(manifestFile.readText(Charsets.UTF_8)) as JsonObject
+            }.getOrNull() ?: return@forEach
+            val signature = manifest["signature"]?.jsonPrimitive?.content ?: ""
+            val license = manifest["license"]?.jsonPrimitive?.content ?: ""
+            val files = manifest["files"] as? JsonArray ?: JsonArray(emptyList())
+            val contentOk = files.all { row ->
+                val obj = row as? JsonObject ?: return@all false
+                val path = obj["path"]?.jsonPrimitive?.content ?: return@all false
+                val digest = obj["digest"]?.jsonPrimitive?.content ?: return@all false
+                val file = File(dir, path)
+                file.isFile && sha256(file.readBytes()) == digest
+            }
+            if (signature == "UNSIGNED" || signature.isBlank() || license != "cleared" || !contentOk) {
+                blocked++
+                return@forEach
+            }
+            included += buildJsonObject {
+                put("id", manifest["id"]?.jsonPrimitive?.content ?: dir.name)
+                put("digest", manifest["digest"]?.jsonPrimitive?.content ?: "")
+                put("license", license)
+                put("title", manifest["title"]?.jsonPrimitive?.content ?: dir.name)
+            }
+        }
+        val catalog = buildJsonObject {
+            put("schema", "nf-iade-catalog/1")
+            put("generated_at", Instant.now().toString())
+            putJsonArray("assets") { included.forEach { add(it) } }
+        }
+        val root = File(home, "iade")
+        root.mkdirs()
+        File(root, "catalog.json").writeText(json.encodeToString(JsonObject.serializer(), catalog), Charsets.UTF_8)
+        return CoreResponse.ok(buildJsonObject {
+            put("schema", "nf-iade-catalog/1")
+            put("included", included.size)
+            put("blocked", blocked)
+        })
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+}

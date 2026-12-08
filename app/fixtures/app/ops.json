@@ -462,6 +462,7 @@
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryUiStateActions2.kt"
       ],
       "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/IadeService.kt",
         "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
       ],
       "cli_sites": [
