@@ -20,6 +20,7 @@ class IadeRepositoryTest {
         assertEquals(10_000, repo.blocks("src").size)
         assertTrue("10k 块导入应在预算内（实测 ${elapsedMs}ms）", elapsedMs < 5000)
         assertTrue(repo.search("term9999").isNotEmpty())
+        assertEquals("src", repo.searchHits("term9999").first().documentId)
         repo.close()
     }
 }

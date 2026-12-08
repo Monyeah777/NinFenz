@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.studio.production.IadeAnnotation
 import dev.ninfenz.studio.production.IadeBlock
 import dev.ninfenz.studio.production.IadeDocument
+import dev.ninfenz.studio.production.IadeSearchHit
 import dev.ninfenz.studio.production.IadeService
 import dev.ninfenz.studio.production.IadeSource
 import dev.ninfenz.studio.ui.FileDialogs
@@ -46,6 +47,8 @@ fun IadeScreen() {
     var annotationText by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var searchHits by remember { mutableStateOf<List<IadeSearchHit>>(emptyList()) }
 
     fun open(source: IadeSource) {
         selectedSource = source
@@ -81,6 +84,18 @@ fun IadeScreen() {
             }) { Text("刷新") }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = { Text("搜索块") },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+            )
+            OutlinedButton(enabled = searchQuery.isNotBlank(), onClick = {
+                searchHits = service.searchHits(searchQuery.trim())
+            }) { Text("搜索") }
+        }
 
         Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(modifier = Modifier.weight(0.28f).fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -99,6 +114,22 @@ fun IadeScreen() {
             }
 
             Column(modifier = Modifier.weight(0.44f).fillMaxSize().verticalScroll(rememberScrollState())) {
+                if (searchHits.isNotEmpty()) {
+                    Section("搜索结果") {
+                        for (hit in searchHits) {
+                            Text(
+                                "[" + hit.documentName + "] " + hit.block.text.take(160),
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    sources.firstOrNull { it.id == hit.documentId }?.let { source ->
+                                        open(source)
+                                        selectedBlock = blocks.firstOrNull { it.id == hit.block.id }
+                                    }
+                                }.padding(vertical = 4.dp),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
                 Section(document?.name ?: "语义块") {
                     if (document == null) Text("选择左侧资料后显示段落块。")
                     for (block in blocks) {

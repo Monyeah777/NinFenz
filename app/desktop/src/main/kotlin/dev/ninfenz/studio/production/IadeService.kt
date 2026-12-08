@@ -150,6 +150,8 @@ class IadeService(
 
     fun search(query: String): List<IadeBlock> = repo.search(query)
 
+    fun searchHits(query: String): List<IadeSearchHit> = repo.searchHits(query)
+
     fun setLicense(id: String, status: String, tier: String) = repo.setLicense(id, status, tier)
 
     fun close() = repo.close()

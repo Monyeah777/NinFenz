@@ -5,6 +5,12 @@ import java.sql.Connection
 import java.sql.DriverManager
 import java.time.Instant
 
+data class IadeSearchHit(
+    val block: IadeBlock,
+    val documentId: String,
+    val documentName: String,
+)
+
 data class IadeDocumentMeta(
     val id: String,
     val sourceId: String,
@@ -126,12 +132,22 @@ class IadeRepository(home: File) : AutoCloseable {
         }
     }
 
-    fun search(query: String): List<IadeBlock> {
+    fun search(query: String): List<IadeBlock> = searchHits(query).map { it.block }
+
+    fun searchHits(query: String): List<IadeSearchHit> {
         if (query.isBlank()) return emptyList()
-        return db.prepareStatement("SELECT b.id,b.kind,b.text FROM blocks_fts f JOIN blocks b ON b.id=f.block_id WHERE blocks_fts MATCH ? LIMIT 50").use { ps ->
+        return db.prepareStatement("SELECT b.id,b.kind,b.text,d.id,d.name FROM blocks_fts f JOIN blocks b ON b.id=f.block_id JOIN documents d ON d.id=b.document_id WHERE blocks_fts MATCH ? LIMIT 50").use { ps ->
             ps.setString(1, query)
-            runCatching { ps.executeQuery().use { rs -> buildList { while (rs.next()) add(IadeBlock(rs.getString(1), rs.getString(2), rs.getString(3))) } } }
-                .getOrDefault(emptyList())
+            runCatching {
+                ps.executeQuery().use { rs ->
+                    buildList {
+                        while (rs.next()) add(IadeSearchHit(
+                            IadeBlock(rs.getString(1), rs.getString(2), rs.getString(3)),
+                            rs.getString(4), rs.getString(5)
+                        ))
+                    }
+                }
+            }.getOrDefault(emptyList())
         }
     }
 
