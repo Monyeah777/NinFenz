@@ -2445,6 +2445,7 @@
     <string name="iade_review_open">审阅 CCOS 候选</string>
     <string name="iade_source_title">本地资料审阅</string>
     <string name="iade_source_import">导入本地资料</string>
+    <string name="iade_source_imported">已导入 %1$d 个文件</string>
     <string name="iade_source_empty">尚未导入资料。</string>
     <string name="iade_source_annotation">标注/待核</string>
     <string name="iade_source_save">保存标注</string>

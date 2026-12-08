@@ -71,24 +71,25 @@ fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
             busy = false
         }
     }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
         scope.launch {
             busy = true
-            val name = UriIo.displayName(context, uri) ?: "source"
-            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('_').ifBlank { "source" }
-            val target = File(context.cacheDir, "iade-" + safe)
-            val copied = withContext(Dispatchers.IO) { UriIo.copyTo(context, uri, target) }
-            if (!copied) {
-                message = context.getString(R.string.iade_review_failed)
-            } else {
+            var imported = 0
+            var last: IadeLocalDocument? = null
+            var failure: String? = null
+            for (uri in uris.take(200)) {
+                val name = UriIo.displayName(context, uri) ?: "source"
+                val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('_').ifBlank { "source" }
+                val target = File(context.cacheDir, "iade-" + safe)
+                val copied = withContext(Dispatchers.IO) { UriIo.copyTo(context, uri, target) }
+                if (!copied) { failure = context.getString(R.string.iade_review_failed); continue }
                 val (doc, error) = withContext(Dispatchers.IO) { store.import(target) }
-                if (doc != null) {
-                    selected = doc
-                    docs = store.documents()
-                }
-                message = error
+                if (doc != null) { imported++; last = doc } else if (error != null) failure = error
             }
+            if (last != null) selected = last
+            docs = store.documents()
+            message = failure ?: context.getString(R.string.iade_source_imported, imported)
             busy = false
         }
     }
