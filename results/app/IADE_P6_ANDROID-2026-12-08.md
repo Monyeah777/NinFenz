@@ -3,7 +3,7 @@
 ## 交付
 
 - Android 新路由 `Detail.IadeReview`、`Detail.IadeSource`；
-- `IadeSourceStore`：本地文件 → 核心 `import` → 文档/块/标注（JSON 落盘，不上传）；
+- `IadeSourceStore`：本地文件 → 核心 `import` 或 PDF 文字层（PdfTextImporter）→ 文档/块/标注（JSON 落盘，不上传）；SAF 复制保留文件名/扩展名。
 - PortableScreen 增加“审阅 CCOS 候选”入口；
 - `IadeReviewService`：
   - 通过 SAF 选择 `nf-iade-ccos-result/1` JSON；
@@ -16,7 +16,7 @@
 
 ## 边界
 
-- 已能本地导入/段落块/标注；但块仍是段落启发式，不加载完整文档树。
+- 已能本地导入/段落块/标注；PDF 仅文字层，扫描件无 OCR；块仍是段落启发式。
 - 审阅结果可分享为 JSON，但桌面导入仍在候选区，不是自动回写项目。
 - 没有同步/回传；决策只在 Android 本地。
 - 没有 Android 上的资产签名/发布。

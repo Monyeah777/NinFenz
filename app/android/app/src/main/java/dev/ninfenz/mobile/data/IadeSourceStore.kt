@@ -35,6 +35,7 @@ data class IadeLocalAnnotation(
 class IadeSourceStore(
     private val filesDir: File,
     private val bridge: CoreBridge = Core.bridge,
+    private val pdfExtractor: ((File) -> String)? = null,
 ) {
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
     private val root = File(filesDir, "iade")
@@ -66,15 +67,20 @@ class IadeSourceStore(
         if (!file.isFile) return null to "文件不存在"
         val digest = sha256(file.readBytes())
         loadDocument(digest)?.let { return it to null }
-        val response = bridge.call("import", buildJsonObject {
+        val localPdf = if (file.extension.equals("pdf", ignoreCase = true) && pdfExtractor != null) {
+            runCatching { pdfExtractor?.invoke(file) }.getOrElse { return null to (it.message ?: "PDF 抽取失败") }
+        } else null
+        val response = if (localPdf != null) null else bridge.call("import", buildJsonObject {
             put("file", file.absolutePath)
             put("source", buildJsonObject { put("kind", "file"); put("name", file.name) })
         })
-        if (!response.ok) return null to (response.error?.message ?: "导入失败")
-        val result = response.resultObject() ?: return null to "import 无结果"
-        val text = J.optString(result, "text") ?: return null to "导入结果无正文"
+        val text = localPdf ?: run {
+            if (response == null || !response.ok) return null to (response?.error?.message ?: "导入失败")
+            val result = response.resultObject() ?: return null to "import 无结果"
+            J.optString(result, "text") ?: return null to "导入结果无正文"
+        }
         val doc = IadeLocalDocument(
-            id = digest, name = file.name, textDigest = J.optString(result, "text_digest") ?: sha256(text.toByteArray()),
+            id = digest, name = file.name, textDigest = sha256(text.toByteArray()),
             text = text, createdAt = Instant.now().toString(),
         )
         docs.mkdirs()

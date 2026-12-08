@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.IadeLocalDocument
 import dev.ninfenz.mobile.data.IadeSourceStore
+import dev.ninfenz.mobile.data.PdfTextImporter
 import dev.ninfenz.mobile.share.ShareExporter
 import dev.ninfenz.mobile.data.UriIo
 import dev.ninfenz.mobile.ui.components.CardBox
@@ -46,7 +47,7 @@ import kotlinx.coroutines.withContext
 fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val store = remember { IadeSourceStore(filesDir) }
+    val store = remember { IadeSourceStore(filesDir, pdfExtractor = { file -> PdfTextImporter.extract(context, file) }) }
     var docs by remember { mutableStateOf(store.documents()) }
     var selected by remember { mutableStateOf<IadeLocalDocument?>(null) }
     var annotation by remember { mutableStateOf("") }
@@ -57,7 +58,9 @@ fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             busy = true
-            val target = File(context.cacheDir, "iade-source")
+            val name = UriIo.displayName(context, uri) ?: "source"
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('_').ifBlank { "source" }
+            val target = File(context.cacheDir, "iade-" + safe)
             val copied = withContext(Dispatchers.IO) { UriIo.copyTo(context, uri, target) }
             if (!copied) {
                 message = context.getString(R.string.iade_review_failed)

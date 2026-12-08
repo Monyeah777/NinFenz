@@ -28,6 +28,11 @@ class IadeSourceStoreTest {
         assertTrue(error ?: "import failed", doc != null)
         assertEquals(1, store.documents().size)
         assertTrue(store.blocks(doc!!).size >= 2)
+        val pdf = File(filesDir, "a.pdf").apply { writeText("%PDF-1.4", Charsets.UTF_8) }
+        val pdfStore = IadeSourceStore(filesDir, FakeBridge(), pdfExtractor = { "PDF 正文 2026" })
+        val (pdfDoc, pdfError) = pdfStore.import(pdf)
+        assertTrue(pdfError ?: "pdf failed", pdfDoc != null)
+        assertTrue(pdfDoc!!.text.contains("PDF 正文"))
         assertTrue(store.addAnnotation(doc.id, "b2", "check"))
         assertEquals(1, store.annotations(doc.id).size)
         val review = store.reviewJson(doc.id)!!
