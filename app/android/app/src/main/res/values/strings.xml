@@ -2447,6 +2447,8 @@
     <string name="iade_source_empty">尚未导入资料。</string>
     <string name="iade_source_annotation">标注/待核</string>
     <string name="iade_source_save">保存标注</string>
+    <string name="iade_source_default_annotation">待核</string>
+    <string name="iade_source_saved">已保存标注</string>
     <string name="iade_source_open">本地资料审阅</string>
     <string name="sync_keep_local">冲突保留本地</string>
     <string name="sync_use_remote">冲突用远端覆盖</string>

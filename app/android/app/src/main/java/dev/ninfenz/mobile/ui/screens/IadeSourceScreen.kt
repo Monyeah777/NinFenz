@@ -97,9 +97,9 @@ fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
                 OutlinedButton(enabled = !busy, onClick = {
                     scope.launch {
                         busy = true
-                        store.addAnnotation(doc.id, blockId, annotation.ifBlank { "待核" })
+                        store.addAnnotation(doc.id, blockId, annotation.ifBlank { context.getString(R.string.iade_source_default_annotation) })
                         annotation = ""
-                        message = "已保存标注"
+                        message = context.getString(R.string.iade_source_saved)
                         busy = false
                     }
                 }) { Text(stringResource(R.string.iade_source_save)) }

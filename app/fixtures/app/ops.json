@@ -564,6 +564,7 @@
         "cli"
       ],
       "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/IadeSourceStore.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryMacroExecutor.kt",
         "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportTemplatePackageApply.kt"
       ],

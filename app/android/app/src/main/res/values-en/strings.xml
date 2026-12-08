@@ -2451,6 +2451,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="iade_source_empty">No local source imported yet.</string>
     <string name="iade_source_annotation">Annotation / to verify</string>
     <string name="iade_source_save">Save annotation</string>
+    <string name="iade_source_default_annotation">To verify</string>
+    <string name="iade_source_saved">Annotation saved</string>
     <string name="iade_source_open">Review local source</string>
     <string name="sync_keep_local">Keep local on conflicts</string>
     <string name="sync_use_remote">Use remote on conflicts</string>
