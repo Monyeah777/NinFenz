@@ -13,7 +13,7 @@ import kotlinx.serialization.json.put
  * P5 结果导入：只把 CCOS candidates 写入候选区，必须人审。
  * 不接受 human_review=true 的“已审”结果，也不自动发布。
  */
-class IadeCcosResultService(private val iade: IadeService) {
+class IadeCcosResultService(private val iade: IadeService, private val home: File) {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun import(resultFile: File): CoreResponse {
@@ -26,6 +26,16 @@ class IadeCcosResultService(private val iade: IadeService) {
         }
         val documentId = result["document_id"]?.jsonPrimitive?.content
             ?: return CoreResponse.failure("NF-E-003", "结果缺 document_id", "检查 CCOS 输出", 2)
+        val taskId = result["task_id"]?.jsonPrimitive?.content ?: return CoreResponse.failure("NF-E-003", "结果缺 task_id", "检查 CCOS 输出", 2)
+        val taskFile = File(File(home, "iade/ccos/tasks"), taskId + ".json")
+        if (taskFile.isFile) {
+            val task = runCatching { json.parseToJsonElement(taskFile.readText(Charsets.UTF_8)) as JsonObject }.getOrNull()
+            val expected = task?.get("task_digest")?.jsonPrimitive?.content
+            val actual = result["task_digest"]?.jsonPrimitive?.content
+            if (expected != null && expected != actual) {
+                return CoreResponse.failure("NF-E-003", "结果 task_digest 与本地 task 不符", "重新导出 task/result", 1)
+            }
+        }
         val candidates = result["candidates"] as? JsonArray ?: JsonArray(emptyList())
         var imported = 0
         for (row in candidates) {

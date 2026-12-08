@@ -47,8 +47,8 @@ fun IadeScreen() {
     val assets = remember { IadeAssetService(home, service) }
     val catalog = remember { IadeCatalogService(home) }
     val checks = remember { IadeCheckService(service) }
-    val ccos = remember { IadeCcosTaskService(service) }
-    val ccosResults = remember { IadeCcosResultService(service) }
+    val ccos = remember { IadeCcosTaskService(service, home) }
+    val ccosResults = remember { IadeCcosResultService(service, home) }
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(service.sources()) }
     var selectedSource by remember { mutableStateOf<IadeSource?>(null) }

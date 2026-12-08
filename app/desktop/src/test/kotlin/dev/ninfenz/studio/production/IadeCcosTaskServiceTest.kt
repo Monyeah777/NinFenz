@@ -28,11 +28,12 @@ class IadeCcosTaskServiceTest {
         val doc = iade.document(iade.sources().single().id)!!
         val blocks = iade.blocks(doc)
         val out = File(home, "ccos")
-        val response = IadeCcosTaskService(iade).write(doc, blocks, out)
+        val response = IadeCcosTaskService(iade, home).write(doc, blocks, out)
         assertTrue(response.error?.message ?: "task failed", response.ok)
         val text = File(out, "iade-ccos-task.json").readText(Charsets.UTF_8)
         assertTrue(text.contains("\"keys\": \"ccos-only\""))
         assertTrue(text.contains("\"auto_publish\": false"))
+        assertTrue(text.contains("task_digest"))
         assertTrue(!text.contains("api_key") && !text.contains("secret"))
     }
 }

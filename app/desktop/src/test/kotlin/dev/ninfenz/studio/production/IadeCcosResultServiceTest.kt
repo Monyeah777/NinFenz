@@ -34,12 +34,20 @@ class IadeCcosResultServiceTest {
                 Charsets.UTF_8
             )
         }
-        val response = IadeCcosResultService(iade).import(result)
+        val response = IadeCcosResultService(iade, home).import(result)
         assertTrue(response.error?.message ?: "result failed", response.ok)
         assertEquals(1, iade.annotations(doc.id).size)
         val bad = File(home, "bad.json").apply {
             writeText(result.readText(Charsets.UTF_8).replace("\"human_review\":false", "\"human_review\":true"), Charsets.UTF_8)
         }
-        assertTrue(!IadeCcosResultService(iade).import(bad).ok)
+        assertTrue(!IadeCcosResultService(iade, home).import(bad).ok)
+        val taskDir = File(home, "iade/ccos/tasks").apply { mkdirs() }
+        File(taskDir, "ct_demo-1234.json").writeText("""{"task_digest":"${"a".repeat(64)}"}""", Charsets.UTF_8)
+        val mismatched = File(home, "mismatched.json").apply {
+            val text = result.readText(Charsets.UTF_8)
+                .replace("\"human_review\":false", "\"task_digest\":\"" + "b".repeat(64) + "\",\"human_review\":false")
+            writeText(text, Charsets.UTF_8)
+        }
+        assertTrue(!IadeCcosResultService(iade, home).import(mismatched).ok)
     }
 }
