@@ -101,6 +101,17 @@ class IadeService(
         return CoreResponse.ok(buildJsonObject { put("id", digest); put("text", text) })
     }
 
+    suspend fun importFolder(dir: File, extensions: Set<String> = setOf("md", "txt", "pdf", "docx", "html", "csv", "json")): Pair<Int, List<String>> {
+        if (!dir.isDirectory) return 0 to listOf("目录不存在")
+        var ok = 0
+        val errors = mutableListOf<String>()
+        dir.walkTopDown().filter { it.isFile && it.extension.lowercase() in extensions }.take(200).forEach { file ->
+            val response = import(file)
+            if (response.ok) ok++ else errors += (file.name + ": " + (response.error?.message ?: "失败"))
+        }
+        return ok to errors
+    }
+
     fun document(id: String): IadeDocument? {
         val meta = repo.documentMeta(id) ?: return null
         val text = cas.readText(meta.textDigest) ?: return null

@@ -121,6 +121,16 @@ fun IadeScreen() {
                 }
             }) { Text("导入本地资料") }
             OutlinedButton(enabled = !busy, onClick = {
+                val dir = FileDialogs.openDirectory("导入文件夹") ?: return@OutlinedButton
+                scope.launch {
+                    busy = true
+                    val (count, errors) = service.importFolder(dir)
+                    sources = service.sources()
+                    message = "导入 " + count + " 个文件" + if (errors.isEmpty()) "" else "；失败 " + errors.size
+                    busy = false
+                }
+            }) { Text("导入文件夹") }
+            OutlinedButton(enabled = !busy, onClick = {
                 sources = service.sources()
                 message = "已刷新供给库"
             }) { Text("刷新") }
