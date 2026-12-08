@@ -54,7 +54,8 @@ import kotlinx.coroutines.withContext
 fun PortableScreen(
     filesDir: File,
     onBack: () -> Unit,
-    transfer: PortableTransfer? = null
+    transfer: PortableTransfer? = null,
+    onOpenReview: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -202,6 +203,13 @@ fun PortableScreen(
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 onClick = { syncPicker.launch(arrayOf("application/zip", "application/octet-stream")) }
             ) { Text(stringResource(R.string.sync_import)) }
+            onOpenReview?.let { openReview ->
+                OutlinedButton(
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    onClick = openReview
+                ) { Text(stringResource(R.string.iade_review_open)) }
+            }
             pendingSyncZip?.let { zip ->
                 Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
                     Button(

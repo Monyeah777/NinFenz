@@ -2438,6 +2438,14 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="sync_imported">Imported %1$d objects</string>
     <string name="sync_import_conflicts">%1$d conflicts; nothing was written</string>
     <string name="sync_import_failed">Sync bundle import failed</string>
+    <string name="iade_review_title">Review CCOS candidates</string>
+    <string name="iade_review_import">Choose result JSON</string>
+    <string name="iade_review_empty">No candidate result imported yet.</string>
+    <string name="iade_review_accept">Accept</string>
+    <string name="iade_review_reject">Reject</string>
+    <string name="iade_review_saved">Review saved</string>
+    <string name="iade_review_failed">Failed to import result</string>
+    <string name="iade_review_open">Review CCOS candidates</string>
     <string name="sync_keep_local">Keep local on conflicts</string>
     <string name="sync_use_remote">Use remote on conflicts</string>
     <string name="sync_apply_choices">Apply per-object choices</string>

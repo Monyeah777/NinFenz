@@ -30,6 +30,7 @@ import dev.ninfenz.mobile.ui.screens.PackCenterScreen
 import dev.ninfenz.mobile.ui.screens.PackDetailScreen
 import dev.ninfenz.mobile.ui.screens.PackUpdateScreen
 import dev.ninfenz.mobile.ui.screens.PortableScreen
+import dev.ninfenz.mobile.ui.screens.IadeReviewScreen
 import dev.ninfenz.mobile.ui.screens.PatchScreen
 import dev.ninfenz.mobile.ui.screens.ProjectDetailScreen
 import dev.ninfenz.mobile.ui.screens.ProjectFlowScreen
@@ -83,7 +84,12 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
                 recentExports = recent
             )
         }
-        is Detail.Portable -> PortableScreen(host.context.filesDir, onBack = host::back)
+        is Detail.Portable -> PortableScreen(
+            host.context.filesDir,
+            onBack = host::back,
+            onOpenReview = { host.open(Detail.IadeReview) }
+        )
+        is Detail.IadeReview -> IadeReviewScreen(host.context.filesDir, onBack = host::back)
         is Detail.UnifiedLibrary -> UnifiedLibraryScreen(
             host.context.filesDir,
             onBack = host::back,
