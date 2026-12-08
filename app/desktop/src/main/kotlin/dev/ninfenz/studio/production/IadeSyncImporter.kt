@@ -15,6 +15,7 @@ class IadeSyncImporter(private val service: IadeService) {
 
     fun import(file: File): CoreResponse {
         if (!file.isFile) return CoreResponse.failure("NF-E-004", "同步包不存在", "重新选择", 2)
+        if (file.length() > 20L * 1024 * 1024) return CoreResponse.failure("NF-E-004", "同步包超过 20MB", "拆分导出", 2)
         val root = runCatching { json.parseToJsonElement(file.readText(Charsets.UTF_8)) as JsonObject }.getOrNull()
             ?: return CoreResponse.failure("NF-E-002", "同步包解析失败", "检查 JSON", 1)
         if (root["schema"]?.jsonPrimitive?.content != "nf-iade-sync/1") {
@@ -22,7 +23,7 @@ class IadeSyncImporter(private val service: IadeService) {
         }
         var docs = 0
         var annotations = 0
-        for (row in (root["documents"] as? JsonArray) ?: JsonArray(emptyList())) {
+        for (row in ((root["documents"] as? JsonArray) ?: JsonArray(emptyList())).take(200)) {
             val obj = row as? JsonObject ?: continue
             val id = obj["id"]?.jsonPrimitive?.content ?: continue
             val name = obj["name"]?.jsonPrimitive?.content ?: "Android 资料"

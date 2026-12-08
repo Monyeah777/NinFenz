@@ -6,15 +6,15 @@
       "name": "app-release-unsigned.apk",
       "path": "app/android/app/build/outputs/apk/release/app-release-unsigned.apk",
       "size": 21133378,
-      "sha256": "20b3ab1218ad7f2b432d82e8778c010141a4bfe37e4e504846a0ade231da93ab",
+      "sha256": "d30df3d4d7bc548893506173e75a6ccdf7218916cf048b1101b5ce83a44c2d21",
       "signed": null
     },
     {
       "kind": "aab",
       "name": "app-release.aab",
       "path": "app/android/app/build/outputs/bundle/release/app-release.aab",
-      "size": 35165509,
-      "sha256": "8552e768acb1bf3e16101665d8fae80b30ef945ed111a30e8fc47643bd82b69a",
+      "size": 35165500,
+      "sha256": "e4220ead547575b64a366ce6e75763e3d3136ec0f4465f991454a53977b8f690",
       "signed": null
     },
     {
@@ -22,7 +22,7 @@
       "name": "NFStudio-0.1.0.msi",
       "path": "app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi",
       "size": 103575759,
-      "sha256": "01abfba698d08c311772c2f7bb0afe6b2aae2ab64114c3167eda256469d77f6f",
+      "sha256": "cec8d047e1eb93fa77f06b783358e1b42b5434b8011978af24ceba19e8fdb043",
       "signed": null
     }
   ]

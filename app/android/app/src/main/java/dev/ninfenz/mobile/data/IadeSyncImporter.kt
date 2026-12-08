@@ -12,11 +12,12 @@ class IadeSyncImporter(private val store: IadeSourceStore) {
 
     fun import(file: File): Pair<Int, String?> {
         if (!file.isFile) return 0 to "同步包不存在"
+        if (file.length() > 20L * 1024 * 1024) return 0 to "同步包超过 20MB"
         val root = runCatching { json.parseToJsonElement(file.readText(Charsets.UTF_8)) as JsonObject }.getOrNull()
             ?: return 0 to "同步包解析失败"
         if (root["schema"]?.jsonPrimitive?.content != "nf-iade-sync/1") return 0 to "同步包 schema 不对"
         var count = 0
-        for (row in (root["documents"] as? JsonArray) ?: JsonArray(emptyList())) {
+        for (row in ((root["documents"] as? JsonArray) ?: JsonArray(emptyList())).take(200)) {
             val obj = row as? JsonObject ?: continue
             val id = obj["id"]?.jsonPrimitive?.content ?: continue
             val name = obj["name"]?.jsonPrimitive?.content ?: "桌面资料"
