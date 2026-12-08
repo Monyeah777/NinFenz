@@ -51,5 +51,6 @@ class IadeServiceTest {
         assertEquals("cleared", service.sources().single().licenseStatus)
         val export = service.exportBlock(doc, blocks.first(), home)
         assertTrue(export.ok)
+        assertTrue(service.exportBlocks(doc, blocks.take(2), home).ok)
     }
 }

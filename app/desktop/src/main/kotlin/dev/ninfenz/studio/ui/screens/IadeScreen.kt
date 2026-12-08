@@ -49,6 +49,7 @@ fun IadeScreen() {
     var busy by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var searchHits by remember { mutableStateOf<List<IadeSearchHit>>(emptyList()) }
+    var selectedBlockIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     fun open(source: IadeSource) {
         selectedSource = source
@@ -95,6 +96,16 @@ fun IadeScreen() {
             OutlinedButton(enabled = searchQuery.isNotBlank(), onClick = {
                 searchHits = service.searchHits(searchQuery.trim())
             }) { Text("搜索") }
+            OutlinedButton(enabled = !busy && document != null && selectedBlockIds.isNotEmpty(), onClick = {
+                val doc = document ?: return@OutlinedButton
+                val out = FileDialogs.openDirectory("导出选中块") ?: return@OutlinedButton
+                scope.launch {
+                    busy = true
+                    val response = service.exportBlocks(doc, blocks.filter { it.id in selectedBlockIds }, out)
+                    message = if (response.ok) "已导出 ${selectedBlockIds.size} 个块" else (response.error?.message ?: "导出失败")
+                    busy = false
+                }
+            }) { Text("导出选中（" + selectedBlockIds.size + "）") }
         }
 
         Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -135,8 +146,11 @@ fun IadeScreen() {
                     for (block in blocks) {
                         val selected = selectedBlock?.id == block.id
                         Text(
-                            "[" + block.kind + "] " + block.text,
-                            modifier = Modifier.fillMaxWidth().clickable { selectedBlock = block }.padding(vertical = 4.dp),
+                            (if (block.id in selectedBlockIds) "● " else "○ ") + "[" + block.kind + "] " + block.text,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                selectedBlock = block
+                                selectedBlockIds = if (block.id in selectedBlockIds) selectedBlockIds - block.id else selectedBlockIds + block.id
+                            }.padding(vertical = 4.dp),
                             style = if (selected) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall
                         )
                     }

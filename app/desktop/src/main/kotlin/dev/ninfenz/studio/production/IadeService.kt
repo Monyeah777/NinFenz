@@ -140,6 +140,16 @@ class IadeService(
         return true
     }
 
+    suspend fun exportBlocks(document: IadeDocument, blocks: List<IadeBlock>, outDir: File): CoreResponse {
+        if (blocks.isEmpty()) return CoreResponse.failure("NF-E-003", "没有选中的块", "先选块", 2)
+        return bridge.call("export", buildJsonObject {
+            put("format", "md")
+            put("out_dir", outDir.absolutePath)
+            put("markdown", "# " + document.name + "\\n\\n" + blocks.joinToString("\\n\\n") { it.text })
+            put("title", document.name)
+        })
+    }
+
     suspend fun exportBlock(document: IadeDocument, block: IadeBlock, outDir: File): CoreResponse =
         bridge.call("export", buildJsonObject {
             put("format", "md")
