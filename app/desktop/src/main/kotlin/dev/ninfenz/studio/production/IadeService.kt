@@ -179,6 +179,8 @@ class IadeService(
         return CoreResponse.ok(buildJsonObject { put("id", document.id); put("text_digest", digest) })
     }
 
+    fun blockHistory(id: String): List<IadeBlockHistory> = repo.blockHistory(id)
+
     fun updateBlock(id: String, text: String): Boolean {
         if (text.isBlank()) return false
         return repo.updateBlock(id, text)

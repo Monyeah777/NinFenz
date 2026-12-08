@@ -5,6 +5,13 @@ import java.sql.Connection
 import java.sql.DriverManager
 import java.time.Instant
 
+data class IadeBlockHistory(
+    val id: Long,
+    val blockId: String,
+    val oldText: String,
+    val createdAt: String,
+)
+
 data class IadeSearchHit(
     val block: IadeBlock,
     val documentId: String,
@@ -39,6 +46,7 @@ class IadeRepository(home: File) : AutoCloseable {
             st.execute("CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, source_id TEXT NOT NULL, name TEXT NOT NULL, text_digest TEXT NOT NULL, created_at TEXT NOT NULL)")
             st.execute("CREATE TABLE IF NOT EXISTS blocks(id TEXT PRIMARY KEY, document_id TEXT NOT NULL, ordinal INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, anchor TEXT NOT NULL, content_digest TEXT NOT NULL)")
             st.execute("CREATE TABLE IF NOT EXISTS annotations(id TEXT PRIMARY KEY, document_id TEXT NOT NULL, block_id TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'candidate', created_at TEXT NOT NULL)")
+            st.execute("CREATE TABLE IF NOT EXISTS block_history(id INTEGER PRIMARY KEY AUTOINCREMENT, block_id TEXT NOT NULL, document_id TEXT NOT NULL, old_text TEXT NOT NULL, created_at TEXT NOT NULL)")
             st.execute("CREATE VIRTUAL TABLE IF NOT EXISTS blocks_fts USING fts5(block_id UNINDEXED, text)")
         }
     }
@@ -138,6 +146,12 @@ class IadeRepository(home: File) : AutoCloseable {
         val previous = db.autoCommit
         db.autoCommit = false
         try {
+            val oldText = db.prepareStatement("SELECT text FROM blocks WHERE id=?").use { ps ->
+                ps.setString(1, id); ps.executeQuery().use { rs -> if (rs.next()) rs.getString(1) else "" }
+            }
+            db.prepareStatement("INSERT INTO block_history(block_id,document_id,old_text,created_at) VALUES(?,?,?,?)").use { ps ->
+                ps.setString(1, id); ps.setString(2, documentId); ps.setString(3, oldText); ps.setString(4, java.time.Instant.now().toString()); ps.executeUpdate()
+            }
             db.prepareStatement("DELETE FROM blocks_fts WHERE block_id=?").use { ps -> ps.setString(1, id); ps.executeUpdate() }
             db.prepareStatement("UPDATE blocks SET text=?,content_digest=? WHERE id=?").use { ps ->
                 ps.setString(1, text); ps.setString(2, sha256(text.toByteArray(Charsets.UTF_8))); ps.setString(3, id); ps.executeUpdate()
@@ -153,6 +167,14 @@ class IadeRepository(home: File) : AutoCloseable {
             db.autoCommit = previous
         }
     }
+
+    fun blockHistory(blockId: String): List<IadeBlockHistory> =
+        db.prepareStatement("SELECT id,block_id,old_text,created_at FROM block_history WHERE block_id=? ORDER BY id DESC LIMIT 20").use { ps ->
+            ps.setString(1, blockId)
+            ps.executeQuery().use { rs ->
+                buildList { while (rs.next()) add(IadeBlockHistory(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4))) }
+            }
+        }
 
     fun deleteAnnotation(id: String): Boolean =
         db.prepareStatement("DELETE FROM annotations WHERE id=?").use { ps ->

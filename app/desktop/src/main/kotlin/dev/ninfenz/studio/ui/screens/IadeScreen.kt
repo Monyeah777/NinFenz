@@ -64,6 +64,7 @@ fun IadeScreen() {
     var blockEdit by remember { mutableStateOf("") }
     var lastBlockEdit by remember { mutableStateOf<Pair<String, String>?>(null) }
     var lastDeletedAnnotation by remember { mutableStateOf<dev.ninfenz.studio.production.IadeAnnotation?>(null) }
+    var historyVersion by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -297,6 +298,7 @@ fun IadeScreen() {
                             if (ok) {
                                 lastBlockEdit = block.id to previous
                                 blocks = document?.let(service::blocks) ?: blocks
+                                historyVersion++
                                 message = "块已更新（本地）"
                             }
                         }) { Text("保存块修改") }
@@ -305,9 +307,27 @@ fun IadeScreen() {
                                 if (service.updateBlock(id, previous)) {
                                     blocks = document?.let(service::blocks) ?: blocks
                                     lastBlockEdit = null
+                                    historyVersion++
                                     message = "已撤销块修改"
                                 }
                             }) { Text("撤销块修改") }
+                        }
+                        val history = service.blockHistory(block.id)
+                        if (history.isNotEmpty()) {
+                            Text("历史（最近 " + minOf(3, history.size) + " 条）", style = MaterialTheme.typography.labelSmall)
+                            for (entry in history.take(3)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(entry.oldText.take(60), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
+                                    TextButton(enabled = !busy, onClick = {
+                                        if (service.updateBlock(block.id, entry.oldText)) {
+                                            blocks = document?.let(service::blocks) ?: blocks
+                                            blockEdit = entry.oldText
+                                            historyVersion++
+                                            message = "已恢复历史版本"
+                                        }
+                                    }) { Text("恢复") }
+                                }
+                            }
                         }
                         Text("证据候选（启发式）", style = MaterialTheme.typography.labelMedium)
                         for (candidate in service.evidenceCandidates(block)) {
