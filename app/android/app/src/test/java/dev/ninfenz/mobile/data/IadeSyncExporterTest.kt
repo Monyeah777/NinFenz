@@ -30,5 +30,10 @@ class IadeSyncExporterTest {
         val text = out!!.readText(Charsets.UTF_8)
         assertTrue(text.contains("nf-iade-sync/1"))
         assertTrue(text.contains("check"))
+        val target = File(filesDir, "target").apply { mkdirs() }
+        val targetStore = IadeSourceStore(target, FakeBridge())
+        val (count, syncError) = IadeSyncImporter(targetStore).import(out)
+        assertTrue(syncError ?: "import failed", count == 1)
+        assertTrue(targetStore.annotations(doc.id).isNotEmpty())
     }
 }

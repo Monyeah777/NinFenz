@@ -2454,6 +2454,8 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="iade_source_save">Save annotation</string>
     <string name="iade_source_export">Export review</string>
     <string name="iade_source_sync_export">Export sync bundle</string>
+    <string name="iade_source_sync_import">Import sync bundle</string>
+    <string name="iade_source_sync_imported">Imported %1$d documents</string>
     <string name="iade_source_default_annotation">To verify</string>
     <string name="iade_source_saved">Annotation saved</string>
     <string name="iade_source_open">Review local source</string>

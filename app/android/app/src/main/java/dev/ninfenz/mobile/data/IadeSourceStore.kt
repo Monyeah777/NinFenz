@@ -131,6 +131,23 @@ class IadeSourceStore(
         }.toString()
     }
 
+    /** 导入 nf-iade-sync/1 的文档；已有文档不覆盖。 */
+    fun importBundle(id: String, name: String, text: String): Pair<IadeLocalDocument?, String?> {
+        if (text.isBlank()) return null to "同步包正文为空"
+        loadDocument(id)?.let { return it to null }
+        val digest = sha256(text.toByteArray(Charsets.UTF_8))
+        val doc = IadeLocalDocument(id = id, name = name, textDigest = digest, text = text, createdAt = Instant.now().toString())
+        docs.mkdirs()
+        File(docs, "$id.json").writeText(json.encodeToString(IadeLocalDocument.serializer(), doc), Charsets.UTF_8)
+        val ids = documents().map { it.id } + id
+        root.mkdirs()
+        indexFile.writeText(
+            kotlinx.serialization.json.JsonArray(ids.distinct().map { it -> buildJsonObject { put("id", it) } }).toString(),
+            Charsets.UTF_8
+        )
+        return doc to null
+    }
+
     fun addAnnotation(documentId: String, blockId: String, text: String): Boolean {
         if (text.isBlank()) return false
         anns.mkdirs()

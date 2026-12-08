@@ -31,5 +31,8 @@ class IadeSyncImporterTest {
         assertEquals(1, service.annotations(id).size)
         assertTrue(importer.import(file).ok)
         assertEquals(1, service.annotations(id).size)
+        val roundtrip = File(home, "roundtrip.json")
+        assertTrue(IadeBundleExporter(service).export(roundtrip).ok)
+        assertTrue(roundtrip.readText(Charsets.UTF_8).contains("nf-iade-sync/1"))
     }
 }

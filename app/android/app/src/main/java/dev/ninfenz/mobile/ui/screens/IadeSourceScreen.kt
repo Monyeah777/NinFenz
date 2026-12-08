@@ -30,6 +30,7 @@ import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.IadeLocalDocument
 import dev.ninfenz.mobile.data.IadeSourceStore
 import dev.ninfenz.mobile.data.IadeSyncExporter
+import dev.ninfenz.mobile.data.IadeSyncImporter
 import dev.ninfenz.mobile.data.PdfTextImporter
 import dev.ninfenz.mobile.share.ShareExporter
 import dev.ninfenz.mobile.data.UriIo
@@ -55,6 +56,21 @@ fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
+    val syncPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            busy = true
+            val target = File(context.cacheDir, "iade-sync-import.json")
+            if (!withContext(Dispatchers.IO) { UriIo.copyTo(context, uri, target) }) {
+                message = context.getString(R.string.iade_review_failed)
+            } else {
+                val (count, error) = withContext(Dispatchers.IO) { IadeSyncImporter(store).import(target) }
+                docs = store.documents()
+                message = error ?: context.getString(R.string.iade_source_sync_imported, count)
+            }
+            busy = false
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
@@ -83,6 +99,11 @@ fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(48.dp),
             onClick = { picker.launch(arrayOf("text/*", "application/pdf", "application/json")) }
         ) { Text(stringResource(R.string.iade_source_import)) }
+        OutlinedButton(
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            onClick = { syncPicker.launch(arrayOf("application/json", "text/*")) }
+        ) { Text(stringResource(R.string.iade_source_sync_import)) }
         message?.let { Notice(it, Tone.INFO) }
         if (docs.isEmpty()) {
             EmptyState(stringResource(R.string.iade_source_empty))

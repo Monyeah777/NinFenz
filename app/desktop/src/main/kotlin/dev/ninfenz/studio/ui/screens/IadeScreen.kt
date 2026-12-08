@@ -43,6 +43,7 @@ import dev.ninfenz.studio.production.IadeCcosResultService
 import dev.ninfenz.studio.production.IadeCcosTaskService
 import dev.ninfenz.studio.production.IadeCheckService
 import dev.ninfenz.studio.production.IadeSearchHit
+import dev.ninfenz.studio.production.IadeBundleExporter
 import dev.ninfenz.studio.production.IadeSyncImporter
 import dev.ninfenz.studio.production.IadeSigningService
 import dev.ninfenz.studio.production.IadeService
@@ -63,6 +64,7 @@ fun IadeScreen() {
     val ccosResults = remember { IadeCcosResultService(service, home) }
     val signing = remember { IadeSigningService(home) }
     val syncImporter = remember { IadeSyncImporter(service) }
+    val bundleExporter = remember { IadeBundleExporter(service) }
     val localExecutor = remember { IadeCcosLocalExecutor(home) }
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(service.sources()) }
@@ -134,6 +136,11 @@ fun IadeScreen() {
                     busy = false
                 }
             }) { Text("导入文件夹") }
+            OutlinedButton(enabled = !busy, onClick = {
+                val file = FileDialogs.saveFile("导出 IADE 同步包", "iade-sync.json", "json") ?: return@OutlinedButton
+                val response = bundleExporter.export(file)
+                message = if (response.ok) "同步包已导出" else (response.error?.message ?: "导出失败")
+            }) { Text("导出同步包") }
             OutlinedButton(enabled = !busy, onClick = {
                 val file = FileDialogs.openFile("导入 IADE 同步包", "json") ?: return@OutlinedButton
                 val response = syncImporter.import(file)
