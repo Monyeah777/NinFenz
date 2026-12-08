@@ -50,6 +50,32 @@ class IadeRepository(home: File) : AutoCloseable {
             runCatching { st.execute("ALTER TABLE blocks ADD COLUMN level INTEGER NOT NULL DEFAULT 0") }
             st.execute("CREATE VIRTUAL TABLE IF NOT EXISTS blocks_fts USING fts5(block_id UNINDEXED, text)")
         }
+        migrateLegacyBlockIds()
+    }
+
+    private fun migrateLegacyBlockIds() {
+        val rows = db.prepareStatement("SELECT id,document_id,ordinal FROM blocks").use { ps ->
+            ps.executeQuery().use { rs ->
+                buildList { while (rs.next()) add(Triple(rs.getString(1), rs.getString(2), rs.getInt(3))) }
+            }
+        }
+        for ((oldId, docId, ordinal) in rows) {
+            val newId = "b_" + docId.take(8) + "-" + (ordinal + 1)
+            if (oldId == newId) continue
+            val previous = db.autoCommit
+            db.autoCommit = false
+            try {
+                db.prepareStatement("UPDATE blocks SET id=? WHERE id=?").use { ps -> ps.setString(1, newId); ps.setString(2, oldId); ps.executeUpdate() }
+                db.prepareStatement("UPDATE blocks_fts SET block_id=? WHERE block_id=?").use { ps -> ps.setString(1, newId); ps.setString(2, oldId); ps.executeUpdate() }
+                db.prepareStatement("UPDATE annotations SET block_id=? WHERE block_id=?").use { ps -> ps.setString(1, newId); ps.setString(2, oldId); ps.executeUpdate() }
+                db.prepareStatement("UPDATE block_history SET block_id=? WHERE block_id=?").use { ps -> ps.setString(1, newId); ps.setString(2, oldId); ps.executeUpdate() }
+                db.commit()
+            } catch (e: Exception) {
+                db.rollback()
+            } finally {
+                db.autoCommit = previous
+            }
+        }
     }
 
     fun countSources(): Int = db.prepareStatement("SELECT COUNT(*) FROM sources").use { ps ->
