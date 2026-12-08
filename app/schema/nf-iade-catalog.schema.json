@@ -47,6 +47,18 @@
     "license_status": {
       "type": "string",
       "minLength": 1
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "public_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fingerprint": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [

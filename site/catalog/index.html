@@ -25,6 +25,12 @@ fetch('catalog.json', {cache: 'no-store'}).then(r => r.json()).then(doc => {
   const root = document.getElementById('catalog');
   root.innerHTML = '';
   const assets = Array.isArray(doc.assets) ? doc.assets : [];
+  if (doc.fingerprint) {
+    const meta = document.createElement('p');
+    meta.className = 'src';
+    meta.textContent = '目录签名指纹：' + String(doc.fingerprint).slice(0, 24) + '…（本机公钥，不是第三方背书）';
+    root.appendChild(meta);
+  }
   if (!assets.length) {
     const p = document.createElement('p');
     p.className = 'src';

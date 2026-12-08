@@ -58,6 +58,8 @@ class IadeCatalogServiceTest {
         assertEquals("2", response.resultObject()?.get("blocked")?.toString())
         val catalog = File(home, "iade/catalog.json").readText(Charsets.UTF_8)
         assertTrue(catalog.contains("as_signed"))
+        assertTrue(catalog.contains("signature"))
+        assertTrue(catalog.contains("fingerprint"))
         val out = File(home, "site-catalog").apply { mkdirs() }
         assertTrue(IadeCatalogService(home).export(out).ok)
         assertTrue(File(out, "catalog.json").isFile)

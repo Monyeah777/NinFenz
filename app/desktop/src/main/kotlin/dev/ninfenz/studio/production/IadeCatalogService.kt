@@ -64,10 +64,17 @@ class IadeCatalogService(
                 put("title", manifest["title"]?.jsonPrimitive?.content ?: dir.name)
             }
         }
-        val catalog = buildJsonObject {
+        val payload = buildJsonObject {
             put("schema", "nf-iade-catalog/1")
             put("generated_at", Instant.now().toString())
             putJsonArray("assets") { included.forEach { add(it) } }
+        }
+        val signature = signing.sign(payload.toString().toByteArray(Charsets.UTF_8))
+        val catalog = buildJsonObject {
+            for ((k, v) in payload) put(k, v)
+            put("public_key", signing.publicKeyBase64())
+            put("fingerprint", signing.fingerprint())
+            put("signature", signature)
         }
         val root = File(home, "iade")
         root.mkdirs()
