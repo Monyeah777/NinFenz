@@ -12,11 +12,12 @@
   - 保存到 `filesDir/iade/reviews/<task_id>.json`；
   - `human_review=true` 结果拒绝，不允许跳过审阅。
 - `IadeReviewServiceTest`、`IadeSourceStoreTest`；Android JVM **2036 / 0 failed / 4 skipped**（524 类）。
+- 本地资料审阅可“导出审阅结果”为 `nf-iade-ccos-result/1`，桌面可“导入 CCOS 结果”回填候选。
 
 ## 边界
 
 - 已能本地导入/段落块/标注；但块仍是段落启发式，不加载完整文档树。
-- 审阅结果不写回桌面；不是完整 Android IADE。
+- 审阅结果可分享为 JSON，但桌面导入仍在候选区，不是自动回写项目。
 - 没有同步/回传；决策只在 Android 本地。
 - 没有 Android 上的资产签名/发布。
 - UI 未在模拟器点按；只编译 + 服务单测。

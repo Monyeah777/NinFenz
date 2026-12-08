@@ -104,6 +104,27 @@ class IadeSourceStore(
         }.getOrDefault(emptyList())
     }
 
+    /** 导出为 nf-iade-ccos-result/1，桌面可走“导入 CCOS 结果”回填候选标注。 */
+    fun reviewJson(documentId: String): String? {
+        val doc = loadDocument(documentId) ?: return null
+        val rows = annotations(documentId).map { annotation ->
+            buildJsonObject {
+                put("block_id", annotation.blockId)
+                put("kind", annotation.kind)
+                put("text", annotation.text)
+                put("confidence", 100)
+            }
+        }
+        return buildJsonObject {
+            put("schema", "nf-iade-ccos-result/1")
+            put("task_id", "ct_android-" + doc.id.take(8))
+            put("document_id", doc.id)
+            put("status", "succeeded")
+            put("candidates", kotlinx.serialization.json.JsonArray(rows))
+            put("human_review", false)
+        }.toString()
+    }
+
     fun addAnnotation(documentId: String, blockId: String, text: String): Boolean {
         if (text.isBlank()) return false
         anns.mkdirs()

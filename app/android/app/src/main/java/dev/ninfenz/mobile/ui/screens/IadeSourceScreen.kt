@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.IadeLocalDocument
 import dev.ninfenz.mobile.data.IadeSourceStore
+import dev.ninfenz.mobile.share.ShareExporter
 import dev.ninfenz.mobile.data.UriIo
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.EmptyState
@@ -91,6 +92,19 @@ fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
             )
         }
         val doc = selected ?: return@NfScaffold
+        OutlinedButton(enabled = !busy, onClick = {
+            val json = store.reviewJson(doc.id)
+            if (json == null) {
+                message = context.getString(R.string.iade_review_failed)
+            } else {
+                val file = ShareExporter.writeSharedFile(context, "iade-review-" + doc.id.take(8), "json", json)
+                ShareExporter.launchChooser(
+                    context,
+                    ShareExporter.shareFileIntent(context, file, "application/json", "IADE review"),
+                    context.getString(R.string.iade_source_export)
+                )
+            }
+        }) { Text(stringResource(R.string.iade_source_export)) }
         for ((blockId, text) in store.blocks(doc).take(200)) {
             CardBox(title = blockId) {
                 Text(text.take(400), style = NfType.body)

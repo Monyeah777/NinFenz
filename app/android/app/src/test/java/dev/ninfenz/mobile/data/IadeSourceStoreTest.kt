@@ -30,5 +30,8 @@ class IadeSourceStoreTest {
         assertTrue(store.blocks(doc!!).size >= 2)
         assertTrue(store.addAnnotation(doc.id, "b2", "check"))
         assertEquals(1, store.annotations(doc.id).size)
+        val review = store.reviewJson(doc.id)!!
+        assertTrue(review.contains("nf-iade-ccos-result/1"))
+        assertTrue(review.contains("check"))
     }
 }
