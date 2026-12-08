@@ -52,6 +52,33 @@ class IadeReviewService(private val filesDir: File) {
         return IadeReview(taskId, documentId, candidates) to null
     }
 
+    /** 导出已接受候选为 nf-iade-ccos-result/1；桌面可导入回填。 */
+    fun export(review: IadeReview): File? {
+        val accepted = review.candidates.filter { it.decision == "accepted" }
+        val rows = accepted.map { candidate ->
+            buildJsonObject {
+                put("block_id", candidate.blockId)
+                put("kind", candidate.kind)
+                put("text", candidate.text)
+                put("confidence", 100)
+            }
+        }
+        val result = buildJsonObject {
+            put("schema", "nf-iade-ccos-result/1")
+            put("task_id", review.taskId)
+            put("document_id", review.documentId)
+            put("status", "succeeded")
+            put("candidates", kotlinx.serialization.json.JsonArray(rows))
+            put("human_review", false)
+        }
+        dir.mkdirs()
+        return runCatching {
+            File(dir, "export-" + review.taskId + ".json").apply {
+                writeText(json.encodeToString(JsonObject.serializer(), result), Charsets.UTF_8)
+            }
+        }.getOrNull()
+    }
+
     fun save(review: IadeReview): Boolean {
         dir.mkdirs()
         return runCatching {

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.IadeReview
 import dev.ninfenz.mobile.data.IadeReviewService
+import dev.ninfenz.mobile.share.ShareExporter
 import dev.ninfenz.mobile.data.UriIo
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.EmptyState
@@ -103,5 +104,18 @@ fun IadeReviewScreen(filesDir: File, onBack: () -> Unit) {
                 busy = false
             }
         }) { Text(stringResource(R.string.iade_review_saved)) }
+        OutlinedButton(enabled = !busy, onClick = {
+            val latest = review ?: return@OutlinedButton
+            val file = service.export(latest)
+            if (file == null) {
+                message = context.getString(R.string.iade_review_failed)
+            } else {
+                ShareExporter.launchChooser(
+                    context,
+                    ShareExporter.shareFileIntent(context, file, "application/json", "IADE accepted candidates"),
+                    context.getString(R.string.iade_review_export)
+                )
+            }
+        }) { Text(stringResource(R.string.iade_review_export)) }
     }
 }

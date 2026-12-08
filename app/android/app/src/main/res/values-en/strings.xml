@@ -2444,6 +2444,7 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="iade_review_accept">Accept</string>
     <string name="iade_review_reject">Reject</string>
     <string name="iade_review_saved">Review saved</string>
+    <string name="iade_review_export">Export accepted candidates</string>
     <string name="iade_review_failed">Failed to import result</string>
     <string name="iade_review_open">Review CCOS candidates</string>
     <string name="iade_source_title">Review local source</string>

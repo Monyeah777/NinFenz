@@ -25,5 +25,8 @@ class IadeReviewServiceTest {
         val decided = review.copy(candidates = listOf(review.candidates.single().copy(decision = "accepted")))
         assertTrue(service.save(decided))
         assertTrue(File(root, "iade/reviews/ct_demo-1234.json").isFile)
+        val exported = service.export(decided)
+        assertNotNull(exported)
+        assertTrue(exported!!.readText(Charsets.UTF_8).contains("candidate"))
     }
 }

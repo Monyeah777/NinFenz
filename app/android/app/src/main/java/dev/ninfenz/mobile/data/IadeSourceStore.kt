@@ -98,7 +98,7 @@ class IadeSourceStore(
         val parts = document.text.replace("\r\n", "\n").split(Regex("\n{2,}"))
         return parts.mapIndexedNotNull { i, raw ->
             val text = raw.trim()
-            if (text.isBlank()) null else ("b${i + 1}" to text)
+            if (text.isBlank()) null else ("b_" + document.id.take(8) + "-" + (i + 1) to text)
         }
     }
 

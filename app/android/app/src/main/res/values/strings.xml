@@ -2440,6 +2440,7 @@
     <string name="iade_review_accept">接受</string>
     <string name="iade_review_reject">拒绝</string>
     <string name="iade_review_saved">审阅已保存</string>
+    <string name="iade_review_export">导出已接受候选</string>
     <string name="iade_review_failed">结果导入失败</string>
     <string name="iade_review_open">审阅 CCOS 候选</string>
     <string name="iade_source_title">本地资料审阅</string>

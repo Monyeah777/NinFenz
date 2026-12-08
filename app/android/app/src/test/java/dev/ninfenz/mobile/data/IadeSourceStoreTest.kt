@@ -33,7 +33,7 @@ class IadeSourceStoreTest {
         val (pdfDoc, pdfError) = pdfStore.import(pdf)
         assertTrue(pdfError ?: "pdf failed", pdfDoc != null)
         assertTrue(pdfDoc!!.text.contains("PDF 正文"))
-        assertTrue(store.addAnnotation(doc.id, "b2", "check"))
+        assertTrue(store.addAnnotation(doc.id, store.blocks(doc).first().first, "check"))
         assertEquals(1, store.annotations(doc.id).size)
         val review = store.reviewJson(doc.id)!!
         assertTrue(review.contains("nf-iade-ccos-result/1"))
