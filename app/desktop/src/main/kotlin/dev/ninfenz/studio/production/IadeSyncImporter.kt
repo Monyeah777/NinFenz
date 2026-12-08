@@ -1,0 +1,44 @@
+package dev.ninfenz.studio.production
+
+import dev.ninfenz.studio.core.CoreResponse
+import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.buildJsonObject
+
+/** 导入 Android 导出的 nf-iade-sync/1：文档 + 标注；不覆盖已有文档。 */
+class IadeSyncImporter(private val service: IadeService) {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun import(file: File): CoreResponse {
+        if (!file.isFile) return CoreResponse.failure("NF-E-004", "同步包不存在", "重新选择", 2)
+        val root = runCatching { json.parseToJsonElement(file.readText(Charsets.UTF_8)) as JsonObject }.getOrNull()
+            ?: return CoreResponse.failure("NF-E-002", "同步包解析失败", "检查 JSON", 1)
+        if (root["schema"]?.jsonPrimitive?.content != "nf-iade-sync/1") {
+            return CoreResponse.failure("NF-E-003", "同步包 schema 不对", "需要 nf-iade-sync/1", 2)
+        }
+        var docs = 0
+        var annotations = 0
+        for (row in (root["documents"] as? JsonArray) ?: JsonArray(emptyList())) {
+            val obj = row as? JsonObject ?: continue
+            val id = obj["id"]?.jsonPrimitive?.content ?: continue
+            val name = obj["name"]?.jsonPrimitive?.content ?: "Android 资料"
+            val text = obj["text"]?.jsonPrimitive?.content ?: continue
+            val response = service.importTextBundle(id, name, text)
+            if (!response.ok) return response
+            docs++
+            val existing = service.annotations(id).map { it.blockId + "\u0000" + it.text }.toSet()
+            for (annotation in (obj["annotations"] as? JsonArray) ?: JsonArray(emptyList())) {
+                val a = annotation as? JsonObject ?: continue
+                val blockId = a["block_id"]?.jsonPrimitive?.content ?: continue
+                val body = a["text"]?.jsonPrimitive?.content ?: continue
+                if ((blockId + "\u0000" + body) in existing) continue
+                if (service.addAnnotation(id, blockId, body, a["kind"]?.jsonPrimitive?.content ?: "evidence")) annotations++
+            }
+        }
+        return CoreResponse.ok(buildJsonObject { put("documents", docs); put("annotations", annotations) })
+    }
+}

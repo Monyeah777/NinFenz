@@ -126,6 +126,17 @@ class IadeService(
         return ok to errors
     }
 
+    fun importTextBundle(id: String, name: String, text: String): CoreResponse {
+        if (text.isBlank()) return CoreResponse.failure("NF-E-003", "同步包正文为空", "检查导出", 2)
+        repo.documentMeta(id)?.let { return CoreResponse.ok(buildJsonObject { put("id", id); put("deduplicated", true) }) }
+        val textDigest = cas.putText(text)
+        val source = IadeSource(id = id, name = name, digest = id, textDigest = textDigest, importedAt = Instant.now().toString())
+        val document = IadeDocument(id = id, name = name, text = text)
+        val meta = IadeDocumentMeta(id, id, name, textDigest, source.importedAt)
+        repo.insertImported(source, document, meta, blocks(document))
+        return CoreResponse.ok(buildJsonObject { put("id", id); put("text", text) })
+    }
+
     fun document(id: String): IadeDocument? {
         val meta = repo.documentMeta(id) ?: return null
         val text = cas.readText(meta.textDigest) ?: return null

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.R
 import dev.ninfenz.mobile.data.IadeLocalDocument
 import dev.ninfenz.mobile.data.IadeSourceStore
+import dev.ninfenz.mobile.data.IadeSyncExporter
 import dev.ninfenz.mobile.data.PdfTextImporter
 import dev.ninfenz.mobile.share.ShareExporter
 import dev.ninfenz.mobile.data.UriIo
@@ -95,6 +96,18 @@ fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
             )
         }
         val doc = selected ?: return@NfScaffold
+        OutlinedButton(enabled = !busy, onClick = {
+            val file = IadeSyncExporter(filesDir, store).export()
+            if (file == null) {
+                message = context.getString(R.string.iade_review_failed)
+            } else {
+                ShareExporter.launchChooser(
+                    context,
+                    ShareExporter.shareFileIntent(context, file, "application/json", "IADE sync"),
+                    context.getString(R.string.iade_source_sync_export)
+                )
+            }
+        }) { Text(stringResource(R.string.iade_source_sync_export)) }
         OutlinedButton(enabled = !busy, onClick = {
             val json = store.reviewJson(doc.id)
             if (json == null) {

@@ -385,6 +385,20 @@
       "schema": "nf-composition",
       "violated": "roots minItems=1"
     },
+    "invalid/nf-conflict/inv-bad-resolution.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-conflict",
+      "violated": "resolution enum"
+    },
+    "invalid/nf-conflict/inv-missing-local.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-conflict",
+      "violated": "local_digest required"
+    },
     "invalid/nf-contract-ir/inv-type.json": {
       "codes": [
         "NF-CON-001"
@@ -412,6 +426,20 @@
       ],
       "schema": "nf-contract-result",
       "violated": "satisfiable 必须是 boolean"
+    },
+    "invalid/nf-device/inv-missing-id.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-device",
+      "violated": "device_id required"
+    },
+    "invalid/nf-device/inv-platform.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-device",
+      "violated": "platform enum android/windows/macos"
     },
     "invalid/nf-doc/bad-type.json": {
       "codes": [
@@ -454,6 +482,20 @@
       ],
       "schema": "nf-edit",
       "violated": "op_id 必须 ^edit-[0-9]{4,8}$（大写/无序号会让日志无法排链）"
+    },
+    "invalid/nf-eval-result/inv-missing-results.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-eval-result",
+      "violated": "results required"
+    },
+    "invalid/nf-eval-result/inv-score-range.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-eval-result",
+      "violated": "score maximum 100"
     },
     "invalid/nf-eval/inv-bad-threshold.json": {
       "codes": [
@@ -553,6 +595,174 @@
       "schema": "nf-handoff",
       "violated": "required/const/type/pattern/minItems"
     },
+    "invalid/nf-iade-annotation/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-annotation",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-annotation/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-annotation",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-asset/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-asset",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-asset/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-asset",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-block/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-block",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-block/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-block",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-catalog/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-catalog",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-catalog/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-catalog",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-ccos-result/inv-bad-review.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-ccos-result",
+      "violated": "schema const/human_review"
+    },
+    "invalid/nf-iade-ccos-result/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-ccos-result",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-ccos-task/inv-bad-policy.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-ccos-task",
+      "violated": "schema const/policy.keys"
+    },
+    "invalid/nf-iade-ccos-task/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-ccos-task",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-claim/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-claim",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-claim/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-claim",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-document/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-document",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-document/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-document",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-receipt/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-receipt",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-receipt/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-receipt",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-source/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-source",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-source/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-source",
+      "violated": "required/schema"
+    },
+    "invalid/nf-iade-sync/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-sync",
+      "violated": "schema const nf-iade-sync/1"
+    },
+    "invalid/nf-iade-sync/inv-missing-documents.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-sync",
+      "violated": "required documents"
+    },
+    "invalid/nf-iade-workspace/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-workspace",
+      "violated": "schema const"
+    },
+    "invalid/nf-iade-workspace/inv-missing-required.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-iade-workspace",
+      "violated": "required/schema"
+    },
     "invalid/nf-import/inv-detected-format-unknown.json": {
       "codes": [
         "NF-E-002"
@@ -651,6 +861,20 @@
       "schema": "nf-md-spec",
       "violated": "slot.section 必填（section/slot 双向一致的前置）"
     },
+    "invalid/nf-meta-pack/inv-bad-digest.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-meta-pack",
+      "violated": "items[].digest pattern"
+    },
+    "invalid/nf-meta-pack/inv-empty-items.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-meta-pack",
+      "violated": "items minItems 1"
+    },
     "invalid/nf-migration/empty-steps.json": {
       "codes": [
         "NF-MIG-001"
@@ -678,6 +902,20 @@
       ],
       "schema": "nf-module",
       "violated": "emits.blocks 不在块类型白名单（未知块 fail-closed）"
+    },
+    "invalid/nf-outline-grammar/inv-bounds-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-outline-grammar",
+      "violated": "bounds.min_chapters integer"
+    },
+    "invalid/nf-outline-grammar/inv-empty-types.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-outline-grammar",
+      "violated": "chapter_types minItems 1"
     },
     "invalid/nf-overlay/inv-base-tree-short.json": {
       "codes": [
@@ -1071,6 +1309,20 @@
       "schema": "nf-series",
       "violated": "inputs minItems 1"
     },
+    "invalid/nf-skill/inv-empty-tools.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-skill",
+      "violated": "tools minItems 1"
+    },
+    "invalid/nf-skill/inv-missing-prompt.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-skill",
+      "violated": "prompt required"
+    },
     "invalid/nf-source-chain/inv-head.json": {
       "codes": [
         "NF-SRC-001"
@@ -1140,6 +1392,34 @@
       ],
       "schema": "nf-suggestion",
       "violated": "target.block_ids 至少 1 个"
+    },
+    "invalid/nf-sync-bundle/inv-bad-digest.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-sync-bundle",
+      "violated": "objects[].digest pattern"
+    },
+    "invalid/nf-sync-bundle/inv-bad-kind.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-sync-bundle",
+      "violated": "objects[].kind enum"
+    },
+    "invalid/nf-sync-state/inv-bad-digest.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-sync-state",
+      "violated": "objects[].digest pattern"
+    },
+    "invalid/nf-sync-state/inv-missing-project.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-sync-state",
+      "violated": "project_id required"
     },
     "invalid/nf-template/inv-assets-missing-sha256.json": {
       "codes": [
@@ -1252,272 +1532,6 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
-    },
-    "invalid/nf-outline-grammar/inv-empty-types.json": {
-      "schema": "nf-outline-grammar",
-      "violated": "chapter_types minItems 1",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-outline-grammar/inv-bounds-type.json": {
-      "schema": "nf-outline-grammar",
-      "violated": "bounds.min_chapters integer",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-skill/inv-empty-tools.json": {
-      "schema": "nf-skill",
-      "violated": "tools minItems 1",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-skill/inv-missing-prompt.json": {
-      "schema": "nf-skill",
-      "violated": "prompt required",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-meta-pack/inv-empty-items.json": {
-      "schema": "nf-meta-pack",
-      "violated": "items minItems 1",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-meta-pack/inv-bad-digest.json": {
-      "schema": "nf-meta-pack",
-      "violated": "items[].digest pattern",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-eval-result/inv-score-range.json": {
-      "schema": "nf-eval-result",
-      "violated": "score maximum 100",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-eval-result/inv-missing-results.json": {
-      "schema": "nf-eval-result",
-      "violated": "results required",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-device/inv-platform.json": {
-      "schema": "nf-device",
-      "violated": "platform enum android/windows/macos",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-device/inv-missing-id.json": {
-      "schema": "nf-device",
-      "violated": "device_id required",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-sync-state/inv-missing-project.json": {
-      "schema": "nf-sync-state",
-      "violated": "project_id required",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-sync-state/inv-bad-digest.json": {
-      "schema": "nf-sync-state",
-      "violated": "objects[].digest pattern",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-sync-bundle/inv-bad-kind.json": {
-      "schema": "nf-sync-bundle",
-      "violated": "objects[].kind enum",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-sync-bundle/inv-bad-digest.json": {
-      "schema": "nf-sync-bundle",
-      "violated": "objects[].digest pattern",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-conflict/inv-bad-resolution.json": {
-      "schema": "nf-conflict",
-      "violated": "resolution enum",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-conflict/inv-missing-local.json": {
-      "schema": "nf-conflict",
-      "violated": "local_digest required",
-      "codes": [
-        "NF-E-002"
-      ]
-    },
-    "invalid/nf-iade-workspace/inv-missing-required.json": {
-      "schema": "nf-iade-workspace",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-workspace/inv-bad-schema.json": {
-      "schema": "nf-iade-workspace",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-source/inv-missing-required.json": {
-      "schema": "nf-iade-source",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-source/inv-bad-schema.json": {
-      "schema": "nf-iade-source",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-document/inv-missing-required.json": {
-      "schema": "nf-iade-document",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-document/inv-bad-schema.json": {
-      "schema": "nf-iade-document",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-block/inv-missing-required.json": {
-      "schema": "nf-iade-block",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-block/inv-bad-schema.json": {
-      "schema": "nf-iade-block",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-annotation/inv-missing-required.json": {
-      "schema": "nf-iade-annotation",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-annotation/inv-bad-schema.json": {
-      "schema": "nf-iade-annotation",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-claim/inv-missing-required.json": {
-      "schema": "nf-iade-claim",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-claim/inv-bad-schema.json": {
-      "schema": "nf-iade-claim",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-asset/inv-missing-required.json": {
-      "schema": "nf-iade-asset",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-asset/inv-bad-schema.json": {
-      "schema": "nf-iade-asset",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-receipt/inv-missing-required.json": {
-      "schema": "nf-iade-receipt",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-receipt/inv-bad-schema.json": {
-      "schema": "nf-iade-receipt",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-catalog/inv-missing-required.json": {
-      "schema": "nf-iade-catalog",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-catalog/inv-bad-schema.json": {
-      "schema": "nf-iade-catalog",
-      "violated": "schema const",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-ccos-task/inv-missing-required.json": {
-      "schema": "nf-iade-ccos-task",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-ccos-task/inv-bad-policy.json": {
-      "schema": "nf-iade-ccos-task",
-      "violated": "schema const/policy.keys",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-ccos-result/inv-missing-required.json": {
-      "schema": "nf-iade-ccos-result",
-      "violated": "required/schema",
-      "codes": [
-        "NF-VAL-001"
-      ]
-    },
-    "invalid/nf-iade-ccos-result/inv-bad-review.json": {
-      "schema": "nf-iade-ccos-result",
-      "violated": "schema const/human_review",
-      "codes": [
-        "NF-VAL-001"
-      ]
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
