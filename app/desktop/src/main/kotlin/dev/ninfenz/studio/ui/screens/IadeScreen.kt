@@ -43,6 +43,7 @@ import dev.ninfenz.studio.production.IadeCcosResultService
 import dev.ninfenz.studio.production.IadeCcosTaskService
 import dev.ninfenz.studio.production.IadeCheckService
 import dev.ninfenz.studio.production.IadeSearchHit
+import dev.ninfenz.studio.production.IadeBackupService
 import dev.ninfenz.studio.production.IadeBundleExporter
 import dev.ninfenz.studio.production.IadeSyncImporter
 import dev.ninfenz.studio.production.IadeSigningService
@@ -65,6 +66,7 @@ fun IadeScreen() {
     val signing = remember { IadeSigningService(home) }
     val syncImporter = remember { IadeSyncImporter(service) }
     val bundleExporter = remember { IadeBundleExporter(service) }
+    val backup = remember { IadeBackupService(home) }
     val localExecutor = remember { IadeCcosLocalExecutor(home) }
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(service.sources()) }
@@ -141,6 +143,11 @@ fun IadeScreen() {
                     busy = false
                 }
             }) { Text("导入文件夹") }
+            OutlinedButton(enabled = !busy, onClick = {
+                val file = FileDialogs.saveFile("导出 IADE 备份", "iade-backup.zip", "zip") ?: return@OutlinedButton
+                val response = backup.export(file)
+                message = if (response.ok) "备份已导出（含 SQLite/CAS，不含私钥）" else (response.error?.message ?: "备份失败")
+            }) { Text("导出备份") }
             OutlinedButton(enabled = !busy, onClick = {
                 val file = FileDialogs.saveFile("导出 IADE 同步包", "iade-sync.json", "json") ?: return@OutlinedButton
                 val response = bundleExporter.export(file)
