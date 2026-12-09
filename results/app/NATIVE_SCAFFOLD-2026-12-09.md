@@ -11,6 +11,13 @@
 - `ADR-APP-022`：原生双端与多语言分层。
 - `.github/workflows/app-native.yml`：手动 scaffold workflow（未接入 push/PR）。
 
+## 启动尝试
+
+- 安装 VS Community + Universal 后，`MSBuild` 构建成功。
+- `NFStudio.App.exe` 启动仍崩溃：Windows 事件日志 `Microsoft.UI.Xaml.dll`，异常码 `0xc000027b`（stowed exception）；未得到稳定窗口。
+- 尝试 Windows App Runtime 1.6 安装器，UAC 挂起未完成；当前项目已切到 Windows App SDK 1.7 包（本机已有 1.7 runtime），仍崩溃。
+- 不把“构建成功”写成“应用可用”。
+
 ## 本机验证
 
 | 项 | 结果 |
