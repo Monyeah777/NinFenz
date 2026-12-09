@@ -89,6 +89,9 @@
     "D6": [
       "app/windows/src/NFStudio.App.Core/IadeReceiptService.cs",
       "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
+    ],
+    "A12": [
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
     ]
   },
   "macos": {

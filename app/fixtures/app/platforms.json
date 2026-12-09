@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T12:11:09.582983+00:00",
+  "generated_at": "2026-12-09T12:15:42.897140+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -711,7 +711,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -723,12 +723,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/FindReplaceTest.kt::regexFindAndBadRegexIsEmpty",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::impactPreviewListsAffectedBlocksAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -740,12 +741,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/FindReplaceTest.kt::regexFindAndBadRegexIsEmpty",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::impactPreviewListsAffectedBlocksAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -757,7 +759,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/FindReplaceTest.kt::regexFindAndBadRegexIsEmpty",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::impactPreviewListsAffectedBlocksAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         }
       },
