@@ -277,6 +277,11 @@ struct ProjectDetailView: View {
                 Text(project.id).foregroundStyle(.secondary)
                 Text(project.status)
             }
+            Section("Assets") {
+                ForEach(Array(ProjectStore().assets(path: project.path).enumerated()), id: \.offset) { _, asset in
+                    Text(asset.name + " · \(asset.bytes) B")
+                }
+            }
             Section("History") {
                 ForEach(Array(ProjectStore().history(path: project.path).enumerated()), id: \.offset) { _, entry in
                     Text(entry.op + " · " + entry.at + " · " + String(entry.digest.prefix(12)))

@@ -35,6 +35,9 @@ public sealed partial class ProjectDetailPage : Page
         TitleText.Text = project.Title + " · " + project.Id;
         StatusText.Text = "状态：" + project.Status;
         PathText.Text = project.Path;
+        AssetList.Items.Clear();
+        foreach (var asset in new AssetStore().List(project.Path))
+            AssetList.Items.Add(asset.Name + " · " + asset.Bytes + " B");
         HistoryList.Items.Clear();
         foreach (var entry in new ProjectStore().History(project.Path))
             HistoryList.Items.Add(entry.Op + " · " + entry.At + " · " + entry.Digest[..Math.Min(12, entry.Digest.Length)]);

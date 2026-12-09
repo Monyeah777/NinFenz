@@ -16,6 +16,16 @@ public final class ProjectStore {
             .appendingPathComponent("NFStudio/projects").path
     }
 
+    public func assets(path: String) -> [(name: String, bytes: Int)] {
+        let dir = URL(fileURLWithPath: path).deletingLastPathComponent()
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return [] }
+        return names.filter { !$0.hasSuffix(".nfproject.json") }.sorted().compactMap { name in
+            let full = dir.appendingPathComponent(name).path
+            let attrs = try? FileManager.default.attributesOfItem(atPath: full)
+            return (name: name, bytes: (attrs?[.size] as? Int) ?? 0)
+        }
+    }
+
     public func history(path: String) -> [(op: String, at: String, digest: String)] {
         guard let data = FileManager.default.contents(atPath: path),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
