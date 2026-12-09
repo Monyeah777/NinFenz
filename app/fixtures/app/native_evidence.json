@@ -207,6 +207,9 @@
     "A6": [
       "app/macos/Sources/NFStudioCore/ProjectStore.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D3": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
