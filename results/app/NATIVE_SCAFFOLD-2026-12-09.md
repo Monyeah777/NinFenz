@@ -19,7 +19,7 @@
   - `MainWindowTitle=NF Studio`，`Responding=True`；
   - 启动 smoke 通过。
 - 之前 self-contained 崩溃 `0xc000027b` 的路径未再复现；当前按 framework-dependent 验证。
-- 仍未做点击/导入/导出 UI 自动化，只证明窗口可启动。
+- UI Automation smoke：窗口 `NF Studio`，`Editor/Import/Export` 三按钮均能 Invoke；点击级导航通过；未填表/导入真实文件。
 
 ## 本机验证
 
