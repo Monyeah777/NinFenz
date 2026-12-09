@@ -18,10 +18,7 @@ public sealed partial class EditorPage : Page
         if (!AppServices.Ensure()) return;
         var workbench = AppServices.Workbench!;
         workbench.Title = TitleBox.Text;
-        if (TextBox.Text != workbench.Text && workbench.SourcePath is null)
-        {
-            // P0 只演示导入后的装配；手工正文编辑在 P1 接 draft-block-op。
-        }
+        workbench.SetText(TextBox.Text);
         var ok = workbench.Build();
         StatusText.Text = ok ? workbench.Message : workbench.Error;
     }

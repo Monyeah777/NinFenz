@@ -40,6 +40,8 @@ public sealed class ProductionWorkbench
         }
     }
 
+    public void SetText(string text) => Text = text;
+
     public bool Build()
     {
         Busy = true;
