@@ -73,7 +73,7 @@ public sealed class IadeSigningService
             {
                 _private = PrivateKeyFactory.CreateKey(File.ReadAllBytes(_privateFile)) as Ed25519PrivateKeyParameters;
                 _public = PublicKeyFactory.CreateKey(File.ReadAllBytes(_publicFile)) as Ed25519PublicKeyParameters;
-                if (_private is not null && _public is not null) return;
+                if (_private is not null && _public is not null) { HardenPrivateKey(); return; }
             }
             catch
             {
@@ -88,7 +88,12 @@ public sealed class IadeSigningService
         _public = (Ed25519PublicKeyParameters)pair.Public;
         File.WriteAllBytes(_privateFile, PrivateKeyInfoFactory.CreatePrivateKeyInfo(_private).GetEncoded());
         File.WriteAllBytes(_publicFile, SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(_public).GetEncoded());
-        if (OperatingSystem.IsWindows())
+        HardenPrivateKey();
+    }
+
+    private void HardenPrivateKey()
+    {
+        if (!OperatingSystem.IsWindows()) return;
         try
         {
             var info = new FileInfo(_privateFile);
@@ -104,7 +109,7 @@ public sealed class IadeSigningService
         }
         catch
         {
-            // 非 Windows 或权限受限时不阻塞；发布面需单独审计。
+            // 权限受限时不阻塞；发布面需单独审计。
         }
     }
 }
