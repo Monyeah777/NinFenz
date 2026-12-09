@@ -44,6 +44,8 @@ var outDir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch"
 Directory.CreateDirectory(outDir);
 Invoke(ByName("Reader"), "nav Reader");
 Console.WriteLine("readerHasBody=" + ((ById("BodyText")?.Current.Name ?? "").Length > 0));
+Invoke(ByName("Outline"), "nav Outline");
+Console.WriteLine("outlineStatus=" + ((ById("StatusText")?.Current.Name ?? "")));
 Invoke(ByName("Export"), "nav Export");
 var outBox = ById("OutDirBox") ?? throw new InvalidOperationException("OutDirBox missing");
 ((ValuePattern)outBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(outDir);
