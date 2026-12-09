@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T09:07:01.078474+00:00",
+  "generated_at": "2026-12-09T09:22:31.993414+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1866,7 +1866,7 @@
         "MVP": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableMergeTest.kt::decideMatrix",
@@ -1874,6 +1874,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importKeepsLocalOnlyChangeUsingSyncBase",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importSkipsExistingByDefaultAndOverwritesOnChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/PortableScreenTest.kt::exportShowsBundlePathAndManifest",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
             "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
@@ -1882,7 +1884,7 @@
         "V1": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableMergeTest.kt::decideMatrix",
@@ -1890,6 +1892,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importKeepsLocalOnlyChangeUsingSyncBase",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importSkipsExistingByDefaultAndOverwritesOnChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/PortableScreenTest.kt::exportShowsBundlePathAndManifest",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
             "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
@@ -1898,7 +1902,7 @@
         "V2": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableMergeTest.kt::decideMatrix",
@@ -1906,6 +1910,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importKeepsLocalOnlyChangeUsingSyncBase",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableTransferTest.kt::importSkipsExistingByDefaultAndOverwritesOnChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/PortableScreenTest.kt::exportShowsBundlePathAndManifest",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
             "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
