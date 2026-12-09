@@ -1,0 +1,11 @@
+<Page
+    x:Class="NFStudio.App.Pages.PerformancePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Performance" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock Text="本机 P0 导入→装配→导出计时；不是基准承诺。" Foreground="Gray" />
+        <Button Content="Measure P0" Click="OnMeasure" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+    </StackPanel>
+</Page>
