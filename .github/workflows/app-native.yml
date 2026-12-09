@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build core
+        run: cargo build --release --manifest-path app/core/Cargo.toml
       - name: dotnet test CoreClient
         run: dotnet test app/windows/tests/NFStudio.CoreClient.Tests/NFStudio.CoreClient.Tests.csproj -c Release --nologo
       - name: dotnet CoreClient smoke
