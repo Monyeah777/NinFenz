@@ -38,6 +38,10 @@
       "app/windows/src/NFStudio.App.Core/PackStore.cs",
       "app/windows/src/NFStudio.App/Pages/PackPage.xaml",
       "app/windows/src/NFStudio.App.Core/PackInstaller.cs"
+    ],
+    "B5": [
+      "app/windows/src/NFStudio.App.Core/BatchService.cs",
+      "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
     ]
   },
   "macos": {

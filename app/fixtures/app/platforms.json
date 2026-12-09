@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T06:39:19.453651+00:00",
+  "generated_at": "2026-12-09T06:41:53.766987+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -982,7 +982,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -996,12 +996,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::runnerRecordsEventStreamForEachJob",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::tenJobsRunWithFailureIsolation",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::recipeChipIsPassedToCreate",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
+            "app/windows/src/NFStudio.App.Core/BatchService.cs",
+            "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1015,12 +1017,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::runnerRecordsEventStreamForEachJob",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::tenJobsRunWithFailureIsolation",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::recipeChipIsPassedToCreate",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
+            "app/windows/src/NFStudio.App.Core/BatchService.cs",
+            "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1034,7 +1038,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::runnerRecordsEventStreamForEachJob",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SeriesRunnerTest.kt::tenJobsRunWithFailureIsolation",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::recipeChipIsPassedToCreate",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
+            "app/windows/src/NFStudio.App.Core/BatchService.cs",
+            "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
           ]
         }
       },
