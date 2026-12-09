@@ -30,6 +30,11 @@ final class StudioModel: ObservableObject {
     @Published var iadeOperation = "iade.document.export"
     @Published var iadeActor = "local"
     @Published var iadeMessage = ""
+    @Published var ccosProject = ""
+    @Published var ccosTask = "ccos-local-1"
+    @Published var ccosCreated = "2026-12-09T00:00:00Z"
+    @Published var ccosSeconds = "60"
+    @Published var ccosMessage = ""
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
@@ -37,6 +42,7 @@ final class StudioModel: ObservableObject {
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
     private(set) var productionService: ProductionService?
+    private(set) var ccosService: CcosService?
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
     private let iadeHome = FileManager.default.homeDirectoryForCurrentUser
@@ -49,6 +55,7 @@ final class StudioModel: ObservableObject {
             let workbench = ProductionWorkbench(service: service)
             self.workbench = workbench
             self.productionService = service
+            self.ccosService = CcosService(client: client)
             self.projectEditor = ProjectEditor(client: client)
             coreStatus = "core \(client.abiVersion())"
         } catch {
@@ -84,6 +91,17 @@ final class StudioModel: ObservableObject {
     }
 
 
+
+    func buildCcos() {
+        guard let ccosService else { ccosMessage = coreStatus; return }
+        guard let seconds = Int(ccosSeconds), seconds > 0 else { ccosMessage = "max_seconds 非法"; return }
+        do {
+            let response = try ccosService.buildTask(projectPath: ccosProject, taskId: ccosTask, createdAt: ccosCreated, maxSeconds: seconds)
+            ccosMessage = response.ok ? "已生成 CCOS 任务" : (response.error?.message ?? "失败")
+        } catch {
+            ccosMessage = error.localizedDescription
+        }
+    }
 
     func importFile() {
         guard let workbench else { error = coreStatus; return }
@@ -125,6 +143,7 @@ struct ContentView: View {
                 Label("Packs", systemImage: "shippingbox").tag("Packs")
                 Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
                 Label("IADE", systemImage: "signature").tag("IADE")
+                Label("CCOS", systemImage: "wand.and.stars").tag("CCOS")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
@@ -137,6 +156,7 @@ struct ContentView: View {
             case "Packs": PacksView()
             case "Batch": BatchView()
             case "IADE": IadeView()
+            case "CCOS": CcosView()
             case "Editor": EditorView()
             case "Export": ExportView()
             case "Settings": SettingsView()
@@ -244,6 +264,24 @@ struct IadeView: View {
         }
         .padding()
         .navigationTitle("IADE")
+    }
+}
+
+struct CcosView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("CCOS task") {
+                TextField("项目 JSON 路径", text: $model.ccosProject)
+                TextField("task_id", text: $model.ccosTask)
+                TextField("created_at", text: $model.ccosCreated)
+                TextField("max_seconds", text: $model.ccosSeconds)
+                Button("Build task") { model.buildCcos() }
+                if !model.ccosMessage.isEmpty { Text(model.ccosMessage) }
+            }
+        }
+        .padding()
+        .navigationTitle("CCOS")
     }
 }
 
