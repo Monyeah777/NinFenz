@@ -112,6 +112,9 @@
     "A7": [
       "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
       "app/windows/src/NFStudio.App/Pages/StylePage.xaml"
+    ],
+    "B4": [
+      "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
     ]
   },
   "macos": {
@@ -216,6 +219,9 @@
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ],
     "A7": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B4": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }

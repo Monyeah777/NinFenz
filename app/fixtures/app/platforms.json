@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T13:03:01.125621+00:00",
+  "generated_at": "2026-12-09T13:12:47.222053+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -989,41 +989,47 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorVariantTest.kt::buildVariantsParsesForms",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantFactsTest.kt::reportsMissingFactsAndBannedHits",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantsTest.kt::defaultFormsAreThree",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::emptyStateAndBuildUseDefaultForms",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::fidelityBadgeShowsMissingFactsAndBannedTerms"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::fidelityBadgeShowsMissingFactsAndBannedTerms",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorVariantTest.kt::buildVariantsParsesForms",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantFactsTest.kt::reportsMissingFactsAndBannedHits",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantsTest.kt::defaultFormsAreThree",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::emptyStateAndBuildUseDefaultForms",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::fidelityBadgeShowsMissingFactsAndBannedTerms"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::fidelityBadgeShowsMissingFactsAndBannedTerms",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorVariantTest.kt::buildVariantsParsesForms",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantFactsTest.kt::reportsMissingFactsAndBannedHits",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/VariantsTest.kt::defaultFormsAreThree",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::emptyStateAndBuildUseDefaultForms",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::fidelityBadgeShowsMissingFactsAndBannedTerms"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VariantPaneTest.kt::fidelityBadgeShowsMissingFactsAndBannedTerms",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         }
       },
