@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T06:37:39.943882+00:00",
+  "generated_at": "2026-12-09T06:39:19.453651+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1460,6 +1460,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
             "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
+            "app/windows/src/NFStudio.App.Core/PackInstaller.cs",
             "app/windows/src/NFStudio.App.Core/PackStore.cs",
             "app/windows/src/NFStudio.App/Pages/PackPage.xaml"
           ]
@@ -1475,6 +1476,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
             "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
+            "app/windows/src/NFStudio.App.Core/PackInstaller.cs",
             "app/windows/src/NFStudio.App.Core/PackStore.cs",
             "app/windows/src/NFStudio.App/Pages/PackPage.xaml"
           ]
@@ -1490,6 +1492,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
             "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
+            "app/windows/src/NFStudio.App.Core/PackInstaller.cs",
             "app/windows/src/NFStudio.App.Core/PackStore.cs",
             "app/windows/src/NFStudio.App/Pages/PackPage.xaml"
           ]

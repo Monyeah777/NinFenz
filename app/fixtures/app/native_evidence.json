@@ -36,7 +36,8 @@
     ],
     "C3": [
       "app/windows/src/NFStudio.App.Core/PackStore.cs",
-      "app/windows/src/NFStudio.App/Pages/PackPage.xaml"
+      "app/windows/src/NFStudio.App/Pages/PackPage.xaml",
+      "app/windows/src/NFStudio.App.Core/PackInstaller.cs"
     ]
   },
   "macos": {
