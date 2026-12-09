@@ -14,6 +14,8 @@ public final class ProductionWorkbench {
         self.service = service
     }
 
+    public var productionService: ProductionService { service }
+
     public func setTitle(_ value: String) { title = value }
     public func setText(_ value: String) { text = value }
 

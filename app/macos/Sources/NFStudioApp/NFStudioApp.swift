@@ -32,6 +32,7 @@ final class StudioModel: ObservableObject {
 
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
+    private(set) var productionService: ProductionService?
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
 
@@ -42,6 +43,7 @@ final class StudioModel: ObservableObject {
             let service = ProductionService(client: client)
             let workbench = ProductionWorkbench(service: service)
             self.workbench = workbench
+            self.productionService = service
             self.projectEditor = ProjectEditor(client: client)
             coreStatus = "core \(client.abiVersion())"
         } catch {
@@ -53,8 +55,7 @@ final class StudioModel: ObservableObject {
     func refreshPacks() { packs = packStore.list() }
 
     func runBatch() {
-        guard let workbench else { batchMessage = coreStatus; return }
-        let service = ProductionService(client: workbenchService(workbench))
+        guard let service = productionService else { batchMessage = coreStatus; return }
         let files = (try? FileManager.default.contentsOfDirectory(atPath: batchIn))?.sorted().compactMap { name -> String? in
             let ext = URL(fileURLWithPath: name).pathExtension.lowercased()
             guard ["md", "txt", "json"].contains(ext) else { return nil }
@@ -64,11 +65,7 @@ final class StudioModel: ObservableObject {
         batchMessage = "\(results.filter(\.ok).count)/\(results.count) ok；输出 \(batchOut)"
     }
 
-    private func workbenchService(_ workbench: ProductionWorkbench) -> CoreClient {
-        // ProductionWorkbench 不暴露 client；Batch 用独立 client 读取同一 core。
-        let path = ProcessInfo.processInfo.environment["NF_CORE_DLL"] ?? "nf_app_core.dylib"
-        return try! CoreClient(libraryPath: path)
-    }
+
 
     func importFile() {
         guard let workbench else { error = coreStatus; return }
