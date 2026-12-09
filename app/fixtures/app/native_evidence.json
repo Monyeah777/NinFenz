@@ -131,6 +131,10 @@
     "A8": [
       "app/windows/src/NFStudio.App.Core/RecipeStore.cs",
       "app/windows/src/NFStudio.App/Pages/RecipePage.xaml"
+    ],
+    "B6": [
+      "app/windows/src/NFStudio.App.Core/MergeService.cs",
+      "app/windows/src/NFStudio.App/Pages/MergePage.xaml"
     ]
   },
   "macos": {
@@ -252,6 +256,10 @@
     ],
     "A8": [
       "app/macos/Sources/NFStudioCore/RecipeStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B6": [
+      "app/macos/Sources/NFStudioCore/MergeService.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }

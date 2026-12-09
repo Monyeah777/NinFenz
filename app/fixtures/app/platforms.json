@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T14:55:03.551811+00:00",
+  "generated_at": "2026-12-09T15:46:08.029824+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1158,8 +1158,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMergeReplayTest.kt::replayIsConsistentAfterMergeAndDetectsTampering",
@@ -1169,13 +1169,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityIsCleanForWellFormedDoc",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::keepsBothSidesAndReportsSectionConflict",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/MergeService.swift",
+            "app/windows/src/NFStudio.App.Core/MergeService.cs",
+            "app/windows/src/NFStudio.App/Pages/MergePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMergeReplayTest.kt::replayIsConsistentAfterMergeAndDetectsTampering",
@@ -1185,13 +1189,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityIsCleanForWellFormedDoc",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::keepsBothSidesAndReportsSectionConflict",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/MergeService.swift",
+            "app/windows/src/NFStudio.App.Core/MergeService.cs",
+            "app/windows/src/NFStudio.App/Pages/MergePage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMergeReplayTest.kt::replayIsConsistentAfterMergeAndDetectsTampering",
@@ -1201,7 +1209,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::continuityIsCleanForWellFormedDoc",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::keepsBothSidesAndReportsSectionConflict",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/NfDocMergerTest.kt::threeWayTakesIndependentChangesAndFlagsSameBlock",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BatchAssemblerTest.kt::writesMergedForMultipleSuccesses",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/MergeService.swift",
+            "app/windows/src/NFStudio.App.Core/MergeService.cs",
+            "app/windows/src/NFStudio.App/Pages/MergePage.xaml"
           ]
         }
       },
