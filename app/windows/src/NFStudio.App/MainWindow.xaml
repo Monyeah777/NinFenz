@@ -18,6 +18,7 @@
             <Button Content="Editor" HorizontalAlignment="Stretch" Click="OnEditor" />
             <Button Content="Reader" HorizontalAlignment="Stretch" Click="OnReader" />
             <Button Content="Outline" HorizontalAlignment="Stretch" Click="OnOutline" />
+            <Button Content="Blocks" HorizontalAlignment="Stretch" Click="OnBlocks" />
             <Button Content="Export" HorizontalAlignment="Stretch" Click="OnExport" />
             <Button Content="Batch" HorizontalAlignment="Stretch" Click="OnBatch" />
             <Button Content="Packs" HorizontalAlignment="Stretch" Click="OnPacks" />

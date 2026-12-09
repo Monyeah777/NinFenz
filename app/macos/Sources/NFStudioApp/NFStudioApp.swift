@@ -246,6 +246,7 @@ struct ContentView: View {
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Reader", systemImage: "book").tag("Reader")
                 Label("Outline", systemImage: "list.bullet.indent").tag("Outline")
+                Label("Blocks", systemImage: "square.grid.2x2").tag("Blocks")
                 Label("Validation", systemImage: "checkmark.seal").tag("Validation")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
                 Label("Commands", systemImage: "command").tag("Commands")
@@ -270,6 +271,7 @@ struct ContentView: View {
             case "Editor": EditorView()
             case "Reader": ReaderView()
             case "Outline": OutlineView()
+            case "Blocks": BlocksView()
             case "Validation": ValidationView()
             case "Export": ExportView()
             case "Commands": CommandPaletteView()
@@ -542,6 +544,32 @@ struct OutlineView: View {
         }
         .padding()
         .navigationTitle("Outline")
+    }
+}
+
+struct BlocksView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        let counts = blockCounts(model.workbench?.markdown ?? "")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("标题 \(counts.0) · 列表 \(counts.1) · 段落 \(counts.2)")
+            Text("只读分类；不伪造富块编辑。").foregroundStyle(.secondary)
+        }
+        .padding()
+        .navigationTitle("Blocks")
+    }
+
+    private func blockCounts(_ markdown: String) -> (Int, Int, Int) {
+        var h = 0, l = 0, p = 0, inParagraph = false
+        for line in markdown.split(separator: "
+", omittingEmptySubsequences: false) {
+            let text = line.trimmingCharacters(in: .whitespaces)
+            if text.isEmpty { inParagraph = false; continue }
+            if text.hasPrefix("#") { h += 1 }
+            else if text.hasPrefix("- ") || text.hasPrefix("* ") { l += 1 }
+            else if !inParagraph { p += 1; inParagraph = true }
+        }
+        return (h, l, p)
     }
 }
 
