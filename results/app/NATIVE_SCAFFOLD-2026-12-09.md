@@ -67,7 +67,7 @@
 ## MSIX
 
 - `app/scripts/package_winui_msix.py` 用 MakeAppx 打未签名包；
-- 实测 `NFStudio-0.4.0.msix`，10,948,175 bytes；
+- 实测 `NFStudio-0.4.0-clean.msix`，10,947,927 bytes（排除 UIA 生成的 sample.md）；
 - 未签名、未安装验证；只证明可打包。
 
 ## 结论
