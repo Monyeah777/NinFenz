@@ -37,6 +37,14 @@ def test_matrix_shape_and_status() -> None:
         assert module["target"]["macos"] == "full"
 
 
+def test_desktop_2x_rule_is_frozen_to_baseline() -> None:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import app_platforms
+
+    assert app_platforms.ANDROID_BASELINE == 133.0
+    assert app_platforms.DESKTOP_REQUIRED == 266.0
+
+
 def test_matrix_has_no_unknown_status() -> None:
     doc = json.loads(MATRIX.read_text(encoding="utf-8"))
     for module in doc["modules"]:

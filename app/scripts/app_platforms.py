@@ -19,6 +19,10 @@ OUT = ROOT / "app/fixtures/app/platforms.json"
 DOC = ROOT / "app/docs/PLATFORM_MATRIX.md"
 SCHEMA = "nf-app-platforms/1"
 LEVELS = ("MVP", "V1", "V2")
+# 0.4.0 计划的 Android 基线。桌面 2× 以该基线为分母，避免 Android 后续增长
+# 把 2× 推过矩阵上限（38 模块 × 7 分 = 266）而永久不可达。
+ANDROID_BASELINE = 133.0
+DESKTOP_REQUIRED = 2 * ANDROID_BASELINE
 
 
 def has_android(module: dict) -> bool:
@@ -114,7 +118,9 @@ def render_doc(doc: dict) -> str:
         f"- Windows: `{score(doc, 'windows'):.1f}`",
         f"- macOS: `{score(doc, 'macos'):.1f}`",
         "",
-        "验收要求：`windows >= 2 * android` 且 `macos >= 2 * android`；`unknown` 不存在。",
+        f"验收要求：`windows >= {DESKTOP_REQUIRED:.1f}` 且 `macos >= {DESKTOP_REQUIRED:.1f}`"
+        f"（2× 0.4.0 Android 基线 {ANDROID_BASELINE:.1f}）；`unknown` 不存在。",
+        f"当前 Android 分数若高于基线，不反向提高桌面门槛；矩阵上限 266。",
         "",
     ]
     return "\n".join(lines)
@@ -146,6 +152,7 @@ def main() -> int:
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--score", action="store_true")
+    parser.add_argument("--gate", action="store_true")
     args = parser.parse_args()
     doc = build()
     errors = validate(doc)
@@ -172,7 +179,18 @@ def main() -> int:
             return 1
         print(f"ok: {OUT}")
     if args.score:
-        print("android=%.1f windows=%.1f macos=%.1f" % (score(doc, "android"), score(doc, "windows"), score(doc, "macos")))
+        print("android=%.1f windows=%.1f macos=%.1f required=%.1f" % (
+            score(doc, "android"), score(doc, "windows"), score(doc, "macos"), DESKTOP_REQUIRED))
+    if args.gate:
+        windows = score(doc, "windows")
+        macos = score(doc, "macos")
+        if windows < DESKTOP_REQUIRED or macos < DESKTOP_REQUIRED:
+            print(
+                f"desktop 2× 未达：windows={windows:.1f} macos={macos:.1f} required={DESKTOP_REQUIRED:.1f}",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"ok: desktop 2× 达 {DESKTOP_REQUIRED:.1f}")
     return 0
 
 

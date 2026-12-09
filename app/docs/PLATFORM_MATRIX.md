@@ -50,4 +50,5 @@
 - Windows: `45.5`
 - macOS: `45.5`
 
-验收要求：`windows >= 2 * android` 且 `macos >= 2 * android`；`unknown` 不存在。
+验收要求：`windows >= 266.0` 且 `macos >= 266.0`（2× 0.4.0 Android 基线 133.0）；`unknown` 不存在。
+当前 Android 分数若高于基线，不反向提高桌面门槛；矩阵上限 266。
