@@ -97,6 +97,10 @@
       "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
       "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
       "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
+    ],
+    "B10": [
+      "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+      "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs"
     ]
   },
   "macos": {
@@ -188,6 +192,10 @@
     ],
     "D5": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B10": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+      "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
     ]
   }
 }

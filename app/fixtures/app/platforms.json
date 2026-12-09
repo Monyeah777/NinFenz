@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T12:20:37.441829+00:00",
+  "generated_at": "2026-12-09T12:24:31.715009+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1361,8 +1361,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt::listsEveryFileWithDigest",
@@ -1370,14 +1370,18 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportHistoryStoreTest.kt::recordsNewestFirstAndDeduplicatesPath",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportPackageTest.kt::writeCopiesCoverAndWritesSidecar",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutputNamingTest.kt::resolvesTemplateAndExtension",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/tests/test_l5_contracts.py::test_manifest_records_content_hash"
+            "app/tests/test_l5_contracts.py::test_manifest_records_content_hash",
+            "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt::listsEveryFileWithDigest",
@@ -1385,14 +1389,18 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportHistoryStoreTest.kt::recordsNewestFirstAndDeduplicatesPath",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportPackageTest.kt::writeCopiesCoverAndWritesSidecar",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutputNamingTest.kt::resolvesTemplateAndExtension",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/tests/test_l5_contracts.py::test_manifest_records_content_hash"
+            "app/tests/test_l5_contracts.py::test_manifest_records_content_hash",
+            "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchManifestTest.kt::listsEveryFileWithDigest",
@@ -1400,8 +1408,12 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportHistoryStoreTest.kt::recordsNewestFirstAndDeduplicatesPath",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportPackageTest.kt::writeCopiesCoverAndWritesSidecar",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutputNamingTest.kt::resolvesTemplateAndExtension",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/tests/test_l5_contracts.py::test_manifest_records_content_hash"
+            "app/tests/test_l5_contracts.py::test_manifest_records_content_hash",
+            "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         }
       },
