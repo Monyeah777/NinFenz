@@ -1,4 +1,5 @@
 import SwiftUI
+import NFStudioCore
 
 @main
 struct NFStudioApp: App {
@@ -15,7 +16,7 @@ struct ContentView: View {
         VStack(spacing: 12) {
             Text("NF Studio").font(.largeTitle)
             Text("macOS native shell scaffold; Rust core bridge pending.").foregroundStyle(.secondary)
-            Text("0.4.0-preview.2").monospaced()
+            Text(nfProductVersion).monospaced()
         }
         .padding()
     }
