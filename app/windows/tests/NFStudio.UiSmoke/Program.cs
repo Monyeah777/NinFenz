@@ -60,6 +60,8 @@ Invoke(ByName("CCOS"), "nav CCOS");
 Console.WriteLine("ccosPage=" + (ByName("Build CCOS task") is not null));
 Invoke(ByName("IADE"), "nav IADE");
 Console.WriteLine("iadePage=" + (ByName("Create receipt") is not null));
+Invoke(ByName("Board"), "nav Board");
+Console.WriteLine("boardSummary=" + ((ById("SummaryText")?.Current.Name ?? "")));
 Invoke(ByName("Share"), "nav Share");
 Console.WriteLine("sharePage=" + (ById("CopyButton") is not null));
 Invoke(ByName("Backup"), "nav Backup");

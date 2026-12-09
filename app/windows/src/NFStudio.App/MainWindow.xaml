@@ -24,6 +24,7 @@
             <Button Content="IADE" HorizontalAlignment="Stretch" Click="OnIade" />
             <Button Content="Validate" HorizontalAlignment="Stretch" Click="OnValidate" />
             <Button Content="CCOS" HorizontalAlignment="Stretch" Click="OnCcos" />
+            <Button Content="Board" HorizontalAlignment="Stretch" Click="OnBoard" />
             <Button Content="Share" HorizontalAlignment="Stretch" Click="OnShare" />
             <Button Content="Backup" HorizontalAlignment="Stretch" Click="OnBackup" />
             <Button Content="Settings" HorizontalAlignment="Stretch" Click="OnSettings" />

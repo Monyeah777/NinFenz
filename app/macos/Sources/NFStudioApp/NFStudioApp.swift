@@ -204,6 +204,7 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $model.route) {
                 Label("Library", systemImage: "books.vertical").tag("Library")
+                Label("Board", systemImage: "rectangle.grid.2x2").tag("Board")
                 Label("Search", systemImage: "magnifyingglass").tag("Search")
                 Label("Packs", systemImage: "shippingbox").tag("Packs")
                 Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
@@ -227,6 +228,7 @@ struct ContentView: View {
         } detail: {
             switch model.route {
             case "Library": LibraryView()
+            case "Board": BoardView()
             case "Search": SearchView()
             case "Packs": PacksView()
             case "Batch": BatchView()
@@ -302,6 +304,23 @@ struct ProjectDetailView: View {
         } catch {
             message = error.localizedDescription
         }
+    }
+}
+
+struct BoardView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("\(model.projects.count) 个项目 · \(model.packs.count) 个 Pack").font(.title2)
+            if let latest = model.projects.last {
+                Text("最近：" + latest.title + " · " + latest.status).foregroundStyle(.secondary)
+            } else {
+                Text("没有最近项目。").foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("Board")
+        .onAppear { model.refreshProjects(); model.refreshPacks() }
     }
 }
 
