@@ -1,0 +1,34 @@
+import Foundation
+
+public struct ProjectSummary: Identifiable, Sendable {
+    public let id: String
+    public let title: String
+    public let status: String
+    public let path: String
+}
+
+/// 读取 ~/NFStudio/projects 的 nf-project/1 摘要；只读。
+public final class ProjectStore {
+    public let root: String
+
+    public init(root: String? = nil) {
+        self.root = root ?? FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("NFStudio/projects").path
+    }
+
+    public func list() -> [ProjectSummary] {
+        guard let files = try? FileManager.default.contentsOfDirectory(atPath: root) else { return [] }
+        return files.filter { $0.hasSuffix(".nfproject.json") }.sorted().compactMap { name in
+            let path = URL(fileURLWithPath: root).appendingPathComponent(name).path
+            guard let data = FileManager.default.contents(atPath: path),
+                  let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let id = object["id"] as? String, !id.isEmpty else { return nil }
+            return ProjectSummary(
+                id: id,
+                title: object["title"] as? String ?? "",
+                status: object["status"] as? String ?? "",
+                path: path
+            )
+        }
+    }
+}

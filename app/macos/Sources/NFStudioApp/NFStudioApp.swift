@@ -24,8 +24,10 @@ final class StudioModel: ObservableObject {
     @Published var outDir = ""
     @Published var format = "md"
     @Published var coreStatus = "未加载"
+    @Published var projects: [ProjectSummary] = []
 
     private(set) var workbench: ProductionWorkbench?
+    private let projectStore = ProjectStore()
 
     init() {
         let path = ProcessInfo.processInfo.environment["NF_CORE_DLL"] ?? "nf_app_core.dylib"
@@ -39,6 +41,8 @@ final class StudioModel: ObservableObject {
             coreStatus = "core 未加载：\(error.localizedDescription)"
         }
     }
+
+    func refreshProjects() { projects = projectStore.list() }
 
     func importFile() {
         guard let workbench else { error = coreStatus; return }
@@ -76,6 +80,7 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $model.route) {
+                Label("Library", systemImage: "books.vertical").tag("Library")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
@@ -84,12 +89,28 @@ struct ContentView: View {
             .navigationTitle("NF Studio")
         } detail: {
             switch model.route {
+            case "Library": LibraryView()
             case "Editor": EditorView()
             case "Export": ExportView()
             case "Settings": SettingsView()
             default: ImportView()
             }
         }
+    }
+}
+
+struct LibraryView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        List(model.projects) { project in
+            VStack(alignment: .leading) {
+                Text(project.title).font(.headline)
+                Text(project.status + " · " + project.id).foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("Library")
+        .onAppear { model.refreshProjects() }
     }
 }
 
