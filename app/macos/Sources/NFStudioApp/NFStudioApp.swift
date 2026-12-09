@@ -204,6 +204,7 @@ struct ContentView: View {
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Reader", systemImage: "book").tag("Reader")
+                Label("Outline", systemImage: "list.bullet.indent").tag("Outline")
                 Label("Validation", systemImage: "checkmark.seal").tag("Validation")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
                 Label("Commands", systemImage: "command").tag("Commands")
@@ -223,6 +224,7 @@ struct ContentView: View {
             case "CCOS": CcosView()
             case "Editor": EditorView()
             case "Reader": ReaderView()
+            case "Outline": OutlineView()
             case "Validation": ValidationView()
             case "Export": ExportView()
             case "Commands": CommandPaletteView()
@@ -402,6 +404,24 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle("Reader")
+    }
+}
+
+struct OutlineView: View {
+    @EnvironmentObject private var model: StudioModel
+    private var headings: [String] {
+        (model.workbench?.markdown ?? "").split(separator: "
+", omittingEmptySubsequences: false)
+            .map(String.init)
+            .filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
+    }
+
+    var body: some View {
+        List(headings, id: \.self) { heading in
+            Text(heading.trimmingCharacters(in: .whitespaces))
+        }
+        .padding()
+        .navigationTitle("Outline")
     }
 }
 
