@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T12:41:51.476968+00:00",
+  "generated_at": "2026-12-09T13:03:01.125621+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -425,8 +425,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleAndQualityTest.kt::saveListRoundTripKeepsGlossaryAndBanned",
@@ -435,13 +435,16 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleInductionTest.kt::inducesSentenceCeilingAndPerson",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::identicalStylesScoreFullAndDisjointScoreZero",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::partialOverlapUsesJaccard",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleSectionApplyTest.kt::appliesOnlyToListedBlocksAndUndoRestores"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleSectionApplyTest.kt::appliesOnlyToListedBlocksAndUndoRestores",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+            "app/windows/src/NFStudio.App/Pages/StylePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleAndQualityTest.kt::saveListRoundTripKeepsGlossaryAndBanned",
@@ -450,13 +453,16 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleInductionTest.kt::inducesSentenceCeilingAndPerson",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::identicalStylesScoreFullAndDisjointScoreZero",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::partialOverlapUsesJaccard",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleSectionApplyTest.kt::appliesOnlyToListedBlocksAndUndoRestores"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleSectionApplyTest.kt::appliesOnlyToListedBlocksAndUndoRestores",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+            "app/windows/src/NFStudio.App/Pages/StylePage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleAndQualityTest.kt::saveListRoundTripKeepsGlossaryAndBanned",
@@ -465,7 +471,10 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleInductionTest.kt::inducesSentenceCeilingAndPerson",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::identicalStylesScoreFullAndDisjointScoreZero",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::partialOverlapUsesJaccard",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleSectionApplyTest.kt::appliesOnlyToListedBlocksAndUndoRestores"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleSectionApplyTest.kt::appliesOnlyToListedBlocksAndUndoRestores",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+            "app/windows/src/NFStudio.App/Pages/StylePage.xaml"
           ]
         }
       },

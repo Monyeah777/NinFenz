@@ -108,6 +108,10 @@
     ],
     "D3": [
       "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml"
+    ],
+    "A7": [
+      "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+      "app/windows/src/NFStudio.App/Pages/StylePage.xaml"
     ]
   },
   "macos": {
@@ -209,6 +213,9 @@
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ],
     "D3": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A7": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
