@@ -41,6 +41,8 @@ var outBox = ById("OutDirBox") ?? throw new InvalidOperationException("OutDirBox
 Invoke(ById("ExportButton"), "ExportButton");
 Console.WriteLine("exportStatus=" + Status("StatusText"));
 if (!Directory.EnumerateFiles(outDir, "*.md", SearchOption.AllDirectories).Any()) { process.Kill(); return 3; }
+Invoke(ByName("Settings"), "nav Settings");
+Console.WriteLine("settingsVersion=" + Status("VersionText"));
 process.CloseMainWindow();
 Thread.Sleep(500);
 if (!process.HasExited) process.Kill();
