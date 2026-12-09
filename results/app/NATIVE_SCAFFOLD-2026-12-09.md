@@ -49,6 +49,14 @@
 - BuildTools 产品图不含该 workload：日志 `Cannot find package: Microsoft.VisualStudio.Workload.Universal in product graph`。
 - 需要 Visual Studio Community/Professional（含 UWP/WinUI 工作负载）或等价 AppxPackage 目标；当前 BuildTools 不够。
 
+## 原生 CI
+
+- `app-native.yml` 已接 push/PR；
+- GitHub Actions run `48246268485`（head `0be32a26`）：
+  - `windows-native` success；
+  - `macos-native` success（`swift test`/`swift build`）。
+- 首次 run 暴露 Swift `CoreClient.swift` 被截断、Windows 解决方平台配置错误；已修。
+
 ## 结论
 
 Phase 0 的版本/矩阵/ADR/骨架已落地；**原生空壳尚未在本机完成可运行验证**。下一步先补 VS Build Tools/MSIX 目标与 macOS Xcode 环境，再接 P0 竖切。不得把“骨架可编译”写成“原生端可用”。
