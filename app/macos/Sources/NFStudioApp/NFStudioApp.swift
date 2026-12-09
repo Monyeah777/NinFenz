@@ -378,7 +378,7 @@ struct IadeView: View {
                 TextField("subject_digest (64 hex)", text: $model.iadeSubject)
                 TextField("operation", text: $model.iadeOperation)
                 TextField("actor", text: $model.iadeActor)
-                Button("Create receipt") { model.createIade() }
+                Button("Create receipt") { model.createIade() }.accessibilityLabel("Create IADE receipt")
                 if !model.iadeMessage.isEmpty { Text(model.iadeMessage).foregroundStyle(.secondary) }
             }
         }
@@ -449,7 +449,7 @@ struct EditorView: View {
                 }
             }
             if !replaceStatus.isEmpty { Text(replaceStatus).foregroundStyle(.secondary) }
-            Button("Build") { model.build() }
+            Button("Build") { model.build() }.accessibilityLabel("Assemble document")
             if !model.message.isEmpty { Text(model.message) }
             if !model.error.isEmpty { Text(model.error).foregroundStyle(.red) }
         }
@@ -494,7 +494,7 @@ struct ValidationView: View {
         Form {
             Section("Validation") {
                 TextField("项目 JSON 路径", text: $model.validationPath)
-                Button("Validate") { model.validateProject() }
+                Button("Validate") { model.validateProject() }.accessibilityLabel("Validate project")
                 if !model.validationMessage.isEmpty { Text(model.validationMessage) }
             }
         }

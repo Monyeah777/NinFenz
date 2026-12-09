@@ -11,7 +11,7 @@
             <TextBox x:Name="ReplaceBox" Header="替换为" Width="180" />
             <Button Content="Replace all" Click="OnReplace" />
         </StackPanel>
-        <Button x:Name="BuildButton" Content="Build" Click="OnBuild" />
+        <Button x:Name="BuildButton" Content="Build" Click="OnBuild" AutomationProperties.Name="Assemble document" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>
 </Page>

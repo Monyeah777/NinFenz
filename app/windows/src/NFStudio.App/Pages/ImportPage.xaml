@@ -6,9 +6,9 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Import" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBox x:Name="PathBox" Header="本地文件路径" PlaceholderText="D:\docs\input.md" />
-        <Button x:Name="BrowseButton" Content="Browse…" Click="OnBrowse" />
-        <Button x:Name="SampleButton" Content="Load sample" Click="OnSample" />
-        <Button x:Name="ImportButton" Content="Import" Click="OnImport" />
+        <Button x:Name="BrowseButton" Content="Browse…" Click="OnBrowse" AutomationProperties.Name="Browse document" />
+        <Button x:Name="SampleButton" Content="Load sample" Click="OnSample" AutomationProperties.Name="Load sample document" />
+        <Button x:Name="ImportButton" Content="Import" Click="OnImport" AutomationProperties.Name="Import document" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <TextBlock Text="P0 先支持路径输入；文件选择器在 P1 接。" Foreground="Gray" />
     </StackPanel>

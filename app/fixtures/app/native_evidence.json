@@ -92,6 +92,11 @@
     ],
     "A12": [
       "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+    ],
+    "D5": [
+      "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+      "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
     ]
   },
   "macos": {
@@ -179,6 +184,9 @@
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ],
     "A12": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D5": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
