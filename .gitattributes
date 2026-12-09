@@ -22,3 +22,8 @@ protocol/generated/*.json text eol=lf
 
 # 平台脚本面（若将来引入）：保持 CRLF 的仅限显式声明件
 *.bat text eol=crlf
+
+# IADE 测试密钥：DER 二进制，禁止行尾转换
+app/fixtures/iade/**/keys/*.pk8 binary
+app/fixtures/iade/**/keys/*.x509 binary
+app/fixtures/iade/**/receipts/*.json text eol=lf
