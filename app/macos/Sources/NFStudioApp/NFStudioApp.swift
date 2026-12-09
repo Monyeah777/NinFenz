@@ -410,8 +410,7 @@ struct ReaderView: View {
 struct OutlineView: View {
     @EnvironmentObject private var model: StudioModel
     private var headings: [String] {
-        (model.workbench?.markdown ?? "").split(separator: "
-", omittingEmptySubsequences: false)
+        (model.workbench?.markdown ?? "").split(separator: "\n", omittingEmptySubsequences: false)
             .map(String.init)
             .filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
     }
