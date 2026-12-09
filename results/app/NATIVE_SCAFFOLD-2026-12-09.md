@@ -57,6 +57,13 @@
   - `macos-native` success（`swift test`/`swift build`）。
 - 首次 run 暴露 Swift `CoreClient.swift` 被截断、Windows 解决方平台配置错误；已修。
 
+## SwiftUI P0
+
+- `ProductionWorkbench.swift` 实现 import→build→export 状态；
+- `NFStudioApp.swift` 提供 Import/Editor/Export/Settings 四页；
+- macOS CI run `48246770753`（head `fbb6364a`）：`macos-native` success，含 SwiftUI app 构建；
+- 未在 macOS 实机启动窗口，只证明编译/测试。
+
 ## 结论
 
 Phase 0 的版本/矩阵/ADR/骨架已落地；**原生空壳尚未在本机完成可运行验证**。下一步先补 VS Build Tools/MSIX 目标与 macOS Xcode 环境，再接 P0 竖切。不得把“骨架可编译”写成“原生端可用”。
