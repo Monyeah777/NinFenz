@@ -31,6 +31,8 @@ public final class IadeSigningService {
         let key = Curve25519.Signing.PrivateKey()
         try Self.privateDer(key.rawRepresentation).write(to: privateFile, options: .atomic)
         try Self.publicDer(key.publicKey.rawRepresentation).write(to: publicFile, options: .atomic)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: privateFile.path)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: publicFile.path)
         privateKey = key
         return key
     }
