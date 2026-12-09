@@ -119,6 +119,10 @@
     "B2": [
       "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
       "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
+    ],
+    "C2": [
+      "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+      "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
     ]
   },
   "macos": {
@@ -230,6 +234,9 @@
     ],
     "B2": [
       "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C2": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }

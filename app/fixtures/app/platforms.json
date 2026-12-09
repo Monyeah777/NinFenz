@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T13:22:02.301078+00:00",
+  "generated_at": "2026-12-09T13:48:47.183526+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1527,8 +1527,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AppModeTest.kt::defaultsToQuickAndPersists",
@@ -1536,13 +1536,16 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/EditorUiStateStoreTest.kt::savesAndLoadsPaneAndScrollPerDraft",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::initialScrollIndexRestoresPosition",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ModePolicyTest.kt::quickHidesStudioAndExpertSurfaces",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AppModeTest.kt::defaultsToQuickAndPersists",
@@ -1550,13 +1553,16 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/EditorUiStateStoreTest.kt::savesAndLoadsPaneAndScrollPerDraft",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::initialScrollIndexRestoresPosition",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ModePolicyTest.kt::quickHidesStudioAndExpertSurfaces",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AppModeTest.kt::defaultsToQuickAndPersists",
@@ -1564,7 +1570,10 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/EditorUiStateStoreTest.kt::savesAndLoadsPaneAndScrollPerDraft",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::initialScrollIndexRestoresPosition",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ModePolicyTest.kt::quickHidesStudioAndExpertSurfaces",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
           ]
         }
       },
