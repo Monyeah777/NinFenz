@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T12:05:34.711869+00:00",
+  "generated_at": "2026-12-09T12:10:41.702999+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1287,8 +1287,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState",
@@ -1299,13 +1299,15 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::pausedJobCanBeReset",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsArtifactCountWhenJobHasArtifacts",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsJobStatesAndErrors",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState",
@@ -1316,13 +1318,15 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::pausedJobCanBeReset",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsArtifactCountWhenJobHasArtifacts",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsJobStatesAndErrors",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState",
@@ -1333,7 +1337,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::pausedJobCanBeReset",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsArtifactCountWhenJobHasArtifacts",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsJobStatesAndErrors",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
           ]
         }
       },

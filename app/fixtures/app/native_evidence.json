@@ -78,6 +78,9 @@
     ],
     "C6": [
       "app/windows/src/NFStudio.App/Pages/SharePage.xaml"
+    ],
+    "B9": [
+      "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
     ]
   },
   "macos": {
@@ -151,6 +154,9 @@
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ],
     "C6": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B9": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
