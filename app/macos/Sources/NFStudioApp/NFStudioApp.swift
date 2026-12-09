@@ -26,6 +26,10 @@ final class StudioModel: ObservableObject {
     @Published var batchIn = ""
     @Published var batchOut = ""
     @Published var batchMessage = ""
+    @Published var iadeSubject = ""
+    @Published var iadeOperation = "iade.document.export"
+    @Published var iadeActor = "local"
+    @Published var iadeMessage = ""
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
@@ -35,6 +39,7 @@ final class StudioModel: ObservableObject {
     private(set) var productionService: ProductionService?
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
+    private let iadeHome = FileManager.default.homeDirectoryForCurrentUser
 
     init() {
         let path = ProcessInfo.processInfo.environment["NF_CORE_DLL"] ?? "nf_app_core.dylib"
@@ -53,6 +58,19 @@ final class StudioModel: ObservableObject {
 
     func refreshProjects() { projects = projectStore.list() }
     func refreshPacks() { packs = packStore.list() }
+
+    func createIade() {
+        do {
+            let receipt = try IadeReceiptService(home: iadeHome).create(
+                subjectDigest: iadeSubject,
+                operation: iadeOperation,
+                actor: iadeActor
+            )
+            iadeMessage = "已生成回执 \(receipt.path)"
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
 
     func runBatch() {
         guard let service = productionService else { batchMessage = coreStatus; return }
@@ -106,6 +124,7 @@ struct ContentView: View {
                 Label("Library", systemImage: "books.vertical").tag("Library")
                 Label("Packs", systemImage: "shippingbox").tag("Packs")
                 Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
+                Label("IADE", systemImage: "signature").tag("IADE")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
@@ -117,6 +136,7 @@ struct ContentView: View {
             case "Library": LibraryView()
             case "Packs": PacksView()
             case "Batch": BatchView()
+            case "IADE": IadeView()
             case "Editor": EditorView()
             case "Export": ExportView()
             case "Settings": SettingsView()
@@ -207,6 +227,23 @@ struct BatchView: View {
         }
         .padding()
         .navigationTitle("Batch")
+    }
+}
+
+struct IadeView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("IADE Receipt") {
+                TextField("subject_digest (64 hex)", text: $model.iadeSubject)
+                TextField("operation", text: $model.iadeOperation)
+                TextField("actor", text: $model.iadeActor)
+                Button("Create receipt") { model.createIade() }
+                if !model.iadeMessage.isEmpty { Text(model.iadeMessage).foregroundStyle(.secondary) }
+            }
+        }
+        .padding()
+        .navigationTitle("IADE")
     }
 }
 
