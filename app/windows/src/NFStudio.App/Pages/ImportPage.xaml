@@ -5,6 +5,7 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Import" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBox x:Name="PathBox" Header="本地文件路径" PlaceholderText="D:\docs\input.md" />
+        <Button x:Name="BrowseButton" Content="Browse…" Click="OnBrowse" />
         <Button x:Name="SampleButton" Content="Load sample" Click="OnSample" />
         <Button x:Name="ImportButton" Content="Import" Click="OnImport" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />

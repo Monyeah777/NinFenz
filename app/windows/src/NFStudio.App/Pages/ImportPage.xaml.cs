@@ -10,6 +10,24 @@ public sealed partial class ImportPage : Page
         InitializeComponent();
     }
 
+    private async void OnBrowse(object sender, RoutedEventArgs e)
+    {
+        var picker = new Windows.Storage.Pickers.FileOpenPicker();
+        picker.FileTypeFilter.Add(".md");
+        picker.FileTypeFilter.Add(".txt");
+        picker.FileTypeFilter.Add(".json");
+        picker.FileTypeFilter.Add(".pdf");
+        picker.FileTypeFilter.Add(".docx");
+        if (App.MainWindow is not null)
+        {
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        }
+        var file = await picker.PickSingleFileAsync();
+        if (file is null) return;
+        PathBox.Text = file.Path;
+        StatusText.Text = "已选择 " + file.Name;
+    }
+
     private void OnSample(object sender, RoutedEventArgs e)
     {
         if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
