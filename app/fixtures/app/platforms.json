@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T07:15:56.746648+00:00",
+  "generated_at": "2026-12-09T08:19:43.932063+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1968,7 +1968,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1985,12 +1985,14 @@
             "app/tests/test_agent_benchmark.py::test_benchmark_meets_thresholds",
             "app/tests/test_agent_plan.py::test_read_step_allows",
             "app/tests/test_agent_tools.py::test_android_registry_is_generated_from_same_source",
-            "app/tests/test_trace_schema_drift.py::test_trace_schema_const_matches"
+            "app/tests/test_trace_schema_drift.py::test_trace_schema_const_matches",
+            "app/windows/src/NFStudio.App.Core/CcosService.cs",
+            "app/windows/src/NFStudio.App/Pages/CcosPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -2007,12 +2009,14 @@
             "app/tests/test_agent_benchmark.py::test_benchmark_meets_thresholds",
             "app/tests/test_agent_plan.py::test_read_step_allows",
             "app/tests/test_agent_tools.py::test_android_registry_is_generated_from_same_source",
-            "app/tests/test_trace_schema_drift.py::test_trace_schema_const_matches"
+            "app/tests/test_trace_schema_drift.py::test_trace_schema_const_matches",
+            "app/windows/src/NFStudio.App.Core/CcosService.cs",
+            "app/windows/src/NFStudio.App/Pages/CcosPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -2029,7 +2033,9 @@
             "app/tests/test_agent_benchmark.py::test_benchmark_meets_thresholds",
             "app/tests/test_agent_plan.py::test_read_step_allows",
             "app/tests/test_agent_tools.py::test_android_registry_is_generated_from_same_source",
-            "app/tests/test_trace_schema_drift.py::test_trace_schema_const_matches"
+            "app/tests/test_trace_schema_drift.py::test_trace_schema_const_matches",
+            "app/windows/src/NFStudio.App.Core/CcosService.cs",
+            "app/windows/src/NFStudio.App/Pages/CcosPage.xaml"
           ]
         }
       },

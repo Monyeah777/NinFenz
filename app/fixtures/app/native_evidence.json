@@ -42,6 +42,10 @@
     "B5": [
       "app/windows/src/NFStudio.App.Core/BatchService.cs",
       "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
+    ],
+    "D1": [
+      "app/windows/src/NFStudio.App.Core/CcosService.cs",
+      "app/windows/src/NFStudio.App/Pages/CcosPage.xaml"
     ]
   },
   "macos": {
