@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T08:55:30.399471+00:00",
+  "generated_at": "2026-12-09T09:02:12.550635+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1134,7 +1134,7 @@
         "MVP": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview",
@@ -1147,6 +1147,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectValidator.swift",
             "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
             "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
           ]
@@ -1154,7 +1156,7 @@
         "V1": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview",
@@ -1167,6 +1169,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectValidator.swift",
             "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
             "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
           ]
@@ -1174,7 +1178,7 @@
         "V2": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview",
@@ -1187,6 +1191,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectValidator.swift",
             "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
             "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
           ]

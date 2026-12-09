@@ -99,6 +99,10 @@
     ],
     "C4": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B7": [
+      "app/macos/Sources/NFStudioCore/ProjectValidator.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
