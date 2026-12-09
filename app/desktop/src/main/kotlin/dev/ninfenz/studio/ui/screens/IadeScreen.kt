@@ -46,6 +46,7 @@ import dev.ninfenz.studio.production.IadeSearchHit
 import dev.ninfenz.studio.production.IadeBackupService
 import dev.ninfenz.studio.production.IadeBundleExporter
 import dev.ninfenz.studio.production.IadeSyncImporter
+import dev.ninfenz.studio.production.IadeReceiptService
 import dev.ninfenz.studio.production.IadeSigningService
 import dev.ninfenz.studio.production.IadeService
 import dev.ninfenz.studio.production.IadeSource
@@ -64,6 +65,7 @@ fun IadeScreen() {
     val ccos = remember { IadeCcosTaskService(service, home) }
     val ccosResults = remember { IadeCcosResultService(service, home) }
     val signing = remember { IadeSigningService(home) }
+    val receipts = remember { IadeReceiptService(home, signing) }
     val syncImporter = remember { IadeSyncImporter(service) }
     val bundleExporter = remember { IadeBundleExporter(service) }
     val backup = remember { IadeBackupService(home) }
@@ -353,6 +355,15 @@ fun IadeScreen() {
                         out.writeText("fingerprint: " + signing.fingerprint() + "\npublic_key: " + signing.publicKeyBase64() + "\n", Charsets.UTF_8)
                         message = "已导出本机公钥"
                     }) { Text("导出公钥") }
+                    document?.let { doc ->
+                        val digest = service.source(doc.id)?.textDigest
+                        if (digest != null) {
+                            TextButton(enabled = !busy, onClick = {
+                                val response = receipts.create(digest, "iade.document.export", "local")
+                                message = if (response.ok) "已生成回执（本机签名）" else (response.error?.message ?: "回执失败")
+                            }) { Text("生成回执") }
+                        }
+                    }
                 }
                 Section("装配托盘") {
                     if (selectedBlockIds.isEmpty()) Text("在中间点块加入装配。", style = MaterialTheme.typography.bodySmall)
