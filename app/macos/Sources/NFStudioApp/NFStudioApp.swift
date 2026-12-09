@@ -39,6 +39,8 @@ final class StudioModel: ObservableObject {
     @Published var ccosResult = ""
     @Published var ccosReviewer = ""
     @Published var ccosNote = ""
+    @Published var agentPath = ""
+    @Published var agentMessage = ""
     @Published var validationPath = ""
     @Published var validationMessage = ""
     @Published var backupMessage = ""
@@ -59,6 +61,7 @@ final class StudioModel: ObservableObject {
     private(set) var productionService: ProductionService?
     private(set) var ccosService: CcosService?
     private(set) var validator: ProjectValidator?
+    private(set) var agentService: AgentService?
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
     private let recipeStore = RecipeStore()
@@ -78,6 +81,7 @@ final class StudioModel: ObservableObject {
             self.productionService = service
             self.ccosService = CcosService(client: client)
             self.validator = ProjectValidator(client: client)
+            self.agentService = AgentService(client: client)
             self.projectEditor = ProjectEditor(client: client)
             coreStatus = "core \(client.abiVersion())"
         } catch {
@@ -191,6 +195,16 @@ final class StudioModel: ObservableObject {
         }
     }
 
+    func checkAgentPlan() {
+        guard let agentService else { agentMessage = coreStatus; return }
+        do {
+            let response = try agentService.checkPlan(path: agentPath)
+            agentMessage = response.ok ? "计划校验通过" : (response.error?.message ?? "失败")
+        } catch {
+            agentMessage = error.localizedDescription
+        }
+    }
+
     func importFile() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.importFile(path)
@@ -245,6 +259,7 @@ struct ContentView: View {
                 Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
                 Label("IADE", systemImage: "signature").tag("IADE")
                 Label("CCOS", systemImage: "wand.and.stars").tag("CCOS")
+                Label("Agent", systemImage: "cpu").tag("Agent")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Reader", systemImage: "book").tag("Reader")
@@ -272,6 +287,7 @@ struct ContentView: View {
             case "Batch": BatchView()
             case "IADE": IadeView()
             case "CCOS": CcosView()
+            case "Agent": AgentView()
             case "Editor": EditorView()
             case "Reader": ReaderView()
             case "Outline": OutlineView()
@@ -487,6 +503,22 @@ struct CcosView: View {
         }
         .padding()
         .navigationTitle("CCOS")
+    }
+}
+
+struct AgentView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Agent plan check") {
+                TextField("计划 JSON 路径", text: $model.agentPath)
+                Button("Check plan") { model.checkAgentPlan() }
+                if !model.agentMessage.isEmpty { Text(model.agentMessage) }
+                Text("只校验，不执行 agent。").foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("Agent")
     }
 }
 
