@@ -2,7 +2,20 @@ name: app-native
 # 原生双端骨架：Windows C#/WinUI + macOS SwiftUI。当前只验证 CoreClient 与空壳可构建；
 # 功能面在 app/windows / app/macos 的后续阶段补齐。
 on:
-  # 骨架阶段只手动跑；CoreClient/空壳在本地/CI 首次验证通过后再接 push/PR。
+  push:
+    paths:
+      - 'app/windows/**'
+      - 'app/macos/**'
+      - 'app/core/**'
+      - 'app/version.properties'
+      - '.github/workflows/app-native.yml'
+  pull_request:
+    paths:
+      - 'app/windows/**'
+      - 'app/macos/**'
+      - 'app/core/**'
+      - 'app/version.properties'
+      - '.github/workflows/app-native.yml'
   workflow_dispatch:
 
 permissions:
