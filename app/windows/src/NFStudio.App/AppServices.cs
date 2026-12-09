@@ -11,6 +11,7 @@ public static class AppServices
     public static IadeReceiptService? Iade { get; private set; }
     public static CcosService? Ccos { get; private set; }
     public static AgentService? Agent { get; private set; }
+    public static IncrementalService? Incremental { get; private set; }
     public static ProjectValidator? Validator { get; private set; }
     public static string? Error { get; private set; }
 
@@ -33,6 +34,7 @@ public static class AppServices
             Iade = new IadeReceiptService(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
             Ccos = new CcosService(client);
             Agent = new AgentService(client);
+            Incremental = new IncrementalService(client);
             Validator = new ProjectValidator(client);
             Error = null;
             return true;

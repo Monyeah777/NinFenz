@@ -1,0 +1,13 @@
+<Page
+    x:Class="NFStudio.App.Pages.IncrementalPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Incremental" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Name="OldBox" Header="旧 graph JSON" />
+        <TextBox x:Name="NewBox" Header="新 graph JSON" />
+        <TextBox x:Name="OutBox" Header="产物目录（可选）" />
+        <Button Content="Compare" Click="OnCompare" />
+        <TextBox x:Name="ResultBox" Header="结果" AcceptsReturn="True" Height="200" IsReadOnly="True" TextWrapping="Wrap" />
+    </StackPanel>
+</Page>
