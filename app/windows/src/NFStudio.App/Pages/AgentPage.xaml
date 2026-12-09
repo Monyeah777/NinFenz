@@ -1,0 +1,12 @@
+<Page
+    x:Class="NFStudio.App.Pages.AgentPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Agent Plan Check" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Name="PathBox" Header="计划 JSON 路径" />
+        <Button Content="Check plan" Click="OnCheck" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBlock Text="只校验计划，不执行 agent。" Foreground="Gray" />
+    </StackPanel>
+</Page>
