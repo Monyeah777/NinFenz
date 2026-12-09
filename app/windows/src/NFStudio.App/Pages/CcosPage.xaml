@@ -12,6 +12,12 @@
             <Button Content="Build CCOS task" Click="OnBuild" />
             <Button Content="Import result…" Click="OnImport" />
         </StackPanel>
+        <TextBox x:Name="ReviewerBox" Header="reviewer" />
+        <TextBox x:Name="NoteBox" Header="note" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Approve result" Click="OnApprove" />
+            <Button Content="Reject result" Click="OnReject" />
+        </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <TextBlock Text="生成/校验 ccos-task/result；不执行 agent、不联网。" Foreground="Gray" />
     </StackPanel>

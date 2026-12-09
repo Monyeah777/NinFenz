@@ -88,6 +88,8 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     File.WriteAllText(resultFile, resultObject.ToJsonString());
     var importedCcos = new CcosService(client).ImportResult(taskFile, resultFile);
     if (!importedCcos.Ok) { Console.WriteLine("ccos import failed: " + importedCcos.Error?.Code + " " + importedCcos.Error?.Message); return 22; }
+    var reviewedCcos = new CcosService(client).ReviewResult(taskFile, resultFile, true, "smoke", "ok");
+    if (!reviewedCcos.Ok || !File.ReadAllText(resultFile).Contains("\"state\": \"approved\"")) { Console.WriteLine("ccos review failed"); return 23; }
     var editor = new ProjectEditor(client);
     var installer = new PackInstaller(client);
     var installed = installer.Install(Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "sample-pack"), Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "packs-installed-" + Guid.NewGuid().ToString("N")));

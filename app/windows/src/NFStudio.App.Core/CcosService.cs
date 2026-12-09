@@ -33,6 +33,42 @@ public sealed class CcosService
         });
     }
 
+    public CoreResponse ReviewResult(string taskPath, string resultPath, bool approve, string reviewer, string note)
+    {
+        if (string.IsNullOrWhiteSpace(reviewer) || string.IsNullOrWhiteSpace(note))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "reviewer/note 不能为空", "补充字段", 2));
+        JsonObject? task;
+        JsonObject? result;
+        try
+        {
+            task = JsonNode.Parse(File.ReadAllText(taskPath)) as JsonObject;
+            result = JsonNode.Parse(File.ReadAllText(resultPath)) as JsonObject;
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果解析失败：" + ex.Message, "检查 JSON", 2));
+        }
+        if (task is null || result is null)
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果不是 JSON object", "检查 JSON", 2));
+        result["human_review"] = new JsonObject
+        {
+            ["required"] = true,
+            ["state"] = approve ? "approved" : "rejected",
+            ["reviewer"] = reviewer,
+            ["note"] = note
+        };
+        var validated = _client.Call("ccos-import-result", new JsonObject
+        {
+            ["task"] = task.DeepClone(),
+            ["result"] = result.DeepClone()
+        });
+        if (!validated.Ok) return validated;
+        var temp = resultPath + ".tmp-" + Guid.NewGuid().ToString("N");
+        File.WriteAllText(temp, result.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        File.Move(temp, resultPath, true);
+        return validated;
+    }
+
     public CoreResponse BuildTask(string projectPath, string taskId, string createdAt, int maxSeconds)
     {
         JsonObject? project;

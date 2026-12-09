@@ -21,8 +21,23 @@ public sealed partial class CcosPage : Page
         var result = await picker.PickSingleFileAsync();
         if (result is null) return;
         var taskPath = Path.Combine(Path.GetDirectoryName(result.Path)!, "..", "tasks", TaskBox.Text.Trim() + ".json");
+        _resultPath = result.Path;
         var response = AppServices.Ccos!.ImportResult(taskPath, result.Path);
         StatusText.Text = response.Ok ? "结果校验通过（未执行 agent）" : (response.Error?.Code + ": " + response.Error?.Message);
+    }
+
+    private string _taskPath = "";
+    private string _resultPath = "";
+
+    private void OnApprove(object sender, RoutedEventArgs e) => Review(true);
+    private void OnReject(object sender, RoutedEventArgs e) => Review(false);
+
+    private void Review(bool approve)
+    {
+        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
+        if (_taskPath.Length == 0 || _resultPath.Length == 0) { StatusText.Text = "先导入任务/结果"; return; }
+        var response = AppServices.Ccos!.ReviewResult(_taskPath, _resultPath, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
+        StatusText.Text = response.Ok ? (approve ? "结果已通过并写回" : "结果已驳回并写回") : (response.Error?.Code + ": " + response.Error?.Message);
     }
 
     private void OnBuild(object sender, RoutedEventArgs e)
@@ -31,5 +46,6 @@ public sealed partial class CcosPage : Page
         if (!int.TryParse(BudgetBox.Text.Trim(), out var seconds) || seconds <= 0) { StatusText.Text = "max_seconds 非法"; return; }
         var response = AppServices.Ccos!.BuildTask(ProjectBox.Text.Trim(), TaskBox.Text.Trim(), CreatedBox.Text.Trim(), seconds);
         StatusText.Text = response.Ok ? "已生成 CCOS 任务" : (response.Error?.Code + ": " + response.Error?.Message);
+        if (response.Ok) _taskPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(ProjectBox.Text.Trim()))!, "ccos", "tasks", TaskBox.Text.Trim() + ".json");
     }
 }
