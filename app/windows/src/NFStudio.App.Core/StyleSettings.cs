@@ -4,4 +4,5 @@ namespace NFStudio.App.Core;
 public static class StyleSettings
 {
     public static double ReaderFontSize { get; set; } = 16;
+    public static string Theme { get; set; } = "System";
 }

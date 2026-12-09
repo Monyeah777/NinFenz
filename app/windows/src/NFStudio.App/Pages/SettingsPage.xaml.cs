@@ -9,10 +9,24 @@ public sealed partial class SettingsPage : Page
     {
         InitializeComponent();
         VersionText.Text = "Version: " + BuildInfo.Display;
+        ThemeBox.SelectedIndex = NFStudio.App.Core.StyleSettings.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
         RefreshCore();
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshCore();
+
+    private void OnTheme(object sender, SelectionChangedEventArgs e)
+    {
+        var theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "System";
+        NFStudio.App.Core.StyleSettings.Theme = theme;
+        if (App.MainWindow?.Content is Microsoft.UI.Xaml.FrameworkElement root)
+            root.RequestedTheme = theme switch
+            {
+                "Light" => Microsoft.UI.Xaml.ElementTheme.Light,
+                "Dark" => Microsoft.UI.Xaml.ElementTheme.Dark,
+                _ => Microsoft.UI.Xaml.ElementTheme.Default
+            };
+    }
 
     private void RefreshCore()
     {

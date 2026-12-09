@@ -9,6 +9,7 @@ struct NFStudioApp: App {
         WindowGroup("NF Studio", id: "main") {
             ContentView()
                 .environmentObject(model)
+                .preferredColorScheme(model.themeMode == "Dark" ? .dark : model.themeMode == "Light" ? .light : nil)
                 .frame(minWidth: 960, minHeight: 640)
         }
     }
@@ -50,6 +51,7 @@ final class StudioModel: ObservableObject {
     @Published var searchQuery = ""
     @Published var perfMessage = ""
     @Published var readerFontSize: Double = 16
+    @Published var themeMode = "System"
 
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
@@ -639,6 +641,11 @@ struct SettingsView: View {
                     Text("阅读字号")
                 }
                 Text("字号：\(Int(model.readerFontSize))")
+                Picker("主题", selection: $model.themeMode) {
+                    Text("System").tag("System")
+                    Text("Light").tag("Light")
+                    Text("Dark").tag("Dark")
+                }
                 Text("无账号、无遥测；数据在本机。").foregroundStyle(.secondary)
             }
         }

@@ -7,6 +7,11 @@
         <TextBlock x:Name="VersionText" />
         <TextBlock x:Name="CoreText" />
         <TextBlock Text="无账号、无遥测；核心与数据在本机。" Foreground="Gray" />
+        <ComboBox x:Name="ThemeBox" Header="主题" SelectionChanged="OnTheme">
+            <ComboBoxItem Content="System" />
+            <ComboBoxItem Content="Light" />
+            <ComboBoxItem Content="Dark" />
+        </ComboBox>
         <Button Content="Refresh" Click="OnRefresh" />
     </StackPanel>
 </Page>
