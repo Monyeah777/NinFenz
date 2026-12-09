@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T12:15:42.897140+00:00",
+  "generated_at": "2026-12-09T12:19:04.597474+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -712,7 +712,7 @@
         "MVP": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockQueryTest.kt::dslSupportsLevelRangesAndExclusion",
@@ -724,13 +724,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::impactPreviewListsAffectedBlocksAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockQueryTest.kt::dslSupportsLevelRangesAndExclusion",
@@ -742,13 +743,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::impactPreviewListsAffectedBlocksAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockQueryTest.kt::dslSupportsLevelRangesAndExclusion",
@@ -760,6 +762,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::impactPreviewListsAffectedBlocksAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         }

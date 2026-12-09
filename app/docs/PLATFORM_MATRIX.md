@@ -16,7 +16,7 @@
 | A9 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A10 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
 | A11 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
-| A12 | Android partial / Win partial / Mac none | Android partial / Win partial / Mac none | Android partial / Win partial / Mac none | Win full / Mac full / Android full |
+| A12 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | B1 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | B2 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
 | B3 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
@@ -48,7 +48,7 @@
 
 - Android: `133.0`
 - Windows: `80.5`
-- macOS: `77.0`
+- macOS: `80.5`
 
 验收要求：`windows >= 266.0` 且 `macos >= 266.0`（2× 0.4.0 Android 基线 133.0）；`unknown` 不存在。
 当前 Android 分数若高于基线，不反向提高桌面门槛；矩阵上限 266。
