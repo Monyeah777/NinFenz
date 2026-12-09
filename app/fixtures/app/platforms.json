@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T11:44:00.565214+00:00",
+  "generated_at": "2026-12-09T11:48:48.581003+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2108,7 +2108,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -2118,12 +2118,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchIndexStoreTest.kt::rebuildsAndSearchesWithFtsOrFallback",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchIndexStoreTest.kt::refreshSkipsUnchangedKindsAndReplacesChangedOnes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchRankingTest.kt::allTermsRequired",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/model/SearchFilterTest.kt::filtersByKind"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/model/SearchFilterTest.kt::filtersByKind",
+            "app/windows/src/NFStudio.App.Core/SearchService.cs",
+            "app/windows/src/NFStudio.App/Pages/SearchPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -2133,12 +2135,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchIndexStoreTest.kt::rebuildsAndSearchesWithFtsOrFallback",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchIndexStoreTest.kt::refreshSkipsUnchangedKindsAndReplacesChangedOnes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchRankingTest.kt::allTermsRequired",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/model/SearchFilterTest.kt::filtersByKind"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/model/SearchFilterTest.kt::filtersByKind",
+            "app/windows/src/NFStudio.App.Core/SearchService.cs",
+            "app/windows/src/NFStudio.App/Pages/SearchPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -2148,7 +2152,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchIndexStoreTest.kt::rebuildsAndSearchesWithFtsOrFallback",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchIndexStoreTest.kt::refreshSkipsUnchangedKindsAndReplacesChangedOnes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SearchRankingTest.kt::allTermsRequired",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/model/SearchFilterTest.kt::filtersByKind"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/model/SearchFilterTest.kt::filtersByKind",
+            "app/windows/src/NFStudio.App.Core/SearchService.cs",
+            "app/windows/src/NFStudio.App/Pages/SearchPage.xaml"
           ]
         }
       },

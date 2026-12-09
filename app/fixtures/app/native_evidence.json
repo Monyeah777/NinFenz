@@ -67,6 +67,10 @@
     ],
     "C8": [
       "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
+    ],
+    "D2": [
+      "app/windows/src/NFStudio.App.Core/SearchService.cs",
+      "app/windows/src/NFStudio.App/Pages/SearchPage.xaml"
     ]
   },
   "macos": {
