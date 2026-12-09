@@ -10,6 +10,16 @@ public sealed partial class ExportPage : Page
         InitializeComponent();
     }
 
+    private void OnExportAll(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) return;
+        var outDir = OutDirBox.Text.Trim();
+        var ok = 0;
+        foreach (var format in new[] { "md", "docx", "zip", "json" })
+            if (AppServices.Workbench!.Export(outDir, format)) ok++;
+        StatusText.Text = "已导出 " + ok + "/4 种格式到 " + outDir;
+    }
+
     private void OnExport(object sender, RoutedEventArgs e)
     {
         if (!AppServices.Ensure()) return;

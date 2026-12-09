@@ -209,6 +209,14 @@ final class StudioModel: ObservableObject {
         error = ok ? "" : workbench.error
     }
 
+    func exportAll() {
+        guard let workbench else { error = coreStatus; return }
+        var ok = 0
+        for format in ["md", "docx", "zip", "json"] where workbench.export(to: outDir, format: format) { ok += 1 }
+        message = "已导出 \(ok)/4 种格式"
+        error = ok == 4 ? "" : "部分格式失败"
+    }
+
     func export() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.export(to: outDir, format: format)
@@ -557,7 +565,10 @@ struct ExportView: View {
                     Text("zip").tag("zip")
                     Text("json").tag("json")
                 }
-                Button("Export") { model.export() }
+                HStack {
+                    Button("Export") { model.export() }
+                    Button("Export all formats") { model.exportAll() }
+                }
                 if !model.message.isEmpty { Text(model.message) }
                 if !model.error.isEmpty { Text(model.error).foregroundStyle(.red) }
             }
