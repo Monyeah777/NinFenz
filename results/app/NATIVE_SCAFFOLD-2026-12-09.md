@@ -26,6 +26,12 @@
 | Android | 2037 tests / 0 failed / 4 skipped |
 | pytest | 1718 passed |
 
+## VS 工作负载
+
+- 按用户授权尝试 `setup.exe modify --add Microsoft.VisualStudio.Workload.Universal --passive`。
+- BuildTools 产品图不含该 workload：日志 `Cannot find package: Microsoft.VisualStudio.Workload.Universal in product graph`。
+- 需要 Visual Studio Community/Professional（含 UWP/WinUI 工作负载）或等价 AppxPackage 目标；当前 BuildTools 不够。
+
 ## 结论
 
 Phase 0 的版本/矩阵/ADR/骨架已落地；**原生空壳尚未在本机完成可运行验证**。下一步先补 VS Build Tools/MSIX 目标与 macOS Xcode 环境，再接 P0 竖切。不得把“骨架可编译”写成“原生端可用”。
