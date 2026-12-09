@@ -1,0 +1,11 @@
+<Page
+    x:Class="NFStudio.App.Pages.SharePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Share" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock Text="复制当前 Markdown；不联网。" Foreground="Gray" />
+        <Button x:Name="CopyButton" Content="Copy Markdown" Click="OnCopy" />
+        <TextBlock x:Name="StatusText" />
+    </StackPanel>
+</Page>

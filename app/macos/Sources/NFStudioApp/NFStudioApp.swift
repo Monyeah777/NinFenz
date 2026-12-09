@@ -216,6 +216,7 @@ struct ContentView: View {
                 Label("Validation", systemImage: "checkmark.seal").tag("Validation")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
                 Label("Commands", systemImage: "command").tag("Commands")
+                Label("Share", systemImage: "square.and.arrow.up").tag("Share")
                 Label("Backup", systemImage: "externaldrive").tag("Backup")
                 Label("Settings", systemImage: "gearshape").tag("Settings")
             }
@@ -237,6 +238,7 @@ struct ContentView: View {
             case "Validation": ValidationView()
             case "Export": ExportView()
             case "Commands": CommandPaletteView()
+            case "Share": ShareView()
             case "Backup": BackupView()
             case "Settings": SettingsView()
             default: ImportView()
@@ -501,6 +503,22 @@ struct CommandPaletteView: View {
         }
         .padding()
         .navigationTitle("Commands")
+    }
+}
+
+struct ShareView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let markdown = model.workbench?.markdown, !markdown.isEmpty {
+                ShareLink(item: markdown) { Label("Share Markdown", systemImage: "square.and.arrow.up") }
+            } else {
+                Text("先装配，再分享。").foregroundStyle(.secondary)
+            }
+            Text("系统分享面板；不联网。").foregroundStyle(.secondary)
+        }
+        .padding()
+        .navigationTitle("Share")
     }
 }
 

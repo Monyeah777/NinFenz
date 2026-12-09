@@ -42,6 +42,7 @@ public sealed partial class CommandPalettePage : Page
             "automate.ccos" => typeof(CcosPage),
             "review.review" => typeof(ReviewPage),
             "review.validation" => typeof(ValidationPage),
+            "share" => typeof(SharePage),
             "system.settings" => typeof(SettingsPage),
             _ => null
         };
