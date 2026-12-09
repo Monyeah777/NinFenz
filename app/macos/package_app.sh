@@ -27,5 +27,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>LSMinimumSystemVersion</key><string>14.0</string>
 </dict></plist>
 PLIST
+codesign --force --deep --sign - "$APP"
+codesign --verify --deep --strict "$APP"
 hdiutil create -volname "NF Studio" -srcfolder "$APP" -ov -format UDZO "$DMG"
 echo "$DMG"
