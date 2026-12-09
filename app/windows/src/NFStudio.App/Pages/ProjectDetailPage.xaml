@@ -7,6 +7,8 @@
         <TextBlock x:Name="TitleText" />
         <TextBlock x:Name="StatusText" />
         <TextBlock x:Name="PathText" Foreground="Gray" TextWrapping="Wrap" />
+        <TextBlock Text="Refs" FontWeight="Bold" />
+        <ListView x:Name="RefsList" Height="140" />
         <TextBlock Text="Assets" FontWeight="Bold" />
         <ListView x:Name="AssetList" Height="160" />
         <TextBlock Text="History" FontWeight="Bold" />

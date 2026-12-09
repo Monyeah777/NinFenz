@@ -308,6 +308,11 @@ struct ProjectDetailView: View {
                 Text(project.id).foregroundStyle(.secondary)
                 Text(project.status)
             }
+            Section("Refs") {
+                ForEach(Array(ProjectStore().refs(path: project.path).enumerated()), id: \.offset) { _, ref in
+                    Text(ref.slot + " · " + ref.id + " · " + ref.version)
+                }
+            }
             Section("Assets") {
                 ForEach(Array(ProjectStore().assets(path: project.path).enumerated()), id: \.offset) { _, asset in
                     Text(asset.name + " · \(asset.bytes) B")
