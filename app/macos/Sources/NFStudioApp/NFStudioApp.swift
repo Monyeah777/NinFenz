@@ -47,6 +47,7 @@ final class StudioModel: ObservableObject {
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
+    @Published var searchQuery = ""
 
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
@@ -76,6 +77,12 @@ final class StudioModel: ObservableObject {
 
     func refreshProjects() { projects = projectStore.list() }
     func refreshPacks() { packs = packStore.list() }
+    var searchResults: [String] {
+        let q = searchQuery.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return [] }
+        return projects.filter { $0.title.localizedCaseInsensitiveContains(q) || $0.id.localizedCaseInsensitiveContains(q) }.map { "project · " + $0.title + " · " + $0.id } +
+               packs.filter { $0.title.localizedCaseInsensitiveContains(q) || $0.id.localizedCaseInsensitiveContains(q) }.map { "pack · " + $0.title + " · " + $0.id }
+    }
 
     func createIade() {
         do {
@@ -197,6 +204,7 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $model.route) {
                 Label("Library", systemImage: "books.vertical").tag("Library")
+                Label("Search", systemImage: "magnifyingglass").tag("Search")
                 Label("Packs", systemImage: "shippingbox").tag("Packs")
                 Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
                 Label("IADE", systemImage: "signature").tag("IADE")
@@ -218,6 +226,7 @@ struct ContentView: View {
         } detail: {
             switch model.route {
             case "Library": LibraryView()
+            case "Search": SearchView()
             case "Packs": PacksView()
             case "Batch": BatchView()
             case "IADE": IadeView()
@@ -286,6 +295,21 @@ struct ProjectDetailView: View {
         } catch {
             message = error.localizedDescription
         }
+    }
+}
+
+struct SearchView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField("项目 / Pack", text: $model.searchQuery)
+            List(model.searchResults, id: \.self) { Text($0) }
+            Text(model.searchResults.count == 0 ? "输入关键词；本机搜索。" : "\(model.searchResults.count) 条结果")
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .navigationTitle("Search")
+        .onAppear { model.refreshProjects(); model.refreshPacks() }
     }
 }
 
