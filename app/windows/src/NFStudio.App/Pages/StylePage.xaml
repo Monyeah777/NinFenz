@@ -1,0 +1,12 @@
+<Page
+    x:Class="NFStudio.App.Pages.StylePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Style" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock Text="阅读字号（本机，不持久化）" />
+        <Slider x:Name="FontSlider" Minimum="12" Maximum="28" StepFrequency="1" Value="16" />
+        <Button Content="Apply" Click="OnApply" />
+        <TextBlock x:Name="StatusText" />
+    </StackPanel>
+</Page>

@@ -49,6 +49,7 @@ final class StudioModel: ObservableObject {
     @Published var packs: [PackSummary] = []
     @Published var searchQuery = ""
     @Published var perfMessage = ""
+    @Published var readerFontSize: Double = 16
 
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
@@ -503,6 +504,7 @@ struct ReaderView: View {
     var body: some View {
         ScrollView {
             Text(model.workbench?.markdown.isEmpty == false ? (model.workbench?.markdown ?? "") : "先导入并装配，再进入 Reader。")
+                .font(.system(size: model.readerFontSize))
                 .textSelection(.enabled)
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -617,6 +619,10 @@ struct SettingsView: View {
             Section("Settings") {
                 Text("版本：\(nfProductVersion)")
                 Text("核心：\(model.coreStatus)")
+                Slider(value: $model.readerFontSize, in: 12...28, step: 1) {
+                    Text("阅读字号")
+                }
+                Text("字号：\(Int(model.readerFontSize))")
                 Text("无账号、无遥测；数据在本机。").foregroundStyle(.secondary)
             }
         }
