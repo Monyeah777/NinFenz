@@ -55,6 +55,8 @@ Invoke(ByName("CCOS"), "nav CCOS");
 Console.WriteLine("ccosPage=" + (ByName("Build CCOS task") is not null));
 Invoke(ByName("IADE"), "nav IADE");
 Console.WriteLine("iadePage=" + (ByName("Create receipt") is not null));
+Invoke(ByName("Backup"), "nav Backup");
+Console.WriteLine("backupPage=" + (ById("StatusText") is not null));
 Invoke(ByName("Settings"), "nav Settings");
 Console.WriteLine("settingsVersion=" + Status("VersionText"));
 process.CloseMainWindow();

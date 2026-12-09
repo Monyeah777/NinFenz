@@ -34,6 +34,11 @@ File.WriteAllText(Path.Combine(packDir, "nf-pack.json"), """
 var crossHome = Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "iade", "cross");
 var crossReceipt = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(crossHome, "iade", "receipts", "r_cross-test.json")))!.AsObject();
 if (!new IadeReceiptService(crossHome).Verify(crossReceipt).Ok) return 20;
+var backupRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "backup-smoke-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(Path.Combine(backupRoot, "projects"));
+File.WriteAllText(Path.Combine(backupRoot, "projects", "a.txt"), "backup");
+var backupZip = new BackupService().Create(backupRoot);
+if (!File.Exists(backupZip)) return 25;
 var iadeHome = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "iade-smoke-" + Guid.NewGuid().ToString("N"));
 var iade = new IadeReceiptService(iadeHome);
 var receipt = iade.Create(new string('a', 64), "iade.export", "local");

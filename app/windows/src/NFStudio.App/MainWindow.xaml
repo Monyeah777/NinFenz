@@ -21,6 +21,7 @@
             <Button Content="IADE" HorizontalAlignment="Stretch" Click="OnIade" />
             <Button Content="Validate" HorizontalAlignment="Stretch" Click="OnValidate" />
             <Button Content="CCOS" HorizontalAlignment="Stretch" Click="OnCcos" />
+            <Button Content="Backup" HorizontalAlignment="Stretch" Click="OnBackup" />
             <Button Content="Settings" HorizontalAlignment="Stretch" Click="OnSettings" />
             <TextBlock x:Name="VersionText" Foreground="Gray" Margin="0,24,0,0" />
         </StackPanel>
