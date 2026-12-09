@@ -26,7 +26,14 @@
 | Android | 2037 tests / 0 failed / 4 skipped |
 | pytest | 1718 passed |
 
-## VS 工作负载
+## VS 工作负载（2026-12-09 已安装）
+
+- 已安装 Visual Studio Community 2022 + `Microsoft.VisualStudio.Workload.Universal`；
+- AppxPackage/PRI tasks 就位；
+- `MSBuild.exe app/windows/src/NFStudio.App/NFStudio.App.csproj -p:Configuration=Release -p:Platform=x64 -restore`：**成功**，产出 `NFStudio.App.dll`/`.exe`。
+- 启动 smoke 尝试未得到稳定窗口/进程证据；不写成“已运行”。
+
+## 旧 BuildTools 尝试
 
 - 按用户授权尝试 `setup.exe modify --add Microsoft.VisualStudio.Workload.Universal --passive`。
 - BuildTools 产品图不含该 workload：日志 `Cannot find package: Microsoft.VisualStudio.Workload.Universal in product graph`。

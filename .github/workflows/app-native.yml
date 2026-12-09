@@ -34,8 +34,9 @@ jobs:
         run: dotnet run --project app/windows/tests/CoreClientSmoke/CoreClientSmoke.csproj -c Release --nologo
       - name: dotnet route/core smoke
         run: dotnet run --project app/windows/tests/NFStudio.App.Core.Smoke/NFStudio.App.Core.Smoke.csproj -c Release --nologo
-      - name: dotnet build WinUI shell
-        run: dotnet build app/windows/NFStudio.sln -c Release --nologo
+      - uses: microsoft/setup-msbuild@v2
+      - name: msbuild WinUI shell
+        run: msbuild app/windows/NFStudio.sln -p:Configuration=Release -p:Platform=x64 -restore -nologo -v:minimal
 
   macos:
     name: macos-native
