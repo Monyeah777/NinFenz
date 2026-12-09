@@ -17,7 +17,8 @@
 |---|---|
 | `dotnet build app/windows/src/NFStudio.CoreClient` | **通过**（0 warning/0 error） |
 | `dotnet build app/windows/tests/...` | **通过** |
-| `dotnet test ...` | **未通过**：testhost x86 在当前 sandbox 报 Win32 Access Denied；测试程序集本身构建成功 |
+| `dotnet run CoreClientSmoke` + `nf_app_core.dll` | **通过**：`core-client-ffi: nf-app-core/1` |
+| `dotnet test ...` | **未通过**：testhost x86 在当前 sandbox 报 Win32 Access Denied；测试程序集本身构建成功，独立 smoke 已通过 |
 | `dotnet build app/windows/src/NFStudio.App` | **失败**：缺 Visual Studio/MSIX 的 `Microsoft.Build.Packaging.Pri.Tasks.dll`（需 VS Build Tools + Windows App SDK 打包目标） |
 | `swift test/build` | **未执行**：Windows 无 Swift/Xcode |
 | Desktop Compose reference | 60 tests / 0 failed |
