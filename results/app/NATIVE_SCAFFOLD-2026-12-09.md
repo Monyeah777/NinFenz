@@ -95,8 +95,9 @@
 
 - `app/macos/package_app.sh` 生成未签名 `.app` + `.dmg`；
 - CI run `48304349783`（head `1754257d6`）success；
-- artifact `nfstudio-macos-unsigned`：447,010 bytes；
-- 未签名、未公证；不含 Rust core dylib，不能称可分发安装包。
+- CI run `48305012308` 产物：`nfstudio-macos-unsigned`，237,448 bytes；
+- 打包脚本把 `libnf_app_core.dylib` 复制进 `Contents/MacOS`；
+- 未签名、未公证；未在 macOS 实机启动该 .app，不能称可分发安装包。
 
 ## 2× 规则
 
