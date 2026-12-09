@@ -67,6 +67,10 @@
     "C10": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
       "app/macos/Sources/NFStudioCore/Generated/Version.swift"
+    ],
+    "C5": [
+      "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
