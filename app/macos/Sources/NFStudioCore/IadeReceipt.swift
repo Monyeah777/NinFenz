@@ -36,7 +36,10 @@ public final class IadeSigningService {
     }
 
     public func publicKeyBase64() throws -> String {
-        try Self.publicDer(loadOrCreate().publicKey.rawRepresentation).base64EncodedString()
+        if let data = FileManager.default.contents(atPath: publicFile.path), Self.rawKey(data) != nil {
+            return data.base64EncodedString()
+        }
+        return try Self.publicDer(loadOrCreate().publicKey.rawRepresentation).base64EncodedString()
     }
 
     private static func rawKey(_ data: Data) -> Data? {
