@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T08:19:43.932063+00:00",
+  "generated_at": "2026-12-09T08:25:18.688251+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1981,6 +1981,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::autopilotAutoApprovesR2ButNotR3",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::registryIsDailyThirtyAndUnique",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/CcosService.swift",
             "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
             "app/tests/test_agent_benchmark.py::test_benchmark_meets_thresholds",
             "app/tests/test_agent_plan.py::test_read_step_allows",
@@ -2005,6 +2006,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::autopilotAutoApprovesR2ButNotR3",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::registryIsDailyThirtyAndUnique",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/CcosService.swift",
             "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
             "app/tests/test_agent_benchmark.py::test_benchmark_meets_thresholds",
             "app/tests/test_agent_plan.py::test_read_step_allows",
@@ -2029,6 +2031,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::autopilotAutoApprovesR2ButNotR3",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentToolsTest.kt::registryIsDailyThirtyAndUnique",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/CcosService.swift",
             "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
             "app/tests/test_agent_benchmark.py::test_benchmark_meets_thresholds",
             "app/tests/test_agent_plan.py::test_read_step_allows",

@@ -79,6 +79,7 @@
     ],
     "D1": [
       "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
+      "app/macos/Sources/NFStudioCore/CcosService.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ],
     "C3": [
