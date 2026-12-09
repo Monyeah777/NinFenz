@@ -25,6 +25,8 @@ jobs:
           dotnet-version: '8.0.x'
       - name: dotnet test CoreClient
         run: dotnet test app/windows/tests/NFStudio.CoreClient.Tests/NFStudio.CoreClient.Tests.csproj -c Release --nologo
+      - name: dotnet CoreClient smoke
+        run: dotnet run --project app/windows/tests/CoreClientSmoke/CoreClientSmoke.csproj -c Release --nologo
       - name: dotnet build WinUI shell
         run: dotnet build app/windows/NFStudio.sln -c Release --nologo
 
