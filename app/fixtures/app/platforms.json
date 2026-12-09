@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T12:24:31.715009+00:00",
+  "generated_at": "2026-12-09T12:28:34.156750+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -354,8 +354,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::putTextComputesDigestAndStoresBlob",
@@ -365,13 +365,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssetTest.kt::insertImageAssetBlockKeepsImageTypeAndAlt",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/KnowledgeGraphTest.kt::linksDraftsToAssetsProjectsAndTags",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::bulkFavoriteAddsTagToSelectedAssets",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::favoriteFilterHidesUnstarredAssets"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::favoriteFilterHidesUnstarredAssets",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/AssetStore.cs",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::putTextComputesDigestAndStoresBlob",
@@ -381,13 +385,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssetTest.kt::insertImageAssetBlockKeepsImageTypeAndAlt",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/KnowledgeGraphTest.kt::linksDraftsToAssetsProjectsAndTags",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::bulkFavoriteAddsTagToSelectedAssets",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::favoriteFilterHidesUnstarredAssets"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::favoriteFilterHidesUnstarredAssets",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/AssetStore.cs",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssetStoreTest.kt::putTextComputesDigestAndStoresBlob",
@@ -397,7 +405,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorAssetTest.kt::insertImageAssetBlockKeepsImageTypeAndAlt",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/KnowledgeGraphTest.kt::linksDraftsToAssetsProjectsAndTags",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::bulkFavoriteAddsTagToSelectedAssets",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::favoriteFilterHidesUnstarredAssets"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssetPaneTagsTest.kt::favoriteFilterHidesUnstarredAssets",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/AssetStore.cs",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         }
       },

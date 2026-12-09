@@ -101,6 +101,10 @@
     "B10": [
       "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
       "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs"
+    ],
+    "A6": [
+      "app/windows/src/NFStudio.App.Core/AssetStore.cs",
+      "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
     ]
   },
   "macos": {
@@ -196,6 +200,10 @@
     "B10": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
       "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
+    ],
+    "A6": [
+      "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
