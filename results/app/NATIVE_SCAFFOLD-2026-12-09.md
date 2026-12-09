@@ -112,9 +112,10 @@
 
 - `app/macos/package_app.sh` 生成未签名 `.app` + `.dmg`；
 - CI run `48304349783`（head `1754257d6`）success；
-- CI run `48305012308` 产物：`nfstudio-macos-unsigned`，237,448 bytes；
+- CI run `48311740605` 产物：`nfstudio-macos-unsigned`，248,410 bytes；
 - 打包脚本把 `libnf_app_core.dylib` 复制进 `Contents/MacOS`；
-- 未签名、未公证；未在 macOS 实机启动该 .app，不能称可分发安装包。
+- ad-hoc `codesign -s -` 并 `codesign --verify` 通过；
+- 未 Developer ID 签名、未公证、未在 macOS 实机启动该 .app，不能称可分发安装包。
 
 ## 2× 规则
 
