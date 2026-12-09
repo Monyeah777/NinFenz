@@ -1,0 +1,12 @@
+<Page
+    x:Class="NFStudio.App.Pages.ImportPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Import" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Name="PathBox" Header="本地文件路径" PlaceholderText="D:\docs\input.md" />
+        <Button Content="Import" Click="OnImport" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBlock Text="P0 先支持路径输入；文件选择器在 P1 接。" Foreground="Gray" />
+    </StackPanel>
+</Page>

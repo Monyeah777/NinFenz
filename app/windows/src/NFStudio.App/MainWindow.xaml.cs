@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using NFStudio.App.Pages;
 
 namespace NFStudio.App;
 
@@ -8,6 +9,10 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         VersionText.Text = BuildInfo.Display;
-        RouteText.Text = "Home · " + NFStudio.App.Core.StudioRoutes.Home.Title;
+        ContentFrame.Navigate(typeof(ImportPage));
     }
+
+    private void OnImport(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ImportPage));
+    private void OnEditor(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EditorPage));
+    private void OnExport(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ExportPage));
 }

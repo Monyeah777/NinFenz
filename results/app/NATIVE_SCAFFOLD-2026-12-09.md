@@ -20,7 +20,7 @@
 | `dotnet run CoreClientSmoke` + `nf_app_core.dll` | **通过**：`core-client-ffi: nf-app-core/1 capability-list=ok` |
 | `dotnet run App.Core.Smoke` + `nf_app_core.dll` | **通过**：`studio-p0-smoke: import→assemble→export ok` |
 | `dotnet test ...` | **未通过**：testhost x86 在当前 sandbox 报 Win32 Access Denied；测试程序集本身构建成功，独立 smoke 已通过 |
-| `dotnet build app/windows/src/NFStudio.App` | **XAML/程序集编译通过**，随后 Appx 打包目标失败：缺 `Microsoft.Build.Packaging.Pri.Tasks.dll`/`Microsoft.Build.AppxPackage.dll`（需 VS AppxPackage 目标）；已产出 `NFStudio.App.dll`/`.exe`，不能称可运行 |
+| `dotnet build app/windows/src/NFStudio.App` | **XAML/程序集编译通过**，随后 Appx 打包目标失败：缺 `Microsoft.Build.Packaging.Pri.Tasks.dll`/`Microsoft.Build.AppxPackage.dll`（需 VS AppxPackage 目标）；已产出 `NFStudio.App.dll`/`.exe` 与 Import/Editor/Export 页面 XBF，不能称可运行 |
 | `swift test/build` | **未执行**：Windows 无 Swift/Xcode |
 | Desktop Compose reference | 60 tests / 0 failed |
 | Android | 2037 tests / 0 failed / 4 skipped |
