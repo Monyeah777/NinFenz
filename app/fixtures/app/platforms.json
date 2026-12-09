@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T12:28:34.156750+00:00",
+  "generated_at": "2026-12-09T12:33:40.908219+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2227,7 +2227,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -2238,12 +2238,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ZeroCopyAssessmentTest.kt::tenThousandBlocksRoundTripCostIsMeasured",
             "app/android/app/src/test/java/dev/ninfenz/mobile/performance/PerformanceBudgetTest.kt::parsesTenThousandBlocksUnderBudget",
             "app/tests/test_bench_replace.py::test_replace_latency_stays_well_under_budget",
-            "app/tests/test_coverage_wave1.py::test_budget_fail_and_warn"
+            "app/tests/test_coverage_wave1.py::test_budget_fail_and_warn",
+            "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -2254,12 +2255,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ZeroCopyAssessmentTest.kt::tenThousandBlocksRoundTripCostIsMeasured",
             "app/android/app/src/test/java/dev/ninfenz/mobile/performance/PerformanceBudgetTest.kt::parsesTenThousandBlocksUnderBudget",
             "app/tests/test_bench_replace.py::test_replace_latency_stays_well_under_budget",
-            "app/tests/test_coverage_wave1.py::test_budget_fail_and_warn"
+            "app/tests/test_coverage_wave1.py::test_budget_fail_and_warn",
+            "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -2270,7 +2272,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ZeroCopyAssessmentTest.kt::tenThousandBlocksRoundTripCostIsMeasured",
             "app/android/app/src/test/java/dev/ninfenz/mobile/performance/PerformanceBudgetTest.kt::parsesTenThousandBlocksUnderBudget",
             "app/tests/test_bench_replace.py::test_replace_latency_stays_well_under_budget",
-            "app/tests/test_coverage_wave1.py::test_budget_fail_and_warn"
+            "app/tests/test_coverage_wave1.py::test_budget_fail_and_warn",
+            "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml"
           ]
         }
       },

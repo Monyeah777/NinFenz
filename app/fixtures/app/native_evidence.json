@@ -105,6 +105,9 @@
     "A6": [
       "app/windows/src/NFStudio.App.Core/AssetStore.cs",
       "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
+    ],
+    "D3": [
+      "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml"
     ]
   },
   "macos": {
