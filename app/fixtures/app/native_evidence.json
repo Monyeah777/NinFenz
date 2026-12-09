@@ -80,6 +80,10 @@
     "C3": [
       "app/macos/Sources/NFStudioCore/PackStore.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B5": [
+      "app/macos/Sources/NFStudioCore/BatchService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
