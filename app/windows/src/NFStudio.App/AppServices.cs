@@ -8,6 +8,7 @@ public static class AppServices
     public static ProductionWorkbench? Workbench { get; private set; }
     public static ProjectEditor? ProjectEditor { get; private set; }
     public static PackInstaller? PackInstaller { get; private set; }
+    public static IadeReceiptService? Iade { get; private set; }
     public static string? Error { get; private set; }
 
     public static bool Ensure()
@@ -26,6 +27,7 @@ public static class AppServices
             Workbench = new ProductionWorkbench(new ProductionService(client));
             ProjectEditor = new ProjectEditor(client);
             PackInstaller = new PackInstaller(client);
+            Iade = new IadeReceiptService(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
             Error = null;
             return true;
         }

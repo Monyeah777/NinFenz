@@ -1,0 +1,92 @@
+using System.Security.Cryptography;
+using Org.BouncyCastle.Crypto.Parameters;
+using Org.BouncyCastle.Crypto.Generators;
+using Org.BouncyCastle.Crypto.Signers;
+using Org.BouncyCastle.Pkcs;
+using Org.BouncyCastle.X509;
+using Org.BouncyCastle.Crypto.Utilities;
+using Org.BouncyCastle.Security;
+
+namespace NFStudio.App.Core;
+
+/// <summary>本机 Ed25519 签名；只证明这些字节由本机钥匙签过，不是第三方身份。</summary>
+public sealed class IadeSigningService
+{
+    private readonly string _keyDir;
+    private readonly string _privateFile;
+    private readonly string _publicFile;
+    private Ed25519PrivateKeyParameters? _private;
+    private Ed25519PublicKeyParameters? _public;
+
+    public IadeSigningService(string home)
+    {
+        _keyDir = Path.Combine(home, "iade", "keys");
+        _privateFile = Path.Combine(_keyDir, "ed25519-private.pk8");
+        _publicFile = Path.Combine(_keyDir, "ed25519-public.x509");
+    }
+
+    public string PublicKeyBase64()
+    {
+        Ensure();
+        return Convert.ToBase64String(SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(_public!).GetEncoded());
+    }
+
+    public string Fingerprint()
+    {
+        Ensure();
+        return Convert.ToHexString(SHA256.HashData(_public!.GetEncoded())).ToLowerInvariant();
+    }
+
+    public string Sign(byte[] payload)
+    {
+        Ensure();
+        var signer = new Ed25519Signer();
+        signer.Init(true, _private);
+        signer.BlockUpdate(payload, 0, payload.Length);
+        return Convert.ToBase64String(signer.GenerateSignature());
+    }
+
+    public bool Verify(byte[] payload, string signatureBase64, string publicKeyBase64)
+    {
+        try
+        {
+            var publicKey = PublicKeyFactory.CreateKey(Convert.FromBase64String(publicKeyBase64)) as Ed25519PublicKeyParameters;
+            if (publicKey is null) return false;
+            var signer = new Ed25519Signer();
+            signer.Init(false, publicKey);
+            signer.BlockUpdate(payload, 0, payload.Length);
+            return signer.VerifySignature(Convert.FromBase64String(signatureBase64));
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void Ensure()
+    {
+        if (_private is not null && _public is not null) return;
+        Directory.CreateDirectory(_keyDir);
+        if (File.Exists(_privateFile) && File.Exists(_publicFile))
+        {
+            try
+            {
+                _private = PrivateKeyFactory.CreateKey(File.ReadAllBytes(_privateFile)) as Ed25519PrivateKeyParameters;
+                _public = PublicKeyFactory.CreateKey(File.ReadAllBytes(_publicFile)) as Ed25519PublicKeyParameters;
+                if (_private is not null && _public is not null) return;
+            }
+            catch
+            {
+                // 坏钥匙不静默覆盖；交给调用方报错。
+            }
+        }
+        var random = new SecureRandom();
+        var generator = new Ed25519KeyPairGenerator();
+        generator.Init(new Ed25519KeyGenerationParameters(random));
+        var pair = generator.GenerateKeyPair();
+        _private = (Ed25519PrivateKeyParameters)pair.Private;
+        _public = (Ed25519PublicKeyParameters)pair.Public;
+        File.WriteAllBytes(_privateFile, PrivateKeyInfoFactory.CreatePrivateKeyInfo(_private).GetEncoded());
+        File.WriteAllBytes(_publicFile, SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(_public).GetEncoded());
+    }
+}

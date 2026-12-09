@@ -31,6 +31,14 @@ Directory.CreateDirectory(packDir);
 File.WriteAllText(Path.Combine(packDir, "nf-pack.json"), """
 {"id":"demo-pack","version":"1.0.0","title":"Demo"}
 """);
+var iadeHome = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "iade-smoke-" + Guid.NewGuid().ToString("N"));
+var iade = new IadeReceiptService(iadeHome);
+var receipt = iade.Create(new string('a', 64), "iade.export", "local");
+if (!receipt.Ok) return 17;
+var receiptObject = (System.Text.Json.Nodes.JsonObject)receipt.Result!;
+if (!iade.Verify(receiptObject).Ok) return 18;
+receiptObject["actor"] = "other";
+if (iade.Verify(receiptObject).Ok) return 19;
 var packs = new PackStore(packRoot).List();
 if (packs.Count != 1 || packs[0].Id != "demo-pack") return 10;
 
