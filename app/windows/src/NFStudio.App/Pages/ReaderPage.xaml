@@ -1,0 +1,10 @@
+<Page
+    x:Class="NFStudio.App.Pages.ReaderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Padding="24">
+        <ScrollViewer>
+            <TextBlock x:Name="BodyText" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="16" />
+        </ScrollViewer>
+    </Grid>
+</Page>

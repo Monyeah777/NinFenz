@@ -33,6 +33,7 @@ public sealed partial class CommandPalettePage : Page
             "library.home" => typeof(LibraryPage),
             "capture.import" => typeof(ImportPage),
             "author.editor" => typeof(EditorPage),
+            "author.reader" => typeof(ReaderPage),
             "assemble.export" => typeof(ExportPage),
             "packs.center" => typeof(PackPage),
             "automate.batch" => typeof(BatchPage),

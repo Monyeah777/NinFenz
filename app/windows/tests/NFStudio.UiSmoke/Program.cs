@@ -41,6 +41,8 @@ Invoke(ById("BuildButton"), "BuildButton");
 Console.WriteLine("buildStatus=" + Status("StatusText"));
 var outDir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "ui-export-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(outDir);
+Invoke(ByName("Reader"), "nav Reader");
+Console.WriteLine("readerHasBody=" + ((ById("BodyText")?.Current.Name ?? "").Length > 0));
 Invoke(ByName("Export"), "nav Export");
 var outBox = ById("OutDirBox") ?? throw new InvalidOperationException("OutDirBox missing");
 ((ValuePattern)outBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(outDir);
