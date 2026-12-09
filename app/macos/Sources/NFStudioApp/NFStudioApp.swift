@@ -25,10 +25,12 @@ final class StudioModel: ObservableObject {
     @Published var format = "md"
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
+    @Published var packs: [PackSummary] = []
 
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
     private let projectStore = ProjectStore()
+    private let packStore = PackStore()
 
     init() {
         let path = ProcessInfo.processInfo.environment["NF_CORE_DLL"] ?? "nf_app_core.dylib"
@@ -45,6 +47,7 @@ final class StudioModel: ObservableObject {
     }
 
     func refreshProjects() { projects = projectStore.list() }
+    func refreshPacks() { packs = packStore.list() }
 
     func importFile() {
         guard let workbench else { error = coreStatus; return }
@@ -83,6 +86,7 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $model.route) {
                 Label("Library", systemImage: "books.vertical").tag("Library")
+                Label("Packs", systemImage: "shippingbox").tag("Packs")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
@@ -92,6 +96,7 @@ struct ContentView: View {
         } detail: {
             switch model.route {
             case "Library": LibraryView()
+            case "Packs": PacksView()
             case "Editor": EditorView()
             case "Export": ExportView()
             case "Settings": SettingsView()
@@ -151,6 +156,21 @@ struct ProjectDetailView: View {
         } catch {
             message = error.localizedDescription
         }
+    }
+}
+
+struct PacksView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        List(model.packs) { pack in
+            VStack(alignment: .leading) {
+                Text(pack.title).font(.headline)
+                Text(pack.version + " · " + pack.id).foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("Packs")
+        .onAppear { model.refreshPacks() }
     }
 }
 
