@@ -64,6 +64,12 @@
 - macOS CI run `48246770753`（head `fbb6364a`）：`macos-native` success，含 SwiftUI app 构建；
 - 未在 macOS 实机启动窗口，只证明编译/测试。
 
+## MSIX
+
+- `app/scripts/package_winui_msix.py` 用 MakeAppx 打未签名包；
+- 实测 `NFStudio-0.4.0.msix`，10,948,175 bytes；
+- 未签名、未安装验证；只证明可打包。
+
 ## 结论
 
 Phase 0 的版本/矩阵/ADR/骨架已落地；**原生空壳尚未在本机完成可运行验证**。下一步先补 VS Build Tools/MSIX 目标与 macOS Xcode 环境，再接 P0 竖切。不得把“骨架可编译”写成“原生端可用”。
