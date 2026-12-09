@@ -23,19 +23,36 @@ public final class IadeSigningService {
         if let privateKey { return privateKey }
         try FileManager.default.createDirectory(at: keyDir, withIntermediateDirectories: true)
         if let data = FileManager.default.contents(atPath: privateFile.path),
-           let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: data) {
+           let seed = Self.rawKey(data),
+           let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: seed) {
             privateKey = key
             return key
         }
         let key = Curve25519.Signing.PrivateKey()
-        try key.rawRepresentation.write(to: privateFile, options: .atomic)
-        try key.publicKey.rawRepresentation.write(to: publicFile, options: .atomic)
+        try Self.privateDer(key.rawRepresentation).write(to: privateFile, options: .atomic)
+        try Self.publicDer(key.publicKey.rawRepresentation).write(to: publicFile, options: .atomic)
         privateKey = key
         return key
     }
 
     public func publicKeyBase64() throws -> String {
-        try loadOrCreate().publicKey.rawRepresentation.base64EncodedString()
+        try Self.publicDer(loadOrCreate().publicKey.rawRepresentation).base64EncodedString()
+    }
+
+    private static func rawKey(_ data: Data) -> Data? {
+        let bytes = [UInt8](data)
+        if bytes.count == 32 { return data }
+        if bytes.count == 48 { return Data(bytes.suffix(32)) }
+        if bytes.count == 44 { return Data(bytes.suffix(32)) }
+        return nil
+    }
+
+    private static func privateDer(_ raw: Data) -> Data {
+        Data([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20]) + raw
+    }
+
+    private static func publicDer(_ raw: Data) -> Data {
+        Data([0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00]) + raw
     }
 
     public func sign(_ payload: Data) throws -> String {
