@@ -108,6 +108,12 @@
 - 测试证书已清理，未安装。
 - 不把自签名包写成可分发。
 
+## DMG 启动 smoke
+
+- run `48312559913`（head `f4497b150`）macos-native success；
+- 挂载 DMG、`open` 其中 `.app`、5 秒后 `pgrep NFStudioApp` 成功（PID 3404）；
+- ad-hoc 签名；未公证、未窗口交互验证。
+
 ## macOS 产物
 
 - `app/macos/package_app.sh` 生成未签名 `.app` + `.dmg`；
