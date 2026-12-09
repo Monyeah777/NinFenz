@@ -46,6 +46,9 @@
     "D1": [
       "app/windows/src/NFStudio.App.Core/CcosService.cs",
       "app/windows/src/NFStudio.App/Pages/CcosPage.xaml"
+    ],
+    "C4": [
+      "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml"
     ]
   },
   "macos": {
