@@ -10,6 +10,25 @@ public sealed partial class ImportPage : Page
         InitializeComponent();
     }
 
+    private void OnDragOver(object sender, DragEventArgs e)
+    {
+        e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Copy;
+    }
+
+    private async void OnDrop(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.StorageItems)) return;
+        var items = await e.DataView.GetStorageItemsAsync();
+        var file = items.OfType<Windows.Storage.StorageFile>().FirstOrDefault();
+        if (file is null) return;
+        PathBox.Text = file.Path;
+        if (AppServices.Ensure())
+        {
+            var ok = AppServices.Workbench!.Import(file.Path);
+            StatusText.Text = ok ? AppServices.Workbench.Message : AppServices.Workbench.Error;
+        }
+    }
+
     private async void OnBrowse(object sender, RoutedEventArgs e)
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
