@@ -17,7 +17,9 @@ if (File.Exists(library))
     using var client = CoreClient.Load(Path.GetFullPath(library));
     var abi = client.AbiVersion();
     if (string.IsNullOrWhiteSpace(abi)) return 3;
-    Console.WriteLine("core-client-ffi: " + abi);
+    var caps = client.Call("capability-list", new System.Text.Json.Nodes.JsonObject());
+    if (!caps.Ok) return 4;
+    Console.WriteLine("core-client-ffi: " + abi + " capability-list=ok");
 }
 
 Console.WriteLine("core-client-smoke: ok");
