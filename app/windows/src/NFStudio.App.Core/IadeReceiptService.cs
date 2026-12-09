@@ -34,7 +34,7 @@ public sealed class IadeReceiptService
             ["created_at"] = DateTimeOffset.UtcNow.ToString("O"),
             ["payload_digest"] = payloadDigest
         };
-        var signature = _signing.Sign(Encoding.UTF8.GetBytes(payload.ToJsonString()));
+        var signature = _signing.Sign(Encoding.UTF8.GetBytes(SigningText(payload)));
         var receipt = (JsonObject)payload.DeepClone();
         receipt["signature"] = signature;
         Directory.CreateDirectory(_dir);
@@ -43,6 +43,15 @@ public sealed class IadeReceiptService
         File.WriteAllText(path, receipt.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         return new CoreResponse(true, 0, receipt, null);
     }
+
+    private static string SigningText(JsonObject receipt) => string.Join("\n",
+        receipt["schema"]?.GetValue<string>() ?? "",
+        receipt["id"]?.GetValue<string>() ?? "",
+        receipt["subject_digest"]?.GetValue<string>() ?? "",
+        receipt["operation"]?.GetValue<string>() ?? "",
+        receipt["actor"]?.GetValue<string>() ?? "",
+        receipt["created_at"]?.GetValue<string>() ?? "",
+        receipt["payload_digest"]?.GetValue<string>() ?? "");
 
     public CoreResponse Verify(JsonObject receipt)
     {
@@ -59,7 +68,7 @@ public sealed class IadeReceiptService
             Encoding.UTF8.GetBytes(subject + "\n" + operation + "\n" + actor))).ToLowerInvariant();
         if (expected != actual)
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "payload_digest 不匹配", "回执被改", 2));
-        var ok = _signing.Verify(Encoding.UTF8.GetBytes(payload.ToJsonString()), signature, _signing.PublicKeyBase64());
+        var ok = _signing.Verify(Encoding.UTF8.GetBytes(SigningText(payload)), signature, _signing.PublicKeyBase64());
         return ok
             ? new CoreResponse(true, 0, new JsonObject { ["verified"] = true }, null)
             : new CoreResponse(false, 2, null, new CoreError("NF-E-003", "签名不匹配", "回执被改", 2));

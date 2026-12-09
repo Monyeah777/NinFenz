@@ -78,8 +78,7 @@ public final class IadeReceiptService {
             "created_at": ISO8601DateFormatter().string(from: Date()),
             "payload_digest": sha256Hex((subjectDigest + "\n" + operation + "\n" + actor).data(using: .utf8)!)
         ]
-        let payloadData = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
-        let signature = try signing.sign(payloadData)
+        let signature = try signing.sign(Data(signingText(payload).utf8))
         var receipt = payload
         receipt["signature"] = signature
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -100,8 +99,13 @@ public final class IadeReceiptService {
         guard expected == actual else { return false }
         var payload = receipt
         payload.removeValue(forKey: "signature")
-        let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
-        return signing.verify(payload: data, signatureBase64: signature, publicKeyBase64: try signing.publicKeyBase64())
+        return signing.verify(payload: Data(signingText(payload).utf8), signatureBase64: signature, publicKeyBase64: try signing.publicKeyBase64())
+    }
+
+    private func signingText(_ receipt: [String: Any]) -> String {
+        ["schema", "id", "subject_digest", "operation", "actor", "created_at", "payload_digest"]
+            .map { receipt[$0] as? String ?? "" }
+            .joined(separator: "\n")
     }
 
     private func sha256Hex(_ data: Data) -> String {

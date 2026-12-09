@@ -38,7 +38,7 @@ class IadeReceiptService(
             put("created_at", Instant.now().toString())
             put("payload_digest", sha256("$subjectDigest\n$operation\n$actor".toByteArray(Charsets.UTF_8)))
         }
-        val signature = signing.sign(payload.toString().toByteArray(Charsets.UTF_8))
+        val signature = signing.sign(signingText(payload).toByteArray(Charsets.UTF_8))
         val receipt = buildJsonObject {
             for ((k, v) in payload) put(k, v)
             put("signature", signature)
@@ -59,8 +59,12 @@ class IadeReceiptService(
                 payload["actor"]!!.jsonPrimitive.content).toByteArray(Charsets.UTF_8)
         )
         if (expected != actual) return false
-        return signing.verify(payload.toString().toByteArray(Charsets.UTF_8), signature, signing.publicKeyBase64())
+        return signing.verify(signingText(payload).toByteArray(Charsets.UTF_8), signature, signing.publicKeyBase64())
     }
+
+    private fun signingText(receipt: JsonObject): String =
+        listOf("schema", "id", "subject_digest", "operation", "actor", "created_at", "payload_digest")
+            .joinToString("\n") { receipt[it]?.jsonPrimitive?.content ?: "" }
 
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
