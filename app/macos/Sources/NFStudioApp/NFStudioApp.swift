@@ -23,6 +23,9 @@ final class StudioModel: ObservableObject {
     @Published var error = ""
     @Published var outDir = ""
     @Published var format = "md"
+    @Published var batchIn = ""
+    @Published var batchOut = ""
+    @Published var batchMessage = ""
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
@@ -48,6 +51,24 @@ final class StudioModel: ObservableObject {
 
     func refreshProjects() { projects = projectStore.list() }
     func refreshPacks() { packs = packStore.list() }
+
+    func runBatch() {
+        guard let workbench else { batchMessage = coreStatus; return }
+        let service = ProductionService(client: workbenchService(workbench))
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: batchIn))?.sorted().compactMap { name -> String? in
+            let ext = URL(fileURLWithPath: name).pathExtension.lowercased()
+            guard ["md", "txt", "json"].contains(ext) else { return nil }
+            return URL(fileURLWithPath: batchIn).appendingPathComponent(name).path
+        } ?? []
+        let results = BatchService(service: service).run(files: files, outDir: batchOut)
+        batchMessage = "\(results.filter(\.ok).count)/\(results.count) ok；输出 \(batchOut)"
+    }
+
+    private func workbenchService(_ workbench: ProductionWorkbench) -> CoreClient {
+        // ProductionWorkbench 不暴露 client；Batch 用独立 client 读取同一 core。
+        let path = ProcessInfo.processInfo.environment["NF_CORE_DLL"] ?? "nf_app_core.dylib"
+        return try! CoreClient(libraryPath: path)
+    }
 
     func importFile() {
         guard let workbench else { error = coreStatus; return }
@@ -87,6 +108,7 @@ struct ContentView: View {
             List(selection: $model.route) {
                 Label("Library", systemImage: "books.vertical").tag("Library")
                 Label("Packs", systemImage: "shippingbox").tag("Packs")
+                Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
@@ -97,6 +119,7 @@ struct ContentView: View {
             switch model.route {
             case "Library": LibraryView()
             case "Packs": PacksView()
+            case "Batch": BatchView()
             case "Editor": EditorView()
             case "Export": ExportView()
             case "Settings": SettingsView()
@@ -171,6 +194,22 @@ struct PacksView: View {
         .padding()
         .navigationTitle("Packs")
         .onAppear { model.refreshPacks() }
+    }
+}
+
+struct BatchView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Batch") {
+                TextField("输入文件夹", text: $model.batchIn)
+                TextField("输出文件夹", text: $model.batchOut)
+                Button("Run") { model.runBatch() }
+                if !model.batchMessage.isEmpty { Text(model.batchMessage) }
+            }
+        }
+        .padding()
+        .navigationTitle("Batch")
     }
 }
 
