@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T07:07:16.440958+00:00",
+  "generated_at": "2026-12-09T07:11:42.656760+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1470,13 +1470,15 @@
         "MVP": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TemplateCandidateStoreTest.kt::changedContentBecomesNewRevisionAndKeepsHistory",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/PackStore.swift",
             "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
             "app/windows/src/NFStudio.App.Core/PackInstaller.cs",
             "app/windows/src/NFStudio.App.Core/PackStore.cs",
@@ -1486,13 +1488,15 @@
         "V1": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TemplateCandidateStoreTest.kt::changedContentBecomesNewRevisionAndKeepsHistory",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/PackStore.swift",
             "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
             "app/windows/src/NFStudio.App.Core/PackInstaller.cs",
             "app/windows/src/NFStudio.App.Core/PackStore.cs",
@@ -1502,13 +1506,15 @@
         "V2": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TemplateCandidateStoreTest.kt::changedContentBecomesNewRevisionAndKeepsHistory",
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/PackStore.swift",
             "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
             "app/windows/src/NFStudio.App.Core/PackInstaller.cs",
             "app/windows/src/NFStudio.App.Core/PackStore.cs",

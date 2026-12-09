@@ -76,6 +76,10 @@
     "D1": [
       "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C3": [
+      "app/macos/Sources/NFStudioCore/PackStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
