@@ -45,6 +45,8 @@ var outBox = ById("OutDirBox") ?? throw new InvalidOperationException("OutDirBox
 Invoke(ById("ExportButton"), "ExportButton");
 Console.WriteLine("exportStatus=" + Status("StatusText"));
 if (!Directory.EnumerateFiles(outDir, "*.md", SearchOption.AllDirectories).Any()) { process.Kill(); return 3; }
+Invoke(ByName("IADE"), "nav IADE");
+Console.WriteLine("iadePage=" + (ByName("Create receipt") is not null));
 Invoke(ByName("Settings"), "nav Settings");
 Console.WriteLine("settingsVersion=" + Status("VersionText"));
 process.CloseMainWindow();
