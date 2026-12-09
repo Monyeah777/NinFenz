@@ -16,6 +16,14 @@ if (workspace.Tabs.Count != 2 || workspace.Current.Id != "author.editor") return
 var commands = workspace.Commands("export");
 if (commands.Count == 0 || commands.All(r => r.Id != "assemble.export")) return 6;
 
+var projectRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "projects-smoke");
+Directory.CreateDirectory(projectRoot);
+File.WriteAllText(Path.Combine(projectRoot, "p1.nfproject.json"), """
+{"id":"p-smoke","title":"Smoke","status":"authored"}
+""");
+var projects = new ProjectStore(projectRoot).List();
+if (projects.Count != 1 || projects[0].Id != "p-smoke") return 7;
+
 var library = Environment.GetEnvironmentVariable("NF_CORE_DLL");
 if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
 {
