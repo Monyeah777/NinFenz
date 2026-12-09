@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""生成/校验三端能力矩阵（nf-app-platforms/1）。
+
+当前基线只根据仓库已有 evidence/测试标 partial；没有平台原生工程时标 none。
+不使用 unknown；full 必须有 evidence。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FEATURES = ROOT / "app/fixtures/app/features.json"
+OUT = ROOT / "app/fixtures/app/platforms.json"
+DOC = ROOT / "app/docs/PLATFORM_MATRIX.md"
+SCHEMA = "nf-app-platforms/1"
+LEVELS = ("MVP", "V1", "V2")
+
+
+def has_android(module: dict) -> bool:
+    for level in module.get("levels", {}).values():
+        for path in level.get("tests", []) + level.get("evidence", []):
+            if "/android/" in path or path.startswith("app/android/"):
+                return True
+    return False
+
+
+def evidence(module: dict) -> list[str]:
+    seen: list[str] = []
+    for level in module.get("levels", {}).values():
+        for path in level.get("evidence", []) + level.get("tests", []):
+            if isinstance(path, str) and path not in seen:
+                seen.append(path)
+    return sorted(seen)
+
+
+def build() -> dict:
+    source = json.loads(FEATURES.read_text(encoding="utf-8"))
+    modules = []
+    for m in source["modules"]:
+        current_android = "partial" if has_android(m) else "none"
+        evidence_paths = evidence(m)
+        levels = {}
+        for name in LEVELS:
+            levels[name] = {
+                "android": current_android,
+                "windows": "none",
+                "macos": "none",
+                "cli": "none",
+                "evidence": evidence_paths if current_android != "none" else [],
+            }
+        modules.append({
+            "id": m["id"],
+            "levels": levels,
+            "target": {
+                "android": "full" if current_android != "none" else "partial",
+                "windows": "full",
+                "macos": "full",
+                "cli": "partial",
+            },
+        })
+    modules.sort(key=lambda m: (m["id"][0], int(m["id"][1:])))
+    return {
+        "schema": SCHEMA,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source": "app/fixtures/app/features.json",
+        "modules": modules,
+    }
+
+
+def score(doc: dict, platform: str) -> float:
+    value = 0.0
+    weights = {"MVP": 1, "V1": 2, "V2": 4}
+    for m in doc["modules"]:
+        for level, weight in weights.items():
+            status = m["levels"][level][platform]
+            if status == "full":
+                value += weight
+            elif status == "partial":
+                value += weight * 0.5
+    return value
+
+
+def render_doc(doc: dict) -> str:
+    lines = [
+        "# NF 三端能力矩阵（生成物）",
+        "",
+        "> 真源：`app/fixtures/app/platforms.json`；生成器：`app/scripts/app_platforms.py`。不要手改。",
+        "> 当前基线：`partial` 表示有 Android evidence/测试但未做平台验收；`none` 表示无实现；`full` 必须带 evidence。",
+        "",
+        "| 模块 | MVP | V1 | V2 | 目标 |",
+        "|---|---|---|---|---|",
+    ]
+    for m in doc["modules"]:
+        def cell(level: str) -> str:
+            row = m["levels"][level]
+            return f"Android {row['android']} / Win {row['windows']} / Mac {row['macos']}"
+        t = m["target"]
+        lines.append(f"| {m['id']} | {cell('MVP')} | {cell('V1')} | {cell('V2')} | Win {t['windows']} / Mac {t['macos']} / Android {t['android']} |")
+    lines += [
+        "",
+        "## 分数",
+        "",
+        f"- Android: `{score(doc, 'android'):.1f}`",
+        f"- Windows: `{score(doc, 'windows'):.1f}`",
+        f"- macOS: `{score(doc, 'macos'):.1f}`",
+        "",
+        "验收要求：`windows >= 2 * android` 且 `macos >= 2 * android`；`unknown` 不存在。",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def validate(doc: dict) -> list[str]:
+    errors = []
+    if doc.get("schema") != SCHEMA:
+        errors.append("schema 不是 nf-app-platforms/1")
+    modules = doc.get("modules", [])
+    if len(modules) != 38:
+        errors.append(f"模块数 {len(modules)} != 38")
+    ids = [m.get("id") for m in modules]
+    if len(set(ids)) != len(ids):
+        errors.append("模块 id 重复")
+    for m in modules:
+        for level in LEVELS:
+            row = m.get("levels", {}).get(level, {})
+            for platform in ("android", "windows", "macos", "cli"):
+                if row.get(platform) not in ("full", "partial", "none"):
+                    errors.append(f"{m.get('id')}/{level}/{platform} 非合法状态")
+                if row.get(platform) == "full" and not row.get("evidence"):
+                    errors.append(f"{m.get('id')}/{level}/{platform} full 缺 evidence")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--score", action="store_true")
+    args = parser.parse_args()
+    doc = build()
+    errors = validate(doc)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    if args.write:
+        OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        DOC.write_text(render_doc(doc), encoding="utf-8", newline="\n")
+        print(f"wrote {OUT} and {DOC}")
+    if args.check:
+        if not OUT.is_file():
+            print(f"缺少 {OUT}；先运行 --write", file=sys.stderr)
+            return 1
+        current = json.loads(OUT.read_text(encoding="utf-8"))
+        if validate(current):
+            print("\n".join(validate(current)), file=sys.stderr)
+            return 1
+        # generated_at 允许漂移；其余必须一致
+        a = {k: v for k, v in doc.items() if k != "generated_at"}
+        b = {k: v for k, v in current.items() if k != "generated_at"}
+        if a != b:
+            print(f"{OUT} 与真源不一致；运行 python app/scripts/app_platforms.py --write", file=sys.stderr)
+            return 1
+        print(f"ok: {OUT}")
+    if args.score:
+        print("android=%.1f windows=%.1f macos=%.1f" % (score(doc, "android"), score(doc, "windows"), score(doc, "macos")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -87,9 +87,9 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = "Windows" ]; then
-            python app/scripts/release_artifacts.py --msi app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi --out ci-release.json
+            python app/scripts/release_artifacts.py --msi app/desktop/build/compose/binaries/main/msi/NFStudio-0.4.0.msi --out ci-release.json
           else
-            python app/scripts/release_artifacts.py --dmg app/desktop/build/compose/binaries/main/dmg/NFStudio-1.0.0.dmg --out ci-release.json
+            python app/scripts/release_artifacts.py --dmg app/desktop/build/compose/binaries/main/dmg/NFStudio-0.4.0.dmg --out ci-release.json
           fi
           python app/scripts/release_gate.py --manifest ci-release.json --allow-unsigned
 

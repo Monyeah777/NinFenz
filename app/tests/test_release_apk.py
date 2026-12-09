@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RELEASE_DIR = ROOT / "app" / "android" / "app" / "build" / "outputs" / "apk" / "release"
 META = RELEASE_DIR / "output-metadata.json"
 GRADLE = ROOT / "app" / "android" / "app" / "build.gradle.kts"
+VERSION = ROOT / "app" / "version.properties"
 
 
 def _meta() -> dict:
@@ -37,9 +38,13 @@ def _apk() -> zipfile.ZipFile:
 def test_release_version_matches_gradle() -> None:
     meta = _meta()
     el = meta["elements"][0]
-    text = GRADLE.read_text(encoding="utf-8")
-    version_code = int(re.search(r"versionCode\s*=\s*(\d+)", text).group(1))
-    version_name = re.search(r'versionName\s*=\s*"([^"]+)"', text).group(1)
+    props = {}
+    for line in VERSION.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            key, value = line.split("=", 1)
+            props[key.strip()] = value.strip()
+    version_code = int(props["product.versionCode"])
+    version_name = props["product.version"] + "-" + props["product.preview"]
     assert el["versionCode"] == version_code, "APK 的 versionCode 与 build.gradle.kts 不一致（装不上/更新不了）"
     assert el["versionName"] == version_name
 

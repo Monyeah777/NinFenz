@@ -52,7 +52,7 @@ fun SettingsScreen() {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Section("核心与版本") {
-            KeyValue("Studio", "0.1.0（P2 生产链）")
+            KeyValue("Studio", dev.ninfenz.studio.BuildInfo.display)
             KeyValue("Core backend", Core.bridge.backendName)
             KeyValue("Core ABI", Core.bridge.abiVersion() ?: "不可用")
             diagnostic?.let { Notice(it) }

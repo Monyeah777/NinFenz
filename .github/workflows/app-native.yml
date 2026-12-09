@@ -1,0 +1,42 @@
+name: app-native
+# 原生双端骨架：Windows C#/WinUI + macOS SwiftUI。当前只验证 CoreClient 与空壳可构建；
+# 功能面在 app/windows / app/macos 的后续阶段补齐。
+on:
+  # 骨架阶段只手动跑；CoreClient/空壳在本地/CI 首次验证通过后再接 push/PR。
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: app-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: windows-native
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: dotnet test CoreClient
+        run: dotnet test app/windows/tests/NFStudio.CoreClient.Tests/NFStudio.CoreClient.Tests.csproj -c Release --nologo
+      - name: dotnet build WinUI shell
+        run: dotnet build app/windows/NFStudio.sln -c Release --nologo
+
+  macos:
+    name: macos-native
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: swift test
+        run: swift test --package-path app/macos
+      - name: swift build app
+        run: swift build --package-path app/macos --product NFStudioApp

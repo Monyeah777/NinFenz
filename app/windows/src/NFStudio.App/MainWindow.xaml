@@ -1,0 +1,13 @@
+<Window
+    x:Class="NFStudio.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="NF Studio">
+    <Grid Padding="24">
+        <StackPanel Spacing="12">
+            <TextBlock Text="NF Studio" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock Text="Windows native shell scaffold; Rust core bridge pending." />
+            <TextBlock Text="0.4.0-preview.2" FontFamily="Consolas" />
+        </StackPanel>
+    </Grid>
+</Window>

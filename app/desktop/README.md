@@ -50,7 +50,7 @@ cd app/desktop
 ~~~
 
 产物：
-- MSI：app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi
+- MSI：app/desktop/build/compose/binaries/main/msi/NFStudio-0.4.0.msi
 - app-image（packageMsi 同时生成）：app/desktop/build/compose/binaries/main/app/NFStudio/NFStudio.exe
 
 ### 本机 MSI 构建证据（2026-11-15）

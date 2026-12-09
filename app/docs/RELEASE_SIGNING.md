@@ -32,15 +32,15 @@ apksigner verify --print-certs app/android/app/build/outputs/apk/release/app-rel
 
 ## 2. Windows
 
-产物：`app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi`。
+产物：`app/desktop/build/compose/binaries/main/msi/NFStudio-0.4.0.msi`。
 
 需要 Authenticode 证书（OV/EV）与时间戳服务。示例：
 
 ```powershell
 signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
   /f path\to\cert.pfx /p $env:NF_WIN_CERT_PASSWORD `
-  app\desktop\build\compose\binaries\main\msi\NFStudio-0.1.0.msi
-signtool verify /pa /v app\desktop\build\compose\binaries\main\msi\NFStudio-0.1.0.msi
+  app\desktop\build\compose\binaries\main\msi\NFStudio-0.4.0.msi
+signtool verify /pa /v app\desktop\build\compose\binaries\main\msi\NFStudio-0.4.0.msi
 ```
 
 Git Bash 下要 `MSYS_NO_PATHCONV=1`，否则 `/fd` 会被改写成 Windows 路径。
@@ -59,9 +59,9 @@ cd app/desktop
 codesign --force --deep --options runtime --timestamp \
   --sign "Developer ID Application: ..." "NFStudio.app"
 codesign --verify --deep --strict --verbose=2 "NFStudio.app"
-xcrun notarytool submit NFStudio-1.0.0.dmg --keychain-profile nf-notary --wait
-xcrun stapler staple NFStudio-1.0.0.dmg
-spctl -a -vv NFStudio-1.0.0.dmg
+xcrun notarytool submit NFStudio-0.4.0.dmg --keychain-profile nf-notary --wait
+xcrun stapler staple NFStudio-0.4.0.dmg
+spctl -a -vv NFStudio-0.4.0.dmg
 ```
 
 CI：`app-desktop.yml` 只构建，不签名；签名步骤需另加 secret，且失败即失败，不降级为未签名发布。

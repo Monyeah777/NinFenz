@@ -6,6 +6,15 @@ plugins {
     id("app.cash.paparazzi") version "2.0.0-alpha02"
 }
 
+import java.util.Properties
+
+val productVersionProps = Properties().apply {
+    rootProject.file("../version.properties").reader(Charsets.UTF_8).use { load(it) }
+}
+val productVersion = productVersionProps.getProperty("product.version")
+val productPreview = productVersionProps.getProperty("product.preview")
+val productVersionCode = productVersionProps.getProperty("product.versionCode").toInt()
+
 val uploadStore = System.getenv("NF_UPLOAD_STORE_FILE")
 val uploadStorePass = System.getenv("NF_UPLOAD_STORE_PASSWORD")
 val uploadKeyAlias = System.getenv("NF_UPLOAD_KEY_ALIAS")
@@ -24,8 +33,8 @@ android {
         applicationId = "dev.ninfenz.mobile"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.4.0-preview.1"
+        versionCode = productVersionCode
+        versionName = productVersion + "-" + productPreview
         buildConfigField("String", "NF_EDITION", "\"$nfEdition\"")
         buildConfigField("boolean", "NF_AI_ENABLED", "false")
         // ABI 与 Rust 交叉编译目标一致（app/scripts/build_core_android.sh）

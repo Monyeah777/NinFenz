@@ -1,4 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import java.util.Properties
 
 plugins {
     kotlin("jvm") version "2.1.20"
@@ -6,6 +7,11 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
     id("org.jetbrains.kotlin.plugin.compose") version "2.1.20"
 }
+
+val productVersionProps = Properties().apply {
+    rootProject.file("../version.properties").reader(Charsets.UTF_8).use { load(it) }
+}
+val productVersion = productVersionProps.getProperty("product.version")
 
 kotlin {
     jvmToolchain(21)
@@ -64,8 +70,9 @@ sourceSets {
     }
 }
 
-tasks.named("processResources") {
+tasks.named<org.gradle.language.jvm.tasks.ProcessResources>("processResources") {
     dependsOn(copyCoreNative)
+    from(rootProject.file("../version.properties"))
 }
 
 tasks.withType<Test>().configureEach {
@@ -79,7 +86,7 @@ compose.desktop {
             // Windows 侧只配置 Msi；macOS 侧只配置 Dmg（Compose 的 Dmg 版本要求 > 0）。
             if (osName.contains("mac")) targetFormats(TargetFormat.Dmg) else targetFormats(TargetFormat.Msi)
             packageName = "NFStudio"
-            packageVersion = if (osName.contains("mac")) "1.0.0" else "0.1.0"
+            packageVersion = productVersion
             description = "NF Studio - local authoring control plane"
             vendor = "NinFenz"
             modules("java.desktop", "java.logging", "java.naming", "jdk.unsupported")

@@ -168,6 +168,20 @@
       "schema": "nf-ai-run",
       "violated": "status 不在 queued/running/partial/done/failed/cancelled"
     },
+    "invalid/nf-app-platforms/inv-bad-schema.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-app-platforms",
+      "violated": "schema const nf-app-platforms/1"
+    },
+    "invalid/nf-app-platforms/inv-bad-status.json": {
+      "codes": [
+        "NF-VAL-001"
+      ],
+      "schema": "nf-app-platforms",
+      "violated": "status enum full/partial/none"
+    },
     "invalid/nf-assemble-result/inv-chars-negative.json": {
       "codes": [
         "NF-ASM-003"
