@@ -48,6 +48,7 @@ final class StudioModel: ObservableObject {
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
     @Published var searchQuery = ""
+    @Published var perfMessage = ""
 
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
@@ -77,6 +78,23 @@ final class StudioModel: ObservableObject {
 
     func refreshProjects() { projects = projectStore.list() }
     func refreshPacks() { packs = packStore.list() }
+
+    func measureP0() {
+        guard let service = productionService else { perfMessage = coreStatus; return }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("nf-perf-" + UUID().uuidString)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let input = dir.appendingPathComponent("input.md")
+        try? "# Perf
+
+" .appending(String(repeating: "正文 ", count: 200)).write(to: input, atomically: true, encoding: .utf8)
+        let start = Date()
+        let workbench = ProductionWorkbench(service: service)
+        let imported = workbench.importFile(input.path)
+        let built = imported && workbench.build()
+        let exported = built && workbench.export(to: dir.appendingPathComponent("out").path)
+        let ms = Int(Date().timeIntervalSince(start) * 1000)
+        perfMessage = "\(imported ? "import ok" : "import fail") · \(built ? "build ok" : "build fail") · \(exported ? "export ok" : "export fail") · \(ms) ms"
+    }
     var searchResults: [String] {
         let q = searchQuery.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return [] }
@@ -205,6 +223,7 @@ struct ContentView: View {
             List(selection: $model.route) {
                 Label("Library", systemImage: "books.vertical").tag("Library")
                 Label("Board", systemImage: "rectangle.grid.2x2").tag("Board")
+                Label("Perf", systemImage: "speedometer").tag("Perf")
                 Label("Search", systemImage: "magnifyingglass").tag("Search")
                 Label("Packs", systemImage: "shippingbox").tag("Packs")
                 Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
@@ -229,6 +248,7 @@ struct ContentView: View {
             switch model.route {
             case "Library": LibraryView()
             case "Board": BoardView()
+            case "Perf": PerformanceView()
             case "Search": SearchView()
             case "Packs": PacksView()
             case "Batch": BatchView()
@@ -326,6 +346,19 @@ struct BoardView: View {
         .padding()
         .navigationTitle("Board")
         .onAppear { model.refreshProjects(); model.refreshPacks() }
+    }
+}
+
+struct PerformanceView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("本机 P0 导入→装配→导出计时；不是基准承诺。").foregroundStyle(.secondary)
+            Button("Measure P0") { model.measureP0() }
+            if !model.perfMessage.isEmpty { Text(model.perfMessage) }
+        }
+        .padding()
+        .navigationTitle("Perf")
     }
 }
 
