@@ -22,7 +22,7 @@ public sealed partial class CcosPage : Page
         if (result is null) return;
         var taskPath = Path.Combine(Path.GetDirectoryName(result.Path)!, "..", "tasks", TaskBox.Text.Trim() + ".json");
         var response = AppServices.Ccos!.ImportResult(taskPath, result.Path);
-        StatusText.Text = response.Ok ? "结果已导入" : (response.Error?.Code + ": " + response.Error?.Message);
+        StatusText.Text = response.Ok ? "结果校验通过（未执行 agent）" : (response.Error?.Code + ": " + response.Error?.Message);
     }
 
     private void OnBuild(object sender, RoutedEventArgs e)

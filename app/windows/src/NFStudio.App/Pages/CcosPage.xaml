@@ -13,6 +13,6 @@
             <Button Content="Import result…" Click="OnImport" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="只生成 ccos-task/1；不执行 agent、不联网。" Foreground="Gray" />
+        <TextBlock Text="生成/校验 ccos-task/result；不执行 agent、不联网。" Foreground="Gray" />
     </StackPanel>
 </Page>
