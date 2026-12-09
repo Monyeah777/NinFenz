@@ -63,6 +63,13 @@ jobs:
         run: swift test --package-path app/macos
       - name: swift build app
         run: swift build --package-path app/macos --product NFStudioApp
+      - name: package app (unsigned)
+        run: bash app/macos/package_app.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfstudio-macos-unsigned
+          path: app/macos/build/*.dmg
+          if-no-files-found: error
       - name: SwiftUI process smoke
         run: |
           set -e
