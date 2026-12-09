@@ -135,6 +135,9 @@
     ],
     "A3": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D2": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
