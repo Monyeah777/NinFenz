@@ -40,6 +40,7 @@ final class StudioModel: ObservableObject {
     @Published var ccosNote = ""
     @Published var validationPath = ""
     @Published var validationMessage = ""
+    @Published var backupMessage = ""
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
@@ -135,6 +136,16 @@ final class StudioModel: ObservableObject {
             .appendingPathComponent("ccos/tasks/" + ccosTask + ".json").path
     }
 
+    func createBackup() {
+        do {
+            let home = FileManager.default.homeDirectoryForCurrentUser
+            let path = try BackupService().create(root: home.appendingPathComponent("NFStudio").path)
+            backupMessage = "已备份：" + path
+        } catch {
+            backupMessage = "备份失败：" + error.localizedDescription
+        }
+    }
+
     func validateProject() {
         guard let validator else { validationMessage = coreStatus; return }
         do {
@@ -191,6 +202,7 @@ struct ContentView: View {
                 Label("Reader", systemImage: "book").tag("Reader")
                 Label("Validation", systemImage: "checkmark.seal").tag("Validation")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
+                Label("Backup", systemImage: "externaldrive").tag("Backup")
                 Label("Settings", systemImage: "gearshape").tag("Settings")
             }
             .navigationTitle("NF Studio")
@@ -205,6 +217,7 @@ struct ContentView: View {
             case "Reader": ReaderView()
             case "Validation": ValidationView()
             case "Export": ExportView()
+            case "Backup": BackupView()
             case "Settings": SettingsView()
             default: ImportView()
             }
@@ -417,6 +430,21 @@ struct ExportView: View {
         }
         .padding()
         .navigationTitle("Export")
+    }
+}
+
+struct BackupView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Backup") {
+                Button("Create backup") { model.createBackup() }
+                if !model.backupMessage.isEmpty { Text(model.backupMessage) }
+                Text("明文 zip；不含云端。").foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("Backup")
     }
 }
 
