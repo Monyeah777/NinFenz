@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../NFStudio.CoreClient/NFStudio.CoreClient.csproj" />
+    <ProjectReference Include="../NFStudio.App.Core/NFStudio.App.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../../../version.properties" Link="version.properties" LogicalName="NFStudio.App.version.properties" />

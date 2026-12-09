@@ -8,5 +8,6 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         VersionText.Text = BuildInfo.Display;
+        RouteText.Text = "Home · " + NFStudio.App.Core.StudioRoutes.Home.Title;
     }
 }

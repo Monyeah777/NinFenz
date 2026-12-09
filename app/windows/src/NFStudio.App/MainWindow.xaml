@@ -6,7 +6,7 @@
     <Grid Padding="24">
         <StackPanel Spacing="12">
             <TextBlock Text="NF Studio" Style="{StaticResource TitleTextBlockStyle}" />
-            <TextBlock Text="Windows native shell scaffold; Rust core bridge pending." />
+            <TextBlock x:Name="RouteText" />
             <TextBlock x:Name="VersionText" FontFamily="Consolas" />
         </StackPanel>
     </Grid>
