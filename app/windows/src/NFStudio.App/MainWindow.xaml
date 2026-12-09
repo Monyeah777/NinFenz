@@ -21,6 +21,7 @@
             <Button Content="Blocks" HorizontalAlignment="Stretch" Click="OnBlocks" />
             <Button Content="Export" HorizontalAlignment="Stretch" Click="OnExport" />
             <Button Content="Batch" HorizontalAlignment="Stretch" Click="OnBatch" />
+            <Button Content="Recipes" HorizontalAlignment="Stretch" Click="OnRecipes" />
             <Button Content="Packs" HorizontalAlignment="Stretch" Click="OnPacks" />
             <Button Content="IADE" HorizontalAlignment="Stretch" Click="OnIade" />
             <Button Content="Validate" HorizontalAlignment="Stretch" Click="OnValidate" />

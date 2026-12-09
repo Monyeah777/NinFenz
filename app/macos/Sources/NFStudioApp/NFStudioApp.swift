@@ -48,6 +48,7 @@ final class StudioModel: ObservableObject {
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
+    @Published var recipes: [RecipeSummary] = []
     @Published var searchQuery = ""
     @Published var perfMessage = ""
     @Published var readerFontSize: Double = 16
@@ -60,6 +61,7 @@ final class StudioModel: ObservableObject {
     private(set) var validator: ProjectValidator?
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
+    private let recipeStore = RecipeStore()
     private let iadeHome = FileManager.default.homeDirectoryForCurrentUser
 
     init() {
@@ -84,7 +86,7 @@ final class StudioModel: ObservableObject {
     }
 
     func refreshProjects() { projects = projectStore.list() }
-    func refreshPacks() { packs = packStore.list() }
+    func refreshPacks() { packs = packStore.list(); recipes = recipeStore.list() }
 
     func measureP0() {
         guard let service = productionService else { perfMessage = coreStatus; return }
@@ -238,6 +240,7 @@ struct ContentView: View {
                 Label("Board", systemImage: "rectangle.grid.2x2").tag("Board")
                 Label("Perf", systemImage: "speedometer").tag("Perf")
                 Label("Search", systemImage: "magnifyingglass").tag("Search")
+                Label("Recipes", systemImage: "list.bullet.rectangle").tag("Recipes")
                 Label("Packs", systemImage: "shippingbox").tag("Packs")
                 Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
                 Label("IADE", systemImage: "signature").tag("IADE")
@@ -264,6 +267,7 @@ struct ContentView: View {
             case "Board": BoardView()
             case "Perf": PerformanceView()
             case "Search": SearchView()
+            case "Recipes": RecipesView()
             case "Packs": PacksView()
             case "Batch": BatchView()
             case "IADE": IadeView()
@@ -394,6 +398,21 @@ struct SearchView: View {
         .padding()
         .navigationTitle("Search")
         .onAppear { model.refreshProjects(); model.refreshPacks() }
+    }
+}
+
+struct RecipesView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        List(model.recipes) { recipe in
+            VStack(alignment: .leading) {
+                Text(recipe.title).font(.headline)
+                Text(recipe.version + " · " + recipe.id).foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("Recipes")
+        .onAppear { model.refreshPacks() }
     }
 }
 
