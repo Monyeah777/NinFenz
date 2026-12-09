@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T12:10:41.702999+00:00",
+  "generated_at": "2026-12-09T12:10:57.709911+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2256,8 +2256,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/FixtureFilesTest.kt::parsesContractFixtures",
@@ -2265,18 +2265,22 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ProjectCompatTest.kt::allLegacyFixturesOpen",
             "app/core/tests/migration_chain.rs::apply_migrates_draft_to_sdir_and_replays_byte_identical",
             "app/core/tests/migration_chain.rs::plan_builds_multi_hop_chain",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_coverage_wave1.py::test_migration_nf_doc_to_sdir",
             "app/tests/test_schema_negative.py::test_expected_covers_exactly_all_invalid_fixtures",
             "app/tests/test_schema_negative.py::test_invalid_fixture_rejected",
             "app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file",
             "app/tests/test_schema_valid.py::test_every_schema_has_valid_fixture",
-            "app/tests/test_v2_schema_dispatch.py::test_v2_schema_is_dispatched_not_hardcoded"
+            "app/tests/test_v2_schema_dispatch.py::test_v2_schema_is_dispatched_not_hardcoded",
+            "app/windows/src/NFStudio.App.Core/BackupService.cs",
+            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/FixtureFilesTest.kt::parsesContractFixtures",
@@ -2284,18 +2288,22 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ProjectCompatTest.kt::allLegacyFixturesOpen",
             "app/core/tests/migration_chain.rs::apply_migrates_draft_to_sdir_and_replays_byte_identical",
             "app/core/tests/migration_chain.rs::plan_builds_multi_hop_chain",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_coverage_wave1.py::test_migration_nf_doc_to_sdir",
             "app/tests/test_schema_negative.py::test_expected_covers_exactly_all_invalid_fixtures",
             "app/tests/test_schema_negative.py::test_invalid_fixture_rejected",
             "app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file",
             "app/tests/test_schema_valid.py::test_every_schema_has_valid_fixture",
-            "app/tests/test_v2_schema_dispatch.py::test_v2_schema_is_dispatched_not_hardcoded"
+            "app/tests/test_v2_schema_dispatch.py::test_v2_schema_is_dispatched_not_hardcoded",
+            "app/windows/src/NFStudio.App.Core/BackupService.cs",
+            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/FixtureFilesTest.kt::parsesContractFixtures",
@@ -2303,12 +2311,16 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ProjectCompatTest.kt::allLegacyFixturesOpen",
             "app/core/tests/migration_chain.rs::apply_migrates_draft_to_sdir_and_replays_byte_identical",
             "app/core/tests/migration_chain.rs::plan_builds_multi_hop_chain",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_coverage_wave1.py::test_migration_nf_doc_to_sdir",
             "app/tests/test_schema_negative.py::test_expected_covers_exactly_all_invalid_fixtures",
             "app/tests/test_schema_negative.py::test_invalid_fixture_rejected",
             "app/tests/test_schema_v2_dispatch.py::test_v2_family_maps_to_v2_file",
             "app/tests/test_schema_valid.py::test_every_schema_has_valid_fixture",
-            "app/tests/test_v2_schema_dispatch.py::test_v2_schema_is_dispatched_not_hardcoded"
+            "app/tests/test_v2_schema_dispatch.py::test_v2_schema_is_dispatched_not_hardcoded",
+            "app/windows/src/NFStudio.App.Core/BackupService.cs",
+            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
           ]
         }
       },

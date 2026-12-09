@@ -81,6 +81,10 @@
     ],
     "B9": [
       "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
+    ],
+    "D4": [
+      "app/windows/src/NFStudio.App.Core/BackupService.cs",
+      "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
     ]
   },
   "macos": {
@@ -157,6 +161,10 @@
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ],
     "B9": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D4": [
+      "app/macos/Sources/NFStudioCore/BackupService.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
