@@ -19,6 +19,7 @@
             <Button Content="Batch" HorizontalAlignment="Stretch" Click="OnBatch" />
             <Button Content="Packs" HorizontalAlignment="Stretch" Click="OnPacks" />
             <Button Content="IADE" HorizontalAlignment="Stretch" Click="OnIade" />
+            <Button Content="Validate" HorizontalAlignment="Stretch" Click="OnValidate" />
             <Button Content="CCOS" HorizontalAlignment="Stretch" Click="OnCcos" />
             <Button Content="Settings" HorizontalAlignment="Stretch" Click="OnSettings" />
             <TextBlock x:Name="VersionText" Foreground="Gray" Margin="0,24,0,0" />

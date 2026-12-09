@@ -10,6 +10,7 @@ public static class AppServices
     public static PackInstaller? PackInstaller { get; private set; }
     public static IadeReceiptService? Iade { get; private set; }
     public static CcosService? Ccos { get; private set; }
+    public static ProjectValidator? Validator { get; private set; }
     public static string? Error { get; private set; }
 
     public static bool Ensure()
@@ -30,6 +31,7 @@ public static class AppServices
             PackInstaller = new PackInstaller(client);
             Iade = new IadeReceiptService(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
             Ccos = new CcosService(client);
+            Validator = new ProjectValidator(client);
             Error = null;
             return true;
         }

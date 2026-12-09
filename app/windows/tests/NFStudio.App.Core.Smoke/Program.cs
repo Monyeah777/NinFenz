@@ -97,6 +97,7 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     var review = editor.Review(projectFile, true, "smoke", "ok");
     if (!review.Ok) { Console.WriteLine("review failed: " + review.Error?.Code + " " + review.Error?.Message); return 13; }
     if (!File.ReadAllText(projectFile).Contains("\"state\":\"approved\"")) { Console.WriteLine("review not written"); return 14; }
+    if (!new ProjectValidator(client).Validate(projectFile).Ok) { Console.WriteLine("validate failed"); return 24; }
     var dir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "csharp-p0-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     var source = Path.Combine(dir, "input.md");
