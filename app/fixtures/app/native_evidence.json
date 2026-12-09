@@ -33,6 +33,10 @@
       "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
       "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
       "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
+    ],
+    "C3": [
+      "app/windows/src/NFStudio.App.Core/PackStore.cs",
+      "app/windows/src/NFStudio.App/Pages/PackPage.xaml"
     ]
   },
   "macos": {

@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T06:16:26.625134+00:00",
+  "generated_at": "2026-12-09T06:37:39.943882+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1451,7 +1451,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1459,12 +1459,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
-            "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction"
+            "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
+            "app/windows/src/NFStudio.App.Core/PackStore.cs",
+            "app/windows/src/NFStudio.App/Pages/PackPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1472,12 +1474,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
-            "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction"
+            "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
+            "app/windows/src/NFStudio.App.Core/PackStore.cs",
+            "app/windows/src/NFStudio.App/Pages/PackPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1485,7 +1489,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/TemplateCandidateTest.kt::buildsRequiredSpecFieldsFromSlices",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::cardShowsMetaSectionsAndSearchFilters",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/TemplateGalleryScreenTest.kt::domainFacetFiltersAndVersionIsShown",
-            "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction"
+            "app/tests/test_hardtech_wave0.py::test_template_and_schema_induction",
+            "app/windows/src/NFStudio.App.Core/PackStore.cs",
+            "app/windows/src/NFStudio.App/Pages/PackPage.xaml"
           ]
         }
       },
