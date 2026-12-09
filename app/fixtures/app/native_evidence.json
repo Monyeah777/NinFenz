@@ -31,7 +31,8 @@
     ],
     "C5": [
       "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
-      "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
+      "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
+      "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
     ]
   },
   "macos": {

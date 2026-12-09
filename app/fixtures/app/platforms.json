@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T06:14:51.756868+00:00",
+  "generated_at": "2026-12-09T06:16:26.625134+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1573,7 +1573,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::listsItemsAndOpensDraftFromEditor",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines",
             "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
-            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         },
         "V1": {
@@ -1588,7 +1589,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::listsItemsAndOpensDraftFromEditor",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines",
             "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
-            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         },
         "V2": {
@@ -1603,7 +1605,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::listsItemsAndOpensDraftFromEditor",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines",
             "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
-            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         }
       },
