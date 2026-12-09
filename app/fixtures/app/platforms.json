@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T11:15:44.875054+00:00",
+  "generated_at": "2026-12-09T11:29:06.607831+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -168,7 +168,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -179,12 +179,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineOpsTest.kt::moveUpDownRespectsBounds",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineOpsTest.kt::movingTenChaptersKeepsEverySection",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::chapterTemplateMenuSendsTitlesAndLevel",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided",
+            "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -195,12 +196,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineOpsTest.kt::moveUpDownRespectsBounds",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineOpsTest.kt::movingTenChaptersKeepsEverySection",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::chapterTemplateMenuSendsTitlesAndLevel",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided",
+            "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -211,7 +213,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineOpsTest.kt::moveUpDownRespectsBounds",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutlineOpsTest.kt::movingTenChaptersKeepsEverySection",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::chapterTemplateMenuSendsTitlesAndLevel",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided",
+            "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml"
           ]
         }
       },
@@ -1818,8 +1821,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentCommandCompilerTest.kt::compilesStepsInOrderWithRegistryMetadata",
@@ -1829,13 +1832,15 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/CommandNlTest.kt::resolvesCommonPhrases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandGestureTest.kt::pullDownFromTopOpensPalette",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::clickingRunsCommand",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentCommandCompilerTest.kt::compilesStepsInOrderWithRegistryMetadata",
@@ -1845,13 +1850,15 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/CommandNlTest.kt::resolvesCommonPhrases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandGestureTest.kt::pullDownFromTopOpensPalette",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::clickingRunsCommand",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentCommandCompilerTest.kt::compilesStepsInOrderWithRegistryMetadata",
@@ -1861,7 +1868,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/model/CommandNlTest.kt::resolvesCommonPhrases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandGestureTest.kt::pullDownFromTopOpensPalette",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::clickingRunsCommand",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
           ]
         }
       },

@@ -61,6 +61,12 @@
     "C1": [
       "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
       "app/windows/src/NFStudio.App.Core/ProjectStore.cs"
+    ],
+    "A3": [
+      "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml"
+    ],
+    "C8": [
+      "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
     ]
   },
   "macos": {
@@ -119,6 +125,9 @@
     "C1": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
       "app/macos/Sources/NFStudioCore/ProjectStore.swift"
+    ],
+    "C8": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
