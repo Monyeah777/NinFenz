@@ -84,9 +84,7 @@ final class StudioModel: ObservableObject {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("nf-perf-" + UUID().uuidString)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let input = dir.appendingPathComponent("input.md")
-        try? "# Perf
-
-" .appending(String(repeating: "正文 ", count: 200)).write(to: input, atomically: true, encoding: .utf8)
+        try? ("# Perf\n\n" + String(repeating: "正文 ", count: 200)).write(to: input, atomically: true, encoding: .utf8)
         let start = Date()
         let workbench = ProductionWorkbench(service: service)
         let imported = workbench.importFile(input.path)
