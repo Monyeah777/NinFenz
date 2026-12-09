@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T06:12:38.276871+00:00",
+  "generated_at": "2026-12-09T06:14:51.756868+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1563,7 +1563,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1571,12 +1571,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/KnowledgeGraphTest.kt::linksDraftsToAssetsProjectsAndTags",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/LibraryMetaStoreTest.kt::coverRoundTripsAndClears",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::listsItemsAndOpensDraftFromEditor",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1584,12 +1586,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/KnowledgeGraphTest.kt::linksDraftsToAssetsProjectsAndTags",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/LibraryMetaStoreTest.kt::coverRoundTripsAndClears",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::listsItemsAndOpensDraftFromEditor",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1597,7 +1601,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/KnowledgeGraphTest.kt::linksDraftsToAssetsProjectsAndTags",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/LibraryMetaStoreTest.kt::coverRoundTripsAndClears",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::listsItemsAndOpensDraftFromEditor",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/UnifiedLibraryScreenTest.kt::tagFilterNarrowsResultsAndCombines",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
           ]
         }
       },

@@ -28,6 +28,10 @@
     "C10": [
       "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml",
       "app/windows/src/NFStudio.App/BuildInfo.cs"
+    ],
+    "C5": [
+      "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+      "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
     ]
   },
   "macos": {
