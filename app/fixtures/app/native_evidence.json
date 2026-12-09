@@ -85,6 +85,10 @@
     "D4": [
       "app/windows/src/NFStudio.App.Core/BackupService.cs",
       "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
+    ],
+    "D6": [
+      "app/windows/src/NFStudio.App.Core/IadeReceiptService.cs",
+      "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
     ]
   },
   "macos": {
@@ -165,6 +169,10 @@
     ],
     "D4": [
       "app/macos/Sources/NFStudioCore/BackupService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D6": [
+      "app/macos/Sources/NFStudioCore/IadeReceipt.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
