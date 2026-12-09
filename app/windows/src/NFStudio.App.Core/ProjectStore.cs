@@ -16,6 +16,26 @@ public sealed class ProjectStore
 
     public string Root => _root;
 
+    public IReadOnlyList<(string Op, string At, string Digest)> History(string path)
+    {
+        if (!File.Exists(path)) return Array.Empty<(string, string, string)>();
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            if (!doc.RootElement.TryGetProperty("history", out var history) || history.ValueKind != JsonValueKind.Array)
+                return Array.Empty<(string, string, string)>();
+            return history.EnumerateArray().Select(item => (
+                item.TryGetProperty("op", out var op) ? op.GetString() ?? "" : "",
+                item.TryGetProperty("at", out var at) ? at.GetString() ?? "" : "",
+                item.TryGetProperty("digest", out var digest) ? digest.GetString() ?? "" : ""
+            )).ToList();
+        }
+        catch
+        {
+            return Array.Empty<(string, string, string)>();
+        }
+    }
+
     public ProjectSummary? Read(string path)
     {
         if (!File.Exists(path)) return null;

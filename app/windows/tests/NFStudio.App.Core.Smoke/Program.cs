@@ -58,6 +58,7 @@ var fixture = Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "
 var projectFile = Path.Combine(projectRoot, "editor.nfproject.json");
 if (!File.Exists(fixture)) return 9;
 File.Copy(fixture, projectFile, true);
+if (new ProjectStore(projectRoot).History(projectFile).Count == 0) return 28;
 var projectNode = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(projectFile))!.AsObject();
 projectNode["status"] = "exported";
 var history = projectNode["history"] as System.Text.Json.Nodes.JsonArray ?? new System.Text.Json.Nodes.JsonArray();

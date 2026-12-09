@@ -273,6 +273,11 @@ struct ProjectDetailView: View {
                 Text(project.id).foregroundStyle(.secondary)
                 Text(project.status)
             }
+            Section("History") {
+                ForEach(Array(ProjectStore().history(path: project.path).enumerated()), id: \.offset) { _, entry in
+                    Text(entry.op + " · " + entry.at + " · " + String(entry.digest.prefix(12)))
+                }
+            }
             Section("Review") {
                 TextField("评审人", text: $reviewer)
                 TextField("评审意见", text: $note)

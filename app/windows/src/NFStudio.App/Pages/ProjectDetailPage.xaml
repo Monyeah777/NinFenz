@@ -7,6 +7,8 @@
         <TextBlock x:Name="TitleText" />
         <TextBlock x:Name="StatusText" />
         <TextBlock x:Name="PathText" Foreground="Gray" TextWrapping="Wrap" />
+        <TextBlock Text="History" FontWeight="Bold" />
+        <ListView x:Name="HistoryList" Height="200" />
         <Button Content="Review" Click="OnReview" />
         <TextBlock Text="P1 详情只读；评审写回走 Review。" Foreground="Gray" />
     </StackPanel>
