@@ -27,6 +27,7 @@ void Invoke(AutomationElement? element, string label)
     Thread.Sleep(800);
 }
 string Status(string id) => ById(id)?.Current.Name ?? "";
+Console.WriteLine("newWindowButton=" + (ByName("New Window") is not null));
 Invoke(ByName("Commands"), "nav Commands");
 Console.WriteLine("commandsStatus=" + Status("StatusText"));
 Invoke(ByName("Packs"), "nav Packs");

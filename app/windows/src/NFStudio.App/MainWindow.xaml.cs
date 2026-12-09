@@ -14,6 +14,8 @@ public sealed partial class MainWindow : Window
 
     private void OnCommands(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CommandPalettePage));
     private void OnLibrary(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LibraryPage));
+    private void OnNewWindow(object sender, RoutedEventArgs e) => App.OpenWindow();
+
     private void OnImport(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ImportPage));
     private void OnEditor(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EditorPage));
     private void OnReader(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReaderPage));
