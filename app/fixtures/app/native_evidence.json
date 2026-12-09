@@ -53,6 +53,10 @@
     "B7": [
       "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
       "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
+    ],
+    "C9": [
+      "app/windows/src/NFStudio.App.Core/BackupService.cs",
+      "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
     ]
   },
   "macos": {
