@@ -12,6 +12,7 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigate(typeof(ImportPage));
     }
 
+    private void OnSearch(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SearchPage));
     private void OnCommands(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CommandPalettePage));
     private void OnLibrary(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LibraryPage));
     private void OnNewWindow(object sender, RoutedEventArgs e) => App.OpenWindow();

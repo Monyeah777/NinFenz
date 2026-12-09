@@ -50,6 +50,8 @@ if (!iade.Verify(receiptObject).Ok) return 18;
 receiptObject["actor"] = "other";
 if (iade.Verify(receiptObject).Ok) return 19;
 var packs = new PackStore(packRoot).List();
+var search = new SearchService(new ProjectStore(projectRoot), new PackStore(packRoot));
+if (search.Search("Smoke").All(h => h.Kind != "project")) return 27;
 if (packs.Count != 1 || packs[0].Id != "demo-pack") return 10;
 
 var fixture = Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "schema", "valid", "nf-project", "minimal.json");

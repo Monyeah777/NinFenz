@@ -31,6 +31,7 @@ public sealed partial class CommandPalettePage : Page
         var page = route.Id switch
         {
             "library.home" => typeof(LibraryPage),
+            "library.search" => typeof(SearchPage),
             "capture.import" => typeof(ImportPage),
             "author.editor" => typeof(EditorPage),
             "author.reader" => typeof(ReaderPage),

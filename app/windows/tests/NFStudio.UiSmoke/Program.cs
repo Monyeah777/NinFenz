@@ -28,6 +28,8 @@ void Invoke(AutomationElement? element, string label)
 }
 string Status(string id) => ById(id)?.Current.Name ?? "";
 Console.WriteLine("newWindowButton=" + (ByName("New Window") is not null));
+Invoke(ByName("Search"), "nav Search");
+Console.WriteLine("searchPage=" + (ById("QueryBox") is not null));
 Invoke(ByName("Commands"), "nav Commands");
 Console.WriteLine("commandsStatus=" + Status("StatusText"));
 Invoke(ByName("Packs"), "nav Packs");
