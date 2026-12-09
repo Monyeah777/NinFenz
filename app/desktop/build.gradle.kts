@@ -86,7 +86,8 @@ compose.desktop {
             // Windows 侧只配置 Msi；macOS 侧只配置 Dmg（Compose 的 Dmg 版本要求 > 0）。
             if (osName.contains("mac")) targetFormats(TargetFormat.Dmg) else targetFormats(TargetFormat.Msi)
             packageName = "NFStudio"
-            packageVersion = productVersion
+            // 旧 Compose 桌面 macOS 参考包受 Dmg MAJOR>0 限制；新版原生 macOS 用 0.4.0。
+            packageVersion = if (osName.contains("mac")) "1.0.0" else productVersion
             description = "NF Studio - local authoring control plane"
             vendor = "NinFenz"
             modules("java.desktop", "java.logging", "java.naming", "jdk.unsupported")

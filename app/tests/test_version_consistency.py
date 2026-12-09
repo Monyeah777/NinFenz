@@ -31,15 +31,16 @@ def test_android_version_is_not_hardcoded() -> None:
 
 def test_desktop_version_is_single_source() -> None:
     text = (ROOT / "desktop/build.gradle.kts").read_text(encoding="utf-8")
-    assert "packageVersion = productVersion" in text
-    assert 'packageVersion = "1.0.0"' not in text
+    assert 'packageVersion = if (osName.contains("mac")) "1.0.0" else productVersion' in text
     assert 'packageVersion = "0.1.0"' not in text
+    # 1.0.0 只允许作为旧 Compose macOS 参考包，不是发布版本；原生 macOS 用 0.4.0。
 
 
 def test_release_paths_match_version() -> None:
     workflow = (ROOT.parent / ".github/workflows/app-desktop.yml").read_text(encoding="utf-8")
     assert "NFStudio-0.4.0.msi" in workflow
-    assert "NFStudio-0.4.0.dmg" in workflow
+    assert "legacy Compose Dmg" in workflow
+    assert "NFStudio-1.0.0.dmg" not in workflow
     assert "NFStudio-0.1.0.msi" not in workflow
     assert "NFStudio-1.0.0.dmg" not in workflow
 

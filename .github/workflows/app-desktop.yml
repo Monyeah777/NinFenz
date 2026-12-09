@@ -77,20 +77,18 @@ jobs:
         working-directory: app/desktop
         run: ./gradlew packageMsi --no-daemon --console=plain
 
-      - name: package macOS Dmg
+      # 旧 Compose macOS Dmg 仅作参考，不再作为发布产物；原生 macOS 走 app-native。
+      - name: legacy macOS Dmg (reference only)
         if: runner.os == 'macOS'
         shell: bash
         working-directory: app/desktop
-        run: ./gradlew packageDmg --no-daemon --console=plain
+        run: echo "skip legacy Compose Dmg; native macOS owns release"
 
       - name: release gate (unsigned RC)
+        if: runner.os == 'Windows'
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            python app/scripts/release_artifacts.py --msi app/desktop/build/compose/binaries/main/msi/NFStudio-0.4.0.msi --out ci-release.json
-          else
-            python app/scripts/release_artifacts.py --dmg app/desktop/build/compose/binaries/main/dmg/NFStudio-0.4.0.dmg --out ci-release.json
-          fi
+          python app/scripts/release_artifacts.py --msi app/desktop/build/compose/binaries/main/msi/NFStudio-0.4.0.msi --out ci-release.json
           python app/scripts/release_gate.py --manifest ci-release.json --allow-unsigned
 
       - name: upload artifacts
