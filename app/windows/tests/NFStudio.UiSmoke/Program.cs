@@ -18,15 +18,29 @@ Console.WriteLine($"hwnd={hwnd}");
 if (hwnd == IntPtr.Zero) { process.Kill(); return 2; }
 var root = AutomationElement.FromHandle(hwnd);
 Console.WriteLine("window=" + root.Current.Name);
-foreach (var name in new[] { "Editor", "Import", "Export" })
+AutomationElement? ById(string id) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
+AutomationElement? ByName(string name) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
+void Invoke(AutomationElement? element, string label)
 {
-    var condition = new PropertyCondition(AutomationElement.NameProperty, name);
-    var element = root.FindFirst(TreeScope.Descendants, condition);
-    if (element is null) { Console.WriteLine(name + "=missing"); continue; }
+    if (element is null) throw new InvalidOperationException(label + " missing");
     ((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
-    Console.WriteLine(name + "=invoked");
-    Thread.Sleep(400);
+    Thread.Sleep(800);
 }
+string Status(string id) => ById(id)?.Current.Name ?? "";
+Invoke(ByName("Import"), "nav Import");
+Invoke(ById("SampleButton"), "SampleButton");
+Console.WriteLine("sampleStatus=" + Status("StatusText"));
+Invoke(ByName("Editor"), "nav Editor");
+Invoke(ById("BuildButton"), "BuildButton");
+Console.WriteLine("buildStatus=" + Status("StatusText"));
+var outDir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "ui-export-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(outDir);
+Invoke(ByName("Export"), "nav Export");
+var outBox = ById("OutDirBox") ?? throw new InvalidOperationException("OutDirBox missing");
+((ValuePattern)outBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(outDir);
+Invoke(ById("ExportButton"), "ExportButton");
+Console.WriteLine("exportStatus=" + Status("StatusText"));
+if (!Directory.EnumerateFiles(outDir, "*.md", SearchOption.AllDirectories).Any()) { process.Kill(); return 3; }
 process.CloseMainWindow();
 Thread.Sleep(500);
 if (!process.HasExited) process.Kill();
