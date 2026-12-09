@@ -4,22 +4,26 @@
   "windows": {
     "A1": [
       "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-      "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
+      "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
+      "app/windows/tests/NFStudio.UiSmoke/Program.cs"
     ],
     "A2": [
       "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+      "app/windows/tests/NFStudio.UiSmoke/Program.cs"
     ],
     "A4": [
       "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
     ],
     "B1": [
       "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+      "app/windows/tests/NFStudio.UiSmoke/Program.cs"
     ],
     "C7": [
       "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-      "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
+      "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+      "app/windows/tests/NFStudio.UiSmoke/Program.cs"
     ]
   },
   "macos": {

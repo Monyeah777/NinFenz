@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T05:00:26.135622+00:00",
+  "generated_at": "2026-12-09T06:07:28.724129+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -23,7 +23,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V1": {
@@ -43,7 +44,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V2": {
@@ -63,7 +65,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         }
       },
@@ -96,7 +99,8 @@
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V1": {
@@ -118,7 +122,8 @@
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V2": {
@@ -140,7 +145,8 @@
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         }
       },
@@ -754,7 +760,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V1": {
@@ -773,7 +780,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V2": {
@@ -792,7 +800,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         }
       },
@@ -1668,7 +1677,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V1": {
@@ -1684,7 +1694,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V2": {
@@ -1700,7 +1711,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
-            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         }
       },
