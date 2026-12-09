@@ -9,8 +9,7 @@ final class IadeReceiptTests: XCTestCase {
         let data = try Data(contentsOf: home.appendingPathComponent("iade/receipts/r_cross-test.json"))
         let object = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         let text = ["schema", "id", "subject_digest", "operation", "actor", "created_at", "payload_digest"]
-            .map { object[$0] as? String ?? "" }.joined(separator: "
-")
+            .map { object[$0] as? String ?? "" }.joined(separator: "\n")
         print("CROSS_TEXT=" + text)
         XCTAssertTrue(try IadeReceiptService(home: home).verify(object))
     }
