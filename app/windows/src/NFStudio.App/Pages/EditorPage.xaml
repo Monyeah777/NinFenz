@@ -6,7 +6,7 @@
         <TextBlock Text="Editor" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBox x:Name="TitleBox" Header="标题" />
         <TextBox x:Name="TextBox" Header="正文" AcceptsReturn="True" Height="260" TextWrapping="Wrap" />
-        <Button Content="Build" Click="OnBuild" />
+        <Button x:Name="BuildButton" Content="Build" Click="OnBuild" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>
 </Page>

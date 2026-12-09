@@ -11,7 +11,7 @@
             <ComboBoxItem Content="zip" />
             <ComboBoxItem Content="json" />
         </ComboBox>
-        <Button Content="Export" Click="OnExport" />
+        <Button x:Name="ExportButton" Content="Export" Click="OnExport" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>
 </Page>
