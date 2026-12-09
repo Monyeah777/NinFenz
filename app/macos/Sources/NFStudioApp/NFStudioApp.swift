@@ -27,6 +27,7 @@ final class StudioModel: ObservableObject {
     @Published var projects: [ProjectSummary] = []
 
     private(set) var workbench: ProductionWorkbench?
+    private(set) var projectEditor: ProjectEditor?
     private let projectStore = ProjectStore()
 
     init() {
@@ -36,6 +37,7 @@ final class StudioModel: ObservableObject {
             let service = ProductionService(client: client)
             let workbench = ProductionWorkbench(service: service)
             self.workbench = workbench
+            self.projectEditor = ProjectEditor(client: client)
             coreStatus = "core \(client.abiVersion())"
         } catch {
             coreStatus = "core 未加载：\(error.localizedDescription)"
@@ -103,14 +105,52 @@ struct LibraryView: View {
     @EnvironmentObject private var model: StudioModel
     var body: some View {
         List(model.projects) { project in
-            VStack(alignment: .leading) {
-                Text(project.title).font(.headline)
-                Text(project.status + " · " + project.id).foregroundStyle(.secondary)
+            NavigationLink(project.title) {
+                ProjectDetailView(project: project)
             }
         }
         .padding()
         .navigationTitle("Library")
         .onAppear { model.refreshProjects() }
+    }
+}
+
+struct ProjectDetailView: View {
+    let project: ProjectSummary
+    @EnvironmentObject private var model: StudioModel
+    @State private var reviewer = ""
+    @State private var note = ""
+    @State private var message = ""
+
+    var body: some View {
+        Form {
+            Section("Project") {
+                Text(project.title).font(.headline)
+                Text(project.id).foregroundStyle(.secondary)
+                Text(project.status)
+            }
+            Section("Review") {
+                TextField("评审人", text: $reviewer)
+                TextField("评审意见", text: $note)
+                HStack {
+                    Button("Approve") { review(true) }
+                    Button("Reject") { review(false) }
+                }
+                if !message.isEmpty { Text(message).foregroundStyle(.secondary) }
+            }
+        }
+        .padding()
+        .navigationTitle("Project")
+    }
+
+    private func review(_ approve: Bool) {
+        guard let editor = model.projectEditor else { message = "core 未加载"; return }
+        do {
+            let response = try editor.review(path: project.path, approve: approve, reviewer: reviewer, note: note)
+            message = response.ok ? (approve ? "已通过并写回" : "已驳回并写回") : (response.error?.message ?? "失败")
+        } catch {
+            message = error.localizedDescription
+        }
     }
 }
 
