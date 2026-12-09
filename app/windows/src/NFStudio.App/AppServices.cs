@@ -9,6 +9,7 @@ public static class AppServices
     public static ProjectEditor? ProjectEditor { get; private set; }
     public static PackInstaller? PackInstaller { get; private set; }
     public static IadeReceiptService? Iade { get; private set; }
+    public static CcosService? Ccos { get; private set; }
     public static string? Error { get; private set; }
 
     public static bool Ensure()
@@ -28,6 +29,7 @@ public static class AppServices
             ProjectEditor = new ProjectEditor(client);
             PackInstaller = new PackInstaller(client);
             Iade = new IadeReceiptService(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            Ccos = new CcosService(client);
             Error = null;
             return true;
         }

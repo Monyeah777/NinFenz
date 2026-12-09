@@ -66,6 +66,8 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
 {
     using var client = CoreNative.Load(library);
     var service = new ProductionService(client);
+    var ccos = new CcosService(client).BuildTask(projectFile, "ccos-smoke", "2026-12-09T00:00:00Z", 60);
+    if (!ccos.Ok) { Console.WriteLine("ccos failed: " + ccos.Error?.Code + " " + ccos.Error?.Message); return 21; }
     var editor = new ProjectEditor(client);
     var installer = new PackInstaller(client);
     var installed = installer.Install(Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "sample-pack"), Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "packs-installed-" + Guid.NewGuid().ToString("N")));

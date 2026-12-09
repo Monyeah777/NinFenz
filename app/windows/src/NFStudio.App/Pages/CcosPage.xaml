@@ -1,0 +1,15 @@
+<Page
+    x:Class="NFStudio.App.Pages.CcosPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="CCOS" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Name="ProjectBox" Header="项目 JSON 路径" />
+        <TextBox x:Name="TaskBox" Header="task_id" Text="ccos-local-1" />
+        <TextBox x:Name="CreatedBox" Header="created_at (RFC3339)" Text="2026-12-09T00:00:00Z" />
+        <TextBox x:Name="BudgetBox" Header="max_seconds" Text="60" />
+        <Button Content="Build CCOS task" Click="OnBuild" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBlock Text="只生成 ccos-task/1；不执行 agent、不联网。" Foreground="Gray" />
+    </StackPanel>
+</Page>
