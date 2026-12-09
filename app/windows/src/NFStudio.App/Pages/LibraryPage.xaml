@@ -6,7 +6,7 @@
         <TextBlock Text="Library" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="RootText" Foreground="Gray" />
         <Button Content="Refresh" Click="OnRefresh" />
-        <ListView x:Name="ProjectList" Height="420" />
+        <ListView x:Name="ProjectList" Height="420" IsItemClickEnabled="True" ItemClick="OnProjectClick" />
         <TextBlock x:Name="StatusText" />
     </StackPanel>
 </Page>

@@ -17,6 +17,12 @@ public sealed partial class LibraryPage : Page
 
     private void OnRefresh(object sender, RoutedEventArgs e) => Refresh();
 
+    private void OnProjectClick(object sender, ItemClickEventArgs e)
+    {
+        var project = _store.List().FirstOrDefault(p => (p.Title + " · " + p.Status + " · " + p.Id) == e.ClickedItem as string);
+        if (project is not null) Frame.Navigate(typeof(ProjectDetailPage), project.Path);
+    }
+
     private void Refresh()
     {
         var projects = _store.List();

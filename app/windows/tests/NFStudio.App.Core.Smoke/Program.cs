@@ -23,6 +23,7 @@ File.WriteAllText(Path.Combine(projectRoot, "p1.nfproject.json"), """
 """);
 var projects = new ProjectStore(projectRoot).List();
 if (projects.Count != 1 || projects[0].Id != "p-smoke") return 7;
+if (new ProjectStore(projectRoot).Read(projects[0].Path)?.Id != "p-smoke") return 8;
 
 var library = Environment.GetEnvironmentVariable("NF_CORE_DLL");
 if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
