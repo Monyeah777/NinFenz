@@ -5,7 +5,10 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Backup" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock Text="把本机 ~/NFStudio 打成 zip（不含 backups 自身）。" Foreground="Gray" />
-        <Button Content="Create backup" Click="OnCreate" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Create backup" Click="OnCreate" />
+            <Button Content="Restore backup…" Click="OnRestore" />
+        </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>
 </Page>

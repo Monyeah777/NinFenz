@@ -39,6 +39,8 @@ Directory.CreateDirectory(Path.Combine(backupRoot, "projects"));
 File.WriteAllText(Path.Combine(backupRoot, "projects", "a.txt"), "backup");
 var backupZip = new BackupService().Create(backupRoot);
 if (!File.Exists(backupZip)) return 25;
+var restored = new BackupService().Restore(backupZip);
+if (!File.Exists(Path.Combine(restored, "projects", "a.txt"))) return 26;
 var iadeHome = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "iade-smoke-" + Guid.NewGuid().ToString("N"));
 var iade = new IadeReceiptService(iadeHome);
 var receipt = iade.Create(new string('a', 64), "iade.export", "local");

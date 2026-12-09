@@ -11,6 +11,25 @@ public sealed partial class BackupPage : Page
         InitializeComponent();
     }
 
+    private async void OnRestore(object sender, RoutedEventArgs e)
+    {
+        var picker = new Windows.Storage.Pickers.FileOpenPicker();
+        picker.FileTypeFilter.Add(".zip");
+        if (App.MainWindow is not null)
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        var file = await picker.PickSingleFileAsync();
+        if (file is null) return;
+        try
+        {
+            var dest = new BackupService().Restore(file.Path);
+            StatusText.Text = "已恢复到：" + dest;
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "恢复失败：" + ex.Message;
+        }
+    }
+
     private void OnCreate(object sender, RoutedEventArgs e)
     {
         try
