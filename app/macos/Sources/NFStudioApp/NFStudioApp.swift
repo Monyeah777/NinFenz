@@ -561,8 +561,7 @@ struct BlocksView: View {
 
     private func blockCounts(_ markdown: String) -> (Int, Int, Int) {
         var h = 0, l = 0, p = 0, inParagraph = false
-        for line in markdown.split(separator: "
-", omittingEmptySubsequences: false) {
+        for line in markdown.split(separator: "\n", omittingEmptySubsequences: false) {
             let text = line.trimmingCharacters(in: .whitespaces)
             if text.isEmpty { inParagraph = false; continue }
             if text.hasPrefix("#") { h += 1 }
