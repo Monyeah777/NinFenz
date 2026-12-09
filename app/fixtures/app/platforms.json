@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T08:48:19.233951+00:00",
+  "generated_at": "2026-12-09T08:51:14.967467+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1541,7 +1541,7 @@
         "MVP": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins",
@@ -1553,13 +1553,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::selectionShareCollectsChosenBlocks",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::themeChipsReportChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::tocListsHeadingsAndClosesOnPick",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins",
@@ -1571,13 +1572,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::selectionShareCollectsChosenBlocks",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::themeChipsReportChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::tocListsHeadingsAndClosesOnPick",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
           "windows": "partial",
-          "macos": "none",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins",
@@ -1589,6 +1591,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::selectionShareCollectsChosenBlocks",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::themeChipsReportChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::tocListsHeadingsAndClosesOnPick",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml"
           ]
         }

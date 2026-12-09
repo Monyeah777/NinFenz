@@ -92,6 +92,9 @@
     "B5": [
       "app/macos/Sources/NFStudioCore/BatchService.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C4": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
