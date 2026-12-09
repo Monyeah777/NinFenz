@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 
-public struct IadeReceipt: Sendable {
+public struct IadeReceipt {
     public let object: [String: Any]
     public let path: String
 }
