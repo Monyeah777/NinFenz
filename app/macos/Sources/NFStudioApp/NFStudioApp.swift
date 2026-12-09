@@ -41,6 +41,10 @@ final class StudioModel: ObservableObject {
     @Published var ccosNote = ""
     @Published var agentPath = ""
     @Published var agentMessage = ""
+    @Published var mergeLeft = ""
+    @Published var mergeRight = ""
+    @Published var mergeOut = ""
+    @Published var mergeMessage = ""
     @Published var validationPath = ""
     @Published var validationMessage = ""
     @Published var backupMessage = ""
@@ -205,6 +209,17 @@ final class StudioModel: ObservableObject {
         }
     }
 
+    func mergeMarkdown() {
+        do {
+            let left = try String(contentsOfFile: mergeLeft, encoding: .utf8)
+            let right = try String(contentsOfFile: mergeRight, encoding: .utf8)
+            try MergeService().merge(left: left, right: right).write(toFile: mergeOut, atomically: true, encoding: .utf8)
+            mergeMessage = "已合并到 " + mergeOut
+        } catch {
+            mergeMessage = "合并失败：" + error.localizedDescription
+        }
+    }
+
     func importFile() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.importFile(path)
@@ -259,6 +274,7 @@ struct ContentView: View {
                 Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
                 Label("IADE", systemImage: "signature").tag("IADE")
                 Label("CCOS", systemImage: "wand.and.stars").tag("CCOS")
+                Label("Merge", systemImage: "arrow.triangle.merge").tag("Merge")
                 Label("Agent", systemImage: "cpu").tag("Agent")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
@@ -287,6 +303,7 @@ struct ContentView: View {
             case "Batch": BatchView()
             case "IADE": IadeView()
             case "CCOS": CcosView()
+            case "Merge": MergeView()
             case "Agent": AgentView()
             case "Editor": EditorView()
             case "Reader": ReaderView()
@@ -519,6 +536,24 @@ struct AgentView: View {
         }
         .padding()
         .navigationTitle("Agent")
+    }
+}
+
+struct MergeView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Merge") {
+                TextField("左侧 Markdown 路径", text: $model.mergeLeft)
+                TextField("右侧 Markdown 路径", text: $model.mergeRight)
+                TextField("输出路径", text: $model.mergeOut)
+                Button("Merge") { model.mergeMarkdown() }
+                if !model.mergeMessage.isEmpty { Text(model.mergeMessage) }
+                Text("冲突写标准标记；不自动裁决。").foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("Merge")
     }
 }
 
