@@ -11,6 +11,7 @@ final class IadeReceiptTests: XCTestCase {
         let text = ["schema", "id", "subject_digest", "operation", "actor", "created_at", "payload_digest"]
             .map { object[$0] as? String ?? "" }.joined(separator: "\n")
         print("CROSS_TEXT=" + text)
+        print("CROSS_PUB=" + ((try? IadeSigningService(home: home).publicKeyBase64()) ?? "nil"))
         XCTAssertTrue(try IadeReceiptService(home: home).verify(object))
     }
 
