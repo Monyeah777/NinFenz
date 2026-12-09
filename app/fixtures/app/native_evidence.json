@@ -2,10 +2,31 @@
   "schema": "nf-native-evidence/1",
   "android": {},
   "windows": {
-    "A1": ["app/windows/src/NFStudio.App.Core/ProductionService.cs"],
-    "A2": ["app/windows/src/NFStudio.App.Core/ProductionService.cs"],
-    "B1": ["app/windows/src/NFStudio.App.Core/ProductionService.cs"],
-    "C7": ["app/windows/src/NFStudio.App.Core/ProductionService.cs"]
+    "A1": [
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+    ],
+    "A2": [
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+    ],
+    "B1": [
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+    ],
+    "C7": [
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+    ]
   },
-  "macos": {}
+  "macos": {
+    "A1": [
+      "app/macos/Sources/NFStudioCore/ProductionService.swift"
+    ],
+    "A2": [
+      "app/macos/Sources/NFStudioCore/ProductionService.swift"
+    ],
+    "B1": [
+      "app/macos/Sources/NFStudioCore/ProductionService.swift"
+    ],
+    "C7": [
+      "app/macos/Sources/NFStudioCore/ProductionService.swift"
+    ]
+  }
 }
