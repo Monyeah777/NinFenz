@@ -91,6 +91,13 @@
 - 包含 `swift run NFStudioApp` 进程存活检查（5 秒），随后 kill；
 - 只证明进程可启动，不证明窗口可交互。
 
+## macOS 产物
+
+- `app/macos/package_app.sh` 生成未签名 `.app` + `.dmg`；
+- CI run `48304349783`（head `1754257d6`）success；
+- artifact `nfstudio-macos-unsigned`：447,010 bytes；
+- 未签名、未公证；不含 Rust core dylib，不能称可分发安装包。
+
 ## 2× 规则
 
 - ADR-APP-023 冻结分母：0.4.0 Android 基线 133，桌面要求 266；
