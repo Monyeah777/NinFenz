@@ -7,6 +7,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
+    <AppxGeneratePriEnabled>false</AppxGeneratePriEnabled>
+    <AppxGeneratePrisForPortableLibrariesEnabled>false</AppxGeneratePrisForPortableLibrariesEnabled>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
@@ -18,6 +20,6 @@
     <ProjectReference Include="../NFStudio.App.Core/NFStudio.App.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../../../../version.properties" Link="version.properties" LogicalName="NFStudio.App.version.properties" />
+    <EmbeddedResource Include="../../../version.properties" Link="version.properties" LogicalName="NFStudio.App.version.properties" />
   </ItemGroup>
 </Project>
