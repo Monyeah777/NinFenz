@@ -88,5 +88,23 @@ public sealed class IadeSigningService
         _public = (Ed25519PublicKeyParameters)pair.Public;
         File.WriteAllBytes(_privateFile, PrivateKeyInfoFactory.CreatePrivateKeyInfo(_private).GetEncoded());
         File.WriteAllBytes(_publicFile, SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(_public).GetEncoded());
+        if (OperatingSystem.IsWindows())
+        try
+        {
+            var info = new FileInfo(_privateFile);
+            var security = info.GetAccessControl();
+            security.SetAccessRuleProtection(true, false);
+            var user = System.Security.Principal.WindowsIdentity.GetCurrent().User;
+            if (user is not null)
+                security.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(
+                    user,
+                    System.Security.AccessControl.FileSystemRights.FullControl,
+                    System.Security.AccessControl.AccessControlType.Allow));
+            info.SetAccessControl(security);
+        }
+        catch
+        {
+            // 非 Windows 或权限受限时不阻塞；发布面需单独审计。
+        }
     }
 }
