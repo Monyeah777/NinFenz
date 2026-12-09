@@ -28,6 +28,7 @@ public sealed partial class MainWindow : Window
     private void OnPacks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PackPage));
     private void OnIade(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(IadePage));
     private void OnValidate(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ValidationPage));
+    private void OnMerge(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MergePage));
     private void OnAgent(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AgentPage));
     private void OnCcos(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CcosPage));
     private void OnBoard(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BoardPage));

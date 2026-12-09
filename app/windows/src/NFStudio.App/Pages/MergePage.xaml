@@ -1,0 +1,14 @@
+<Page
+    x:Class="NFStudio.App.Pages.MergePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Merge" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Name="LeftBox" Header="左侧 Markdown 路径" />
+        <TextBox x:Name="RightBox" Header="右侧 Markdown 路径" />
+        <TextBox x:Name="OutBox" Header="输出路径" />
+        <Button Content="Merge" Click="OnMerge" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBlock Text="冲突写标准标记；不自动裁决。" Foreground="Gray" />
+    </StackPanel>
+</Page>

@@ -25,6 +25,7 @@
             <Button Content="Packs" HorizontalAlignment="Stretch" Click="OnPacks" />
             <Button Content="IADE" HorizontalAlignment="Stretch" Click="OnIade" />
             <Button Content="Validate" HorizontalAlignment="Stretch" Click="OnValidate" />
+            <Button Content="Merge" HorizontalAlignment="Stretch" Click="OnMerge" />
             <Button Content="Agent" HorizontalAlignment="Stretch" Click="OnAgent" />
             <Button Content="CCOS" HorizontalAlignment="Stretch" Click="OnCcos" />
             <Button Content="Board" HorizontalAlignment="Stretch" Click="OnBoard" />
