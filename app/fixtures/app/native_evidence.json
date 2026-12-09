@@ -70,6 +70,11 @@
     ],
     "C5": [
       "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+      "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D1": [
+      "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
