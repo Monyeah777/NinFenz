@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T09:39:14.667270+00:00",
+  "generated_at": "2026-12-09T11:15:44.875054+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1387,38 +1387,50 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/IntentRouterTest.kt::routesEachActionByKeyword",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::oneLineIntentRoutesToCallback",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::threePrimaryActionsAndTemplateEntry",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QuickRecentDraftTest.kt::recentDraftOpensEditorTarget"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QuickRecentDraftTest.kt::recentDraftOpensEditorTarget",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/IntentRouterTest.kt::routesEachActionByKeyword",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::oneLineIntentRoutesToCallback",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::threePrimaryActionsAndTemplateEntry",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QuickRecentDraftTest.kt::recentDraftOpensEditorTarget"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QuickRecentDraftTest.kt::recentDraftOpensEditorTarget",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/IntentRouterTest.kt::routesEachActionByKeyword",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::oneLineIntentRoutesToCallback",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LibraryHomeStartTest.kt::threePrimaryActionsAndTemplateEntry",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QuickRecentDraftTest.kt::recentDraftOpensEditorTarget"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QuickRecentDraftTest.kt::recentDraftOpensEditorTarget",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml"
           ]
         }
       },

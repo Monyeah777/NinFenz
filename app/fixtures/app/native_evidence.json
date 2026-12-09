@@ -57,6 +57,10 @@
     "C9": [
       "app/windows/src/NFStudio.App.Core/BackupService.cs",
       "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
+    ],
+    "C1": [
+      "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
+      "app/windows/src/NFStudio.App.Core/ProjectStore.cs"
     ]
   },
   "macos": {
@@ -111,6 +115,10 @@
     "C9": [
       "app/macos/Sources/NFStudioCore/BackupService.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C1": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+      "app/macos/Sources/NFStudioCore/ProjectStore.swift"
     ]
   }
 }
