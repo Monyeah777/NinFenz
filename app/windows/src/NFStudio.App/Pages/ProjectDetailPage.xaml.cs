@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
@@ -11,10 +12,18 @@ public sealed partial class ProjectDetailPage : Page
         InitializeComponent();
     }
 
+    private string _path = "";
+
+    private void OnReview(object sender, RoutedEventArgs e)
+    {
+        if (_path.Length > 0) Frame.Navigate(typeof(ReviewPage), _path);
+    }
+
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
         var path = e.Parameter as string ?? "";
+        _path = path;
         var project = new ProjectStore().Read(path);
         if (project is null)
         {

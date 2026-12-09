@@ -22,14 +22,26 @@ File.WriteAllText(Path.Combine(projectRoot, "p1.nfproject.json"), """
 {"id":"p-smoke","title":"Smoke","status":"authored"}
 """);
 var projects = new ProjectStore(projectRoot).List();
-if (projects.Count != 1 || projects[0].Id != "p-smoke") return 7;
-if (new ProjectStore(projectRoot).Read(projects[0].Path)?.Id != "p-smoke") return 8;
+if (projects.All(p => p.Id != "p-smoke")) return 7;
+if (new ProjectStore(projectRoot).Read(projects.First(p => p.Id == "p-smoke").Path)?.Id != "p-smoke") return 8;
+
+var fixture = Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "schema", "valid", "nf-project", "minimal.json");
+var projectFile = Path.Combine(projectRoot, "editor.nfproject.json");
+if (!File.Exists(fixture)) return 9;
+File.Copy(fixture, projectFile, true);
+var projectNode = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(projectFile))!.AsObject();
+projectNode["status"] = "authoring";
+File.WriteAllText(projectFile, projectNode.ToJsonString());
 
 var library = Environment.GetEnvironmentVariable("NF_CORE_DLL");
 if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
 {
     using var client = CoreNative.Load(library);
     var service = new ProductionService(client);
+    var editor = new ProjectEditor(client);
+    var review = editor.Review(projectFile, false, "smoke", "needs work");
+    if (!review.Ok) { Console.WriteLine("review failed: " + review.Error?.Code + " " + review.Error?.Message); return 13; }
+    if (!File.ReadAllText(projectFile).Contains("\"state\":\"rejected\"")) { Console.WriteLine("review not written"); return 14; }
     var dir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "csharp-p0-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     var source = Path.Combine(dir, "input.md");

@@ -1,0 +1,76 @@
+using System.Text.Json.Nodes;
+using NFStudio.CoreClient;
+using CoreNative = NFStudio.CoreClient.CoreClient;
+
+namespace NFStudio.App.Core;
+
+/// <summary>项目评审写回：canonical 前像 → history → project-validate → 原子写。</summary>
+public sealed class ProjectEditor
+{
+    private readonly CoreNative _client;
+
+    public ProjectEditor(CoreNative client) => _client = client;
+
+    public CoreResponse Review(string path, bool approve, string reviewer, string note)
+    {
+        if (string.IsNullOrWhiteSpace(reviewer))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "评审人不能为空", "填写 reviewer", 2));
+        if (string.IsNullOrWhiteSpace(note))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "评审意见不能为空", "填写 note", 2));
+        if (!File.Exists(path))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "项目文件不存在", "换路径", 2));
+        JsonObject raw;
+        try
+        {
+            raw = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
+                ?? throw new InvalidOperationException("不是 JSON object");
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目解析失败：" + ex.Message, "检查 JSON", 2));
+        }
+
+        var canonical = _client.Call("canonical", new JsonObject { ["value"] = raw.DeepClone() });
+        if (!canonical.Ok) return canonical;
+        var digest = canonical.Result?["digest"]?.GetValue<string>();
+        if (string.IsNullOrEmpty(digest))
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 digest", "检查核心版本", 4));
+
+        var updated = (JsonObject)raw.DeepClone();
+        var oldStatus = raw["status"]?.GetValue<string>() ?? "authoring";
+        updated["status"] = approve ? "reviewed" : oldStatus;
+        updated["review"] = new JsonObject
+        {
+            ["state"] = approve ? "approved" : "rejected",
+            ["reviewer"] = reviewer,
+            ["note"] = note,
+            ["subject_digest"] = digest
+        };
+        var history = raw["history"] as JsonArray ?? new JsonArray();
+        var nextHistory = new JsonArray();
+        foreach (var item in history) nextHistory.Add(item?.DeepClone());
+        nextHistory.Add(new JsonObject
+        {
+            ["op"] = approve ? "review:approve" : "review:reject",
+            ["at"] = DateTimeOffset.UtcNow.ToString("O"),
+            ["digest"] = digest
+        });
+        updated["history"] = nextHistory;
+
+        var validated = _client.Call("project-validate", new JsonObject { ["project"] = updated.DeepClone() });
+        if (!validated.Ok) return validated;
+
+        var temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, ".nf-project-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            File.WriteAllText(temp, updated.ToJsonString() + Environment.NewLine);
+            File.Move(temp, path, true);
+            return new CoreResponse(true, 0, new JsonObject { ["path"] = Path.GetFullPath(path), ["project"] = updated.DeepClone() }, null);
+        }
+        catch (Exception ex)
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写项目失败：" + ex.Message, "检查目录权限/路径", 2));
+        }
+    }
+}
