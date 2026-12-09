@@ -46,16 +46,27 @@
   },
   "macos": {
     "A1": [
-      "app/macos/Sources/NFStudioCore/ProductionService.swift"
+      "app/macos/Sources/NFStudioCore/ProductionService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ],
     "A2": [
-      "app/macos/Sources/NFStudioCore/ProductionService.swift"
+      "app/macos/Sources/NFStudioCore/ProductionService.swift",
+      "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
+    ],
+    "A4": [
+      "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
     ],
     "B1": [
-      "app/macos/Sources/NFStudioCore/ProductionService.swift"
+      "app/macos/Sources/NFStudioCore/ProductionService.swift",
+      "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
     ],
     "C7": [
-      "app/macos/Sources/NFStudioCore/ProductionService.swift"
+      "app/macos/Sources/NFStudioCore/ProductionService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C10": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+      "app/macos/Sources/NFStudioCore/Generated/Version.swift"
     ]
   }
 }
