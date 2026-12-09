@@ -431,10 +431,24 @@ struct ImportView: View {
 
 struct EditorView: View {
     @EnvironmentObject private var model: StudioModel
+    @State private var find = ""
+    @State private var replace = ""
+    @State private var replaceStatus = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("标题", text: $model.title)
             TextEditor(text: $model.text).frame(minHeight: 300)
+            HStack {
+                TextField("查找", text: $find)
+                TextField("替换为", text: $replace)
+                Button("Replace all") {
+                    guard !find.isEmpty else { replaceStatus = "查找串为空"; return }
+                    let count = model.text.components(separatedBy: find).count - 1
+                    model.text = model.text.replacingOccurrences(of: find, with: replace)
+                    replaceStatus = "已替换 \(count) 处"
+                }
+            }
+            if !replaceStatus.isEmpty { Text(replaceStatus).foregroundStyle(.secondary) }
             Button("Build") { model.build() }
             if !model.message.isEmpty { Text(model.message) }
             if !model.error.isEmpty { Text(model.error).foregroundStyle(.red) }
