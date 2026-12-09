@@ -38,6 +38,8 @@ final class StudioModel: ObservableObject {
     @Published var ccosResult = ""
     @Published var ccosReviewer = ""
     @Published var ccosNote = ""
+    @Published var validationPath = ""
+    @Published var validationMessage = ""
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
@@ -46,6 +48,7 @@ final class StudioModel: ObservableObject {
     private(set) var projectEditor: ProjectEditor?
     private(set) var productionService: ProductionService?
     private(set) var ccosService: CcosService?
+    private(set) var validator: ProjectValidator?
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
     private let iadeHome = FileManager.default.homeDirectoryForCurrentUser
@@ -59,6 +62,7 @@ final class StudioModel: ObservableObject {
             self.workbench = workbench
             self.productionService = service
             self.ccosService = CcosService(client: client)
+            self.validator = ProjectValidator(client: client)
             self.projectEditor = ProjectEditor(client: client)
             coreStatus = "core \(client.abiVersion())"
         } catch {
@@ -131,6 +135,16 @@ final class StudioModel: ObservableObject {
             .appendingPathComponent("ccos/tasks/" + ccosTask + ".json").path
     }
 
+    func validateProject() {
+        guard let validator else { validationMessage = coreStatus; return }
+        do {
+            let response = try validator.validate(path: validationPath)
+            validationMessage = response.ok ? "校验通过" : (response.error?.message ?? "失败")
+        } catch {
+            validationMessage = error.localizedDescription
+        }
+    }
+
     func importFile() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.importFile(path)
@@ -175,6 +189,7 @@ struct ContentView: View {
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Reader", systemImage: "book").tag("Reader")
+                Label("Validation", systemImage: "checkmark.seal").tag("Validation")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
                 Label("Settings", systemImage: "gearshape").tag("Settings")
             }
@@ -188,6 +203,7 @@ struct ContentView: View {
             case "CCOS": CcosView()
             case "Editor": EditorView()
             case "Reader": ReaderView()
+            case "Validation": ValidationView()
             case "Export": ExportView()
             case "Settings": SettingsView()
             default: ImportView()
@@ -364,6 +380,21 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle("Reader")
+    }
+}
+
+struct ValidationView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Validation") {
+                TextField("项目 JSON 路径", text: $model.validationPath)
+                Button("Validate") { model.validateProject() }
+                if !model.validationMessage.isEmpty { Text(model.validationMessage) }
+            }
+        }
+        .padding()
+        .navigationTitle("Validation")
     }
 }
 
