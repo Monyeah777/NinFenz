@@ -30,7 +30,15 @@ var projectFile = Path.Combine(projectRoot, "editor.nfproject.json");
 if (!File.Exists(fixture)) return 9;
 File.Copy(fixture, projectFile, true);
 var projectNode = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(projectFile))!.AsObject();
-projectNode["status"] = "authoring";
+projectNode["status"] = "exported";
+var history = projectNode["history"] as System.Text.Json.Nodes.JsonArray ?? new System.Text.Json.Nodes.JsonArray();
+history.Add(new System.Text.Json.Nodes.JsonObject
+{
+    ["op"] = "export",
+    ["at"] = "2026-12-09T00:00:00Z",
+    ["digest"] = new string('a', 64)
+});
+projectNode["history"] = history;
 File.WriteAllText(projectFile, projectNode.ToJsonString());
 
 var library = Environment.GetEnvironmentVariable("NF_CORE_DLL");
@@ -39,9 +47,9 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     using var client = CoreNative.Load(library);
     var service = new ProductionService(client);
     var editor = new ProjectEditor(client);
-    var review = editor.Review(projectFile, false, "smoke", "needs work");
+    var review = editor.Review(projectFile, true, "smoke", "ok");
     if (!review.Ok) { Console.WriteLine("review failed: " + review.Error?.Code + " " + review.Error?.Message); return 13; }
-    if (!File.ReadAllText(projectFile).Contains("\"state\":\"rejected\"")) { Console.WriteLine("review not written"); return 14; }
+    if (!File.ReadAllText(projectFile).Contains("\"state\":\"approved\"")) { Console.WriteLine("review not written"); return 14; }
     var dir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "csharp-p0-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     var source = Path.Combine(dir, "input.md");

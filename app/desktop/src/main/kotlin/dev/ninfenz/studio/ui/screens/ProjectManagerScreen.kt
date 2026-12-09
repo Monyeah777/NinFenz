@@ -268,7 +268,7 @@ fun ProjectManagerScreen() {
                 Button(enabled = !busy, onClick = { review(currentProject, true) }) { Text("通过评审并写回") }
                 OutlinedButton(enabled = !busy, onClick = { review(currentProject, false) }) { Text("驳回并写回") }
             }
-            Notice("通过会把状态推进到 reviewed；subject_digest = 评审前项目摘要；history 追加 review:approve/reject。")
+            Notice("通过会把状态推进到 reviewed；subject_digest = 评审前项目摘要；history 追加 op=review。")
         }
     }
 }

@@ -51,7 +51,7 @@ public sealed class ProjectEditor
         foreach (var item in history) nextHistory.Add(item?.DeepClone());
         nextHistory.Add(new JsonObject
         {
-            ["op"] = approve ? "review:approve" : "review:reject",
+            ["op"] = "review",
             ["at"] = DateTimeOffset.UtcNow.ToString("O"),
             ["digest"] = digest
         });

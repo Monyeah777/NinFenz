@@ -46,7 +46,7 @@ class ProjectEditor(private val bridge: CoreBridge = Core.bridge) {
                 "review" to review
             )
         )
-        return writeWithHistory(file, raw, updated, if (approve) "review:approve" else "review:reject", preDigest)
+        return writeWithHistory(file, raw, updated, "review", preDigest)
     }
 
     private suspend fun writeWithHistory(
