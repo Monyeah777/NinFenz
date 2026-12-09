@@ -114,6 +114,13 @@
 - 挂载 DMG、`open` 其中 `.app`、5 秒后 `pgrep NFStudioApp` 成功（PID 3404）；
 - ad-hoc 签名；未公证、未窗口交互验证。
 
+## MSIX 未签名安装
+
+- 本机已开 Developer Mode（`AllowDevelopmentWithoutDevLicense=1`）；
+- `Add-AppxPackage -AllowUnsigned` 仍失败：
+  - `0x80073D2C`，发布者未签名；
+- 因此 dev mode 不足以安装该未签名 MSIX；需要受信任证书/签名。
+
 ## macOS 产物
 
 - `app/macos/package_app.sh` 生成未签名 `.app` + `.dmg`；
