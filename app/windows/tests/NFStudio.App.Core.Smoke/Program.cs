@@ -31,6 +31,9 @@ Directory.CreateDirectory(packDir);
 File.WriteAllText(Path.Combine(packDir, "nf-pack.json"), """
 {"id":"demo-pack","version":"1.0.0","title":"Demo"}
 """);
+var crossHome = Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "iade", "cross");
+var crossReceipt = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(crossHome, "iade", "receipts", "r_cross-test.json")))!.AsObject();
+if (!new IadeReceiptService(crossHome).Verify(crossReceipt).Ok) return 20;
 var iadeHome = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "iade-smoke-" + Guid.NewGuid().ToString("N"));
 var iade = new IadeReceiptService(iadeHome);
 var receipt = iade.Create(new string('a', 64), "iade.export", "local");

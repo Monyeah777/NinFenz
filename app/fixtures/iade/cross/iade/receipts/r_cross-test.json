@@ -1,0 +1,10 @@
+{
+  "schema": "nf-iade-receipt/1",
+  "id": "r_cross-test",
+  "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "operation": "iade.document.export",
+  "actor": "cross-test",
+  "created_at": "2026-12-09T00:00:00Z",
+  "payload_digest": "189b21ec482fc03cc298bc1335337edb4fd6a1176034b1ed6f59ae6e61813ed7",
+  "signature": "t1vnUEm7xY09FeOyChfz3htNipnAVQPXqriKgsEEDpH/Ys7LbxsQrYLcDNuXCrUBoT/nWhiTc0gc6Q9obI/2Bw=="
+}
