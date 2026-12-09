@@ -63,3 +63,12 @@ jobs:
         run: swift test --package-path app/macos
       - name: swift build app
         run: swift build --package-path app/macos --product NFStudioApp
+      - name: SwiftUI process smoke
+        run: |
+          set -e
+          swift run --package-path app/macos NFStudioApp > /tmp/nf-app.log 2>&1 &
+          echo $! > /tmp/nf-app.pid
+          sleep 5
+          kill -0 "$(cat /tmp/nf-app.pid)"
+          kill "$(cat /tmp/nf-app.pid)" || true
+          echo "app process alive"
