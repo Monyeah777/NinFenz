@@ -128,6 +128,9 @@
     ],
     "C8": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A3": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
