@@ -27,17 +27,18 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     File.WriteAllText(source, "# 标题\n\n正文 2026。\n");
     var imported = service.ImportFile(source);
     if (!imported.Ok) return 7;
-    var text = imported.Result?["text"]?.GetValue<string>() ?? "";
-    var built = service.Build("C# P0", text);
-    if (!built.Ok) return 8;
-    var markdown = ProductionService.MarkdownOf(built);
+    var workbench = new ProductionWorkbench(service);
+    if (!workbench.Import(source)) return 12;
+    var text = workbench.Text;
+    workbench.Title = "C# P0";
+    if (!workbench.Build()) return 8;
+    var markdown = workbench.Markdown;
     if (string.IsNullOrWhiteSpace(markdown)) return 9;
     var outDir = Path.Combine(dir, "out");
     Directory.CreateDirectory(outDir);
-    var exported = service.Export("C# P0", markdown, outDir, "md");
-    if (!exported.Ok)
+    if (!workbench.Export(outDir, "md"))
     {
-        Console.WriteLine("export failed: " + exported.Error?.Code + " " + exported.Error?.Message + " " + exported.Error?.Fix);
+        Console.WriteLine("export failed: " + workbench.Error);
         return 10;
     }
     if (!Directory.EnumerateFiles(outDir, "*.md", SearchOption.AllDirectories).Any()) return 11;
