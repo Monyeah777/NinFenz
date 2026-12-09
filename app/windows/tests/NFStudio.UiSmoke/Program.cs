@@ -40,6 +40,14 @@ Invoke(ByName("Import"), "nav Import");
 Invoke(ById("SampleButton"), "SampleButton");
 Console.WriteLine("sampleStatus=" + Status("StatusText"));
 Invoke(ByName("Editor"), "nav Editor");
+var findBox = ById("FindBox");
+var replaceBox = ById("ReplaceBox");
+if (findBox is not null && replaceBox is not null)
+{
+    ((ValuePattern)findBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("正文");
+    ((ValuePattern)replaceBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("内容");
+    Invoke(ByName("Replace all"), "Replace all");
+}
 Invoke(ById("BuildButton"), "BuildButton");
 Console.WriteLine("buildStatus=" + Status("StatusText"));
 var outDir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "ui-export-" + Guid.NewGuid().ToString("N"));

@@ -6,6 +6,11 @@
         <TextBlock Text="Editor" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBox x:Name="TitleBox" Header="标题" />
         <TextBox x:Name="TextBox" Header="正文" AcceptsReturn="True" Height="260" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBox x:Name="FindBox" Header="查找" Width="180" />
+            <TextBox x:Name="ReplaceBox" Header="替换为" Width="180" />
+            <Button Content="Replace all" Click="OnReplace" />
+        </StackPanel>
         <Button x:Name="BuildButton" Content="Build" Click="OnBuild" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>
