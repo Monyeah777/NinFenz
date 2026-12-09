@@ -56,6 +56,9 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     using var client = CoreNative.Load(library);
     var service = new ProductionService(client);
     var editor = new ProjectEditor(client);
+    var installer = new PackInstaller(client);
+    var installed = installer.Install(Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "sample-pack"), Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "packs-installed"));
+    if (!installed.Ok) { Console.WriteLine("pack install failed: " + installed.Error?.Code + " " + installed.Error?.Message); return 15; }
     var review = editor.Review(projectFile, true, "smoke", "ok");
     if (!review.Ok) { Console.WriteLine("review failed: " + review.Error?.Code + " " + review.Error?.Message); return 13; }
     if (!File.ReadAllText(projectFile).Contains("\"state\":\"approved\"")) { Console.WriteLine("review not written"); return 14; }

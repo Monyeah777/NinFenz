@@ -17,6 +17,20 @@ public sealed partial class PackPage : Page
 
     private void OnRefresh(object sender, RoutedEventArgs e) => Refresh();
 
+    private async void OnInstall(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
+        var picker = new Windows.Storage.Pickers.FolderPicker();
+        picker.FileTypeFilter.Add("*");
+        if (App.MainWindow is not null)
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        var folder = await picker.PickSingleFolderAsync();
+        if (folder is null) return;
+        var response = AppServices.PackInstaller!.Install(folder.Path, _store.Root);
+        StatusText.Text = response.Ok ? "已安装 Pack" : (response.Error?.Code + ": " + response.Error?.Message);
+        Refresh();
+    }
+
     private void Refresh()
     {
         var packs = _store.List();

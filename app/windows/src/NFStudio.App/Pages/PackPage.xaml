@@ -6,6 +6,7 @@
         <TextBlock Text="Packs" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="RootText" Foreground="Gray" />
         <Button Content="Refresh" Click="OnRefresh" />
+        <Button Content="Install Pack…" Click="OnInstall" />
         <ListView x:Name="PackList" Height="420" />
         <TextBlock x:Name="StatusText" />
         <TextBlock Text="P1 只读列表；安装/校验在下一阶段接。" Foreground="Gray" />
