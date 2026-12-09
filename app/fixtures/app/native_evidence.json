@@ -24,6 +24,10 @@
       "app/windows/src/NFStudio.App.Core/ProductionService.cs",
       "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
       "app/windows/tests/NFStudio.UiSmoke/Program.cs"
+    ],
+    "C10": [
+      "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml",
+      "app/windows/src/NFStudio.App/BuildInfo.cs"
     ]
   },
   "macos": {

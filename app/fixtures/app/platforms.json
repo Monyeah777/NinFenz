@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T06:07:28.724129+00:00",
+  "generated_at": "2026-12-09T06:12:38.276871+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1840,7 +1840,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1850,12 +1850,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/NextBestActionTest.kt::versionThenQualityThenStyle",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::sceneChipsSwitchAndReportChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsCardsAndInsertsOpeningLine",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason",
+            "app/windows/src/NFStudio.App/BuildInfo.cs",
+            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1865,12 +1867,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/NextBestActionTest.kt::versionThenQualityThenStyle",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::sceneChipsSwitchAndReportChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsCardsAndInsertsOpeningLine",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason",
+            "app/windows/src/NFStudio.App/BuildInfo.cs",
+            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1880,7 +1884,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/NextBestActionTest.kt::versionThenQualityThenStyle",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::sceneChipsSwitchAndReportChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsCardsAndInsertsOpeningLine",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/GuidePaneTest.kt::showsNextBestActionReason",
+            "app/windows/src/NFStudio.App/BuildInfo.cs",
+            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
           ]
         }
       },
