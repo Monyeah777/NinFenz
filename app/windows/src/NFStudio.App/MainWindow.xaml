@@ -13,6 +13,7 @@
             <Button Content="Import" HorizontalAlignment="Stretch" Click="OnImport" />
             <Button Content="Editor" HorizontalAlignment="Stretch" Click="OnEditor" />
             <Button Content="Export" HorizontalAlignment="Stretch" Click="OnExport" />
+            <Button Content="Settings" HorizontalAlignment="Stretch" Click="OnSettings" />
             <TextBlock x:Name="VersionText" Foreground="Gray" Margin="0,24,0,0" />
         </StackPanel>
         <Frame x:Name="ContentFrame" Grid.Column="1" />

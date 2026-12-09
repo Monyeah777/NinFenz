@@ -7,6 +7,7 @@ public sealed class ProductionWorkbench
 
     public ProductionWorkbench(ProductionService service) => _service = service;
 
+    public string AbiVersion => _service.AbiVersion;
     public string? SourcePath { get; private set; }
     public string Title { get; set; } = "";
     public string Text { get; private set; } = "";

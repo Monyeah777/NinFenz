@@ -11,6 +11,8 @@ public sealed class ProductionService
 
     public ProductionService(CoreNative client) => _client = client;
 
+    public string AbiVersion => _client.AbiVersion();
+
     public CoreResponse ImportFile(string path)
     {
         var payload = new JsonObject
