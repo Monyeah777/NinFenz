@@ -91,6 +91,14 @@
 - 包含 `swift run NFStudioApp` 进程存活检查（5 秒），随后 kill；
 - 只证明进程可启动，不证明窗口可交互。
 
+## CI 安装包
+
+- `app-native` Windows job 现构建未签名 MSIX；
+- run `48305629224`（head `db2bd5fd8`）success；
+- artifact `nfstudio-windows-unsigned-msix`：15,392,561 bytes；
+- macOS artifact `nfstudio-macos-unsigned`：236,592 bytes；
+- 都未签名/未公证/未安装。
+
 ## macOS 产物
 
 - `app/macos/package_app.sh` 生成未签名 `.app` + `.dmg`；
