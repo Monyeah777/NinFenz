@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T08:51:14.967467+00:00",
+  "generated_at": "2026-12-09T08:55:30.399471+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1133,7 +1133,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1146,12 +1146,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::detectsPersonAndConnectors",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
+            "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
+            "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1164,12 +1166,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::detectsPersonAndConnectors",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
+            "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
+            "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1182,7 +1186,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleFingerprintTest.kt::detectsPersonAndConnectors",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleHintsTest.kt::reportsBannedAndGlossaryAliases",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::issueCanBeIgnoredAndHidden",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
+            "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
+            "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
           ]
         }
       },

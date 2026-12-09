@@ -49,6 +49,10 @@
     ],
     "C4": [
       "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml"
+    ],
+    "B7": [
+      "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
+      "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
     ]
   },
   "macos": {
