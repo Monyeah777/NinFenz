@@ -60,7 +60,11 @@ final class StudioModel: ObservableObject {
     private let iadeHome = FileManager.default.homeDirectoryForCurrentUser
 
     init() {
-        let path = ProcessInfo.processInfo.environment["NF_CORE_DLL"] ?? "nf_app_core.dylib"
+        let env = ProcessInfo.processInfo.environment["NF_CORE_DLL"]
+        let bundleDir = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS").path
+        let path = [env, bundleDir + "/nf_app_core.dylib", "nf_app_core.dylib"]
+            .compactMap { $0 }
+            .first { FileManager.default.fileExists(atPath: $0) } ?? "nf_app_core.dylib"
         do {
             let client = try CoreClient(libraryPath: path)
             let service = ProductionService(client: client)

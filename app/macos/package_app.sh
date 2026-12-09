@@ -10,6 +10,10 @@ APP="$OUT/NFStudio-$STAMP.app"
 DMG="$OUT/NFStudio-$STAMP.dmg"
 mkdir -p "$APP/Contents/MacOS" "$OUT"
 cp "$ROOT/app/macos/.build/release/NFStudioApp" "$APP/Contents/MacOS/NFStudioApp"
+CORE="${1:-}"
+if [[ -n "$CORE" && -f "$CORE" ]]; then
+  cp "$CORE" "$APP/Contents/MacOS/nf_app_core.dylib"
+fi
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

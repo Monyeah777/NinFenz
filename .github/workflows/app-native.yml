@@ -63,8 +63,11 @@ jobs:
         run: swift test --package-path app/macos
       - name: swift build app
         run: swift build --package-path app/macos --product NFStudioApp
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build core dylib
+        run: cargo build --release --manifest-path app/core/Cargo.toml
       - name: package app (unsigned)
-        run: bash app/macos/package_app.sh
+        run: bash app/macos/package_app.sh app/core/target/release/libnf_app_core.dylib
       - uses: actions/upload-artifact@v4
         with:
           name: nfstudio-macos-unsigned
