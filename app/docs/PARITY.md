@@ -9,7 +9,7 @@
 |---|---|---|
 | Android | JVM 2037 tests / 0 failed；connected 3/3；QUICK→导出冒烟 | `0.4.0-preview.2` APK/AAB **未签名** |
 | Windows | Compose reference 60 tests；原生 WinUI 骨架未构建验证 | MSI `0.4.0` **未签名**；原生 MSIX 未产 |
-| macOS | Compose reference 60 tests；原生 SwiftUI 骨架未构建验证 | Dmg `0.4.0` **未签名/未公证**；原生 app 未产 |
+| macOS | Compose reference 60 tests；原生 SwiftUI 骨架未构建验证 | 原生 macOS 未产；旧 Compose 参考包 `1.0.0` **未签名/未公证** |
 | CLI | core/pytest 1589 passed | 开发者面 |
 
 ## 2. 能力
