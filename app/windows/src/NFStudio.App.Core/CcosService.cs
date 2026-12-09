@@ -11,6 +11,28 @@ public sealed class CcosService
 
     public CcosService(CoreNative client) => _client = client;
 
+    public CoreResponse ImportResult(string taskPath, string resultPath)
+    {
+        JsonObject? task;
+        JsonObject? result;
+        try
+        {
+            task = JsonNode.Parse(File.ReadAllText(taskPath)) as JsonObject;
+            result = JsonNode.Parse(File.ReadAllText(resultPath)) as JsonObject;
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果解析失败：" + ex.Message, "检查 JSON", 2));
+        }
+        if (task is null || result is null)
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果不是 JSON object", "检查 JSON", 2));
+        return _client.Call("ccos-import-result", new JsonObject
+        {
+            ["task"] = task.DeepClone(),
+            ["result"] = result.DeepClone()
+        });
+    }
+
     public CoreResponse BuildTask(string projectPath, string taskId, string createdAt, int maxSeconds)
     {
         JsonObject? project;

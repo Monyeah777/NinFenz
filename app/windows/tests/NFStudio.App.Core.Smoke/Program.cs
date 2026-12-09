@@ -68,6 +68,26 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     var service = new ProductionService(client);
     var ccos = new CcosService(client).BuildTask(projectFile, "ccos-smoke", "2026-12-09T00:00:00Z", 60);
     if (!ccos.Ok) { Console.WriteLine("ccos failed: " + ccos.Error?.Code + " " + ccos.Error?.Message); return 21; }
+    var taskObject = (System.Text.Json.Nodes.JsonObject)ccos.Result!;
+    var taskCanonical = client.Call("canonical", new System.Text.Json.Nodes.JsonObject { ["value"] = taskObject.DeepClone() });
+    var taskDigest = taskCanonical.Result?["digest"]?.GetValue<string>();
+    var taskFile = Path.Combine(Path.GetDirectoryName(projectFile)!, "ccos", "tasks", "ccos-smoke.json");
+    var resultFile = Path.Combine(Path.GetDirectoryName(projectFile)!, "ccos", "result-smoke.json");
+    var resultObject = new System.Text.Json.Nodes.JsonObject
+    {
+        ["schema"] = "ccos-result/1",
+        ["task_id"] = "ccos-smoke",
+        ["task_digest"] = taskDigest,
+        ["status"] = "succeeded",
+        ["artifacts"] = new System.Text.Json.Nodes.JsonArray(),
+        ["evidence"] = new System.Text.Json.Nodes.JsonArray(),
+        ["report"] = new System.Text.Json.Nodes.JsonObject { ["summary"] = "smoke", ["issues"] = new System.Text.Json.Nodes.JsonArray() },
+        ["provenance"] = new System.Text.Json.Nodes.JsonObject { ["engine"] = "smoke", ["started_at"] = "2026-12-09T00:00:00Z", ["finished_at"] = "2026-12-09T00:00:01Z" },
+        ["human_review"] = new System.Text.Json.Nodes.JsonObject { ["required"] = true, ["state"] = "pending" }
+    };
+    File.WriteAllText(resultFile, resultObject.ToJsonString());
+    var importedCcos = new CcosService(client).ImportResult(taskFile, resultFile);
+    if (!importedCcos.Ok) { Console.WriteLine("ccos import failed: " + importedCcos.Error?.Code + " " + importedCcos.Error?.Message); return 22; }
     var editor = new ProjectEditor(client);
     var installer = new PackInstaller(client);
     var installed = installer.Install(Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "sample-pack"), Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "packs-installed-" + Guid.NewGuid().ToString("N")));

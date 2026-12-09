@@ -8,7 +8,10 @@
         <TextBox x:Name="TaskBox" Header="task_id" Text="ccos-local-1" />
         <TextBox x:Name="CreatedBox" Header="created_at (RFC3339)" Text="2026-12-09T00:00:00Z" />
         <TextBox x:Name="BudgetBox" Header="max_seconds" Text="60" />
-        <Button Content="Build CCOS task" Click="OnBuild" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Build CCOS task" Click="OnBuild" />
+            <Button Content="Import result…" Click="OnImport" />
+        </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <TextBlock Text="只生成 ccos-task/1；不执行 agent、不联网。" Foreground="Gray" />
     </StackPanel>
