@@ -1,0 +1,12 @@
+<Page
+    x:Class="NFStudio.App.Pages.CommandPalettePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Commands" Style="{StaticResource TitleTextBlockStyle}" />
+        <AutoSuggestBox x:Name="QueryBox" PlaceholderText="搜索路由 / 命令" QuerySubmitted="OnQuery" />
+        <ListView x:Name="CommandList" Height="420" IsItemClickEnabled="True" ItemClick="OnOpen" />
+        <TextBlock x:Name="StatusText" />
+        <TextBlock Text="命令面板只做路由导航；未接的功能不伪造。" Foreground="Gray" />
+    </StackPanel>
+</Page>
