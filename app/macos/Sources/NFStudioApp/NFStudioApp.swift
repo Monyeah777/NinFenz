@@ -174,6 +174,7 @@ struct ContentView: View {
                 Label("CCOS", systemImage: "wand.and.stars").tag("CCOS")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
+                Label("Reader", systemImage: "book").tag("Reader")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
                 Label("Settings", systemImage: "gearshape").tag("Settings")
             }
@@ -186,6 +187,7 @@ struct ContentView: View {
             case "IADE": IadeView()
             case "CCOS": CcosView()
             case "Editor": EditorView()
+            case "Reader": ReaderView()
             case "Export": ExportView()
             case "Settings": SettingsView()
             default: ImportView()
@@ -349,6 +351,19 @@ struct EditorView: View {
         }
         .padding()
         .navigationTitle("Editor")
+    }
+}
+
+struct ReaderView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        ScrollView {
+            Text(model.workbench?.markdown.isEmpty == false ? (model.workbench?.markdown ?? "") : "先导入并装配，再进入 Reader。")
+                .textSelection(.enabled)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .navigationTitle("Reader")
     }
 }
 
