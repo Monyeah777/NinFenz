@@ -70,6 +70,13 @@
 - 实测 `NFStudio-0.4.0-clean.msix`，10,947,927 bytes（排除 UIA 生成的 sample.md）；
 - 未签名、未安装验证；只证明可打包。
 
+## Swift IADE
+
+- `IadeReceipt.swift`：本机 Ed25519 签名/验签、payload digest、本地回执；
+- `IadeReceiptTests` 覆盖创建/验签/篡改拒绝；
+- macOS CI run `48250770753`（head `116d5b607`）success；
+- 仍是本机密钥，不是第三方身份。
+
 ## 结论
 
 Phase 0 的版本/矩阵/ADR/骨架已落地；**原生空壳尚未在本机完成可运行验证**。下一步先补 VS Build Tools/MSIX 目标与 macOS Xcode 环境，再接 P0 竖切。不得把“骨架可编译”写成“原生端可用”。
