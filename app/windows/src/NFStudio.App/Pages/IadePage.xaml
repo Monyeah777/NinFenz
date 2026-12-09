@@ -7,7 +7,10 @@
         <TextBox x:Name="SubjectBox" Header="subject_digest (64 hex)" PlaceholderText="sha256" />
         <TextBox x:Name="OperationBox" Header="operation" Text="iade.document.export" />
         <TextBox x:Name="ActorBox" Header="actor" Text="local" />
-        <Button Content="Create receipt" Click="OnCreate" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Create receipt" Click="OnCreate" />
+            <Button Content="Verify receipt…" Click="OnVerify" />
+        </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <TextBlock Text="本机 Ed25519 签名；不是第三方身份。" Foreground="Gray" />
     </StackPanel>
