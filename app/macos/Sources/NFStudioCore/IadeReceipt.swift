@@ -62,7 +62,8 @@ public final class IadeSigningService {
     public func verify(payload: Data, signatureBase64: String, publicKeyBase64: String) -> Bool {
         guard let signature = Data(base64Encoded: signatureBase64),
               let publicData = Data(base64Encoded: publicKeyBase64),
-              let publicKey = try? Curve25519.Signing.PublicKey(rawRepresentation: publicData) else { return false }
+              let raw = Self.rawKey(publicData),
+              let publicKey = try? Curve25519.Signing.PublicKey(rawRepresentation: raw) else { return false }
         return publicKey.isValidSignature(signature, for: payload)
     }
 }
