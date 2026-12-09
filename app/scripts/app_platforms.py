@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURES = ROOT / "app/fixtures/app/features.json"
+NATIVE = ROOT / "app/fixtures/app/native_evidence.json"
 OUT = ROOT / "app/fixtures/app/platforms.json"
 DOC = ROOT / "app/docs/PLATFORM_MATRIX.md"
 SCHEMA = "nf-app-platforms/1"
@@ -39,18 +40,23 @@ def evidence(module: dict) -> list[str]:
 
 def build() -> dict:
     source = json.loads(FEATURES.read_text(encoding="utf-8"))
+    native = json.loads(NATIVE.read_text(encoding="utf-8")) if NATIVE.is_file() else {}
     modules = []
     for m in source["modules"]:
         current_android = "partial" if has_android(m) else "none"
         evidence_paths = evidence(m)
+        win_paths = [p for p in native.get("windows", {}).get(m["id"], []) if (ROOT / p).exists()]
+        mac_paths = [p for p in native.get("macos", {}).get(m["id"], []) if (ROOT / p).exists()]
+        current_windows = "partial" if win_paths else "none"
+        current_macos = "partial" if mac_paths else "none"
         levels = {}
         for name in LEVELS:
             levels[name] = {
                 "android": current_android,
-                "windows": "none",
-                "macos": "none",
+                "windows": current_windows,
+                "macos": current_macos,
                 "cli": "none",
-                "evidence": evidence_paths if current_android != "none" else [],
+                "evidence": sorted(set(evidence_paths + win_paths + mac_paths)),
             }
         modules.append({
             "id": m["id"],
