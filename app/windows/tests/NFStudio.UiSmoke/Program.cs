@@ -27,6 +27,8 @@ void Invoke(AutomationElement? element, string label)
     Thread.Sleep(800);
 }
 string Status(string id) => ById(id)?.Current.Name ?? "";
+Invoke(ByName("Packs"), "nav Packs");
+Console.WriteLine("packsStatus=" + Status("StatusText"));
 Invoke(ByName("Library"), "nav Library");
 Console.WriteLine("libraryStatus=" + Status("StatusText"));
 Invoke(ByName("Import"), "nav Import");

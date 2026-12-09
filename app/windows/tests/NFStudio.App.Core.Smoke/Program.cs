@@ -25,6 +25,15 @@ var projects = new ProjectStore(projectRoot).List();
 if (projects.All(p => p.Id != "p-smoke")) return 7;
 if (new ProjectStore(projectRoot).Read(projects.First(p => p.Id == "p-smoke").Path)?.Id != "p-smoke") return 8;
 
+var packRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "packs-smoke");
+var packDir = Path.Combine(packRoot, "demo-pack");
+Directory.CreateDirectory(packDir);
+File.WriteAllText(Path.Combine(packDir, "nf-pack.json"), """
+{"id":"demo-pack","version":"1.0.0","title":"Demo"}
+""");
+var packs = new PackStore(packRoot).List();
+if (packs.Count != 1 || packs[0].Id != "demo-pack") return 10;
+
 var fixture = Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "schema", "valid", "nf-project", "minimal.json");
 var projectFile = Path.Combine(projectRoot, "editor.nfproject.json");
 if (!File.Exists(fixture)) return 9;
