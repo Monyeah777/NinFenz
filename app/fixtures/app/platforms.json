@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T11:51:55.744910+00:00",
+  "generated_at": "2026-12-09T11:57:01.164058+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -525,8 +525,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorBranchTest.kt::branchCreatesIndependentDraftWithLineage",
@@ -536,13 +536,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionsTest.kt::saveVersionThenRestoreKeepsCurrentAsNewVersion",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::conflictGraphBuildsBlockToSideNodesAndEdges",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutputNamingTest.kt::resolvesTemplateAndExtension",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::branchButtonCallsBackWithVersionId"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::branchButtonCallsBackWithVersionId",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorBranchTest.kt::branchCreatesIndependentDraftWithLineage",
@@ -552,13 +556,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionsTest.kt::saveVersionThenRestoreKeepsCurrentAsNewVersion",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::conflictGraphBuildsBlockToSideNodesAndEdges",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutputNamingTest.kt::resolvesTemplateAndExtension",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::branchButtonCallsBackWithVersionId"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::branchButtonCallsBackWithVersionId",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorBranchTest.kt::branchCreatesIndependentDraftWithLineage",
@@ -568,7 +576,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftVersionsTest.kt::saveVersionThenRestoreKeepsCurrentAsNewVersion",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/MergeSemanticsTest.kt::conflictGraphBuildsBlockToSideNodesAndEdges",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/OutputNamingTest.kt::resolvesTemplateAndExtension",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::branchButtonCallsBackWithVersionId"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::branchButtonCallsBackWithVersionId",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+            "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+            "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
           ]
         }
       },
