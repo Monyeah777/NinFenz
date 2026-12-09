@@ -99,6 +99,15 @@
 - macOS artifact `nfstudio-macos-unsigned`：236,592 bytes；
 - 都未签名/未公证/未安装。
 
+## MSIX 签名尝试
+
+- 本机自签名 `CN=NinFenz`，`signtool sign` 成功；
+- `Get-AuthenticodeSignature` 仍 `UnknownError`；
+- `Add-AppxPackage` 失败：`0x800B0109`，证书链不受信任；
+- 需要 LocalMachine TrustedPeople（管理员）或受信任证书；
+- 测试证书已清理，未安装。
+- 不把自签名包写成可分发。
+
 ## macOS 产物
 
 - `app/macos/package_app.sh` 生成未签名 `.app` + `.dmg`；
