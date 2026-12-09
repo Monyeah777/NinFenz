@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T14:38:07.867696+00:00",
+  "generated_at": "2026-12-09T14:55:03.551811+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -490,8 +490,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeComposerTest.kt::mergesPresetsWeightsParamsAndStyle",
@@ -500,13 +500,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeInductionTest.kt::dialogueAndHeadingsInduceNovel",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeInductionTest.kt::reportHeadingsInduceReportForm",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::buildProducesSchemaValidRecipe",
-            "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile"
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/RecipeStore.swift",
+            "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile",
+            "app/windows/src/NFStudio.App.Core/RecipeStore.cs",
+            "app/windows/src/NFStudio.App/Pages/RecipePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeComposerTest.kt::mergesPresetsWeightsParamsAndStyle",
@@ -515,13 +519,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeInductionTest.kt::dialogueAndHeadingsInduceNovel",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeInductionTest.kt::reportHeadingsInduceReportForm",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::buildProducesSchemaValidRecipe",
-            "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile"
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/RecipeStore.swift",
+            "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile",
+            "app/windows/src/NFStudio.App.Core/RecipeStore.cs",
+            "app/windows/src/NFStudio.App/Pages/RecipePage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeComposerTest.kt::mergesPresetsWeightsParamsAndStyle",
@@ -530,7 +538,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeInductionTest.kt::dialogueAndHeadingsInduceNovel",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeInductionTest.kt::reportHeadingsInduceReportForm",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipeStoreTest.kt::buildProducesSchemaValidRecipe",
-            "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile"
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/RecipeStore.swift",
+            "app/tests/test_v3_contracts.py::test_recipe_compile_matches_manual_graph_compile",
+            "app/windows/src/NFStudio.App.Core/RecipeStore.cs",
+            "app/windows/src/NFStudio.App/Pages/RecipePage.xaml"
           ]
         }
       },
