@@ -1,0 +1,11 @@
+<Page
+    x:Class="NFStudio.App.Pages.BatchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Batch" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock Text="选择输入文件夹；每个 md/txt/json 独立装配导出。" Foreground="Gray" />
+        <Button Content="Run folder batch…" Click="OnRun" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

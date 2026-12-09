@@ -12,6 +12,7 @@ public sealed class ProductionService
     public ProductionService(CoreNative client) => _client = client;
 
     public string AbiVersion => _client.AbiVersion();
+    public CoreNative Client => _client;
 
     public CoreResponse ImportFile(string path)
     {
