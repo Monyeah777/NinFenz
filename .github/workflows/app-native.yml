@@ -50,6 +50,13 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - name: msbuild WinUI shell
         run: msbuild app/windows/src/NFStudio.App/NFStudio.App.csproj -p:Configuration=Release -p:Platform=x64 -restore -nologo -v:minimal
+      - name: package MSIX (unsigned)
+        run: python app/scripts/package_winui_msix.py --app-dir app/windows/src/NFStudio.App/bin/x64/Release/net8.0-windows10.0.19041.0 --out app/windows/build/NFStudio-0.4.0.msix --version 0.4.0.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfstudio-windows-unsigned-msix
+          path: app/windows/build/*.msix
+          if-no-files-found: error
 
   macos:
     name: macos-native
