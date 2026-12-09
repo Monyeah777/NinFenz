@@ -42,3 +42,8 @@
 - macOS 只有 CI 构建，未真机运行/签名/公证。
 - Windows/Android 均未签名；Android 未跑完整 34 Detail 真机 UI。
 - 逐模块 `platforms` 仍为 `unknown`；本表不替代逐格验收。
+
+## 5. 2026-12-09 原生骨架
+
+- 原生 Win/mac 工程骨架与版本/矩阵已落地；本机仅 CoreClient 构建通过，WinUI 空壳缺 VS/MSIX 目标，Swift 未执行。
+- 证据：`results/app/NATIVE_SCAFFOLD-2026-12-09.md`。

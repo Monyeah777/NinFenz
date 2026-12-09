@@ -14,10 +14,6 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250205002" />
   </ItemGroup>
   <ItemGroup>
-    <ApplicationDefinition Include="App.xaml" />
-    <Page Include="MainWindow.xaml" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="../NFStudio.CoreClient/NFStudio.CoreClient.csproj" />
   </ItemGroup>
 </Project>

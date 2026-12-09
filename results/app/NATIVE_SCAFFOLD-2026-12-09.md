@@ -1,0 +1,29 @@
+# 原生双端骨架（2026-12-09）
+
+## 已落地
+
+- `app/version.properties`：`0.4.0` / `preview.2` / versionCode 13。
+- Android/Desktop 读同一版本源；MSI 产物已变 `NFStudio-0.4.0.msi`。
+- `app/schema/nf-app-platforms.schema.json` + `app/fixtures/app/platforms.json` + `app/scripts/app_platforms.py`。
+- 基线矩阵：38 模块，Android `133.0`，Windows/macOS `0.0`；目标 Win/Mac `full`。
+- `app/windows`：C#/.NET 8 CoreClient + WinUI 3 空壳 + xUnit 工程。
+- `app/macos`：Swift Package + CoreClient + SwiftUI 空壳 + XCTest。
+- `ADR-APP-022`：原生双端与多语言分层。
+- `.github/workflows/app-native.yml`：手动 scaffold workflow（未接入 push/PR）。
+
+## 本机验证
+
+| 项 | 结果 |
+|---|---|
+| `dotnet build app/windows/src/NFStudio.CoreClient` | **通过**（0 warning/0 error） |
+| `dotnet build app/windows/tests/...` | **通过** |
+| `dotnet test ...` | **未通过**：testhost x86 在当前 sandbox 报 Win32 Access Denied；测试程序集本身构建成功 |
+| `dotnet build app/windows/src/NFStudio.App` | **失败**：缺 Visual Studio/MSIX 的 `Microsoft.Build.Packaging.Pri.Tasks.dll`（需 VS Build Tools + Windows App SDK 打包目标） |
+| `swift test/build` | **未执行**：Windows 无 Swift/Xcode |
+| Desktop Compose reference | 60 tests / 0 failed |
+| Android | 2037 tests / 0 failed / 4 skipped |
+| pytest | 1718 passed |
+
+## 结论
+
+Phase 0 的版本/矩阵/ADR/骨架已落地；**原生空壳尚未在本机完成可运行验证**。下一步先补 VS Build Tools/MSIX 目标与 macOS Xcode 环境，再接 P0 竖切。不得把“骨架可编译”写成“原生端可用”。
