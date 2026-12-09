@@ -35,6 +35,9 @@ final class StudioModel: ObservableObject {
     @Published var ccosCreated = "2026-12-09T00:00:00Z"
     @Published var ccosSeconds = "60"
     @Published var ccosMessage = ""
+    @Published var ccosResult = ""
+    @Published var ccosReviewer = ""
+    @Published var ccosNote = ""
     @Published var coreStatus = "未加载"
     @Published var projects: [ProjectSummary] = []
     @Published var packs: [PackSummary] = []
@@ -101,6 +104,31 @@ final class StudioModel: ObservableObject {
         } catch {
             ccosMessage = error.localizedDescription
         }
+    }
+
+    func importCcosResult() {
+        guard let ccosService else { ccosMessage = coreStatus; return }
+        do {
+            let response = try ccosService.importResult(taskPath: ccosTaskPath, resultPath: ccosResult)
+            ccosMessage = response.ok ? "结果校验通过（未执行 agent）" : (response.error?.message ?? "失败")
+        } catch {
+            ccosMessage = error.localizedDescription
+        }
+    }
+
+    func reviewCcosResult(_ approve: Bool) {
+        guard let ccosService else { ccosMessage = coreStatus; return }
+        do {
+            let response = try ccosService.reviewResult(taskPath: ccosTaskPath, resultPath: ccosResult, approve: approve, reviewer: ccosReviewer, note: ccosNote)
+            ccosMessage = response.ok ? (approve ? "结果已通过并写回" : "结果已驳回并写回") : (response.error?.message ?? "失败")
+        } catch {
+            ccosMessage = error.localizedDescription
+        }
+    }
+
+    private var ccosTaskPath: String {
+        URL(fileURLWithPath: ccosProject).deletingLastPathComponent()
+            .appendingPathComponent("ccos/tasks/" + ccosTask + ".json").path
     }
 
     func importFile() {
@@ -277,6 +305,14 @@ struct CcosView: View {
                 TextField("created_at", text: $model.ccosCreated)
                 TextField("max_seconds", text: $model.ccosSeconds)
                 Button("Build task") { model.buildCcos() }
+                TextField("结果 JSON 路径", text: $model.ccosResult)
+                HStack {
+                    Button("校验结果") { model.importCcosResult() }
+                    Button("Approve") { model.reviewCcosResult(true) }
+                    Button("Reject") { model.reviewCcosResult(false) }
+                }
+                TextField("reviewer", text: $model.ccosReviewer)
+                TextField("note", text: $model.ccosNote)
                 if !model.ccosMessage.isEmpty { Text(model.ccosMessage) }
             }
         }
