@@ -85,6 +85,18 @@
 - macOS CI run `48258472661`（head `994712b43`）success；
 - 仍本机密钥，不是第三方信任根。
 
+## macOS 进程 smoke
+
+- `app-native` run `48273084468`（head `46d8fdf4e`）macos-native success；
+- 包含 `swift run NFStudioApp` 进程存活检查（5 秒），随后 kill；
+- 只证明进程可启动，不证明窗口可交互。
+
+## 2× 规则
+
+- ADR-APP-023 冻结分母：0.4.0 Android 基线 133，桌面要求 266；
+- `app_platforms.py --gate` 当前失败（45.5/45.5）；
+- 不把 2× 写成达成。
+
 ## 结论
 
 Phase 0 的版本/矩阵/ADR/骨架已落地；**原生空壳尚未在本机完成可运行验证**。下一步先补 VS Build Tools/MSIX 目标与 macOS Xcode 环境，再接 P0 竖切。不得把“骨架可编译”写成“原生端可用”。
