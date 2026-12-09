@@ -15,8 +15,8 @@ public final class IadeSigningService {
 
     public init(home: URL) {
         keyDir = home.appendingPathComponent("iade/keys")
-        privateFile = keyDir.appendingPathComponent("ed25519-private.raw")
-        publicFile = keyDir.appendingPathComponent("ed25519-public.raw")
+        privateFile = keyDir.appendingPathComponent("ed25519-private.pk8")
+        publicFile = keyDir.appendingPathComponent("ed25519-public.x509")
     }
 
     private func loadOrCreate() throws -> Curve25519.Signing.PrivateKey {
