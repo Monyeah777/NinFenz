@@ -123,6 +123,10 @@
     "C2": [
       "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
       "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
+    ],
+    "A11": [
+      "app/windows/src/NFStudio.App.Core/BlockStore.cs",
+      "app/windows/src/NFStudio.App/Pages/BlocksPage.xaml"
     ]
   },
   "macos": {
@@ -237,6 +241,9 @@
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ],
     "C2": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A11": [
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }

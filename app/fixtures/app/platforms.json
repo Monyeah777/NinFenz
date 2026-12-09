@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T13:48:47.183526+00:00",
+  "generated_at": "2026-12-09T14:38:07.867696+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -676,8 +676,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::changeTypeKeepsTextAndSlashClearsIt",
@@ -685,14 +685,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/HtmlExporterTest.kt::producesStandaloneHtmlAndEscapes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::dragHandleReordersBlockDownward",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/TableImageBlockTest.kt::tableEditorEditsCellsAndRows",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/tests/test_l5_contracts.py::test_reader_and_export_share_the_same_blocks"
+            "app/tests/test_l5_contracts.py::test_reader_and_export_share_the_same_blocks",
+            "app/windows/src/NFStudio.App.Core/BlockStore.cs",
+            "app/windows/src/NFStudio.App/Pages/BlocksPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::changeTypeKeepsTextAndSlashClearsIt",
@@ -700,14 +703,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/HtmlExporterTest.kt::producesStandaloneHtmlAndEscapes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::dragHandleReordersBlockDownward",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/TableImageBlockTest.kt::tableEditorEditsCellsAndRows",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/tests/test_l5_contracts.py::test_reader_and_export_share_the_same_blocks"
+            "app/tests/test_l5_contracts.py::test_reader_and_export_share_the_same_blocks",
+            "app/windows/src/NFStudio.App.Core/BlockStore.cs",
+            "app/windows/src/NFStudio.App/Pages/BlocksPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorSessionTest.kt::changeTypeKeepsTextAndSlashClearsIt",
@@ -715,8 +721,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/HtmlExporterTest.kt::producesStandaloneHtmlAndEscapes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::dragHandleReordersBlockDownward",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/TableImageBlockTest.kt::tableEditorEditsCellsAndRows",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/tests/test_l5_contracts.py::test_reader_and_export_share_the_same_blocks"
+            "app/tests/test_l5_contracts.py::test_reader_and_export_share_the_same_blocks",
+            "app/windows/src/NFStudio.App.Core/BlockStore.cs",
+            "app/windows/src/NFStudio.App/Pages/BlocksPage.xaml"
           ]
         }
       },
