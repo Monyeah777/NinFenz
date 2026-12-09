@@ -3,16 +3,23 @@
   "android": {},
   "windows": {
     "A1": [
-      "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+      "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
     ],
     "A2": [
-      "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+    ],
+    "A4": [
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
     ],
     "B1": [
-      "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
     ],
     "C7": [
-      "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+      "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
     ]
   },
   "macos": {

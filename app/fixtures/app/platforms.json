@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T03:45:10.725861+00:00",
+  "generated_at": "2026-12-09T05:00:26.135622+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -22,7 +22,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/share/SharePayloadParserTest.kt::sendWithTextOnlyMakesOneItem",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
           ]
         },
         "V1": {
@@ -41,7 +42,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/share/SharePayloadParserTest.kt::sendWithTextOnlyMakesOneItem",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
           ]
         },
         "V2": {
@@ -60,7 +62,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/share/SharePayloadParserTest.kt::sendWithTextOnlyMakesOneItem",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ImportCameraEntryTest.kt::photoEntryIsVisible",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
           ]
         }
       },
@@ -92,7 +95,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V1": {
@@ -113,7 +117,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V2": {
@@ -134,7 +139,8 @@
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/tests/test_zero_slice_prototype.py::test_zero_slice_prototype_suite",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         }
       },
@@ -209,7 +215,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -220,12 +226,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMerkleDagTest.kt::collaborationBaseCarriesHeadsAndRoot",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftTimeTravelTest.kt::travelsToCommandSnapshotAndUndoReturns",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::multiSelectDeletesSelectedBlocks",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::timeTravelListsCommandsAndCallsBack"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::timeTravelListsCommandsAndCallsBack",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -236,12 +243,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMerkleDagTest.kt::collaborationBaseCarriesHeadsAndRoot",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftTimeTravelTest.kt::travelsToCommandSnapshotAndUndoReturns",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::multiSelectDeletesSelectedBlocks",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::timeTravelListsCommandsAndCallsBack"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::timeTravelListsCommandsAndCallsBack",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -252,7 +260,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftMerkleDagTest.kt::collaborationBaseCarriesHeadsAndRoot",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftTimeTravelTest.kt::travelsToCommandSnapshotAndUndoReturns",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BlockEditorComposeTest.kt::multiSelectDeletesSelectedBlocks",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::timeTravelListsCommandsAndCallsBack"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/VersionPaneTest.kt::timeTravelListsCommandsAndCallsBack",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         }
       },
@@ -744,7 +753,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/DeliveryCompileTest.kt::compileSuccessStoresPlanInputsAndDraft",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V1": {
@@ -762,7 +772,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/DeliveryCompileTest.kt::compileSuccessStoresPlanInputsAndDraft",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V2": {
@@ -780,7 +791,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/DeliveryCompileTest.kt::compileSuccessStoresPlanInputsAndDraft",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         }
       },
@@ -1655,7 +1667,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::showsRecentExportsWithStateAndError",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         },
         "V1": {
@@ -1670,7 +1683,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::showsRecentExportsWithStateAndError",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         },
         "V2": {
@@ -1685,7 +1699,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::showsRecentExportsWithStateAndError",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
-            "app/windows/src/NFStudio.App.Core/ProductionService.cs"
+            "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         }
       },

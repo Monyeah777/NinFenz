@@ -8,7 +8,7 @@
 | A1 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A2 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A3 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
-| A4 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
+| A4 | Android partial / Win partial / Mac none | Android partial / Win partial / Mac none | Android partial / Win partial / Mac none | Win full / Mac full / Android full |
 | A5 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
 | A6 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
 | A7 | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Android partial / Win none / Mac none | Win full / Mac full / Android full |
@@ -47,7 +47,7 @@
 ## 分数
 
 - Android: `133.0`
-- Windows: `14.0`
+- Windows: `17.5`
 - macOS: `14.0`
 
 验收要求：`windows >= 2 * android` 且 `macos >= 2 * android`；`unknown` 不存在。
