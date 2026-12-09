@@ -6,7 +6,7 @@ struct NFStudioApp: App {
     @StateObject private var model = StudioModel()
 
     var body: some Scene {
-        WindowGroup("NF Studio") {
+        WindowGroup("NF Studio", id: "main") {
             ContentView()
                 .environmentObject(model)
                 .frame(minWidth: 960, minHeight: 640)
@@ -191,6 +191,7 @@ final class StudioModel: ObservableObject {
 
 struct ContentView: View {
     @EnvironmentObject private var model: StudioModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         NavigationSplitView {
@@ -210,6 +211,9 @@ struct ContentView: View {
                 Label("Settings", systemImage: "gearshape").tag("Settings")
             }
             .navigationTitle("NF Studio")
+            .toolbar {
+                Button("New Window") { openWindow(id: "main") }
+            }
         } detail: {
             switch model.route {
             case "Library": LibraryView()
