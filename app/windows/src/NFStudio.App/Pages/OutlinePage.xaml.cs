@@ -38,6 +38,23 @@ public sealed partial class OutlinePage : Page
         Apply(md => _service.Reorder(md, order));
     }
 
+    private void OnSolve(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) return;
+        var sections = int.TryParse(TargetSectionsBox.Text, out var s) ? s : 6;
+        var words = int.TryParse(TargetWordsBox.Text, out var w) ? w : 6000;
+        var plan = new OutlineSolver().Solve(AppServices.Workbench!.Markdown, sections, words);
+        AnalysisText.Text = plan.Rationale + "\n预算：" + string.Join(" / ", plan.Budgets);
+    }
+
+    private void OnAnalyze(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) return;
+        var rhythm = new OutlineSolver().Rhythm(AppServices.Workbench!.Markdown);
+        var edges = new OutlineSolver().Graph(AppServices.Workbench!.Markdown);
+        AnalysisText.Text = $"节奏评分 {rhythm.Score} · {string.Join("；", rhythm.Reasons)}\n论证边 {edges.Count}（顺序）";
+    }
+
     private void OnGenerate(object sender, RoutedEventArgs e)
     {
         var template = (TemplateBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "plain";

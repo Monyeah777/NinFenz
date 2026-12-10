@@ -996,6 +996,9 @@ struct OutlineView: View {
     @State private var selected: String?
     @State private var material = ""
     @State private var template = "plain"
+    @State private var targetSections = 6
+    @State private var targetWords = 6000
+    @State private var analysis = ""
     private let service = OutlineService()
     private var headings: [String] { service.headings(model.workbench?.markdown ?? "") }
 
