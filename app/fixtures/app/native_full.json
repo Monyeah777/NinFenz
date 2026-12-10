@@ -159,6 +159,12 @@
         "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "A3": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/OutlineService.cs",
+        "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml"
+      ]
     }
   },
   "macos": {
@@ -308,6 +314,13 @@
       "V2": [
         "app/macos/Sources/NFStudioCore/JobStore.swift",
         "app/macos/Tests/NFStudioCoreTests/JobStoreTests.swift"
+      ]
+    },
+    "A3": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/OutlineService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+        "app/macos/Tests/NFStudioCoreTests/OutlineTests.swift"
       ]
     }
   }

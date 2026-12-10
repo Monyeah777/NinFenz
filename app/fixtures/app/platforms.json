@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T13:27:58.075775+00:00",
+  "generated_at": "2026-12-10T13:59:08.588704+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -168,8 +168,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ArgumentGraphTest.kt::deductionsAreItemizedAndCapped",
@@ -181,6 +181,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::chapterTemplateMenuSendsTitlesAndLevel",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/OutlineService.swift",
+            "app/macos/Tests/NFStudioCoreTests/OutlineTests.swift",
+            "app/windows/src/NFStudio.App.Core/OutlineService.cs",
             "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml"
           ]
         },
