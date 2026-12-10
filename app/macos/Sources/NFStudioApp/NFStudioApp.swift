@@ -776,8 +776,7 @@ struct ReaderView: View {
     @State private var query = ""
     @State private var night = false
     private var headings: [String] {
-        (model.workbench?.markdown ?? "").split(separator: "
-", omittingEmptySubsequences: false)
+        (model.workbench?.markdown ?? "").split(separator: "\n", omittingEmptySubsequences: false)
             .map(String.init).filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
     }
     private var readerText: String {
