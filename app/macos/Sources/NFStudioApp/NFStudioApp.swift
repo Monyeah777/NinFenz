@@ -42,6 +42,13 @@ final class StudioModel: ObservableObject {
     @Published var ccosNote = ""
     @Published var agentPath = ""
     @Published var agentMessage = ""
+    @Published var aiInstruction = ""
+    @Published var aiResult = ""
+    @Published var aiMessage = ""
+    @Published var aiBase = ""
+    @Published var aiModel = ""
+    @Published var aiKey = ""
+    @Published var aiNetwork = false
     @Published var mergeLeft = ""
     @Published var mergeRight = ""
     @Published var mergeOut = ""
@@ -237,6 +244,25 @@ final class StudioModel: ObservableObject {
         }
     }
 
+    func generateAI() async {
+        let config = AiProviderConfig()
+        config.baseUrl = aiBase
+        config.model = aiModel
+        config.apiKey = aiKey
+        config.networkEnabled = aiNetwork
+        let provider: AiProviding = config.isConfigured ? OpenAiCompatibleProvider(config: config) : OfflineAiProvider()
+        let context = String((workbench?.text ?? "").prefix(6000))
+        let prompt = "标题：\(workbench?.title ?? "")
+
+正文：
+\(context)
+
+指令：\(aiInstruction)"
+        let result = await provider.complete(system: "你是写作助手；只返回建议文本，不执行工具。", prompt: prompt)
+        aiResult = result.text
+        aiMessage = result.ok ? "已生成建议（未自动写入正文）" : result.error
+    }
+
     func importFile() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.importFile(path)
@@ -293,6 +319,7 @@ struct ContentView: View {
                 Label("CCOS", systemImage: "wand.and.stars").tag("CCOS")
                 Label("Merge", systemImage: "arrow.triangle.merge").tag("Merge")
                 Label("Incremental", systemImage: "arrow.triangle.2.circlepath").tag("Incremental")
+                Label("AI", systemImage: "sparkles").tag("AI")
                 Label("Agent", systemImage: "cpu").tag("Agent")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
@@ -323,6 +350,7 @@ struct ContentView: View {
             case "CCOS": CcosView()
             case "Merge": MergeView()
             case "Incremental": IncrementalView()
+            case "AI": AiView()
             case "Agent": AgentView()
             case "Editor": EditorView()
             case "Reader": ReaderView()
@@ -593,6 +621,31 @@ struct IncrementalView: View {
     }
 }
 
+struct AiView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Inline AI (optional)") {
+                TextField("指令", text: $model.aiInstruction)
+                HStack {
+                    Button("Generate") { Task { await model.generateAI() } }
+                    Button("Apply to editor") {
+                        guard !model.aiResult.isEmpty else { return }
+                        model.text += "
+
+" + model.aiResult
+                    }
+                }
+                if !model.aiMessage.isEmpty { Text(model.aiMessage) }
+                Text(model.aiResult).textSelection(.enabled)
+                Text("默认离线；只有 Settings 开启网络并点击 Generate 才请求。").foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("AI")
+    }
+}
+
 struct ImportView: View {
     @EnvironmentObject private var model: StudioModel
     var body: some View {
@@ -790,6 +843,10 @@ struct SettingsView: View {
                     Text("阅读字号")
                 }
                 Text("字号：\(Int(model.readerFontSize))")
+                TextField("AI Base URL", text: $model.aiBase)
+                TextField("AI Model", text: $model.aiModel)
+                SecureField("AI Key（仅内存）", text: $model.aiKey)
+                Toggle("允许联网", isOn: $model.aiNetwork)
                 Picker("主题", selection: $model.themeMode) {
                     Text("System").tag("System")
                     Text("Light").tag("Light")
