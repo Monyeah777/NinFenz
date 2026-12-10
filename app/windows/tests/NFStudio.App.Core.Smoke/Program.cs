@@ -113,7 +113,10 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     File.WriteAllText(Path.Combine(incDir, "old.json"), "{\"outputs\":[]}");
     File.WriteAllText(Path.Combine(incDir, "new.json"), "{\"outputs\":[]}");
     if (!new IncrementalService(client).Compare(Path.Combine(incDir, "old.json"), Path.Combine(incDir, "new.json")).Ok) return 31;
-    var migration = new MigrationService(client);
+    var compiled = CommandPlanCompiler.Compile(new[] { "library.home", "capture.import" });
+if (compiled["steps"]?.AsArray().Count != 2) return 50;
+if (!new AgentService(client).CheckPlanObject(compiled).Ok) return 51;
+var migration = new MigrationService(client);
 var plan = migration.Plan("nf-draft/1", "nf-doc/1");
 if (!plan.Ok || plan.Result?["plan"] is null) return 46;
 var migrationDoc = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "migration-" + Guid.NewGuid().ToString("N") + ".json");

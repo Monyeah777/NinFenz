@@ -27,6 +27,9 @@ public sealed class AgentService
         return _client.Call("agent-plan-check", new JsonObject { ["plan"] = plan.DeepClone() });
     }
 
+    public CoreResponse CheckPlanObject(JsonObject plan) =>
+        _client.Call("agent-plan-check", new JsonObject { ["plan"] = plan.DeepClone() });
+
     public CoreResponse ExecutePlan(string path, int maxSteps = 10)
     {
         var parsed = ReadPlan(path);

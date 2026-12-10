@@ -22,6 +22,26 @@ public sealed partial class CommandPalettePage : Page
         Show(_workspace.Commands(args.QueryText));
     }
 
+    private void OnCompose(object sender, RoutedEventArgs e)
+    {
+        var routes = PlanRoutesBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        PlanBox.Text = CommandPlanCompiler.Compile(routes).ToJsonString();
+        StatusText.Text = "已生成计划；未执行";
+    }
+
+    private void OnValidatePlan(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
+        if (PlanBox.Text.Length == 0) { StatusText.Text = "先生成计划"; return; }
+        try
+        {
+            var plan = System.Text.Json.Nodes.JsonNode.Parse(PlanBox.Text) as System.Text.Json.Nodes.JsonObject;
+            var response = plan is null ? null : AppServices.Agent!.CheckPlanObject(plan);
+            StatusText.Text = response?.Ok == true ? "计划通过校验" : (response?.Error?.Code + ": " + response?.Error?.Message);
+        }
+        catch (Exception ex) { StatusText.Text = "计划解析失败：" + ex.Message; }
+    }
+
     private void Show(IReadOnlyList<StudioRoute> routes)
     {
         CommandList.Items.Clear();

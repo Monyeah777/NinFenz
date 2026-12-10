@@ -71,6 +71,7 @@ final class StudioModel: ObservableObject {
     @Published var backupMessage = ""
     @Published var commandQuery = ""
     @Published var commandHistory: [String] = []
+    @Published var commandPlan = ""
     private let workspace = StudioWorkspace()
     var commands: [StudioRoute] { workspace.commands(commandQuery) }
     @Published var coreStatus = "未加载"
@@ -985,6 +986,13 @@ struct CommandPaletteView: View {
                     if let id = model.resolveCommandNL(model.commandQuery) { model.recordCommand(id); model.route = id }
                 }
             if !model.commandHistory.isEmpty { Text("最近：" + model.commandHistory.prefix(5).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
+            TextField("组合命令（逗号分隔 route）", text: $model.commandQuery)
+            Button("Compose plan") {
+                let routes = model.commandQuery.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+                let plan = CommandPlanCompiler.compile(routes: routes)
+                if let data = try? JSONSerialization.data(withJSONObject: plan, options: [.sortedKeys]) { model.commandPlan = String(data: data, encoding: .utf8) ?? "" }
+            }
+            if !model.commandPlan.isEmpty { Text(model.commandPlan).font(.caption).textSelection(.enabled) }
             List(model.commands, id: \.id) { route in
                 Button(route.title + "  ·  " + route.id) {
                     model.recordCommand(route.id)
