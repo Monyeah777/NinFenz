@@ -5,7 +5,10 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Agent Plan Check" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBox x:Name="PathBox" Header="计划 JSON 路径" />
-        <Button Content="Check plan" Click="OnCheck" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Check plan" Click="OnCheck" />
+            <Button Content="Execute read-only" Click="OnExecute" />
+        </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <TextBlock Text="只校验计划，不执行 agent。" Foreground="Gray" />
     </StackPanel>

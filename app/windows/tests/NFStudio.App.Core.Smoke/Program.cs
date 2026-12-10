@@ -85,6 +85,8 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     File.WriteAllText(Path.Combine(incDir, "old.json"), "{\"outputs\":[]}");
     File.WriteAllText(Path.Combine(incDir, "new.json"), "{\"outputs\":[]}");
     if (!new IncrementalService(client).Compare(Path.Combine(incDir, "old.json"), Path.Combine(incDir, "new.json")).Ok) return 31;
+    var agent = new AgentService(client).ExecutePlan(Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "agent", "plan-readonly.json"));
+    if (!agent.Ok) { Console.WriteLine("agent execute failed: " + agent.Error?.Code + " " + agent.Error?.Message); return 32; }
     var ccos = new CcosService(client).BuildTask(projectFile, "ccos-smoke", "2026-12-09T00:00:00Z", 60);
     if (!ccos.Ok) { Console.WriteLine("ccos failed: " + ccos.Error?.Code + " " + ccos.Error?.Message); return 21; }
     var taskObject = (System.Text.Json.Nodes.JsonObject)ccos.Result!;

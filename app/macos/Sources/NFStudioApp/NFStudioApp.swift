@@ -258,6 +258,16 @@ final class StudioModel: ObservableObject {
         aiMessage = result.ok ? "已生成建议（未自动写入正文）" : result.error
     }
 
+    func executeAgentPlan() {
+        guard let agentService else { agentMessage = coreStatus; return }
+        do {
+            let response = try agentService.executePlan(path: agentPath)
+            agentMessage = response.ok ? "只读执行完成" : (response.error?.message ?? "失败")
+        } catch {
+            agentMessage = error.localizedDescription
+        }
+    }
+
     func importFile() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.importFile(path)
@@ -571,7 +581,10 @@ struct AgentView: View {
         Form {
             Section("Agent plan check") {
                 TextField("计划 JSON 路径", text: $model.agentPath)
-                Button("Check plan") { model.checkAgentPlan() }
+                HStack {
+                    Button("Check plan") { model.checkAgentPlan() }
+                    Button("Execute read-only") { model.executeAgentPlan() }
+                }
                 if !model.agentMessage.isEmpty { Text(model.agentMessage) }
                 Text("只校验，不执行 agent。").foregroundStyle(.secondary)
             }
