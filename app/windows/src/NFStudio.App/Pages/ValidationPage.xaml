@@ -9,6 +9,8 @@
             <Button Content="Validate project" Click="OnValidate" />
             <Button Content="Analyze text" Click="OnAnalyze" />
             <Button Content="Fix text" Click="OnFix" />
+            <Button Content="Style fingerprint" Click="OnStyle" />
+            <Button Content="AI review" Click="OnAiReview" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <TextBlock Text="只读 project-validate；不写回。" Foreground="Gray" />

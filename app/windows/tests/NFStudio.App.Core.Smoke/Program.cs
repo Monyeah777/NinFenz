@@ -141,6 +141,8 @@ if (outline.DeleteSection(outlineMd, 1).Contains("## B")) return 55;
 var stats = new OutlineAnalyzer().Analyze(outlineMd);
 if (stats.Sections != 2 || stats.Balance <= 0 || stats.Balance > 1) return 63;
 if (!new OutlineAnalyzer().Generate("T", "m", "argument").Contains("**论点**")) return 64;
+var style = new StyleFingerprintService().Analyze("# A\n\nAI ai 我");
+if (!style.Fingerprint.Contains("first=1") || style.Terms.Count == 0) return 70;
 var textReport = new TextValidationService().Analyze("# A\n\n这是一个很长很长的句子".PadRight(120, '长') + "  x");
 if (textReport.Score < 0 || textReport.Score > 100 || textReport.Stats.Count == 0) return 68;
 if (new TextValidationService().Fix("a  b\n\n\n") != "a b\n") return 69;

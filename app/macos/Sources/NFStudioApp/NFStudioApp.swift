@@ -1071,6 +1071,12 @@ struct ValidationView: View {
                 HStack {
                     Button("Analyze text") { let r = TextValidationService().analyze(model.workbench?.markdown ?? ""); model.validationMessage = "评分 \(r.score) · " + r.stats.joined(separator: "；") + " · " + r.issues.joined(separator: "；") }
                     Button("Fix text") { model.text = TextValidationService().fix(model.text); model.validationMessage = "已修复连续空格/多余空行" }
+                    Button("Style fingerprint") { let r = StyleFingerprintService().analyze(model.text); model.validationMessage = r.fingerprint + " · " + r.stats.joined(separator: "；") }
+                    Button("AI review") {
+                        let config = AiProviderConfig(); config.baseUrl = model.aiBase; config.model = model.aiModel; config.apiKey = model.aiKey; config.networkEnabled = model.aiNetwork
+                        guard config.isConfigured else { model.validationMessage = "未配置 AI/联网；离线不评审。"; return }
+                        Task { let r = await OpenAiCompatibleProvider(config: config).complete(system: "你是编辑；只给问题清单。", prompt: model.text); model.validationMessage = r.ok ? r.text : r.error }
+                    }
                 }
                 if !model.validationMessage.isEmpty { Text(model.validationMessage) }
             }
