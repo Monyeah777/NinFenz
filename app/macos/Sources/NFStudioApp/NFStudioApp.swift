@@ -970,6 +970,10 @@ struct CommandPaletteView: View {
 struct ShareView: View {
     @EnvironmentObject private var model: StudioModel
     @State private var fileURL: URL?
+    @State private var cardTheme = "Light"
+    @State private var redact = false
+    @State private var watermark = ""
+    @State private var cards: [URL] = []
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let markdown = model.workbench?.markdown, !markdown.isEmpty {
@@ -982,6 +986,23 @@ struct ShareView: View {
                     fileURL = url
                 }
                 if let fileURL { ShareLink(item: fileURL) { Label("Share file", systemImage: "doc") } }
+                Picker("卡片主题", selection: $cardTheme) { Text("Light").tag("Light"); Text("Dark").tag("Dark") }.pickerStyle(.segmented)
+                Toggle("脱敏", isOn: $redact)
+                TextField("水印", text: $watermark)
+                HStack {
+                    Button("Save card SVG") {
+                        let svg = ShareCardService().render(markdown: markdown, options: ShareCardOptions(theme: cardTheme, redact: redact, watermark: watermark))
+                        let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio/share")
+                        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                        let url = dir.appendingPathComponent("card-\(Int(Date().timeIntervalSince1970)).svg")
+                        try? svg.write(to: url, atomically: true, encoding: .utf8)
+                        cards.append(url)
+                    }
+                    Button("Undo last card") {
+                        guard let url = cards.popLast() else { return }
+                        try? FileManager.default.removeItem(at: url)
+                    }
+                }
             } else {
                 Text("先装配，再分享。").foregroundStyle(.secondary)
             }

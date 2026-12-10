@@ -8,6 +8,16 @@
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button x:Name="CopyButton" Content="Copy Markdown" Click="OnCopy" />
             <Button Content="Save .md file" Click="OnSaveFile" />
+            <Button Content="Save card SVG" Click="OnSaveCard" />
+            <Button Content="Undo last card" Click="OnUndoCard" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <ComboBox x:Name="ThemeBox" Header="卡片主题" SelectedIndex="0">
+                <ComboBoxItem Content="Light" />
+                <ComboBoxItem Content="Dark" />
+            </ComboBox>
+            <CheckBox x:Name="RedactBox" Content="脱敏" />
+            <TextBox x:Name="WatermarkBox" Header="水印" Width="180" />
         </StackPanel>
         <TextBlock x:Name="StatusText" />
     </StackPanel>
