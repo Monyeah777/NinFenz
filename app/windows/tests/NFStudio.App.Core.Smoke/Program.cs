@@ -138,6 +138,8 @@ var outlineMd = "# A\n\na\n## B\n\nb";
 if (outline.Headings(outlineMd).Count != 2) return 53;
 if (!outline.AddSection(outlineMd, "C").Contains("## C")) return 54;
 if (outline.DeleteSection(outlineMd, 1).Contains("## B")) return 55;
+var reordered = outline.Reorder(outlineMd, new[] { "## B", "# A" });
+if (reordered.IndexOf("## B") > reordered.IndexOf("# A")) return 62;
 var moved = outline.MoveSection(outlineMd, 0, 1);
 if (moved.IndexOf("# A") < moved.IndexOf("## B")) return 56;
 var deliveryRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "delivery-smoke-" + Guid.NewGuid().ToString("N"));

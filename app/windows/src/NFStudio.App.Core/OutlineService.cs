@@ -37,6 +37,21 @@ public sealed class OutlineService
         return (markdown[..first.Start] + body + markdown[second.End..]).TrimEnd() + "\n";
     }
 
+    public string Reorder(string markdown, IReadOnlyList<string> order)
+    {
+        var sections = Sections(markdown).Select(s => markdown[s.Start..s.End]).ToList();
+        var titles = sections.Select(s => s.Split('\n')[0].Trim()).ToList();
+        var used = new HashSet<int>();
+        var output = new List<string>();
+        foreach (var title in order)
+        {
+            var index = titles.FindIndex(t => t == title.Trim());
+            if (index >= 0 && used.Add(index)) output.Add(sections[index]);
+        }
+        for (var i = 0; i < sections.Count; i++) if (!used.Contains(i)) output.Add(sections[i]);
+        return string.Join("\n", output).TrimEnd() + "\n";
+    }
+
     public IReadOnlyList<string> Headings(string markdown) =>
         markdown.Split('\n').Where(l => l.TrimStart().StartsWith("#")).Select(l => l.Trim()).ToList();
 

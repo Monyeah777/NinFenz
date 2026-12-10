@@ -30,6 +30,12 @@ public sealed partial class OutlinePage : Page
         Refresh();
     }
 
+    private void OnReorder(object sender, DragItemsCompletedEventArgs e)
+    {
+        var order = OutlineList.Items.Select(i => i?.ToString() ?? "").ToList();
+        Apply(md => _service.Reorder(md, order));
+    }
+
     private void OnAdd(object sender, RoutedEventArgs e) => Apply(md => _service.AddSection(md, TitleBox.Text));
     private void OnDelete(object sender, RoutedEventArgs e) => Apply(md => _service.DeleteSection(md, OutlineList.SelectedIndex));
     private void OnUp(object sender, RoutedEventArgs e) => Apply(md => _service.MoveSection(md, OutlineList.SelectedIndex, -1));

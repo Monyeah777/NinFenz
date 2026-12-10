@@ -992,18 +992,36 @@ struct ReaderView: View {
 
 struct OutlineView: View {
     @EnvironmentObject private var model: StudioModel
-    private var headings: [String] {
-        (model.workbench?.markdown ?? "").split(separator: "\n", omittingEmptySubsequences: false)
-            .map(String.init)
-            .filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
-    }
+    @State private var title = ""
+    @State private var selected: String?
+    private let service = OutlineService()
+    private var headings: [String] { service.headings(model.workbench?.markdown ?? "") }
 
     var body: some View {
-        List(headings, id: \.self) { heading in
-            Text(heading.trimmingCharacters(in: .whitespaces))
-        }
-        .padding()
-        .navigationTitle("Outline")
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                TextField("新章节", text: $title)
+                Button("Add") { model.text = service.addSection(model.text, title: title); title = "" }
+            }
+            List(selection: $selected) {
+                ForEach(headings, id: \.self) { heading in Text(heading).tag(heading) }
+                .onMove { from, to in
+                    var order = headings
+                    order.move(fromOffsets: from, toOffset: to)
+                    model.text = service.reorder(model.text, order: order)
+                }
+                .onDelete { offsets in
+                    for index in offsets.sorted(by: >) { model.text = service.deleteSection(model.text, index: index) }
+                }
+            }
+            HStack {
+                EditButton()
+                Button("Merge next") {
+                    guard let heading = selected, let index = headings.firstIndex(of: heading) else { return }
+                    model.text = service.mergeWithNext(model.text, index: index)
+                }
+            }
+        }.padding().navigationTitle("Outline")
     }
 }
 
