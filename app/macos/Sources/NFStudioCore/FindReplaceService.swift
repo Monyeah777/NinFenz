@@ -36,10 +36,7 @@ public final class FindReplaceService {
 
     public func preview(_ text: String, options: FindOptions, replacement: String) -> [FindPreview] {
         guard !options.pattern.isEmpty else { return [] }
-        return text.replacingOccurrences(of: "
-", with: "
-").components(separatedBy: "
-").enumerated().compactMap { index, line in
+        return text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n").enumerated().compactMap { index, line in
             if options.headingLevel > 0 {
                 let prefix = String(repeating: "#", count: options.headingLevel) + " "
                 guard line.trimmingCharacters(in: .whitespaces).hasPrefix(prefix) else { return nil }
@@ -52,14 +49,10 @@ public final class FindReplaceService {
     }
 
     public func replaceAt(_ text: String, lineIndex: Int, options: FindOptions, replacement: String) -> String {
-        var lines = text.replacingOccurrences(of: "
-", with: "
-").components(separatedBy: "
-")
+        var lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         guard lines.indices.contains(lineIndex) else { return text }
         lines[lineIndex] = replaceLine(lines[lineIndex], options: options, replacement: replacement)
-        return lines.joined(separator: "
-")
+        return lines.joined(separator: "\n")
     }
 
     public func replace(_ text: String, options: FindOptions, replacement: String) -> String {
