@@ -61,6 +61,11 @@ final class StudioModel: ObservableObject {
     @Published var incNew = ""
     @Published var incOut = ""
     @Published var incMessage = ""
+    @Published var migrationFrom = "nf-draft/1"
+    @Published var migrationTo = "nf-doc/1"
+    @Published var migrationDoc = ""
+    @Published var migrationPlan = ""
+    @Published var migrationMessage = ""
     @Published var validationPath = ""
     @Published var validationMessage = ""
     @Published var backupMessage = ""
@@ -82,6 +87,7 @@ final class StudioModel: ObservableObject {
     private(set) var ccosService: CcosService?
     private(set) var validator: ProjectValidator?
     private(set) var agentService: AgentService?
+    private(set) var migrationService: MigrationService?
     private(set) var incrementalService: IncrementalService?
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
@@ -103,6 +109,7 @@ final class StudioModel: ObservableObject {
             self.ccosService = CcosService(client: client)
             self.validator = ProjectValidator(client: client)
             self.agentService = AgentService(client: client)
+            self.migrationService = MigrationService(client: client)
             self.incrementalService = IncrementalService(client: client)
             self.projectEditor = ProjectEditor(client: client)
             coreStatus = "core \(client.abiVersion())"
@@ -359,6 +366,7 @@ struct ContentView: View {
                     Label("Share", systemImage: "square.and.arrow.up").tag("Share")
                     Label("Backup", systemImage: "externaldrive").tag("Backup")
                 Label("Portable", systemImage: "shippingbox.and.arrow.backward").tag("Portable")
+                Label("Migration", systemImage: "arrow.triangle.branch").tag("Migration")
                 }
                 if model.mode == "Expert" {
                     Label("IADE", systemImage: "signature").tag("IADE")
@@ -401,6 +409,7 @@ struct ContentView: View {
             case "Share": ShareView()
             case "Backup": BackupView()
             case "Portable": PortableView()
+            case "Migration": MigrationView()
             case "Settings": SettingsView()
             default: ImportView()
             }
@@ -1057,6 +1066,40 @@ struct PortableView: View {
                 Text("本地优先；冲突覆盖前备份到 backups/portable。").foregroundStyle(.secondary)
             }
         }.padding().navigationTitle("Portable")
+    }
+}
+
+struct MigrationView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Migration") {
+                Picker("from", selection: $model.migrationFrom) {
+                    Text("nf-draft/1").tag("nf-draft/1")
+                    Text("nf-doc/1").tag("nf-doc/1")
+                }
+                Picker("to", selection: $model.migrationTo) {
+                    Text("nf-draft/1").tag("nf-draft/1")
+                    Text("nf-doc/1").tag("nf-doc/1")
+                    Text("nf-sdir/1").tag("nf-sdir/1")
+                }
+                Button("Plan") {
+                    do {
+                        let r = try model.migrationService?.plan(from: model.migrationFrom, to: model.migrationTo)
+                        model.migrationPlan = r?.ok == true ? String(describing: r!.result ?? "") : (r?.error?.message ?? "失败")
+                    } catch { model.migrationMessage = error.localizedDescription }
+                }
+                TextField("文档 JSON 路径", text: $model.migrationDoc)
+                Button("Apply") {
+                    guard let raw = try? JSONSerialization.jsonObject(with: Data(model.migrationPlan.utf8)) else { model.migrationMessage = "先生成计划"; return }
+                    do {
+                        let r = try model.migrationService?.apply(plan: raw, docPath: model.migrationDoc, confirm: true)
+                        model.migrationMessage = r?.ok == true ? "迁移完成" : (r?.error?.message ?? "失败")
+                    } catch { model.migrationMessage = error.localizedDescription }
+                }
+                if !model.migrationMessage.isEmpty { Text(model.migrationMessage) }
+            }
+        }.padding().navigationTitle("Migration")
     }
 }
 
