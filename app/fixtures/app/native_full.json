@@ -101,6 +101,17 @@
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
         "app/macos/Tests/NFStudioCoreTests/PrintLayoutTests.swift"
       ]
+    },
+    "C2": {
+      "MVP": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ]
     }
   }
 }
