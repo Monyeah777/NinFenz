@@ -290,6 +290,16 @@
         "app/macos/Sources/NFStudioCore/BatchJobService.swift",
         "app/macos/Tests/NFStudioCoreTests/BatchJobTests.swift"
       ]
+    },
+    "B9": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/JobStore.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/JobStore.swift",
+        "app/macos/Tests/NFStudioCoreTests/JobStoreTests.swift"
+      ]
     }
   }
 }
