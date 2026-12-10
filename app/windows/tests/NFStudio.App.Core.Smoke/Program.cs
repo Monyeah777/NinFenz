@@ -43,6 +43,8 @@ if (find.ParseQuery("regex:^A").UseRegex != true) return 35;
 if (find.Matches("A1\nA2", find.ParseQuery("regex:A\\d")).Count != 2) return 36;
 var merge = new MergeService().Merge("a\nb\n", "a\nc\n");
 if (!merge.Contains("<<<<<<< left") || !merge.Contains(">>>>>>> right")) return 30;
+if (CommandNl.Resolve("请导入文件") != "capture.import") return 48;
+if (CommandNl.Resolve("export") != "assemble.export") return 49;
 var card = new ShareCardService().Render("hi test@example.com 13800138000", new ShareCardOptions("Dark", true, "NF"));
 if (!card.Contains("[email]") || !card.Contains("[phone]") || !card.Contains("NF") || !card.Contains("#111820")) return 45;
 var portableRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "portable-smoke-" + Guid.NewGuid().ToString("N"));
