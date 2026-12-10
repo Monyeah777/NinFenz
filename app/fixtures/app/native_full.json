@@ -175,6 +175,15 @@
         "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "B1": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs",
+        "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App/Pages/ExportPage.xaml.cs"
+      ]
     }
   },
   "macos": {
@@ -341,6 +350,15 @@
         "app/macos/Sources/NFStudioCore/OutlineSolver.swift",
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
         "app/macos/Tests/NFStudioCoreTests/OutlineSolverTests.swift"
+      ]
+    },
+    "B1": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ]
     }
   }

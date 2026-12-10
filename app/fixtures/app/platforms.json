@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T14:19:52.986389+00:00",
+  "generated_at": "2026-12-10T15:03:50.537724+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -869,8 +869,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssemblyRunTest.kt::runWritesRunDirAndReportsSteps",
@@ -880,18 +880,21 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::previewAndExport",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::sectionDiffShowsChangesAndByteVerdict",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/DeliveryCompileTest.kt::compileSuccessStoresPlanInputsAndDraft",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+            "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs",
             "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
             "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AssemblyRunTest.kt::runWritesRunDirAndReportsSteps",
@@ -901,11 +904,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::previewAndExport",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::sectionDiffShowsChangesAndByteVerdict",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/DeliveryCompileTest.kt::compileSuccessStoresPlanInputsAndDraft",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
             "app/tests/test_quick_cli.py::test_quick_text_to_markdown",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
             "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml.cs",
             "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
