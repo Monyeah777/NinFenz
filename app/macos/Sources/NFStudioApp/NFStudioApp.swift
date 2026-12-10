@@ -1155,7 +1155,8 @@ struct DeliveryView: View {
                 TextField("数据目录", text: $root)
                 Button("Create package") {
                     do {
-                        let service = DeliveryService(production: ProductionService(client: try CoreClient(libraryPath: ProcessInfo.processInfo.environment["NF_CORE_DYLIB"] ?? "../target/release/libnf_app_core.dylib")))
+                        guard let production = model.productionService else { message = model.coreStatus; return }
+                        let service = DeliveryService(production: production)
                         let result = try service.create(title: title, markdown: model.workbench?.markdown ?? "", root: root, formats: formats.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }, cover: cover)
                         message = "已生成 \(result.packagePath)（\(result.message)）"
                         history = service.history(root: root)
