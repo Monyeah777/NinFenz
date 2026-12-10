@@ -252,12 +252,7 @@ final class StudioModel: ObservableObject {
         config.networkEnabled = aiNetwork
         let provider: AiProviding = config.isConfigured ? OpenAiCompatibleProvider(config: config) : OfflineAiProvider()
         let context = String((workbench?.text ?? "").prefix(6000))
-        let prompt = "标题：\(workbench?.title ?? "")
-
-正文：
-\(context)
-
-指令：\(aiInstruction)"
+        let prompt = "标题：\(workbench?.title ?? "")\n\n正文：\n\(context)\n\n指令：\(aiInstruction)"
         let result = await provider.complete(system: "你是写作助手；只返回建议文本，不执行工具。", prompt: prompt)
         aiResult = result.text
         aiMessage = result.ok ? "已生成建议（未自动写入正文）" : result.error
@@ -631,9 +626,7 @@ struct AiView: View {
                     Button("Generate") { Task { await model.generateAI() } }
                     Button("Apply to editor") {
                         guard !model.aiResult.isEmpty else { return }
-                        model.text += "
-
-" + model.aiResult
+                        model.text += "\n\n" + model.aiResult
                     }
                 }
                 if !model.aiMessage.isEmpty { Text(model.aiMessage) }
