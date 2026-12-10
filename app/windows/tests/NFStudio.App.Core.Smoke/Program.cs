@@ -116,6 +116,13 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     var compiled = CommandPlanCompiler.Compile(new[] { "library.home", "capture.import" });
 if (compiled["steps"]?.AsArray().Count != 2) return 50;
 if (!new AgentService(client).CheckPlanObject(compiled).Ok) return 51;
+var outline = new OutlineService();
+var outlineMd = "# A\n\na\n## B\n\nb";
+if (outline.Headings(outlineMd).Count != 2) return 53;
+if (!outline.AddSection(outlineMd, "C").Contains("## C")) return 54;
+if (outline.DeleteSection(outlineMd, 1).Contains("## B")) return 55;
+var moved = outline.MoveSection(outlineMd, 0, 1);
+if (moved.IndexOf("# A") < moved.IndexOf("## B")) return 56;
 var deliveryRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "delivery-smoke-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(deliveryRoot);
 var delivery = new DeliveryService(new ProductionService(client)).Create("T", "# hi", deliveryRoot, new[] { "md", "json" });
