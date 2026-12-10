@@ -135,6 +135,10 @@
       "V1": [
         "app/macos/Sources/NFStudioCore/PortableService.swift",
         "app/macos/Tests/NFStudioCoreTests/PortableTests.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/PortableService.swift",
+        "app/macos/Tests/NFStudioCoreTests/PortableTests.swift"
       ]
     }
   }
