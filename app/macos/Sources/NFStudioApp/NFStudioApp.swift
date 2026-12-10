@@ -62,6 +62,9 @@ final class StudioModel: ObservableObject {
     @Published var translateTarget = "English"
     @Published var translateResult = ""
     @Published var translateMessage = ""
+    @Published var translateSource = ""
+    @Published var translateRtl = false
+    private let translationMemory = TranslationMemory(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path)
     @Published var mergeLeft = ""
     @Published var mergeRight = ""
     @Published var mergeOut = ""
@@ -353,10 +356,15 @@ final class StudioModel: ObservableObject {
         config.apiKey = aiKey
         config.networkEnabled = aiNetwork
         guard config.isConfigured else { translateMessage = "未配置 AI/联网；离线模式不翻译。"; return }
+        translateSource = workbench?.text ?? ""
+        if let hit = translationMemory.lookup(translateSource, language: translateTarget) {
+            translateResult = hit; translateMessage = "命中翻译记忆"; return
+        }
         let result = await TranslationService(provider: OpenAiCompatibleProvider(config: config))
-            .translate(text: workbench?.text ?? "", targetLanguage: translateTarget)
+            .translate(text: translateSource, targetLanguage: translateTarget)
         translateResult = result.text
-        translateMessage = result.ok ? "已生成译文；未自动写回" : result.error
+        if result.ok { translationMemory.remember(translateSource, target: result.text, language: translateTarget) }
+        translateMessage = result.ok ? "已生成译文；已写翻译记忆" : result.error
     }
 
     func resolveCommandNL(_ query: String) -> String? {
@@ -810,7 +818,11 @@ struct TranslateView: View {
                 }
                 Button("Translate current body") { Task { await model.translateBody() } }
                 if !model.translateMessage.isEmpty { Text(model.translateMessage) }
-                Text(model.translateResult).textSelection(.enabled)
+                HStack(alignment: .top) {
+                    Text(model.translateSource).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(model.translateResult).frame(maxWidth: .infinity, alignment: .leading).environment(\.layoutDirection, model.translateRtl ? .rightToLeft : .leftToRight)
+                }
+                Toggle("RTL", isOn: $model.translateRtl)
                 Text("默认离线；只有配置 API 并开启网络才发送正文。").foregroundStyle(.secondary)
             }
         }

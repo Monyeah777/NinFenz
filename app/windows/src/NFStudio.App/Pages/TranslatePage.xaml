@@ -5,6 +5,7 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Translate (optional)" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock Text="默认离线。Settings 配置 AI 并开启网络后才会把正文发给该 API。" Foreground="Gray" TextWrapping="Wrap" />
+        <CheckBox x:Name="RtlBox" Content="RTL 预览" />
         <ComboBox x:Name="TargetBox" Header="目标语言" SelectedIndex="0">
             <ComboBoxItem Content="English" />
             <ComboBoxItem Content="中文" />
@@ -12,6 +13,15 @@
         </ComboBox>
         <Button Content="Translate current body" Click="OnTranslate" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBox x:Name="ResultBox" Header="译文" AcceptsReturn="True" Height="260" IsReadOnly="True" TextWrapping="Wrap" />
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SourceBox" Header="原文" AcceptsReturn="True" Height="260" IsReadOnly="True" TextWrapping="Wrap" />
+            <TextBox x:Name="ResultBox" Grid.Column="1" Header="译文" AcceptsReturn="True" Height="260" IsReadOnly="True" TextWrapping="Wrap" />
+        </Grid>
+        <Button Content="Translate selected block" Click="OnTranslateBlock" />
+        <Button Content="Translate memory" Click="OnMemory" />
     </StackPanel>
 </Page>
