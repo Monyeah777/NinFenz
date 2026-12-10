@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T11:49:46.205119+00:00",
+  "generated_at": "2026-12-10T11:59:07.328337+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2027,8 +2027,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentCommandCompilerTest.kt::compilesStepsInOrderWithRegistryMetadata",
@@ -2040,13 +2040,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::clickingRunsCommand",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
+            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml",
+            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml.cs"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentCommandCompilerTest.kt::compilesStepsInOrderWithRegistryMetadata",
@@ -2058,7 +2059,10 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::clickingRunsCommand",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
+            "app/windows/src/NFStudio.App.Core/CommandSupport.cs",
+            "app/windows/src/NFStudio.App/MainWindow.xaml.cs",
+            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V2": {

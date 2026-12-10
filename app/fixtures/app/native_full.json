@@ -93,6 +93,17 @@
         "app/windows/src/NFStudio.App/Pages/MigrationPage.xaml",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "C8": {
+      "MVP": [
+        "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml",
+        "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml.cs"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/CommandSupport.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs",
+        "app/windows/src/NFStudio.App/MainWindow.xaml.cs"
+      ]
     }
   },
   "macos": {
@@ -181,6 +192,14 @@
         "app/macos/Sources/NFStudioCore/MigrationService.swift",
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
         "app/macos/Tests/NFStudioCoreTests/MigrationTests.swift"
+      ]
+    },
+    "C8": {
+      "MVP": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ]
     }
   }
