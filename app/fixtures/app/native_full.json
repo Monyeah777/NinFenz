@@ -86,6 +86,13 @@
         "app/windows/src/NFStudio.App.Core/ShareCardService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "D4": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/MigrationService.cs",
+        "app/windows/src/NFStudio.App/Pages/MigrationPage.xaml",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {

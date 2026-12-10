@@ -111,7 +111,14 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     File.WriteAllText(Path.Combine(incDir, "old.json"), "{\"outputs\":[]}");
     File.WriteAllText(Path.Combine(incDir, "new.json"), "{\"outputs\":[]}");
     if (!new IncrementalService(client).Compare(Path.Combine(incDir, "old.json"), Path.Combine(incDir, "new.json")).Ok) return 31;
-    var agent = new AgentService(client).ExecutePlan(Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "agent", "plan-readonly.json"));
+    var migration = new MigrationService(client);
+var plan = migration.Plan("nf-draft/1", "nf-doc/1");
+if (!plan.Ok || plan.Result?["plan"] is null) return 46;
+var migrationDoc = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "migration-" + Guid.NewGuid().ToString("N") + ".json");
+Directory.CreateDirectory(Path.GetDirectoryName(migrationDoc)!);
+File.WriteAllText(migrationDoc, "{\"schema\":\"nf-draft/1\",\"id\":\"dr_x\",\"title\":\"T\",\"lang\":\"zh\",\"digest\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"blocks\":[{\"id\":\"b_x\",\"type\":\"paragraph\",\"text\":\"hi\"}]}");
+if (!migration.Apply(plan.Result!["plan"]!.ToJsonString(), migrationDoc, true).Ok) return 47;
+var agent = new AgentService(client).ExecutePlan(Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "agent", "plan-readonly.json"));
     if (!agent.Ok) { Console.WriteLine("agent execute failed: " + agent.Error?.Code + " " + agent.Error?.Message); return 32; }
     var ccos = new CcosService(client).BuildTask(projectFile, "ccos-smoke", "2026-12-09T00:00:00Z", 60);
     if (!ccos.Ok) { Console.WriteLine("ccos failed: " + ccos.Error?.Code + " " + ccos.Error?.Message); return 21; }

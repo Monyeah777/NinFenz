@@ -12,6 +12,7 @@ public static class AppServices
     public static CcosService? Ccos { get; private set; }
     public static AgentService? Agent { get; private set; }
     public static IncrementalService? Incremental { get; private set; }
+    public static MigrationService? Migration { get; private set; }
     public static ProjectValidator? Validator { get; private set; }
     public static AiProviderConfig AiConfig { get; } = new();
     public static string? Error { get; private set; }
@@ -36,6 +37,7 @@ public static class AppServices
             Ccos = new CcosService(client);
             Agent = new AgentService(client);
             Incremental = new IncrementalService(client);
+            Migration = new MigrationService(client);
             Validator = new ProjectValidator(client);
             Error = null;
             return true;

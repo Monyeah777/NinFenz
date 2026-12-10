@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T11:23:39.243692+00:00",
+  "generated_at": "2026-12-10T11:28:28.343931+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2452,7 +2452,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -2470,7 +2470,10 @@
             "app/tests/test_schema_valid.py::test_every_schema_has_valid_fixture",
             "app/tests/test_v2_schema_dispatch.py::test_v2_schema_is_dispatched_not_hardcoded",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
-            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
+            "app/windows/src/NFStudio.App.Core/MigrationService.cs",
+            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/MigrationPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V1": {

@@ -1,0 +1,36 @@
+using System.Text.Json.Nodes;
+using NFStudio.CoreClient;
+using CoreNative = NFStudio.CoreClient.CoreClient;
+
+namespace NFStudio.App.Core;
+
+public sealed class MigrationService
+{
+    private readonly CoreNative _client;
+
+    public MigrationService(CoreNative client) => _client = client;
+
+    public CoreResponse Plan(string from, string to) =>
+        _client.Call("migrate-plan", new JsonObject { ["from_schema"] = from, ["to_schema"] = to });
+
+    public CoreResponse Apply(string planJson, string docPath, bool confirm)
+    {
+        JsonNode? plan;
+        JsonNode? doc;
+        try
+        {
+            plan = JsonNode.Parse(planJson);
+            doc = JsonNode.Parse(File.ReadAllText(docPath));
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "JSON 解析失败：" + ex.Message, "检查输入", 2));
+        }
+        return _client.Call("migrate-apply", new JsonObject
+        {
+            ["plan"] = plan?.DeepClone(),
+            ["doc"] = doc?.DeepClone(),
+            ["confirm"] = confirm
+        });
+    }
+}
