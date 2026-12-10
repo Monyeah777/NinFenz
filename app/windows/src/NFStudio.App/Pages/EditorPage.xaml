@@ -17,7 +17,10 @@
                 <ComboBoxItem Content="H3" />
             </ComboBox>
             <Button Content="Replace all" Click="OnReplace" />
+            <Button Content="Preview" Click="OnPreview" />
+            <Button Content="Replace selected" Click="OnReplaceSelected" />
         </StackPanel>
+        <ListView x:Name="MatchList" Height="120" />
         <Button x:Name="BuildButton" Content="Build" Click="OnBuild" AutomationProperties.Name="Assemble document" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>

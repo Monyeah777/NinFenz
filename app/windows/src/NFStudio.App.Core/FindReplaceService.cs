@@ -32,6 +32,44 @@ public sealed class FindReplaceService
         return result;
     }
 
+    public IReadOnlyList<(int LineIndex, string Text, string Replaced)> Preview(string text, FindOptions options, string replacement)
+    {
+        var matches = new List<(int, string, string)>();
+        var lines = text.Replace("\r\n", "\n").Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (options.HeadingLevel > 0)
+            {
+                var trimmed = lines[i].TrimStart();
+                if (!trimmed.StartsWith(new string('#', options.HeadingLevel) + " ")) continue;
+            }
+            bool hit;
+            try
+            {
+                hit = options.UseRegex ? Regex.IsMatch(lines[i], options.Pattern) : lines[i].Contains(options.Pattern, StringComparison.Ordinal);
+            }
+            catch (ArgumentException) { return Array.Empty<(int, string, string)>(); }
+            if (hit)
+            {
+                var replaced = options.UseRegex
+                    ? Regex.Replace(lines[i], options.Pattern, replacement)
+                    : lines[i].Replace(options.Pattern, replacement, StringComparison.Ordinal);
+                matches.Add((i, lines[i], replaced));
+            }
+        }
+        return matches;
+    }
+
+    public string ReplaceAt(string text, int lineIndex, FindOptions options, string replacement)
+    {
+        var lines = text.Replace("\r\n", "\n").Split('\n');
+        if (lineIndex < 0 || lineIndex >= lines.Length) return text;
+        lines[lineIndex] = options.UseRegex
+            ? Regex.Replace(lines[lineIndex], options.Pattern, replacement)
+            : lines[lineIndex].Replace(options.Pattern, replacement, StringComparison.Ordinal);
+        return string.Join("\n", lines);
+    }
+
     public string Replace(string text, FindOptions options, string replacement)
     {
         if (string.IsNullOrEmpty(options.Pattern)) return text;

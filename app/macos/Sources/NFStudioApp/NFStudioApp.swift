@@ -714,6 +714,8 @@ struct EditorView: View {
     @State private var replaceStatus = ""
     @State private var useRegex = false
     @State private var headingLevel = 0
+    @State private var previews: [FindPreview] = []
+    @State private var selectedLine: Int?
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("标题", text: $model.title)
@@ -736,6 +738,27 @@ struct EditorView: View {
                     let count = service.matches(model.text, options: options).count
                     model.text = service.replace(model.text, options: options, replacement: replace)
                     replaceStatus = "已替换 \(count) 行"
+                }
+                Button("Preview") {
+                    let service = FindReplaceService()
+                    var options = service.parseQuery(find)
+                    if headingLevel > 0 { options = FindOptions(pattern: options.pattern, useRegex: options.useRegex, headingLevel: headingLevel) }
+                    if useRegex { options = FindOptions(pattern: options.pattern, useRegex: true, headingLevel: options.headingLevel) }
+                    previews = service.preview(model.text, options: options, replacement: replace)
+                    replaceStatus = "\(previews.count) 行匹配"
+                }
+            }
+            if !previews.isEmpty {
+                List(previews, selection: $selectedLine) { item in
+                    Text("\(item.lineIndex): \(item.replaced)")
+                }.frame(height: 120)
+                Button("Replace selected") {
+                    guard let line = selectedLine else { replaceStatus = "先选一条匹配"; return }
+                    let service = FindReplaceService()
+                    var options = service.parseQuery(find)
+                    if useRegex { options = FindOptions(pattern: options.pattern, useRegex: true, headingLevel: options.headingLevel) }
+                    model.text = service.replaceAt(model.text, lineIndex: line, options: options, replacement: replace)
+                    replaceStatus = "已替换第 \(line) 行"
                 }
             }
             if !replaceStatus.isEmpty { Text(replaceStatus).foregroundStyle(.secondary) }

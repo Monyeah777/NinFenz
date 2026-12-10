@@ -9,6 +9,13 @@ public struct FindOptions {
     }
 }
 
+public struct FindPreview: Identifiable {
+    public let lineIndex: Int
+    public let text: String
+    public let replaced: String
+    public var id: Int { lineIndex }
+}
+
 public final class FindReplaceService {
     public init() {}
 
@@ -25,6 +32,34 @@ public final class FindReplaceService {
             }
             return line.contains(options.pattern)
         }
+    }
+
+    public func preview(_ text: String, options: FindOptions, replacement: String) -> [FindPreview] {
+        guard !options.pattern.isEmpty else { return [] }
+        return text.replacingOccurrences(of: "
+", with: "
+").components(separatedBy: "
+").enumerated().compactMap { index, line in
+            if options.headingLevel > 0 {
+                let prefix = String(repeating: "#", count: options.headingLevel) + " "
+                guard line.trimmingCharacters(in: .whitespaces).hasPrefix(prefix) else { return nil }
+            }
+            if options.useRegex {
+                guard (try? NSRegularExpression(pattern: options.pattern))?.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) != nil else { return nil }
+            } else if !line.contains(options.pattern) { return nil }
+            return FindPreview(lineIndex: index, text: line, replaced: replaceLine(line, options: options, replacement: replacement))
+        }
+    }
+
+    public func replaceAt(_ text: String, lineIndex: Int, options: FindOptions, replacement: String) -> String {
+        var lines = text.replacingOccurrences(of: "
+", with: "
+").components(separatedBy: "
+")
+        guard lines.indices.contains(lineIndex) else { return text }
+        lines[lineIndex] = replaceLine(lines[lineIndex], options: options, replacement: replacement)
+        return lines.joined(separator: "
+")
     }
 
     public func replace(_ text: String, options: FindOptions, replacement: String) -> String {

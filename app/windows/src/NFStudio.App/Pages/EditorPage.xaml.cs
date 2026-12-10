@@ -13,6 +13,34 @@ public sealed partial class EditorPage : Page
         TextBox.Text = AppServices.Workbench.Text;
     }
 
+    private NFStudio.App.Core.FindOptions CurrentOptions()
+    {
+        var service = new NFStudio.App.Core.FindReplaceService();
+        var options = service.ParseQuery(FindBox.Text);
+        if (HeadingBox.SelectedIndex > 0) options = options with { HeadingLevel = HeadingBox.SelectedIndex };
+        if (RegexBox.IsChecked == true) options = options with { UseRegex = true };
+        return options;
+    }
+
+    private void OnPreview(object sender, RoutedEventArgs e)
+    {
+        var service = new NFStudio.App.Core.FindReplaceService();
+        MatchList.Items.Clear();
+        foreach (var match in service.Preview(TextBox.Text, CurrentOptions(), ReplaceBox.Text))
+            MatchList.Items.Add(match.LineIndex + ": " + match.Replaced);
+        StatusText.Text = MatchList.Items.Count + " 行匹配";
+    }
+
+    private void OnReplaceSelected(object sender, RoutedEventArgs e)
+    {
+        if (MatchList.SelectedIndex < 0) { StatusText.Text = "先选一条匹配"; return; }
+        var line = MatchList.SelectedIndex;
+        var targetLine = int.Parse(MatchList.SelectedItem.ToString()!.Split(':')[0]);
+        TextBox.Text = new NFStudio.App.Core.FindReplaceService().ReplaceAt(TextBox.Text, targetLine, CurrentOptions(), ReplaceBox.Text);
+        MatchList.Items.RemoveAt(line);
+        StatusText.Text = "已替换第 " + targetLine + " 行";
+    }
+
     private void OnReplace(object sender, RoutedEventArgs e)
     {
         var service = new NFStudio.App.Core.FindReplaceService();
