@@ -381,6 +381,7 @@ struct ContentView: View {
                     Label("Backup", systemImage: "externaldrive").tag("Backup")
                 Label("Portable", systemImage: "shippingbox.and.arrow.backward").tag("Portable")
                 Label("Migration", systemImage: "arrow.triangle.branch").tag("Migration")
+                Label("Delivery", systemImage: "shippingbox").tag("Delivery")
                 }
                 if model.mode == "Expert" {
                     Label("IADE", systemImage: "signature").tag("IADE")
@@ -425,6 +426,7 @@ struct ContentView: View {
             case "Backup": BackupView()
             case "Portable": PortableView()
             case "Migration": MigrationView()
+            case "Delivery": DeliveryView()
             case "Settings": SettingsView()
             default: ImportView()
             }
@@ -1133,6 +1135,36 @@ struct MigrationView: View {
                 if !model.migrationMessage.isEmpty { Text(model.migrationMessage) }
             }
         }.padding().navigationTitle("Migration")
+    }
+}
+
+struct DeliveryView: View {
+    @EnvironmentObject private var model: StudioModel
+    @State private var title = ""
+    @State private var formats = "md,docx,json"
+    @State private var cover = ""
+    @State private var root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path
+    @State private var message = ""
+    @State private var history: [String] = []
+    var body: some View {
+        Form {
+            Section("Delivery") {
+                TextField("标题", text: $title)
+                TextField("格式（逗号分隔）", text: $formats)
+                TextField("封面说明", text: $cover)
+                TextField("数据目录", text: $root)
+                Button("Create package") {
+                    do {
+                        let service = DeliveryService(production: ProductionService(client: try CoreClient(libraryPath: ProcessInfo.processInfo.environment["NF_CORE_DYLIB"] ?? "../target/release/libnf_app_core.dylib")))
+                        let result = try service.create(title: title, markdown: model.workbench?.markdown ?? "", root: root, formats: formats.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }, cover: cover)
+                        message = "已生成 \(result.packagePath)（\(result.message)）"
+                        history = service.history(root: root)
+                    } catch { message = "失败：\(error.localizedDescription)" }
+                }
+                if !message.isEmpty { Text(message) }
+                ForEach(history, id: \.self) { Text($0).font(.caption) }
+            }
+        }.padding().navigationTitle("Delivery")
     }
 }
 
