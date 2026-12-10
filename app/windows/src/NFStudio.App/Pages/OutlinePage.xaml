@@ -14,5 +14,13 @@
             <Button Content="Merge next" Click="OnMerge" />
         </StackPanel>
         <TextBlock x:Name="StatusText" Foreground="Gray" />
+        <TextBlock x:Name="StatsText" Foreground="Gray" />
+        <TextBox x:Name="MaterialBox" Header="素材" AcceptsReturn="True" Height="80" />
+        <ComboBox x:Name="TemplateBox" Header="章节模板" SelectedIndex="0">
+            <ComboBoxItem Content="plain" />
+            <ComboBoxItem Content="argument" />
+            <ComboBoxItem Content="steps" />
+        </ComboBox>
+        <Button Content="Generate section" Click="OnGenerate" />
     </StackPanel>
 </Page>

@@ -994,6 +994,8 @@ struct OutlineView: View {
     @EnvironmentObject private var model: StudioModel
     @State private var title = ""
     @State private var selected: String?
+    @State private var material = ""
+    @State private var template = "plain"
     private let service = OutlineService()
     private var headings: [String] { service.headings(model.workbench?.markdown ?? "") }
 
@@ -1003,6 +1005,10 @@ struct OutlineView: View {
                 TextField("新章节", text: $title)
                 Button("Add") { model.text = service.addSection(model.text, title: title); title = "" }
             }
+            Text(service.headings(model.text).isEmpty ? "" : {
+                let stats = OutlineAnalyzer().analyze(model.text)
+                return "总字数 \(stats.words) · 章节 \(stats.sections) · 最短/最长 \(stats.shortest)/\(stats.longest) · 平衡 \(String(format: "%.2f", stats.balance))"
+            }()).font(.caption).foregroundStyle(.secondary)
             List(selection: $selected) {
                 ForEach(headings, id: \.self) { heading in Text(heading).tag(heading) }
                 .onMove { from, to in
@@ -1014,6 +1020,10 @@ struct OutlineView: View {
                     for index in offsets.sorted(by: >) { model.text = service.deleteSection(model.text, index: index) }
                 }
             }
+            TextField("素材", text: $material)
+            Picker("模板", selection: $template) { Text("plain").tag("plain"); Text("argument").tag("argument"); Text("steps").tag("steps") }
+            Button("Generate section") { model.text = model.text + "
+" + OutlineAnalyzer().generate(title: title, material: material, template: template) }
             HStack {
                 Button("Merge next") {
                     guard let heading = selected, let index = headings.firstIndex(of: heading) else { return }
