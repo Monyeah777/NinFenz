@@ -969,10 +969,19 @@ struct CommandPaletteView: View {
 
 struct ShareView: View {
     @EnvironmentObject private var model: StudioModel
+    @State private var fileURL: URL?
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let markdown = model.workbench?.markdown, !markdown.isEmpty {
                 ShareLink(item: markdown) { Label("Share Markdown", systemImage: "square.and.arrow.up") }
+                Button("Save .md file") {
+                    let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio/share")
+                    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                    let url = dir.appendingPathComponent("share-\(Int(Date().timeIntervalSince1970)).md")
+                    try? markdown.write(to: url, atomically: true, encoding: .utf8)
+                    fileURL = url
+                }
+                if let fileURL { ShareLink(item: fileURL) { Label("Share file", systemImage: "doc") } }
             } else {
                 Text("先装配，再分享。").foregroundStyle(.secondary)
             }

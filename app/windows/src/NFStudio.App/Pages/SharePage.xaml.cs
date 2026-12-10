@@ -11,6 +11,18 @@ public sealed partial class SharePage : Page
         InitializeComponent();
     }
 
+    private void OnSaveFile(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
+        var markdown = AppServices.Workbench!.Markdown;
+        if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再保存。"; return; }
+        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio", "share");
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, "share-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".md");
+        File.WriteAllText(path, markdown);
+        StatusText.Text = "已保存 " + path;
+    }
+
     private void OnCopy(object sender, RoutedEventArgs e)
     {
         if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
