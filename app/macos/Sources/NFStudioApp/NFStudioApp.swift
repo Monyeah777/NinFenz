@@ -45,6 +45,10 @@ final class StudioModel: ObservableObject {
     @Published var mergeRight = ""
     @Published var mergeOut = ""
     @Published var mergeMessage = ""
+    @Published var incOld = ""
+    @Published var incNew = ""
+    @Published var incOut = ""
+    @Published var incMessage = ""
     @Published var validationPath = ""
     @Published var validationMessage = ""
     @Published var backupMessage = ""
@@ -66,6 +70,7 @@ final class StudioModel: ObservableObject {
     private(set) var ccosService: CcosService?
     private(set) var validator: ProjectValidator?
     private(set) var agentService: AgentService?
+    private(set) var incrementalService: IncrementalService?
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
     private let recipeStore = RecipeStore()
@@ -86,6 +91,7 @@ final class StudioModel: ObservableObject {
             self.ccosService = CcosService(client: client)
             self.validator = ProjectValidator(client: client)
             self.agentService = AgentService(client: client)
+            self.incrementalService = IncrementalService(client: client)
             self.projectEditor = ProjectEditor(client: client)
             coreStatus = "core \(client.abiVersion())"
         } catch {
@@ -220,6 +226,16 @@ final class StudioModel: ObservableObject {
         }
     }
 
+    func compareIncremental() {
+        guard let incrementalService else { incMessage = coreStatus; return }
+        do {
+            let response = try incrementalService.compare(oldGraphPath: incOld, newGraphPath: incNew, outDir: incOut)
+            incMessage = response.ok ? (response.result.map { String(describing: $0) } ?? "ok") : (response.error?.message ?? "失败")
+        } catch {
+            incMessage = error.localizedDescription
+        }
+    }
+
     func importFile() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.importFile(path)
@@ -275,6 +291,7 @@ struct ContentView: View {
                 Label("IADE", systemImage: "signature").tag("IADE")
                 Label("CCOS", systemImage: "wand.and.stars").tag("CCOS")
                 Label("Merge", systemImage: "arrow.triangle.merge").tag("Merge")
+                Label("Incremental", systemImage: "arrow.triangle.2.circlepath").tag("Incremental")
                 Label("Agent", systemImage: "cpu").tag("Agent")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
@@ -304,6 +321,7 @@ struct ContentView: View {
             case "IADE": IadeView()
             case "CCOS": CcosView()
             case "Merge": MergeView()
+            case "Incremental": IncrementalView()
             case "Agent": AgentView()
             case "Editor": EditorView()
             case "Reader": ReaderView()
@@ -554,6 +572,23 @@ struct MergeView: View {
         }
         .padding()
         .navigationTitle("Merge")
+    }
+}
+
+struct IncrementalView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Incremental") {
+                TextField("旧 graph JSON", text: $model.incOld)
+                TextField("新 graph JSON", text: $model.incNew)
+                TextField("产物目录（可选）", text: $model.incOut)
+                Button("Compare") { model.compareIncremental() }
+                if !model.incMessage.isEmpty { Text(model.incMessage).textSelection(.enabled) }
+            }
+        }
+        .padding()
+        .navigationTitle("Incremental")
     }
 }
 
