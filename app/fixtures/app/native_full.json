@@ -175,6 +175,13 @@
         "app/macos/Sources/NFStudioCore/ShareCardService.swift",
         "app/macos/Tests/NFStudioCoreTests/ShareCardTests.swift"
       ]
+    },
+    "D4": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/MigrationService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+        "app/macos/Tests/NFStudioCoreTests/MigrationTests.swift"
+      ]
     }
   }
 }

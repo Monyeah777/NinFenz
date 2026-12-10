@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T11:28:28.343931+00:00",
+  "generated_at": "2026-12-10T11:49:46.205119+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2453,7 +2453,7 @@
         "MVP": {
           "android": "partial",
           "windows": "full",
-          "macos": "partial",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/FixtureFilesTest.kt::parsesContractFixtures",
@@ -2463,6 +2463,8 @@
             "app/core/tests/migration_chain.rs::plan_builds_multi_hop_chain",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/BackupService.swift",
+            "app/macos/Sources/NFStudioCore/MigrationService.swift",
+            "app/macos/Tests/NFStudioCoreTests/MigrationTests.swift",
             "app/tests/test_coverage_wave1.py::test_migration_nf_doc_to_sdir",
             "app/tests/test_schema_negative.py::test_expected_covers_exactly_all_invalid_fixtures",
             "app/tests/test_schema_negative.py::test_invalid_fixture_rejected",
