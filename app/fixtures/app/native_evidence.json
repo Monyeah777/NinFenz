@@ -135,6 +135,10 @@
     "B6": [
       "app/windows/src/NFStudio.App.Core/MergeService.cs",
       "app/windows/src/NFStudio.App/Pages/MergePage.xaml"
+    ],
+    "B3": [
+      "app/windows/src/NFStudio.App.Core/IncrementalService.cs",
+      "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml"
     ]
   },
   "macos": {

@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-09T15:46:08.029824+00:00",
+  "generated_at": "2026-12-10T02:34:48.720821+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -966,7 +966,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -976,12 +976,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionCacheStoreTest.kt::hitOnlyWhenInputDigestMatches",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionReassembleTest.kt::reassembledSectionReportsDiffAndKeepsOutsideBytes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionFragmentTest.kt::selectionModeKeepsFragmentAndOnlyTouchesSlice",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::reusedSectionShowsCacheNote"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::reusedSectionShowsCacheNote",
+            "app/windows/src/NFStudio.App.Core/IncrementalService.cs",
+            "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -991,12 +993,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionCacheStoreTest.kt::hitOnlyWhenInputDigestMatches",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionReassembleTest.kt::reassembledSectionReportsDiffAndKeepsOutsideBytes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionFragmentTest.kt::selectionModeKeepsFragmentAndOnlyTouchesSlice",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::reusedSectionShowsCacheNote"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::reusedSectionShowsCacheNote",
+            "app/windows/src/NFStudio.App.Core/IncrementalService.cs",
+            "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
+          "windows": "partial",
           "macos": "none",
           "cli": "none",
           "evidence": [
@@ -1006,7 +1010,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionCacheStoreTest.kt::hitOnlyWhenInputDigestMatches",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SectionReassembleTest.kt::reassembledSectionReportsDiffAndKeepsOutsideBytes",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionFragmentTest.kt::selectionModeKeepsFragmentAndOnlyTouchesSlice",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::reusedSectionShowsCacheNote"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/AssemblyPaneTest.kt::reusedSectionShowsCacheNote",
+            "app/windows/src/NFStudio.App.Core/IncrementalService.cs",
+            "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml"
           ]
         }
       },
