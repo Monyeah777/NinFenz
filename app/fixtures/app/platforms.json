@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T04:34:48.152835+00:00",
+  "generated_at": "2026-12-10T04:49:33.707740+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -641,8 +641,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::requestCarriesTermsAndStyleConstraints",
@@ -652,13 +652,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TranslationMemoryTest.kt::duplicateSourceOverwritesAndBlankIsIgnored",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TranslationMemoryTest.kt::remembersAndLooksUpExactSentencePerLanguage",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::memoryHintFillsTargetWhenTapped",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/TranslationService.swift",
+            "app/windows/src/NFStudio.App.Core/TranslationService.cs",
+            "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::requestCarriesTermsAndStyleConstraints",
@@ -668,13 +672,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TranslationMemoryTest.kt::duplicateSourceOverwritesAndBlankIsIgnored",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TranslationMemoryTest.kt::remembersAndLooksUpExactSentencePerLanguage",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::memoryHintFillsTargetWhenTapped",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/TranslationService.swift",
+            "app/windows/src/NFStudio.App.Core/TranslationService.cs",
+            "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::requestCarriesTermsAndStyleConstraints",
@@ -684,7 +692,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TranslationMemoryTest.kt::duplicateSourceOverwritesAndBlankIsIgnored",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/TranslationMemoryTest.kt::remembersAndLooksUpExactSentencePerLanguage",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::memoryHintFillsTargetWhenTapped",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/TranslationService.swift",
+            "app/windows/src/NFStudio.App.Core/TranslationService.cs",
+            "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
           ]
         }
       },

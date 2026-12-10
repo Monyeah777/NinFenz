@@ -143,6 +143,10 @@
     "A5": [
       "app/windows/src/NFStudio.App.Core/AiProvider.cs",
       "app/windows/src/NFStudio.App/Pages/AiPage.xaml"
+    ],
+    "A10": [
+      "app/windows/src/NFStudio.App.Core/TranslationService.cs",
+      "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
     ]
   },
   "macos": {
@@ -276,6 +280,10 @@
     ],
     "A5": [
       "app/macos/Sources/NFStudioCore/AiProvider.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A10": [
+      "app/macos/Sources/NFStudioCore/TranslationService.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
