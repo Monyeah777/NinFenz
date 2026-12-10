@@ -139,6 +139,10 @@
     "B3": [
       "app/windows/src/NFStudio.App.Core/IncrementalService.cs",
       "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml"
+    ],
+    "A5": [
+      "app/windows/src/NFStudio.App.Core/AiProvider.cs",
+      "app/windows/src/NFStudio.App/Pages/AiPage.xaml"
     ]
   },
   "macos": {
@@ -268,6 +272,10 @@
     ],
     "B3": [
       "app/macos/Sources/NFStudioCore/IncrementalService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A5": [
+      "app/macos/Sources/NFStudioCore/AiProvider.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }

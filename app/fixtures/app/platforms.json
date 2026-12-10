@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T02:40:12.404448+00:00",
+  "generated_at": "2026-12-10T04:34:48.152835+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -298,8 +298,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure",
@@ -308,13 +308,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::suggestBuildsSuggestionJsonFromReply",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchSuggestTest.kt::failureStopsAndKeepsCompleted",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchSuggestTest.kt::generatesForProseBlocksOnly",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/AiProvider.swift",
+            "app/windows/src/NFStudio.App.Core/AiProvider.cs",
+            "app/windows/src/NFStudio.App/Pages/AiPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure",
@@ -323,13 +327,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::suggestBuildsSuggestionJsonFromReply",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchSuggestTest.kt::failureStopsAndKeepsCompleted",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchSuggestTest.kt::generatesForProseBlocksOnly",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/AiProvider.swift",
+            "app/windows/src/NFStudio.App.Core/AiProvider.cs",
+            "app/windows/src/NFStudio.App/Pages/AiPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "none",
-          "macos": "none",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure",
@@ -338,7 +346,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiSuggestionTest.kt::suggestBuildsSuggestionJsonFromReply",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchSuggestTest.kt::failureStopsAndKeepsCompleted",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BatchSuggestTest.kt::generatesForProseBlocksOnly",
-            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable"
+            "app/android/app/src/test/java/dev/ninfenz/mobile/data/SuggestionsTest.kt::expandAndTranslateAreUnavailable",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/AiProvider.swift",
+            "app/windows/src/NFStudio.App.Core/AiProvider.cs",
+            "app/windows/src/NFStudio.App/Pages/AiPage.xaml"
           ]
         }
       },
