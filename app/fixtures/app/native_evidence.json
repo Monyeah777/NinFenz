@@ -147,6 +147,9 @@
     "A10": [
       "app/windows/src/NFStudio.App.Core/TranslationService.cs",
       "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
+    ],
+    "B8": [
+      "app/windows/src/NFStudio.App.Core/AiRouter.cs"
     ]
   },
   "macos": {
