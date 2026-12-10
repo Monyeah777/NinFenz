@@ -12,7 +12,8 @@ final class MigrationTests: XCTestCase {
         let service = MigrationService(client: client)
         let plan = try service.plan(from: "nf-draft/1", to: "nf-doc/1")
         XCTAssertTrue(plan.ok)
-        let applied = try service.apply(plan: plan.result ?? [:], docPath: doc, confirm: true)
+        let planObject = (plan.result as? [String: Any])?["plan"] ?? [:]
+        let applied = try service.apply(plan: planObject, docPath: doc, confirm: true)
         XCTAssertTrue(applied.ok)
     }
 }

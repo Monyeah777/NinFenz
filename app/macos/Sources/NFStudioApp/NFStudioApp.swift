@@ -1086,7 +1086,11 @@ struct MigrationView: View {
                 Button("Plan") {
                     do {
                         let r = try model.migrationService?.plan(from: model.migrationFrom, to: model.migrationTo)
-                        model.migrationPlan = r?.ok == true ? String(describing: r!.result ?? "") : (r?.error?.message ?? "失败")
+                        if let plan = (r?.result as? [String: Any])?["plan"], let data = try? JSONSerialization.data(withJSONObject: plan) {
+                            model.migrationPlan = String(data: data, encoding: .utf8) ?? ""
+                        } else {
+                            model.migrationPlan = r?.error?.message ?? "失败"
+                        }
                     } catch { model.migrationMessage = error.localizedDescription }
                 }
                 TextField("文档 JSON 路径", text: $model.migrationDoc)
