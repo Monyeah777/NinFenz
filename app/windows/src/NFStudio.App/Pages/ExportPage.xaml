@@ -14,7 +14,11 @@
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button x:Name="ExportButton" Content="Export" Click="OnExport" />
             <Button x:Name="ExportAllButton" Content="Export all formats" Click="OnExportAll" />
+            <Button Content="Preview" Click="OnPreview" />
+            <Button Content="Retry build" Click="OnRetry" />
         </StackPanel>
+        <ListView x:Name="SectionList" Height="120" />
+        <TextBox x:Name="PreviewBox" Header="预览" AcceptsReturn="True" Height="180" IsReadOnly="True" TextWrapping="Wrap" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>
 </Page>

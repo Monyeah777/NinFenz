@@ -1078,6 +1078,7 @@ struct ValidationView: View {
 
 struct ExportView: View {
     @EnvironmentObject private var model: StudioModel
+    @State private var preview = ""
     var body: some View {
         Form {
             Section("Export") {
@@ -1091,7 +1092,10 @@ struct ExportView: View {
                 HStack {
                     Button("Export") { model.export() }
                     Button("Export all formats") { model.exportAll() }
+                    Button("Preview") { preview = model.workbench?.markdown ?? "" }
+                    Button("Retry build") { model.build() }
                 }
+                if !preview.isEmpty { Text(preview).font(.caption).textSelection(.enabled) }
                 if !model.message.isEmpty { Text(model.message) }
                 if !model.error.isEmpty { Text(model.error).foregroundStyle(.red) }
             }

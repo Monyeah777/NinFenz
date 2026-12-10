@@ -10,6 +10,21 @@ public sealed partial class ExportPage : Page
         InitializeComponent();
     }
 
+    private void OnPreview(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) return;
+        PreviewBox.Text = AppServices.Workbench!.Markdown;
+        SectionList.Items.Clear();
+        foreach (var line in PreviewBox.Text.Split('\n').Where(l => l.TrimStart().StartsWith("#"))) SectionList.Items.Add(line.Trim());
+        StatusText.Text = SectionList.Items.Count + " 个章节";
+    }
+
+    private void OnRetry(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) return;
+        StatusText.Text = AppServices.Workbench!.Build() ? AppServices.Workbench.Message : AppServices.Workbench.Error;
+    }
+
     private void OnExportAll(object sender, RoutedEventArgs e)
     {
         if (!AppServices.Ensure()) return;
