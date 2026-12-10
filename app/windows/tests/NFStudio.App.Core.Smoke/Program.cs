@@ -34,6 +34,8 @@ File.WriteAllText(Path.Combine(packDir, "nf-pack.json"), """
 var crossHome = Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "iade", "cross");
 var crossReceipt = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(crossHome, "iade", "receipts", "r_cross-test.json")))!.AsObject();
 if (!new IadeReceiptService(crossHome).Verify(crossReceipt).Ok) return 20;
+var print = new PrintLayout(210, 20, 800);
+if (Math.Abs(print.ContentWidthMm - 170) > 0.01 || print.FitScale > 1.0) return 39;
 var find = new FindReplaceService();
 if (find.Matches("a\nb\na", new FindOptions("a", false)).Count != 2) return 33;
 if (find.Matches("# A\n## B", new FindOptions("#", false, 1)).Count != 1) return 34;

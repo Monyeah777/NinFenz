@@ -10,6 +10,7 @@
             <Button Content="Clear" Click="OnClear" />
             <Button x:Name="NightButton" Content="Night" Click="OnNight" />
             <Button x:Name="FocusButton" Content="Focus" Click="OnFocus" />
+            <Button x:Name="PrintButton" Content="Print preview" Click="OnPrintPreview" />
         </StackPanel>
         <StackPanel x:Name="ChromePanel">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -21,6 +22,7 @@
             <ListView x:Name="TocList" Height="100" SelectionChanged="OnTocSelected" />
             <ListView x:Name="BookmarkList" Height="80" SelectionChanged="OnBookmarkSelected" />
         </StackPanel>
+        <TextBlock x:Name="PrintNote" Foreground="Gray" Visibility="Collapsed" />
         <ScrollViewer x:Name="ReaderScroll" Height="520">
             <TextBlock x:Name="BodyText" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="16" />
         </ScrollViewer>

@@ -60,6 +60,22 @@ public sealed partial class ReaderPage : Page
         FocusButton.Content = ChromePanel.Visibility == Visibility.Visible ? "Focus" : "Exit focus";
     }
 
+    private void OnPrintPreview(object sender, RoutedEventArgs e)
+    {
+        var layout = new NFStudio.App.Core.PrintLayout(210, 20, BodyText.ActualWidth);
+        if (PrintNote.Visibility == Visibility.Visible)
+        {
+            PrintNote.Visibility = Visibility.Collapsed;
+            BodyText.Width = double.NaN;
+            PrintButton.Content = "Print preview";
+            return;
+        }
+        BodyText.Width = layout.ContentWidthDips;
+        PrintNote.Text = $"打印预览：A4 内容宽 {layout.ContentWidthMm:0}mm / {layout.ContentWidthDips:0}dip，缩放 {layout.FitScale:0.00}；与屏幕同源。";
+        PrintNote.Visibility = Visibility.Visible;
+        PrintButton.Content = "Exit print";
+    }
+
     private void OnNight(object sender, RoutedEventArgs e)
     {
         RequestedTheme = RequestedTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;

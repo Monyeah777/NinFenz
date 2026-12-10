@@ -780,6 +780,8 @@ struct ReaderView: View {
     @State private var bookmarks: [Int] = []
     @State private var selectedSection = 0
     @State private var focus = false
+    @State private var printPreview = false
+    private var printLayout: PrintLayout { PrintLayout() }
 
     private var sections: [(title: String, text: String)] {
         let lines = (model.workbench?.markdown ?? "").components(separatedBy: "\u{000A}")
@@ -812,6 +814,7 @@ struct ReaderView: View {
                         TextField("阅读内搜索", text: $query)
                         Button(night ? "Day" : "Night") { night.toggle() }
                         Button("Focus") { focus = true }
+                        Button(printPreview ? "Exit print" : "Print preview") { printPreview.toggle() }
                     }.padding(.horizontal)
                     HStack {
                         TextField("标签", text: $tagDraft)
@@ -828,6 +831,10 @@ struct ReaderView: View {
                 } else {
                     Button("Exit focus") { focus = false }.padding(.horizontal)
                 }
+                if printPreview {
+                    Text("打印预览：A4 内容宽 \(Int(printLayout.contentWidthMm))mm / \(Int(printLayout.contentWidthDips))dip，缩放 \(String(format: "%.2f", printLayout.fitScale))；与屏幕同源。")
+                        .font(.caption).foregroundStyle(.secondary).padding(.horizontal)
+                }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(visibleSections.indices, id: \.self) { i in
@@ -836,7 +843,9 @@ struct ReaderView: View {
                                 .textSelection(.enabled)
                                 .id(i)
                         }
-                    }.padding()
+                    }
+                    .frame(width: printPreview ? printLayout.contentWidthDips : nil, alignment: .leading)
+                    .padding()
                 }
             }
             .navigationTitle("Reader")
