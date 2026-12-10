@@ -73,6 +73,9 @@
     "C4": {
       "MVP": [
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ]
     }
   }

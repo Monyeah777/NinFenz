@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T09:18:22.368352+00:00",
+  "generated_at": "2026-12-10T09:40:10.211575+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1767,7 +1767,7 @@
         "V1": {
           "android": "partial",
           "windows": "full",
-          "macos": "partial",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins",
