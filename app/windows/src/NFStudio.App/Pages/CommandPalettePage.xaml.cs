@@ -12,9 +12,15 @@ public sealed partial class CommandPalettePage : Page
     {
         InitializeComponent();
         Show(_workspace.Commands(""));
+        RecentText.Text = CommandHistory.Recent().Count == 0 ? "" : "最近：" + string.Join(" · ", CommandHistory.Recent());
     }
 
-    private void OnQuery(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) => Show(_workspace.Commands(args.QueryText));
+    private void OnQuery(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        var nl = CommandNl.Resolve(args.QueryText);
+        if (nl is not null && Navigate(nl)) return;
+        Show(_workspace.Commands(args.QueryText));
+    }
 
     private void Show(IReadOnlyList<StudioRoute> routes)
     {
@@ -28,7 +34,13 @@ public sealed partial class CommandPalettePage : Page
         var text = e.ClickedItem as string ?? "";
         var route = _workspace.Commands("").FirstOrDefault(r => (r.Title + "  ·  " + r.Id) == text);
         if (route is null) return;
-        var page = route.Id switch
+        CommandHistory.Record(route.Id);
+        Navigate(route.Id);
+    }
+
+    private bool Navigate(string id)
+    {
+        var page = id switch
         {
             "library.home" => typeof(LibraryPage),
             "library.search" => typeof(SearchPage),
@@ -46,7 +58,8 @@ public sealed partial class CommandPalettePage : Page
             "system.settings" => typeof(SettingsPage),
             _ => null
         };
-        if (page is null) { StatusText.Text = route.Title + " 尚未接页面"; return; }
+        if (page is null) { StatusText.Text = id + " 尚未接页面"; return false; }
         Frame.Navigate(page);
+        return true;
     }
 }

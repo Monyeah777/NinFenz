@@ -5,6 +5,7 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Commands" Style="{StaticResource TitleTextBlockStyle}" />
         <AutoSuggestBox x:Name="QueryBox" PlaceholderText="搜索路由 / 命令" QuerySubmitted="OnQuery" />
+        <TextBlock x:Name="RecentText" Foreground="Gray" />
         <ListView x:Name="CommandList" Height="420" IsItemClickEnabled="True" ItemClick="OnOpen" />
         <TextBlock x:Name="StatusText" />
         <TextBlock Text="命令面板只做路由导航；未接的功能不伪造。" Foreground="Gray" />

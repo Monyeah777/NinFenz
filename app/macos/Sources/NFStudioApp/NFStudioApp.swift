@@ -70,6 +70,7 @@ final class StudioModel: ObservableObject {
     @Published var validationMessage = ""
     @Published var backupMessage = ""
     @Published var commandQuery = ""
+    @Published var commandHistory: [String] = []
     private let workspace = StudioWorkspace()
     var commands: [StudioRoute] { workspace.commands(commandQuery) }
     @Published var coreStatus = "未加载"
@@ -292,6 +293,18 @@ final class StudioModel: ObservableObject {
         translateMessage = result.ok ? "已生成译文；未自动写回" : result.error
     }
 
+    func resolveCommandNL(_ query: String) -> String? {
+        let text = query.lowercased()
+        let phrases: [(String, String)] = [("导入", "Import"), ("import", "Import"), ("编辑", "Editor"), ("editor", "Editor"), ("阅读", "Reader"), ("reader", "Reader"), ("导出", "Export"), ("export", "Export"), ("搜索", "Search"), ("search", "Search"), ("设置", "Settings"), ("settings", "Settings"), ("批量", "Batch"), ("batch", "Batch")]
+        return phrases.first { text.contains($0.0) }?.1
+    }
+
+    func recordCommand(_ id: String) {
+        commandHistory.removeAll { $0 == id }
+        commandHistory.insert(id, at: 0)
+        if commandHistory.count > 20 { commandHistory.removeLast() }
+    }
+
     func importFile() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.importFile(path)
@@ -382,6 +395,7 @@ struct ContentView: View {
             .navigationTitle("NF Studio")
             .toolbar {
                 Button("New Window") { openWindow(id: "main") }
+                Button("Commands") { model.route = "Commands" }.keyboardShortcut("k", modifiers: .command)
             }
         } detail: {
             switch model.route {
@@ -967,8 +981,15 @@ struct CommandPaletteView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("搜索路由 / 命令", text: $model.commandQuery)
+                .onSubmit {
+                    if let id = model.resolveCommandNL(model.commandQuery) { model.recordCommand(id); model.route = id }
+                }
+            if !model.commandHistory.isEmpty { Text("最近：" + model.commandHistory.prefix(5).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
             List(model.commands, id: \.id) { route in
-                Text(route.title + "  ·  " + route.id)
+                Button(route.title + "  ·  " + route.id) {
+                    model.recordCommand(route.id)
+                    model.route = route.id
+                }
             }
         }
         .padding()
