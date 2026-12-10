@@ -55,6 +55,7 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--version", default="0.4.0.0")
     parser.add_argument("--makeappx", default="")
+    parser.add_argument("--core", default="")
     args = parser.parse_args()
 
     source = Path(args.app_dir).resolve()
@@ -76,6 +77,11 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="nf-msix-") as tmp:
         staging = Path(tmp) / "stage"
         shutil.copytree(source, staging, ignore=shutil.ignore_patterns("sample.md", "crash.txt"))
+        if args.core:
+            core = Path(args.core).resolve()
+            if not core.is_file():
+                raise SystemExit(f"missing core dll: {core}")
+            shutil.copy2(core, staging / "nf_app_core.dll")
         assets = staging / "Assets"
         assets.mkdir(exist_ok=True)
         (assets / "StoreLogo.png").write_bytes(png(50, 50, (17, 24, 32, 255)))
