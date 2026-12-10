@@ -1015,7 +1015,6 @@ struct OutlineView: View {
                 }
             }
             HStack {
-                EditButton()
                 Button("Merge next") {
                     guard let heading = selected, let index = headings.firstIndex(of: heading) else { return }
                     model.text = service.mergeWithNext(model.text, index: index)
