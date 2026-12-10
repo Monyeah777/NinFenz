@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T12:27:51.832353+00:00",
+  "generated_at": "2026-12-10T12:29:48.050729+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1126,7 +1126,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1143,13 +1143,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/BatchService.swift",
+            "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
             "app/windows/src/NFStudio.App.Core/BatchService.cs",
             "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1166,13 +1167,15 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/BatchService.swift",
+            "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
             "app/windows/src/NFStudio.App.Core/BatchService.cs",
-            "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/BatchPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/BatchPage.xaml.cs"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1189,8 +1192,10 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/BatchService.swift",
+            "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
             "app/windows/src/NFStudio.App.Core/BatchService.cs",
-            "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/BatchPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },

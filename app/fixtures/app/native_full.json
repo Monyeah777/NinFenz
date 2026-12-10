@@ -129,6 +129,20 @@
         "app/windows/src/NFStudio.App.Core/MarkdownBlocks.cs",
         "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
       ]
+    },
+    "B5": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
+        "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
+        "app/windows/src/NFStudio.App/Pages/BatchPage.xaml.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {

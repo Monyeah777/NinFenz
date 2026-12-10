@@ -5,7 +5,15 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Batch" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock Text="选择输入文件夹；每个 md/txt/json 独立装配导出。" Foreground="Gray" />
-        <Button Content="Run folder batch…" Click="OnRun" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Run folder batch…" Click="OnRun" />
+            <Button Content="Pause" Click="OnPause" />
+            <Button Content="Resume" Click="OnResume" />
+            <Button Content="Cancel" Click="OnCancel" />
+        </StackPanel>
+        <TextBox x:Name="MaxItemsBox" Header="最多处理项" Text="100" />
+        <TextBox x:Name="ManifestBox" Header="Manifest" IsReadOnly="True" />
+        <Button Content="Replay manifest" Click="OnReplay" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>
 </Page>
