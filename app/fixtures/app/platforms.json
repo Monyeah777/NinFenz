@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T04:59:54.266339+00:00",
+  "generated_at": "2026-12-10T05:01:27.569343+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1342,8 +1342,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiBudgetLedgerTest.kt::rollsOverOnNextLocalDay",
@@ -1354,15 +1354,18 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::pausedWhenDailyBudgetAlreadyUsedWithoutCalling",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::picksBestQualityWithinBudget",
+            "app/macos/Sources/NFStudioCore/AiProvider.swift",
             "app/macos/Sources/NFStudioCore/AiRouter.swift",
             "app/macos/Tests/NFStudioCoreTests/AiRouterTests.swift",
-            "app/windows/src/NFStudio.App.Core/AiRouter.cs"
+            "app/windows/src/NFStudio.App.Core/AiProvider.cs",
+            "app/windows/src/NFStudio.App.Core/AiRouter.cs",
+            "app/windows/tests/NFStudio.AiSmoke/Program.cs"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiBudgetLedgerTest.kt::rollsOverOnNextLocalDay",
@@ -1373,15 +1376,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::fallsBackInPoolOrderAfterFailure",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiRouterTest.kt::pausedWhenDailyBudgetAlreadyUsedWithoutCalling",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::picksBestQualityWithinBudget",
+            "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/AiRouter.swift",
             "app/macos/Tests/NFStudioCoreTests/AiRouterTests.swift",
-            "app/windows/src/NFStudio.App.Core/AiRouter.cs"
+            "app/windows/src/NFStudio.App.Core/AiRouter.cs",
+            "app/windows/src/NFStudio.App/Pages/AiPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiBudgetLedgerTest.kt::rollsOverOnNextLocalDay",
@@ -1394,7 +1399,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/B8ModelParetoTest.kt::picksBestQualityWithinBudget",
             "app/macos/Sources/NFStudioCore/AiRouter.swift",
             "app/macos/Tests/NFStudioCoreTests/AiRouterTests.swift",
-            "app/windows/src/NFStudio.App.Core/AiRouter.cs"
+            "app/windows/src/NFStudio.App.Core/AiRouter.cs",
+            "app/windows/tests/NFStudio.AiSmoke/Program.cs"
           ]
         }
       },

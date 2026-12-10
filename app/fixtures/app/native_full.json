@@ -1,0 +1,36 @@
+{
+  "windows": {
+    "B8": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/AiProvider.cs",
+        "app/windows/src/NFStudio.App.Core/AiRouter.cs",
+        "app/windows/tests/NFStudio.AiSmoke/Program.cs"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/AiRouter.cs",
+        "app/windows/src/NFStudio.App/Pages/AiPage.xaml"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/AiRouter.cs",
+        "app/windows/tests/NFStudio.AiSmoke/Program.cs"
+      ]
+    }
+  },
+  "macos": {
+    "B8": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/AiProvider.swift",
+        "app/macos/Sources/NFStudioCore/AiRouter.swift",
+        "app/macos/Tests/NFStudioCoreTests/AiRouterTests.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/AiRouter.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/AiRouter.swift",
+        "app/macos/Tests/NFStudioCoreTests/AiRouterTests.swift"
+      ]
+    }
+  }
+}
