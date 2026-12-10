@@ -29,6 +29,9 @@ final class StudioModel: ObservableObject {
     @Published var batchIn = ""
     @Published var batchOut = ""
     @Published var batchMessage = ""
+    @Published var batchManifest = ""
+    @Published var batchMaxItems = "100"
+    private var batchController: BatchController?
     @Published var iadeSubject = ""
     @Published var iadeOperation = "iade.document.export"
     @Published var iadeActor = "local"
@@ -164,8 +167,32 @@ final class StudioModel: ObservableObject {
             guard ["md", "txt", "json"].contains(ext) else { return nil }
             return URL(fileURLWithPath: batchIn).appendingPathComponent(name).path
         } ?? []
-        let results = BatchService(service: service).run(files: files, outDir: batchOut)
-        batchMessage = "\(results.filter(\.ok).count)/\(results.count) ok；输出 \(batchOut)"
+        let controller = BatchController()
+        batchController = controller
+        let maxItems = Int(batchMaxItems) ?? 100
+        Task {
+            do {
+                let result = try BatchJobService(production: service).run(files: files, outDir: batchOut, controller: controller, maxItems: maxItems)
+                self.batchManifest = result.manifestPath
+                self.batchMessage = "\(result.results.filter(\.ok).count)/\(result.results.count) ok；manifest \(result.manifestPath)"
+            } catch {
+                self.batchMessage = error.localizedDescription
+            }
+        }
+    }
+
+    func pauseBatch() { batchController?.pause() }
+    func resumeBatch() { batchController?.resume() }
+    func cancelBatch() { batchController?.cancel() }
+
+    func replayBatch() {
+        guard let service = productionService, !batchManifest.isEmpty else { return }
+        Task {
+            do {
+                let result = try BatchJobService(production: service).replay(manifestPath: batchManifest, outDir: batchOut + "/replay")
+                self.batchMessage = "重放 \(result.results.count) 项"
+            } catch { self.batchMessage = error.localizedDescription }
+        }
     }
 
 
@@ -584,7 +611,15 @@ struct BatchView: View {
             Section("Batch") {
                 TextField("输入文件夹", text: $model.batchIn)
                 TextField("输出文件夹", text: $model.batchOut)
-                Button("Run") { model.runBatch() }
+                TextField("最多处理项", text: $model.batchMaxItems)
+                HStack {
+                    Button("Run") { model.runBatch() }
+                    Button("Pause") { model.pauseBatch() }
+                    Button("Resume") { model.resumeBatch() }
+                    Button("Cancel") { model.cancelBatch() }
+                }
+                TextField("Manifest", text: $model.batchManifest)
+                Button("Replay manifest") { model.replayBatch() }
                 if !model.batchMessage.isEmpty { Text(model.batchMessage) }
             }
         }
