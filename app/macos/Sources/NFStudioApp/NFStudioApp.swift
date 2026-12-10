@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import NFStudioCore
 
 @main
@@ -793,6 +794,11 @@ struct SettingsView: View {
                     Text("System").tag("System")
                     Text("Light").tag("Light")
                     Text("Dark").tag("Dark")
+                }
+                Button("Open data folder") {
+                    let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio")
+                    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                    NSWorkspace.shared.open(dir)
                 }
                 Text("无账号、无遥测；数据在本机。").foregroundStyle(.secondary)
             }

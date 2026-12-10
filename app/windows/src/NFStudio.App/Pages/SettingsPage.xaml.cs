@@ -15,6 +15,14 @@ public sealed partial class SettingsPage : Page
 
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshCore();
 
+    private void OnOpenFolder(object sender, RoutedEventArgs e)
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var dir = Path.Combine(home, "NFStudio");
+        Directory.CreateDirectory(dir);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true });
+    }
+
     private void OnTheme(object sender, SelectionChangedEventArgs e)
     {
         var theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "System";

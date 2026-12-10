@@ -12,6 +12,7 @@
             <ComboBoxItem Content="Light" />
             <ComboBoxItem Content="Dark" />
         </ComboBox>
+        <Button Content="Open data folder" Click="OnOpenFolder" />
         <Button Content="Refresh" Click="OnRefresh" />
     </StackPanel>
 </Page>
