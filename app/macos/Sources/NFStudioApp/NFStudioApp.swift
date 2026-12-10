@@ -712,18 +712,30 @@ struct EditorView: View {
     @State private var find = ""
     @State private var replace = ""
     @State private var replaceStatus = ""
+    @State private var useRegex = false
+    @State private var headingLevel = 0
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("标题", text: $model.title)
             TextEditor(text: $model.text).frame(minHeight: 300)
             HStack {
-                TextField("查找", text: $find)
+                TextField("查找 / h1 / regex:", text: $find)
                 TextField("替换为", text: $replace)
+                Toggle("正则", isOn: $useRegex)
+                Picker("标题级", selection: $headingLevel) {
+                    Text("不限").tag(0)
+                    Text("H1").tag(1)
+                    Text("H2").tag(2)
+                    Text("H3").tag(3)
+                }
                 Button("Replace all") {
-                    guard !find.isEmpty else { replaceStatus = "查找串为空"; return }
-                    let count = model.text.components(separatedBy: find).count - 1
-                    model.text = model.text.replacingOccurrences(of: find, with: replace)
-                    replaceStatus = "已替换 \(count) 处"
+                    let service = FindReplaceService()
+                    var options = service.parseQuery(find)
+                    if headingLevel > 0 { options = FindOptions(pattern: options.pattern, useRegex: options.useRegex, headingLevel: headingLevel) }
+                    if useRegex { options = FindOptions(pattern: options.pattern, useRegex: true, headingLevel: options.headingLevel) }
+                    let count = service.matches(model.text, options: options).count
+                    model.text = service.replace(model.text, options: options, replacement: replace)
+                    replaceStatus = "已替换 \(count) 行"
                 }
             }
             if !replaceStatus.isEmpty { Text(replaceStatus).foregroundStyle(.secondary) }

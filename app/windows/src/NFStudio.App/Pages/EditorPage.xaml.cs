@@ -15,12 +15,13 @@ public sealed partial class EditorPage : Page
 
     private void OnReplace(object sender, RoutedEventArgs e)
     {
-        var find = FindBox.Text;
-        if (find.Length == 0) { StatusText.Text = "查找串为空"; return; }
-        var next = TextBox.Text;
-        var count = next.Split(find, StringSplitOptions.None).Length - 1;
-        TextBox.Text = next.Replace(find, ReplaceBox.Text, StringComparison.Ordinal);
-        StatusText.Text = "已替换 " + count + " 处";
+        var service = new NFStudio.App.Core.FindReplaceService();
+        var options = service.ParseQuery(FindBox.Text);
+        if (HeadingBox.SelectedIndex > 0) options = options with { HeadingLevel = HeadingBox.SelectedIndex };
+        if (RegexBox.IsChecked == true) options = options with { UseRegex = true };
+        var count = service.Matches(TextBox.Text, options).Count;
+        TextBox.Text = service.Replace(TextBox.Text, options, ReplaceBox.Text);
+        StatusText.Text = "已替换 " + count + " 行（查询：" + FindBox.Text + "）";
     }
 
     private void OnBuild(object sender, RoutedEventArgs e)

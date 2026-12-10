@@ -34,6 +34,11 @@ File.WriteAllText(Path.Combine(packDir, "nf-pack.json"), """
 var crossHome = Path.Combine(Directory.GetCurrentDirectory(), "app", "fixtures", "iade", "cross");
 var crossReceipt = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(crossHome, "iade", "receipts", "r_cross-test.json")))!.AsObject();
 if (!new IadeReceiptService(crossHome).Verify(crossReceipt).Ok) return 20;
+var find = new FindReplaceService();
+if (find.Matches("a\nb\na", new FindOptions("a", false)).Count != 2) return 33;
+if (find.Matches("# A\n## B", new FindOptions("#", false, 1)).Count != 1) return 34;
+if (find.ParseQuery("regex:^A").UseRegex != true) return 35;
+if (find.Matches("A1\nA2", find.ParseQuery("regex:A\\d")).Count != 2) return 36;
 var merge = new MergeService().Merge("a\nb\n", "a\nc\n");
 if (!merge.Contains("<<<<<<< left") || !merge.Contains(">>>>>>> right")) return 30;
 var backupRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "backup-smoke-" + Guid.NewGuid().ToString("N"));
