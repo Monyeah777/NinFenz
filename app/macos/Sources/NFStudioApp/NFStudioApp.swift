@@ -18,6 +18,7 @@ struct NFStudioApp: App {
 
 final class StudioModel: ObservableObject {
     @Published var route = "Import"
+    @Published var mode = "Expert"
     @Published var path = ""
     @Published var title = "未命名"
     @Published var text = ""
@@ -328,32 +329,44 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
+            VStack(alignment: .leading, spacing: 8) {
+                Picker("模式", selection: $model.mode) {
+                    Text("Quick").tag("Quick")
+                    Text("Studio").tag("Studio")
+                    Text("Expert").tag("Expert")
+                }.pickerStyle(.menu).padding(.horizontal)
+                Text("\(model.mode) · \(model.coreStatus)").font(.caption).foregroundStyle(.secondary).padding(.horizontal)
+            }
             List(selection: $model.route) {
                 Label("Library", systemImage: "books.vertical").tag("Library")
-                Label("Board", systemImage: "rectangle.grid.2x2").tag("Board")
-                Label("Perf", systemImage: "speedometer").tag("Perf")
-                Label("Search", systemImage: "magnifyingglass").tag("Search")
-                Label("Recipes", systemImage: "list.bullet.rectangle").tag("Recipes")
-                Label("Packs", systemImage: "shippingbox").tag("Packs")
-                Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
-                Label("IADE", systemImage: "signature").tag("IADE")
-                Label("CCOS", systemImage: "wand.and.stars").tag("CCOS")
-                Label("Merge", systemImage: "arrow.triangle.merge").tag("Merge")
-                Label("Incremental", systemImage: "arrow.triangle.2.circlepath").tag("Incremental")
-                Label("AI", systemImage: "sparkles").tag("AI")
-                Label("Translate", systemImage: "character.book.closed").tag("Translate")
-                Label("Agent", systemImage: "cpu").tag("Agent")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
                 Label("Reader", systemImage: "book").tag("Reader")
-                Label("Outline", systemImage: "list.bullet.indent").tag("Outline")
-                Label("Blocks", systemImage: "square.grid.2x2").tag("Blocks")
-                Label("Validation", systemImage: "checkmark.seal").tag("Validation")
                 Label("Export", systemImage: "square.and.arrow.up").tag("Export")
-                Label("Commands", systemImage: "command").tag("Commands")
-                Label("Share", systemImage: "square.and.arrow.up").tag("Share")
-                Label("Backup", systemImage: "externaldrive").tag("Backup")
                 Label("Settings", systemImage: "gearshape").tag("Settings")
+                if model.mode != "Quick" {
+                    Label("Board", systemImage: "rectangle.grid.2x2").tag("Board")
+                    Label("Perf", systemImage: "speedometer").tag("Perf")
+                    Label("Search", systemImage: "magnifyingglass").tag("Search")
+                    Label("Recipes", systemImage: "list.bullet.rectangle").tag("Recipes")
+                    Label("Packs", systemImage: "shippingbox").tag("Packs")
+                    Label("Batch", systemImage: "square.stack.3d.up").tag("Batch")
+                    Label("Outline", systemImage: "list.bullet.indent").tag("Outline")
+                    Label("Blocks", systemImage: "square.grid.2x2").tag("Blocks")
+                    Label("Validation", systemImage: "checkmark.seal").tag("Validation")
+                    Label("Commands", systemImage: "command").tag("Commands")
+                    Label("Share", systemImage: "square.and.arrow.up").tag("Share")
+                    Label("Backup", systemImage: "externaldrive").tag("Backup")
+                }
+                if model.mode == "Expert" {
+                    Label("IADE", systemImage: "signature").tag("IADE")
+                    Label("CCOS", systemImage: "wand.and.stars").tag("CCOS")
+                    Label("Merge", systemImage: "arrow.triangle.merge").tag("Merge")
+                    Label("Incremental", systemImage: "arrow.triangle.2.circlepath").tag("Incremental")
+                    Label("AI", systemImage: "sparkles").tag("AI")
+                    Label("Translate", systemImage: "character.book.closed").tag("Translate")
+                    Label("Agent", systemImage: "cpu").tag("Agent")
+                }
             }
             .navigationTitle("NF Studio")
             .toolbar {
