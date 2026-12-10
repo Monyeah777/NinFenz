@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T11:18:36.160111+00:00",
+  "generated_at": "2026-12-10T11:23:39.243692+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1911,8 +1911,8 @@
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareHistoryStoreTest.kt::neverDeletesFilesOutsideSharedDir",
@@ -1922,13 +1922,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareChipOffersTextAndCard",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareDialogOffersUndoWhenLocalFileExists",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/SharePage.xaml"
+            "app/macos/Sources/NFStudioCore/ShareCardService.swift",
+            "app/windows/src/NFStudio.App.Core/ShareCardService.cs",
+            "app/windows/src/NFStudio.App/Pages/SharePage.xaml",
+            "app/windows/src/NFStudio.App/Pages/SharePage.xaml.cs",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareHistoryStoreTest.kt::neverDeletesFilesOutsideSharedDir",
@@ -1938,7 +1942,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareChipOffersTextAndCard",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareDialogOffersUndoWhenLocalFileExists",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/SharePage.xaml"
+            "app/macos/Sources/NFStudioCore/ShareCardService.swift",
+            "app/macos/Tests/NFStudioCoreTests/ShareCardTests.swift",
+            "app/windows/src/NFStudio.App.Core/ShareCardService.cs",
+            "app/windows/src/NFStudio.App/Pages/SharePage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },

@@ -76,6 +76,15 @@
       "MVP": [
         "app/windows/src/NFStudio.App/Pages/SharePage.xaml",
         "app/windows/src/NFStudio.App/Pages/SharePage.xaml.cs"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/ShareCardService.cs",
+        "app/windows/src/NFStudio.App/Pages/SharePage.xaml.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/ShareCardService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
     }
   },
@@ -150,6 +159,14 @@
     "C6": {
       "MVP": [
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/ShareCardService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/ShareCardService.swift",
+        "app/macos/Tests/NFStudioCoreTests/ShareCardTests.swift"
       ]
     }
   }
