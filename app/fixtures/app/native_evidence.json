@@ -265,6 +265,10 @@
     "B6": [
       "app/macos/Sources/NFStudioCore/MergeService.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B3": [
+      "app/macos/Sources/NFStudioCore/IncrementalService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
     ]
   }
 }
