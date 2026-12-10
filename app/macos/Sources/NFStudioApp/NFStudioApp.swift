@@ -775,34 +775,76 @@ struct ReaderView: View {
     @EnvironmentObject private var model: StudioModel
     @State private var query = ""
     @State private var night = false
-    private var headings: [String] {
-        (model.workbench?.markdown ?? "").split(separator: "\n", omittingEmptySubsequences: false)
-            .map(String.init).filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
-    }
-    private var readerText: String {
-        let markdown = model.workbench?.markdown ?? ""
-        guard !query.isEmpty else { return markdown.isEmpty ? "先导入并装配，再进入 Reader。" : markdown }
-        return markdown.split(separator: "\n", omittingEmptySubsequences: false)
-            .filter { $0.localizedCaseInsensitiveContains(query) }
-            .joined(separator: "\n")
-    }
-    var body: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                TextField("阅读内搜索", text: $query)
-                Button(night ? "Day" : "Night") { night.toggle() }
-            }.padding(.horizontal)
-            List(headings, id: \.self) { Text($0.trimmingCharacters(in: .whitespaces)) }.frame(height: 100)
-            ScrollView {
-                Text(readerText)
-                    .font(.system(size: model.readerFontSize))
-                    .textSelection(.enabled)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+    @State private var tags: [String] = []
+    @State private var tagDraft = ""
+    @State private var bookmarks: [Int] = []
+    @State private var selectedSection = 0
+    @State private var focus = false
+
+    private var sections: [(title: String, text: String)] {
+        let lines = (model.workbench?.markdown ?? "").components(separatedBy: "
+")
+        var result: [(String, String)] = []
+        var currentTitle = "正文"
+        var current: [String] = []
+        for line in lines {
+            if line.trimmingCharacters(in: .whitespaces).hasPrefix("#") {
+                if !current.isEmpty { result.append((currentTitle, current.joined(separator: "
+"))) }
+                currentTitle = line.trimmingCharacters(in: .whitespaces)
+                current = [line]
+            } else {
+                current.append(line)
             }
         }
-        .navigationTitle("Reader")
-        .preferredColorScheme(night ? .dark : nil)
+        if !current.isEmpty { result.append((currentTitle, current.joined(separator: "
+"))) }
+        return result.isEmpty ? [("正文", "先导入并装配，再进入 Reader。")] : result
+    }
+
+    private var visibleSections: [(title: String, text: String)] {
+        guard !query.isEmpty else { return sections }
+        return sections.filter { $0.text.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            VStack(alignment: .leading) {
+                if !focus {
+                    HStack {
+                        TextField("阅读内搜索", text: $query)
+                        Button(night ? "Day" : "Night") { night.toggle() }
+                        Button("Focus") { focus = true }
+                    }.padding(.horizontal)
+                    HStack {
+                        TextField("标签", text: $tagDraft)
+                        Button("Add tag") {
+                            let tag = tagDraft.trimmingCharacters(in: .whitespaces)
+                            if !tag.isEmpty { tags.append(tag); tagDraft = "" }
+                        }
+                        Button("Bookmark") { bookmarks.append(selectedSection) }
+                    }.padding(.horizontal)
+                    if !tags.isEmpty { Text(tags.joined(separator: " · ")).foregroundStyle(.secondary).padding(.horizontal) }
+                    List(visibleSections.indices, id: \.self) { i in
+                        Button(visibleSections[i].title) { selectedSection = i; withAnimation { proxy.scrollTo(i) } }
+                    }.frame(height: 100)
+                } else {
+                    Button("Exit focus") { focus = false }.padding(.horizontal)
+                }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(visibleSections.indices, id: \.self) { i in
+                            Text(visibleSections[i].text)
+                                .font(.system(size: model.readerFontSize))
+                                .textSelection(.enabled)
+                                .id(i)
+                        }
+                    }.padding()
+                }
+            }
+            .navigationTitle("Reader")
+            .preferredColorScheme(night ? .dark : nil)
+        }
     }
 }
 
