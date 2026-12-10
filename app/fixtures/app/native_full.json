@@ -103,6 +103,11 @@
         "app/windows/src/NFStudio.App.Core/CommandSupport.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs",
         "app/windows/src/NFStudio.App/MainWindow.xaml.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/CommandPlanCompiler.cs",
+        "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
     }
   },
@@ -199,6 +204,10 @@
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ],
       "V1": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/CommandPlanCompiler.swift",
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ]
     }

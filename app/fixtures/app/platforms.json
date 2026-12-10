@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T11:59:07.328337+00:00",
+  "generated_at": "2026-12-10T12:04:27.074245+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2067,8 +2067,8 @@
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentCommandCompilerTest.kt::compilesStepsInOrderWithRegistryMetadata",
@@ -2080,7 +2080,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::clickingRunsCommand",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CommandPaletteDialogTest.kt::naturalLanguagePhraseRunsCommand",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
+            "app/macos/Sources/NFStudioCore/CommandPlanCompiler.swift",
+            "app/windows/src/NFStudio.App.Core/CommandPlanCompiler.cs",
+            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml",
+            "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml.cs",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },
