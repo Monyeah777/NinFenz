@@ -45,6 +45,8 @@ jobs:
         env:
           NF_CORE_DLL: ${{ github.workspace }}/app/core/target/release/nf_app_core.dll
         run: dotnet run --project app/windows/tests/CoreClientSmoke/CoreClientSmoke.csproj -c Release --nologo
+      - name: AI provider mock smoke
+        run: dotnet run --project app/windows/tests/NFStudio.AiSmoke/NFStudio.AiSmoke.csproj -c Release --nologo
       - name: dotnet route/core smoke
         run: dotnet run --project app/windows/tests/NFStudio.App.Core.Smoke/NFStudio.App.Core.Smoke.csproj -c Release --nologo
       - uses: microsoft/setup-msbuild@v2

@@ -27,6 +27,7 @@
             <Button Content="Validate" HorizontalAlignment="Stretch" Click="OnValidate" />
             <Button Content="Merge" HorizontalAlignment="Stretch" Click="OnMerge" />
             <Button Content="Incremental" HorizontalAlignment="Stretch" Click="OnIncremental" />
+            <Button Content="AI" HorizontalAlignment="Stretch" Click="OnAi" />
             <Button Content="Agent" HorizontalAlignment="Stretch" Click="OnAgent" />
             <Button Content="CCOS" HorizontalAlignment="Stretch" Click="OnCcos" />
             <Button Content="Board" HorizontalAlignment="Stretch" Click="OnBoard" />

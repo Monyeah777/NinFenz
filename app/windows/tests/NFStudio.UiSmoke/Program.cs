@@ -66,6 +66,8 @@ Invoke(ByName("Validate"), "nav Validate");
 Console.WriteLine("validationPage=" + (ById("PathBox") is not null));
 Invoke(ByName("CCOS"), "nav CCOS");
 Console.WriteLine("ccosPage=" + (ByName("Build CCOS task") is not null));
+Invoke(ByName("AI"), "nav AI");
+Console.WriteLine("aiPage=" + (ById("InstructionBox") is not null));
 Invoke(ByName("IADE"), "nav IADE");
 Console.WriteLine("iadePage=" + (ByName("Create IADE receipt") is not null));
 Invoke(ByName("Perf"), "nav Perf");

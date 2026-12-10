@@ -10,10 +10,25 @@ public sealed partial class SettingsPage : Page
         InitializeComponent();
         VersionText.Text = "Version: " + BuildInfo.Display;
         ThemeBox.SelectedIndex = NFStudio.App.Core.StyleSettings.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
+        AiBaseBox.Text = AppServices.AiConfig.BaseUrl;
+        AiModelBox.Text = AppServices.AiConfig.Model;
+        AiNetworkToggle.IsOn = AppServices.AiConfig.NetworkEnabled;
+        AiStatus.Text = "默认离线；API Key 不落盘。";
         RefreshCore();
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshCore();
+
+    private void OnApplyAi(object sender, RoutedEventArgs e)
+    {
+        AppServices.AiConfig.BaseUrl = AiBaseBox.Text.Trim();
+        AppServices.AiConfig.Model = AiModelBox.Text.Trim();
+        AppServices.AiConfig.ApiKey = AiKeyBox.Password;
+        AppServices.AiConfig.NetworkEnabled = AiNetworkToggle.IsOn;
+        AiStatus.Text = AppServices.AiConfig.IsConfigured
+            ? "已启用联网；请求只在点击 Generate 时发出。"
+            : "未启用联网；保持离线。";
+    }
 
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {

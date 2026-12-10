@@ -13,6 +13,7 @@ public static class AppServices
     public static AgentService? Agent { get; private set; }
     public static IncrementalService? Incremental { get; private set; }
     public static ProjectValidator? Validator { get; private set; }
+    public static AiProviderConfig AiConfig { get; } = new();
     public static string? Error { get; private set; }
 
     public static bool Ensure()
