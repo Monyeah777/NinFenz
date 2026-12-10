@@ -116,6 +116,9 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     var compiled = CommandPlanCompiler.Compile(new[] { "library.home", "capture.import" });
 if (compiled["steps"]?.AsArray().Count != 2) return 50;
 if (!new AgentService(client).CheckPlanObject(compiled).Ok) return 51;
+var blocks = new MarkdownBlocks();
+if (!blocks.Insert("x", "h1", "T").Contains("# T")) return 57;
+if (!blocks.Insert("x", "code", "c").Contains("```")) return 58;
 var outline = new OutlineService();
 var outlineMd = "# A\n\na\n## B\n\nb";
 if (outline.Headings(outlineMd).Count != 2) return 53;

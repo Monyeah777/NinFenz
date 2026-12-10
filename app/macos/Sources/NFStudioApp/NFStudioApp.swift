@@ -752,6 +752,7 @@ struct ImportView: View {
 
 struct EditorView: View {
     @EnvironmentObject private var model: StudioModel
+    private func insert(_ kind: String) { model.text = MarkdownBlocks.insert(model.text, kind: kind) }
     @State private var find = ""
     @State private var replace = ""
     @State private var replaceStatus = ""
@@ -762,6 +763,13 @@ struct EditorView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("标题", text: $model.title)
+            HStack {
+                Button("H1") { insert("h1") }
+                Button("H2") { insert("h2") }
+                Button("List") { insert("list") }
+                Button("Quote") { insert("quote") }
+                Button("Code") { insert("code") }
+            }
             TextEditor(text: $model.text).frame(minHeight: 300)
             HStack {
                 TextField("查找 / h1 / regex:", text: $find)

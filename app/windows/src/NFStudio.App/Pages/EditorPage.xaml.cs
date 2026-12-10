@@ -41,6 +41,17 @@ public sealed partial class EditorPage : Page
         StatusText.Text = "已替换第 " + targetLine + " 行";
     }
 
+    private void InsertBlock(string kind)
+    {
+        TextBox.Text = new NFStudio.App.Core.MarkdownBlocks().Insert(TextBox.Text, kind);
+    }
+
+    private void OnH1(object sender, RoutedEventArgs e) => InsertBlock("h1");
+    private void OnH2(object sender, RoutedEventArgs e) => InsertBlock("h2");
+    private void OnList(object sender, RoutedEventArgs e) => InsertBlock("list");
+    private void OnQuote(object sender, RoutedEventArgs e) => InsertBlock("quote");
+    private void OnCode(object sender, RoutedEventArgs e) => InsertBlock("code");
+
     private void OnReplace(object sender, RoutedEventArgs e)
     {
         var service = new NFStudio.App.Core.FindReplaceService();
