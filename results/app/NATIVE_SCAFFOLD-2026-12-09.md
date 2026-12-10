@@ -99,6 +99,14 @@
 - macOS artifact `nfstudio-macos-unsigned`：236,592 bytes；
 - 都未签名/未公证/未安装。
 
+## MSIX 开发模式注册
+
+- CI artifact 含 `nf_app_core.dll`：17,835,724 bytes；
+- Developer Mode 下 `Add-AppxPackage -Register AppxManifest.xml` 成功；
+- 安装目录直接启动 `NFStudio.App.exe`：进程存活，`MainWindowTitle=NF Studio`，`Responding=True`；
+- 随后卸载，`Get-AppxPackage NinFenz.NFStudio` 为 0；
+- 这是开发模式 loose register，不是受信任签名分发；正常 `Add-AppxPackage` 仍因发布者签名失败。
+
 ## MSIX 签名尝试
 
 - 本机自签名 `CN=NinFenz`，`signtool sign` 成功；
