@@ -18,6 +18,7 @@ Console.WriteLine($"hwnd={hwnd}");
 if (hwnd == IntPtr.Zero) { process.Kill(); return 2; }
 var root = AutomationElement.FromHandle(hwnd);
 Console.WriteLine("window=" + root.Current.Name);
+Console.WriteLine("modeBox=" + (ById("ModeBox") is not null));
 AutomationElement? ById(string id) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
 AutomationElement? ByName(string name) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
 void Invoke(AutomationElement? element, string label)

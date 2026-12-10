@@ -28,7 +28,7 @@
 | B9 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | B10 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | C1 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
-| C2 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
+| C2 | Android partial / Win full / Mac partial | Android partial / Win full / Mac partial | Android partial / Win full / Mac partial | Win full / Mac full / Android full |
 | C3 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | C4 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Win full / Mac full / Android full |
 | C5 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
@@ -47,7 +47,7 @@
 ## 分数
 
 - Android: `133.0`
-- Windows: `143.5`
+- Windows: `147.0`
 - macOS: `143.5`
 
 验收要求：`windows >= 266.0` 且 `macos >= 266.0`（2× 0.4.0 Android 基线 133.0）；`unknown` 不存在。

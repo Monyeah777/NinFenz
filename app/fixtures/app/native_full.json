@@ -43,6 +43,20 @@
         "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "C2": {
+      "MVP": [
+        "app/windows/src/NFStudio.App/MainWindow.xaml",
+        "app/windows/src/NFStudio.App/MainWindow.xaml.cs"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App/MainWindow.xaml.cs",
+        "app/windows/tests/NFStudio.UiSmoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App/MainWindow.xaml.cs",
+        "app/windows/tests/NFStudio.UiSmoke/Program.cs"
+      ]
     }
   },
   "macos": {

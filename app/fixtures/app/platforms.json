@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T09:50:10.824225+00:00",
+  "generated_at": "2026-12-10T10:21:57.381598+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1619,7 +1619,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1631,12 +1631,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+            "app/windows/src/NFStudio.App/MainWindow.xaml",
+            "app/windows/src/NFStudio.App/MainWindow.xaml.cs",
             "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1648,12 +1650,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
-            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
+            "app/windows/src/NFStudio.App/MainWindow.xaml.cs",
+            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1665,7 +1669,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/NfShellHostModeTest.kt::switchingModeKeepsOpenEditorAndItsDraft",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
-            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
+            "app/windows/src/NFStudio.App/MainWindow.xaml.cs",
+            "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml",
+            "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         }
       },

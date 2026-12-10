@@ -9,6 +9,9 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ModeBox.SelectedIndex = 2;
+        ModeBox.SelectionChanged += OnModeChanged;
+        ApplyMode("Expert");
         VersionText.Text = BuildInfo.Display;
         ContentFrame.Navigate(typeof(ImportPage));
     }
@@ -31,6 +34,24 @@ public sealed partial class MainWindow : Window
     private void OnValidate(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ValidationPage));
     private void OnMerge(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MergePage));
     private void OnIncremental(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(IncrementalPage));
+
+    private void OnModeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ModeText is null || CCOSNav is null) return;
+        ApplyMode((ModeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Expert");
+    }
+
+    private void ApplyMode(string mode)
+    {
+        var quick = mode == "Quick";
+        var expert = mode == "Expert";
+        var advanced = new[] { PacksNav, BatchNav, RecipesNav, SearchNav, CommandsNav, BoardNav, PerfNav, StyleNav, ShareNav, BackupNav, ValidateNav };
+        var expertOnly = new[] { CCOSNav, IADENav, AgentNav, MergeNav, IncrementalNav, AINav, TranslateNav };
+        foreach (var button in advanced) button.Visibility = quick ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var button in expertOnly) button.Visibility = expert ? Visibility.Visible : Visibility.Collapsed;
+        var abi = AppServices.Ensure() ? AppServices.Workbench!.AbiVersion : "unavailable";
+        ModeText.Text = mode + " 模式；核心 ABI " + abi + "；同一草稿，切换不丢状态。";
+    }
 
     private void OnAi(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiPage));
     private void OnTranslate(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(TranslatePage));
