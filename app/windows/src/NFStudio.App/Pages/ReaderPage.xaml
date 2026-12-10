@@ -8,7 +8,9 @@
             <TextBox x:Name="SearchBox" Header="阅读内搜索" Width="240" />
             <Button Content="Filter" Click="OnFilter" />
             <Button Content="Clear" Click="OnClear" />
+            <Button x:Name="NightButton" Content="Night" Click="OnNight" />
         </StackPanel>
+        <ListView x:Name="TocList" Height="120" />
         <ScrollViewer Height="520">
             <TextBlock x:Name="BodyText" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="16" />
         </ScrollViewer>

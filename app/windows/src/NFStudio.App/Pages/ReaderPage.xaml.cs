@@ -15,6 +15,14 @@ public sealed partial class ReaderPage : Page
             ? AppServices.Workbench.Markdown
             : "先导入并装配，再进入 Reader。";
         _fullText = BodyText.Text;
+        foreach (var line in _fullText.Split('\n').Where(l => l.TrimStart().StartsWith("#")))
+            TocList.Items.Add(line.Trim());
+    }
+
+    private void OnNight(object sender, RoutedEventArgs e)
+    {
+        RequestedTheme = RequestedTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        NightButton.Content = RequestedTheme == ElementTheme.Dark ? "Day" : "Night";
     }
 
     private void OnFilter(object sender, RoutedEventArgs e)

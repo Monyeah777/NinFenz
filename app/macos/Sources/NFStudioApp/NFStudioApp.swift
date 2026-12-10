@@ -774,6 +774,12 @@ struct EditorView: View {
 struct ReaderView: View {
     @EnvironmentObject private var model: StudioModel
     @State private var query = ""
+    @State private var night = false
+    private var headings: [String] {
+        (model.workbench?.markdown ?? "").split(separator: "
+", omittingEmptySubsequences: false)
+            .map(String.init).filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
+    }
     private var readerText: String {
         let markdown = model.workbench?.markdown ?? ""
         guard !query.isEmpty else { return markdown.isEmpty ? "先导入并装配，再进入 Reader。" : markdown }
@@ -783,7 +789,11 @@ struct ReaderView: View {
     }
     var body: some View {
         VStack(alignment: .leading) {
-            TextField("阅读内搜索", text: $query).padding(.horizontal)
+            HStack {
+                TextField("阅读内搜索", text: $query)
+                Button(night ? "Day" : "Night") { night.toggle() }
+            }.padding(.horizontal)
+            List(headings, id: \.self) { Text($0.trimmingCharacters(in: .whitespaces)) }.frame(height: 100)
             ScrollView {
                 Text(readerText)
                     .font(.system(size: model.readerFontSize))
@@ -793,6 +803,7 @@ struct ReaderView: View {
             }
         }
         .navigationTitle("Reader")
+        .preferredColorScheme(night ? .dark : nil)
     }
 }
 
