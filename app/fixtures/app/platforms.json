@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T10:40:11.090575+00:00",
+  "generated_at": "2026-12-10T10:57:02.157427+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2084,7 +2084,7 @@
         "MVP": {
           "android": "partial",
           "windows": "full",
-          "macos": "partial",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableMergeTest.kt::decideMatrix",
@@ -2094,6 +2094,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/PortableScreenTest.kt::exportShowsBundlePathAndManifest",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/BackupService.swift",
+            "app/macos/Sources/NFStudioCore/PortableService.swift",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
             "app/windows/src/NFStudio.App.Core/PortableService.cs",
@@ -2104,7 +2105,7 @@
         "V1": {
           "android": "partial",
           "windows": "full",
-          "macos": "partial",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PortableMergeTest.kt::decideMatrix",
@@ -2114,6 +2115,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/PortableScreenTest.kt::exportShowsBundlePathAndManifest",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/BackupService.swift",
+            "app/macos/Sources/NFStudioCore/PortableService.swift",
+            "app/macos/Tests/NFStudioCoreTests/PortableTests.swift",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
             "app/windows/src/NFStudio.App.Core/PortableService.cs",

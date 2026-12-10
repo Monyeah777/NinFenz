@@ -122,6 +122,16 @@
       "V2": [
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ]
+    },
+    "C9": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/PortableService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/PortableService.swift",
+        "app/macos/Tests/NFStudioCoreTests/PortableTests.swift"
+      ]
     }
   }
 }
