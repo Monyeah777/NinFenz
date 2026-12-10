@@ -14,6 +14,20 @@
         "app/windows/src/NFStudio.App.Core/AiRouter.cs",
         "app/windows/tests/NFStudio.AiSmoke/Program.cs"
       ]
+    },
+    "A12": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/FindReplaceService.cs",
+        "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/FindReplaceService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App/Pages/EditorPage.xaml.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {
@@ -30,6 +44,20 @@
       "V2": [
         "app/macos/Sources/NFStudioCore/AiRouter.swift",
         "app/macos/Tests/NFStudioCoreTests/AiRouterTests.swift"
+      ]
+    },
+    "A12": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/FindReplaceService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/FindReplaceService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+        "app/macos/Tests/NFStudioCoreTests/FindReplaceTests.swift"
       ]
     }
   }
