@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T14:13:25.575131+00:00",
+  "generated_at": "2026-12-10T14:19:52.986389+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -211,8 +211,8 @@
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ArgumentGraphTest.kt::deductionsAreItemizedAndCapped",
@@ -224,7 +224,12 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::chapterTemplateMenuSendsTitlesAndLevel",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml"
+            "app/macos/Sources/NFStudioCore/OutlineSolver.swift",
+            "app/macos/Tests/NFStudioCoreTests/OutlineSolverTests.swift",
+            "app/windows/src/NFStudio.App.Core/OutlineSolver.cs",
+            "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml",
+            "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml.cs",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },
