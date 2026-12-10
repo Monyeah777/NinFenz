@@ -25,7 +25,7 @@
 | B6 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | B7 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | B8 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Win full / Mac full / Android full |
-| B9 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
+| B9 | Android partial / Win full / Mac partial | Android partial / Win full / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | B10 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Win full / Mac full / Android full |
 | C1 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | C2 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Win full / Mac full / Android full |
@@ -47,7 +47,7 @@
 ## 分数
 
 - Android: `133.0`
-- Windows: `165.5`
+- Windows: `167.0`
 - macOS: `165.5`
 
 验收要求：`windows >= 266.0` 且 `macos >= 266.0`（2× 0.4.0 Android 基线 133.0）；`unknown` 不存在。

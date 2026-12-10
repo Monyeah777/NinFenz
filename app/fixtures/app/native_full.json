@@ -143,6 +143,17 @@
         "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "B9": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/JobStore.cs",
+        "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/JobStore.cs",
+        "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {

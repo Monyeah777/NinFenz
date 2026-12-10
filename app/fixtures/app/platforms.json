@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T12:38:44.741332+00:00",
+  "generated_at": "2026-12-10T12:40:07.625010+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1437,7 +1437,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1451,12 +1451,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsJobStatesAndErrors",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/windows/src/NFStudio.App.Core/JobStore.cs",
             "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1470,7 +1471,10 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::showsJobStatesAndErrors",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
+            "app/windows/src/NFStudio.App.Core/JobStore.cs",
+            "app/windows/src/NFStudio.App/Pages/BoardPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V2": {

@@ -5,7 +5,17 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Board" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="SummaryText" />
-        <TextBlock x:Name="LatestText" Foreground="Gray" TextWrapping="Wrap" />
-        <TextBlock Text="本机只读汇总；不联网。" Foreground="Gray" />
+        <TextBox x:Name="InputBox" Header="输入文件夹" />
+        <TextBox x:Name="OutBox" Header="输出文件夹" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Queue job" Click="OnQueue" />
+            <Button Content="Pause" Click="OnPause" />
+            <Button Content="Resume" Click="OnResume" />
+            <Button Content="Retry" Click="OnRetry" />
+        </StackPanel>
+        <ListView x:Name="JobList" Height="180" SelectionChanged="OnJobSelected" />
+        <TextBlock x:Name="EventsText" TextWrapping="Wrap" Height="100" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBlock Text="本机 job 台账；不联网。" Foreground="Gray" />
     </StackPanel>
 </Page>
