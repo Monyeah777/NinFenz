@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T10:57:02.157427+00:00",
+  "generated_at": "2026-12-10T10:58:01.547863+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2126,7 +2126,7 @@
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -2139,7 +2139,9 @@
             "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
-            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
+            "app/windows/src/NFStudio.App.Core/PortableService.cs",
+            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },

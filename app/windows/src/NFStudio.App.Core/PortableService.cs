@@ -10,6 +10,7 @@ public sealed record PortableReport(bool Ok, string Message, IReadOnlyList<strin
 public sealed class PortableService
 {
     private const string Manifest = ".nf-portable.json";
+    private const string Base = ".nf-sync-base.json";
 
     public string Export(string root, string zipPath)
     {
@@ -38,15 +39,17 @@ public sealed class PortableService
         ZipFile.ExtractToDirectory(zipPath, temp);
         var manifest = ReadManifest(temp);
         var conflicts = new List<string>();
+        var baseMap = new Dictionary<string, string>(ReadBase(root), StringComparer.Ordinal);
         foreach (var (relative, hash) in manifest)
         {
             var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
             if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
-            if (!File.Exists(target)) { Copy(temp, relative, target); continue; }
-            if (Sha(target) == hash) continue;
+            if (!File.Exists(target)) { Copy(temp, relative, target); baseMap[relative] = hash; continue; }
+            if (Sha(target) == hash) { baseMap[relative] = hash; continue; }
             conflicts.Add(relative);
-            if (overwrite) Copy(temp, relative, target);
+            if (overwrite) { Copy(temp, relative, target); baseMap[relative] = hash; }
         }
+        WriteBase(root, baseMap);
         return new PortableReport(true, overwrite ? "已导入/覆盖" : "已导入；冲突项跳过", conflicts);
     }
 
@@ -57,19 +60,32 @@ public sealed class PortableService
         ZipFile.ExtractToDirectory(zipPath, temp);
         var manifest = ReadManifest(temp);
         var conflicts = new List<string>();
+        var baseMap = ReadBase(root);
+        var nextBase = new Dictionary<string, string>(baseMap, StringComparer.Ordinal);
         foreach (var (relative, remoteHash) in manifest)
         {
             var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
             if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
-            if (!File.Exists(target)) { Copy(temp, relative, target); continue; }
-            if (Sha(target) == remoteHash) continue;
+            if (!File.Exists(target)) { Copy(temp, relative, target); nextBase[relative] = remoteHash; continue; }
+            var localHash = Sha(target);
+            if (localHash == remoteHash) { nextBase[relative] = remoteHash; continue; }
+            var baseHash = baseMap.TryGetValue(relative, out var h) ? h : "";
+            if (baseHash == remoteHash) { nextBase[relative] = remoteHash; continue; }
+            if (baseHash == localHash || baseHash.Length == 0)
+            {
+                Copy(temp, relative, target);
+                nextBase[relative] = remoteHash;
+                continue;
+            }
             var backup = Path.Combine(root, "backups", "portable", DateTime.UtcNow.ToString("yyyyMMddHHmmss"), relative);
             Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
             File.Copy(target, backup, true);
             Copy(temp, relative, target);
+            nextBase[relative] = remoteHash;
             conflicts.Add(relative);
         }
-        return new PortableReport(true, "本地优先合并；覆盖前已备份", conflicts);
+        WriteBase(root, nextBase);
+        return new PortableReport(true, "三向本地优先合并；冲突前已备份", conflicts);
     }
 
     private static string TempDir(string root, string prefix)
@@ -78,6 +94,23 @@ public sealed class PortableService
         var dir = Path.Combine(parent, prefix + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         return dir;
+    }
+
+    private static Dictionary<string, string> ReadBase(string root)
+    {
+        var path = Path.Combine(root, Base);
+        if (!File.Exists(path)) return new Dictionary<string, string>();
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            return doc.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString() ?? "");
+        }
+        catch { return new Dictionary<string, string>(); }
+    }
+
+    private static void WriteBase(string root, Dictionary<string, string> map)
+    {
+        File.WriteAllText(Path.Combine(root, Base), JsonSerializer.Serialize(map));
     }
 
     private static Dictionary<string, string> ReadManifest(string temp)

@@ -55,8 +55,11 @@ if (!portable.Import(portableZip, importRoot).Ok || !File.Exists(Path.Combine(im
 File.WriteAllText(Path.Combine(importRoot, "projects", "p.md"), "local-change");
 var conflictReport = portable.Import(portableZip, importRoot);
 if (conflictReport.Conflicts.Count != 1) return 42;
-var merged = portable.Merge(portableZip, importRoot);
-if (merged.Conflicts.Count != 1 || !File.ReadAllText(Path.Combine(importRoot, "projects", "p.md")).Contains("portable")) return 43;
+var localOnly = portable.Merge(portableZip, importRoot);
+if (localOnly.Conflicts.Count != 0 || !File.ReadAllText(Path.Combine(importRoot, "projects", "p.md")).Contains("local-change")) return 43;
+File.WriteAllText(Path.Combine(importRoot, "projects", "p.md"), "portable");
+var remoteOnly = portable.Merge(portableZip, importRoot);
+if (remoteOnly.Conflicts.Count != 0) return 44;
 var backupRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "backup-smoke-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(Path.Combine(backupRoot, "projects"));
 File.WriteAllText(Path.Combine(backupRoot, "projects", "a.txt"), "backup");

@@ -66,6 +66,10 @@
       "V1": [
         "app/windows/src/NFStudio.App.Core/PortableService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/PortableService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
     }
   },
