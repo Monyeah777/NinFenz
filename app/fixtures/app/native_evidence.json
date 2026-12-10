@@ -288,6 +288,10 @@
     "A10": [
       "app/macos/Sources/NFStudioCore/TranslationService.swift",
       "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B8": [
+      "app/macos/Sources/NFStudioCore/AiRouter.swift",
+      "app/macos/Tests/NFStudioCoreTests/AiRouterTests.swift"
     ]
   }
 }
