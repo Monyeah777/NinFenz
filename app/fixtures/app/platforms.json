@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T15:03:50.537724+00:00",
+  "generated_at": "2026-12-10T15:10:41.896860+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1303,8 +1303,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview",
@@ -1325,8 +1325,8 @@
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview",
@@ -1341,8 +1341,12 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/ProjectValidator.swift",
+            "app/macos/Sources/NFStudioCore/TextValidationService.swift",
+            "app/macos/Tests/NFStudioCoreTests/TextValidationTests.swift",
             "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
-            "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
+            "app/windows/src/NFStudio.App.Core/TextValidationService.cs",
+            "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V2": {

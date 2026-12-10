@@ -184,6 +184,16 @@
       "V1": [
         "app/windows/src/NFStudio.App/Pages/ExportPage.xaml.cs"
       ]
+    },
+    "B7": {
+      "MVP": [
+        "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml",
+        "app/windows/src/NFStudio.App.Core/ProjectValidator.cs"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/TextValidationService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {
@@ -359,6 +369,15 @@
       ],
       "V1": [
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ]
+    },
+    "B7": {
+      "MVP": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/TextValidationService.swift",
+        "app/macos/Tests/NFStudioCoreTests/TextValidationTests.swift"
       ]
     }
   }
