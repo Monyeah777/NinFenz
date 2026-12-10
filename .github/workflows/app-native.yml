@@ -68,13 +68,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: swift test
-        run: swift test --package-path app/macos
-      - name: swift build app
-        run: swift build --package-path app/macos --product NFStudioApp
       - uses: dtolnay/rust-toolchain@stable
       - name: build core dylib
         run: cargo build --release --manifest-path app/core/Cargo.toml
+      - name: swift test
+        run: swift test --package-path app/macos
+        env:
+          NF_CORE_DYLIB: ${{ github.workspace }}/app/core/target/release/libnf_app_core.dylib
+      - name: swift build app
+        run: swift build --package-path app/macos --product NFStudioApp
       - name: package app (unsigned)
         run: bash app/macos/package_app.sh app/core/target/release/libnf_app_core.dylib
       - name: DMG launch smoke
