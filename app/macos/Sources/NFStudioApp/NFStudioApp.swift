@@ -64,6 +64,7 @@ final class StudioModel: ObservableObject {
     @Published var translateMessage = ""
     @Published var translateSource = ""
     @Published var translateRtl = false
+    @Published var translateGlossary = ""
     private let translationMemory = TranslationMemory(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path)
     @Published var mergeLeft = ""
     @Published var mergeRight = ""
@@ -817,6 +818,15 @@ struct TranslateView: View {
                     Text("日本語").tag("日本語")
                 }
                 Button("Translate current body") { Task { await model.translateBody() } }
+                TextField("术语表（term=译名）", text: $model.translateGlossary)
+                Button("Batch translate sections") {
+                    Task {
+                        let config = AiProviderConfig(); config.baseUrl = model.aiBase; config.model = model.aiModel; config.apiKey = model.aiKey; config.networkEnabled = model.aiNetwork
+                        guard config.isConfigured else { model.translateMessage = "未配置 AI/联网；离线不批量翻译。"; return }
+                        let r = await BatchTranslationService(provider: OpenAiCompatibleProvider(config: config)).translate(markdown: model.text, target: model.translateTarget, glossary: model.translateGlossary)
+                        model.translateResult = r.text; model.translateMessage = r.ok ? "已翻译 \(r.sections.count) 节" : r.error
+                    }
+                }
                 if !model.translateMessage.isEmpty { Text(model.translateMessage) }
                 HStack(alignment: .top) {
                     Text(model.translateSource).frame(maxWidth: .infinity, alignment: .leading)

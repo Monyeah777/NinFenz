@@ -6,6 +6,7 @@
         <TextBlock Text="Translate (optional)" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock Text="默认离线。Settings 配置 AI 并开启网络后才会把正文发给该 API。" Foreground="Gray" TextWrapping="Wrap" />
         <CheckBox x:Name="RtlBox" Content="RTL 预览" />
+        <TextBox x:Name="GlossaryBox" Header="术语表（term=译名，每行）" AcceptsReturn="True" Height="70" />
         <ComboBox x:Name="TargetBox" Header="目标语言" SelectedIndex="0">
             <ComboBoxItem Content="English" />
             <ComboBoxItem Content="中文" />
@@ -23,5 +24,6 @@
         </Grid>
         <Button Content="Translate selected block" Click="OnTranslateBlock" />
         <Button Content="Translate memory" Click="OnMemory" />
+        <Button Content="Batch translate sections" Click="OnBatch" />
     </StackPanel>
 </Page>

@@ -145,6 +145,8 @@ var tmRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch"
 var tm = new TranslationMemory(tmRoot);
 tm.Remember("a", "b", "English");
 if (tm.Lookup("a", "English") != "b" || tm.Count != 1) return 71;
+var batchTranslation = new BatchTranslationService(new EchoAi()).TranslateAsync("# A\n\na\n## B\n\nb", "English", "a=A").GetAwaiter().GetResult();
+if (!batchTranslation.Ok || batchTranslation.Sections.Count != 2) return 72;
 var style = new StyleFingerprintService().Analyze("# A\n\nAI ai 我");
 if (!style.Fingerprint.Contains("first=1") || style.Terms.Count == 0) return 70;
 var textReport = new TextValidationService().Analyze("# A\n\n这是一个很长很长的句子".PadRight(120, '长') + "  x");
@@ -236,3 +238,10 @@ var agent = new AgentService(client).ExecutePlan(Path.Combine(Directory.GetCurre
 
 Console.WriteLine("studio-core-smoke: ok");
 return 0;
+
+
+sealed class EchoAi : IAiProvider
+{
+    public Task<AiResult> CompleteAsync(string system, string prompt, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new AiResult(true, prompt, ""));
+}
