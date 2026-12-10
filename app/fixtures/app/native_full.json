@@ -153,6 +153,11 @@
         "app/windows/src/NFStudio.App.Core/JobStore.cs",
         "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/JobStore.cs",
+        "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
     }
   },
@@ -297,6 +302,10 @@
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ],
       "V1": [
+        "app/macos/Sources/NFStudioCore/JobStore.swift",
+        "app/macos/Tests/NFStudioCoreTests/JobStoreTests.swift"
+      ],
+      "V2": [
         "app/macos/Sources/NFStudioCore/JobStore.swift",
         "app/macos/Tests/NFStudioCoreTests/JobStoreTests.swift"
       ]
