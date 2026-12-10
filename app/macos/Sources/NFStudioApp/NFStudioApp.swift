@@ -358,6 +358,7 @@ struct ContentView: View {
                     Label("Commands", systemImage: "command").tag("Commands")
                     Label("Share", systemImage: "square.and.arrow.up").tag("Share")
                     Label("Backup", systemImage: "externaldrive").tag("Backup")
+                Label("Portable", systemImage: "shippingbox.and.arrow.backward").tag("Portable")
                 }
                 if model.mode == "Expert" {
                     Label("IADE", systemImage: "signature").tag("IADE")
@@ -399,6 +400,7 @@ struct ContentView: View {
             case "Commands": CommandPaletteView()
             case "Share": ShareView()
             case "Backup": BackupView()
+            case "Portable": PortableView()
             case "Settings": SettingsView()
             default: ImportView()
             }
@@ -993,6 +995,38 @@ struct BackupView: View {
         }
         .padding()
         .navigationTitle("Backup")
+    }
+}
+
+struct PortableView: View {
+    @State private var root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path
+    @State private var zip = ""
+    @State private var overwrite = false
+    @State private var message = ""
+    var body: some View {
+        Form {
+            Section("Portable") {
+                TextField("数据目录", text: $root)
+                TextField("Bundle zip", text: $zip)
+                Toggle("冲突覆盖", isOn: $overwrite)
+                HStack {
+                    Button("Export") {
+                        do { message = "已导出 " + (try PortableService().export(root: root, zipPath: zip)) }
+                        catch { message = "导出失败：" + error.localizedDescription }
+                    }
+                    Button("Import") {
+                        do { message = try PortableService().importBundle(zipPath: zip, root: root, overwrite: overwrite).message }
+                        catch { message = "导入失败：" + error.localizedDescription }
+                    }
+                    Button("Merge") {
+                        do { message = try PortableService().merge(zipPath: zip, root: root).message }
+                        catch { message = "合并失败：" + error.localizedDescription }
+                    }
+                }
+                if !message.isEmpty { Text(message) }
+                Text("本地优先；冲突覆盖前备份到 backups/portable。").foregroundStyle(.secondary)
+            }
+        }.padding().navigationTitle("Portable")
     }
 }
 
