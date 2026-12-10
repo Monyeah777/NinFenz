@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T12:04:27.074245+00:00",
+  "generated_at": "2026-12-10T12:05:39.695385+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1492,7 +1492,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1505,13 +1505,15 @@
             "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
             "app/tests/test_l5_contracts.py::test_manifest_records_content_hash",
+            "app/windows/src/NFStudio.App.Core/DeliveryService.cs",
             "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs",
+            "app/windows/src/NFStudio.App/Pages/DeliveryPage.xaml",
             "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1524,13 +1526,15 @@
             "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
             "app/tests/test_l5_contracts.py::test_manifest_records_content_hash",
+            "app/windows/src/NFStudio.App.Core/DeliveryService.cs",
             "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs",
+            "app/windows/src/NFStudio.App/Pages/DeliveryPage.xaml.cs",
             "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -1543,8 +1547,10 @@
             "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
             "app/tests/test_l5_contracts.py::test_manifest_records_content_hash",
+            "app/windows/src/NFStudio.App.Core/DeliveryService.cs",
             "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs",
-            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },

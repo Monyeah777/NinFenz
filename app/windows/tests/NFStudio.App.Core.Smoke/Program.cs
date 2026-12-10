@@ -116,6 +116,10 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
     var compiled = CommandPlanCompiler.Compile(new[] { "library.home", "capture.import" });
 if (compiled["steps"]?.AsArray().Count != 2) return 50;
 if (!new AgentService(client).CheckPlanObject(compiled).Ok) return 51;
+var deliveryRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "delivery-smoke-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(deliveryRoot);
+var delivery = new DeliveryService(new ProductionService(client)).Create("T", "# hi", deliveryRoot, new[] { "md", "json" });
+if (!delivery.Ok || !File.Exists(delivery.PackagePath) || !File.Exists(delivery.ManifestPath)) return 52;
 var migration = new MigrationService(client);
 var plan = migration.Plan("nf-draft/1", "nf-doc/1");
 if (!plan.Ok || plan.Result?["plan"] is null) return 46;

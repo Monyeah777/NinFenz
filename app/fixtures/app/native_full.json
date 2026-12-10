@@ -109,6 +109,20 @@
         "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "B10": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/DeliveryService.cs",
+        "app/windows/src/NFStudio.App/Pages/DeliveryPage.xaml"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/DeliveryService.cs",
+        "app/windows/src/NFStudio.App/Pages/DeliveryPage.xaml.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/DeliveryService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {
