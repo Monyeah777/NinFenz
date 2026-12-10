@@ -265,6 +265,20 @@
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
         "app/macos/Tests/NFStudioCoreTests/MarkdownBlocksTests.swift"
       ]
+    },
+    "B5": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/BatchJobService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/BatchJobService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/BatchJobService.swift",
+        "app/macos/Tests/NFStudioCoreTests/BatchJobTests.swift"
+      ]
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T12:29:48.050729+00:00",
+  "generated_at": "2026-12-10T12:38:44.741332+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1127,7 +1127,7 @@
         "MVP": {
           "android": "partial",
           "windows": "full",
-          "macos": "partial",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState",
@@ -1142,6 +1142,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::recipeChipIsPassedToCreate",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BatchJobService.swift",
             "app/macos/Sources/NFStudioCore/BatchService.swift",
             "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
             "app/windows/src/NFStudio.App.Core/BatchService.cs",
@@ -1151,7 +1152,7 @@
         "V1": {
           "android": "partial",
           "windows": "full",
-          "macos": "partial",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState",
@@ -1166,6 +1167,7 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::recipeChipIsPassedToCreate",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BatchJobService.swift",
             "app/macos/Sources/NFStudioCore/BatchService.swift",
             "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
             "app/windows/src/NFStudio.App.Core/BatchService.cs",
@@ -1176,7 +1178,7 @@
         "V2": {
           "android": "partial",
           "windows": "full",
-          "macos": "partial",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/JobEventLogTest.kt::appendsReadsAndReplaysFinalState",
@@ -1191,7 +1193,9 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::recipeChipIsPassedToCreate",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SeriesPaneTest.kt::timelineShowsEventsAndReplay",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BatchJobService.swift",
             "app/macos/Sources/NFStudioCore/BatchService.swift",
+            "app/macos/Tests/NFStudioCoreTests/BatchJobTests.swift",
             "app/windows/src/NFStudio.App.Core/BatchJobService.cs",
             "app/windows/src/NFStudio.App.Core/BatchService.cs",
             "app/windows/src/NFStudio.App/Pages/BatchPage.xaml",
