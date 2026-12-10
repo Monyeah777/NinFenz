@@ -777,11 +777,9 @@ struct ReaderView: View {
     private var body: String {
         let markdown = model.workbench?.markdown ?? ""
         guard !query.isEmpty else { return markdown.isEmpty ? "先导入并装配，再进入 Reader。" : markdown }
-        return markdown.split(separator: "
-", omittingEmptySubsequences: false)
+        return markdown.split(separator: "\n", omittingEmptySubsequences: false)
             .filter { $0.localizedCaseInsensitiveContains(query) }
-            .joined(separator: "
-")
+            .joined(separator: "\n")
     }
     var body: some View {
         VStack(alignment: .leading) {
