@@ -773,13 +773,26 @@ struct EditorView: View {
 
 struct ReaderView: View {
     @EnvironmentObject private var model: StudioModel
+    @State private var query = ""
+    private var body: String {
+        let markdown = model.workbench?.markdown ?? ""
+        guard !query.isEmpty else { return markdown.isEmpty ? "先导入并装配，再进入 Reader。" : markdown }
+        return markdown.split(separator: "
+", omittingEmptySubsequences: false)
+            .filter { $0.localizedCaseInsensitiveContains(query) }
+            .joined(separator: "
+")
+    }
     var body: some View {
-        ScrollView {
-            Text(model.workbench?.markdown.isEmpty == false ? (model.workbench?.markdown ?? "") : "先导入并装配，再进入 Reader。")
-                .font(.system(size: model.readerFontSize))
-                .textSelection(.enabled)
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading) {
+            TextField("阅读内搜索", text: $query).padding(.horizontal)
+            ScrollView {
+                Text(body)
+                    .font(.system(size: model.readerFontSize))
+                    .textSelection(.enabled)
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .navigationTitle("Reader")
     }
