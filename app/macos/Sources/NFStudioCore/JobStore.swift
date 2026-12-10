@@ -35,13 +35,17 @@ public final class JobStore {
 
     public func list() -> [JobRecord] {
         lock.lock(); defer { lock.unlock() }
+        return loadUnlocked()
+    }
+
+    private func loadUnlocked() -> [JobRecord] {
         guard let data = FileManager.default.contents(atPath: path) else { return [] }
         return (try? JSONDecoder().decode([JobRecord].self, from: data)) ?? []
     }
 
     @discardableResult public func upsert(_ job: JobRecord) -> JobRecord {
         lock.lock(); defer { lock.unlock() }
-        var jobs = list()
+        var jobs = loadUnlocked()
         if let index = jobs.firstIndex(where: { $0.id == job.id }) { jobs[index] = job } else { jobs.insert(job, at: 0) }
         if let data = try? JSONEncoder().encode(jobs) { try? data.write(to: URL(fileURLWithPath: path)) }
         return job
