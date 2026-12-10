@@ -1022,8 +1022,7 @@ struct OutlineView: View {
             }
             TextField("素材", text: $material)
             Picker("模板", selection: $template) { Text("plain").tag("plain"); Text("argument").tag("argument"); Text("steps").tag("steps") }
-            Button("Generate section") { model.text = model.text + "
-" + OutlineAnalyzer().generate(title: title, material: material, template: template) }
+            Button("Generate section") { model.text = model.text + "\n" + OutlineAnalyzer().generate(title: title, material: material, template: template) }
             HStack {
                 Button("Merge next") {
                     guard let heading = selected, let index = headings.firstIndex(of: heading) else { return }
