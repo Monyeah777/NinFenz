@@ -5,7 +5,7 @@ final class FindReplaceTests: XCTestCase {
     func testLiteralAndRegex() {
         let service = FindReplaceService()
         XCTAssertEqual(service.matches("a\nb\na", options: FindOptions(pattern: "a")).count, 2)
-        XCTAssertEqual(service.matches("A1\nA2", options: service.parseQuery("regex:A\d")).count, 2)
+        XCTAssertEqual(service.matches("A1\nA2", options: service.parseQuery("regex:A\\d")).count, 2)
     }
 
     func testHeadingAndPreview() {
