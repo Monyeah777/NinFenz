@@ -33,10 +33,10 @@ public final class ShareCardService {
 
     public func redactText(_ text: String) -> String {
         var result = text
-        if let email = try? NSRegularExpression(pattern: "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}") {
+        if let email = try? NSRegularExpression(pattern: "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}") {
             result = email.stringByReplacingMatches(in: result, range: NSRange(result.startIndex..., in: result), withTemplate: "[email]")
         }
-        if let phone = try? NSRegularExpression(pattern: "(?<!\d)1[3-9]\d{9}(?!\d)") {
+        if let phone = try? NSRegularExpression(pattern: "(?<!\\d)1[3-9]\\d{9}(?!\\d)") {
             result = phone.stringByReplacingMatches(in: result, range: NSRange(result.startIndex..., in: result), withTemplate: "[phone]")
         }
         return result
