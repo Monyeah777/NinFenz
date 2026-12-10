@@ -30,6 +30,12 @@ final class StudioModel: ObservableObject {
     @Published var batchOut = ""
     @Published var batchMessage = ""
     @Published var batchManifest = ""
+    @Published var boardIn = ""
+    @Published var boardOut = ""
+    @Published var boardMessage = ""
+    @Published var boardJobs: [JobRecord] = []
+    private var boardController: BatchController?
+    private let jobStore = JobStore(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path)
     @Published var batchMaxItems = "100"
     private var batchController: BatchController?
     @Published var iadeSubject = ""
@@ -196,6 +202,28 @@ final class StudioModel: ObservableObject {
     }
 
 
+
+    func refreshJobs() { boardJobs = jobStore.list() }
+
+    func runBoardJob() {
+        guard let production = productionService else { boardMessage = coreStatus; return }
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: boardIn))?.sorted().compactMap { name -> String? in
+            let ext = URL(fileURLWithPath: name).pathExtension.lowercased()
+            guard ["md", "txt", "json"].contains(ext) else { return nil }
+            return URL(fileURLWithPath: boardIn).appendingPathComponent(name).path
+        } ?? []
+        guard !files.isEmpty else { boardMessage = "输入文件夹没有 md/txt/json。"; return }
+        let controller = BatchController(); boardController = controller
+        let job = JobRecord(title: "Batch " + String(Int(Date().timeIntervalSince1970)), outDir: boardOut, files: files)
+        Task {
+            let result = BoardJobService(batch: BatchJobService(production: production), store: jobStore).run(job, controller: controller)
+            self.boardMessage = result.status + " · " + result.manifest
+            self.refreshJobs()
+        }
+    }
+
+    func pauseBoard() { boardController?.pause() }
+    func resumeBoard() { boardController?.resume() }
 
     func buildCcos() {
         guard let ccosService else { ccosMessage = coreStatus; return }
@@ -534,15 +562,24 @@ struct BoardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("\(model.projects.count) 个项目 · \(model.packs.count) 个 Pack").font(.title2)
-            if let latest = model.projects.last {
-                Text("最近：" + latest.title + " · " + latest.status).foregroundStyle(.secondary)
-            } else {
-                Text("没有最近项目。").foregroundStyle(.secondary)
+            TextField("输入文件夹", text: $model.boardIn)
+            TextField("输出文件夹", text: $model.boardOut)
+            HStack {
+                Button("Queue job") { model.runBoardJob() }
+                Button("Pause") { model.pauseBoard() }
+                Button("Resume") { model.resumeBoard() }
+            }
+            if !model.boardMessage.isEmpty { Text(model.boardMessage) }
+            List(model.boardJobs) { job in
+                VStack(alignment: .leading) {
+                    Text(job.title + " · " + job.status)
+                    ForEach(job.events.suffix(3), id: \.message) { Text($0.at + " " + $0.status + " " + $0.message).font(.caption) }
+                }
             }
         }
         .padding()
         .navigationTitle("Board")
-        .onAppear { model.refreshProjects(); model.refreshPacks() }
+        .onAppear { model.refreshProjects(); model.refreshPacks(); model.refreshJobs() }
     }
 }
 
