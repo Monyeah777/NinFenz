@@ -1095,7 +1095,11 @@ struct ExportView: View {
                     Button("Preview") { preview = model.workbench?.markdown ?? "" }
                     Button("Retry build") { model.build() }
                 }
-                if !preview.isEmpty { Text(preview).font(.caption).textSelection(.enabled) }
+                if !preview.isEmpty {
+                    List(preview.components(separatedBy: "
+").filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }, id: \.self) { Text($0).font(.caption) }.frame(height: 100)
+                    Text(preview).font(.caption).textSelection(.enabled)
+                }
                 if !model.message.isEmpty { Text(model.message) }
                 if !model.error.isEmpty { Text(model.error).foregroundStyle(.red) }
             }
