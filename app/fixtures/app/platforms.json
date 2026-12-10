@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T10:35:07.818583+00:00",
+  "generated_at": "2026-12-10T10:40:11.090575+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2083,7 +2083,7 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -2096,12 +2096,14 @@
             "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
-            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
+            "app/windows/src/NFStudio.App.Core/PortableService.cs",
+            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/PortablePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
+          "windows": "full",
           "macos": "partial",
           "cli": "none",
           "evidence": [
@@ -2114,7 +2116,9 @@
             "app/macos/Sources/NFStudioCore/BackupService.swift",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/windows/src/NFStudio.App.Core/BackupService.cs",
-            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
+            "app/windows/src/NFStudio.App.Core/PortableService.cs",
+            "app/windows/src/NFStudio.App/Pages/BackupPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V2": {

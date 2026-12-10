@@ -1,0 +1,18 @@
+<Page
+    x:Class="NFStudio.App.Pages.PortablePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Portable" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Name="RootBox" Header="数据目录" Text="{x:Bind DefaultRoot}" />
+        <TextBox x:Name="ZipBox" Header="Bundle zip" />
+        <CheckBox x:Name="OverwriteBox" Content="冲突覆盖" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Export" Click="OnExport" />
+            <Button Content="Import" Click="OnImport" />
+            <Button Content="Merge" Click="OnMerge" />
+        </StackPanel>
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBlock Text="本地优先；冲突覆盖前备份到 backups/portable。" Foreground="Gray" />
+    </StackPanel>
+</Page>

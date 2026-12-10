@@ -57,6 +57,16 @@
         "app/windows/src/NFStudio.App/MainWindow.xaml.cs",
         "app/windows/tests/NFStudio.UiSmoke/Program.cs"
       ]
+    },
+    "C9": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/PortableService.cs",
+        "app/windows/src/NFStudio.App/Pages/PortablePage.xaml"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/PortableService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {
