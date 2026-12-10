@@ -9,9 +9,19 @@
             <Button Content="Filter" Click="OnFilter" />
             <Button Content="Clear" Click="OnClear" />
             <Button x:Name="NightButton" Content="Night" Click="OnNight" />
+            <Button x:Name="FocusButton" Content="Focus" Click="OnFocus" />
         </StackPanel>
-        <ListView x:Name="TocList" Height="120" />
-        <ScrollViewer Height="520">
+        <StackPanel x:Name="ChromePanel">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="TagBox" Header="标签" Width="160" />
+                <Button Content="Add tag" Click="OnAddTag" />
+                <Button Content="Bookmark" Click="OnBookmark" />
+            </StackPanel>
+            <ListView x:Name="TagList" Height="60" />
+            <ListView x:Name="TocList" Height="100" SelectionChanged="OnTocSelected" />
+            <ListView x:Name="BookmarkList" Height="80" SelectionChanged="OnBookmarkSelected" />
+        </StackPanel>
+        <ScrollViewer x:Name="ReaderScroll" Height="520">
             <TextBlock x:Name="BodyText" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="16" />
         </ScrollViewer>
         </StackPanel>

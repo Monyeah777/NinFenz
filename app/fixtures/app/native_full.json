@@ -33,6 +33,10 @@
       "MVP": [
         "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml",
         "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml.cs"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml",
+        "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml.cs"
       ]
     }
   },
