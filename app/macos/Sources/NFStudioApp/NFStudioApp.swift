@@ -782,23 +782,20 @@ struct ReaderView: View {
     @State private var focus = false
 
     private var sections: [(title: String, text: String)] {
-        let lines = (model.workbench?.markdown ?? "").components(separatedBy: "
-")
+        let lines = (model.workbench?.markdown ?? "").components(separatedBy: "\u{000A}")
         var result: [(String, String)] = []
         var currentTitle = "正文"
         var current: [String] = []
         for line in lines {
             if line.trimmingCharacters(in: .whitespaces).hasPrefix("#") {
-                if !current.isEmpty { result.append((currentTitle, current.joined(separator: "
-"))) }
+                if !current.isEmpty { result.append((currentTitle, current.joined(separator: "\u{000A}"))) }
                 currentTitle = line.trimmingCharacters(in: .whitespaces)
                 current = [line]
             } else {
                 current.append(line)
             }
         }
-        if !current.isEmpty { result.append((currentTitle, current.joined(separator: "
-"))) }
+        if !current.isEmpty { result.append((currentTitle, current.joined(separator: "\u{000A}"))) }
         return result.isEmpty ? [("正文", "先导入并装配，再进入 Reader。")] : result
     }
 
