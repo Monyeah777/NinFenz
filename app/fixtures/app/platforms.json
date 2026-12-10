@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T09:40:10.211575+00:00",
+  "generated_at": "2026-12-10T09:50:10.824225+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1786,8 +1786,8 @@
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins",
@@ -1800,7 +1800,11 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::themeChipsReportChoice",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::tocListsHeadingsAndClosesOnPick",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml"
+            "app/macos/Sources/NFStudioCore/PrintLayout.swift",
+            "app/macos/Tests/NFStudioCoreTests/PrintLayoutTests.swift",
+            "app/windows/src/NFStudio.App.Core/PrintLayoutService.cs",
+            "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },

@@ -37,6 +37,11 @@
       "V1": [
         "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml",
         "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/PrintLayoutService.cs",
+        "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
     }
   },
@@ -76,6 +81,11 @@
       ],
       "V1": [
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/PrintLayout.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+        "app/macos/Tests/NFStudioCoreTests/PrintLayoutTests.swift"
       ]
     }
   }
