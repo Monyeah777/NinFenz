@@ -329,6 +329,7 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
+            VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
                 Picker("模式", selection: $model.mode) {
                     Text("Quick").tag("Quick")
@@ -367,6 +368,7 @@ struct ContentView: View {
                     Label("Translate", systemImage: "character.book.closed").tag("Translate")
                     Label("Agent", systemImage: "cpu").tag("Agent")
                 }
+            }
             }
             .navigationTitle("NF Studio")
             .toolbar {
