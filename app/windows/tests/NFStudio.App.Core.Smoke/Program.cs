@@ -129,6 +129,8 @@ var job = new JobRecord { Title = "job", OutDir = Path.Combine(boardRoot, "out")
 var boardJobs = new BoardJobService(new BatchJobService(new ProductionService(client)), new JobStore(boardRoot));
 var done = boardJobs.Run(job);
 if (done.Status != "done" || done.Events.Count == 0 || new JobStore(boardRoot).List().Count != 1) return 60;
+var replayed = boardJobs.Replay(done);
+if (replayed.Status != "done" || replayed.Events.All(x => x.Status != "replay")) return 61;
 var batchJob = new BatchJobService(new ProductionService(client)).Run(new[] { Path.Combine(batchRoot, "a.md") }, Path.Combine(batchRoot, "out"));
 if (!File.Exists(batchJob.ManifestPath) || batchJob.Results.Count != 1) return 59;
 var outline = new OutlineService();

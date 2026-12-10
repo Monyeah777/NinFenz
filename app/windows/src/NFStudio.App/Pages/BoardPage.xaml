@@ -12,6 +12,7 @@
             <Button Content="Pause" Click="OnPause" />
             <Button Content="Resume" Click="OnResume" />
             <Button Content="Retry" Click="OnRetry" />
+            <Button Content="Replay" Click="OnReplay" />
         </StackPanel>
         <ListView x:Name="JobList" Height="180" SelectionChanged="OnJobSelected" />
         <TextBlock x:Name="EventsText" TextWrapping="Wrap" Height="100" />

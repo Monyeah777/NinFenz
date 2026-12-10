@@ -222,6 +222,16 @@ final class StudioModel: ObservableObject {
         }
     }
 
+    func replayBoard(_ job: JobRecord) {
+        guard let production = productionService else { return }
+        let controller = BatchController()
+        Task {
+            let result = BoardJobService(batch: BatchJobService(production: production), store: jobStore).replay(job, controller: controller)
+            self.boardMessage = "回放 " + result.status
+            self.refreshJobs()
+        }
+    }
+
     func pauseBoard() { boardController?.pause() }
     func resumeBoard() { boardController?.resume() }
 
@@ -572,7 +582,10 @@ struct BoardView: View {
             if !model.boardMessage.isEmpty { Text(model.boardMessage) }
             List(model.boardJobs) { job in
                 VStack(alignment: .leading) {
-                    Text(job.title + " · " + job.status)
+                    HStack {
+                        Text(job.title + " · " + job.status)
+                        Button("Replay") { model.replayBoard(job) }
+                    }
                     ForEach(job.events.suffix(3), id: \.message) { Text($0.at + " " + $0.status + " " + $0.message).font(.caption) }
                 }
             }

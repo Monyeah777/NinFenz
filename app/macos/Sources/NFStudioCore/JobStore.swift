@@ -74,6 +74,12 @@ public final class BoardJobService {
         store.upsert(job); return job
     }
 
+    public func replay(_ job: JobRecord, controller: BatchController = BatchController()) -> JobRecord {
+        var replay = JobRecord(title: job.title + " (replay)", outDir: job.outDir, files: job.files)
+        replay.events.append(JobEventRecord(at: ISO8601DateFormatter().string(from: Date()), status: "replay", message: "from " + job.id))
+        return run(replay, controller: controller)
+    }
+
     public func retry(_ job: JobRecord, controller: BatchController = BatchController()) -> JobRecord {
         var retry = JobRecord(title: job.title + " (retry)", outDir: job.outDir, files: job.files)
         return run(retry, controller: controller)

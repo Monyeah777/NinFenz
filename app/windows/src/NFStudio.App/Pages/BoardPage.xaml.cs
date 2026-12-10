@@ -61,6 +61,16 @@ public sealed partial class BoardPage : Page
         Refresh();
     }
 
+    private void OnReplay(object sender, RoutedEventArgs e)
+    {
+        var jobs = _store?.List();
+        if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = "先选一个 job"; return; }
+        _controller = new BatchController();
+        var replay = EnsureJobs().Replay(jobs[JobList.SelectedIndex], _controller);
+        StatusText.Text = "回放 " + replay.Status;
+        Refresh();
+    }
+
     private void OnJobSelected(object sender, SelectionChangedEventArgs e)
     {
         var jobs = _store?.List();

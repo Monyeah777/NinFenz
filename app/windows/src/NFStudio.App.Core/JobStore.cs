@@ -93,6 +93,13 @@ public sealed class BoardJobService
         return job;
     }
 
+    public JobRecord Replay(JobRecord job, BatchController? controller = null)
+    {
+        var replay = new JobRecord { Title = job.Title + " (replay)", OutDir = job.OutDir, Files = job.Files.ToList() };
+        replay.Events.Add(new JobEventRecord { At = DateTime.UtcNow.ToString("O"), Status = "replay", Message = "from " + job.Id });
+        return Run(replay, controller);
+    }
+
     public JobRecord Retry(JobRecord job, BatchController? controller = null)
     {
         var failed = job.Events.Where(e => e.Status == "failed").Select(e => e.Message.Split(':')[0]).ToHashSet();
