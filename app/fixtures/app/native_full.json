@@ -28,6 +28,12 @@
         "app/windows/src/NFStudio.App/Pages/EditorPage.xaml.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "C4": {
+      "MVP": [
+        "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml",
+        "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml.cs"
+      ]
     }
   },
   "macos": {
@@ -58,6 +64,11 @@
       "V2": [
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
         "app/macos/Tests/NFStudioCoreTests/FindReplaceTests.swift"
+      ]
+    },
+    "C4": {
+      "MVP": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ]
     }
   }
