@@ -7,6 +7,8 @@ var offline = new OfflineAiProvider();
 var off = await offline.CompleteAsync("s", "p");
 if (off.Ok) { Console.WriteLine("offline must fail"); return 1; }
 
+var translation = await new TranslationService(new FakeAi()).TranslateAsync("正文", "English");
+if (!translation.Ok || translation.Text != "translated") { Console.WriteLine("translation fake failed"); return 3; }
 var listener = new TcpListener(IPAddress.Loopback, 0);
 listener.Start();
 var port = ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -29,3 +31,10 @@ listener.Stop();
 if (!result.Ok || !result.Text.Contains("压缩")) { Console.WriteLine("ai mock failed: " + result.Error); return 2; }
 Console.WriteLine("ai-smoke: ok");
 return 0;
+
+
+sealed class FakeAi : IAiProvider
+{
+    public Task<AiResult> CompleteAsync(string system, string prompt, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new AiResult(true, "translated", ""));
+}

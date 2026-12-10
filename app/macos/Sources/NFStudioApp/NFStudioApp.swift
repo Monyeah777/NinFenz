@@ -49,6 +49,9 @@ final class StudioModel: ObservableObject {
     @Published var aiModel = ""
     @Published var aiKey = ""
     @Published var aiNetwork = false
+    @Published var translateTarget = "English"
+    @Published var translateResult = ""
+    @Published var translateMessage = ""
     @Published var mergeLeft = ""
     @Published var mergeRight = ""
     @Published var mergeOut = ""
@@ -268,6 +271,19 @@ final class StudioModel: ObservableObject {
         }
     }
 
+    func translateBody() async {
+        let config = AiProviderConfig()
+        config.baseUrl = aiBase
+        config.model = aiModel
+        config.apiKey = aiKey
+        config.networkEnabled = aiNetwork
+        guard config.isConfigured else { translateMessage = "未配置 AI/联网；离线模式不翻译。"; return }
+        let result = await TranslationService(provider: OpenAiCompatibleProvider(config: config))
+            .translate(text: workbench?.text ?? "", targetLanguage: translateTarget)
+        translateResult = result.text
+        translateMessage = result.ok ? "已生成译文；未自动写回" : result.error
+    }
+
     func importFile() {
         guard let workbench else { error = coreStatus; return }
         let ok = workbench.importFile(path)
@@ -325,6 +341,7 @@ struct ContentView: View {
                 Label("Merge", systemImage: "arrow.triangle.merge").tag("Merge")
                 Label("Incremental", systemImage: "arrow.triangle.2.circlepath").tag("Incremental")
                 Label("AI", systemImage: "sparkles").tag("AI")
+                Label("Translate", systemImage: "character.book.closed").tag("Translate")
                 Label("Agent", systemImage: "cpu").tag("Agent")
                 Label("Import", systemImage: "square.and.arrow.down").tag("Import")
                 Label("Editor", systemImage: "square.and.pencil").tag("Editor")
@@ -356,6 +373,7 @@ struct ContentView: View {
             case "Merge": MergeView()
             case "Incremental": IncrementalView()
             case "AI": AiView()
+            case "Translate": TranslateView()
             case "Agent": AgentView()
             case "Editor": EditorView()
             case "Reader": ReaderView()
@@ -649,6 +667,27 @@ struct AiView: View {
         }
         .padding()
         .navigationTitle("AI")
+    }
+}
+
+struct TranslateView: View {
+    @EnvironmentObject private var model: StudioModel
+    var body: some View {
+        Form {
+            Section("Translate (optional)") {
+                Picker("目标语言", selection: $model.translateTarget) {
+                    Text("English").tag("English")
+                    Text("中文").tag("中文")
+                    Text("日本語").tag("日本語")
+                }
+                Button("Translate current body") { Task { await model.translateBody() } }
+                if !model.translateMessage.isEmpty { Text(model.translateMessage) }
+                Text(model.translateResult).textSelection(.enabled)
+                Text("默认离线；只有配置 API 并开启网络才发送正文。").foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .navigationTitle("Translate")
     }
 }
 

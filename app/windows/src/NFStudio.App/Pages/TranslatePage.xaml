@@ -1,0 +1,17 @@
+<Page
+    x:Class="NFStudio.App.Pages.TranslatePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Translate (optional)" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock Text="默认离线。Settings 配置 AI 并开启网络后才会把正文发给该 API。" Foreground="Gray" TextWrapping="Wrap" />
+        <ComboBox x:Name="TargetBox" Header="目标语言" SelectedIndex="0">
+            <ComboBoxItem Content="English" />
+            <ComboBoxItem Content="中文" />
+            <ComboBoxItem Content="日本語" />
+        </ComboBox>
+        <Button Content="Translate current body" Click="OnTranslate" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBox x:Name="ResultBox" Header="译文" AcceptsReturn="True" Height="260" IsReadOnly="True" TextWrapping="Wrap" />
+    </StackPanel>
+</Page>
