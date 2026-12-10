@@ -5,7 +5,11 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Validation" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBox x:Name="PathBox" Header="项目 JSON 路径" />
-        <Button Content="Validate" Click="OnValidate" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Validate project" Click="OnValidate" />
+            <Button Content="Analyze text" Click="OnAnalyze" />
+            <Button Content="Fix text" Click="OnFix" />
+        </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <TextBlock Text="只读 project-validate；不写回。" Foreground="Gray" />
     </StackPanel>

@@ -1067,7 +1067,11 @@ struct ValidationView: View {
         Form {
             Section("Validation") {
                 TextField("项目 JSON 路径", text: $model.validationPath)
-                Button("Validate") { model.validateProject() }.accessibilityLabel("Validate project")
+                Button("Validate project") { model.validateProject() }.accessibilityLabel("Validate project")
+                HStack {
+                    Button("Analyze text") { let r = TextValidationService().analyze(model.workbench?.markdown ?? ""); model.validationMessage = "评分 \(r.score) · " + r.stats.joined(separator: "；") + " · " + r.issues.joined(separator: "；") }
+                    Button("Fix text") { model.text = TextValidationService().fix(model.text); model.validationMessage = "已修复连续空格/多余空行" }
+                }
                 if !model.validationMessage.isEmpty { Text(model.validationMessage) }
             }
         }
