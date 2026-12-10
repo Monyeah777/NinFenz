@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T05:01:27.569343+00:00",
+  "generated_at": "2026-12-10T05:11:01.654207+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -777,8 +777,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockQueryTest.kt::dslSupportsLevelRangesAndExclusion",
@@ -791,13 +791,15 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/FindReplaceService.swift",
+            "app/windows/src/NFStudio.App.Core/FindReplaceService.cs",
             "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockQueryTest.kt::dslSupportsLevelRangesAndExclusion",
@@ -810,13 +812,16 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+            "app/macos/Sources/NFStudioCore/FindReplaceService.swift",
+            "app/windows/src/NFStudio.App.Core/FindReplaceService.cs",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/BlockQueryTest.kt::dslSupportsLevelRangesAndExclusion",
@@ -829,7 +834,10 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::structuralQueryListsHitsAndJumps",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/FindPaneTest.kt::typingShowsMatchesAndReplaceCallsBack",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+            "app/macos/Sources/NFStudioCore/FindReplaceService.swift",
+            "app/windows/src/NFStudio.App.Core/FindReplaceService.cs",
+            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },
