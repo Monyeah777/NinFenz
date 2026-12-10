@@ -123,6 +123,12 @@
         "app/windows/src/NFStudio.App.Core/DeliveryService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "A4": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/MarkdownBlocks.cs",
+        "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+      ]
     }
   },
   "macos": {
@@ -223,6 +229,27 @@
       "V2": [
         "app/macos/Sources/NFStudioCore/CommandPlanCompiler.swift",
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ]
+    },
+    "B10": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/DeliveryService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/DeliveryService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/DeliveryService.swift",
+        "app/macos/Tests/NFStudioCoreTests/DeliveryTests.swift"
+      ]
+    },
+    "A4": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/MarkdownBlocks.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+        "app/macos/Tests/NFStudioCoreTests/MarkdownBlocksTests.swift"
       ]
     }
   }

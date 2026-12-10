@@ -8,7 +8,7 @@
 | A1 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A2 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A3 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
-| A4 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
+| A4 | Android partial / Win full / Mac full | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A5 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A6 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A7 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
@@ -26,7 +26,7 @@
 | B7 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | B8 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Win full / Mac full / Android full |
 | B9 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
-| B10 | Android partial / Win full / Mac partial | Android partial / Win full / Mac partial | Android partial / Win full / Mac partial | Win full / Mac full / Android full |
+| B10 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Win full / Mac full / Android full |
 | C1 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | C2 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Win full / Mac full / Android full |
 | C3 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
@@ -47,8 +47,8 @@
 ## 分数
 
 - Android: `133.0`
-- Windows: `161.5`
-- macOS: `158.0`
+- Windows: `162.0`
+- macOS: `162.0`
 
 验收要求：`windows >= 266.0` 且 `macos >= 266.0`（2× 0.4.0 Android 基线 133.0）；`unknown` 不存在。
 当前 Android 分数若高于基线，不反向提高桌面门槛；矩阵上限 266。
