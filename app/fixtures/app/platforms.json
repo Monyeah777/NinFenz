@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T11:14:13.696529+00:00",
+  "generated_at": "2026-12-10T11:18:36.160111+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1894,8 +1894,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ShareHistoryStoreTest.kt::neverDeletesFilesOutsideSharedDir",
@@ -1905,7 +1905,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareChipOffersTextAndCard",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ReaderScreenTest.kt::shareDialogOffersUndoWhenLocalFileExists",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/Pages/SharePage.xaml"
+            "app/windows/src/NFStudio.App/Pages/SharePage.xaml",
+            "app/windows/src/NFStudio.App/Pages/SharePage.xaml.cs"
           ]
         },
         "V1": {

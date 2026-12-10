@@ -71,6 +71,12 @@
         "app/windows/src/NFStudio.App.Core/PortableService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "C6": {
+      "MVP": [
+        "app/windows/src/NFStudio.App/Pages/SharePage.xaml",
+        "app/windows/src/NFStudio.App/Pages/SharePage.xaml.cs"
+      ]
     }
   },
   "macos": {
@@ -139,6 +145,11 @@
       "V2": [
         "app/macos/Sources/NFStudioCore/PortableService.swift",
         "app/macos/Tests/NFStudioCoreTests/PortableTests.swift"
+      ]
+    },
+    "C6": {
+      "MVP": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
       ]
     }
   }
