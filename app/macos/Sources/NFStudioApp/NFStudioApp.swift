@@ -774,7 +774,7 @@ struct EditorView: View {
 struct ReaderView: View {
     @EnvironmentObject private var model: StudioModel
     @State private var query = ""
-    private var body: String {
+    private var readerText: String {
         let markdown = model.workbench?.markdown ?? ""
         guard !query.isEmpty else { return markdown.isEmpty ? "先导入并装配，再进入 Reader。" : markdown }
         return markdown.split(separator: "\n", omittingEmptySubsequences: false)
@@ -785,7 +785,7 @@ struct ReaderView: View {
         VStack(alignment: .leading) {
             TextField("阅读内搜索", text: $query).padding(.horizontal)
             ScrollView {
-                Text(body)
+                Text(readerText)
                     .font(.system(size: model.readerFontSize))
                     .textSelection(.enabled)
                     .padding()
