@@ -10,6 +10,7 @@ public struct PortableReport {
 /// 本地优先 portable 导出/导入/合并；使用系统 ditto，不联网。
 public final class PortableService {
     private let manifestName = ".nf-portable.json"
+    private let baseName = ".nf-sync-base.json"
 
     public init() {}
 
@@ -28,15 +29,18 @@ public final class PortableService {
         let source = try manifestRoot(temp)
         let manifest = try readManifest(source)
         var conflicts: [String] = []
+        var base = readBase(root)
         for (relative, hash) in manifest {
             let target = (root as NSString).appendingPathComponent(relative)
             if FileManager.default.fileExists(atPath: target) {
-                if sha(target) == hash { continue }
+                if sha(target) == hash { base[relative] = hash; continue }
                 conflicts.append(relative)
                 if !overwrite { continue }
             }
             try copyFile(source, relative, target)
+            base[relative] = hash
         }
+        writeBase(root, base)
         return PortableReport(ok: true, message: overwrite ? "已导入/覆盖" : "已导入；冲突项跳过", conflicts: conflicts)
     }
 
@@ -46,19 +50,33 @@ public final class PortableService {
         let source = try manifestRoot(temp)
         let manifest = try readManifest(source)
         var conflicts: [String] = []
-        for (relative, hash) in manifest {
+        var base = readBase(root)
+        for (relative, remoteHash) in manifest {
             let target = (root as NSString).appendingPathComponent(relative)
-            if FileManager.default.fileExists(atPath: target) {
-                if sha(target) == hash { continue }
-                let backup = (root as NSString).appendingPathComponent("backups/portable/\(Int(Date().timeIntervalSince1970))/\(relative)")
-                try FileManager.default.createDirectory(atPath: (backup as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
-                try? FileManager.default.removeItem(atPath: backup)
-                try FileManager.default.copyItem(atPath: target, toPath: backup)
-                conflicts.append(relative)
+            if !FileManager.default.fileExists(atPath: target) {
+                try copyFile(source, relative, target)
+                base[relative] = remoteHash
+                continue
             }
+            let localHash = sha(target)
+            if localHash == remoteHash { base[relative] = remoteHash; continue }
+            let baseHash = base[relative] ?? ""
+            if baseHash == remoteHash { continue }
+            if baseHash == localHash || baseHash.isEmpty {
+                try copyFile(source, relative, target)
+                base[relative] = remoteHash
+                continue
+            }
+            let backup = (root as NSString).appendingPathComponent("backups/portable/\(Int(Date().timeIntervalSince1970))/\(relative)")
+            try FileManager.default.createDirectory(atPath: (backup as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(atPath: backup)
+            try FileManager.default.copyItem(atPath: target, toPath: backup)
             try copyFile(source, relative, target)
+            base[relative] = remoteHash
+            conflicts.append(relative)
         }
-        return PortableReport(ok: true, message: "本地优先合并；覆盖前已备份", conflicts: conflicts)
+        writeBase(root, base)
+        return PortableReport(ok: true, message: "三向本地优先合并；冲突前已备份", conflicts: conflicts)
     }
 
     private func makeTemp(prefix: String) throws -> String {
@@ -100,6 +118,17 @@ public final class PortableService {
         let data = try Data(contentsOf: URL(fileURLWithPath: (root as NSString).appendingPathComponent(manifestName)))
         let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         return object?["files"] as? [String: String] ?? [:]
+    }
+
+    private func readBase(_ root: String) -> [String: String] {
+        guard let data = FileManager.default.contents(atPath: (root as NSString).appendingPathComponent(baseName)),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: String] else { return [:] }
+        return object
+    }
+
+    private func writeBase(_ root: String, _ map: [String: String]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: map, options: [.sortedKeys]) else { return }
+        try? data.write(to: URL(fileURLWithPath: (root as NSString).appendingPathComponent(baseName)))
     }
 
     private func manifestRoot(_ temp: String) throws -> String {

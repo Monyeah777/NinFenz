@@ -20,7 +20,7 @@ final class PortableTests: XCTestCase {
 
         try "local".write(toFile: imported + "/projects/p.md", atomically: true, encoding: .utf8)
         XCTAssertEqual(try service.importBundle(zipPath: zip, root: imported).conflicts.count, 1)
-        XCTAssertEqual(try service.merge(zipPath: zip, root: imported).conflicts.count, 1)
-        XCTAssertEqual(try String(contentsOfFile: imported + "/projects/p.md", encoding: .utf8), "portable")
+        XCTAssertEqual(try service.merge(zipPath: zip, root: imported).conflicts.count, 0)
+        XCTAssertEqual(try String(contentsOfFile: imported + "/projects/p.md", encoding: .utf8), "local")
     }
 }
