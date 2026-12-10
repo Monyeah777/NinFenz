@@ -193,6 +193,11 @@
       "V1": [
         "app/windows/src/NFStudio.App.Core/TextValidationService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/StyleFingerprintService.cs",
+        "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
     }
   },
@@ -378,6 +383,11 @@
       "V1": [
         "app/macos/Sources/NFStudioCore/TextValidationService.swift",
         "app/macos/Tests/NFStudioCoreTests/TextValidationTests.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/StyleFingerprintService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+        "app/macos/Tests/NFStudioCoreTests/StyleFingerprintTests.swift"
       ]
     }
   }

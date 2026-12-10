@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T15:10:41.896860+00:00",
+  "generated_at": "2026-12-10T15:20:15.106104+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -1351,8 +1351,8 @@
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiReviewTest.kt::surfacesFailureInsteadOfFakeReview",
@@ -1367,8 +1367,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/QualityPaneTest.kt::staleMarkerShowsAndRechecks",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/ProjectValidator.swift",
+            "app/macos/Sources/NFStudioCore/StyleFingerprintService.swift",
+            "app/macos/Tests/NFStudioCoreTests/StyleFingerprintTests.swift",
             "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
-            "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
+            "app/windows/src/NFStudio.App.Core/StyleFingerprintService.cs",
+            "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml.cs",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },
