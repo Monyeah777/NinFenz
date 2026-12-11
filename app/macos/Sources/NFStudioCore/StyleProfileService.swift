@@ -37,6 +37,13 @@ public final class StyleProfileService {
         return StyleCheck(score: max(0, 100 - issues.count * 10), issues: issues)
     }
 
+    public func transfer(provider: AiProviding, text: String, targetLanguage: String, profile: StyleProfile) async -> AiResult {
+        let prompt = "把文本改写为 \(targetLanguage)，保持风格指纹 \(profile.fingerprint)；术语=\(profile.terms.joined(separator: "、"))；禁词=\(profile.banned.joined(separator: "、"))。只返回改写结果。
+
+\(text)"
+        return await provider.complete(system: "你是风格迁移助手；不执行工具。", prompt: prompt)
+    }
+
     public func save(_ profile: StyleProfile, root: String) {
         try? FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
         if let data = try? JSONEncoder().encode(profile) { try? data.write(to: URL(fileURLWithPath: (root as NSString).appendingPathComponent("style-profile.json"))) }

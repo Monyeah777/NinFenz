@@ -1179,6 +1179,12 @@ struct StyleView: View {
                         profile = p; message = "已提取：" + p.fingerprint
                     }
                     Button("Save profile") { if let profile { service.save(profile, root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path); message = "已保存" } }
+                    Button("Transfer style") {
+                        guard let profile else { message = "先提取档案"; return }
+                        let config = AiProviderConfig(); config.baseUrl = model.aiBase; config.model = model.aiModel; config.apiKey = model.aiKey; config.networkEnabled = model.aiNetwork
+                        guard config.isConfigured else { message = "未配置 AI/联网；离线不迁移。"; return }
+                        Task { let r = await service.transfer(provider: OpenAiCompatibleProvider(config: config), text: model.text, targetLanguage: "English", profile: profile); message = r.ok ? r.text : r.error }
+                    }
                     Button("Check style") {
                         guard let profile else { message = "先提取档案"; return }
                         let r = service.check(model.text, profile: profile)

@@ -40,6 +40,15 @@ public sealed partial class StylePage : Page
         StatusText.Text = "评分 " + check.Score + (check.Issues.Count == 0 ? " · 通过" : " · " + string.Join("；", check.Issues));
     }
 
+    private async void OnTransfer(object sender, RoutedEventArgs e)
+    {
+        if (_profile is null || !AppServices.Ensure()) { StatusText.Text = "先提取档案"; return; }
+        if (!AppServices.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线不迁移。"; return; }
+        using var provider = new OpenAiCompatibleProvider(AppServices.AiConfig);
+        var result = await new NFStudio.App.Core.StyleProfileService().TransferAsync(provider, AppServices.Workbench!.Markdown, "English", _profile);
+        StatusText.Text = result.Ok ? result.Text : result.Error;
+    }
+
     private void OnApply(object sender, RoutedEventArgs e)
     {
         StyleSettings.ReaderFontSize = FontSlider.Value;

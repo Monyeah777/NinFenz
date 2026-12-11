@@ -14,6 +14,7 @@
             <Button Content="Extract profile" Click="OnExtract" />
             <Button Content="Save profile" Click="OnSave" />
             <Button Content="Check style" Click="OnCheck" />
+            <Button Content="Transfer style" Click="OnTransfer" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>

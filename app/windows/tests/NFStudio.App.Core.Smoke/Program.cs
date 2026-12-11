@@ -149,6 +149,7 @@ var historyRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scr
 var styleProfile = new StyleProfileService().Extract("# A\n\n我写。", "p") with { Banned = new[] { "坏" } };
 if (!styleProfile.Fingerprint.Contains("avg=")) return 78;
 if (new StyleProfileService().Check("坏  text", styleProfile).Issues.Count == 0) return 79;
+if (!new StyleProfileService().TransferAsync(new EchoAi(), "文本", "English", styleProfile).GetAwaiter().GetResult().Ok) return 80;
 var security = new SecurityService();
 if (!security.Allow("project-validate") || security.Allow("export") || security.Allow("project-validate", true)) return 75;
 if (!security.Redact("a@b.com 13800138000").Contains("[email]")) return 76;

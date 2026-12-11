@@ -46,6 +46,12 @@ public sealed class StyleProfileService
         return result;
     }
 
+    public Task<AiResult> TransferAsync(IAiProvider provider, string text, string targetLanguage, StyleProfile profile, CancellationToken cancellationToken = default)
+    {
+        var prompt = $"把文本改写为 {targetLanguage}，保持风格指纹 {profile.Fingerprint}；术语={string.Join("、", profile.Terms)}；禁词={string.Join("、", profile.Banned)}。只返回改写结果。\n\n{text}";
+        return provider.CompleteAsync("你是风格迁移助手；不执行工具。", prompt, cancellationToken);
+    }
+
     public void Save(StyleProfile profile, string root)
     {
         Directory.CreateDirectory(root);
