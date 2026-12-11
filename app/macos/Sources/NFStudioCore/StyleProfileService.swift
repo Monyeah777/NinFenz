@@ -38,9 +38,7 @@ public final class StyleProfileService {
     }
 
     public func transfer(provider: AiProviding, text: String, targetLanguage: String, profile: StyleProfile) async -> AiResult {
-        let prompt = "把文本改写为 \(targetLanguage)，保持风格指纹 \(profile.fingerprint)；术语=\(profile.terms.joined(separator: "、"))；禁词=\(profile.banned.joined(separator: "、"))。只返回改写结果。
-
-\(text)"
+        let prompt = "把文本改写为 \(targetLanguage)，保持风格指纹 \(profile.fingerprint)；术语=\(profile.terms.joined(separator: "、"))；禁词=\(profile.banned.joined(separator: "、"))。只返回改写结果。\n\n\(text)"
         return await provider.complete(system: "你是风格迁移助手；不执行工具。", prompt: prompt)
     }
 
