@@ -7,6 +7,9 @@ public struct ExportRecord: Codable, Sendable {
     public let status: String
     public let message: String
     public let at: String
+    public init(outDir: String, format: String, status: String, message: String, at: String) {
+        self.outDir = outDir; self.format = format; self.status = status; self.message = message; self.at = at
+    }
 }
 
 public final class ExportHistory {
