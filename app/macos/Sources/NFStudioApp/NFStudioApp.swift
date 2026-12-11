@@ -1136,6 +1136,16 @@ struct ExportView: View {
     @EnvironmentObject private var model: StudioModel
     @State private var preview = ""
     @State private var exportHistory: [ExportRecord] = []
+
+    private static func verifyText(_ reports: [ExportVerify]) -> String {
+        var lines: [String] = []
+        for report in reports {
+            if report.exists { lines.append(report.file + ": " + String(report.sha256.prefix(12))) }
+            else { lines.append(report.file + ": 缺失") }
+        }
+        return lines.joined(separator: "
+")
+    }
     var body: some View {
         Form {
             Section("Export") {
