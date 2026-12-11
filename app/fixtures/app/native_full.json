@@ -242,6 +242,16 @@
         "app/windows/src/NFStudio.App.Core/SecurityService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "A7": {
+      "MVP": [
+        "app/windows/src/NFStudio.App/Pages/StylePage.xaml",
+        "app/windows/src/NFStudio.App.Core/StyleProfileService.cs"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/StyleProfileService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {
@@ -474,6 +484,16 @@
       "V2": [
         "app/macos/Sources/NFStudioCore/SecurityService.swift",
         "app/macos/Tests/NFStudioCoreTests/SecurityTests.swift"
+      ]
+    },
+    "A7": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/StyleProfileService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/StyleProfileService.swift",
+        "app/macos/Tests/NFStudioCoreTests/StyleProfileTests.swift"
       ]
     }
   }

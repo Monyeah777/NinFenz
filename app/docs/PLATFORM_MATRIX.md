@@ -11,7 +11,7 @@
 | A4 | Android partial / Win full / Mac full | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A5 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A6 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
-| A7 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
+| A7 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A8 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A9 | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Android partial / Win partial / Mac partial | Win full / Mac full / Android full |
 | A10 | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Android partial / Win full / Mac full | Win full / Mac full / Android full |
@@ -47,8 +47,8 @@
 ## 分数
 
 - Android: `133.0`
-- Windows: `188.0`
-- macOS: `188.0`
+- Windows: `189.5`
+- macOS: `189.5`
 
 1.0 前验收（ADR-APP-027）：Windows/macOS 各自 `full` 模块数 >= 30 且总分 >= 240.0；1.0 最终目标仍为 `266.0`（2× 0.4.0 Android 基线 133.0）。
 当前 full 模块：Win 15/38，Mac 15/38；矩阵上限 266。
