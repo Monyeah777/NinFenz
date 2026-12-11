@@ -251,6 +251,11 @@
       "V1": [
         "app/windows/src/NFStudio.App.Core/StyleProfileService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/StyleProfileService.cs",
+        "app/windows/src/NFStudio.App/Pages/StylePage.xaml.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
     }
   },
@@ -494,6 +499,11 @@
       "V1": [
         "app/macos/Sources/NFStudioCore/StyleProfileService.swift",
         "app/macos/Tests/NFStudioCoreTests/StyleProfileTests.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/StyleProfileService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+        "app/macos/Tests/NFStudioCoreTests/StyleTransferTests.swift"
       ]
     }
   }

@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-11T05:23:55.815365+00:00",
+  "generated_at": "2026-12-11T08:50:15.570767+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -495,8 +495,8 @@
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleAndQualityTest.kt::saveListRoundTripKeepsGlossaryAndBanned",
@@ -507,8 +507,13 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleMatchTest.kt::partialOverlapUsesJaccard",
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/StyleSectionApplyTest.kt::appliesOnlyToListedBlocksAndUndoRestores",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/StyleProfileService.swift",
+            "app/macos/Tests/NFStudioCoreTests/StyleTransferTests.swift",
+            "app/windows/src/NFStudio.App.Core/StyleProfileService.cs",
             "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
-            "app/windows/src/NFStudio.App/Pages/StylePage.xaml"
+            "app/windows/src/NFStudio.App/Pages/StylePage.xaml",
+            "app/windows/src/NFStudio.App/Pages/StylePage.xaml.cs",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },
