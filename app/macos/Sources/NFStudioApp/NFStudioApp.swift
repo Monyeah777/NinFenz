@@ -96,6 +96,7 @@ final class StudioModel: ObservableObject {
     @Published var perfMessage = ""
     @Published var readerFontSize: Double = 16
     @Published var themeMode = "System"
+    @Published var exportHistory: [ExportRecord] = []
 
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
@@ -414,6 +415,9 @@ final class StudioModel: ObservableObject {
         let ok = workbench.build()
         message = ok ? workbench.message : ""
         error = ok ? "" : workbench.error
+        let history = ExportHistory(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path)
+        history.record(ExportRecord(outDir: outDir, format: format, status: ok ? "ok" : "failed", message: message, at: ISO8601DateFormatter().string(from: Date())))
+        exportHistory = history.list()
     }
 
     func exportAll() {
@@ -422,6 +426,9 @@ final class StudioModel: ObservableObject {
         for format in ["md", "docx", "zip", "json"] where workbench.export(to: outDir, format: format) { ok += 1 }
         message = "已导出 \(ok)/4 种格式"
         error = ok == 4 ? "" : "部分格式失败"
+        let history = ExportHistory(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path)
+        for format in ["md", "docx", "zip", "json"] { history.record(ExportRecord(outDir: outDir, format: format, status: ok == 4 ? "ok" : "partial", message: message, at: ISO8601DateFormatter().string(from: Date()))) }
+        exportHistory = history.list()
     }
 
     func export() {
@@ -429,6 +436,9 @@ final class StudioModel: ObservableObject {
         let ok = workbench.export(to: outDir, format: format)
         message = ok ? workbench.message : ""
         error = ok ? "" : workbench.error
+        let history = ExportHistory(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path)
+        history.record(ExportRecord(outDir: outDir, format: format, status: ok ? "ok" : "failed", message: message, at: ISO8601DateFormatter().string(from: Date())))
+        exportHistory = history.list()
     }
 }
 
@@ -1135,7 +1145,7 @@ struct ValidationView: View {
 struct ExportView: View {
     @EnvironmentObject private var model: StudioModel
     @State private var preview = ""
-    @State private var exportHistory: [ExportRecord] = []
+
 
     private static func recordLine(_ record: ExportRecord) -> String {
         record.at + " · " + record.format + " · " + record.status
@@ -1174,13 +1184,13 @@ struct ExportView: View {
                     Text(preview).font(.caption).textSelection(.enabled)
                 }
                 if !model.message.isEmpty { Text(model.message) }
-                ForEach(exportHistory, id: \.at) { record in Text(Self.recordLine(record)).font(.caption) }
+                ForEach(model.exportHistory, id: \.at) { record in Text(Self.recordLine(record)).font(.caption) }
                 if !model.error.isEmpty { Text(model.error).foregroundStyle(.red) }
             }
         }
         .padding()
         .navigationTitle("Export")
-        .onAppear { exportHistory = ExportHistory(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path).list() }
+        
     }
 }
 
