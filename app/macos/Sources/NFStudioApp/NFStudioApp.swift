@@ -1135,6 +1135,7 @@ struct ValidationView: View {
 struct ExportView: View {
     @EnvironmentObject private var model: StudioModel
     @State private var preview = ""
+    @State private var exportHistory: [ExportRecord] = []
     var body: some View {
         Form {
             Section("Export") {
@@ -1150,17 +1151,24 @@ struct ExportView: View {
                     Button("Export all formats") { model.exportAll() }
                     Button("Preview") { preview = model.workbench?.markdown ?? "" }
                     Button("Retry build") { model.build() }
+                    Button("Verify all") {
+                        let reports = ExportVerifier().verify(outDir: model.outDir, formats: ["md", "docx", "zip", "json"])
+                        model.message = reports.map { $0.exists ? $0.file + ": " + String($0.sha256.prefix(12)) : $0.file + ": 缺失" }.joined(separator: "
+")
+                    }
                 }
                 if !preview.isEmpty {
                     List(preview.components(separatedBy: "\n").filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }, id: \.self) { Text($0).font(.caption) }.frame(height: 100)
                     Text(preview).font(.caption).textSelection(.enabled)
                 }
                 if !model.message.isEmpty { Text(model.message) }
+                ForEach(exportHistory) { record in Text(record.at + " · " + record.format + " · " + record.status).font(.caption) }
                 if !model.error.isEmpty { Text(model.error).foregroundStyle(.red) }
             }
         }
         .padding()
         .navigationTitle("Export")
+        .onAppear { exportHistory = ExportHistory(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path).list() }
     }
 }
 

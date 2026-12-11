@@ -145,6 +145,10 @@ var tmRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch"
 var tm = new TranslationMemory(tmRoot);
 tm.Remember("a", "b", "English");
 if (tm.Lookup("a", "English") != "b" || tm.Count != 1) return 71;
+var historyRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "export-history-" + Guid.NewGuid().ToString("N"));
+var exportHistory = new ExportHistory(historyRoot);
+exportHistory.Record(new ExportRecord("out", "md", "ok", "x", "now"));
+if (exportHistory.Latest?.Format != "md") return 74;
 var bilingual = new BilingualAligner().Analyze("# A\n\na\n## B\n\nb", "# A\n\nA\n## B\n\nB", "a=A");
 if (bilingual.Pairs.Count != 2 || bilingual.GlossaryIssues.Count != 0) return 73;
 var batchTranslation = new BatchTranslationService(new EchoAi()).TranslateAsync("# A\n\na\n## B\n\nb", "English", "a=A").GetAwaiter().GetResult();

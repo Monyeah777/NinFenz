@@ -19,6 +19,11 @@
         </StackPanel>
         <ListView x:Name="SectionList" Height="120" />
         <TextBox x:Name="PreviewBox" Header="预览" AcceptsReturn="True" Height="180" IsReadOnly="True" TextWrapping="Wrap" />
+        <ListView x:Name="HistoryList" Height="100" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Redo last" Click="OnRedo" />
+            <Button Content="Verify all" Click="OnVerify" />
+        </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>
 </Page>
