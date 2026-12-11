@@ -1143,8 +1143,7 @@ struct ExportView: View {
             if report.exists { lines.append(report.file + ": " + String(report.sha256.prefix(12))) }
             else { lines.append(report.file + ": 缺失") }
         }
-        return lines.joined(separator: "
-")
+        return lines.joined(separator: "\n")
     }
     var body: some View {
         Form {
