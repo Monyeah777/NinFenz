@@ -1137,6 +1137,10 @@ struct ExportView: View {
     @State private var preview = ""
     @State private var exportHistory: [ExportRecord] = []
 
+    private static func recordLine(_ record: ExportRecord) -> String {
+        record.at + " · " + record.format + " · " + record.status
+    }
+
     private static func verifyText(_ reports: [ExportVerify]) -> String {
         var lines: [String] = []
         for report in reports {
@@ -1170,7 +1174,7 @@ struct ExportView: View {
                     Text(preview).font(.caption).textSelection(.enabled)
                 }
                 if !model.message.isEmpty { Text(model.message) }
-                ForEach(exportHistory) { record in Text(record.at + " · " + record.format + " · " + record.status).font(.caption) }
+                ForEach(exportHistory, id: \.at) { record in Text(Self.recordLine(record)).font(.caption) }
                 if !model.error.isEmpty { Text(model.error).foregroundStyle(.red) }
             }
         }
