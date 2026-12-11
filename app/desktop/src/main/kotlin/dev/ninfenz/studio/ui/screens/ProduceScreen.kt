@@ -180,7 +180,7 @@ fun ProduceScreen() {
 
         Section("3 · 导出") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (f in listOf("md", "docx", "zip", "json")) {
+                for (f in listOf("md", "docx", "zip", "json", "html", "epub")) {
                     OutlinedButton(enabled = !busy, onClick = { format = f }) {
                         Text((if (format == f) "● " else "") + f)
                     }
@@ -188,7 +188,7 @@ fun ProduceScreen() {
                 Button(enabled = !busy && markdown.isNotBlank(), onClick = { export() }) { Text("选择目录并导出") }
             }
             outDir?.let { KeyValue("输出目录", it) }
-            Notice("PDF 由平台打印生成；核心不产 PDF（当前导出 md/docx/zip/json）。")
+            Notice("PDF 由平台打印生成；HTML/EPUB 为本地导出；核心仍产 md/docx/zip/json。")
         }
 
         error?.let { ErrorCard(it) }

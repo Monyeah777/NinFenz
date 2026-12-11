@@ -68,6 +68,20 @@ class ProductionServiceTest {
     }
 
     @Test
+    fun exportsHtmlAndEpubLocallyWithoutCore() = runBlocking {
+        val bridge = FakeBridge()
+        val service = ProductionService(bridge)
+        val dir = File.createTempFile("nf-export-", "").apply { delete(); mkdirs() }
+        val html = service.export("demo", "# 标题\n\n正文", dir, "html")
+        val epub = service.export("demo", "# 标题\n\n正文", dir, "epub")
+        assertTrue(html.ok)
+        assertTrue(epub.ok)
+        assertTrue(File(dir, "demo.html").isFile)
+        assertTrue(File(dir, "demo.epub").isFile)
+        assertEquals(emptyList<String>(), bridge.calls)
+    }
+
+    @Test
     fun emptyTextFailsBeforeCore() = runBlocking {
         val bridge = FakeBridge()
         val service = ProductionService(bridge)

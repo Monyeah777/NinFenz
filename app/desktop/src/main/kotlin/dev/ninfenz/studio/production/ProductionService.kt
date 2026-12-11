@@ -4,11 +4,14 @@ import dev.ninfenz.studio.core.Core
 import dev.ninfenz.studio.core.CoreBridge
 import dev.ninfenz.studio.core.CoreResponse
 import dev.ninfenz.studio.core.J
+import dev.ninfenz.studio.render.MarkdownRenderer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 /**
  * Windows/macOS 生产链的最小服务：导入 → 草稿 → 快速装配 → 导出。
@@ -47,8 +50,11 @@ class ProductionService(private val bridge: CoreBridge = Core.bridge) {
         outDir: File,
         format: String = "md"
     ): CoreResponse {
+        if (format in setOf("html", "epub")) {
+            return exportLocal(title, markdown, outDir, format)
+        }
         if (format !in setOf("md", "docx", "zip", "json")) {
-            return CoreResponse.failure("NF-E-003", "不支持的导出格式: $format", "用 md/docx/zip/json", 2)
+            return CoreResponse.failure("NF-E-003", "不支持的导出格式: $format", "用 md/docx/zip/json/html/epub", 2)
         }
         return bridge.call("export", buildJsonObject {
             put("format", format)
@@ -56,6 +62,42 @@ class ProductionService(private val bridge: CoreBridge = Core.bridge) {
             put("markdown", markdown)
             put("title", title.ifBlank { "NF Export" })
         })
+    }
+
+    private fun exportLocal(title: String, markdown: String, outDir: File, format: String): CoreResponse {
+        return runCatching {
+            outDir.mkdirs()
+            if (!outDir.isDirectory) return CoreResponse.failure("NF-E-004", "输出目录不可用：" + outDir.absolutePath, "换目录", 2)
+            val base = (title.ifBlank { "NF Export" }).replace(Regex("[^A-Za-z0-9._-]+"), "_").trim('_').ifBlank { "NF_Export" }
+            val file = File(outDir, base + "." + format)
+            when (format) {
+                "html" -> file.writeText(MarkdownRenderer.toHtml(markdown), Charsets.UTF_8)
+                "epub" -> writeEpub(file, title.ifBlank { "NF Export" }, markdown)
+            }
+            CoreResponse.ok(buildJsonObject {
+                put("schema", "nf-local-export/1")
+                put("format", format)
+                put("path", file.absolutePath)
+                put("bytes", file.length())
+            })
+        }.getOrElse { e -> CoreResponse.failure("NF-E-004", "本地导出失败：" + (e.message ?: "unknown"), "检查目录/权限", 2) }
+    }
+
+    private fun writeEpub(file: File, title: String, markdown: String) {
+        val xhtml = MarkdownRenderer.toHtml(markdown)
+            .replace("<!DOCTYPE html>", "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.1//EN\" \"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\">")
+            .replace("<html>", "<html xmlns=\"http://www.w3.org/1999/xhtml\">")
+        ZipOutputStream(file.outputStream().buffered()).use { zip ->
+            val mime = "application/epub+zip".toByteArray(Charsets.US_ASCII)
+            zip.putNextEntry(ZipEntry("mimetype").apply { method = ZipEntry.STORED; size = mime.size.toLong(); compressedSize = mime.size.toLong(); crc = java.util.zip.CRC32().apply { update(mime) }.value })
+            zip.write(mime); zip.closeEntry()
+            zip.putNextEntry(ZipEntry("META-INF/container.xml"))
+            zip.write(("""<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>""").toByteArray(Charsets.UTF_8)); zip.closeEntry()
+            zip.putNextEntry(ZipEntry("OEBPS/content.xhtml"))
+            zip.write(xhtml.toByteArray(Charsets.UTF_8)); zip.closeEntry()
+            zip.putNextEntry(ZipEntry("OEBPS/content.opf"))
+            zip.write(("""<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">nf-studio</dc:identifier><dc:title>""" + MarkdownRenderer.escape(title) + """</dc:title><dc:language>zh</dc:language></metadata><manifest><item id="c" href="content.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c"/></spine></package>""").toByteArray(Charsets.UTF_8)); zip.closeEntry()
+        }
     }
 
     suspend fun seriesPlan(title: String, labels: List<String>, outputPreset: String): CoreResponse =
