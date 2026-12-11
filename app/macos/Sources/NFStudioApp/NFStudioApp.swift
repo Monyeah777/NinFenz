@@ -1153,8 +1153,7 @@ struct ExportView: View {
                     Button("Retry build") { model.build() }
                     Button("Verify all") {
                         let reports = ExportVerifier().verify(outDir: model.outDir, formats: ["md", "docx", "zip", "json"])
-                        model.message = reports.map { $0.exists ? $0.file + ": " + String($0.sha256.prefix(12)) : $0.file + ": 缺失" }.joined(separator: "
-")
+                        model.message = reports.map { $0.exists ? $0.file + ": " + String($0.sha256.prefix(12)) : $0.file + ": 缺失" }.joined(separator: "\n")
                     }
                 }
                 if !preview.isEmpty {
