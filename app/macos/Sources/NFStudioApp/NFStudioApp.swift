@@ -474,6 +474,7 @@ struct ContentView: View {
                     Label("Outline", systemImage: "list.bullet.indent").tag("Outline")
                     Label("Blocks", systemImage: "square.grid.2x2").tag("Blocks")
                     Label("Validation", systemImage: "checkmark.seal").tag("Validation")
+                Label("Security", systemImage: "lock.shield").tag("Security")
                     Label("Commands", systemImage: "command").tag("Commands")
                     Label("Share", systemImage: "square.and.arrow.up").tag("Share")
                     Label("Backup", systemImage: "externaldrive").tag("Backup")
@@ -518,6 +519,7 @@ struct ContentView: View {
             case "Outline": OutlineView()
             case "Blocks": BlocksView()
             case "Validation": ValidationView()
+            case "Security": SecurityView()
             case "Export": ExportView()
             case "Commands": CommandPaletteView()
             case "Share": ShareView()
@@ -1139,6 +1141,25 @@ struct ValidationView: View {
         }
         .padding()
         .navigationTitle("Validation")
+    }
+}
+
+struct SecurityView: View {
+    @State private var text = ""
+    @State private var message = ""
+    private let service = SecurityService()
+    var body: some View {
+        Form {
+            Section("Security") {
+                TextEditor(text: $text).frame(height: 140)
+                HStack {
+                    Button("Scan") { let scan = service.scan(text); message = scan.safe ? "未发现注入特征" : scan.issues.joined(separator: "；") }
+                    Button("Redact") { text = service.redact(text) }
+                    Button("Capabilities") { message = "project-validate=\(service.allow("project-validate")) / export=\(service.allow("export")) / network=\(service.allow("project-validate", networkRequested: true))" }
+                }
+                if !message.isEmpty { Text(message) }
+            }
+        }.padding().navigationTitle("Security")
     }
 }
 
