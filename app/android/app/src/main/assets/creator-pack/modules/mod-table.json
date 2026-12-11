@@ -1,0 +1,1 @@
+{"accepts":{"assets":["dataset","report"],"pipelines":["content-assembly-pipeline","*"]},"constraints":["列数 2–6","首行必须是表头"],"emits":{"blocks":["table"]},"id":"mod-table","kind":"data","schema":"nf-module/1","template":"| 指标 | 值 |\n|---|---|\n| {{SLT-01}} | {{SLT-02}} |\n","title":"数据表","version":"1.0.0"}

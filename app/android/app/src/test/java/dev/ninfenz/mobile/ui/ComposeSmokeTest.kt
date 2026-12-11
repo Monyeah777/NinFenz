@@ -89,7 +89,7 @@ class ComposeSmokeTest {
         var loaded = false
         compose.setContent {
             NfTheme {
-                NewProjectScreen(packs = emptyList(), creating = false, error = null, onBack = {}, onLoadSample = { loaded = true }, onCreate = { _, _ -> })
+                NewProjectScreen(packs = emptyList(), creating = false, error = null, onBack = {}, onLoadSample = { loaded = true }, onCreate = { _, _, _ -> })
             }
         }
         compose.onNodeWithText("还没有可用的 Pack").assertIsDisplayed()

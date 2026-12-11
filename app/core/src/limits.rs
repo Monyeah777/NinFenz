@@ -22,6 +22,7 @@ pub struct Limits {
     pub import_max_headings: u64,
     pub import_max_code_blocks: u64,
     pub import_max_tables: u64,
+    pub run_max_steps: u64,
 }
 
 fn get_u64(v: &Value, path: &[&str]) -> u64 {
@@ -31,7 +32,8 @@ fn get_u64(v: &Value, path: &[&str]) -> u64 {
     }
     // audit: panic-fail-closed —— limits.json 是编译期内嵌的单一真源；缺整数路径属构建期契约破坏，
     // 宁可 fail-closed 暴露，也不静默取默认值。
-    cur.as_u64().unwrap_or_else(|| panic!("limits.json 缺少整数路径 {path:?}"))
+    cur.as_u64()
+        .unwrap_or_else(|| panic!("limits.json 缺少整数路径 {path:?}"))
 }
 
 pub fn limits() -> &'static Limits {
@@ -57,6 +59,7 @@ pub fn limits() -> &'static Limits {
             import_max_headings: get_u64(&v, &["import", "max_headings"]),
             import_max_code_blocks: get_u64(&v, &["import", "max_code_blocks"]),
             import_max_tables: get_u64(&v, &["import", "max_tables"]),
+            run_max_steps: get_u64(&v, &["run", "max_steps"]),
         }
     })
 }

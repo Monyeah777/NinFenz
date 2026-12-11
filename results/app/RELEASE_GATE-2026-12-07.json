@@ -1,0 +1,37 @@
+{
+  "schema": "nf-release-gate/1",
+  "manifest": "results/app/RELEASE_ARTIFACTS-2026-12-07.json",
+  "ok": false,
+  "allow_unsigned": false,
+  "hashes_ok": true,
+  "all_signed": false,
+  "files": [
+    {
+      "kind": "apk",
+      "name": "app-release-unsigned.apk",
+      "exists": true,
+      "size_ok": true,
+      "sha256_ok": true,
+      "signature": "unsigned",
+      "detail": "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF"
+    },
+    {
+      "kind": "aab",
+      "name": "app-release.aab",
+      "exists": true,
+      "size_ok": true,
+      "sha256_ok": true,
+      "signature": "unsigned",
+      "detail": "no manifest.\n\njar is unsigned.\nPicked up JAVA_TOOL_OPTIONS: -Duser.language=en -Duser.country=US"
+    },
+    {
+      "kind": "msi",
+      "name": "NFStudio-0.1.0.msi",
+      "exists": true,
+      "size_ok": true,
+      "sha256_ok": true,
+      "signature": "unsigned",
+      "detail": "STATUS=NotSigned"
+    }
+  ]
+}

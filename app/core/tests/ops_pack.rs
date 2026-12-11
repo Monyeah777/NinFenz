@@ -5,8 +5,8 @@ mod common;
 
 use common::*;
 use nf_app_core::canonical::{canonical_bytes, sha256_hex};
-use nf_app_core::fsutil::{validate_rel_path, walk_files};
 use nf_app_core::fixtures;
+use nf_app_core::fsutil::{validate_rel_path, walk_files};
 use serde_json::{json, Value};
 
 fn tree_of(items: &[Value]) -> String {
@@ -48,7 +48,13 @@ fn pack_hash_items_and_tree() {
 #[test]
 fn pack_hash_excludes_manifest_and_signature() {
     let dir = tmpdir("pack_excl");
-    fixtures::make_pack(&dir, "demo-pack", "1.0.0", &[("a.txt".to_string(), "a".to_string())]).unwrap();
+    fixtures::make_pack(
+        &dir,
+        "demo-pack",
+        "1.0.0",
+        &[("a.txt".to_string(), "a".to_string())],
+    )
+    .unwrap();
     write_file(&dir, "nf-pack.sig", "sig");
     let r = run_ok("pack-hash", &json!({"root": pstr(&dir)}));
     let items = r["items"].as_array().unwrap();
@@ -59,7 +65,13 @@ fn pack_hash_excludes_manifest_and_signature() {
 #[test]
 fn pack_verify_pass() {
     let dir = tmpdir("pack_verify_ok");
-    fixtures::make_pack(&dir, "demo-pack", "1.0.0", &[("a.json".to_string(), "{\"a\":1}".to_string())]).unwrap();
+    fixtures::make_pack(
+        &dir,
+        "demo-pack",
+        "1.0.0",
+        &[("a.json".to_string(), "{\"a\":1}".to_string())],
+    )
+    .unwrap();
     let r = run_ok("pack-verify", &json!({"root": pstr(&dir)}));
     assert_eq!(r["schema"], "nf-validate-report/1");
     assert_eq!(r["verdict"], "pass");
@@ -72,7 +84,13 @@ fn pack_verify_pass() {
 #[test]
 fn pack_verify_tampered_item_fails() {
     let dir = tmpdir("pack_verify_bad");
-    fixtures::make_pack(&dir, "demo-pack", "1.0.0", &[("a.json".to_string(), "{\"a\":1}".to_string())]).unwrap();
+    fixtures::make_pack(
+        &dir,
+        "demo-pack",
+        "1.0.0",
+        &[("a.json".to_string(), "{\"a\":1}".to_string())],
+    )
+    .unwrap();
     write_file(&dir, "a.json", "{\"a\":2}");
     let env = run_err("pack-verify", &json!({"root": pstr(&dir)}), 1, "NF-PCK-002");
     let report = env.result.unwrap();
@@ -90,22 +108,42 @@ fn pack_verify_missing_manifest() {
 #[test]
 fn pack_verify_invalid_manifest_field() {
     let dir = tmpdir("pack_verify_invalid");
-    fixtures::make_pack(&dir, "demo-pack", "1.0.0", &[("a.txt".to_string(), "a".to_string())]).unwrap();
+    fixtures::make_pack(
+        &dir,
+        "demo-pack",
+        "1.0.0",
+        &[("a.txt".to_string(), "a".to_string())],
+    )
+    .unwrap();
     let mut manifest: Value =
         serde_json::from_slice(&std::fs::read(dir.join("nf-pack.json")).unwrap()).unwrap();
     manifest["oops"] = json!(1);
-    std::fs::write(dir.join("nf-pack.json"), canonical_bytes(&manifest).unwrap()).unwrap();
+    std::fs::write(
+        dir.join("nf-pack.json"),
+        canonical_bytes(&manifest).unwrap(),
+    )
+    .unwrap();
     run_err("pack-verify", &json!({"root": pstr(&dir)}), 1, "NF-PCK-001");
 }
 
 #[test]
 fn pack_verify_requires_missing_is_warn_exit0() {
     let dir = tmpdir("pack_requires_warn");
-    fixtures::make_pack(&dir, "demo-pack", "1.0.0", &[("a.txt".to_string(), "a".to_string())]).unwrap();
+    fixtures::make_pack(
+        &dir,
+        "demo-pack",
+        "1.0.0",
+        &[("a.txt".to_string(), "a".to_string())],
+    )
+    .unwrap();
     let mut manifest: Value =
         serde_json::from_slice(&std::fs::read(dir.join("nf-pack.json")).unwrap()).unwrap();
     manifest["requires"] = json!([{"id": "dep-x", "min": "1.0.0"}]);
-    std::fs::write(dir.join("nf-pack.json"), canonical_bytes(&manifest).unwrap()).unwrap();
+    std::fs::write(
+        dir.join("nf-pack.json"),
+        canonical_bytes(&manifest).unwrap(),
+    )
+    .unwrap();
     let env = dispatch("pack-verify", &json!({"root": pstr(&dir)}));
     assert_eq!(env.exit, 0);
     let report = env.result.unwrap();
@@ -121,14 +159,29 @@ fn pack_verify_requires_missing_is_warn_exit0() {
 fn pack_verify_requires_version_out_of_range() {
     let dir = tmpdir("pack_requires_bad");
     let pack_dir = dir.join("pack");
-    fixtures::make_pack(&pack_dir, "demo-pack", "1.0.0", &[("a.txt".to_string(), "a".to_string())]).unwrap();
+    fixtures::make_pack(
+        &pack_dir,
+        "demo-pack",
+        "1.0.0",
+        &[("a.txt".to_string(), "a".to_string())],
+    )
+    .unwrap();
     let mut manifest: Value =
         serde_json::from_slice(&std::fs::read(pack_dir.join("nf-pack.json")).unwrap()).unwrap();
     manifest["requires"] = json!([{"id": "dep-y", "min": "3.0.0"}]);
-    std::fs::write(pack_dir.join("nf-pack.json"), canonical_bytes(&manifest).unwrap()).unwrap();
+    std::fs::write(
+        pack_dir.join("nf-pack.json"),
+        canonical_bytes(&manifest).unwrap(),
+    )
+    .unwrap();
     std::fs::create_dir_all(dir.join("dep-y").join("2.0.0")).unwrap();
     std::fs::write(dir.join("dep-y").join("2.0.0").join("nf-pack.json"), b"{}").unwrap();
-    let env = run_err("pack-verify", &json!({"root": pstr(&pack_dir)}), 1, "NF-PCK-005");
+    let env = run_err(
+        "pack-verify",
+        &json!({"root": pstr(&pack_dir)}),
+        1,
+        "NF-PCK-005",
+    );
     let report = env.result.unwrap();
     assert_eq!(report["verdict"], "fail");
 }
@@ -136,23 +189,10 @@ fn pack_verify_requires_version_out_of_range() {
 #[test]
 fn rel_path_safety_matrix() {
     for bad in [
-        "/abs",
-        "../up",
-        "a/../b",
-        "a//b",
-        "C:/x",
-        "a\\b",
-        "CON",
-        "con.txt",
-        "LPT9",
-        "a\0b",
-        "",
+        "/abs", "../up", "a/../b", "a//b", "C:/x", "a\\b", "CON", "con.txt", "LPT9", "a\0b", "",
         "a/",
     ] {
-        assert!(
-            validate_rel_path(bad).is_err(),
-            "应拒绝不安全路径 {bad:?}"
-        );
+        assert!(validate_rel_path(bad).is_err(), "应拒绝不安全路径 {bad:?}");
     }
     for good in ["a.txt", "protocol/x.json", "a-b_c.zh.md", "深/层/文件.txt"] {
         assert!(validate_rel_path(good).is_ok(), "应接受 {good:?}");

@@ -1,0 +1,8 @@
+{
+  "schema": "nf-asset/1",
+  "id": "a_01",
+  "kind": "text",
+  "name": "x",
+  "digest": "abc",
+  "size": 1
+}

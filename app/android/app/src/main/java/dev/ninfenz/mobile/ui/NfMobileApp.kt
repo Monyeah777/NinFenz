@@ -40,7 +40,15 @@ fun NfMobileApp(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val host = remember { NfShellHost(context, scope, prefs) }
-    val shellState = rememberSaveable(stateSaver = ShellStateSaver) { mutableStateOf(ShellState()) }
+    val shellState = rememberSaveable(stateSaver = ShellStateSaver) {
+        // v3 §7.1：默认 Quick 首屏；其它模式仍从库开始。
+        val start = if (prefs.appMode == dev.ninfenz.mobile.data.AppMode.QUICK) {
+            dev.ninfenz.mobile.ui.shell.TopDestination.QUICK
+        } else {
+            dev.ninfenz.mobile.ui.shell.TopDestination.LIBRARY
+        }
+        mutableStateOf(dev.ninfenz.mobile.ui.shell.ShellState(destination = start))
+    }
     val showCommandsState = rememberSaveable { mutableStateOf(false) }
     host.bind(shellState, showCommandsState)
     host.themeMode = themeMode

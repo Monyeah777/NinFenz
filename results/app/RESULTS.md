@@ -6,6 +6,7 @@
 > 当前基线：`results/app/BASELINE-V2.md`。
 > v2 delta 应用记录：`results/app/DELTA_V2.md`（D21–D24、Free/Pro/CCOS、zero_slice）。
 > 现场复跑：`python app/gates/run_gates.py`（QA0–QA6 + S0–S15）。本件不给「应该绿」，只给「现在能跑出什么」。
+> v2 Agent 内核 × 五级标准收口：`results/app/AGENT_V2_RESULTS.md`（2026-12-05，QA0–QA8；真机/真实模型仍为作者验收项）。
 > 状态：v1（2026-11-15）+ v0.02 增量（2026-11-15）+ v2 delta（2026-11-21）
 
 ## 0. v0.02 增量（2026-11-15，Android 端）

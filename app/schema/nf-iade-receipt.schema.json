@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-iade-receipt.schema.json",
+  "title": "NF IADE 回执（nf-iade-receipt/1）",
+  "description": "操作/资产回执；签名只证明字节未被篡改。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-iade-receipt/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^r_[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "subject_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "subject_digest",
+    "operation",
+    "actor",
+    "created_at",
+    "signature",
+    "payload_digest"
+  ]
+}

@@ -1,0 +1,25 @@
+<Page
+    x:Class="NFStudio.App.Pages.MigrationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Migration" Style="{StaticResource TitleTextBlockStyle}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <ComboBox x:Name="FromBox" Header="from" SelectedIndex="0">
+                <ComboBoxItem Content="nf-draft/1" />
+                <ComboBoxItem Content="nf-doc/1" />
+            </ComboBox>
+            <ComboBox x:Name="ToBox" Header="to" SelectedIndex="1">
+                <ComboBoxItem Content="nf-draft/1" />
+                <ComboBoxItem Content="nf-doc/1" />
+                <ComboBoxItem Content="nf-sdir/1" />
+            </ComboBox>
+            <Button Content="Plan" Click="OnPlan" />
+        </StackPanel>
+        <TextBox x:Name="DocBox" Header="文档 JSON 路径" />
+        <CheckBox x:Name="ConfirmBox" Content="确认不可逆迁移" />
+        <Button Content="Apply" Click="OnApply" />
+        <TextBox x:Name="PlanBox" Header="计划/结果" AcceptsReturn="True" Height="240" TextWrapping="Wrap" IsReadOnly="True" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

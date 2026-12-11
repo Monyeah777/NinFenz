@@ -1,0 +1,3 @@
+type: feat
+note: AI 对话界面（**独立 online 变体**，主线离线包仍无 INTERNET）：新 build type `online`（release 底 + debug 签名 + 不混淆 + versionName 后缀 `-online`，见 `src/online/AndroidManifest.xml` 只在该变体加 INTERNET/网络策略）。功能：设置 →「AI 接入」填端点/模型/密钥（存本机私有 prefs）、「测试连接」发探针、对话页收发消息；端点归一化接受 `https://h`、`/v1`、完整 `/v1/chat/completions` 三种写法；仅对 127.0.0.1/localhost 放开明文 HTTP，其它主机强制 HTTPS。真机联调（adb reverse + 本机假服务）验证：请求带 `Authorization: Bearer k-1`、model/messages 正确、回复上屏。真机抓到并修掉两个 bug：①`NetworkOnMainThreadException`（同步发请求）→ 改 `suspend` + `Dispatchers.IO`；②全屏层放在 Column 里会被排到可视区外（看不见也点不到）→ 改 Box 叠加。判据：AiClient 7 条（URL 归一化/请求体/无密钥不加头/未配置不发请求/401 映射/垃圾响应/传输异常）+ AiConfigStore 4 条（往返/空端点未配置/温度夹取/清空）；Android debug 826 用例 0 失败
+surface: app/android

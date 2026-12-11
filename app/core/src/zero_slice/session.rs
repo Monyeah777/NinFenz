@@ -39,7 +39,12 @@ impl Default for Stage {
 
 impl Session {
     pub fn new() -> Self {
-        Self { stage: Stage::Empty, document: None, report: None, undo: Vec::new() }
+        Self {
+            stage: Stage::Empty,
+            document: None,
+            report: None,
+            undo: Vec::new(),
+        }
     }
 
     pub fn stage(&self) -> Stage {
@@ -103,7 +108,9 @@ impl Session {
     }
 
     pub fn undo(&mut self) -> bool {
-        let Some(previous) = self.undo.pop() else { return false; };
+        let Some(previous) = self.undo.pop() else {
+            return false;
+        };
         self.stage = previous.stage;
         self.document = previous.document;
         self.report = previous.report;
@@ -126,10 +133,20 @@ impl DraftStore {
         use sha2::{Digest, Sha256};
         let mut hasher = Sha256::new();
         hasher.update(source_id.as_bytes());
-        hasher.finalize().iter().take(8).map(|b| format!("{b:02x}")).collect()
+        hasher
+            .finalize()
+            .iter()
+            .take(8)
+            .map(|b| format!("{b:02x}"))
+            .collect()
     }
 
-    pub fn save(&self, source_id: &str, doc: &Document, report: &Report) -> Result<String, crate::error::CoreError> {
+    pub fn save(
+        &self,
+        source_id: &str,
+        doc: &Document,
+        report: &Report,
+    ) -> Result<String, crate::error::CoreError> {
         let id = Self::id_for(source_id);
         std::fs::create_dir_all(&self.root)
             .map_err(|e| crate::fsutil::io_error("draft dir", &self.root, e))?;
@@ -154,8 +171,17 @@ impl DraftStore {
     }
 
     pub fn list(&self) -> Vec<String> {
-        let mut ids: Vec<String> = std::fs::read_dir(&self.root).ok().into_iter().flatten().flatten()
-            .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".json").map(|s| s.to_string()))
+        let mut ids: Vec<String> = std::fs::read_dir(&self.root)
+            .ok()
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                e.file_name()
+                    .to_string_lossy()
+                    .strip_suffix(".json")
+                    .map(|s| s.to_string())
+            })
             .collect();
         ids.sort();
         ids

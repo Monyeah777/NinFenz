@@ -21,6 +21,27 @@ def valid_docs() -> dict[str, list[dict]]:
         "compat": {"min_app_version": "1.0.0", "schema_version": 1},
         "x-created_at": "2026-11-15T00:00:00Z",
     }
+    module = {
+        "schema": "nf-module/1",
+        "id": "mod-brief",
+        "version": "1.0.0",
+        "title": "简报体",
+        "kind": "section",
+        "accepts": {"pipelines": ["*"], "assets": ["report"]},
+        "emits": {"blocks": ["section", "paragraph"]},
+        "template": "# {{SLT-01}}\n\n{{SLT-02}}\n",
+    }
+    module_full = {
+        "schema": "nf-module/1",
+        "id": "mod-data-table",
+        "version": "2.1.0",
+        "title": "数据表",
+        "kind": "data",
+        "accepts": {"pipelines": ["P00", "P123"], "assets": ["dataset", "report"]},
+        "emits": {"blocks": ["table", "paragraph"]},
+        "template": "| 指标 | 值 |\n|---|---|\n| {{SLT-01}} | {{SLT-02}} |\n",
+        "constraints": ["列数 2–6", "首行必须为表头"],
+    }
     import_doc = {
         "schema": "nf-import/1",
         "source": {"kind": "file", "name": "clip.md", "mime": "text/markdown", "size": 42, "sha256": d("c")},
@@ -325,8 +346,94 @@ def valid_docs() -> dict[str, list[dict]]:
         "tree": d("64"),
         "files": [{"path": "docs/a.md", "sha256": d("65")}],
     }
+    run_state = {
+        "schema": "nf-run/1",
+        "run_id": d("71")[:16],
+        "plan_digest": d("71"),
+        "pipeline": {"id": "demo", "version": "2.0.0", "digest": d("72")},
+        "mode": "all",
+        "status": "stopped",
+        "steps": [
+            {
+                "id": "S01",
+                "node": "N02",
+                "executor": "module",
+                "status": "done",
+                "inputs_digest": d("73"),
+                "artifact": "S01/artifact.json",
+                "artifact_digest": d("74"),
+            },
+            {
+                "id": "S02",
+                "node": "N03",
+                "executor": "operation",
+                "status": "pending",
+                "inputs_digest": d("75"),
+                "artifact": None,
+                "artifact_digest": None,
+            },
+        ],
+        "next": "S02",
+        "gate": None,
+        "stale": [],
+    }
+    run_state_gate = {
+        "schema": "nf-run/1",
+        "run_id": d("76")[:16],
+        "plan_digest": d("76"),
+        "pipeline": {"id": "demo-gate", "version": "2.0.0", "digest": d("77")},
+        "mode": "until",
+        "status": "awaiting_gate",
+        "steps": [
+            {
+                "id": "S01",
+                "node": "N02",
+                "executor": "module",
+                "status": "done",
+                "inputs_digest": d("78"),
+                "artifact": "S01/artifact.json",
+                "artifact_digest": d("79"),
+            },
+            {
+                "id": "S02",
+                "node": "N03",
+                "executor": "gate",
+                "status": "pending",
+                "inputs_digest": d("80"),
+                "artifact": None,
+                "artifact_digest": None,
+            },
+        ],
+        "next": "S02",
+        "gate": {"step": "S02", "prompt": "确认提示词可用？", "block_on": "always"},
+        "stale": [],
+    }
+    prompt_pack = {
+        "schema": "nf-prompt-pack/1",
+        "spec_digest": d("70"),
+        "style": "冷峻克制",
+        "lang": "zh",
+        "tasks": [
+            {
+                "id": "T01",
+                "section_id": "SEC-01",
+                "slot_id": "SLT-01",
+                "title": "主题句",
+                "kind": "text",
+                "prompt": "你是 NF 离线内容 harness 的内容执行者；只输出本节正文 Markdown。",
+                "max_chars": 200,
+                "max_tokens": 100,
+                "acceptance": [
+                    {"id": "A-01", "description": "开篇必须有主题句", "severity": "error"}
+                ],
+                "skipped": False,
+            }
+        ],
+        "bundle_markdown": "## T01 · 主题句\n\n你是 NF 离线内容 harness 的内容执行者；只输出本节正文 Markdown。",
+    }
     return {
         "nf-pack": [pack],
+        "nf-module": [module, module_full],
         "nf-import": [import_doc],
         "nf-protocol-pack": [protocol],
         "nf-pipeline-graph": [graph],
@@ -342,4 +449,6 @@ def valid_docs() -> dict[str, list[dict]]:
         "nf-assemble-result": [assemble_meta],
         "nf-export-manifest": [export_manifest],
         "nf-backup": [backup],
+        "nf-prompt-pack": [prompt_pack],
+        "nf-run-state": [run_state, run_state_gate],
     }

@@ -8,6 +8,8 @@ import org.w3c.dom.Element
 
 /** EPUB 结构自检：mimetype/container/OPF/nav/章节引用与 XHTML 可解析性。 */
 object EpubValidator {
+    private const val MAX_XML_BYTES = 8 * 1024 * 1024
+
     data class Result(val ok: Boolean, val message: String, val issues: List<String>)
 
     fun inspect(file: File): Result {
@@ -105,11 +107,32 @@ object EpubValidator {
         }
     }
 
+    /** 单个 XML 条目上限：EPUB 的 opf/ncx 正常只有几十 KB，给到 8MB 已经极宽。 */
+    private fun readLimited(input: java.io.InputStream, max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        var read = 0
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            read += n
+            require(read <= max) { "EPUB 条目过大" }
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
     private fun parse(zip: ZipFile, entry: ZipEntry) = try {
         val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        // EPUB 是不可信文件：禁外部实体、禁实体展开（挡十亿笑声那类膨胀）、限条目大小。
+        // 注意不能禁 DOCTYPE：自家导出的 XHTML 带 `<!DOCTYPE html>`，禁了会把合法产物判死。
         runCatching { factory.setFeature("http://xml.org/sax/features/external-general-entities", false) }
         runCatching { factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false) }
-        factory.newDocumentBuilder().parse(zip.getInputStream(entry))
+        runCatching { factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false) }
+        runCatching { factory.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, true) }
+        runCatching { factory.isExpandEntityReferences = false }
+        val bytes = zip.getInputStream(entry).use { readLimited(it, MAX_XML_BYTES) }
+        factory.newDocumentBuilder().parse(java.io.ByteArrayInputStream(bytes))
     } catch (t: Throwable) {
         null
     }

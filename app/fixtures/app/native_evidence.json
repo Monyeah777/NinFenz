@@ -1,0 +1,297 @@
+{
+  "schema": "nf-native-evidence/1",
+  "android": {},
+  "windows": {
+    "A1": [
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+      "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
+      "app/windows/tests/NFStudio.UiSmoke/Program.cs"
+    ],
+    "A2": [
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+      "app/windows/tests/NFStudio.UiSmoke/Program.cs"
+    ],
+    "A4": [
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+    ],
+    "B1": [
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+      "app/windows/tests/NFStudio.UiSmoke/Program.cs"
+    ],
+    "C7": [
+      "app/windows/src/NFStudio.App.Core/ProductionService.cs",
+      "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+      "app/windows/tests/NFStudio.UiSmoke/Program.cs"
+    ],
+    "C10": [
+      "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml",
+      "app/windows/src/NFStudio.App/BuildInfo.cs"
+    ],
+    "C5": [
+      "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+      "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
+      "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
+    ],
+    "C3": [
+      "app/windows/src/NFStudio.App.Core/PackStore.cs",
+      "app/windows/src/NFStudio.App/Pages/PackPage.xaml",
+      "app/windows/src/NFStudio.App.Core/PackInstaller.cs"
+    ],
+    "B5": [
+      "app/windows/src/NFStudio.App.Core/BatchService.cs",
+      "app/windows/src/NFStudio.App/Pages/BatchPage.xaml"
+    ],
+    "D1": [
+      "app/windows/src/NFStudio.App.Core/CcosService.cs",
+      "app/windows/src/NFStudio.App/Pages/CcosPage.xaml"
+    ],
+    "C4": [
+      "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml"
+    ],
+    "B7": [
+      "app/windows/src/NFStudio.App.Core/ProjectValidator.cs",
+      "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml"
+    ],
+    "C9": [
+      "app/windows/src/NFStudio.App.Core/BackupService.cs",
+      "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
+    ],
+    "C1": [
+      "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml",
+      "app/windows/src/NFStudio.App.Core/ProjectStore.cs"
+    ],
+    "A3": [
+      "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml"
+    ],
+    "C8": [
+      "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml"
+    ],
+    "D2": [
+      "app/windows/src/NFStudio.App.Core/SearchService.cs",
+      "app/windows/src/NFStudio.App/Pages/SearchPage.xaml"
+    ],
+    "A9": [
+      "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+      "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
+    ],
+    "C6": [
+      "app/windows/src/NFStudio.App/Pages/SharePage.xaml"
+    ],
+    "B9": [
+      "app/windows/src/NFStudio.App/Pages/BoardPage.xaml"
+    ],
+    "D4": [
+      "app/windows/src/NFStudio.App.Core/BackupService.cs",
+      "app/windows/src/NFStudio.App/Pages/BackupPage.xaml"
+    ],
+    "D6": [
+      "app/windows/src/NFStudio.App.Core/IadeReceiptService.cs",
+      "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
+    ],
+    "A12": [
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml"
+    ],
+    "D5": [
+      "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
+      "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
+      "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
+    ],
+    "B10": [
+      "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+      "app/windows/src/NFStudio.App.Core/ProductionWorkbench.cs"
+    ],
+    "A6": [
+      "app/windows/src/NFStudio.App.Core/AssetStore.cs",
+      "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
+    ],
+    "D3": [
+      "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml"
+    ],
+    "A7": [
+      "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+      "app/windows/src/NFStudio.App/Pages/StylePage.xaml"
+    ],
+    "B4": [
+      "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
+    ],
+    "B2": [
+      "app/windows/src/NFStudio.App.Core/ProjectStore.cs",
+      "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml"
+    ],
+    "C2": [
+      "app/windows/src/NFStudio.App.Core/StyleSettings.cs",
+      "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml"
+    ],
+    "A11": [
+      "app/windows/src/NFStudio.App.Core/BlockStore.cs",
+      "app/windows/src/NFStudio.App/Pages/BlocksPage.xaml"
+    ],
+    "A8": [
+      "app/windows/src/NFStudio.App.Core/RecipeStore.cs",
+      "app/windows/src/NFStudio.App/Pages/RecipePage.xaml"
+    ],
+    "B6": [
+      "app/windows/src/NFStudio.App.Core/MergeService.cs",
+      "app/windows/src/NFStudio.App/Pages/MergePage.xaml"
+    ],
+    "B3": [
+      "app/windows/src/NFStudio.App.Core/IncrementalService.cs",
+      "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml"
+    ],
+    "A5": [
+      "app/windows/src/NFStudio.App.Core/AiProvider.cs",
+      "app/windows/src/NFStudio.App/Pages/AiPage.xaml"
+    ],
+    "A10": [
+      "app/windows/src/NFStudio.App.Core/TranslationService.cs",
+      "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
+    ],
+    "B8": [
+      "app/windows/src/NFStudio.App.Core/AiRouter.cs"
+    ]
+  },
+  "macos": {
+    "A1": [
+      "app/macos/Sources/NFStudioCore/ProductionService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A2": [
+      "app/macos/Sources/NFStudioCore/ProductionService.swift",
+      "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
+    ],
+    "A4": [
+      "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
+    ],
+    "B1": [
+      "app/macos/Sources/NFStudioCore/ProductionService.swift",
+      "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
+    ],
+    "C7": [
+      "app/macos/Sources/NFStudioCore/ProductionService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C10": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+      "app/macos/Sources/NFStudioCore/Generated/Version.swift"
+    ],
+    "C5": [
+      "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+      "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D1": [
+      "app/macos/Sources/NFStudioCore/ProjectEditor.swift",
+      "app/macos/Sources/NFStudioCore/CcosService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C3": [
+      "app/macos/Sources/NFStudioCore/PackStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B5": [
+      "app/macos/Sources/NFStudioCore/BatchService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C4": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B7": [
+      "app/macos/Sources/NFStudioCore/ProjectValidator.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C9": [
+      "app/macos/Sources/NFStudioCore/BackupService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C1": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+      "app/macos/Sources/NFStudioCore/ProjectStore.swift"
+    ],
+    "C8": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A3": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D2": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A9": [
+      "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C6": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B9": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D4": [
+      "app/macos/Sources/NFStudioCore/BackupService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D6": [
+      "app/macos/Sources/NFStudioCore/IadeReceipt.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A12": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D5": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B10": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+      "app/macos/Sources/NFStudioCore/ProductionWorkbench.swift"
+    ],
+    "A6": [
+      "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "D3": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A7": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B4": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B2": [
+      "app/macos/Sources/NFStudioCore/ProjectStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "C2": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A11": [
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A8": [
+      "app/macos/Sources/NFStudioCore/RecipeStore.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B6": [
+      "app/macos/Sources/NFStudioCore/MergeService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B3": [
+      "app/macos/Sources/NFStudioCore/IncrementalService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A5": [
+      "app/macos/Sources/NFStudioCore/AiProvider.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "A10": [
+      "app/macos/Sources/NFStudioCore/TranslationService.swift",
+      "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+    ],
+    "B8": [
+      "app/macos/Sources/NFStudioCore/AiRouter.swift",
+      "app/macos/Tests/NFStudioCoreTests/AiRouterTests.swift"
+    ]
+  }
+}

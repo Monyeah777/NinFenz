@@ -1,0 +1,25 @@
+{
+  "schema": "nf-suggestion/1",
+  "id": "s_empty-target",
+  "kind": "rewrite",
+  "target": {
+    "draft_id": "d_demo-draft",
+    "block_ids": []
+  },
+  "patch": {
+    "op": "replace",
+    "block_id": "b_02",
+    "block": {
+      "id": "b_02",
+      "type": "paragraph",
+      "text": "改写后的正文。",
+      "slot_ref": "SLT-01"
+    }
+  },
+  "rationale": "更短、更直接",
+  "confidence": 82,
+  "source": {
+    "model": "demo",
+    "prompt_id": "rewrite-v1"
+  }
+}

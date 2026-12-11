@@ -1,0 +1,13 @@
+{
+  "schema": "nf-search/1",
+  "query": "a",
+  "hits": [
+    {
+      "id": "d_01",
+      "score": 0,
+      "snippet": "x"
+    }
+  ],
+  "total": 1,
+  "truncated": false
+}

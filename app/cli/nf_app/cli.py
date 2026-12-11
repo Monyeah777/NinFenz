@@ -13,7 +13,24 @@ import sys
 
 from . import __version__
 from .canonical import canonical_text
-from .commands import author_cmd, ccos_cmd, flow_cmd, import_cmd, pack_cmd, project_cmd, selftest_cmd, share_cmd
+from .commands import (
+    author_cmd,
+    cap_cmd,
+    agent_cmd,
+    ccos_cmd,
+    dev_cmd,
+    draft_cmd,
+    edit_cmd,
+    flow_cmd,
+    import_cmd,
+    meta_cmd,
+    pack_cmd,
+    project_cmd,
+    quick_cmd,
+    selftest_cmd,
+    share_cmd,
+    sync_cmd,
+)
 from .commands.common import STATE_ORDER, json_pretty
 from .errors import AppError, ok_envelope
 from .io_utils import configure_stdio
@@ -175,7 +192,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--overlay", help="nf-overlay/1")
     p.add_argument("--decisions", help="冲突裁决 JSON：{CFL-01: keep_mine|take_new|defer}")
     p.add_argument("--backup", help="应用前快照到该目录（本地备份指针）")
-    p = leaf(pack_sub, "rollback", "从本地备份回滚（摘要不符 → NF-PCK-007 exit 2）", pack_cmd.cmd_pack_rollback)
+    p = leaf(pack_sub, "rollback", "从本地备份回滚（摘要不符 → NF-PCK-010 exit 2）", pack_cmd.cmd_pack_rollback)
     p.add_argument("--backup", required=True, help="备份目录（含 nf-backup.json）")
     p.add_argument("--target", required=True, help="回滚目标目录（必须与备份记录一致）")
 
@@ -207,6 +224,314 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--project")
     p.add_argument("--task", help="给定时校验 task_digest 回钉")
     p.add_argument("--force", action="store_true", help="已审过再改判")
+
+    # ---------------------------------------------------------------- sync
+    sync = sub.add_parser("sync", help="同步包：status/export/import/merge/resolve（v1 显式包，无云）")
+    _add_json_flag(sync)
+    sync_sub = sync.add_subparsers(dest="sync_cmd", required=True, parser_class=NfParser)
+    p = leaf(sync_sub, "status", "比较 sync-state 与当前对象", sync_cmd.cmd_sync_status)
+    p.add_argument("--state", required=True, help="nf-sync-state/1")
+    p.add_argument("--objects", required=True, help="对象数组 JSON（或含 objects 的对象）")
+    p.add_argument("--out")
+    p = leaf(sync_sub, "export", "生成同步包目录或 zip", sync_cmd.cmd_sync_export)
+    p.add_argument("--input", required=True, help="sync-export 请求 JSON（project_id/device_id/created_at/objects/state?）")
+    p.add_argument("--out", required=True, help="输出目录；--zip 时为 .zip 路径（不得已存在）")
+    p.add_argument("--zip", action="store_true")
+    p = leaf(sync_sub, "import", "校验同步包（目录或 zip），输出 bundle", sync_cmd.cmd_sync_import)
+    p.add_argument("bundle", help="同步包目录或 zip")
+    p.add_argument("--out")
+    p = leaf(sync_sub, "merge", "三路合并（base/local/remote）", sync_cmd.cmd_sync_merge)
+    p.add_argument("--project-id", required=True)
+    p.add_argument("--base", required=True)
+    p.add_argument("--local", required=True)
+    p.add_argument("--remote", required=True)
+    p.add_argument("--out")
+    p = leaf(sync_sub, "resolve", "应用冲突选择（local/remote/merge）", sync_cmd.cmd_sync_resolve)
+    p.add_argument("--project-id", required=True)
+    p.add_argument("--base", required=True)
+    p.add_argument("--local", required=True)
+    p.add_argument("--remote", required=True)
+    p.add_argument("--choose", action="append", default=[], help="kind:id=local|remote|merge，可重复")
+    p.add_argument("--out")
+
+    # ---------------------------------------------------------------- cap
+    cap = sub.add_parser("cap", help="能力注册表与会话授权判定（D3）；不含隐式默认授权")
+    _add_json_flag(cap)
+    cap_sub = cap.add_subparsers(dest="cap_cmd", required=True, parser_class=NfParser)
+    leaf(cap_sub, "list", "列出注册表（op → 能力）与版本/摘要", cap_cmd.cmd_list)
+    p = leaf(cap_sub, "check", "判定一个会话能否使用某能力（未授权 exit 1）", cap_cmd.cmd_check)
+    p.add_argument("--grant", required=True, help="nf-capability-grant/1 文件")
+    p.add_argument("--capability", required=True, help="能力名（cap list 里列出的）")
+
+    # ---------------------------------------------------------------- edit
+    edit = sub.add_parser("edit", help="块级编辑：追加日志 / 重放（nf-edit/1，链与 basis 由核心校验）")
+    _add_json_flag(edit)
+    edit_sub = edit.add_subparsers(dest="edit_cmd", required=True, parser_class=NfParser)
+    p = leaf(edit_sub, "append", "追加一条编辑到 JSONL 日志（seq/prev 由核心校验）", edit_cmd.cmd_append)
+    p.add_argument("--log", required=True, help="日志路径（JSONL，不存在则新建）")
+    p.add_argument("--edit", required=True, help="一条 nf-edit/1 的 JSON 文件")
+    p = leaf(edit_sub, "replay", "按日志重放到文档（缺省写回 --doc）", edit_cmd.cmd_replay)
+    p.add_argument("--doc", required=True, help="nf-sdir/1 文档")
+    p.add_argument("--log", required=True, help="日志路径（JSONL）")
+    p.add_argument("--out", help="重放结果落点（缺省覆盖 --doc）")
+    p.add_argument("--dry-run", action="store_true", help="只验不写：确认日志能重放，不改文档")
+
+    # ---------------------------------------------------------------- draft
+    draft = sub.add_parser("draft", help="草稿：创建/块操作/索引重建（正文投影，不改 Spec 结构）")
+    _add_json_flag(draft)
+    draft_sub = draft.add_subparsers(dest="draft_cmd", required=True, parser_class=NfParser)
+    p = leaf(draft_sub, "create", "从 text/blocks 创建 nf-draft/1（不写盘）", draft_cmd.cmd_create)
+    p.add_argument("--title")
+    p.add_argument("--project", help="project_id（可选；Quick 信封）")
+    p.add_argument("--lang", default="zh")
+    p.add_argument("--text", help="正文文本（Markdown）")
+    p.add_argument("--file", help="从文件读正文；- 表示 stdin")
+    p.add_argument("--blocks", help="显式块 JSON 数组（与 --text/--file 二选一）")
+    p.add_argument("--out", help="把 nf-draft/1 写到文件（缺省只输出）")
+    p = leaf(draft_sub, "block", "块操作：insert/update/delete/move", draft_cmd.cmd_block)
+    p.add_argument("--draft", required=True, help="nf-draft/1 文件")
+    p.add_argument("--op", required=True, choices=["insert", "update", "delete", "move"])
+    p.add_argument("--block", help="块 JSON（insert/update）")
+    p.add_argument("--block-id", help="目标块 id（update/delete/move）")
+    p.add_argument("--index", type=int, help="insert/move 的目标下标")
+    p.add_argument("--out", help="结果落点（缺省只输出）")
+    p = leaf(draft_sub, "assemble", "Quick 闭环：draft → spec 投影 → plan → assemble", draft_cmd.cmd_assemble)
+    p.add_argument("--draft", required=True, help="nf-draft/1 文件")
+    p.add_argument("--out", help="Markdown 输出文件（缺省只输出 JSON）")
+    p = leaf(draft_sub, "spec", "草稿 → nf-md-spec/1（按标题分节、按块建槽）", draft_cmd.cmd_spec)
+    p.add_argument("--draft", required=True, help="nf-draft/1 文件")
+    p.add_argument("--out", help="spec 输出文件（缺省只输出）")
+    p = leaf(draft_sub, "index", "重建 drafts/index.json（可重建；不改 project）", draft_cmd.cmd_index)
+    p.add_argument("--root", required=True, help="数据目录（包含 drafts/）")
+
+    # ---------------------------------------------------------------- agent
+    agent = sub.add_parser("agent", help="Agent 白箱计划：检查 schema/权限，不执行工具")
+    _add_json_flag(agent)
+    agent_sub = agent.add_subparsers(dest="agent_cmd", required=True, parser_class=NfParser)
+    p = leaf(agent_sub, "check", "检查 nf-agent-plan/1 的逐步决策", agent_cmd.cmd_check)
+    p.add_argument("--plan", required=True, help="nf-agent-plan/1 文件")
+    p.add_argument("--edition", choices=["daily", "pro"], default="daily")
+    p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
+    p.add_argument("--policy", help="nf-policy/1（只能收紧）")
+    p.add_argument("--meta-root", help="已安装自定义工具的 registry 根（默认 ~/.ninfenz/meta）")
+    p = leaf(agent_sub, "run", "执行 allow 步骤；ask 停等批准；deny 拒绝", agent_cmd.cmd_run)
+    p.add_argument("--plan", required=True, help="nf-agent-plan/1 文件")
+    p.add_argument("--edition", choices=["daily", "pro"], default="daily")
+    p.add_argument("--approve", help="已批准的步骤 id，逗号分隔（R2–R4）")
+    p.add_argument("--dry-run", action="store_true", help="只判定，不调用 op")
+    p.add_argument("--policy", help="nf-policy/1（只能收紧）")
+    p.add_argument("--max-steps", type=int, help="本次最多执行几步（默认取计划预算，硬上限 50）")
+    p.add_argument("--stop-after", type=int, help="执行若干步后暂停（断点续跑用）")
+    p.add_argument("--resume-from", type=int, default=0, help="从第 N 步继续（0 基）")
+    p.add_argument("--meta-root", help="已安装自定义工具的 registry 根（默认 ~/.ninfenz/meta）")
+
+    # ---------------------------------------------------------------- meta (v5)
+    meta = sub.add_parser("meta", help="v5 元能力：定义/编译/预览/安装/回滚/运行（离线；数据不是代码）")
+    _add_json_flag(meta)
+    meta_sub = meta.add_subparsers(dest="meta_cmd", required=True, parser_class=NfParser)
+
+    def add_root(p):
+        p.add_argument("--root", help="registry 根目录（默认 NF_META_ROOT 或 ~/.ninfenz/meta）")
+        return p
+
+    p = add_root(leaf(meta_sub, "validate", "校验并编译一个元对象", meta_cmd.cmd_validate))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--spec", required=True)
+
+    p = add_root(leaf(meta_sub, "compile", "编译并输出 nf-meta-compiled/1", meta_cmd.cmd_compile))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--spec", required=True)
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "preview", "编译并输出预览", meta_cmd.cmd_preview))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--spec", required=True)
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "install", "编译并安装到本地 registry（版本化）", meta_cmd.cmd_install))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--spec", required=True)
+
+    p = add_root(leaf(meta_sub, "list", "列出 registry 对象/版本/active", meta_cmd.cmd_list))
+    p.add_argument("--kind", choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+
+    p = add_root(leaf(meta_sub, "show", "查看一个已安装对象", meta_cmd.cmd_show))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--id", required=True)
+    p.add_argument("--version")
+
+    p = add_root(leaf(meta_sub, "rollback", "回滚到上一个/指定版本", meta_cmd.cmd_rollback))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--id", required=True)
+    p.add_argument("--to")
+
+    p = add_root(leaf(meta_sub, "remove", "删除一个版本（active 自动回退）", meta_cmd.cmd_remove))
+    p.add_argument("--kind", required=True, choices=["block", "transform", "recipe", "tool", "layout", "policy", "eval", "skill", "outline"])
+    p.add_argument("--id", required=True)
+    p.add_argument("--version")
+
+    p = add_root(leaf(meta_sub, "verify", "复核 registry 内 spec/compiled digest", meta_cmd.cmd_verify))
+    p = add_root(leaf(meta_sub, "rebuild", "从 objects/ 重建 index", meta_cmd.cmd_rebuild))
+
+    p = add_root(leaf(meta_sub, "pack", "导出 nf-meta-pack/1", meta_cmd.cmd_pack))
+    p.add_argument("--id", required=True)
+    p.add_argument("--version", default="1.0.0")
+    p.add_argument("--only", action="append", help="只打包指定 id 或 kind/id（可多次）")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "import", "导入 nf-meta-pack/1（逐项验 digest）", meta_cmd.cmd_import))
+    p.add_argument("--pack", required=True)
+    p.add_argument("--no-activate", action="store_true")
+
+    p = add_root(leaf(meta_sub, "block-render", "渲染一个块实例（md/html/docx 模板）", meta_cmd.cmd_block_render))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--values", help="JSON object")
+    p.add_argument("--values-file")
+    p.add_argument("--blocks", action="store_true", help="输出展开后的内置块")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "block-expand", "把草稿里的自定义块展开成内置块", meta_cmd.cmd_block_expand))
+    p.add_argument("--draft", required=True)
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "transform-apply", "生成 suggestion；--apply 走 core suggestion-apply", meta_cmd.cmd_transform_apply))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--draft", required=True)
+    p.add_argument("--block", required=True)
+    p.add_argument("--apply", action="store_true")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "recipe-preview", "编译配方为 plan 并给 digest/步骤", meta_cmd.cmd_recipe_preview))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--graph", required=True)
+    p.add_argument("--artifact", help="可选 spec 产物")
+    p.add_argument("--plan", action="store_true", help="附带完整 plan")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "recipe-ab", "同一 graph/spec 下两版配方 A/B", meta_cmd.cmd_recipe_ab))
+    p.add_argument("--a", required=True)
+    p.add_argument("--b", required=True)
+    p.add_argument("--graph", required=True)
+    p.add_argument("--artifact")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "outline-solve", "按大纲语法生成候选/评分；--apply N 应用候选", meta_cmd.cmd_outline_solve))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--draft", required=True)
+    p.add_argument("--max-candidates", type=int, default=3)
+    p.add_argument("--apply", type=int, help="应用第 N 个候选（1 基）")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "layout-render", "同一布局树 → html/print 输入", meta_cmd.cmd_layout_render))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--draft", required=True)
+    p.add_argument("--format", choices=["tree", "html", "print"], default="tree")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "eval-run", "按 nf-eval/1 跑离线指标；可对比基线", meta_cmd.cmd_eval_run))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--target", help="transform spec（任务 input → 变换输出）")
+    p.add_argument("--outputs", help="task_id→文本 JSON")
+    p.add_argument("--baseline", help="nf-eval-result/1")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "policy-check", "在基础决策上应用 nf-policy/1（只收紧）", meta_cmd.cmd_policy_check))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--tool", required=True)
+    p.add_argument("--ops", help="逗号分隔")
+    p.add_argument("--scopes", help="逗号分隔")
+    p.add_argument("--risk", default="R0", choices=["R0", "R1", "R2", "R3", "R4"])
+    p.add_argument("--base", default="allow", choices=["allow", "ask", "deny"])
+    p.add_argument("--log", help="追加一行 JSON 日志")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "skill-check", "按 skill.output_schema 校验输出", meta_cmd.cmd_skill_check))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--output", help="JSON object")
+    p.add_argument("--output-file")
+
+    p = add_root(leaf(meta_sub, "tool-dry-run", "逐 op 判定 allow/ask/deny，不执行", meta_cmd.cmd_tool_dry_run))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--input")
+    p.add_argument("--input-file")
+    p.add_argument("--approve", action="store_true")
+    p.add_argument("--out")
+
+    p = add_root(leaf(meta_sub, "tool-run", "执行 nf-tool-spec（逐 op；R2+ 需 --approve）", meta_cmd.cmd_tool_run))
+    p.add_argument("--spec", required=True)
+    p.add_argument("--input")
+    p.add_argument("--input-file")
+    p.add_argument("--approve", action="store_true")
+    p.add_argument("--out")
+
+    # ---------------------------------------------------------------- dev (Pro)
+    dev = sub.add_parser("dev", help="Pro 开发者面：Op Explorer / run_op（Daily 不显示）")
+    _add_json_flag(dev)
+    dev_sub = dev.add_subparsers(dest="dev_cmd", required=True, parser_class=NfParser)
+    p = leaf(dev_sub, "ops", "列出全部 op（可按 side_effect/名称过滤）", dev_cmd.cmd_ops)
+    p.add_argument("--side-effect", choices=["none", "fs_write", "unknown"])
+    p.add_argument("--grep", help="op 名包含")
+    p = leaf(dev_sub, "run", "执行一个 op（R3/R4 需 --approve）", dev_cmd.cmd_run)
+    p.add_argument("--op", required=True)
+    p.add_argument("--input", help="请求 JSON 字符串")
+    p.add_argument("--input-file", help="请求 JSON 文件")
+    p.add_argument("--approve", action="store_true", help="本次批准 R3/R4")
+    tool = dev_sub.add_parser("tool", help="Pro 自定义工具声明：校验（不执行）")
+    _add_json_flag(tool)
+    tool_sub = tool.add_subparsers(dest="tool_cmd", required=True, parser_class=NfParser)
+    p = leaf(tool_sub, "validate", "校验 nf-tool-spec/1（ops 必须已登记）", dev_cmd.cmd_tool_validate)
+    p.add_argument("--spec", required=True)
+    p = leaf(tool_sub, "run", "执行一个 nf-tool-spec（逐 op；R2+ 需 --approve）", dev_cmd.cmd_tool_run)
+    p.add_argument("--spec", required=True)
+    p.add_argument("--input", help="请求 JSON（所有 op 共用）")
+    p.add_argument("--approve", action="store_true")
+    block = dev_sub.add_parser("block", help="Pro 自定义块声明：校验（不执行）")
+    _add_json_flag(block)
+    block_sub = block.add_subparsers(dest="block_cmd", required=True, parser_class=NfParser)
+    p = leaf(block_sub, "validate", "校验 nf-block-spec/1（不覆盖内置块）", dev_cmd.cmd_block_validate)
+    p.add_argument("--spec", required=True)
+    trans = dev_sub.add_parser("transform", help="Pro 文本变换声明：校验（不执行）")
+    _add_json_flag(trans)
+    trans_sub = trans.add_subparsers(dest="transform_cmd", required=True, parser_class=NfParser)
+    p = leaf(trans_sub, "validate", "校验 nf-transform/1（只产 suggestion）", dev_cmd.cmd_transform_validate)
+    p.add_argument("--spec", required=True)
+    policy = dev_sub.add_parser("policy", help="Pro 策略声明：校验（不提权）")
+    _add_json_flag(policy)
+    policy_sub = policy.add_subparsers(dest="policy_cmd", required=True, parser_class=NfParser)
+    p = leaf(policy_sub, "validate", "校验 nf-policy/1（规则不重复）", dev_cmd.cmd_policy_validate)
+    p.add_argument("--spec", required=True)
+    layout = dev_sub.add_parser("layout", help="布局声明：校验（页面/边距/字体）")
+    _add_json_flag(layout)
+    layout_sub = layout.add_subparsers(dest="layout_cmd", required=True, parser_class=NfParser)
+    p = leaf(layout_sub, "validate", "校验 nf-layout-spec/1", dev_cmd.cmd_layout_validate)
+    p.add_argument("--spec", required=True)
+    ev = dev_sub.add_parser("eval", help="评估集：校验（任务/指标/通过线）")
+    _add_json_flag(ev)
+    ev_sub = ev.add_subparsers(dest="eval_cmd", required=True, parser_class=NfParser)
+    p = leaf(ev_sub, "validate", "校验 nf-eval/1", dev_cmd.cmd_eval_validate)
+    p.add_argument("--spec", required=True)
+    audit = dev_sub.add_parser("audit", help="Audit Console：审计 op 列表/执行（Pro）")
+    _add_json_flag(audit)
+    audit_sub = audit.add_subparsers(dest="audit_cmd", required=True, parser_class=NfParser)
+    leaf(audit_sub, "list", "列出 audit/evidence/claim/trust/contract/ccos op", dev_cmd.cmd_audit_ops)
+    p = leaf(audit_sub, "run", "执行审计 op（R3/R4 需 --approve）", dev_cmd.cmd_audit_run)
+    p.add_argument("--op", required=True)
+    p.add_argument("--input", help="请求 JSON 字符串")
+    p.add_argument("--input-file", help="请求 JSON 文件")
+    p.add_argument("--approve", action="store_true")
+    schema = dev_sub.add_parser("schema", help="Schema Browser：列出/查看契约")
+    _add_json_flag(schema)
+    schema_sub = schema.add_subparsers(dest="schema_cmd", required=True, parser_class=NfParser)
+    leaf(schema_sub, "list", "列出全部 schema", dev_cmd.cmd_schema_list)
+    p = leaf(schema_sub, "show", "输出一个 schema 的 JSON", dev_cmd.cmd_schema_show)
+    p.add_argument("--name", required=True)
+
+    # ---------------------------------------------------------------- quick
+    p = leaf(sub, "quick", "一句话/素材 → 草稿 → Markdown（无 AI，离线）", quick_cmd.cmd_quick)
+    p.add_argument("--text", help="素材文本")
+    p.add_argument("--file", help="素材文件；- 表示 stdin")
+    p.add_argument("--title", help="草稿标题")
+    p.add_argument("--out", help="Markdown 输出文件")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

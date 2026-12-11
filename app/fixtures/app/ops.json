@@ -1,0 +1,1248 @@
+{
+  "schema": "nf-app-ops/1",
+  "source": "app/nf-tools.json",
+  "source_sha256": "15916d1170cc3ea2942f7c301bbce489633c77a19b1a309c8c2c74d6d1dc9ba8",
+  "generated_by": "app/scripts/app_ops.py",
+  "app_facing": [
+    "agent-plan-check",
+    "agent-plan-execute",
+    "agent-trace-check",
+    "ai-plan",
+    "assemble",
+    "assemble-inspect",
+    "assemble-resume",
+    "assemble-run",
+    "build-plan",
+    "canonical",
+    "cap-check",
+    "capability-list",
+    "ccos-import-result",
+    "contract-compile",
+    "contract-explain",
+    "contract-solve",
+    "draft-block-op",
+    "draft-create",
+    "draft-diff",
+    "draft-merge",
+    "draft-to-spec",
+    "evidence-create",
+    "evidence-pack",
+    "evidence-verify-package",
+    "export",
+    "export-preset",
+    "extension-verify",
+    "fulltext-search",
+    "graph-compile",
+    "graph-validate",
+    "import",
+    "license-verify",
+    "macro-plan",
+    "map-suggest",
+    "module-recall",
+    "outline-apply",
+    "outline-suggest",
+    "pack-diff",
+    "pack-hash",
+    "pack-merge",
+    "pack-release-create",
+    "pack-release-freeze",
+    "pack-release-verify",
+    "pack-resolve",
+    "pack-verify",
+    "plan-replace",
+    "portable-export",
+    "portable-import",
+    "project-validate",
+    "prompt-compile",
+    "protocol-render",
+    "protocol-validate",
+    "quality-lite",
+    "quick-assemble",
+    "reader-render",
+    "recipe-compile",
+    "recipe-validate",
+    "sdir-import",
+    "series-plan",
+    "spec-validate",
+    "suggestion-apply",
+    "sync-apply",
+    "sync-export",
+    "sync-merge",
+    "validate",
+    "variant-build",
+    "zero-slice"
+  ],
+  "ops": [
+    {
+      "name": "agent-plan-check",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AgentTraceCheckCard.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "agent-plan-execute",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AgentTraceCheckCard.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "agent-trace-check",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AgentTraceCheckCard.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "ai-plan",
+      "side_effect": "none",
+      "documented": false,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/SpecAiRunsDialog.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "assemble",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/BatchAssembler.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AssemblyWorkspace.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryMacroExecutor.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryUiStateActions1.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryUiStateActions3.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PatchScreen.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/flow_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "assemble-inspect",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AssemblyRun.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "assemble-resume",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AssemblyRun.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "assemble-run",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AssemblyRun.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "build-plan",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/HardTechEvidence.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "canonical",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AuthorArtifactStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectCreator.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectReviewStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectStatusStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipeFactory.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipePreflight.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SyncExportService.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SyncImportService.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AgentScreen.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectCreator.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectEditor.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/SyncService.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/ProjectManagerScreen.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/agent_exec.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "cap-check",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/CapabilityGate.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/cap_cmd.py"
+      ]
+    },
+    {
+      "name": "capability-list",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/CapabilityGate.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/NfProDetail.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/api/LocalApi.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/cap_cmd.py"
+      ]
+    },
+    {
+      "name": "ccos-import-result",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/CcosHooks.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/ReviewScreen.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/ccos_cmd.py"
+      ]
+    },
+    {
+      "name": "contract-compile",
+      "side_effect": "none",
+      "documented": false,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/ContractIrStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "contract-explain",
+      "side_effect": "none",
+      "documented": false,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/SpecAuthorHeader.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "contract-solve",
+      "side_effect": "none",
+      "documented": false,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/SpecAuthorHeader.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "draft-block-op",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/draft_cmd.py"
+      ]
+    },
+    {
+      "name": "draft-create",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/draft_cmd.py",
+        "app/cli/nf_app/commands/quick_cmd.py",
+        "app/cli/nf_app/meta/block.py"
+      ]
+    },
+    {
+      "name": "draft-diff",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AgentDiffs.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "draft-merge",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "draft-to-spec",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/draft_cmd.py"
+      ]
+    },
+    {
+      "name": "evidence-create",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/HardTechEvidence.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "evidence-pack",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/HardTechEvidence.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "evidence-verify-package",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/HardTechEvidence.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "export",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AssemblyWorkspace.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryRunExport.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryUiStateActions2.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/IadeService.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/flow_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "export-preset",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "extension-verify",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ExtensionCenterScreen.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "fulltext-search",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/CrossDraftSearch.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "graph-compile",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/BatchAssembler.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryRecallActions.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryUiStateActions2.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/GraphCoreCards.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PatchScreen.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/AuthorScreen.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/flow_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "graph-validate",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/GraphCoreCards.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/GraphSnapshotsDialog.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/AuthorScreen.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "import",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/IadeSourceStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryMacroExecutor.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportTemplatePackageApply.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/IadeService.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/import_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "license-verify",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/EntitlementStore.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/SettingsScreen.kt"
+      ],
+      "cli_sites": []
+    },
+    {
+      "name": "macro-plan",
+      "side_effect": "none",
+      "documented": false,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/MacroStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "map-suggest",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryMacroExecutor.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportResponseApply.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/import_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "module-recall",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryRecallActions.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "outline-apply",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/meta/outline.py"
+      ]
+    },
+    {
+      "name": "outline-suggest",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/meta/outline.py"
+      ]
+    },
+    {
+      "name": "pack-diff",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackUpdateState.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/pack_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "pack-hash",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/PackUpdateGuard.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/NfProjectActions.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportResponseApply.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportUiStateActions1.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectCreator.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/PackManagerScreen.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/pack_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "pack-merge",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackUpdateState.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/pack_cmd.py"
+      ]
+    },
+    {
+      "name": "pack-release-create",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "pack-release-freeze",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "pack-release-verify",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "pack-resolve",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryUiStateActions1.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "pack-verify",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/OfflineReadiness.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/PackUpdateGuard.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/PackVerifier.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/PackInstaller.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/PackManagerScreen.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "plan-replace",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryRecallActions.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "portable-export",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/PortableTransfer.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "portable-import",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/PortableTransfer.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "project-validate",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AuthorArtifactStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/AuthorOverlayStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectCreator.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectReviewStore.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/ProjectStatusStore.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectCreator.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProjectEditor.kt",
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/ProjectManagerScreen.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/flow_cmd.py",
+        "app/cli/nf_app/commands/project_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "prompt-compile",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/PromptCompiler.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "protocol-render",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ProtocolScreen.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/SpecAuthorHeader.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "protocol-validate",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "quality-lite",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "quick-assemble",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/draft_cmd.py",
+        "app/cli/nf_app/commands/quick_cmd.py"
+      ]
+    },
+    {
+      "name": "reader-render",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "recipe-compile",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipeCompiler.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/meta/recipe.py"
+      ]
+    },
+    {
+      "name": "recipe-validate",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/RecipeCompiler.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "sdir-import",
+      "side_effect": "fs_write",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/HardTechEvidence.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "series-plan",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SeriesCreator.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/ProductionService.kt"
+      ],
+      "cli_sites": []
+    },
+    {
+      "name": "spec-validate",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/NfProjectActions.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportResponseApply.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportSections1.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportUiStateActions2.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PackBuilderSections.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/SettingsMacroSection.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/SpecAuthorContent.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "suggestion-apply",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": [
+        "app/cli/nf_app/meta/transform.py"
+      ]
+    },
+    {
+      "name": "sync-apply",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SyncImportService.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/SyncService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/sync_cmd.py"
+      ]
+    },
+    {
+      "name": "sync-export",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SyncExportService.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/SyncService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/sync_cmd.py"
+      ]
+    },
+    {
+      "name": "sync-merge",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SyncImportService.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/production/SyncService.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/sync_cmd.py"
+      ]
+    },
+    {
+      "name": "validate",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android",
+        "desktop",
+        "cli"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/BatchAssembler.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/AssemblyWorkspace.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryMacroExecutor.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/DeliveryUiStateActions1.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/PatchScreen.kt"
+      ],
+      "desktop_sites": [
+        "app/desktop/src/main/kotlin/dev/ninfenz/studio/ui/screens/ValidationPanelScreen.kt"
+      ],
+      "cli_sites": [
+        "app/cli/nf_app/commands/flow_cmd.py",
+        "app/cli/nf_app/commands/selftest_cmd.py"
+      ]
+    },
+    {
+      "name": "variant-build",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/DraftStore.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    },
+    {
+      "name": "zero-slice",
+      "side_effect": "none",
+      "documented": true,
+      "surfaces": [
+        "android"
+      ],
+      "android_sites": [
+        "app/android/app/src/main/java/dev/ninfenz/mobile/data/SlotFiller.kt",
+        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/ImportUiStateActions1.kt"
+      ],
+      "desktop_sites": [],
+      "cli_sites": []
+    }
+  ],
+  "engine_only": [
+    "ai-run-verify",
+    "assemble-rollback",
+    "audit-append",
+    "audit-verify",
+    "block-incremental",
+    "block-plan",
+    "budget-check",
+    "build-incremental",
+    "build-journal",
+    "build-run",
+    "build-why",
+    "ccos-build-task",
+    "claim-add",
+    "claim-verify",
+    "compose-render",
+    "compose-run",
+    "compose-validate",
+    "edit-append",
+    "edit-replay",
+    "evidence-freeze",
+    "evidence-keygen",
+    "evidence-verify",
+    "export-accessible",
+    "export-profile",
+    "extension-apply",
+    "extension-list",
+    "fragment-validate",
+    "graph-typecheck",
+    "import-sniff",
+    "layout-import",
+    "macro-validate",
+    "migrate-apply",
+    "migrate-plan",
+    "overlay-apply",
+    "pack-lock-verify",
+    "pack-update",
+    "plan-explain",
+    "plan-solve",
+    "portable-exit",
+    "preset-apply",
+    "preset-list",
+    "report-a11y",
+    "report-fidelity",
+    "reuse-impact",
+    "reuse-index",
+    "schema-induce",
+    "sdir-diff",
+    "sdir-export",
+    "sdir-fuse",
+    "sdir-load",
+    "sdir-merge",
+    "sdir-repair",
+    "sdir-validate",
+    "source-add",
+    "source-chain-build",
+    "source-chain-verify",
+    "source-verify",
+    "sync-status",
+    "template-induce",
+    "template-migrate",
+    "trust-root-add",
+    "trust-root-revoke",
+    "trust-root-rotate",
+    "trust-root-verify"
+  ],
+  "desktop_only": [],
+  "cli_only": [
+    "ccos-build-task",
+    "edit-append",
+    "edit-replay",
+    "sync-status"
+  ],
+  "summary": {
+    "total_ops": 131,
+    "app_facing": 67,
+    "engine_only": 64,
+    "desktop_static": 18,
+    "cli_static": 34,
+    "unknown_documented": 16
+  }
+}

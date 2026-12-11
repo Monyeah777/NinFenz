@@ -1,0 +1,19 @@
+{
+  "schema": "nf-eval/1",
+  "id": "eval-draft",
+  "version": "1.0.0",
+  "title": "草稿评估",
+  "description": "基础",
+  "tasks": [
+    {
+      "id": "e1",
+      "input": "写一段",
+      "expected": "包含结论"
+    }
+  ],
+  "metrics": [
+    "contains",
+    "length"
+  ],
+  "pass_threshold": 80
+}

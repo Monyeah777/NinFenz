@@ -50,7 +50,7 @@ cd app/desktop
 ~~~
 
 产物：
-- MSI：app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi
+- MSI：app/desktop/build/compose/binaries/main/msi/NFStudio-0.4.0.msi
 - app-image（packageMsi 同时生成）：app/desktop/build/compose/binaries/main/app/NFStudio/NFStudio.exe
 
 ### 本机 MSI 构建证据（2026-11-15）
@@ -101,6 +101,17 @@ required N01
 - 响应按 CLI.md §2 信封严格解析；ok == (exit==0)；矛盾收敛 NF-E-002；异常与缺库一律 NF-E-005（exit 4），不显示假数据。
 - 集成测试 BridgeIntegrationTest 会真实加载 nf_app_core.dll 并断言 ABI = nf-app-core/1；DLL 不在场时 skip。
 
+## Pro Local API（debug，v3 §12.3-6）
+
+`./gradlew run --args="--local-api"`（或 `--local-api=端口`）会在 **127.0.0.1** 起一个只回环的调试面；
+默认**不启动**，release 包无服务。接口只有三只：
+
+- `GET /health` → `{schema:"nf-local-api/1", ok, backend, abi, loopback:true}`
+- `GET /ops` → core `capability-list`（与 Pro 控制台同一份 op/能力表）
+- `POST /op/<name>` + JSON body → 直接调既有 core op，返回 CLI 信封同形 `{ok, exit, result, error}`
+
+纪律：只绑回环地址；不新增写盘面（全部落既有 core op）；错误照实返回 `NF-*`，不伪装成功。
+
 ## 单测
 
 app/desktop/src/test 下：
@@ -108,6 +119,7 @@ app/desktop/src/test 下：
 - BridgeIntegrationTest：真实 FFI（ABI + canonical 调用信封）。
 - ModelAndDslTest：DSL 解析/往返/行级错误；契约夹具（nf-project、nf-validate-report、ccos-result）。
 - RenderAndTuiTest：Markdown 渲染（纯文本/HTML 转义）、HTML 临时文件、TUI 仓库根探测。
+- LocalApiTest：`--local-api` 参数解析、/health、/ops、/op 调用与 405/404/400 边界（只绑 127.0.0.1）。
 
 ## 未实现面（OPEN）
 

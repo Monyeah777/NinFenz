@@ -25,7 +25,7 @@ class ShellEnglishLocaleTest {
     @Test
     fun shellLabelsUseEnglishResources() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val prefs = AppPrefs(context).apply { onboardingDone = true }
+        val prefs = AppPrefs(context).apply { onboardingDone = true; appMode = dev.ninfenz.mobile.data.AppMode.STUDIO }
         compose.setContent { NfTheme { NfMobileApp(prefs, ThemeMode.SYSTEM, {}) } }
         compose.waitForIdle()
         assertTrue(compose.onAllNodesWithText("Library").fetchSemanticsNodes().isNotEmpty())

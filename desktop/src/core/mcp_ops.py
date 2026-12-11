@@ -1,0 +1,492 @@
+"""MCP ops 工具面（opt-in）：把「状态 / 门禁 / 装配」做成 agent 可直接调的工具。
+
+为什么要有这一面（2026-11-29 作者口径，落成代码）：功能节点到位之后，agent 的工作面
+应当收敛到 MCP——工具面即运行态。只读检索面解决「读什么」（12 工具，见
+`protocol/mcp_package.json`），本面解决「做什么」：查状态、跑门禁、出装配计划、落完整版。
+否则每次会话都要先读一遍文档重建范式，读到一半就开始复读，正是「开发突然乱起来」的点。
+
+与发布面的关系（红线不变）：
+- 本面**不并入** `TOOL_DEFS`：默认 `nf serve` 仍是 12 只读工具，`protocol/mcp_package.json`
+  的 tools_hash 与 red_lines 不受影响；只有显式 `nf serve --ops` 才挂载本面。
+- 写工具（`nf_assemble_build`）声明 `side_effect=fs_write`：ingress 必须
+  `require_consent_for_effects`，且调用方 `params._meta.consent=true` 才放行。
+- 落点只收**仓库相对路径**（`trust_boundary` 词法面已拒绝对路径/盘符），并由
+  `assemble_build.check_dest` 拦受护真源面；MCP 面**不提供** `--allow-protected-dest`
+  这类旁路参数（闸门在面外，面内不给开关）。
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+from typing import Any, Dict, List, Sequence
+
+from core import trust_boundary
+from core._mcp._tool_defs import TOOL_DEFS
+from core._mcp._uris import _sources_of, _texts_of, _trust_note
+from core.mcp_runtime import McpRuntime
+
+OPS_SURFACE = "nf-mcp-ops/1"
+FREE_TEXT_FIELDS = frozenset({("nf_assemble_plan", "requirement"),
+                              ("nf_assemble_build", "requirement")})
+MAX_FREE_TEXT = 500
+#: `nf_op` 的 payload 是结构化对象（上游 core op 的请求），单独一档校验。
+STRUCTURED_FIELDS = frozenset({("nf_op", "payload")})
+MAX_OP_PAYLOAD = 262144
+#: 工具名 → 副作用等级（ingress 同意闸按此判；none 免同意）。
+SIDE_EFFECTS = {"nf_assemble_build": "fs_write"}
+
+
+def _repo_root() -> Path:
+    """仓库根 = 本文件（desktop/src/core/）向上三级。"""
+    return Path(__file__).resolve().parents[3]
+
+
+def _read_json(path: Path) -> Dict[str, Any]:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def _cli_version(root: Path) -> str:
+    try:
+        head = (root / "scripts" / "nf.py").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    for line in head.splitlines():
+        if line.startswith("NF_CLI_VERSION"):
+            return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
+def _git_state(root: Path) -> Dict[str, Any]:
+    """HEAD + 工作区未提交文件数（读不到就如实报空，不编造绿）。"""
+    out: Dict[str, Any] = {"head": "", "dirty_files": None}
+    for key, argv in (("head", ["rev-parse", "--short", "HEAD"]),
+                      ("dirty", ["status", "--porcelain", "-uno"])):
+        try:
+            proc = subprocess.run(["git", "-C", str(root)] + argv, capture_output=True,
+                                  text=True, timeout=10, check=False)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if proc.returncode != 0:
+            continue
+        if key == "head":
+            out["head"] = (proc.stdout or "").strip()
+        else:
+            out["dirty_files"] = len([ln for ln in (proc.stdout or "").splitlines() if ln])
+    return out
+
+
+# ---- 工具实现 ----------------------------------------------------------------
+
+def _manifest_ops(root: Path) -> Dict[str, str]:
+    """`app/nf-tools.json` 的 op → side_effect（W1 生成物，单一真源）。"""
+    doc = _read_json(root / "app" / "nf-tools.json")
+    out: Dict[str, str] = {}
+    for item in doc.get("ops") or []:
+        if isinstance(item, dict) and isinstance(item.get("name"), str):
+            out[item["name"]] = str(item.get("side_effect") or "unknown")
+    return out
+
+
+def _core_binary(root: Path) -> Path | None:
+    """核心二进制：`NF_APP_CORE` 优先，其次 target/{release,debug}。"""
+    import os
+
+    declared = os.environ.get("NF_APP_CORE")
+    names = ("nf-app-core.exe", "nf-app-core")
+    if declared:
+        cand = Path(declared)
+        if cand.is_file():
+            return cand
+        return None
+    for profile in ("release", "debug"):
+        for name in names:
+            cand = root / "app" / "core" / "target" / profile / name
+            if cand.is_file():
+                return cand
+    return None
+
+
+def _run_core(binary: Path, op: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    try:
+        proc = subprocess.run([str(binary), op, "--in", "-"], input=raw,
+                              capture_output=True, timeout=120, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("core op %s 超时（120s）（修复指引：缩小 payload 或换只读子集）"
+                         % op) from exc
+    out = (proc.stdout or b"").decode("utf-8", errors="replace").strip()
+    if not out:
+        raise ValueError("core op %s 无输出（exit=%d；stderr=%s）（修复指引：确认核心二进制与 "
+                         "op 版本匹配）" % (op, proc.returncode,
+                                          (proc.stderr or b"")[:200].decode("utf-8", "replace")))
+    try:
+        env = json.loads(out)
+    except ValueError as exc:
+        raise ValueError("core op %s 输出不是单行 JSON（修复指引：检查核心实现）" % op) from exc
+    if not isinstance(env, dict) or "ok" not in env:
+        raise ValueError("core op %s 输出不是 nf-app-core 信封" % op)
+    return env
+
+
+def _tool_op(args: Dict[str, Any]) -> Dict[str, Any]:
+    root = _repo_root()
+    name = str(args.get("op") or "").strip()
+    payload = args.get("payload")
+    if payload is None:
+        payload = {}
+    if not isinstance(payload, dict):
+        raise ValueError("payload 须为对象（修复指引：传 core op 的请求体，如 {\"value\": {...}}）")
+    size = len(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    if size > MAX_OP_PAYLOAD:
+        raise ValueError("payload 超过 %d 字节（当前 %d）（修复指引：缩载荷或走文件路径类 op）"
+                         % (MAX_OP_PAYLOAD, size))
+    ops = _manifest_ops(root)
+    if name not in ops:
+        raise ValueError("op 不在工具清单：%s（修复指引：真源 app/nf-tools.json；共 %d 个 op）"
+                         % (name, len(ops)))
+    effect = ops[name]
+    if effect != "none":
+        raise ValueError("nf_op 只放行 side_effect=none 的只读 op：%s 是 %s"
+                         "（修复指引：写 op 用专门工具并带 consent；清单见 app/nf-tools.json）"
+                         % (name, effect))
+    binary = _core_binary(root)
+    if binary is None:
+        raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "
+                         "--release，或设 NF_APP_CORE）")
+    return _run_core(binary, name, payload)
+
+
+def _tool_status(args: Dict[str, Any]) -> Dict[str, Any]:
+    root = _repo_root()
+    conf = _read_json(root / "protocol" / "conformance_report.json")
+    return {
+        "version": _cli_version(root),
+        "root": str(root),
+        "git": _git_state(root),
+        "conformance": {"schema": conf.get("schema"), "verdict": conf.get("verdict"),
+                        "passed": conf.get("passed"), "total": conf.get("total")},
+        "mcp": {"published_tools": len(TOOL_DEFS), "ops_tools": len(OPS_TOOL_DEFS),
+                "ops_surface": OPS_SURFACE},
+    }
+
+
+def _tool_verify(args: Dict[str, Any]) -> Dict[str, Any]:
+    from core import gate_engine as ge
+    from core import repo_trust
+
+    root = _repo_root()
+    trusted, why = repo_trust.trust_status(str(root))
+    if not trusted:
+        raise ValueError("门禁拒绝执行：仓库不可信（%s）（修复指引：门禁只在本仓安装根内跑；"
+                         "外来仓库需显式 --trust-repo）" % why)
+    ge.build_registry()
+    raw_only = str(args.get("only") or "").strip()
+    pending = sorted(int(n) for n in ge.PENDING)
+    nums: List[int] = []
+    if raw_only:
+        try:
+            nums = sorted({int(x) for x in raw_only.split(",") if x.strip()})
+        except ValueError as exc:
+            raise ValueError("only 须为逗号分隔的 check 号（如 \"1,3,23\"）（修复指引：%s）"
+                             % exc) from exc
+        unknown = sorted(set(nums) - set(ge.REGISTRY))
+        if unknown:
+            raise ValueError("未知 check 号：%s（修复指引：nf_verify 不带 only 会列出全部已迁入"
+                             " check；本仓 check1–check57）" % unknown)
+    else:
+        nums = sorted(ge.REGISTRY)
+    verdicts = ge.run_checks(root, nums, use_cache=bool(args.get("use_cache", False)))
+    rows = []
+    for n, v in zip(nums, verdicts):
+        rows.append({"check": n, "name": v.name, "status": v.status,
+                     "seconds": round(float(getattr(v, "seconds", 0.0) or 0.0), 3),
+                     "note": v.note})
+    fails = [r["check"] for r in rows if r["status"] == "FAIL"]
+    warns = [r["check"] for r in rows if r["status"] == "WARN"]
+    return {"ok": not fails, "ran": len(rows), "fail": len(fails), "warn": len(warns),
+            "failed_checks": fails, "warned_checks": warns, "pending": pending,
+            "complete": not pending, "gate_of_record": "bash verify.sh", "checks": rows}
+
+
+def _tool_assemble_plan(args: Dict[str, Any]) -> Dict[str, Any]:
+    from core import assemble_plan as ap
+
+    req = str(args.get("requirement") or "").strip()
+    if not req:
+        raise ValueError("requirement 不能为空（修复指引：写一句可编排的需求，如 "
+                         "\"帮我组装一个西幻生存世界的完整版\"）")
+    return ap.plan(req)
+
+
+def _tool_assemble_build(args: Dict[str, Any]) -> Dict[str, Any]:
+    from core import assemble_build as ab
+    from core import assemble_plan as ap
+    from core import atomic_write
+
+    req = str(args.get("requirement") or "").strip()
+    if not req:
+        raise ValueError("requirement 不能为空（修复指引：同 nf_assemble_plan）")
+    dest = str(args.get("dest") or "").strip() or "out"
+    if Path(dest).is_absolute() or ":" in dest[:2]:
+        raise ValueError("dest 须为**仓库相对路径**（如 \"out\"）；本面不接收绝对路径"
+                         "（修复指引：换相对目录，产物落在仓库内、且不得进入受护真源面）")
+    root = _repo_root()
+    guard = ab.check_dest(root, dest)
+    if guard:
+        raise ValueError(guard + "（修复指引：换一个输出目录，如 \"out\"；MCP 面不提供 "
+                                 "--allow-protected-dest）")
+    target_dir = root / dest
+    if target_dir.exists() and not target_dir.is_dir():
+        raise ValueError("dest 落点是文件：%s（修复指引：dest 给目录，产物名为 "
+                         "`完整版_<包>.md`）" % dest)
+    plan = ap.plan(req)
+    text, stats = ab.build(root, req, plan)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    out = target_dir / ("完整版_%s.md" % (plan.get("package") or "自定义世界"))
+    atomic_write.write_text(out, text)
+    issues, _ = ap.check(text, plan)
+    return {"ok": not issues, "path": out.relative_to(root).as_posix(),
+            "bytes": len(text.encode("utf-8")), "modules": stats.get("modules"),
+            "segments": stats.get("segments"), "issues": list(issues)[:10]}
+
+
+# ---- 工具声明（inputSchema 与处理器一一对应）-----------------------------------
+
+OPS_TOOL_DEFS: List[Dict[str, Any]] = [
+    {
+        "name": "nf_op",
+        "title": "Run a read-only core op",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": (
+            "Run one op from app/nf-tools.json through the local nf-app-core binary and "
+            "return its envelope ({ok, exit, result, error}). Only ops whose side_effect is "
+            "'none' are allowed: the allowlist is the generated manifest, so a write op "
+            "(assemble-run/export/import/…) is rejected here and must go through a dedicated "
+            "consented tool. Use it for canonical, *-validate, graph-compile, prompt-compile, "
+            "plan-solve and the rest of the pure toolchain; do not use it to write files. "
+            "payload is the op's request body (same shape as app/docs/CLI.md §3)."),
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "properties": {
+                "op": {"type": "string", "minLength": 1,
+                       "description": "Op name from app/nf-tools.json."},
+                "payload": {"type": "object", "additionalProperties": True,
+                            "description": "Request body for the op (default {})."},
+            },
+            "required": ["op"]},
+        "outputSchema": {
+            "type": "object",
+            "properties": {"ok": {"type": "boolean"}, "exit": {"type": "integer"},
+                           "result": {}, "error": {}},
+            "required": ["ok", "exit"],
+            "additionalProperties": False},
+    },
+    {
+        "name": "nf_status",
+        "title": "Repository status",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": (
+            "Read the repository's own state: CLI version, git HEAD and uncommitted file "
+            "count, the committed conformance verdict, and how many tools each MCP surface "
+            "publishes. Use it as the first call of a session to confirm which tree you are "
+            "editing; it does not run gates and does not write. Errors are reported as "
+            "values (empty head, null dirty count), never as a fabricated green."),
+        "inputSchema": {"type": "object", "additionalProperties": False, "properties": {}},
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "version": {"type": "string"},
+                "root": {"type": "string"},
+                "git": {"type": "object"},
+                "conformance": {"type": "object"},
+                "mcp": {"type": "object"}},
+            "required": ["version", "git", "conformance", "mcp"],
+            "additionalProperties": False},
+    },
+    {
+        "name": "nf_verify",
+        "title": "Run repository gates",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": (
+            "Run the repository's migrated gate checks through the single-process engine "
+            "(same judgments as bash verify.sh, no rewritten criteria) and return a "
+            "structured verdict: ok/fail/warn counts, failed check numbers, per-check status, "
+            "and the checks that are still pending (not migrated into the engine). pending is "
+            "reported, never dropped: complete=false means this result is NOT the full gate "
+            "— the gate of record remains bash verify.sh. Pass only=\"1,3,23\" to run a "
+            "subset. Read-only: no file is written."),
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "properties": {
+                "only": {"type": "string",
+                         "description": ("Comma-separated migrated check numbers, e.g. \"1,3,23\"; "
+                                         "omit to run every migrated check.")},
+                "use_cache": {"type": "boolean",
+                              "description": "Reuse the cross-process sub-check cache."},
+            }},
+        "outputSchema": {
+            "type": "object",
+            "properties": {"ok": {"type": "boolean"}, "ran": {"type": "integer"},
+                           "fail": {"type": "integer"}, "warn": {"type": "integer"},
+                           "failed_checks": {"type": "array", "items": {"type": "integer"}},
+                           "warned_checks": {"type": "array", "items": {"type": "integer"}},
+                           "pending": {"type": "array", "items": {"type": "integer"}},
+                           "complete": {"type": "boolean"},
+                           "gate_of_record": {"type": "string"},
+                           "checks": {"type": "array", "items": {"type": "object"}}},
+            "required": ["ok", "ran", "fail", "warn", "pending", "complete", "checks"],
+            "additionalProperties": False},
+    },
+    {
+        "name": "nf_assemble_plan",
+        "title": "Plan a world assembly",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": (
+            "Turn one sentence of requirement into an assembly plan: matched preset "
+            "package/pipeline, fetch list, allowed module ids and status (preset|custom). "
+            "Use it before nf_assemble_build to see what the requirement resolves to; it "
+            "writes nothing. Unknown requirements fall back to custom mode with the full "
+            "registered module set — that is reported as status=custom, not as an error."),
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "properties": {"requirement": {"type": "string",
+                                           "description": "One-line assembly requirement."}},
+            "required": ["requirement"]},
+        "outputSchema": {"type": "object", "properties": {
+            "requirement": {"type": "string"}, "matched": {"type": "boolean"},
+            "package": {"type": ["string", "null"]},
+            "pipeline": {"type": ["string", "null"]},
+            "status": {"type": "string"}},
+            "required": ["requirement", "matched", "status"],
+            "additionalProperties": False},
+    },
+    {
+        "name": "nf_assemble_build",
+        "title": "Build the complete edition",
+        "annotations": {"readOnlyHint": False, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": (
+            "Build the reference-style complete edition (eight-section skeleton + contract "
+            "and source list) and write it to a repository-relative directory as "
+            "完整版_<package>.md. Write tool: requires params._meta.consent=true and an "
+            "ingress policy with require_consent_for_effects, otherwise denied. dest must be "
+            "relative (absolute paths rejected) and must not fall inside a protected source "
+            "tier (protocol/, 03_管线库/, 04_模块库/, 05_资产库/, community/, library/ …); "
+            "there is no allow-protected-dest bypass on this surface. Same input yields the "
+            "same bytes (no date stamped). Returns the self-check result (ok/issues) along "
+            "with the written path."),
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "properties": {
+                "requirement": {"type": "string",
+                                "description": "One-line assembly requirement."},
+                "dest": {"type": "string",
+                         "description": "Repository-relative output directory (default out)."}},
+            "required": ["requirement"]},
+        "outputSchema": {"type": "object", "properties": {
+            "ok": {"type": "boolean"}, "path": {"type": "string"},
+            "bytes": {"type": "integer"}, "modules": {"type": "integer"},
+            "segments": {"type": "integer"},
+            "issues": {"type": "array", "items": {"type": "string"}}},
+            "required": ["ok", "path"], "additionalProperties": False},
+    },
+]
+
+OPS_TOOL_HANDLERS = {
+    "nf_op": _tool_op,
+    "nf_status": _tool_status,
+    "nf_verify": _tool_verify,
+    "nf_assemble_plan": _tool_assemble_plan,
+    "nf_assemble_build": _tool_assemble_build,
+}
+
+
+def _check_ops_arguments(name: str, args: Dict[str, Any]) -> None:
+    """ops 面参数准入：路径类字段沿用 `trust_boundary` 词法面，自由文本另走一档。
+
+    为什么分开：`requirement` 是一句自然语言（可能带 `+`、`/`、书名号），套用路径词法
+    会把正常需求判成越权；而它不参与寻址，`assemble_plan` 只做关键词匹配。自由文本这一档
+    只拦控制字符与超长，其余字段仍由 `trust_boundary` 兜底（fail-closed）。
+    """
+    for key, val in args.items():
+        if (name, key) in STRUCTURED_FIELDS:
+            if not isinstance(val, dict):
+                raise ValueError("工具 %s 参数 %s 须为对象" % (name, key))
+            continue
+        if (name, key) in FREE_TEXT_FIELDS and isinstance(val, str):
+            if len(val) > MAX_FREE_TEXT:
+                raise ValueError("工具 %s 参数 %s 超长（%d > %d）（修复指引：需求写一句话）"
+                                 % (name, key, len(val), MAX_FREE_TEXT))
+            if any(ord(ch) < 0x20 and ch not in "\t" for ch in val):
+                raise ValueError("工具 %s 参数 %s 含控制字符（修复指引：去掉不可见字符）"
+                                 % (name, key))
+            continue
+        trust_boundary.check_arguments(name, {key: val})
+
+
+class OpsRuntime(McpRuntime):
+    """`nf serve --ops` 运行时：只读发布面 + ops 工具面（默认面一位不改）。"""
+
+    def _dispatch(self, method: str, params: dict) -> Any:
+        if method == "tools/list":
+            return self._cacheable({"tools": list(TOOL_DEFS) + list(OPS_TOOL_DEFS)})
+        if method == "tools/call":
+            name = params.get("name") if isinstance(params, dict) else None
+            if isinstance(name, str) and name in OPS_TOOL_HANDLERS:
+                return self._call_ops_tool(params)
+            return super()._dispatch(method, params)
+        return super()._dispatch(method, params)
+
+    def _call_ops_tool(self, params: dict) -> dict:
+        name = params["name"]
+        raw_args = params.get("arguments")
+        if raw_args is None:
+            args: Dict[str, Any] = {}
+        elif isinstance(raw_args, dict):
+            args = raw_args
+        else:
+            raise ValueError("arguments 须为对象（收到 %s；修复指引：按 inputSchema 用 "
+                             "{name: value} 形式）" % type(raw_args).__name__)
+        if self._ingress is not None:
+            self._ingress.check_call(name, args, params)
+        _check_ops_arguments(name, args)
+        schema = next((t["inputSchema"] for t in OPS_TOOL_DEFS if t["name"] == name), None)
+        if isinstance(schema, dict) and self._schema_check is not None:
+            unsup: List[str] = []
+            errs = self._schema_check(args, schema, unsupported=unsup)
+            if errs or unsup:
+                raise ValueError(
+                    "工具 %s 参数不合 inputSchema：%s（修复指引：按 tools/list 的 inputSchema "
+                    "传参——键名/类型须一致，勿夹带多余键）" % (name, "；".join((errs + unsup)[:4])))
+        result = OPS_TOOL_HANDLERS[name](args)
+        if self._ingress is not None:
+            self._ingress.record_call(name, args, result)
+        structured = result if isinstance(result, dict) else {"items": result}
+        payload: Dict[str, Any] = {
+            "content": [{"type": "text",
+                         "text": json.dumps(result, ensure_ascii=False, indent=2,
+                                            sort_keys=True)}],
+            "structuredContent": structured,
+        }
+        srcs: List[str] = []
+        bodies: List[str] = []
+        _sources_of(result, srcs)
+        _texts_of(result, bodies)
+        note = _trust_note(srcs, bodies)
+        if note:
+            payload.setdefault("_meta", {}).update(note)
+        return payload
+
+
+def ops_tool_names() -> Sequence[str]:
+    """对外面：本面发布的工具名（用于启动自检与测试）。"""
+    return tuple(OPS_TOOL_HANDLERS)

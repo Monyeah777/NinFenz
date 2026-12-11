@@ -1,0 +1,21 @@
+{
+  "schema": "nf-iade-ccos-task/1",
+  "id": "ct_demo-1234",
+  "created_at": "2026-12-08T00:00:00Z",
+  "source_ids": [
+    "src-demo"
+  ],
+  "block_ids": [
+    "b_demo1"
+  ],
+  "constraints": {
+    "license_status": "cleared",
+    "selected_blocks": 1,
+    "evidence_annotations": 0
+  },
+  "instructions": "只返回候选，不自动发布",
+  "policy": {
+    "keys": "ccos-only",
+    "auto_publish": false
+  }
+}

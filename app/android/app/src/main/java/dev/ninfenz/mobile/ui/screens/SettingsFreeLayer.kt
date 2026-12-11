@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
@@ -23,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -126,6 +128,93 @@ fun SettingsFreeLayer(
         }) { Text(stringResource(R.string.settings_workflow_save_user)) }
 
         Text(stringResource(R.string.settings_modules), style = NfType.sectionTitle)
+        var showAgentTrace by remember { mutableStateOf(false) }
+        var showAgentPlan by remember { mutableStateOf(false) }
+        var agentTraces by remember {
+            mutableStateOf(emptyList<dev.ninfenz.mobile.data.AgentTrace>())
+        }
+        TextButton(
+            onClick = { showAgentPlan = true },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_plan")
+        ) { Text(stringResource(R.string.agent_plan_title)) }
+        var agentRevoked by remember { mutableStateOf(false) }
+        TextButton(
+            onClick = {
+                dev.ninfenz.mobile.data.AgentApprovalStore(context.filesDir).save(emptyList())
+                agentRevoked = true
+            },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_revoke")
+        ) {
+            Text(
+                stringResource(
+                    if (agentRevoked) R.string.settings_agent_revoked else R.string.settings_agent_revoke
+                )
+            )
+        }
+        TextButton(
+            onClick = {
+                agentTraces = dev.ninfenz.mobile.data.AgentTraceStore(context.filesDir).list()
+                showAgentTrace = true
+            },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_trace")
+        ) { Text(stringResource(R.string.agent_trace_title)) }
+        Text(stringResource(R.string.settings_agent_tools), style = NfType.sectionTitle)
+        val overridesStore = remember { dev.ninfenz.mobile.data.AgentToolOverrides(context.filesDir) }
+        var agentOverrides by remember { mutableStateOf(overridesStore.load()) }
+        dev.ninfenz.mobile.data.AgentToolRegistry.TOOLS.filter { it.effect != "read" }.forEach { agentTool ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    agentTool.id + " · " + (agentOverrides[agentTool.id]?.name?.lowercase() ?: agentTool.default),
+                    style = NfType.meta,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(
+                    onClick = { agentOverrides = overridesStore.set(agentTool.id, cycleAgentDecision(agentOverrides[agentTool.id])) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("settings_agent_tool_${agentTool.id}")
+                ) { Text(stringResource(R.string.settings_agent_tool_cycle)) }
+            }
+        }
+        if (showAgentPlan) {
+            AgentPlanDialog(
+                onDismiss = { showAgentPlan = false },
+                onSaved = { trace ->
+                    val store = dev.ninfenz.mobile.data.AgentTraceStore(context.filesDir)
+                    store.save(trace)
+                    agentTraces = store.list()
+                    showAgentPlan = false
+                    showAgentTrace = true
+                }
+            )
+        }
+        if (showAgentTrace) {
+            AgentTraceDialog(traces = agentTraces, onDismiss = { showAgentTrace = false })
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = NfSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_guide_title), style = NfType.body)
+                Text(
+                    stringResource(R.string.settings_guide_desc),
+                    style = NfType.meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            val guide = remember { dev.ninfenz.mobile.data.GuidePrefs(context) }
+            var guideOn by remember { mutableStateOf(guide.enabled()) }
+            Switch(
+                checked = guideOn,
+                onCheckedChange = { enabled ->
+                    guide.setEnabled(enabled)
+                    guideOn = enabled
+                },
+                modifier = Modifier.testTag("settings_guide_switch")
+            )
+        }
         Capability.entries.forEach { cap ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = NfSpacing.xs),
@@ -340,3 +429,11 @@ private fun languageLabel(language: LanguageMode): String = when (language) {
     LanguageMode.EN -> stringResource(R.string.settings_language_en)
     LanguageMode.PSEUDO -> stringResource(R.string.settings_language_pseudo)
 }
+
+private fun cycleAgentDecision(current: dev.ninfenz.mobile.data.AgentDecision?): dev.ninfenz.mobile.data.AgentDecision =
+    when (current) {
+        null -> dev.ninfenz.mobile.data.AgentDecision.ALLOW
+        dev.ninfenz.mobile.data.AgentDecision.ALLOW -> dev.ninfenz.mobile.data.AgentDecision.ASK
+        dev.ninfenz.mobile.data.AgentDecision.ASK -> dev.ninfenz.mobile.data.AgentDecision.DENY
+        dev.ninfenz.mobile.data.AgentDecision.DENY -> dev.ninfenz.mobile.data.AgentDecision.ALLOW
+    }

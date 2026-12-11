@@ -31,6 +31,34 @@ class AuthorArtifactsLoaderTest {
         assertTrue(artifacts.spec.sections.isNotEmpty())
     }
 
+    private fun creatorPack(): PackEntry? {
+        val candidates = listOf(
+            File("src/main/assets/creator-pack"),
+            File("../../app/src/main/assets/creator-pack"),
+            File("app/android/app/src/main/assets/creator-pack")
+        )
+        val dir = candidates.firstOrNull { File(it, "nf-pack.json").isFile } ?: return null
+        return PackEntry("creator-pack", "1.0.0", "内容交付产线包", "", 8, "a".repeat(64), dir)
+    }
+
+    @Test
+    fun boundSpecPathSelectsProjectSpec() {
+        val pack = creatorPack() ?: run {
+            assumeTrue("creator-pack 资产缺失，跳过", false)
+            return
+        }
+        // 项目 refs.spec.path：pack 相对路径（历史写法带 pack/ 前缀）
+        val qa = AuthorArtifactsLoader.load(pack, null, "pack/spec/qa.nfspec.json")
+        assertEquals("spec-qa", qa.spec.id)
+        // 无绑定时回落 main（main 是长文规格，用于旧项目兼容）
+        assertEquals("spec-longform", AuthorArtifactsLoader.load(pack).spec.id)
+        // 绑定文件缺失必须报错，不许静默回落 main
+        val failed = runCatching {
+            AuthorArtifactsLoader.load(pack, null, "pack/spec/missing.nfspec.json")
+        }.isFailure
+        assertTrue("绑定 spec 缺失应 fail-closed", failed)
+    }
+
     @Test
     fun missingPackFilesFailClosed() {
         val dir = File(System.getProperty("java.io.tmpdir"), "nf-author-missing-" + System.nanoTime())

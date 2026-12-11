@@ -14,7 +14,9 @@ pub struct MarkdownStructure {
 }
 
 fn imp_limit(message: impl Into<String>) -> CoreError {
-    CoreError::new("NF-IMP-003").with_message(message.into()).with_exit(3)
+    CoreError::new("NF-IMP-003")
+        .with_message(message.into())
+        .with_exit(3)
 }
 
 fn fence_open(line: &str) -> Option<(char, usize, String)> {
@@ -145,10 +147,7 @@ pub fn extract(text: &str) -> Result<MarkdownStructure, CoreError> {
             }
             st.tables.push(json!({"columns": cols, "rows": rows}));
             if st.tables.len() as u64 > l.import_max_tables {
-                return Err(imp_limit(format!(
-                    "表格数超过上限 {}",
-                    l.import_max_tables
-                )));
+                return Err(imp_limit(format!("表格数超过上限 {}", l.import_max_tables)));
             }
             continue;
         }

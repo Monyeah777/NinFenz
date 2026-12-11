@@ -1,0 +1,73 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace NFStudio.App.Core;
+
+public sealed record DeliveryResult(bool Ok, string PackagePath, string ManifestPath, string Message);
+
+/// <summary>可复现交付包：多格式 + manifest + 内容哈希；不联网。</summary>
+public sealed class DeliveryService
+{
+    private readonly ProductionService _production;
+
+    public DeliveryService(ProductionService production) => _production = production;
+
+    public DeliveryResult Create(string title, string markdown, string root, IEnumerable<string> formats, string cover = "")
+    {
+        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var packageDir = Path.Combine(root, "deliveries", "NF-" + stamp);
+        Directory.CreateDirectory(packageDir);
+        var temp = Path.Combine(Path.GetDirectoryName(root)!, ".nf-delivery-tmp-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        var files = new List<(string Path, string Hash)>();
+        try
+        {
+            foreach (var format in formats.Distinct())
+            {
+                var response = _production.Export(title, markdown, temp, format);
+                if (!response.Ok) continue;
+                foreach (var file in Directory.EnumerateFiles(temp, "*", SearchOption.AllDirectories))
+                {
+                    var relative = Path.GetRelativePath(temp, file);
+                    var target = Path.Combine(packageDir, relative);
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    File.Copy(file, target, true);
+                    files.Add((relative.Replace('\\', '/'), Sha(file)));
+                    File.Delete(file);
+                }
+            }
+            var manifest = new
+            {
+                schema = "nf-delivery/1",
+                title,
+                cover,
+                version = "0.4.0-preview.2",
+                formats = formats.Distinct().ToArray(),
+                files = files.Select(f => new { path = f.Path, sha256 = f.Hash }).ToArray()
+            };
+            var manifestPath = Path.Combine(packageDir, "manifest.json");
+            File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
+            var zip = Path.Combine(root, "deliveries", "NF-" + stamp + ".zip");
+            ZipFile.CreateFromDirectory(packageDir, zip);
+            return new DeliveryResult(true, zip, manifestPath, files.Count + " 个文件");
+        }
+        finally
+        {
+            try { Directory.Delete(temp, true); } catch { }
+        }
+    }
+
+    public IReadOnlyList<string> History(string root)
+    {
+        var dir = Path.Combine(root, "deliveries");
+        return Directory.Exists(dir) ? Directory.GetDirectories(dir).OrderByDescending(d => d).ToList() : Array.Empty<string>();
+    }
+
+    private static string Sha(string path)
+    {
+        using var sha = SHA256.Create();
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexString(sha.ComputeHash(stream)).ToLowerInvariant();
+    }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-agent-trace-check.schema.json",
+  "title": "NF Agent 轨迹校验结果（nf-agent-trace-check/1）",
+  "description": "agent-trace-check 的结果：轨迹与计划自洽性结论 + 计数 + 逐条问题。只判轨迹与计划是否自洽，不判工具有没有真的执行过。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "verdict", "summary", "issues"],
+  "properties": {
+    "schema": { "const": "nf-agent-trace-check/1" },
+    "verdict": { "enum": ["pass", "fail"] },
+    "summary": { "$ref": "#/$defs/summary" },
+    "issues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/issue" }
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps",
+        "ok",
+        "failed",
+        "skipped",
+        "missing",
+        "unexpected",
+        "out_of_order",
+        "tool_mismatch"
+      ],
+      "properties": {
+        "steps": { "type": "integer", "minimum": 0 },
+        "ok": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "missing": { "type": "integer", "minimum": 0 },
+        "unexpected": { "type": "integer", "minimum": 0 },
+        "out_of_order": { "type": "integer", "minimum": 0 },
+        "tool_mismatch": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^NF-[A-Z0-9]+-[0-9]{3}$" },
+        "message": { "type": "string", "minLength": 1 },
+        "step_id": { "type": "string", "pattern": "^s[0-9]{1,3}$" }
+      }
+    }
+  }
+}

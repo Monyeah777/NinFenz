@@ -1,0 +1,104 @@
+name: app-desktop
+# NF Studio 桌面构建：Windows MSI / macOS Dmg 的 CI 面。
+# 签名/公证不在本工作流内（需要证书/Apple 环境）；只证明“可构建、测试通过、产物可下载”。
+on:
+  push:
+    paths:
+      - 'app/desktop/**'
+      - 'app/core/**'
+      - 'app/shared/**'
+      - 'app/schema/**'
+      - '.github/workflows/app-desktop.yml'
+  pull_request:
+    paths:
+      - 'app/desktop/**'
+      - 'app/core/**'
+      - 'app/shared/**'
+      - 'app/schema/**'
+      - '.github/workflows/app-desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: desktop-${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin' || '' }}
+
+      - name: publish nf-shared
+        shell: bash
+        working-directory: app/desktop
+        run: |
+          chmod +x gradlew
+          ./gradlew -p ../shared publishToMavenLocal --no-daemon --console=plain
+
+      - name: build core
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cargo build --release --manifest-path app/core/Cargo.toml --target aarch64-apple-darwin
+          else
+            cargo build --release --manifest-path app/core/Cargo.toml
+          fi
+
+      - name: test desktop
+        shell: bash
+        working-directory: app/desktop
+        run: |
+          chmod +x gradlew
+          ./gradlew test --no-daemon --console=plain
+
+      - name: package Windows MSI
+        if: runner.os == 'Windows'
+        shell: bash
+        working-directory: app/desktop
+        run: ./gradlew packageMsi --no-daemon --console=plain
+
+      # 旧 Compose macOS Dmg 仅作参考，不再作为发布产物；原生 macOS 走 app-native。
+      - name: legacy macOS Dmg (reference only)
+        if: runner.os == 'macOS'
+        shell: bash
+        working-directory: app/desktop
+        run: echo "skip legacy Compose Dmg; native macOS owns release"
+
+      - name: release gate (unsigned RC)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python app/scripts/release_artifacts.py --msi app/desktop/build/compose/binaries/main/msi/NFStudio-0.4.0.msi --out ci-release.json
+          python app/scripts/release_gate.py --manifest ci-release.json --allow-unsigned
+
+      - name: upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nf-studio-${{ matrix.os }}
+          path: |
+            app/desktop/build/compose/binaries/main/msi/*.msi
+            app/desktop/build/compose/binaries/main/dmg/*.dmg
+            ci-release.json
+          if-no-files-found: warn
+          retention-days: 7

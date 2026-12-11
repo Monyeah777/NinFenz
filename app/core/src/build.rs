@@ -13,13 +13,13 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+#[path = "build_block_ops.rs"]
+mod block_ops;
 #[path = "build_plan_render.rs"]
 mod plan_render;
 #[path = "build_run_export.rs"]
 mod run_export;
-#[path = "build_block_ops.rs"]
-mod block_ops;
 
+pub use block_ops::*;
 pub use plan_render::*;
 pub use run_export::*;
-pub use block_ops::*;

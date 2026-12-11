@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star as StarOutlined
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -292,8 +293,14 @@ fun MeScreen(
     nativeReady: Boolean,
     abi: String?,
     onSettings: () -> Unit,
-    onAbout: () -> Unit
+    onAbout: () -> Unit,
+    onPro: () -> Unit = {},
+    onExportCenter: () -> Unit = {},
+    onLibrary: () -> Unit = {},
+    onPortable: () -> Unit = {}
 ) {
+    var showAi by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
         NfTopAppBar(title = stringResource(dev.ninfenz.mobile.R.string.nav_me))
         LazyColumn(
@@ -363,12 +370,62 @@ fun MeScreen(
             }
             item {
                 NfListRow(
+                    title = stringResource(dev.ninfenz.mobile.R.string.library_unified_title),
+                    subtitle = stringResource(dev.ninfenz.mobile.R.string.library_unified_search),
+                    leading = Icons.Filled.Star,
+                    trailing = "›",
+                    onClick = onLibrary
+                )
+            }
+            item {
+                NfListRow(
+                    title = stringResource(dev.ninfenz.mobile.R.string.portable_title),
+                    subtitle = stringResource(dev.ninfenz.mobile.R.string.portable_hint),
+                    leading = Icons.Filled.Share,
+                    trailing = "›",
+                    onClick = onPortable
+                )
+            }
+            item {
+                NfListRow(
+                    title = stringResource(dev.ninfenz.mobile.R.string.export_center_title),
+                    subtitle = stringResource(dev.ninfenz.mobile.R.string.export_center_hint),
+                    leading = Icons.Filled.Edit,
+                    trailing = "›",
+                    onClick = onExportCenter
+                )
+            }
+            item {
+                NfListRow(
                     title = stringResource(dev.ninfenz.mobile.R.string.me_diagnostic_title),
                     subtitle = if (nativeReady) stringResource(dev.ninfenz.mobile.R.string.me_diag_ok, abi ?: "") else stringResource(dev.ninfenz.mobile.R.string.me_diag_missing),
                     leading = Icons.Filled.Refresh,
                     trailing = "›",
                     onClick = onSettings
                 )
+            }
+            if (dev.ninfenz.mobile.data.FeatureGate.allows("dev.op_explorer")) {
+                item {
+                    NfListRow(
+                        title = stringResource(dev.ninfenz.mobile.R.string.pro_title),
+                        subtitle = stringResource(dev.ninfenz.mobile.R.string.pro_subtitle),
+                        leading = Icons.Filled.Settings,
+                        trailing = "›",
+                        onClick = onPro
+                    )
+                }
+            }
+            if (dev.ninfenz.mobile.BuildConfig.NF_AI_ENABLED) {
+                stickyHeader(key = "me-ai") { NfSectionHeader(stringResource(dev.ninfenz.mobile.R.string.ai_title)) }
+                item {
+                    NfListRow(
+                        title = stringResource(dev.ninfenz.mobile.R.string.ai_entry_title),
+                        subtitle = stringResource(dev.ninfenz.mobile.R.string.ai_entry_subtitle),
+                        leading = Icons.Filled.Settings,
+                        trailing = "›",
+                        onClick = { showAi = true }
+                    )
+                }
             }
             stickyHeader(key = "me-about") { NfSectionHeader(stringResource(dev.ninfenz.mobile.R.string.me_section_about)) }
             item {
@@ -381,5 +438,9 @@ fun MeScreen(
                 )
             }
         }
+    }
+    if (showAi) {
+        AiChatScreen(onClose = { showAi = false })
+    }
     }
 }

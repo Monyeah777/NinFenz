@@ -330,7 +330,7 @@ internal suspend fun DeliveryUiState.effectLoadArtifacts(pack: PackEntry?) {
         loading = true
         loadError = null
         try {
-            if (pack != null) artifacts = withContext(Dispatchers.IO) { AuthorArtifactsLoader.load(pack, specOverride) }
+            if (pack != null) artifacts = withContext(Dispatchers.IO) { AuthorArtifactsLoader.load(pack, specOverride, project.refs.specPath) }
         } catch (t: Throwable) {
             loadError = t.message ?: t.javaClass.simpleName
         }

@@ -25,7 +25,7 @@ class ProjectStatusStoreTest {
             id = "p", title = "p", packId = "demo-pack", packVersion = "1.0.0", packTree = hex,
             protocolId = "proto", protocolVersion = "1.0.0", protocolDigest = hex,
             graphId = "graph", graphVersion = "1.0.0", graphDigest = hex, graphSha256 = hex,
-            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex
+            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex, specPath = "pack/spec/main.nfspec.json"
         ))
         File(projects, "p.nfproject.json").writeText(doc.toString(), Charsets.UTF_8)
         return ProjectModel.parse(doc.toString())
@@ -104,5 +104,45 @@ class ProjectStatusStoreTest {
         val result = ProjectStatusStore(filesDir, bridge).advance(project, ProjectStatus.ASSEMBLED)
         assertTrue(result is StatusAdvanceResult.Failure)
         assertEquals(before, File(filesDir, "projects/p.nfproject.json").readText(Charsets.UTF_8))
+    }
+
+    @Test
+    fun reworkAfterExportDemotesAndRefreshesAssembly() = runBlocking {
+        val filesDir = Files.createTempDirectory("nf-status-rework").toFile()
+        val project = setup(filesDir)
+        val hex2 = "fedcba9876543210".repeat(4)
+        val first = FakeCoreBridge()
+            .enqueue(CoreResponse.ok(buildJsonObject { put("digest", hex) }))
+            .enqueue(CoreResponse.ok(buildJsonObject { put("verdict", "pass") }))
+        val exported = ProjectStatusStore(filesDir, first)
+            .advance(project, ProjectStatus.EXPORTED, AssemblyArtifact("v1".toByteArray()))
+        assertTrue(exported is StatusAdvanceResult.Advanced)
+
+        val second = FakeCoreBridge()
+            .enqueue(CoreResponse.ok(buildJsonObject { put("digest", hex2) }))
+            .enqueue(CoreResponse.ok(buildJsonObject { put("verdict", "pass") }))
+        val demoted = ProjectStatusStore(filesDir, second)
+            .advance(project.copy(), ProjectStatus.ASSEMBLED, AssemblyArtifact("v2".toByteArray()))
+        assertTrue(demoted is StatusAdvanceResult.Advanced)
+        assertEquals(ProjectStatus.EXPORTED, (demoted as StatusAdvanceResult.Advanced).from)
+        assertEquals(ProjectStatus.ASSEMBLED, demoted.to)
+
+        val raw = kotlinx.serialization.json.Json.parseToJsonElement(
+            File(filesDir, "projects/p.nfproject.json").readText(Charsets.UTF_8)
+        ).jsonObject
+        assertEquals("assembled", raw["status"]?.jsonPrimitive?.content)
+        assertEquals(hex2, raw["refs"]!!.jsonObject["assembly"]!!.jsonObject["digest"]?.jsonPrimitive?.content)
+        assertEquals("v2", File(filesDir, "projects/p/authoring/assembly.md").readText(Charsets.UTF_8))
+        val ops = Regex("\"op\":\"([^\"]+)\"").findAll(raw["history"].toString()).map { it.groupValues[1] }.toList()
+        assertTrue(ops.contains("status:exported->assembled"))
+
+        val third = FakeCoreBridge().enqueue(CoreResponse.ok(buildJsonObject { put("verdict", "pass") }))
+        val revalidated = ProjectStatusStore(filesDir, third)
+            .advance(ProjectModel.parse(raw.toString()), ProjectStatus.VALIDATED)
+        assertTrue(revalidated is StatusAdvanceResult.Advanced)
+        val after = kotlinx.serialization.json.Json.parseToJsonElement(
+            File(filesDir, "projects/p.nfproject.json").readText(Charsets.UTF_8)
+        ).jsonObject
+        assertEquals("validated", after["status"]?.jsonPrimitive?.content)
     }
 }

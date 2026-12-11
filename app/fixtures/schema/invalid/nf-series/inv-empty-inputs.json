@@ -1,0 +1,17 @@
+{
+  "schema": "nf-series/1",
+  "id": "s_01",
+  "title": "t",
+  "inputs": [],
+  "jobs": [
+    {
+      "id": "j_01",
+      "kind": "series_item",
+      "state": "queued",
+      "progress": 0,
+      "attempts": 0,
+      "artifacts": []
+    }
+  ],
+  "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+}

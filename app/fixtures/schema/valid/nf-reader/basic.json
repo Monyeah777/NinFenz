@@ -1,0 +1,14 @@
+{
+  "schema": "nf-reader/1",
+  "draft_id": "d_01",
+  "title": "阅读样例",
+  "lang": "zh",
+  "toc": [
+    { "id": "t_01", "title": "开篇", "level": 2, "block_id": "b_01", "index": 0 }
+  ],
+  "blocks": [
+    { "id": "b_01", "type": "heading", "text": "开篇", "level": 2 },
+    { "id": "b_02", "type": "paragraph", "text": "正文一段。" }
+  ],
+  "stats": { "blocks": 2, "chars": 9, "headings": 1, "reading_minutes": 1 }
+}

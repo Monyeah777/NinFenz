@@ -25,7 +25,12 @@ fn intrinsic(v: &Value) -> String {
 
 fn collect<'a>(v: &'a Value, out: &mut Vec<&'a Value>) {
     out.push(v);
-    for c in v.get("children").and_then(|x| x.as_array()).into_iter().flatten() {
+    for c in v
+        .get("children")
+        .and_then(|x| x.as_array())
+        .into_iter()
+        .flatten()
+    {
         collect(c, out);
     }
 }
@@ -35,7 +40,10 @@ pub fn index(req: &Value) -> OpOutcome {
         .get("projects")
         .and_then(|v| v.as_array())
         .ok_or_else(|| usage("reuse-index 需要 projects:[{id,sdir}]"))?;
-    let tolerant = req.get("tolerant").and_then(|v| v.as_bool()).unwrap_or(false);
+    let tolerant = req
+        .get("tolerant")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     let mut errors: Vec<Value> = Vec::new();
     let mut map: BTreeMap<String, (String, String, BTreeSet<String>)> = BTreeMap::new();
     let mut per_project: BTreeMap<String, u64> = BTreeMap::new();
@@ -45,7 +53,9 @@ pub fn index(req: &Value) -> OpOutcome {
             .and_then(|v| v.as_str())
             .filter(|s| !s.is_empty())
             .ok_or_else(|| usage(format!("projects[{i}].id 缺失")))?;
-        let sdir = p.get("sdir").ok_or_else(|| usage(format!("projects[{i}].sdir 缺失")))?;
+        let sdir = p
+            .get("sdir")
+            .ok_or_else(|| usage(format!("projects[{i}].sdir 缺失")))?;
         let report = validate_sdir_value(sdir);
         if report.has_error() {
             if tolerant {
@@ -62,7 +72,13 @@ pub fn index(req: &Value) -> OpOutcome {
             if h.is_empty() || !seen.insert(h.clone()) {
                 continue;
             }
-            let e = map.entry(h).or_insert_with(|| (type_of(b).to_string(), text_of(b).to_string(), BTreeSet::new()));
+            let e = map.entry(h).or_insert_with(|| {
+                (
+                    type_of(b).to_string(),
+                    text_of(b).to_string(),
+                    BTreeSet::new(),
+                )
+            });
             e.2.insert(id.to_string());
         }
         per_project.insert(id.to_string(), seen.len() as u64);
@@ -73,14 +89,25 @@ pub fn index(req: &Value) -> OpOutcome {
             json!({"hash": h, "type": ty, "text": text, "projects": projects.iter().cloned().collect::<Vec<_>>()})
         })
         .collect();
-    let reused = blocks.iter().filter(|b| b["projects"].as_array().map(|a| a.len() > 1).unwrap_or(false)).count();
-    Ok((0, json!({
-        "schema": "nf-reuse-index/1",
-        "blocks": blocks,
-        "projects": per_project,
-        "errors": errors,
-        "summary": {"blocks": blocks.len() as u64, "reused": reused as u64, "projects": per_project.len() as u64, "errors": errors.len() as u64}
-    })))
+    let reused = blocks
+        .iter()
+        .filter(|b| {
+            b["projects"]
+                .as_array()
+                .map(|a| a.len() > 1)
+                .unwrap_or(false)
+        })
+        .count();
+    Ok((
+        0,
+        json!({
+            "schema": "nf-reuse-index/1",
+            "blocks": blocks,
+            "projects": per_project,
+            "errors": errors,
+            "summary": {"blocks": blocks.len() as u64, "reused": reused as u64, "projects": per_project.len() as u64, "errors": errors.len() as u64}
+        }),
+    ))
 }
 
 pub fn impact(req: &Value) -> OpOutcome {
@@ -88,20 +115,37 @@ pub fn impact(req: &Value) -> OpOutcome {
     let changed: BTreeSet<String> = req
         .get("changed")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect()
+        })
         .unwrap_or_default();
     if changed.is_empty() {
         return Err(usage("reuse-impact 需要 changed:[hash]"));
     }
     let mut affected: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for b in index.get("blocks").and_then(|v| v.as_array()).into_iter().flatten() {
+    for b in index
+        .get("blocks")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
         let h = b.get("hash").and_then(|v| v.as_str()).unwrap_or("");
         if !changed.contains(h) {
             continue;
         }
-        for pid in b.get("projects").and_then(|v| v.as_array()).into_iter().flatten() {
+        for pid in b
+            .get("projects")
+            .and_then(|v| v.as_array())
+            .into_iter()
+            .flatten()
+        {
             if let Some(p) = pid.as_str() {
-                affected.entry(p.to_string()).or_default().insert(h.to_string());
+                affected
+                    .entry(p.to_string())
+                    .or_default()
+                    .insert(h.to_string());
             }
         }
     }
@@ -109,12 +153,19 @@ pub fn impact(req: &Value) -> OpOutcome {
         .iter()
         .map(|(p, hs)| json!({"project": p, "blocks": hs.iter().cloned().collect::<Vec<_>>()}))
         .collect();
-    Ok((0, json!({
-        "schema": "nf-reuse-impact/1",
-        "affected": out,
-        "summary": {"projects": affected.len() as u64, "blocks": changed.len() as u64}
-    })))
+    Ok((
+        0,
+        json!({
+            "schema": "nf-reuse-impact/1",
+            "affected": out,
+            "summary": {"projects": affected.len() as u64, "blocks": changed.len() as u64}
+        }),
+    ))
 }
 
-pub fn reuse_index_op(req: &Value) -> OpOutcome { index(req) }
-pub fn reuse_impact_op(req: &Value) -> OpOutcome { impact(req) }
+pub fn reuse_index_op(req: &Value) -> OpOutcome {
+    index(req)
+}
+pub fn reuse_impact_op(req: &Value) -> OpOutcome {
+    impact(req)
+}

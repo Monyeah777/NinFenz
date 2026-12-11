@@ -1,0 +1,13 @@
+{
+  "schema": "nf-eval/1",
+  "id": "eval-empty",
+  "version": "1.0.0",
+  "title": "草稿评估",
+  "description": "基础",
+  "tasks": [],
+  "metrics": [
+    "contains",
+    "length"
+  ],
+  "pass_threshold": 80
+}

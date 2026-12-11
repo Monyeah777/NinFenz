@@ -3,11 +3,14 @@
 //! 自 `sdir.rs` 按职责拆出：实现逐字搬运，逻辑与文案未改；公共 API 由父模块 `pub use` 保持原路径。
 
 use super::imports::{assemble_sdir, import_markdown, source_from_request};
-use super::Node;
 use super::markup::{attr_value, import_docx, normalize_href, parse_html_blocks, strip_html};
-use super::merge::{filter_array, filter_relations, flatten_with_parent, merge_array_by_key, merge_maps, merge_relations, rebuild, Flat};
+use super::merge::{
+    filter_array, filter_relations, flatten_with_parent, merge_array_by_key, merge_maps,
+    merge_relations, rebuild, Flat,
+};
 use super::parse::{parse_markdown, str_field};
 use super::validate::validate_sdir_value;
+use super::Node;
 use crate::error::{CoreError, OpOutcome};
 use crate::fsutil;
 use crate::ops::{req_value, usage};
@@ -23,22 +26,44 @@ pub fn import_epub(req: &Value) -> OpOutcome {
         .get("epub_path")
         .and_then(|v| v.as_str())
         .ok_or_else(|| usage("sdir-import 需要 epub_path"))?;
-    let bytes = fsutil::read_bytes(std::path::Path::new(&path.replace('\\', "/")), crate::limits::limits().pack_max_file_bytes)?;
+    let bytes = fsutil::read_bytes(
+        std::path::Path::new(&path.replace('\\', "/")),
+        crate::limits::limits().pack_max_file_bytes,
+    )?;
     let entries = zipsec::read_zip_bytes(&bytes)?;
     let container = entries
         .iter()
         .find(|e| e.name == "META-INF/container.xml")
-        .ok_or_else(|| CoreError::new("NF-SDIR-003").with_message("EPUB 缺 META-INF/container.xml").with_exit(3))?;
-    let container_xml = String::from_utf8(container.data.clone()).map_err(|_| CoreError::new("NF-SDIR-003").with_message("container.xml 非 UTF-8").with_exit(3))?;
-    let opf_path = attr_value(&container_xml, "full-path")
-        .ok_or_else(|| CoreError::new("NF-SDIR-003").with_message("container.xml 缺 rootfile full-path").with_exit(3))?;
-    let opf = entries
-        .iter()
-        .find(|e| e.name == opf_path)
-        .ok_or_else(|| CoreError::new("NF-SDIR-003").with_message(format!("EPUB 缺 OPF：{opf_path}")).with_exit(3))?;
-    let opf_xml = String::from_utf8(opf.data.clone()).map_err(|_| CoreError::new("NF-SDIR-003").with_message("OPF 非 UTF-8").with_exit(3))?;
+        .ok_or_else(|| {
+            CoreError::new("NF-SDIR-003")
+                .with_message("EPUB 缺 META-INF/container.xml")
+                .with_exit(3)
+        })?;
+    let container_xml = String::from_utf8(container.data.clone()).map_err(|_| {
+        CoreError::new("NF-SDIR-003")
+            .with_message("container.xml 非 UTF-8")
+            .with_exit(3)
+    })?;
+    let opf_path = attr_value(&container_xml, "full-path").ok_or_else(|| {
+        CoreError::new("NF-SDIR-003")
+            .with_message("container.xml 缺 rootfile full-path")
+            .with_exit(3)
+    })?;
+    let opf = entries.iter().find(|e| e.name == opf_path).ok_or_else(|| {
+        CoreError::new("NF-SDIR-003")
+            .with_message(format!("EPUB 缺 OPF：{opf_path}"))
+            .with_exit(3)
+    })?;
+    let opf_xml = String::from_utf8(opf.data.clone()).map_err(|_| {
+        CoreError::new("NF-SDIR-003")
+            .with_message("OPF 非 UTF-8")
+            .with_exit(3)
+    })?;
     let mut manifest: BTreeMap<String, String> = BTreeMap::new();
-    for cap in Regex::new(r"(?is)<item\b([^>]*)>").unwrap().captures_iter(&opf_xml) {
+    for cap in Regex::new(r"(?is)<item\b([^>]*)>")
+        .unwrap()
+        .captures_iter(&opf_xml)
+    {
         if let (Some(id), Some(href)) = (attr_value(&cap[1], "id"), attr_value(&cap[1], "href")) {
             manifest.insert(id, href);
         }
@@ -48,7 +73,10 @@ pub fn import_epub(req: &Value) -> OpOutcome {
         None => "",
     };
     let mut flat: Vec<Node> = Vec::new();
-    for cap in Regex::new(r"(?is)<itemref\b([^>]*)>").unwrap().captures_iter(&opf_xml) {
+    for cap in Regex::new(r"(?is)<itemref\b([^>]*)>")
+        .unwrap()
+        .captures_iter(&opf_xml)
+    {
         let idref = match attr_value(&cap[1], "idref") {
             Some(v) => v,
             None => continue,
@@ -65,7 +93,9 @@ pub fn import_epub(req: &Value) -> OpOutcome {
         }
     }
     if flat.is_empty() {
-        return Err(CoreError::new("NF-SDIR-003").with_message("EPUB 无可读正文（检查 OPF/spine/XHTML）").with_exit(3));
+        return Err(CoreError::new("NF-SDIR-003")
+            .with_message("EPUB 无可读正文（检查 OPF/spine/XHTML）")
+            .with_exit(3));
     }
     let title = Regex::new(r"(?is)<dc:title[^>]*>(.*?)</dc:title>")
         .unwrap()
@@ -114,11 +144,29 @@ pub fn fuse_op(req: &Value) -> OpOutcome {
         }
         conflicts.extend(c);
         let ids: BTreeSet<String> = merged.keys().cloned().collect();
-        let relations = filter_relations(merge_relations(&current["relations"], &next["relations"]), &ids);
-        let a11y = filter_array(merge_array_by_key(&current["accessibility"], &next["accessibility"], "block"), "block", &ids);
-        let prov = filter_array(merge_array_by_key(&current["provenance"], &next["provenance"], "block"), "block", &ids);
+        let relations = filter_relations(
+            merge_relations(&current["relations"], &next["relations"]),
+            &ids,
+        );
+        let a11y = filter_array(
+            merge_array_by_key(&current["accessibility"], &next["accessibility"], "block"),
+            "block",
+            &ids,
+        );
+        let prov = filter_array(
+            merge_array_by_key(&current["provenance"], &next["provenance"], "block"),
+            "block",
+            &ids,
+        );
         all_sources = merge_array_by_key(&all_sources, &next["sources"], "id");
-        current = rebuild(&current["meta"], &all_sources, &merged, &relations, &a11y, &prov)?;
+        current = rebuild(
+            &current["meta"],
+            &all_sources,
+            &merged,
+            &relations,
+            &a11y,
+            &prov,
+        )?;
     }
     let out = json!({
         "schema": "nf-sdir-fusion/1",
@@ -126,14 +174,28 @@ pub fn fuse_op(req: &Value) -> OpOutcome {
         "conflicts": conflicts,
         "summary": {"sources": sources.len() as u64, "conflicts": conflicts.len() as u64}
     });
-    if out["conflicts"].as_array().map(|a| !a.is_empty()).unwrap_or(false) {
+    if out["conflicts"]
+        .as_array()
+        .map(|a| !a.is_empty())
+        .unwrap_or(false)
+    {
         let mut rep = Report::new("L0", &current, "sdir-fusion", "fusion");
         for c in out["conflicts"].as_array().unwrap() {
-            rep.error("NF-SDIR-004", c.get("block").and_then(|v| v.as_str()).unwrap_or("$"), "多源融合存在未裁决差异");
+            rep.error(
+                "NF-SDIR-004",
+                c.get("block").and_then(|v| v.as_str()).unwrap_or("$"),
+                "多源融合存在未裁决差异",
+            );
         }
         let mut value = rep.to_value();
-        value.as_object_mut().unwrap().insert("sdir".into(), out["sdir"].clone());
-        value.as_object_mut().unwrap().insert("conflicts".into(), out["conflicts"].clone());
+        value
+            .as_object_mut()
+            .unwrap()
+            .insert("sdir".into(), out["sdir"].clone());
+        value
+            .as_object_mut()
+            .unwrap()
+            .insert("conflicts".into(), out["conflicts"].clone());
         Ok((1, value))
     } else {
         Ok((0, out))
@@ -153,7 +215,12 @@ pub fn import_doc(req: &Value) -> OpOutcome {
         .and_then(|m| m.get("title"))
         .and_then(|v| v.as_str())
         .unwrap_or("未命名文档");
-    for b in doc.get("blocks").and_then(|v| v.as_array()).into_iter().flatten() {
+    for b in doc
+        .get("blocks")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
         let ty = str_field(b, "type");
         let text = str_field(b, "text");
         let title = str_field(b, "title");
@@ -196,7 +263,9 @@ pub fn import_doc(req: &Value) -> OpOutcome {
     }
     let flat = parse_markdown(&md);
     if flat.is_empty() {
-        return Err(CoreError::new("NF-SDIR-003").with_message("nf-doc 无可用块").with_exit(3));
+        return Err(CoreError::new("NF-SDIR-003")
+            .with_message("nf-doc 无可用块")
+            .with_exit(3));
     }
     let bytes = crate::canonical::canonical_bytes(doc)?;
     let source = source_from_request(req, &bytes, "doc.nfdoc.json", "application/json")?;
@@ -214,6 +283,8 @@ pub fn import_op(req: &Value) -> OpOutcome {
     } else if req.get("doc").is_some() {
         import_doc(req)
     } else {
-        Err(usage("sdir-import 需要 markdown、docx_path、epub_path 或 doc"))
+        Err(usage(
+            "sdir-import 需要 markdown、docx_path、epub_path 或 doc",
+        ))
     }
 }

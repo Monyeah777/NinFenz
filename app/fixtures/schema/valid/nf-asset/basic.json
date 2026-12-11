@@ -1,0 +1,12 @@
+{
+  "schema": "nf-asset/1",
+  "id": "a_01",
+  "kind": "text",
+  "name": "会议记录片段",
+  "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "size": 128,
+  "mime": "text/plain",
+  "tags": ["会议", "素材"],
+  "source": { "kind": "paste", "name": "剪贴板" },
+  "license": "CC0-1.0"
+}

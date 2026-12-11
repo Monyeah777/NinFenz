@@ -16,6 +16,7 @@ class GraphSnapshotStoreTest {
     fun savesListsAndRemovesSnapshots() {
         val store = GraphSnapshotStore(tmp.root, "p1")
         val graph = PipelineGraph(
+            schema = dev.ninfenz.mobile.model.GraphModel.SCHEMA,
             id = "g1",
             version = "0.1.0",
             title = "Graph",

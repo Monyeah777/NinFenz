@@ -1,0 +1,25 @@
+<Page
+    x:Class="NFStudio.App.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Name="VersionText" />
+        <TextBlock x:Name="CoreText" />
+        <TextBlock Text="无账号、无遥测；核心与数据在本机。" Foreground="Gray" />
+        <ComboBox x:Name="ThemeBox" Header="主题" SelectionChanged="OnTheme">
+            <ComboBoxItem Content="System" />
+            <ComboBoxItem Content="Light" />
+            <ComboBoxItem Content="Dark" />
+        </ComboBox>
+        <TextBlock Text="AI（可选，默认离线）" FontWeight="Bold" />
+        <TextBox x:Name="AiBaseBox" Header="Base URL（如 https://api.example.com/v1）" />
+        <TextBox x:Name="AiModelBox" Header="模型" />
+        <PasswordBox x:Name="AiKeyBox" Header="API Key（仅内存）" />
+        <ToggleSwitch x:Name="AiNetworkToggle" Header="允许联网（显式）" />
+        <Button Content="Apply AI settings" Click="OnApplyAi" />
+        <TextBlock x:Name="AiStatus" Foreground="Gray" TextWrapping="Wrap" />
+        <Button Content="Open data folder" Click="OnOpenFolder" />
+        <Button Content="Refresh" Click="OnRefresh" />
+    </StackPanel>
+</Page>

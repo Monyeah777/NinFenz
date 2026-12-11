@@ -1,0 +1,28 @@
+{
+  "schema": "nf-draft/1",
+  "id": "d_bad-slot",
+  "project_id": "demo-project",
+  "title": "演示草稿",
+  "lang": "zh",
+  "blocks": [
+    {
+      "id": "b_01",
+      "type": "heading",
+      "text": "结论先行",
+      "level": 2
+    },
+    {
+      "id": "b_02",
+      "type": "paragraph",
+      "text": "这是一段正文。",
+      "slot_ref": "SLT-1"
+    },
+    {
+      "id": "b_03",
+      "type": "list",
+      "text": "- 要点一\n- 要点二"
+    }
+  ],
+  "versions": [],
+  "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+}

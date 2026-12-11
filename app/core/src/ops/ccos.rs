@@ -2,8 +2,8 @@
 
 use crate::canonical::{digest_value, sha256_hex};
 use crate::error::{CoreError, OpOutcome};
-use crate::ops::{float_issue, ref_id, req_str, req_value};
 use crate::ops::project::validate_project;
+use crate::ops::{float_issue, ref_id, req_str, req_value};
 use crate::report::Report;
 use crate::schema::validate;
 use serde_json::{json, Map, Value};
@@ -74,9 +74,8 @@ fn secret_hit(value: &Value) -> Option<(String, String)> {
             if abs && !trimmed.is_empty() {
                 return Some(("[]".into(), "禁止携带绝对路径".into()));
             }
-            let at_token_start = |needle: &str| {
-                s.starts_with(needle) || s.contains(&format!(" {needle}"))
-            };
+            let at_token_start =
+                |needle: &str| s.starts_with(needle) || s.contains(&format!(" {needle}"));
             for needle in ["sk-", "ghp_", "AKIA", "Bearer ", "-----BEGIN"] {
                 if at_token_start(needle) {
                     return Some(("[]".into(), format!("禁止的密钥形状内容（{needle}）")));
@@ -159,7 +158,9 @@ pub fn ccos_build_task(req: &Value) -> OpOutcome {
                 .expect("slot 正则")
                 .is_match(slot)
             {
-                return Err(crate::ops::usage(format!("inputs[{i}].slot 格式非法：{slot}")));
+                return Err(crate::ops::usage(format!(
+                    "inputs[{i}].slot 格式非法：{slot}"
+                )));
             }
             if item.get("value").is_none() {
                 return Err(crate::ops::usage(format!("inputs[{i}].value 缺失")));
@@ -173,7 +174,9 @@ pub fn ccos_build_task(req: &Value) -> OpOutcome {
             Some(Value::Array(a)) => {
                 for v in a {
                     if !v.is_string() {
-                        return Err(crate::ops::usage(format!("请求字段 {key} 必须是字符串数组")));
+                        return Err(crate::ops::usage(format!(
+                            "请求字段 {key} 必须是字符串数组"
+                        )));
                     }
                 }
                 Ok(a.clone())
@@ -258,7 +261,10 @@ pub fn ccos_import_result(req: &Value) -> OpOutcome {
         Ok(d) => d,
         Err(_) => crate::canonical::digest_allow_float(task),
     };
-    let declared = result.get("task_digest").and_then(|v| v.as_str()).unwrap_or("");
+    let declared = result
+        .get("task_digest")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     let mut problems: Vec<(String, String, String)> = Vec::new();
     if result_task_id != task_id {
         problems.push((
@@ -310,7 +316,10 @@ pub fn ccos_import_result(req: &Value) -> OpOutcome {
             "message": "人审未完成（human_review.required 恒 true，需在 APP 内 approved）",
         }));
     }
-    let status = result.get("status").and_then(|v| v.as_str()).unwrap_or("partial");
+    let status = result
+        .get("status")
+        .and_then(|v| v.as_str())
+        .unwrap_or("partial");
     let _ = Map::new();
     let _ = sha256_hex(b"");
     Ok((

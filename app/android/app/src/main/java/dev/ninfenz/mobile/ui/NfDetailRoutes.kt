@@ -5,9 +5,13 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.ui.components.NfEmptyState
+import dev.ninfenz.mobile.ui.screens.AgentScreen
 import dev.ninfenz.mobile.ui.screens.AssemblyScreen
 import dev.ninfenz.mobile.ui.screens.AuthorScreen
 import dev.ninfenz.mobile.ui.screens.CcosScreen
@@ -25,14 +29,21 @@ import dev.ninfenz.mobile.ui.screens.PackBuilderScreen
 import dev.ninfenz.mobile.ui.screens.PackCenterScreen
 import dev.ninfenz.mobile.ui.screens.PackDetailScreen
 import dev.ninfenz.mobile.ui.screens.PackUpdateScreen
+import dev.ninfenz.mobile.ui.screens.PortableScreen
+import dev.ninfenz.mobile.ui.screens.IadeReviewScreen
+import dev.ninfenz.mobile.ui.screens.IadeSourceScreen
 import dev.ninfenz.mobile.ui.screens.PatchScreen
 import dev.ninfenz.mobile.ui.screens.ProjectDetailScreen
 import dev.ninfenz.mobile.ui.screens.ProjectFlowScreen
 import dev.ninfenz.mobile.ui.screens.ProjectReviewScreen
 import dev.ninfenz.mobile.ui.screens.ProtocolScreen
+import dev.ninfenz.mobile.ui.screens.QuickScreen
+import dev.ninfenz.mobile.ui.screens.ExportCenterScreen
+import dev.ninfenz.mobile.ui.screens.RecipeScreen
 import dev.ninfenz.mobile.ui.screens.SearchScreen
 import dev.ninfenz.mobile.ui.screens.SettingsScreen
 import dev.ninfenz.mobile.ui.screens.TemplateGalleryScreen
+import dev.ninfenz.mobile.ui.screens.UnifiedLibraryScreen
 import dev.ninfenz.mobile.ui.shell.Detail
 import dev.ninfenz.mobile.ui.shell.TopDestination
 
@@ -47,6 +58,7 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         is Detail.DesignSystem -> DesignSystemScreen(onBack = host::back)
         is Detail.DecisionLog -> DecisionLogScreen(onBack = host::back)
         is Detail.Settings -> NfSettingsDetail(host)
+        is Detail.Agent -> AgentScreen(host.context.filesDir, onBack = host::back, manualMode = host.prefs.manualMode)
         is Detail.ErrorCodes -> ErrorCodesScreen(onBack = host::back)
         is Detail.Extensions -> ExtensionCenterScreen(onBack = host::back)
         is Detail.Templates -> NfTemplatesDetail(host)
@@ -58,6 +70,35 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         is Detail.Review -> NfReviewDetail(host, detail.id)
         is Detail.Flow -> NfFlowDetail(host, detail.id)
         is Detail.Assembly -> AssemblyScreen(onBack = host::back)
+        is Detail.Recipe -> RecipeScreen(host.context.filesDir, onBack = host::back)
+        is Detail.ExportCenter -> {
+            val recent by androidx.compose.runtime.produceState(
+                initialValue = emptyList<dev.ninfenz.mobile.data.JobStore.Job>()
+            ) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    dev.ninfenz.mobile.data.JobStore(host.context.filesDir).list()
+                }
+            }
+            ExportCenterScreen(
+                host.context.filesDir,
+                onBack = host::back,
+                recentExports = recent
+            )
+        }
+        is Detail.Portable -> PortableScreen(
+            host.context.filesDir,
+            onBack = host::back,
+            onOpenReview = { host.open(Detail.IadeReview) },
+            onOpenSource = { host.open(Detail.IadeSource) }
+        )
+        is Detail.IadeReview -> IadeReviewScreen(host.context.filesDir, onBack = host::back)
+        is Detail.IadeSource -> IadeSourceScreen(host.context.filesDir, onBack = host::back)
+        is Detail.UnifiedLibrary -> UnifiedLibraryScreen(
+            host.context.filesDir,
+            onBack = host::back,
+            onOpenEditor = { id -> host.open(Detail.Editor(id)) },
+            onOpenProject = { id -> host.open(Detail.Project(id)) }
+        )
         is Detail.PackCenter -> NfPackCenterDetail(host)
         is Detail.PackUpdate -> PackUpdateScreen(
             store = host.library,
@@ -66,6 +107,10 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
         )
         is Detail.Ccos -> CcosScreen(onBack = host::back)
         is Detail.NfDocMerge -> NfDocMergeScreen(host.context.filesDir, onBack = host::back)
+        is Detail.Quick -> NfQuickDetail(host)
+        is Detail.Reader -> NfReaderDetail(host, detail.draftId)
+        is Detail.Editor -> NfEditorDetail(host, detail.draftId, detail.blockId)
+        is Detail.Pro -> NfProDetail(host)
         is Detail.Patch -> PatchScreen(host.context.filesDir, detail.projectId, onBack = host::back)
         is Detail.Pack -> NfPackDetail(host, detail)
         is Detail.Project -> NfProjectDetail(host, detail.id)
@@ -137,7 +182,7 @@ private fun NfNewProjectDetail(host: NfShellHost) {
             host.select(TopDestination.LIBRARY)
             host.runSeed()
         },
-        onCreate = { pack, title -> host.createProject(pack, title) }
+        onCreate = { pack, title, specRels -> host.createProjects(pack, title, specRels) }
     )
 }
 
@@ -147,6 +192,7 @@ private fun NfSearchDetail(host: NfShellHost) {
         onBack = host::back,
         onOpenPack = { id, version -> host.open(Detail.Pack(id, version)) },
         onOpenProject = { id -> host.open(Detail.Project(id)) },
+        onOpenEditor = { id -> host.open(Detail.Editor(id)) },
         packIds = host.packs.packs.map { it.id }.distinct().sorted(),
         projects = host.projects
     )
@@ -164,9 +210,13 @@ private fun NfSettingsDetail(host: NfShellHost) {
         onDecisionLog = { host.open(Detail.DecisionLog) },
         onExtensions = { host.open(Detail.Extensions) },
         onTemplates = { host.open(Detail.Templates) },
+        onRecipes = { host.open(Detail.Recipe) },
         onThemeMode = host.onThemeMode,
         onLanguageMode = host.onLanguageMode,
-        onDynamicColor = host.onDynamicColor
+        onDynamicColor = host.onDynamicColor,
+        mode = host.appMode,
+        onModeChange = { host.setMode(it) },
+        onPro = { host.open(Detail.Pro) }
     )
 }
 
@@ -285,6 +335,7 @@ private fun NfProjectDetail(host: NfShellHost, id: String) {
     if (entry == null) {
         NfMissingProject(host, Icons.Filled.Edit)
     } else {
+        val scope = rememberCoroutineScope()
         ProjectDetailScreen(
             project = entry.project,
             onBack = host::back,
@@ -292,10 +343,22 @@ private fun NfProjectDetail(host: NfShellHost, id: String) {
             onAssembly = { host.open(Detail.Delivery(entry.project.id)) },
             onFlow = { host.open(Detail.Flow(entry.project.id)) },
             onReviewBlocks = { host.open(Detail.Review(entry.project.id)) },
+            onOpenDraft = { draftId -> host.open(Detail.Editor(draftId)) },
+            onCreateDraft = {
+                scope.launch {
+                    val draftId = host.createProjectDraft(entry)
+                    if (draftId.isNullOrBlank()) {
+                        host.toast(host.context.getString(dev.ninfenz.mobile.R.string.project_detail_draft_failed))
+                    } else {
+                        host.open(Detail.Editor(draftId))
+                    }
+                }
+            },
             onFavoriteChanged = { host.refresh() },
             compareCandidates = host.projects,
             onShare = { host.shareProject(entry) },
             onDelete = { host.deleteProject(entry) },
+            onDeleteProject = { deleteDraft -> host.deleteProject(entry, deleteDraft) },
             onShareFull = { host.shareProjectFull(entry) },
             onSaveAsTemplate = { host.saveAsTemplate(entry) },
             onExportTemplatePackage = { host.exportTemplatePackage(entry) },

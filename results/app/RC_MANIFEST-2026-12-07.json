@@ -1,0 +1,90 @@
+{
+  "schema": "nf-release-candidate/1",
+  "date": "2026-12-07",
+  "commit": "abb498bbaa0071f58d56e6e4025fef272b7b0593",
+  "versions": {
+    "android": "0.4.0-preview.1 (versionCode 12)",
+    "desktop": "0.1.0 (Windows) / 1.0.0 (macOS Dmg)"
+  },
+  "tests": {
+    "android_jvm": 2034,
+    "android_connected": 3,
+    "desktop": 41,
+    "pytest": 1597,
+    "cargo": 433
+  },
+  "artifacts": [
+    {
+      "kind": "apk",
+      "name": "app-release-unsigned.apk",
+      "path": "app/android/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "size": 21098576,
+      "sha256": "b95c766d1e0546a8a886adedf2ce5fcc8540ea76972efe4b1b9be53f3f80cdb1",
+      "signed": null
+    },
+    {
+      "kind": "aab",
+      "name": "app-release.aab",
+      "path": "app/android/app/build/outputs/bundle/release/app-release.aab",
+      "size": 35114482,
+      "sha256": "10e69e9fcb348573e43dfb7dbbcbc400ef3943605219a22a1a398936328e4792",
+      "signed": null
+    },
+    {
+      "kind": "msi",
+      "name": "NFStudio-0.1.0.msi",
+      "path": "app/desktop/build/compose/binaries/main/msi/NFStudio-0.1.0.msi",
+      "size": 68138254,
+      "sha256": "6ba96d926b1b4263f2f261ffb44db2583a59f8123e83a07423b8450e38cae505",
+      "signed": null
+    }
+  ],
+  "ci_artifacts": [
+    {
+      "kind": "msi",
+      "name": "NFStudio-0.1.0.msi",
+      "path": ".nf-logs/ci-artifacts-3/nf-studio-windows-latest/msi/NFStudio-0.1.0.msi",
+      "size": 67781297,
+      "sha256": "720a45040aa9c8009a3d6b22d1bee616907b7e5671a70b00798acd6371b40144",
+      "signed": null
+    },
+    {
+      "kind": "dmg",
+      "name": "NFStudio-1.0.0.dmg",
+      "path": ".nf-logs/ci-artifacts-3/nf-studio-macos-latest/dmg/NFStudio-1.0.0.dmg",
+      "size": 76582134,
+      "sha256": "0171fa879d415d56aada253506cd41510b012bd4f4e44e84055b61cc4e0faecf",
+      "signed": null
+    }
+  ],
+  "sync": {
+    "sequential_roundtrip": true,
+    "concurrent_different_blocks": true,
+    "same_block": "explicit conflict + manual merged text"
+  },
+  "license": "desktop offline license-verify UI; no purchase/enforcement",
+  "signed": {
+    "android": false,
+    "windows": false,
+    "macos": false,
+    "notarized": false
+  },
+  "blockers": [
+    "Android APK/AAB 未正式签名（缺 keystore）",
+    "Windows MSI 未 Authenticode 签名（缺证书）",
+    "macOS Dmg 未签名/公证（缺 Developer ID/Apple 环境）；无 Mac 运行证据",
+    "同块冲突无并排 diff/块定位",
+    "仅模拟器验证，未真机 34 Detail/TalkBack/OCR/性能"
+  ],
+  "evidence": [
+    "results/app/P0_BASELINE-2026-12-07.md",
+    "results/app/P2_WINDOWS-2026-12-07.md",
+    "results/app/P3_MACOS-2026-12-07.md",
+    "results/app/P4_SYNC-2026-12-07.md",
+    "results/app/SYNC_ROUNDTRIP-2026-12-07.md",
+    "results/app/SYNC_CONCURRENT-2026-12-07.md",
+    "results/app/ANDROID_0_4_TESTS-2026-12-07.md",
+    "results/app/ANDROID_0_4_CONNECTED-2026-12-07.md",
+    "results/app/P6_DESKTOP_CI-2026-12-07.md"
+  ]
+}

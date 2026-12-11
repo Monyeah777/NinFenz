@@ -19,7 +19,7 @@
 
 | 编号 | 判据 | 证据落点 | 状态 |
 |---|---|---|---|
-| DOD-01 | QA0–QA6 绿 | `python app/gates/run_gates.py` → `app/results/GATES.json` | 见 GATES（未全绿即不称 pass） |
+| DOD-01 | QA0–QA8 绿 | `python app/gates/run_gates.py` → `app/results/GATES.json` | 见 GATES（未全绿即不称 pass） |
 | DOD-02 | P0=0；P1 有 owner | `app/results/SELF_AUDIT.json.summary.p0/p1` + `open_items[].owner` | 见 SELF_AUDIT |
 | DOD-03 | 16KB/ABI/target 36；设备矩阵 | `app/docs/DEVICE_MATRIX.md` + Android 构建证据 | OPEN-TOOLCHAIN（本机无 Android SDK/真机） |
 | DOD-04 | 无遥测/密钥不入 APP；分享/导入负例 | `app/docs/PRIVACY.md` + `app/tests/test_security_negative.py` | 负例 pass（见 GATES）；隐私数据地图进行中 |

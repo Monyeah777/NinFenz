@@ -1,0 +1,28 @@
+{
+  "schema": "nf-reader/1",
+  "draft_id": "d_01",
+  "title": "t",
+  "lang": "zh",
+  "toc": [
+    {
+      "id": "t_01",
+      "title": "a",
+      "level": 7,
+      "block_id": "b_01",
+      "index": 0
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b_01",
+      "type": "paragraph",
+      "text": "x"
+    }
+  ],
+  "stats": {
+    "blocks": 1,
+    "chars": 1,
+    "headings": 0,
+    "reading_minutes": 1
+  }
+}

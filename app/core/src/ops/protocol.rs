@@ -7,10 +7,10 @@ use crate::schema::regex_matches;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 
-mod validate;
 mod eval;
 mod render;
+mod validate;
 
-pub use validate::*;
 pub(crate) use eval::*;
 pub use render::*;
+pub use validate::*;

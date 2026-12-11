@@ -1,0 +1,16 @@
+{
+  "schema": "nf-block-spec/1",
+  "id": "blk-no-md",
+  "version": "1.0.0",
+  "title": "案例卡",
+  "description": "案例块",
+  "type": "case-card",
+  "template": "### {{title}}\n\n{{body}}",
+  "exports": {
+    "html": "x"
+  },
+  "a11y": {
+    "role": "group",
+    "alt_template": "案例：{{title}}"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-app-platforms.schema.json",
+  "title": "NF App 平台能力矩阵（nf-app-platforms/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated_at", "source", "modules"],
+  "properties": {
+    "schema": {"const": "nf-app-platforms/1"},
+    "generated_at": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "modules": {
+      "type": "array",
+      "minItems": 38,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "levels", "target"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-D][0-9]{1,2}$"},
+          "name": {"type": "string"},
+          "levels": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["MVP", "V1", "V2"],
+            "properties": {
+              "MVP": {"$ref": "#/$defs/level"},
+              "V1": {"$ref": "#/$defs/level"},
+              "V2": {"$ref": "#/$defs/level"}
+            }
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["android", "windows", "macos", "cli"],
+            "properties": {
+              "android": {"$ref": "#/$defs/status"},
+              "windows": {"$ref": "#/$defs/status"},
+              "macos": {"$ref": "#/$defs/status"},
+              "cli": {"$ref": "#/$defs/status"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "status": {"enum": ["full", "partial", "none"]},
+    "level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["android", "windows", "macos", "cli", "evidence"],
+      "properties": {
+        "android": {"$ref": "#/$defs/status"},
+        "windows": {"$ref": "#/$defs/status"},
+        "macos": {"$ref": "#/$defs/status"},
+        "cli": {"$ref": "#/$defs/status"},
+        "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    }
+  }
+}

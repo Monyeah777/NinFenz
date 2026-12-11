@@ -21,9 +21,7 @@ pub(crate) fn manifest_items(manifest: &Value) -> BTreeMap<String, Value> {
         .and_then(|v| v.as_array())
         .map(|arr| {
             arr.iter()
-                .filter_map(|i| {
-                    Some((i.get("path")?.as_str()?.to_string(), i.clone()))
-                })
+                .filter_map(|i| Some((i.get("path")?.as_str()?.to_string(), i.clone())))
                 .collect()
         })
         .unwrap_or_default()
@@ -93,7 +91,9 @@ pub(crate) fn build_conflicts(
             raw.push((
                 "delete".into(),
                 path.clone(),
-                item.get("sha256").and_then(|v| v.as_str()).map(|s| s.to_string()),
+                item.get("sha256")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string()),
                 None,
             ));
             delete_paths.insert(path.clone());
@@ -106,7 +106,10 @@ pub(crate) fn build_conflicts(
         .map(|(p, i)| {
             (
                 p.clone(),
-                i.get("sha256").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+                i.get("sha256")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
             )
         })
         .collect();
@@ -138,8 +141,14 @@ pub(crate) fn build_conflicts(
             if kind != "protocol" {
                 continue;
             }
-            let old_sha = old_item.get("sha256").and_then(|v| v.as_str()).unwrap_or("");
-            let new_sha = new_item.get("sha256").and_then(|v| v.as_str()).unwrap_or("");
+            let old_sha = old_item
+                .get("sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let new_sha = new_item
+                .get("sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
             if old_sha == new_sha || old_sha.is_empty() {
                 continue;
             }
@@ -210,10 +219,7 @@ pub(crate) fn build_conflicts(
             if let Some(s) = &new_sha {
                 m.insert("new_sha256".into(), Value::String(s.clone()));
             }
-            m.insert(
-                "options".into(),
-                json!(["keep_mine", "take_new", "defer"]),
-            );
+            m.insert("options".into(), json!(["keep_mine", "take_new", "defer"]));
             m.insert("default".into(), Value::String("defer".into()));
             let added = if kind == "rename" {
                 new_items

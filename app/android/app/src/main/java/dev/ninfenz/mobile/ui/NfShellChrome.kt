@@ -29,11 +29,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.ui.shell.Detail
+import dev.ninfenz.mobile.ui.shell.ModePolicy
 import dev.ninfenz.mobile.ui.shell.TopDestination
 import dev.ninfenz.mobile.ui.theme.NfLayout
 import dev.ninfenz.mobile.ui.theme.NfMotion
@@ -66,13 +74,19 @@ internal fun NfShellFrame(host: NfShellHost) {
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (compact && host.shell.detail == null) {
-                NfBottomBar(host.shell.destination) { host.select(it) }
+                NfBottomBar(
+                    current = ModePolicy.fallback(host.appMode, host.shell.destination),
+                    destinations = ModePolicy.destinations(host.appMode)
+                ) { host.select(it) }
             }
         },
     ) { padding ->
         Row(modifier = Modifier.fillMaxSize()) {
             if (!compact) {
-                NfRail(host.shell.destination) { host.select(it) }
+                NfRail(
+                    current = ModePolicy.fallback(host.appMode, host.shell.destination),
+                    destinations = ModePolicy.destinations(host.appMode)
+                ) { host.select(it) }
             }
             Box(modifier = Modifier.weight(1f).padding(padding)) {
                 Crossfade(
@@ -111,18 +125,43 @@ private fun NfSplitContent(host: NfShellHost, detail: Detail) {
     }
 }
 
+/** C8 手势：从屏幕顶部下拉打开命令面板（命令按钮之外的第二入口；不可用时仍可用按钮）。 */
+@Composable
+internal fun NfCommandGestureBox(onOpen: () -> Unit, content: @Composable () -> Unit) {
+    var startY by remember { mutableStateOf(0f) }
+    var dragged by remember { mutableStateOf(0f) }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("command_gesture")
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { offset ->
+                        startY = offset.y
+                        dragged = 0f
+                    },
+                    onDragEnd = {
+                        if (startY < 240f && dragged > 160f) onOpen()
+                        dragged = 0f
+                    },
+                    onDragCancel = { dragged = 0f }
+                ) { _, dragAmount -> dragged += dragAmount.y }
+            }
+    ) { content() }
+}
+
 /** 供 NfMobileApp 调用的入口：注册导入 Launcher 并挂载外壳。 */
 @Composable
 internal fun NfShellRoot(host: NfShellHost) {
     NfProjectImportLauncher(host)
-    NfShellFrame(host)
+    Box(modifier = Modifier.fillMaxSize()) {
+        NfCommandGestureBox(onOpen = { host.showCommands = true }) {
+            NfShellFrame(host)
+        }
+        // C8：命令面板是覆盖层而非 Dialog（Dialog 里的文本输入在 Robolectric 下会空转）。
+        if (host.showCommands) NfCommandPaletteOverlay(host)
+    }
 }
-
-private val bottomDestinations = listOf(
-    TopDestination.LIBRARY,
-    TopDestination.FLOW,
-    TopDestination.ME
-)
 
 @Composable
 private fun NfDestinationIcon(destination: TopDestination) {
@@ -130,9 +169,13 @@ private fun NfDestinationIcon(destination: TopDestination) {
 }
 
 @Composable
-private fun NfBottomBar(current: TopDestination, onSelect: (TopDestination) -> Unit) {
+private fun NfBottomBar(
+    current: TopDestination,
+    destinations: List<TopDestination>,
+    onSelect: (TopDestination) -> Unit
+) {
     NavigationBar {
-        bottomDestinations.forEach { destination ->
+        destinations.forEach { destination ->
             NavigationBarItem(
                 selected = destination == current,
                 onClick = { onSelect(destination) },
@@ -144,9 +187,13 @@ private fun NfBottomBar(current: TopDestination, onSelect: (TopDestination) -> U
 }
 
 @Composable
-private fun NfRail(current: TopDestination, onSelect: (TopDestination) -> Unit) {
+private fun NfRail(
+    current: TopDestination,
+    destinations: List<TopDestination>,
+    onSelect: (TopDestination) -> Unit
+) {
     NavigationRail {
-        bottomDestinations.forEach { destination ->
+        destinations.forEach { destination ->
             NavigationRailItem(
                 selected = destination == current,
                 onClick = { onSelect(destination) },
@@ -158,6 +205,7 @@ private fun NfRail(current: TopDestination, onSelect: (TopDestination) -> Unit) 
 }
 
 private fun destinationIcon(destination: TopDestination) = when (destination) {
+    TopDestination.QUICK -> Icons.Filled.Edit
     TopDestination.LIBRARY -> Icons.Filled.Home
     TopDestination.FLOW -> Icons.Filled.PlayArrow
     TopDestination.CREATE -> Icons.Filled.Edit

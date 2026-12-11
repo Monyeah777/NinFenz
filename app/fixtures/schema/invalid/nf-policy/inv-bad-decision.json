@@ -1,0 +1,18 @@
+{
+  "schema": "nf-policy/1",
+  "id": "pol-bad-decision",
+  "version": "1.0.0",
+  "title": "严格",
+  "description": "审计必须问",
+  "rules": [
+    {
+      "subject": "op",
+      "name": "audit-append",
+      "decision": "maybe",
+      "risk": "R3",
+      "scopes": [
+        "project"
+      ]
+    }
+  ]
+}

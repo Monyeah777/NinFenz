@@ -1,15 +1,27 @@
 //! Op 分派与请求/响应公共工具。
 
+pub mod agent_exec;
+pub mod agent_plan;
+pub mod agent_trace;
 pub mod assemble;
 pub mod ccos;
+pub mod draft;
 pub mod export;
 pub mod graph;
 pub mod import_ops;
 pub mod license;
 pub mod pack;
+pub mod plan_replace;
+pub mod production;
 pub mod project;
 pub mod protocol;
+pub mod quick;
+pub mod recall;
+pub mod recipe;
+pub mod run;
+pub mod search;
 pub mod spec;
+pub mod sync;
 pub mod update;
 
 use crate::canonical::{canonical_string, digest_value, find_float_path, parse_json_bytes};
@@ -158,7 +170,10 @@ pub fn report_envelope(report: Value) -> Envelope {
 fn maybe_fail(outcome: OpOutcome) -> OpOutcome {
     match outcome {
         Ok((0, result)) => {
-            let verdict = result.get("verdict").and_then(|v| v.as_str()).unwrap_or("pass");
+            let verdict = result
+                .get("verdict")
+                .and_then(|v| v.as_str())
+                .unwrap_or("pass");
             if verdict == "fail" {
                 Ok((1, result))
             } else {
@@ -182,10 +197,13 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "protocol-render" => protocol::protocol_render(req),
         "graph-validate" => maybe_fail(graph::graph_validate(req)),
         "graph-compile" => graph::graph_compile(req),
+        "recipe-compile" => recipe::recipe_compile(req),
+        "recipe-validate" => maybe_fail(recipe::recipe_validate(req)),
         "graph-typecheck" => maybe_fail(graph::graph_typecheck(req)),
         "spec-validate" => maybe_fail(spec::spec_validate(req)),
         "license-verify" => license::license_verify(req),
         "assemble" => assemble::assemble(req),
+        "quick-assemble" => quick::quick_assemble(req),
         "validate" => maybe_fail(assemble::validate(req)),
         "export" => export::export(req),
         "pack-diff" => update::pack_diff(req),
@@ -198,6 +216,23 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "ccos-build-task" => ccos::ccos_build_task(req),
         "ccos-import-result" => ccos::ccos_import_result(req),
         "project-validate" => maybe_fail(project::project_validate(req)),
+        "draft-create" => draft::draft_create(req),
+        "draft-block-op" => draft::draft_block_op(req),
+        "suggestion-apply" => draft::suggestion_apply(req),
+        "draft-diff" => draft::draft_diff(req),
+        "draft-to-spec" => draft::draft_to_spec(req),
+        "outline-suggest" => production::outline_suggest(req),
+        "outline-apply" => production::outline_apply(req),
+        "variant-build" => production::variant_build(req),
+        "draft-merge" => production::draft_merge(req),
+        "quality-lite" => production::quality_lite(req),
+        "fulltext-search" => search::fulltext_search(req),
+        "agent-plan-check" => agent_plan::agent_plan_check(req),
+        "agent-plan-execute" => agent_exec::agent_plan_execute(req),
+        "agent-trace-check" => agent_trace::agent_trace_check(req),
+        "reader-render" => production::reader_render(req),
+        "series-plan" => production::series_plan(req),
+        "export-preset" => production::export_preset(req),
         "sdir-import" => crate::sdir::import_op(req),
         "layout-import" => crate::layout::layout_import_op(req),
         "sdir-validate" => maybe_fail(crate::sdir::validate_op(req)),
@@ -241,6 +276,23 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "compose-render" => crate::composition::compose_render_op(req),
         "ai-plan" => crate::ai::plan_op(req),
         "ai-run-verify" => crate::ai::verify_op(req),
+        "prompt-compile" => crate::prompt::compile_op(req),
+        "assemble-run" => run::assemble_run(req),
+        "assemble-resume" => run::assemble_resume(req),
+        "assemble-rollback" => run::assemble_rollback(req),
+        "assemble-inspect" => run::assemble_inspect(req),
+        "module-recall" => recall::module_recall(req),
+        "plan-replace" => plan_replace::plan_replace(req),
+        "edit-append" => crate::edit::edit_append(req),
+        "edit-replay" => crate::edit::edit_replay(req),
+        "pack-resolve" => crate::packlock::pack_resolve(req),
+        "pack-lock-verify" => crate::packlock::pack_lock_verify(req),
+        "capability-list" => crate::capability::capability_list(req),
+        "cap-check" => crate::capability::cap_check(req),
+        "sync-status" => sync::sync_status(req),
+        "sync-export" => sync::sync_export(req),
+        "sync-merge" => sync::sync_merge(req),
+        "sync-apply" => sync::sync_apply(req),
         "macro-validate" => crate::macros::validate_op(req),
         "macro-plan" => crate::macros::plan_op(req),
         "source-add" => crate::source::add_op(req),
@@ -304,7 +356,10 @@ fn op_canonical(req: &Value) -> OpOutcome {
     let value = req_value(req, "value")?;
     let canonical = canonical_string(value)?;
     let digest = digest_value(value)?;
-    Ok((0, serde_json::json!({"canonical": canonical, "digest": digest})))
+    Ok((
+        0,
+        serde_json::json!({"canonical": canonical, "digest": digest}),
+    ))
 }
 
 /// 请求体解析（CLI/FFI 共用）：单次 JSON，UTF-8 无 BOM，大小/深度上限。

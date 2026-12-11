@@ -41,7 +41,8 @@ data class ProjectBuildSpec(
     val specId: String,
     val specVersion: String,
     val specDigest: String,
-    val specSha256: String
+    val specSha256: String,
+    val specPath: String
 )
 
 /** 纯构造器（可 JVM 单测）：只负责 nf-project/1 文档形状，摘要由调用方传入。 */
@@ -73,7 +74,7 @@ object ProjectFactory {
                     put("id", specId)
                     put("version", specVersion)
                     put("digest", specDigest)
-                    put("path", "pack/spec/main.nfspec.json")
+                    put("path", specPath)
                     put("sha256", specSha256)
                 }
             }
@@ -100,7 +101,8 @@ private data class PackArtifactInput(
     val graphDigest: String,
     val specDigest: String,
     val graphFile: File,
-    val specFile: File
+    val specFile: File,
+    val specRelPath: String
 )
 
 class ProjectCreator(
@@ -109,8 +111,20 @@ class ProjectCreator(
 ) {
     private fun bridge(): CoreBridge? = injectedBridge ?: runCatching { Core.bridge }.getOrNull()
 
-    suspend fun create(pack: PackEntry, title: String, preferredId: String? = null): CreateProjectResult =
+    suspend fun create(
+        pack: PackEntry,
+        title: String,
+        preferredId: String? = null,
+        specRel: String = PackSpecCatalog.MAIN
+    ): CreateProjectResult =
         withContext(Dispatchers.IO) {
+            if (!PackSpecCatalog.isSafeRel(specRel)) {
+                return@withContext CreateProjectResult.Failure(
+                    "NF-PCK-002",
+                    "规格路径不合法：" + specRel,
+                    "只允许 spec/<名字>.nfspec.json，不允许 .. 或绝对路径"
+                )
+            }
             val core = bridge() ?: return@withContext CreateProjectResult.Failure(
                 "NF-E-005",
                 "原生核心不可用，无法创建项目",
@@ -119,7 +133,7 @@ class ProjectCreator(
             try {
                 val protocolFile = File(pack.dir, "protocol/nf-protocol-pack.json")
                 val graphFile = File(pack.dir, "pipeline/main.nfg.json")
-                val specFile = File(pack.dir, "spec/main.nfspec.json")
+                val specFile = File(pack.dir, specRel)
                 if (!protocolFile.isFile || !graphFile.isFile || !specFile.isFile) {
                     return@withContext CreateProjectResult.Failure(
                         "NF-PCK-002",
@@ -148,7 +162,8 @@ class ProjectCreator(
                         graphDigest = graphDigest,
                         specDigest = specDigest,
                         graphFile = graphFile,
-                        specFile = specFile
+                        specFile = specFile,
+                        specRelPath = specRel
                     )
                 )
                 validateProject(core, document)?.let { return@withContext it }
@@ -185,7 +200,8 @@ class ProjectCreator(
                 specId = text(spec, "id"),
                 specVersion = text(spec, "version"),
                 specDigest = specDigest,
-                specSha256 = sha256(specFile.readBytes())
+                specSha256 = sha256(specFile.readBytes()),
+                specPath = "pack/" + specRelPath
             )
         )
     }

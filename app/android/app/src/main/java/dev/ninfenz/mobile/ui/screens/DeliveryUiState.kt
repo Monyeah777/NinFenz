@@ -62,7 +62,19 @@ internal class DeliveryUiState(
     var loadError by mutableStateOf<String?>(null)
     var loading by mutableStateOf(true)
     var plan by mutableStateOf<AssemblyPlan?>(null)
+    /** B1：用配方装配后的提示（成功/失败都清空重设）。 */
+    var recipeNote by mutableStateOf<String?>(null)
     var rawPlan by mutableStateOf<JsonObject?>(null)
+    /** C3：模块候选（来自 core module-recall）；null = 还没召回，不是「没有候选」。 */
+    var moduleRecall by mutableStateOf<dev.ninfenz.mobile.model.ModuleRecall?>(null)
+    var recallError by mutableStateOf<dev.ninfenz.mobile.core.CoreError?>(null)
+    /** C3：当前选中的步骤（替换目标）；null = 用第一个 module 步。 */
+    var selectedStep by mutableStateOf<String?>(null)
+    /** C3：替换冲突（两边的步都被改过）待人工裁决；null = 没有待裁决项。 */
+    var pendingReplace by mutableStateOf<dev.ninfenz.mobile.model.PendingReplace?>(null)
+    /** D2：本次装配的 Pack 集合锁（装配前现算；null = 还没算或算失败）。 */
+    var packLock by mutableStateOf<JsonObject?>(null)
+    var packLockNote by mutableStateOf<String?>(null)
     var inputs by mutableStateOf<Map<String, String>>(emptyMap())
     var templateReference = run {
 dev.ninfenz.mobile.data.ProjectPaths.templateMd(context.filesDir, project.id)
@@ -111,6 +123,12 @@ dev.ninfenz.mobile.data.ProjectPaths.templateMd(context.filesDir, project.id)
     var slotImportOriginal by mutableIntStateOf(0)
     var slotImportAdapted by mutableIntStateOf(0)
     var slotImportText by mutableStateOf("")
+    var promptPack by mutableStateOf<dev.ninfenz.mobile.model.CompiledPromptPack?>(null)
+    var showPromptPack by mutableStateOf(false)
+    var promptPackBusy by mutableStateOf(false)
+    var promptPackNote by mutableStateOf<String?>(null)
+    var showBatchPaste by mutableStateOf(false)
+    var batchPasteText by mutableStateOf("")
     var batchChunks by mutableStateOf<List<SlotBatchImporter.Chunk>>(emptyList())
     var batchSource by mutableStateOf("")
     var batchNote by mutableStateOf<String?>(null)
@@ -209,6 +227,14 @@ val file = dev.ninfenz.mobile.data.ProjectPaths.zeroSlice(context.filesDir, proj
         )
     var busy by mutableStateOf(false)
     var deliveryMenu by mutableStateOf(false)
+
+    /** v3 §7.3：交付页简化视图——只留生成/导出，不隐藏底层对象（随时切回）。 */
+    var simpleView by mutableStateOf(false)
+
+    fun toggleSimpleView() {
+        simpleView = !simpleView
+        if (simpleView && activeStep < 2) activeStep = 2
+    }
     var showMacros by mutableStateOf(false)
     var macroItems by mutableStateOf(emptyList<MacroStore.Macro>())
     var macroResult by mutableStateOf<MacroRunResult?>(null)

@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-iade-source.schema.json",
+  "title": "NF IADE 来源（nf-iade-source/1）",
+  "description": "通用来源描述；许可与 provenance 是一等字段。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-iade-source/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "file",
+        "corpus",
+        "ontology",
+        "standard",
+        "citation-graph",
+        "report",
+        "dataset",
+        "code",
+        "table",
+        "image"
+      ]
+    },
+    "access": {
+      "type": "string",
+      "enum": [
+        "local-file",
+        "folder",
+        "url",
+        "git",
+        "db",
+        "mcp"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license_status": {
+      "type": "string",
+      "enum": [
+        "cleared",
+        "needs-review",
+        "licensed-only",
+        "prohibited"
+      ]
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "raw",
+        "index-only",
+        "derived",
+        "publishable"
+      ]
+    },
+    "ingest": {
+      "type": "string",
+      "enum": [
+        "metadata-only",
+        "authorized-fetch",
+        "local-import"
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "text_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrieved_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "provider",
+        "version",
+        "retrieved_at",
+        "checksum"
+      ]
+    },
+    "imported_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "kind",
+    "access",
+    "license",
+    "license_status",
+    "tier",
+    "scope",
+    "ingest",
+    "digest",
+    "text_digest",
+    "provenance",
+    "imported_at"
+  ]
+}

@@ -107,6 +107,20 @@ internal fun DeliveryUiState.TopBarMenuItems1() {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @androidx.compose.runtime.Composable
 internal fun DeliveryUiState.TopBarMenuItems1b() {
+    DropdownMenuItem(
+        text = {
+            Text(
+                stringResource(
+                    if (simpleView) dev.ninfenz.mobile.R.string.delivery_full_view
+                    else dev.ninfenz.mobile.R.string.delivery_simple_view
+                )
+            )
+        },
+        onClick = {
+            deliveryMenu = false
+            toggleSimpleView()
+        }
+    )
     if (plan != null || inputs.isNotEmpty() || markdown != null || report != null) {
         DropdownMenuItem(
             text = { Text(stringResource(dev.ninfenz.mobile.R.string.delivery_reset)) },
@@ -158,22 +172,19 @@ internal fun DeliveryUiState.TopBarMenuItems2() {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @androidx.compose.runtime.Composable
 internal fun DeliveryUiState.StepStrip() {
-    val stepLabels = if (audit) listOf(
-        stringResource(dev.ninfenz.mobile.R.string.delivery_plan),
-        stringResource(dev.ninfenz.mobile.R.string.delivery_slots),
-        stringResource(dev.ninfenz.mobile.R.string.delivery_assemble_validate),
-        stringResource(dev.ninfenz.mobile.R.string.delivery_export_section)
-    ) else listOf(
-        stringResource(dev.ninfenz.mobile.R.string.delivery_plan),
-        stringResource(dev.ninfenz.mobile.R.string.delivery_slots),
-        stringResource(dev.ninfenz.mobile.R.string.delivery_export_section)
+    // 装配步骤对所有版本都在：免费版只是不显示校验/签核段落（Pro 面），
+    // 但「装配」本身是免费链路，不能藏起来（否则免费用户填完槽位无法出稿）。
+    // 步骤条用短标签：四步在 1080 宽屏也要一屏放得下（长标签会溢出，第 4 步要横滑才看得到）。
+    val stepLabels = listOf(
+        stringResource(dev.ninfenz.mobile.R.string.delivery_step_plan),
+        stringResource(dev.ninfenz.mobile.R.string.delivery_step_slots),
+        stringResource(dev.ninfenz.mobile.R.string.delivery_step_assemble),
+        stringResource(dev.ninfenz.mobile.R.string.delivery_step_export)
     )
     NfStepStrip(
         steps = stepLabels,
-        current = if (!audit && activeStep >= 3) 2 else activeStep,
-        onStepClick = { i ->
-            activeStep = if (!audit && i == 2) 3 else i
-        }
+        current = activeStep,
+        onStepClick = { i -> activeStep = i }
     )
 }
 
@@ -193,7 +204,19 @@ internal fun DeliveryUiState.Body() {
         BodyStatusLines()
         ValidateEffect()
         CompileEffect()
-        StepContent()
+        val current = artifacts
+        if (simpleView && current != null) {
+            Text(
+                stringResource(dev.ninfenz.mobile.R.string.delivery_simple_note),
+                style = NfType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = NfSpacing.page)
+            )
+            AssembleStep(current)
+            ExportStep(current)
+        } else {
+            StepContent()
+        }
     }
 }
 

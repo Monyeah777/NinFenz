@@ -11,8 +11,8 @@ internal object MarkdownHtml {
     private val boldRe = Regex("\\*\\*([^*]+)\\*\\*")
     private val italicRe = Regex("\\*([^*]+)\\*")
     private val delRe = Regex("~~([^~]+)~~")
-    private val imageRe = Regex("!\\[([^\\]]*)\\]\\(([^)]+)\\)")
-    private val linkRe = Regex("\\[([^\\]]+)\\]\\(([^)]+)\\)")
+    private val imageRe = Regex("!\\[([^\\[\\]]*)\\]\\(([^()]+)\\)")
+    private val linkRe = Regex("\\[([^\\[\\]]+)\\]\\(([^()]+)\\)")
 
     fun esc(s: String): String = s
         .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")

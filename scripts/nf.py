@@ -173,6 +173,10 @@ def _add_parser_base(sub):
                      help="Ingress 策略 JSON（nf-ingress-policy/1：token 白名单/"
                           "工具白名单/限流/同意）；"
                           "缺省 = 不过闸（本机直连）")
+    srv.add_argument("--ops", action="store_true",
+                     help="挂载 ops 工具面（nf_status / nf_verify / nf_assemble_plan / "
+                          "nf_assemble_build）：默认只读 12 工具一位不改，写工具仍要 "
+                          "ingress 同意闸 + 仓库相对落点")
 
     dsn = sub.add_parser("design",
                          help="决策辅助工具族（v2.6-A：可选装载——钢人论证工作单）",
@@ -2920,11 +2924,20 @@ def _cmd_render(args) -> int:
     return 0
 
 
-def _ingress_from(args):
-    """--ingress-policy → Ingress 实例；策略不合规就拒绝启动（网关宁可不服务，不带病放行）。"""
+def _ingress_from(args, extra_effects=None):
+    """--ingress-policy → Ingress 实例；策略不合规就拒绝启动（网关宁可不服务，不带病放行）。
+
+    `extra_effects`（ops 面专用）：把运行时自己的副作用声明并进网关，并**强制**打开同意闸——
+    否则「没写策略」会退化成「写工具免同意」，等于把闸门关掉。策略里若声明了 `allow`，
+    未列出的工具仍会被拒（ops 工具需显式进白名单）。
+    """
     rel = str(getattr(args, "ingress_policy", "") or "")
+    extra = {str(k): str(v) for k, v in (extra_effects or {}).items()}
     if not rel:
-        return None
+        if not extra:
+            return None
+        from core import mcp_ingress as _ing
+        return _ing.Ingress({"require_consent_for_effects": True}, side_effects=extra)
     from core import json_doc as _jd
     from core import mcp_ingress as _ing
     doc = _jd.load(_rel_out(rel), dict, what=rel)
@@ -2933,11 +2946,13 @@ def _ingress_from(args):
         raise SystemExit("Ingress 策略不合法：" + "；".join(issues[:3])
                          + "（修复指引：按 nf-ingress-policy/1 修策略后重试）")
     side_effects = {str(k): str(v) for k, v in (doc.get("side_effects") or {}).items()}
+    side_effects.update(extra)
+    if extra and not doc.get("require_consent_for_effects"):
+        doc = dict(doc, require_consent_for_effects=True)
     probe = _ing.selfcheck(doc, side_effects)
     if probe:
         raise SystemExit("Ingress 启动自检未过：" + "；".join(probe[:3])
                          + "（修复指引：策略声明与实际拦截不一致，修好再启动）")
-    side_effects = {str(k): str(v) for k, v in (doc.get("side_effects") or {}).items()}
     return _ing.Ingress(doc, side_effects=side_effects)
 
 
@@ -2953,6 +2968,10 @@ def _cmd_serve(args) -> int:
     from core.mcp_runtime import McpRuntime, load_snapshot
 
     if getattr(args, "http", False):
+        if getattr(args, "ops", False):
+            print("  ✗ --ops 只挂在 stdio 面；--http 是固定只读端点（修复指引：去掉 --http，"
+                  "用 stdio 挂 ops 面）", file=sys.stderr)
+            return 2
         from core import http_api
         return http_api.serve("127.0.0.1", int(getattr(args, "port", 8765) or 0), ROOT)
 
@@ -2977,9 +2996,18 @@ def _cmd_serve(args) -> int:
     # 参数 ⇄ inputSchema 校验器**在此注入**（依赖倒置：mcp_runtime 是稳定侧，不反向依赖
     # 校验器；见其 __init__ docstring）——上架通道因此逐条执行 tools/list 里那份声明。
     from core import json_schema
-    ingress = _ingress_from(args)
-    return McpRuntime(snapshot, schema_check=json_schema.json_schema_check,
-                      ingress=ingress).serve_stdio()
+    ops = bool(getattr(args, "ops", False))
+    if ops:
+        from core import mcp_ops as _ops
+        ingress = _ingress_from(args, extra_effects=_ops.SIDE_EFFECTS)
+        runtime_cls = _ops.OpsRuntime
+        print("== ops 工具面已挂载（%s）：写工具仍需 params._meta.consent=true =="
+              % "、".join(_ops.ops_tool_names()), file=sys.stderr)
+    else:
+        ingress = _ingress_from(args)
+        runtime_cls = McpRuntime
+    return runtime_cls(snapshot, schema_check=json_schema.json_schema_check,
+                       ingress=ingress).serve_stdio()
 
 
 def _cmd_design(args) -> int:

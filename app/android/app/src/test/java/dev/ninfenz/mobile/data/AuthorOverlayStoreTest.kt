@@ -23,7 +23,7 @@ class AuthorOverlayStoreTest {
             id = "p", title = "p", packId = "demo-pack", packVersion = "1.0.0", packTree = hex,
             protocolId = "proto", protocolVersion = "1.0.0", protocolDigest = hex,
             graphId = "graph", graphVersion = "1.0.0", graphDigest = hex, graphSha256 = hex,
-            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex
+            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex, specPath = "pack/spec/main.nfspec.json"
         ))
         java.io.File(projects, "p.nfproject.json").writeText(doc.toString(), Charsets.UTF_8)
         val project = ProjectModel.parse(doc.toString())

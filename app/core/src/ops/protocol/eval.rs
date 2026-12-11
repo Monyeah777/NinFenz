@@ -127,7 +127,9 @@ pub(crate) fn eval_expr(expr: &Value, values: &Map<String, Value>) -> Result<Val
                 .get("field")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| expr_error("op exists 需要字段操作数"))?;
-            Ok(Value::Bool(values.get(fid).map(|v| !v.is_null()).unwrap_or(false)))
+            Ok(Value::Bool(
+                values.get(fid).map(|v| !v.is_null()).unwrap_or(false),
+            ))
         }
         "len" => {
             let arg = raw_args
@@ -168,8 +170,8 @@ pub(crate) fn eval_expr(expr: &Value, values: &Map<String, Value>) -> Result<Val
                 Value::String(p) => p,
                 _ => return Err(expr_error("op matches 的 pattern 必须是 string")),
             };
-            let hit = regex_matches(&p, &s)
-                .map_err(|e| expr_error(format!("matches 正则非法：{e}")))?;
+            let hit =
+                regex_matches(&p, &s).map_err(|e| expr_error(format!("matches 正则非法：{e}")))?;
             Ok(Value::Bool(hit))
         }
         _ => {

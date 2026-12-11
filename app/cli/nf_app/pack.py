@@ -15,6 +15,7 @@ KIND_BY_DIR = {
     "protocol": "protocol",
     "pipeline": "pipeline",
     "pipelines": "pipeline",
+    "modules": "module",
     "spec": "md-spec",
     "assets": "assets",
     "template": "template",

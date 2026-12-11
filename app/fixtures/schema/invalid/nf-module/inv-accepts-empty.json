@@ -1,0 +1,19 @@
+{
+  "accepts": {
+    "assets": [
+      "report"
+    ],
+    "pipelines": []
+  },
+  "emits": {
+    "blocks": [
+      "paragraph"
+    ]
+  },
+  "id": "mod-bad",
+  "kind": "section",
+  "schema": "nf-module/1",
+  "template": "",
+  "title": "空接受面",
+  "version": "1.0.0"
+}

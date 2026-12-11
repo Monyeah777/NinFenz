@@ -10,9 +10,14 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 
 | 名称 | 文件 | 用途 |
 |---|---|---|
-| `nf-pack/1` | `nf-pack.json` | Pack 清单（id/version/items/hashes/requires） |
+| `nf-pack/1` | `nf-pack.json` | Pack 清单（id/version/items/hashes/requires；item.kind 含 `module`） |
+| `nf-module/1` | `modules/*.json` | 装配模块声明（id/version/kind/accepts/emits/template/constraints）；摘要由 pack item 与计划 module_ref 钉住 |
 | `nf-import/1` | `*.nfimport.json` | 导入识别结果（嗅探/结构抽取/映射建议） |
 | `nf-doc/1` | `*.nfdoc.json` | 结构化文档（meta/sources/blocks；再装配输入） |
+| `nf-capability-grant/1` | 会话授权（JSON） | 显式 granted/denied + read_only；默认拒绝，denied 压过 granted |
+| `nf-pack-set-lock/1` | 版本锁（JSON） | 根 Pack + 递归依赖的 id/version/tree 集合；set_digest 只取三元组，顺序无关 |
+| `nf-edit/1` | 编辑日志（JSONL 一行一条） | 块级编辑归属（actor/target/basis/patch/approval）；prev 串链，重放逐条校验 |
+| `nf-run/1` | `<run_dir>/run.json` | 执行器状态机快照（status/steps/next/gate/stale；无时间戳，写盘与读取两侧自检） |
 | `nf-patch/1` | `*.nfpatch.json` | 语义补丁（blockId 的 replace/insert/delete/move/set-slot） |
 | `nf-protocol-pack/1` | `protocol/nf-protocol-pack.json` | 协议包（条款/字段/规则/示例/兼容/迁移） |
 | `nf-pipeline-graph/1` | `*.nfg.json` | 作者管线图（节点/边/权重/参数/绑定） |
@@ -23,6 +28,18 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-pack-update/1` | `*.nfupdate.json` | base+overlay 更新计划（changes/impact/merge/conflicts） |
 | `nf-overlay/1` | `overlay/nf-overlay.json` | 用户覆盖层（条款开关/参数/预设/自定义资产） |
 | `nf-project/1` | `project.nfproject.json` | 项目引用集合（pack/protocol/graph/spec/assembly + 评审） |
+| `nf-draft/1` | `drafts/<id>/draft.json` | 草稿正文（块/slot_ref/版本/来源）；结构真源仍是 nf-md-spec |
+| `nf-recipe/1` | `recipes/*.nfrecipe.json` | 配方引用（Pack/Graph/Spec/Module/Asset）+ overrides + 输出预设 |
+| `nf-suggestion/1` | 建议 JSON（运行时/本地） | AI 建议：目标草稿/块 + 结构化 patch + 理由/置信度 |
+| `nf-agent-plan/1` | Agent 计划 JSON（运行时/本地） | 白箱任务计划：步骤/工具/风险/预算/能力范围 |
+| `nf-agent-trace/1` | Agent 轨迹 JSON（运行时/本地） | 计划校验轨迹（step 事件 + plan_digest；v1 读取面） |
+| `nf-agent-trace/2` | Agent 轨迹 JSON（运行时/本地） | 真实执行轨迹（plan_created/step_start/tool_call/tool_result/approval/error/artifact/undo） |
+| `nf-tool-spec/1` | 工具声明 JSON（Pro/本地） | 组合既有 op 成工具；不写代码 |
+| `nf-block-spec/1` | 块声明 JSON（Pro/本地） | 自定义块模板/导出/a11y；不覆盖内置块 |
+| `nf-transform/1` | 变换声明 JSON（Pro/本地） | 文本变换；只产 `nf-suggestion/1` |
+| `nf-policy/1` | 策略声明 JSON（Pro/本地） | allow/ask/deny 规则；不能提权 |
+| `nf-layout-spec/1` | 布局声明 JSON（Pro/本地） | 页面/边距/字体/行高；屏幕/打印同源 |
+| `nf-eval/1` | 评估集 JSON（Pro/本地） | 任务/指标/通过线；本地不联网 |
 | `nf-assemble-result/1` | `result.meta.json` | 装配元数据（digest/slots/missing） |
 | `nf-export-manifest/1` | `*.nfmanifest.json` | 导出清单（files/source digest） |
 | `nf-backup/1` | `nf-backup.json` | 更新备份清单（本地，时间戳仅此处允许） |
@@ -136,6 +153,161 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 - `ccos-task/1` 由项目生成：携带 pack/protocol/pipeline/spec digest、inputs、variables、constraints、acceptance、budget、policy、provenance；**禁**含密钥/绝对路径/本机用户名。
 - `ccos-result/1` 导入：校验 task_digest 回钉 → artifacts 摘要 → evidence → 状态；`human_review.required` 恒 true（APP 人审确认）；密钥/预算/策略字段出现即拒（NF-CCOS-003）。
 - 传输：文件/zip 默认；QR/本地桥可选（OPEN）。
+
+### 5.12 0.4 执行器契约（graph/2 · plan/2）
+
+> 来源：整合执行包 §4（0.4 P0 契约摘要）。方案原文 `规划输入/NF-0.4-方案…md` 不在仓库，
+> 本节按摘要落成，**形状待作者确认**；骨架先钉死，细节改动走本文件修订。
+> 语义：AI 只产出图（`provenance.author=ai`），人审节点、插闸门、确认后执行。
+
+**graph/2（`nf-pipeline-graph/2`，schema 文件 `nf-pipeline-graph-v2.schema.json`）**
+
+- 在 v1 结构上增 `operation` 节点：必填 `op`（白名单 = `app/nf-tools.json` 的 `ops[].name`）+ `params` 对象；`op` 未登记 → `NF-ASM-007`，缺 `op` → `NF-ASM-006`。
+- `gate` 节点：`gate.prompt`（非空）+ `gate.block_on ∈ {always, fail}`；缺 `gate` 对象由核心判 `NF-ASM-006`，缺字段由 schema 判结构错（`NF-GRF-001`）。
+- 图的「Pro 判据」= 图里存在 `operation` 或 `gate` 节点，**不看 mode**；v1 图行为不变。
+- v2 允许没有 module 节点（至少 1 个 stage + 1 个可执行节点：module 或 operation）；权重可挂 stage/module/operation/gate。
+
+**plan/2（`nf-assembly-plan/2`，schema 文件 `nf-assembly-plan-v2.schema.json`）**
+
+- 每 step 显式 `executor ∈ {module, operation, gate}`；operation/gate step 可无 `module`。
+- step 增 `inputs_digest`（64 hex，`canonical(inputs+outputs+params)` 摘要）、`produces`（输出端口列表）、`effects[]`（`{kind: none|fs_write, target?}`，operation 的 kind 取工具清单 `side_effect`）、`gate`（gate step 必带）。
+- 顶层增 `provenance`：`graph_digest`（图 canonical 摘要）、`parent_digest`（首版为 `""`）、`revision`（≥0）、`author ∈ {ai, human}`。
+- 修订产新文件 `*.nfplan.rN.json`，**不覆盖**旧版（文件层规则，W3 执行器落实）。
+- 未登记 executor / 缺 provenance → `NF-ASM-008`。
+
+**错误码（本批新增，登记于 `app/schema/error_codes.json`）**
+
+| 码 | 触发 |
+|---|---|
+| `NF-ASM-006` | graph/2 结构不合法（operation 缺 op、gate 缺 prompt/block_on） |
+| `NF-ASM-007` | operation 的 op 不在工具清单白名单 |
+| `NF-ASM-008` | plan/2 结构不合法（executor 缺失/未登记、provenance 不全） |
+| `NF-ASM-009` | gate 未取得人显式确认（`confirm_gate` 不得由端壳自动置真） |
+| `NF-ASM-011` | 上游产物过期（stale），下游不得沿用 |
+
+**边界**：运行期（检查点目录/续跑/回滚/dry-run）属 plan/2 的消费侧，见 W3；本节只钉数据结构与错误语义。
+
+### 5.13 0.4 执行器（run/resume/rollback/inspect）
+
+- 只接受 `nf-assembly-plan/2`（v1 无 executor，不可执行）；非 /2 → `NF-ASM-008`。
+- `granularity{module,paragraph,slot}`：module 默认 true；paragraph/slot 为预留层，置 true 时执行器 fail-closed（`NF-ASM-013`，exit 3），不静默忽略。
+- 检查点目录：`run.json`（`nf-run/1`，schema 文件 `app/schema/nf-run-state.schema.json`）、`plan.json`（计划原文，
+  canonical）、`.journal`、每步 `Sxx/artifact.json`（gate 步为 `Sxx/gate.json`）。**每执行完一步立即落检查点**——
+  进程被杀后 resume 只依赖盘上状态。
+- 状态自检：四个 op 在**写盘前**与**读盘后**都按 `nf-run-state` 校验；不过 → `NF-E-002` (3)。手工改坏 `run.json`
+  （改 `status`、删 `executor`）在 inspect/resume 就会被拒，不会滑到产物面。
+- 计划形状：`pipeline{id,version,digest}` 与每步 `id/node/executor` 在**入口**校验，不合规 → `NF-ASM-008` (1)；
+  非法计划不进入状态文件（两种错的修法不同，错误码不混）。
+- `run.json` 字段：`run_id`（plan_digest 前 16 位）、`plan_digest`、`pipeline`、`mode`、`status`
+  （`stopped|awaiting_gate|completed`）、`steps[]`（id/node/executor/status/inputs_digest/artifact/artifact_digest；
+  step `status` 只有 `pending|done`）、`next`、`gate`、`stale`。无时间戳、无绝对路径，键序固定（canonical）。
+  要记时间必须升版 `nf-run-state/2` 并在实例里声明 `x-digest-exclude`，不许在原地加字段。
+- `.journal` **由状态派生**（不是追加日志）：回滚后重写即一致，杜绝「删了产物、日志还留着」的脏态。
+- `mode`：`dry_run`（零写盘、不建 run_dir，`run_dir` 可省；但仍按状态 schema 自检内存态）/`step`（跑一步）/
+  `until`（跑到 `until` 步）/`all`（跑到 gate 或结束）。
+- gate 步不执行：`status=awaiting_gate`，`next` 指向 gate 步；`assemble-resume` 必须显式
+  `confirm_gate=true`（`NF-ASM-009`），确认后写 `Sxx/gate.json`（`{confirmed:true, by:"human"}`）。
+  端壳/脚本都不得自动置真。
+- 计划变更后 resume：逐 step 比对 `inputs_digest`，首个不等步及其下游标 stale 并报
+  `NF-ASM-011`；`recompute=true` 才删产物重算。
+- 回滚：`assemble-rollback {run_dir, to?}` 按步逆序删产物、重置状态与 journal；`to` 缺省 = 全部回滚。
+  验收口径：回滚后目录与该步检查点**逐字节一致**（测试 `ops_run::rollback_restores_checkpoint_bytes`）。
+- 上限：`app/schema/limits.json` 的 `run.max_steps`（当前 200）。
+- 边界（W3 内不做）：真实模块装配/导出仍由 `assemble`/`export` 承担；本执行器先钉**状态机与可复算工件**，
+  内容执行面在后续版本接入。
+
+### 5.14 召回与排序 v0（`module-recall`，C1/C2）
+
+- 输入：`need`（需求文本）+ `pipeline` + `assets[]`；模块来源二选一——内联 `modules[]`（`nf-module/1`）
+  或 `pack_root` 下的 `modules/*.json`；`history[]` 可选（`{module, uses, wins, recent_rank?}`）。
+- 硬过滤：`accepts.pipelines`（`*` 通配）与 `accepts.assets`（`*` 通配）；不合者进 `rejected[]`
+  并给一行理由，**不静默丢弃**。
+- 排序信号只有四项，全部可解释：`context`（需求词元命中；ASCII 词 + 汉字二元组）、`freq`（同管线用过几次）、
+  `success`（成功占比）、`recency`（最近排序）。权重来自 `protocol/ranker_weights.json`（编译期内嵌，
+  和必须为 1000，否则 `NF-E-002` (3)），版本与摘要进结果。
+- 分数是 **0–1000 的整数**（定点，禁浮点——canonical 本来就禁浮点）；并列按模块 id 升序，输入顺序不影响结果。
+- **缺信号要报**：没有 `history` 时 `signals_missing` 列出 `freq/success/recency`，候选的 `signals` 只含
+  `context`。不拿 0 冒充「跑过但没成功」——这两件事在排序里必须能分开。
+- `limit` 默认 20、上限 20；越界 `NF-E-003` (2)。候选模块不过 `nf-module/1` → `NF-E-002` (3)（不跳过坏模块）。
+- 计划侧：`graph-compile` 接受 `ranker_version`（`^ranker-v[0-9]+$`，仅 v2），写进
+  `plan.settings.ranker_version` 并纳入计划摘要；同一 ranker 版本才能复算出同一份候选顺序。
+
+### 5.15 替换与三方合并（`plan-replace`，C3 后端切片）
+
+- 输入：`old`（用户手上那份 plan/2）、`new`（替换模块后重新编译的 plan/2）、`edited[]`（人改过的步 id）、
+  `decisions{step: bool}`（`true`=采用重编译结果、`false`=保留人工改动）。
+- 三条规则：**下层未改 → 跟随**；**人改过且重编译没动它 → 保留**；**两边都改 → 不静默取一边**：
+  返回 exit 1 + `nf-plan-replace-conflict/1`（`conflicts[]` 是步骤 id 列表、`plan` 是保留人工改动的预览），
+  调用方拿结构去问人，再用 `decisions{step: bool}` 重调；不从错误文案里抠 id。
+- 输出 `nf-plan-replace/1`：合并后的 plan（重算 digest、过 plan/2 自检）+ 台账
+  `adopted/kept/added/removed/resolved` + 前后摘要。
+- 与执行器联动：`step.inputs_digest` 覆盖 `inputs/outputs/params/**executor/module**`——换模块必须让该步及其下游变
+  stale（`NF-ASM-011`），否则「换了模块但产物没变」会被静默放过。`assemble-resume` 的 `recompute=true` 只从首个
+  stale 步往下跑，上游产物逐字节不变。
+- 边界：合并只管计划结构与步归属，不管内容执行；`nf-edit/1` 的块级归属在阶段 D。
+
+### 5.16 编辑归属（`nf-edit/1`，D1）
+
+- 一条编辑记录：`actor{kind,id,session}`、`target{doc,block,layer}`、`basis{digest,ops}`、`patch{kind,value}`、
+  `approval{required,by,at}`；`seq` 0 起，`prev` 串成链（`prev` = 上一条的 `entry_digest`）。
+- `edit-append {log, edit}`：校验 schema → `seq` 必须是追加位置 → `prev` 必须等于上一条摘要；不符即
+  `NF-EDT-001`。返回新日志与 `op_digest`（`prev` 与 `approval.at` 不入摘要）。
+- `edit-replay {doc, log}`：按 `seq` 排序后逐条校验**链**与 **basis**（`basis.digest` 必须等于当时的文档摘要），
+  再应用补丁、按 sdir 口径重算块 hash 与祖先 hash。任何一处对不上 → `NF-EDT-001`，不静默修补。
+- 补丁只作用于 `nf-sdir/1`：`replace`/`insert`/`delete`/`move`；`set-slot` 明确未实现（`NF-EDT-003`）。
+  `insert` 必须能定归属——新块自动继承锚点块的 `source_id`/`input_hashes`，并补一条
+  `accessibility`（`reading_order` 取现有最大值 +1）；锚点无溯源则 `NF-EDT-002`。
+  `delete` 同时清掉该块在 `provenance`/`accessibility`/`relations` 里的引用，避免留下悬空引用。
+- `target.doc` 必须等于 `basis.digest`：一条编辑只能基于**它改的那份文档**（`NF-EDT-001`）。
+- `approval.required=true` 时 `by` 不得为空；`actor.kind=ai` 时 `by` 也不能是操作者自己——AI 不得自签（`NF-EDT-001`）。
+- 不做三态合并 UI；冲突裁决留给 `plan-replace` 的 `decisions`。
+
+### 5.17 版本锁（`nf-pack-set-lock/1`，D2）
+
+- `pack-resolve {root, available[]}`：从根 Pack 出发递归解析 `requires[]`（`{id,min,max}` 语义版本区间），
+  区间内取**最高**版本；依赖缺失或找不到满足区间的版本 → `NF-PCK-005` (1)；
+  同一 id+version 出现不同 tree → `NF-PCK-004` (3)（叠包/冲突不能静默取一个）。
+- 集合按 id 升序，`set_digest` 只对 `[{id,version,tree}]` 取 canonical 摘要——**同契约的同一组 Pack，
+  不管可用列表顺序、安装路径怎么变，摘要恒定**；这就是「可复现装配」的锚。
+- `pack-lock-verify {lock, available[]}`：逐条比对锁与现场 Pack；缺件、树不符、或 `set_digest` 与
+  `packs` 内容不一致（锁被改过）→ `NF-PCK-008` (1)，不做「尽量装配」。
+- `assemble` 带 `lock`（+ `available[]`）时**先过锁再装配**：锁不符即 `NF-PCK-008`，不做「尽量装配」；
+  不带 `lock` 时行为不变（兼容旧调用）。
+
+### 5.18 会话能力授权（`nf-capability-grant/1`，D3）
+
+- 能力注册表 = `protocol/capabilities.json`（op → 能力名）。**只给会落盘/改状态的 op 发能力**；
+  读 op 不在表里，也不需要授权。`capability-list` 把注册表与版本/摘要一起吐出来，便于对账。
+- 会话授权 `nf-capability-grant/1`：`granted[]` / `denied[]`（支持 `*`）/ `read_only`（布尔）。
+  判定顺序固定：**read_only 先拦写** → **denied 压过 granted** → granted（含 `*`）→ 其余一律拒绝。
+- `cap-check {grant, capability}`：放行返回 `nf-cap-check/1`（含 reason / session / actor / 注册表版本与摘要）；
+  拒绝 → `NF-AUTH-001` (1)，消息里必须区分「未授予」与「被显式收回」——这两种错的处理方式不同。
+  未知能力 → `NF-E-003` (2)（拼错不该被当成「已授权」）。
+- 能力表与工具清单不许漂移：`app/tests/test_capabilities_map.py` 断言「每个 fs_write op 都有能力」且
+  「能力表里没有只读 op」。
+- 边界：MCP 面仍只读；`cap-check` 是判定原语，具体入口（MCP/CLI/App）的接线与授权持久化在下一步。
+
+### 5.19 草稿（`nf-draft/1`，0.5 投影）
+
+- `draft-create`：从 `text` 或显式 `blocks` 生成草稿；不写盘。空 `text`+空 `blocks` → exit 2（`NF-E-003`）。
+- 草稿只承载正文：`blocks[].text`、`slot_ref`、`source_refs`、`origin`、`versions`、`digest`；**不承载 sections/slots 定义**。
+- 章节/槽位/约束的真源仍是 `nf-md-spec/1`；改章节/槽位走 spec op，不写草稿结构字段。
+- 装配时 `blocks[].text` 作为 slot value（`slot_ref` 对应 Spec）；无 `slot_ref` 的自由块走 fallback，不静默丢弃。
+- Project 不新增字段；Draft 带 `project_id`，本地 `drafts/index.json` 做映射，索引可重建（ADR-APP-012）。
+
+### 5.20 配方（`nf-recipe/1`，0.5 门面）
+
+- 配方只存 `refs`（Pack/Protocol/Graph/Spec/Module/Asset）+ `overrides` + `output_presets` + `style_id`；**不复制结构/正文**。
+- `recipe-compile` 编译为 `nf-assembly-plan/2`；结构仍来自 Graph/Spec，模块仍来自 Pack。
+- 配方可作为 Pack item（`kind: recipe`，`recipes/*.nfrecipe.json`）分发；本地覆盖存 overlay，不改 base Pack。
+- 旧客户端遇 `kind: recipe` fail-closed（`NF-PCK-001`）并给升级指引，不静默忽略（ADR-APP-013）。
+
+### 5.21 建议（`nf-suggestion/1`，0.5 建议面）
+
+- AI 只产出 `nf-suggestion/1`；`suggestion-apply` 是唯一落盘路径，patch 确定性应用。
+- `target.draft_id` 必须与当前草稿一致；`target.block_ids` 至少 1 个；`confidence` 0–100。
+- `patch.op ∈ {replace, insert, delete}`；块不存在/删到空 → exit 2；schema 非法 → exit 3。
+- `draft-diff` 只读：输出 `nf-draft-diff/1`（added/removed/changed/moved），不写盘。
 
 ## 6. 安全纪律（A0 冻结）
 

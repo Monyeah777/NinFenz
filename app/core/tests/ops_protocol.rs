@@ -13,7 +13,10 @@ fn clause_text(r: &Value, index: usize) -> String {
 
 #[test]
 fn protocol_validate_fixture_passes() {
-    let r = run_ok("protocol-validate", &json!({"pack": fixtures::protocol_pack()}));
+    let r = run_ok(
+        "protocol-validate",
+        &json!({"pack": fixtures::protocol_pack()}),
+    );
     assert_eq!(r["schema"], "nf-validate-report/1");
     assert_eq!(r["verdict"], "pass");
     assert_eq!(r["target"]["kind"], "protocol-pack");

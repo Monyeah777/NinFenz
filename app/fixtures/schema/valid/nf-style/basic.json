@@ -1,0 +1,13 @@
+{
+  "schema": "nf-style/1",
+  "id": "st_01",
+  "name": "克制说明文",
+  "tone": "克制、具体",
+  "person": "third",
+  "sentence_length": { "min": 8, "max": 40 },
+  "glossary": [
+    { "term": "草稿", "aliases": ["底稿", "初稿"] }
+  ],
+  "banned": ["赋能", "闭环"],
+  "samples": ["先给结论，再给依据。"]
+}

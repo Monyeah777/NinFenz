@@ -20,6 +20,14 @@ object UriIo {
         return true
     }
 
+    /** 查 SAF 显示名；无法取得时返回 null。 */
+    fun displayName(context: Context, uri: Uri): String? =
+        runCatching {
+            context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            }
+        }.getOrNull()
+
     /** 读全文；URI 打不开返回 null。 */
     fun readText(context: Context, uri: Uri): String? =
         context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }

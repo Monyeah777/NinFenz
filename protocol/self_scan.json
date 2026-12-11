@@ -70,7 +70,9 @@
       "evidence": [
         ".github/workflows",
         "results/cq/toolchain.json"
-      ]
+      ],
+      "owner": "maintainers",
+      "next": "Workflow 钉 40 位 SHA 后重跑 self_scan --write（check55/S8）；当前 app-ci.yml 仍是 @v4/@v5 可变引用"
     },
     {
       "id": "S9",

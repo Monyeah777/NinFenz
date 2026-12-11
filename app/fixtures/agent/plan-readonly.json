@@ -1,0 +1,19 @@
+{
+  "schema": "nf-agent-plan/1",
+  "id": "ap_read-only-1",
+  "goal": "验证只读计划执行器",
+  "mode": "co_pilot",
+  "steps": [
+    {
+      "id": "s0",
+      "tool": "canonical",
+      "args": {"value": {"a": 1}},
+      "effect": "read",
+      "risk": "R0",
+      "reversible": true
+    }
+  ],
+  "budget": {"max_steps": 1, "max_tokens": 1000, "max_seconds": 30},
+  "permissions": {"profile": "co_pilot", "scopes": ["project"]},
+  "status": "planned"
+}

@@ -1,0 +1,31 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using NFStudio.App.Core;
+
+namespace NFStudio.App.Pages;
+
+public sealed partial class SecurityPage : Page
+{
+    private readonly SecurityService _service = new();
+
+    public SecurityPage()
+    {
+        InitializeComponent();
+    }
+
+    private void OnScan(object sender, RoutedEventArgs e)
+    {
+        var scan = _service.Scan(InputBox.Text);
+        StatusText.Text = scan.Safe ? "未发现注入特征" : string.Join("；", scan.Issues);
+    }
+
+    private void OnRedact(object sender, RoutedEventArgs e) => InputBox.Text = _service.Redact(InputBox.Text);
+
+    private void OnCapabilities(object sender, RoutedEventArgs e)
+    {
+        StatusText.Text = "project-validate=" + _service.Allow("project-validate") +
+            " / build-incremental=" + _service.Allow("build-incremental") +
+            " / export=" + _service.Allow("export") +
+            " / network=" + _service.Allow("project-validate", true);
+    }
+}

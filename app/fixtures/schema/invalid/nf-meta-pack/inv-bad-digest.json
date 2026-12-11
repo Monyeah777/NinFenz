@@ -1,0 +1,29 @@
+{
+  "schema": "nf-meta-pack/1",
+  "id": "mpk-demo",
+  "version": "1.0.0",
+  "created_at": "2026-12-06T00:00:00Z",
+  "items": [
+    {
+      "kind": "block",
+      "id": "blk-case-card",
+      "version": "1.0.0",
+      "digest": "not-a-digest",
+      "spec": {
+        "schema": "nf-block-spec/1",
+        "id": "blk-case-card",
+        "version": "1.0.0",
+        "title": "案例卡",
+        "description": "d",
+        "type": "case-card",
+        "template": "## {{title}}",
+        "exports": {
+          "md": "## {{title}}"
+        }
+      },
+      "compiled": {
+        "schema": "nf-block-compiled/1"
+      }
+    }
+  ]
+}

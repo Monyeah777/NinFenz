@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.Capability
 import dev.ninfenz.mobile.data.CapabilityRegistry
+import dev.ninfenz.mobile.data.HybridSearch
 import dev.ninfenz.mobile.data.LibraryMetaStore
 import dev.ninfenz.mobile.data.ProjectEntry
 import dev.ninfenz.mobile.data.SearchHit
@@ -68,6 +69,7 @@ fun SearchScreen(
     onBack: () -> Unit,
     onOpenPack: (packId: String, version: String) -> Unit,
     onOpenProject: (projectId: String) -> Unit,
+    onOpenEditor: (draftId: String) -> Unit = {},
     packIds: List<String> = emptyList(),
     projects: List<ProjectEntry> = emptyList()
 ) {
@@ -108,6 +110,7 @@ fun SearchScreen(
         onBack = onBack,
         onOpenPack = onOpenPack,
         onOpenProject = onOpenProject,
+        onOpenEditor = onOpenEditor,
         packIds = packIds,
         projects = projects))
 }
@@ -178,11 +181,13 @@ private fun SearchEffects(
 ) {
     LaunchedEffect(Unit) {
         ui.all = withContext(Dispatchers.IO) { index.build() }
-        withContext(Dispatchers.IO) { fts.rebuild(ui.all) }
+        withContext(Dispatchers.IO) { fts.refresh(ui.all) }
     }
     LaunchedEffect(ui.query, ui.all) {
         ui.ftsResults = if (ui.query.isBlank()) emptyList() else withContext(Dispatchers.IO) {
-            fts.search(ui.query).ifEmpty { index.search(ui.all, ui.query) }
+            // D2 V2：FTS 词面 + 本地向量字面（RRF 融合），候选仍是同一批命中。
+            val lexical = fts.search(ui.query).ifEmpty { index.search(ui.all, ui.query) }
+            HybridSearch.fuse(ui.query, ui.all, lexical)
         }
     }
     LaunchedEffect(ui.filterName, ui.selectedPackId, ui.selectedProjectId) {
@@ -208,6 +213,7 @@ internal data class SearchScreenBodyArgs(
     val onBack: () -> Unit,
     val onOpenPack: (String, String) -> Unit,
     val onOpenProject: (String) -> Unit,
+    val onOpenEditor: (String) -> Unit,
     val packIds: List<String>,
     val projects: List<ProjectEntry>,
 )
@@ -218,6 +224,7 @@ private fun SearchScreenBody(args: SearchScreenBodyArgs) = with(args) {
         historyStore.record(ui.query)
         ui.history = historyStore.load()
         when {
+            hit.kind == SearchKind.DRAFT && hit.draftId != null -> onOpenEditor(hit.draftId)
             hit.kind == SearchKind.PROJECT && hit.projectId != null -> onOpenProject(hit.projectId)
             hit.packId != null && hit.packVersion != null -> onOpenPack(hit.packId, hit.packVersion)
         }

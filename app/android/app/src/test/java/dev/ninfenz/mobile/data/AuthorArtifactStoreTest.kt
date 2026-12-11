@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.data
 
 import dev.ninfenz.mobile.FakeCoreBridge
 import dev.ninfenz.mobile.core.CoreResponse
+import dev.ninfenz.mobile.model.GraphModel
 import dev.ninfenz.mobile.model.GraphNode
 import dev.ninfenz.mobile.model.MdSpec
 import dev.ninfenz.mobile.model.PipelineGraph
@@ -30,13 +31,14 @@ class AuthorArtifactStoreTest {
             id = "p", title = "p", packId = "demo-pack", packVersion = "1.0.0", packTree = hex,
             protocolId = "proto", protocolVersion = "1.0.0", protocolDigest = hex,
             graphId = "graph", graphVersion = "1.0.0", graphDigest = hex, graphSha256 = hex,
-            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex
+            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex, specPath = "pack/spec/main.nfspec.json"
         ))
         File(projects, "p.nfproject.json").writeText(doc.toString(), Charsets.UTF_8)
         return ProjectModel.parse(doc.toString())
     }
 
     private fun graph() = PipelineGraph(
+        schema = GraphModel.SCHEMA,
         id = "graph", version = "1.0.0", title = "G", mode = "simple",
         nodes = listOf(GraphNode("N01", "stage", "S", emptyList(), listOf("out"), null, null, null)),
         edges = emptyList(), weights = emptyMap(), requiredStages = emptyList(), seed = null,

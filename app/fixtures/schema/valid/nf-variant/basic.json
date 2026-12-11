@@ -1,0 +1,20 @@
+{
+  "schema": "nf-variant/1",
+  "id": "v_01",
+  "base_draft": "d_01",
+  "base_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "variants": [
+    {
+      "id": "var_01",
+      "kind": "summary",
+      "title": "摘要",
+      "blocks": [
+        { "id": "b_vs01", "type": "heading", "text": "摘要", "level": 2 },
+        { "id": "b_vs02", "type": "paragraph", "text": "一段摘要。" }
+      ],
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chars": 12
+    }
+  ],
+  "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

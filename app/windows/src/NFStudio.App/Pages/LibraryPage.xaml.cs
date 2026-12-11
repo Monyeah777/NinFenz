@@ -1,0 +1,36 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using NFStudio.App.Core;
+
+namespace NFStudio.App.Pages;
+
+public sealed partial class LibraryPage : Page
+{
+    private readonly ProjectStore _store = new();
+
+    public LibraryPage()
+    {
+        InitializeComponent();
+        RootText.Text = _store.Root;
+        Refresh();
+    }
+
+    private void OnRefresh(object sender, RoutedEventArgs e) => Refresh();
+
+    private void OnProjectClick(object sender, ItemClickEventArgs e)
+    {
+        var project = _store.List().FirstOrDefault(p => (p.Title + " · " + p.Status + " · " + p.Id) == e.ClickedItem as string);
+        if (project is not null) Frame.Navigate(typeof(ProjectDetailPage), project.Path);
+    }
+
+    private void Refresh()
+    {
+        var projects = _store.List();
+        ProjectList.Items.Clear();
+        foreach (var project in projects)
+        {
+            ProjectList.Items.Add(project.Title + " · " + project.Status + " · " + project.Id);
+        }
+        StatusText.Text = projects.Count == 0 ? "没有项目。" : projects.Count + " 个项目";
+    }
+}

@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextField
@@ -177,11 +178,29 @@ internal fun ProjectDetailDeleteDialog(s: ProjectDetailState) {
         AlertDialog(
             onDismissRequest = { s.showDelete = false },
             title = { Text(stringResource(dev.ninfenz.mobile.R.string.project_delete_title)) },
-            text = { Text(stringResource(dev.ninfenz.mobile.R.string.project_delete_body, s.project.title)) },
+            text = {
+                androidx.compose.foundation.layout.Column {
+                    Text(stringResource(dev.ninfenz.mobile.R.string.project_delete_body, s.project.title))
+                    s.linkedDraft?.let { link ->
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = s.deleteDraftToo,
+                                onCheckedChange = { s.deleteDraftToo = it }
+                            )
+                            Text(stringResource(dev.ninfenz.mobile.R.string.project_delete_draft, link.blockCount))
+                        }
+                        Text(
+                            stringResource(dev.ninfenz.mobile.R.string.project_delete_draft_hint),
+                            style = NfType.meta,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     s.showDelete = false
-                    s.onDelete()
+                    s.onDeleteProject(s.deleteDraftToo && s.linkedDraft != null)
                 }) { Text(stringResource(dev.ninfenz.mobile.R.string.project_delete_confirm)) }
             },
             dismissButton = {

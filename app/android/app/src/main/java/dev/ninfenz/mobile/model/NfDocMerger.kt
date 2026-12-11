@@ -10,6 +10,7 @@ object NfDocMerger {
         val rightSources: List<String> = emptyList()
     )
     data class Result(val doc: NfDoc, val conflicts: List<Conflict>)
+    data class ContinuityIssue(val code: String, val message: String)
 
     fun merge(left: NfDoc, right: NfDoc, title: String): Result {
         val leftSections = left.blocks.filter { it.type == "section" }.associateBy { it.title ?: it.text }
@@ -91,6 +92,38 @@ object NfDocMerger {
             blocks = blocks
         )
         return Result(doc, conflicts)
+    }
+
+    /**
+     * B6 V1 合并后连续性检查（只读、确定性）：
+     * 空章节、同名章节重复、缺来源、相邻重复段落。只报告，不改文档。
+     */
+    fun continuity(doc: NfDoc): List<ContinuityIssue> {
+        val issues = mutableListOf<ContinuityIssue>()
+        val sections = doc.blocks.indices.filter { doc.blocks[it].type == "section" }
+        sections.forEachIndexed { position, index ->
+            val section = doc.blocks[index]
+            val next = sections.getOrNull(position + 1) ?: doc.blocks.size
+            val body = doc.blocks.subList(index + 1, next).filter { it.type != "section" }
+            val title = section.title ?: section.text.take(40)
+            if (body.isEmpty()) {
+                issues += ContinuityIssue("CONT-EMPTY", "章节「$title」下没有正文块")
+            }
+            if (section.source.isNullOrBlank()) {
+                issues += ContinuityIssue("CONT-NO-SOURCE", "章节「$title」缺来源（合并后无法追溯）")
+            }
+        }
+        val byTitle = doc.blocks.filter { it.type == "section" }.groupBy { it.title ?: it.text }
+        byTitle.filterValues { it.size > 1 }.forEach { (title, dup) ->
+            issues += ContinuityIssue("CONT-DUP-TITLE", "章节「$title」出现 ${dup.size} 次（合并保留双方）")
+        }
+        doc.blocks.filter { it.type != "section" && it.type != "divider" }.forEachIndexed { i, block ->
+            val nextBlock = doc.blocks.filter { it.type != "section" }.getOrNull(i + 1)
+            if (nextBlock != null && nextBlock.text.trim() == block.text.trim() && block.text.isNotBlank()) {
+                issues += ContinuityIssue("CONT-DUP-BLOCK", "相邻块内容重复：「${block.text.take(24)}」")
+            }
+        }
+        return issues
     }
 
     /** 逐项消解：只移除冲突章节及其后续块，不碰其他章节。 */

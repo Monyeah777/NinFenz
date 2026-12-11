@@ -50,4 +50,29 @@ class DeliveryDraftStoreTest {
         bad.writeText("{not-json", Charsets.UTF_8)
         assertTrue(store.load("p").isEmpty())
     }
+
+    @Test
+    fun identicalContentIsNotRewritten() {
+        // 自动保存是"状态一变就触发"，连续编辑会重复写整份草稿；同内容必须跳过（省写放大、护 .bak）。
+        val dir = Files.createTempDirectory("nf-draft").toFile()
+        val store = DeliveryDraftStore(dir)
+        store.save("p1", mapOf("SLT-01" to "一"), plan = null, markdown = "# 标题")
+        val file = java.io.File(dir, "drafts/delivery-p1.json")
+        val firstStamp = file.lastModified()
+        val firstBytes = file.readBytes()
+
+        store.save("p1", mapOf("SLT-01" to "一"), plan = null, markdown = "# 标题")
+
+        assertEquals("内容相同不该重写", firstStamp, file.lastModified())
+        assertTrue("内容应保持一致", firstBytes.contentEquals(file.readBytes()))
+    }
+
+    @Test
+    fun changedContentIsRewritten() {
+        val dir = Files.createTempDirectory("nf-draft2").toFile()
+        val store = DeliveryDraftStore(dir)
+        store.save("p1", mapOf("SLT-01" to "一"))
+        store.save("p1", mapOf("SLT-01" to "二"))
+        assertEquals("二", store.load("p1")["SLT-01"])
+    }
 }

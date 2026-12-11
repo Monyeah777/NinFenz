@@ -3,23 +3,39 @@
 //! 自 `sdir.rs` 按职责拆出：实现逐字搬运，逻辑与文案未改；公共 API 由父模块 `pub use` 保持原路径。
 
 use super::parse::*;
-use super::{Node, IMPORT_TRANSFORM, SDIR_SCHEMA};
 use super::validate::validate_sdir_value;
+use super::{Node, IMPORT_TRANSFORM, SDIR_SCHEMA};
 use crate::canonical::sha256_hex;
 use crate::error::{CoreError, OpOutcome};
 use crate::ops::{opt_str, usage};
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub fn source_from_request(req: &Value, bytes: &[u8], default_name: &str, default_mime: &str) -> Result<Value, CoreError> {
+pub fn source_from_request(
+    req: &Value,
+    bytes: &[u8],
+    default_name: &str,
+    default_mime: &str,
+) -> Result<Value, CoreError> {
     let src = req.get("source").filter(|v| v.is_object());
-    let name = src.and_then(|s| s.get("name")).and_then(|v| v.as_str()).unwrap_or(default_name);
-    let mime = src.and_then(|s| s.get("mime")).and_then(|v| v.as_str()).unwrap_or(default_mime);
+    let name = src
+        .and_then(|s| s.get("name"))
+        .and_then(|v| v.as_str())
+        .unwrap_or(default_name);
+    let mime = src
+        .and_then(|s| s.get("mime"))
+        .and_then(|v| v.as_str())
+        .unwrap_or(default_mime);
     let sha = sha256_hex(bytes);
-    if let Some(given) = src.and_then(|s| s.get("bytes_sha")).and_then(|v| v.as_str()) {
+    if let Some(given) = src
+        .and_then(|s| s.get("bytes_sha"))
+        .and_then(|v| v.as_str())
+    {
         if given != sha {
             return Err(CoreError::new("NF-SDIR-002")
-                .with_message(format!("source.bytes_sha {given} 与实际字节摘要 {sha} 不符"))
+                .with_message(format!(
+                    "source.bytes_sha {given} 与实际字节摘要 {sha} 不符"
+                ))
                 .at("$.source.bytes_sha")
                 .with_exit(1));
         }
@@ -39,7 +55,11 @@ pub(super) fn build_relations(root: &Value) -> (Vec<Value>, BTreeMap<String, Str
     let mut by_anchor: BTreeMap<String, String> = BTreeMap::new();
     for (b, _, _) in &flat {
         if str_field(b, "type") == "heading" {
-            if let Some(a) = b.get("attrs").and_then(|x| x.get("anchor")).and_then(|x| x.as_str()) {
+            if let Some(a) = b
+                .get("attrs")
+                .and_then(|x| x.get("anchor"))
+                .and_then(|x| x.as_str())
+            {
                 by_anchor.insert(a.to_string(), str_field(b, "id").to_string());
             }
         }
@@ -71,7 +91,11 @@ pub(super) fn build_relations(root: &Value) -> (Vec<Value>, BTreeMap<String, Str
     let mut footnotes: BTreeMap<String, String> = BTreeMap::new();
     for (b, _, _) in &flat {
         if str_field(b, "type") == "footnote" {
-            if let Some(label) = b.get("attrs").and_then(|x| x.get("label")).and_then(|x| x.as_str()) {
+            if let Some(label) = b
+                .get("attrs")
+                .and_then(|x| x.get("label"))
+                .and_then(|x| x.as_str())
+            {
                 footnotes.insert(label.to_string(), str_field(b, "id").to_string());
             }
         }
@@ -95,7 +119,9 @@ pub(super) fn build_relations(root: &Value) -> (Vec<Value>, BTreeMap<String, Str
     for i in 0..flat.len() {
         if str_field(flat[i].0, "type") == "figure" {
             if i + 1 < flat.len() && str_field(flat[i + 1].0, "type") == "caption" {
-                rels.push(json!({"from": flat[i].0["id"], "to": flat[i + 1].0["id"], "kind": "caption"}));
+                rels.push(
+                    json!({"from": flat[i].0["id"], "to": flat[i + 1].0["id"], "kind": "caption"}),
+                );
             }
         }
     }
@@ -142,7 +168,11 @@ pub(super) fn a11y_for(root: &Value, lang: &str) -> Value {
             m.insert("lang".into(), Value::String(lang.to_string()));
         }
         if ty == "heading" {
-            let lvl = b.get("attrs").and_then(|x| x.get("level")).and_then(|x| x.as_u64()).unwrap_or(2);
+            let lvl = b
+                .get("attrs")
+                .and_then(|x| x.get("level"))
+                .and_then(|x| x.as_u64())
+                .unwrap_or(2);
             m.insert("header".into(), Value::String(format!("h{lvl}")));
         }
         if ty == "figure" {
@@ -169,7 +199,13 @@ pub(super) fn a11y_for(root: &Value, lang: &str) -> Value {
     Value::Array(out)
 }
 
-pub(super) fn provenance_for(root: &Value, source_id: &str, bytes_sha: &str, parser: &str, page: Option<u64>) -> Value {
+pub(super) fn provenance_for(
+    root: &Value,
+    source_id: &str,
+    bytes_sha: &str,
+    parser: &str,
+    page: Option<u64>,
+) -> Value {
     let mut flat: Vec<(&Value, Option<&Value>, usize)> = Vec::new();
     walk(root, None, &mut flat, 0);
     let mut out: Vec<Value> = Vec::new();
@@ -182,10 +218,14 @@ pub(super) fn provenance_for(root: &Value, source_id: &str, bytes_sha: &str, par
         });
         let block_page = b.get("page").and_then(|v| v.as_u64()).or(page);
         if let Some(p) = block_page {
-            item.as_object_mut().unwrap().insert("page".into(), Value::Number(p.into()));
+            item.as_object_mut()
+                .unwrap()
+                .insert("page".into(), Value::Number(p.into()));
         }
         if let Some(bb) = b.get("bbox") {
-            item.as_object_mut().unwrap().insert("bbox".into(), bb.clone());
+            item.as_object_mut()
+                .unwrap()
+                .insert("bbox".into(), bb.clone());
         }
         out.push(item);
     }
@@ -244,7 +284,13 @@ pub fn import_markdown(req: &Value) -> OpOutcome {
         });
     let (relations, _) = build_relations(&root_val);
     let a11y = a11y_for(&root_val, opt_str(req, "lang")?.unwrap_or(""));
-    let provenance = provenance_for(&root_val, &source_id, &bytes_sha, "markdown-parse/1", Some(1));
+    let provenance = provenance_for(
+        &root_val,
+        &source_id,
+        &bytes_sha,
+        "markdown-parse/1",
+        Some(1),
+    );
     let sdir = json!({
         "schema": SDIR_SCHEMA,
         "meta": {
@@ -267,7 +313,12 @@ pub fn import_markdown(req: &Value) -> OpOutcome {
     Ok((0, sdir))
 }
 
-pub(super) fn fidelity_for(root: &Value, source_format: &str, source_pages: u64, default_page: Option<u64>) -> Value {
+pub(super) fn fidelity_for(
+    root: &Value,
+    source_format: &str,
+    source_pages: u64,
+    default_page: Option<u64>,
+) -> Value {
     let mut flat: Vec<(&Value, Option<&Value>, usize)> = Vec::new();
     walk(root, None, &mut flat, 0);
     let mut counts: BTreeMap<String, u64> = BTreeMap::new();
@@ -276,7 +327,11 @@ pub(super) fn fidelity_for(root: &Value, source_format: &str, source_pages: u64,
         let ty = str_field(b, "type");
         *counts.entry(ty.to_string()).or_insert(0) += 1;
         if ty != "document" {
-            let has_page = b.get("page").and_then(|v| v.as_u64()).or(default_page).is_some();
+            let has_page = b
+                .get("page")
+                .and_then(|v| v.as_u64())
+                .or(default_page)
+                .is_some();
             let has_bbox = b.get("bbox").is_some();
             if !has_page || !has_bbox {
                 unprovenanced += 1;
@@ -368,7 +423,10 @@ pub(crate) fn assemble_sdir(
     let report = validate_sdir_value(&sdir);
     if report.has_error() {
         return Err(CoreError::new("NF-SDIR-001")
-            .with_message(format!("SDIR 自校验失败：{:?}", report.issues.first().map(|i| i.message.clone())))
+            .with_message(format!(
+                "SDIR 自校验失败：{:?}",
+                report.issues.first().map(|i| i.message.clone())
+            ))
             .with_exit(1));
     }
     Ok(sdir)

@@ -37,10 +37,11 @@ fn call_inner(req_json: *const c_char) -> Result<Vec<u8>, CoreError> {
             .with_exit(2)
     })?;
     let req = crate::canonical::parse_json_bytes(text.as_bytes())?;
-    let op = req
-        .get("op")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| CoreError::new("NF-E-003").with_message("FFI 请求缺 op").with_exit(2))?;
+    let op = req.get("op").and_then(|v| v.as_str()).ok_or_else(|| {
+        CoreError::new("NF-E-003")
+            .with_message("FFI 请求缺 op")
+            .with_exit(2)
+    })?;
     let params = match req.get("in") {
         None | Some(Value::Null) => Value::Object(serde_json::Map::new()),
         Some(v @ Value::Object(_)) => v.clone(),

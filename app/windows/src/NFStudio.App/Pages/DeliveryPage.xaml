@@ -1,0 +1,15 @@
+<Page
+    x:Class="NFStudio.App.Pages.DeliveryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Delivery" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Name="TitleBox" Header="标题" />
+        <TextBox x:Name="FormatsBox" Header="格式（逗号分隔）" Text="md,docx,json" />
+        <TextBox x:Name="CoverBox" Header="封面说明（可选）" />
+        <TextBox x:Name="RootBox" Header="数据目录" Text="{x:Bind DefaultRoot}" />
+        <Button Content="Create package" Click="OnCreate" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBlock x:Name="HistoryText" Foreground="Gray" TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

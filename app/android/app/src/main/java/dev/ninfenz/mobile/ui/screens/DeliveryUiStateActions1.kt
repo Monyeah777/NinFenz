@@ -184,8 +184,56 @@ internal suspend fun DeliveryUiState.validateForAssemble(md: String, raw: JsonOb
     }
 }
 
+internal suspend fun DeliveryUiState.ensurePackLock(): Boolean {
+    val entry = pack ?: run { packLock = null; packLockNote = null; return true }
+    val root = runCatching {
+        dev.ninfenz.mobile.core.J.parseObject(
+            java.io.File(entry.dir, "nf-pack.json").readText(Charsets.UTF_8), "pack"
+        )
+    }.getOrNull()
+    if (root == null) {
+        packLock = null
+        packLockNote = context.getString(dev.ninfenz.mobile.R.string.pack_lock_no_manifest)
+        return false
+    }
+    val available = runCatching {
+        dev.ninfenz.mobile.data.PackStore(context.filesDir).scan().packs.mapNotNull { p ->
+            runCatching {
+                dev.ninfenz.mobile.core.J.parseObject(
+                    java.io.File(p.dir, "nf-pack.json").readText(Charsets.UTF_8), "pack"
+                )
+            }.getOrNull()
+        }
+    }.getOrDefault(emptyList())
+    val response = safeCall("pack-resolve", dev.ninfenz.mobile.model.PackLockEdit.resolveRequest(root, available))
+    val lock = response.resultObject()
+    if (!response.ok || lock == null) {
+        packLock = null
+        packLockNote = response.error?.message
+        error = response.error
+        return false
+    }
+    packLock = lock
+    packLockNote = dev.ninfenz.mobile.model.PackLockEdit.shortDigest(lock)
+    return true
+}
+
 internal suspend fun DeliveryUiState.runAssemble(raw: JsonObject, current: AuthorArtifacts) {
-    val payload = assemblePayloadOf(raw, current)
+    // 有绑定 Pack 时先立锁：锁不稳就不装配（不带锁装配等于把版本钉死这件事作废）。
+    if (pack != null && !ensurePackLock()) {
+        busy = false
+        return
+    }
+    val available = runCatching {
+        dev.ninfenz.mobile.data.PackStore(context.filesDir).scan().packs.mapNotNull { p ->
+            runCatching {
+                dev.ninfenz.mobile.core.J.parseObject(
+                    java.io.File(p.dir, "nf-pack.json").readText(Charsets.UTF_8), "pack"
+                )
+            }.getOrNull()
+        }
+    }.getOrDefault(emptyList())
+    val payload = dev.ninfenz.mobile.model.PackLockEdit.withLock(assemblePayloadOf(raw, current), packLock, available)
     val response = safeCall("assemble", payload)
     val result = response.resultObject()
     val md = result?.let { J.optString(it, "markdown") }

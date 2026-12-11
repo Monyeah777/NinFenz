@@ -42,7 +42,10 @@ pub fn validate_project(project: &Value) -> Report {
         }
     }
     let review = project.get("review").cloned().unwrap_or(Value::Null);
-    let review_state = review.get("state").and_then(|v| v.as_str()).unwrap_or("none");
+    let review_state = review
+        .get("state")
+        .and_then(|v| v.as_str())
+        .unwrap_or("none");
     if status == "reviewed" {
         let has_review_op = history
             .iter()

@@ -34,7 +34,7 @@ class ShellStateTest {
     fun allKnownDetailsCanOpenAndBack() {
         val details = listOf(
             Detail.Import, Detail.Search, Detail.NewProject, Detail.Settings,
-            Detail.Protocol, Detail.Graph, Detail.Assembly, Detail.PackCenter,
+            Detail.Protocol, Detail.Graph, Detail.Assembly, Detail.Recipe, Detail.PackCenter,
             Detail.PackUpdate, Detail.Ccos, Detail.Project("p"), Detail.Pack("p", "1.0.0"),
             Detail.Author("p"), Detail.Delivery("p")
         )

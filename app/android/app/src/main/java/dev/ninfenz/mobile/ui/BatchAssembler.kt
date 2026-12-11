@@ -61,7 +61,7 @@ object BatchAssembler {
         val key = project.refs.basePackId + "/" + project.refs.basePackVersion
         val pack = packs[key] ?: error(context.getString(dev.ninfenz.mobile.R.string.batch_missing_pack, key))
         val override = File(File(File(filesDir, "projects"), project.id), "authoring/spec-override.json")
-        val artifacts = AuthorArtifactsLoader.load(pack, override)
+        val artifacts = AuthorArtifactsLoader.load(pack, override, project.refs.specPath)
         val compiled = safeCall("graph-compile", buildJsonObject {
             put("graph", artifacts.graphJson)
             put("spec", artifacts.specJson)

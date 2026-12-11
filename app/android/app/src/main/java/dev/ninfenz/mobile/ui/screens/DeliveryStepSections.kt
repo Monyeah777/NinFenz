@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui.screens
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.AnnotatedString
 import dev.ninfenz.mobile.data.AuthorArtifacts
 import kotlinx.coroutines.launch
@@ -12,7 +13,7 @@ internal fun DeliveryUiState.StepContent() {
     val current = artifacts ?: return
     if (activeStep == 0) PlanStep(current)
     if (activeStep == 1) SlotsStep()
-    if (audit && activeStep == 2) AssembleStep(current)
+    if (activeStep == 2) AssembleStep(current)
     if (activeStep == 3) ExportStep(current)
 }
 
@@ -24,7 +25,25 @@ internal fun DeliveryUiState.PlanStep(current: AuthorArtifacts) {
         busy = busy,
         constraintConflicts = constraintConflicts,
         onBrowsePlan = { showBrowsePlan = true },
-        onCompile = { scope.launch { compilePlan(current) } }
+        onCompile = { scope.launch { compilePlan(current) } },
+        recall = moduleRecall,
+        selectedStep = selectedStep,
+        onSelectStep = { selectStep(it) },
+        onPickCandidate = { candidate -> scope.launch { applyCandidate(candidate) } },
+        pendingReplace = pendingReplace,
+        lockDigest = packLockNote,
+        recallError = recallError,
+        onDecideConflict = { takeNew ->
+            pendingReplace?.let { pending ->
+                scope.launch {
+                    applyCandidate(
+                        pending.candidate,
+                        decisions = pending.conflicts.associateWith { takeNew }
+                    )
+                }
+            }
+        },
+        onDismissConflict = { pendingReplace = null }
     )
 }
 
@@ -43,6 +62,10 @@ internal fun DeliveryUiState.SlotsStep() {
             batchUndo = batchUndo,
             hasVariants = extensionVariants.isNotEmpty(),
             hasTransforms = extensionTransforms.isNotEmpty(),
+            promptPackBusy = promptPackBusy,
+            promptPackNote = promptPackNote,
+            onCompilePrompt = { openPromptPack() },
+            onPasteResults = { showBatchPaste = true },
             onShowConstraintLens = { showConstraintLens = true },
             onBatchImport = { launchBatchPicker(arrayOf("*/*")) },
             onShowPresets = { showPresets = true },
@@ -59,13 +82,27 @@ internal fun DeliveryUiState.SlotsStep() {
             onFillTemplate = { fillTemplateSlots() }
         )
     )
+    if (showPromptPack) {
+        promptPack?.let { pack ->
+            PromptPackDialog(
+                pack = pack,
+                onDismiss = { showPromptPack = false },
+                onCopied = {
+                    promptPackNote = context.getString(dev.ninfenz.mobile.R.string.prompt_pack_copied)
+                    showPromptPack = false
+                }
+            )
+        }
+    }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @androidx.compose.runtime.Composable
 internal fun DeliveryUiState.AssembleStep(current: AuthorArtifacts) {
+    val recipes = remember { dev.ninfenz.mobile.data.RecipeStore(context.filesDir).list() }
     DeliveryAssembleSection(
         DeliveryAssembleArgs(
+            audit = audit,
             needsRevalidate = needsRevalidate,
             busy = busy,
             canAssemble = !busy && rawPlan != null && missingRequired.isEmpty() && oversizedSlots.isEmpty() && constraintViolations.isEmpty(),
@@ -88,7 +125,10 @@ internal fun DeliveryUiState.AssembleStep(current: AuthorArtifacts) {
             onValidate = { startValidate(current) },
             onShareFix = { r -> shareFixPrompt(r) },
             onSign = { checks -> signContract(checks) },
-            onGoValidate = { scope.launch { validateRequester.bringIntoView() } }
+            onGoValidate = { scope.launch { validateRequester.bringIntoView() } },
+            recipes = recipes,
+            recipeNote = recipeNote,
+            onApplyRecipe = { recipe -> scope.launch { compileWithRecipe(recipe) } }
         )
     )
 }
@@ -107,7 +147,7 @@ internal fun DeliveryUiState.ExportStep(current: AuthorArtifacts) {
 internal fun DeliveryUiState.ExportSectionStep(current: AuthorArtifacts) {
     DeliveryExportSection(
         DeliveryExportArgs(
-            project = project, markdown = markdown,
+            project = project, planJson = rawPlan, markdown = markdown,
             exportMarkdown = exportMarkdown, report = report,
             exportedFile = exportedFile, busy = busy,
             contractUnsatisfiable = contractUnsatisfiable, exportBlocked = exportBlocked,

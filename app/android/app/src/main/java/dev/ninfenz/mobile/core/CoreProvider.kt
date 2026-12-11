@@ -14,7 +14,16 @@ data class CoreDiagnostics(
  * 不做「假核心/演示数据」回退（任务纪律：GL 不准假数据）。
  */
 object Core {
-    val bridge: CoreBridge by lazy { CoreBridgeNative() }
+    private val defaultBridge: CoreBridge by lazy { CoreBridgeNative() }
+
+    /** 测试注入点：只在测试里替换；生产永远是原生桥（不提供"演示核心"回退）。 */
+    private var bridgeOverride: CoreBridge? = null
+
+    val bridge: CoreBridge get() = bridgeOverride ?: defaultBridge
+
+    internal fun installForTest(replacement: CoreBridge?) {
+        bridgeOverride = replacement
+    }
 
     fun diagnostics(): CoreDiagnostics = CoreDiagnostics(
         backend = bridge.backendName,

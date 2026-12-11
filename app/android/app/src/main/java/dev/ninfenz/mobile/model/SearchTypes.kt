@@ -8,7 +8,10 @@ enum class SearchKind(val label: String) {
     FIELD("字段"),
     NODE("管线节点"),
     SECTION("规格章节"),
-    SLOT("规格槽位")
+    SLOT("规格槽位"),
+    DRAFT("草稿"),
+    ASSET("素材"),
+    PRODUCT("成品")
 }
 
 data class SearchHit(
@@ -18,5 +21,7 @@ data class SearchHit(
     val packId: String? = null,
     val packVersion: String? = null,
     val projectId: String? = null,
-    val body: String = ""
+    val body: String = "",
+    /** kind=DRAFT 时的草稿 id（点开进编辑器）。 */
+    val draftId: String? = null
 )

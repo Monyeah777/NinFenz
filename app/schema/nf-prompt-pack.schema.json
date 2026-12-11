@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-prompt-pack.schema.json",
+  "title": "NF 提示词包（nf-prompt-pack/1）",
+  "description": "prompt-compile 的产物：nf-md-spec/1 + 已给槽位素材编译出的确定性提示词任务包（无时间戳/随机数/环境字段）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "spec_digest",
+    "tasks",
+    "bundle_markdown"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-prompt-pack/1"
+    },
+    "spec_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "style": {
+      "type": "string"
+    },
+    "lang": {
+      "type": "string"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    },
+    "bundle_markdown": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "section_id",
+        "slot_id",
+        "title",
+        "kind",
+        "prompt",
+        "max_chars",
+        "acceptance",
+        "skipped"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^T[0-9]{2,3}$"
+        },
+        "section_id": {
+          "type": "string",
+          "pattern": "^SEC-[0-9]{2}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "pattern": "^SLT-[0-9]{2,3}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "list",
+            "table",
+            "code",
+            "json"
+          ]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_chars": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "acceptance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/acceptance"
+          }
+        },
+        "skipped": {
+          "type": "boolean"
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "severity"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^A-[0-9]{2}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        }
+      }
+    }
+  }
+}

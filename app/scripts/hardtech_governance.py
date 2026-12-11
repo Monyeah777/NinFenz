@@ -186,11 +186,46 @@ def validate_registry(data: dict, root: Path = ROOT) -> list[str]:
     return errors
 
 
+def rebind(data: dict, root: Path = ROOT) -> list[tuple[str, str]]:
+    """把每个证据条目的 result_sha256 重绑到「提交态文件的真实字节」。
+
+    证据文件里含 seconds/elapsed_seconds 这类实测量，任何一次重跑都会改变文件摘要；
+    摘要的唯一合法口径是「绑定盘上这份文件」，不是「绑定某次运行的内存结果」。
+    返回 [(id, 旧摘要)] 便于人工核对改了哪几条。
+    """
+    changed: list[tuple[str, str]] = []
+    entries: list[tuple[str, dict]] = []
+    for h in data.get("hard_capabilities", []):
+        ev = h.get("evidence")
+        if isinstance(ev, dict) and ev.get("result_path"):
+            entries.append((h.get("id", "?"), ev))
+    for t in data.get("trials", []):
+        if t.get("result_path"):
+            entries.append((t.get("id", "?"), t))
+    for ident, ev in entries:
+        path = (root / ev["result_path"]).resolve()
+        if not path.is_file():
+            raise SystemExit(f"{ident}: 证据文件不存在 {ev['result_path']}")
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual != ev.get("result_sha256"):
+            changed.append((ident, str(ev.get("result_sha256"))))
+            ev["result_sha256"] = actual
+    return changed
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[1] if len(argv) > 1 else "validate"
     data = load()
     if cmd == "coverage":
         print(json.dumps(data.get("summary", {}), ensure_ascii=False, indent=2))
+        return 0
+    if cmd == "rebind":
+        changed = rebind(data)
+        text = json.dumps(data, ensure_ascii=False, indent=2) + chr(10)
+        REGISTRY.write_text(text, encoding="utf-8", newline=chr(10))
+        print(f"rebound {len(changed)} entries")
+        for ident, old in changed[:5]:
+            print(f"- {ident}: {old[:12]}… → 盘上真实摘要")
         return 0
     errors = validate_registry(data)
     if errors:

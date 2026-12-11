@@ -1,0 +1,40 @@
+{
+  "schema": "nf-recipe/1",
+  "id": "rcp-report",
+  "version": "1.0.0",
+  "title": "分析报告",
+  "form": "report",
+  "refs": {
+    "pack": {
+      "id": "creator-pack",
+      "version": "1.2.0",
+      "tree": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "graph": {
+      "id": "graph-report",
+      "version": "1.0.0",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "spec": {
+      "id": "spec-report",
+      "version": "1.0.0",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "modules": [
+      {
+        "id": "mod-brief",
+        "version": "1.0.0",
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "assets": []
+  },
+  "output_presets": [
+    "report-docx",
+    "report-pdf"
+  ],
+  "overrides": {
+    "weights": {},
+    "params": {}
+  }
+}

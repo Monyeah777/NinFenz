@@ -188,10 +188,11 @@ impl DslParser {
                 .with_message("DSL 表达式必须是 object")
                 .with_exit(3));
         }
-        let op = expr
-            .get("op")
-            .and_then(|v| v.as_str())
-            .ok_or_else(|| CoreError::new("NF-PRT-005").with_message("DSL 缺 op").with_exit(3))?;
+        let op = expr.get("op").and_then(|v| v.as_str()).ok_or_else(|| {
+            CoreError::new("NF-PRT-005")
+                .with_message("DSL 缺 op")
+                .with_exit(3)
+        })?;
         if !Self::OPS.contains(&op) {
             return Err(CoreError::new("NF-PRT-005")
                 .with_message(format!("DSL op {op} 不在白名单（fail-closed）"))
@@ -199,7 +200,9 @@ impl DslParser {
         }
         if let Some(args) = expr.get("args") {
             let args = args.as_array().ok_or_else(|| {
-                CoreError::new("NF-PRT-005").with_message("DSL args 必须是数组").with_exit(3)
+                CoreError::new("NF-PRT-005")
+                    .with_message("DSL args 必须是数组")
+                    .with_exit(3)
             })?;
             for (i, arg) in args.iter().enumerate() {
                 if arg.is_object() && arg.get("op").is_some() {
@@ -282,7 +285,10 @@ impl PluginRegistry {
 }
 
 /// Pack 发布的确定性摘要辅助（测试/发布器共用）。
-pub fn publisher_manifest(publisher: &dyn PackPublisher, tree: &Path) -> Result<(Value, String), CoreError> {
+pub fn publisher_manifest(
+    publisher: &dyn PackPublisher,
+    tree: &Path,
+) -> Result<(Value, String), CoreError> {
     let result = publisher.publish(tree)?;
     let tree_digest = result
         .get("tree")

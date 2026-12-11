@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-variant.schema.json",
+  "title": "NF 变体集（nf-variant/1）",
+  "description": "一份底稿 → 多种结构形态（摘要/问答/卡片/报告/大纲/长文）。变体是结构变换，不是二次生成；每个变体独立可编辑、可导出，共享 base digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "base_draft", "base_digest", "variants", "digest"],
+  "properties": {
+    "schema": { "const": "nf-variant/1" },
+    "id": { "type": "string", "pattern": "^v_[a-z0-9][a-z0-9-]{1,62}$" },
+    "base_draft": { "type": "string", "pattern": "^d_[a-z0-9][a-z0-9-]{1,62}$" },
+    "base_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "title", "blocks", "digest", "chars"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^var_[a-z0-9][a-z0-9-]{1,30}$" },
+          "kind": { "enum": ["summary", "qa", "cards", "report", "outline", "long"] },
+          "title": { "type": "string", "minLength": 1 },
+          "blocks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/block" }
+          },
+          "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "chars": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "text"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^b_[a-z0-9][a-z0-9-]{0,31}$" },
+        "type": { "enum": ["heading", "paragraph", "list", "quote", "code", "table", "image", "math", "diagram", "divider"] },
+        "text": { "type": "string" },
+        "level": { "type": "integer", "minimum": 1, "maximum": 6 }
+      }
+    }
+  }
+}

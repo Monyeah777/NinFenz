@@ -1,0 +1,33 @@
+<Page
+    x:Class="NFStudio.App.Pages.OutlinePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Outline" Style="{StaticResource TitleTextBlockStyle}" />
+        <ListView x:Name="OutlineList" Height="300" SelectionMode="Single" CanReorderItems="True" AllowDrop="True" DragItemsCompleted="OnReorder" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBox x:Name="TitleBox" Header="新章节" Width="180" />
+            <Button Content="Add" Click="OnAdd" />
+            <Button Content="Delete" Click="OnDelete" />
+            <Button Content="Move up" Click="OnUp" />
+            <Button Content="Move down" Click="OnDown" />
+            <Button Content="Merge next" Click="OnMerge" />
+        </StackPanel>
+        <TextBlock x:Name="StatusText" Foreground="Gray" />
+        <TextBlock x:Name="StatsText" Foreground="Gray" />
+        <TextBox x:Name="MaterialBox" Header="素材" AcceptsReturn="True" Height="80" />
+        <ComboBox x:Name="TemplateBox" Header="章节模板" SelectedIndex="0">
+            <ComboBoxItem Content="plain" />
+            <ComboBoxItem Content="argument" />
+            <ComboBoxItem Content="steps" />
+        </ComboBox>
+        <Button Content="Generate section" Click="OnGenerate" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBox x:Name="TargetSectionsBox" Header="目标节数" Text="6" Width="100" />
+            <TextBox x:Name="TargetWordsBox" Header="目标字数" Text="6000" Width="120" />
+            <Button Content="Solve plan" Click="OnSolve" />
+            <Button Content="Analyze" Click="OnAnalyze" />
+        </StackPanel>
+        <TextBlock x:Name="AnalysisText" TextWrapping="Wrap" Foreground="Gray" />
+    </StackPanel>
+</Page>

@@ -1,0 +1,28 @@
+{
+  "schema": "nf-draft/1",
+  "id": "d_demo-draft",
+  "project_id": "demo-project",
+  "title": "演示草稿",
+  "lang": "zh",
+  "blocks": [
+    {
+      "id": "b_01",
+      "type": "heading",
+      "text": "结论先行",
+      "level": 2
+    },
+    {
+      "id": "b_02",
+      "type": "paragraph",
+      "text": "这是一段正文。",
+      "slot_ref": "SLT-01"
+    },
+    {
+      "id": "b_03",
+      "type": "list",
+      "text": "- 要点一\n- 要点二"
+    }
+  ],
+  "versions": [],
+  "digest": "0621af334320cc4e908e69dd1332a36c228d07856cd794dc8f6fe39d5501936b"
+}

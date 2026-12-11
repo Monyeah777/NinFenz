@@ -124,7 +124,10 @@ fn python_vector_float_rejected() {
 fn empty_containers_and_bools() {
     assert_eq!(canonical_string(&json!({})).unwrap(), "{}");
     assert_eq!(canonical_string(&json!([])).unwrap(), "[]");
-    assert_eq!(canonical_string(&json!([true, false, null])).unwrap(), "[true,false,null]");
+    assert_eq!(
+        canonical_string(&json!([true, false, null])).unwrap(),
+        "[true,false,null]"
+    );
 }
 
 #[test]

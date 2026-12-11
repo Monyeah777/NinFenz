@@ -63,12 +63,16 @@ fn map_constraints(arr: &[Value]) -> (Vec<Value>, Vec<String>) {
 fn compile_value(req: &Value) -> Result<Value, CoreError> {
     let spec = req_value(req, "spec")?;
     if spec.get("schema").and_then(|v| v.as_str()) != Some("nf-md-spec/1") {
-        return Err(CoreError::new("NF-CON-001").with_message("spec 必须是 nf-md-spec/1").with_exit(1));
+        return Err(CoreError::new("NF-CON-001")
+            .with_message("spec 必须是 nf-md-spec/1")
+            .with_exit(1));
     }
     let protocol = req.get("protocol").filter(|v| !v.is_null());
     if let Some(p) = protocol {
         if p.get("schema").and_then(|v| v.as_str()) != Some("nf-protocol-pack/1") {
-            return Err(CoreError::new("NF-CON-001").with_message("protocol 必须是 nf-protocol-pack/1").with_exit(1));
+            return Err(CoreError::new("NF-CON-001")
+                .with_message("protocol 必须是 nf-protocol-pack/1")
+                .with_exit(1));
         }
     }
     let fields = protocol
@@ -79,23 +83,38 @@ fn compile_value(req: &Value) -> Result<Value, CoreError> {
     let slots = spec
         .get("slots")
         .and_then(|v| v.as_array())
-        .ok_or_else(|| CoreError::new("NF-CON-001").with_message("spec 缺 slots").with_exit(1))?;
+        .ok_or_else(|| {
+            CoreError::new("NF-CON-001")
+                .with_message("spec 缺 slots")
+                .with_exit(1)
+        })?;
     let mut compiled = Vec::new();
     let mut edges = Vec::new();
     for slot in slots {
         let id = slot.get("id").and_then(|v| v.as_str()).unwrap_or("");
         if id.is_empty() {
-            return Err(CoreError::new("NF-CON-001").with_message("slot 缺 id").with_exit(1));
+            return Err(CoreError::new("NF-CON-001")
+                .with_message("slot 缺 id")
+                .with_exit(1));
         }
         let label = slot.get("name").and_then(|v| v.as_str()).unwrap_or(id);
-        let field = fields.iter().find(|f| f.get("label").and_then(|v| v.as_str()) == Some(label));
+        let field = fields
+            .iter()
+            .find(|f| f.get("label").and_then(|v| v.as_str()) == Some(label));
         let enum_values: Vec<String> = field
             .and_then(|f| f.get("options"))
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(ToString::to_string)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(ToString::to_string))
+                    .collect()
+            })
             .unwrap_or_default();
         let (mut constraints, depends) = map_constraints(
-            slot.get("constraints").and_then(|v| v.as_array()).map(|a| a.as_slice()).unwrap_or(&[]),
+            slot.get("constraints")
+                .and_then(|v| v.as_array())
+                .map(|a| a.as_slice())
+                .unwrap_or(&[]),
         );
         for dep in &depends {
             edges.push(json!({"from": dep, "to": id, "kind": "depends_on"}));
@@ -108,9 +127,25 @@ fn compile_value(req: &Value) -> Result<Value, CoreError> {
         }
         let mut entry = Map::new();
         entry.insert("id".into(), json!(id));
-        entry.insert("type".into(), json!(slot_type(slot.get("kind").and_then(|v| v.as_str()).unwrap_or("text"))));
-        entry.insert("required".into(), json!(slot.get("required").and_then(|v| v.as_bool()).unwrap_or(true)));
-        entry.insert("section".into(), slot.get("section").cloned().unwrap_or_else(|| json!("SEC-01")));
+        entry.insert(
+            "type".into(),
+            json!(slot_type(
+                slot.get("kind").and_then(|v| v.as_str()).unwrap_or("text")
+            )),
+        );
+        entry.insert(
+            "required".into(),
+            json!(slot
+                .get("required")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true)),
+        );
+        entry.insert(
+            "section".into(),
+            slot.get("section")
+                .cloned()
+                .unwrap_or_else(|| json!("SEC-01")),
+        );
         entry.insert("label".into(), json!(label));
         entry.insert("constraints".into(), Value::Array(constraints));
         if !enum_values.is_empty() {
@@ -132,7 +167,10 @@ fn compile_value(req: &Value) -> Result<Value, CoreError> {
     let mut source = json!({ "spec_digest": digest_value(spec)? });
     if let Some(p) = protocol {
         if let Ok(digest) = digest_value(p) {
-            source.as_object_mut().unwrap().insert("protocol_digest".into(), json!(digest));
+            source
+                .as_object_mut()
+                .unwrap()
+                .insert("protocol_digest".into(), json!(digest));
         }
     }
     let mut ir = json!({
@@ -143,10 +181,14 @@ fn compile_value(req: &Value) -> Result<Value, CoreError> {
         "graph": {"edges": edges}
     });
     let digest = digest_value(&ir)?;
-    ir.as_object_mut().unwrap().insert("digest".into(), json!(digest));
+    ir.as_object_mut()
+        .unwrap()
+        .insert("digest".into(), json!(digest));
     let issues = validate("nf-contract-ir", &ir);
     if !issues.is_empty() {
-        return Err(CoreError::new("NF-CON-001").with_message(crate::schema::first_issue_text(&issues)).with_exit(1));
+        return Err(CoreError::new("NF-CON-001")
+            .with_message(crate::schema::first_issue_text(&issues))
+            .with_exit(1));
     }
     Ok(ir)
 }
@@ -157,7 +199,10 @@ fn constraint_int(c: &Value, key: &str) -> Option<i64> {
 
 fn check_slot(slot: &Value, assignments: &BTreeMap<String, String>) -> Vec<Value> {
     let id = slot.get("id").and_then(|v| v.as_str()).unwrap_or("");
-    let required = slot.get("required").and_then(|v| v.as_bool()).unwrap_or(true);
+    let required = slot
+        .get("required")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
     let value = assignments.get(id).cloned().unwrap_or_default();
     let mut issues = Vec::new();
     if value.trim().is_empty() {
@@ -181,7 +226,12 @@ fn check_slot(slot: &Value, assignments: &BTreeMap<String, String>) -> Vec<Value
         }
     }
     let chars = value.chars().count() as i64;
-    for c in slot.get("constraints").and_then(|v| v.as_array()).into_iter().flatten() {
+    for c in slot
+        .get("constraints")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
         let op = c.get("op").and_then(|v| v.as_str()).unwrap_or("");
         match op {
             "min" => {
@@ -230,7 +280,11 @@ fn check_slot(slot: &Value, assignments: &BTreeMap<String, String>) -> Vec<Value
             }
             "depends_on" => {
                 if let Some(reference) = c.get("ref").and_then(|v| v.as_str()) {
-                    if assignments.get(reference).map(|v| v.trim().is_empty()).unwrap_or(true) {
+                    if assignments
+                        .get(reference)
+                        .map(|v| v.trim().is_empty())
+                        .unwrap_or(true)
+                    {
                         issues.push(json!({"slot": id, "code": "NF-CON-002", "message": format!("依赖槽位为空：{reference}"), "fix": format!("先填写 {reference}")}));
                     }
                 }
@@ -249,7 +303,9 @@ pub fn solve(req: &Value) -> OpOutcome {
     let contract = req_value(req, "contract")?;
     let issues = validate("nf-contract-ir", contract);
     if !issues.is_empty() {
-        return Err(CoreError::new("NF-CON-001").with_message(crate::schema::first_issue_text(&issues)).with_exit(1));
+        return Err(CoreError::new("NF-CON-001")
+            .with_message(crate::schema::first_issue_text(&issues))
+            .with_exit(1));
     }
     let mut assignments = BTreeMap::new();
     if let Some(values) = req.get("values").and_then(|v| v.as_object()) {
@@ -259,14 +315,24 @@ pub fn solve(req: &Value) -> OpOutcome {
             }
         }
     }
-    let slots = contract.get("slots").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let slots = contract
+        .get("slots")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     for slot in &slots {
         let id = slot.get("id").and_then(|v| v.as_str()).unwrap_or("");
-        if assignments.get(id).map(|v| v.trim().is_empty()).unwrap_or(true) {
+        if assignments
+            .get(id)
+            .map(|v| v.trim().is_empty())
+            .unwrap_or(true)
+        {
             if let Some(default) = slot.get("default").and_then(|v| v.as_str()) {
                 assignments.insert(id.to_string(), default.to_string());
             } else {
-                assignments.entry(id.to_string()).or_insert_with(String::new);
+                assignments
+                    .entry(id.to_string())
+                    .or_insert_with(String::new);
             }
         }
     }
@@ -281,15 +347,22 @@ pub fn solve(req: &Value) -> OpOutcome {
         }
         all_issues.extend(found);
     }
-    let digest = contract.get("digest").and_then(|v| v.as_str()).unwrap_or("").to_string();
-    Ok((0, json!({
-        "schema": "nf-contract-result/1",
-        "contract_digest": digest,
-        "satisfiable": all_issues.is_empty(),
-        "assignments": assignments,
-        "issues": all_issues,
-        "unsat_core": core.into_iter().collect::<Vec<_>>()
-    })))
+    let digest = contract
+        .get("digest")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    Ok((
+        0,
+        json!({
+            "schema": "nf-contract-result/1",
+            "contract_digest": digest,
+            "satisfiable": all_issues.is_empty(),
+            "assignments": assignments,
+            "issues": all_issues,
+            "unsat_core": core.into_iter().collect::<Vec<_>>()
+        }),
+    ))
 }
 
 pub fn explain(req: &Value) -> OpOutcome {
@@ -299,15 +372,29 @@ pub fn explain(req: &Value) -> OpOutcome {
         solve(req)?.1
     };
     let mut lines = Vec::new();
-    if result.get("satisfiable").and_then(|v| v.as_bool()).unwrap_or(false) {
+    if result
+        .get("satisfiable")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+    {
         lines.push("合同可满足".to_string());
     } else {
         lines.push("合同不可满足".to_string());
-        for slot in result.get("unsat_core").and_then(|v| v.as_array()).into_iter().flatten() {
+        for slot in result
+            .get("unsat_core")
+            .and_then(|v| v.as_array())
+            .into_iter()
+            .flatten()
+        {
             lines.push(format!("核心槽位：{}", slot.as_str().unwrap_or("")));
         }
     }
-    for issue in result.get("issues").and_then(|v| v.as_array()).into_iter().flatten() {
+    for issue in result
+        .get("issues")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
         lines.push(format!(
             "{}：{} / {}",
             issue.get("slot").and_then(|v| v.as_str()).unwrap_or(""),
@@ -315,9 +402,18 @@ pub fn explain(req: &Value) -> OpOutcome {
             issue.get("fix").and_then(|v| v.as_str()).unwrap_or("")
         ));
     }
-    Ok((0, json!({"schema": "nf-contract-explain/1", "result": result, "lines": lines})))
+    Ok((
+        0,
+        json!({"schema": "nf-contract-explain/1", "result": result, "lines": lines}),
+    ))
 }
 
-pub fn compile_op(req: &Value) -> OpOutcome { compile(req) }
-pub fn solve_op(req: &Value) -> OpOutcome { solve(req) }
-pub fn explain_op(req: &Value) -> OpOutcome { explain(req) }
+pub fn compile_op(req: &Value) -> OpOutcome {
+    compile(req)
+}
+pub fn solve_op(req: &Value) -> OpOutcome {
+    solve(req)
+}
+pub fn explain_op(req: &Value) -> OpOutcome {
+    explain(req)
+}

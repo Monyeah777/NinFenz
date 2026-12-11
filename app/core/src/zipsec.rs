@@ -22,7 +22,9 @@ fn zip_err(context: &str, e: impl std::fmt::Display) -> CoreError {
 }
 
 fn sec(code: &str, message: impl Into<String>) -> CoreError {
-    CoreError::new(code).with_message(message.into()).with_exit(3)
+    CoreError::new(code)
+        .with_message(message.into())
+        .with_exit(3)
 }
 
 fn is_nested_zip(data: &[u8]) -> bool {
@@ -78,7 +80,10 @@ pub fn read_zip_bytes_allow_artifact(bytes: &[u8]) -> Result<Vec<ZipEntry>, Core
     read_zip_bytes_with(bytes, true)
 }
 
-fn read_zip_bytes_with(bytes: &[u8], allow_artifact_nested: bool) -> Result<Vec<ZipEntry>, CoreError> {
+fn read_zip_bytes_with(
+    bytes: &[u8],
+    allow_artifact_nested: bool,
+) -> Result<Vec<ZipEntry>, CoreError> {
     let l = limits();
     let cursor = Cursor::new(bytes.to_vec());
     let mut archive = ZipArchive::new(cursor).map_err(|e| zip_err("zip 解析失败", e))?;
@@ -120,10 +125,12 @@ fn read_zip_bytes_with(bytes: &[u8], allow_artifact_nested: bool) -> Result<Vec<
             .collect::<Vec<_>>()
             .join("/");
         if f.is_dir() || raw_name.ends_with('/') {
-            validate_rel_path(&name).map_err(|_| sec("NF-SEC-001", format!("zip entry 路径不安全：{raw_name:?}")))?;
+            validate_rel_path(&name)
+                .map_err(|_| sec("NF-SEC-001", format!("zip entry 路径不安全：{raw_name:?}")))?;
             continue;
         }
-        validate_rel_path(&name).map_err(|_| sec("NF-SEC-001", format!("zip entry 路径不安全：{raw_name:?}")))?;
+        validate_rel_path(&name)
+            .map_err(|_| sec("NF-SEC-001", format!("zip entry 路径不安全：{raw_name:?}")))?;
         if f.encrypted() {
             return Err(sec("NF-E-002", format!("zip entry 加密，拒绝解析：{name}")));
         }
@@ -144,7 +151,10 @@ fn read_zip_bytes_with(bytes: &[u8], allow_artifact_nested: bool) -> Result<Vec<
         if size > l.zip_max_file_bytes {
             return Err(sec(
                 "NF-SEC-003",
-                format!("zip entry {name} 解压后 {size} 字节，超过单文件上限 {}", l.zip_max_file_bytes),
+                format!(
+                    "zip entry {name} 解压后 {size} 字节，超过单文件上限 {}",
+                    l.zip_max_file_bytes
+                ),
             ));
         }
         total = total.saturating_add(size);
@@ -178,14 +188,20 @@ fn read_zip_bytes_with(bytes: &[u8], allow_artifact_nested: bool) -> Result<Vec<
         if data.len() as u64 != size {
             return Err(sec(
                 "NF-SEC-003",
-                format!("zip entry {name} 实际字节 {} 与声明 {size} 不符", data.len()),
+                format!(
+                    "zip entry {name} 实际字节 {} 与声明 {size} 不符",
+                    data.len()
+                ),
             ));
         }
         if is_nested_zip(&data) && !(allow_artifact_nested && name.starts_with("artifact/")) {
             // 嵌套层数上限 = 1：容器 zip 本身算第 1 层，里面再套 zip 即第 2 层 → 拒绝。
             return Err(sec(
                 "NF-SEC-003",
-                format!("zip 嵌套超过上限 {}（entry {name} 是 zip）", l.zip_max_nesting),
+                format!(
+                    "zip 嵌套超过上限 {}（entry {name} 是 zip）",
+                    l.zip_max_nesting
+                ),
             ));
         }
         if out.iter().any(|e| e.name == name) {
@@ -251,7 +267,9 @@ pub fn inspect_zip(
     let mut archive = ZipArchive::new(cursor).map_err(|e| zip_err("zip 解析失败", e))?;
     let mut out = Vec::new();
     for i in 0..archive.len() {
-        let f = archive.by_index(i).map_err(|e| zip_err("zip 解析失败", e))?;
+        let f = archive
+            .by_index(i)
+            .map_err(|e| zip_err("zip 解析失败", e))?;
         let when = match f.last_modified() {
             Some(dt) => format!(
                 "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}",

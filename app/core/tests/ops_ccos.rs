@@ -66,7 +66,10 @@ fn build_task_shape_and_refs() {
     assert_eq!(task["policy"]["secrets"], "ccos-only");
     assert_eq!(task["provenance"]["project_id"], "demo-project");
     assert_eq!(task["provenance"]["app_version"], "0.1.0");
-    assert_eq!(task["provenance"]["project_digest"].as_str().unwrap().len(), 64);
+    assert_eq!(
+        task["provenance"]["project_digest"].as_str().unwrap().len(),
+        64
+    );
 }
 
 #[test]
@@ -138,7 +141,10 @@ fn build_task_created_at_must_be_rfc3339() {
 fn import_result_pending_review_warns_exit0() {
     let task = build(&fixtures::project());
     let result = result_for(&task, "pending");
-    let r = run_ok("ccos-import-result", &json!({"task": task, "result": result}));
+    let r = run_ok(
+        "ccos-import-result",
+        &json!({"task": task, "result": result}),
+    );
     assert_eq!(r["status"], "succeeded");
     assert_eq!(r["review"]["state"], "pending");
     assert!(r["issues"]
@@ -152,7 +158,10 @@ fn import_result_pending_review_warns_exit0() {
 fn import_result_approved_has_no_review_issue() {
     let task = build(&fixtures::project());
     let result = result_for(&task, "approved");
-    let r = run_ok("ccos-import-result", &json!({"task": task, "result": result}));
+    let r = run_ok(
+        "ccos-import-result",
+        &json!({"task": task, "result": result}),
+    );
     assert_eq!(r["review"]["state"], "approved");
     assert_eq!(r["issues"].as_array().unwrap().len(), 0);
 }
@@ -162,7 +171,12 @@ fn import_result_digest_mismatch_is_exit1() {
     let task = build(&fixtures::project());
     let mut result = result_for(&task, "approved");
     result["task_digest"] = json!(fixtures::hex64('0'));
-    let env = run_err("ccos-import-result", &json!({"task": task, "result": result}), 1, "NF-CCOS-002");
+    let env = run_err(
+        "ccos-import-result",
+        &json!({"task": task, "result": result}),
+        1,
+        "NF-CCOS-002",
+    );
     assert_eq!(env.result.unwrap()["verdict"], "fail");
 }
 
@@ -171,7 +185,12 @@ fn import_result_task_id_mismatch_is_exit1() {
     let task = build(&fixtures::project());
     let mut result = result_for(&task, "approved");
     result["task_id"] = json!("other-task-0001");
-    run_err("ccos-import-result", &json!({"task": task, "result": result}), 1, "NF-CCOS-002");
+    run_err(
+        "ccos-import-result",
+        &json!({"task": task, "result": result}),
+        1,
+        "NF-CCOS-002",
+    );
 }
 
 #[test]
@@ -179,7 +198,12 @@ fn import_result_unsafe_artifact_path_is_exit1() {
     let task = build(&fixtures::project());
     let mut result = result_for(&task, "approved");
     result["artifacts"][0]["path"] = json!("../escape/result.md");
-    let env = run_err("ccos-import-result", &json!({"task": task, "result": result}), 1, "NF-CCOS-001");
+    let env = run_err(
+        "ccos-import-result",
+        &json!({"task": task, "result": result}),
+        1,
+        "NF-CCOS-001",
+    );
     assert_eq!(env.result.unwrap()["verdict"], "fail");
 }
 
@@ -188,7 +212,10 @@ fn import_result_absolute_artifact_path_rejected() {
     let task = build(&fixtures::project());
     let mut result = result_for(&task, "approved");
     result["artifacts"][0]["path"] = json!("D:/abs/result.md");
-    let env = dispatch("ccos-import-result", &json!({"task": task, "result": result}));
+    let env = dispatch(
+        "ccos-import-result",
+        &json!({"task": task, "result": result}),
+    );
     assert_eq!(env.exit, 3);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-CCOS-003");
 }
@@ -198,7 +225,10 @@ fn import_result_secret_rejected_exit3() {
     let task = build(&fixtures::project());
     let mut result = result_for(&task, "approved");
     result["report"]["summary"] = json!("token sk-abc123");
-    let env = dispatch("ccos-import-result", &json!({"task": task, "result": result}));
+    let env = dispatch(
+        "ccos-import-result",
+        &json!({"task": task, "result": result}),
+    );
     assert_eq!(env.exit, 3);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-CCOS-003");
 }

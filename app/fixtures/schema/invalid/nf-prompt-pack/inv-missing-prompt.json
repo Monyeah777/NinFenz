@@ -1,0 +1,26 @@
+{
+  "schema": "nf-prompt-pack/1",
+  "spec_digest": "ff5a1ae012afa5d4c889c50ad427aaf545d31a4fac04ffc1c4d03d403ba4250a",
+  "style": "冷峻克制",
+  "lang": "zh",
+  "tasks": [
+    {
+      "id": "T01",
+      "section_id": "SEC-01",
+      "slot_id": "SLT-01",
+      "title": "主题句",
+      "kind": "text",
+      "max_chars": 200,
+      "max_tokens": 100,
+      "acceptance": [
+        {
+          "id": "A-01",
+          "description": "开篇必须有主题句",
+          "severity": "error"
+        }
+      ],
+      "skipped": false
+    }
+  ],
+  "bundle_markdown": "## T01 · 主题句\n\n你是 NF 离线内容 harness 的内容执行者；只输出本节正文 Markdown。"
+}

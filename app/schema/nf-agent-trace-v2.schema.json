@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-agent-trace-v2.schema.json",
+  "title": "NF Agent 执行轨迹 v2（nf-agent-trace/2）",
+  "description": "白箱 Agent 的真实执行轨迹：绑定计划摘要，逐事件记录计划创建、步骤开始/工具调用/工具结果、审批、错误、产物与撤销。只描述「发生了什么」；步骤覆盖/顺序/重复由 agent-trace-check 判定。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "plan_digest", "events"],
+  "properties": {
+    "schema": { "const": "nf-agent-trace/2" },
+    "plan_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "at"],
+      "properties": {
+        "type": {
+          "enum": [
+            "plan_created",
+            "step_start",
+            "tool_call",
+            "tool_result",
+            "approval",
+            "error",
+            "artifact",
+            "undo"
+          ]
+        },
+        "at": { "type": "integer", "minimum": 0 },
+        "step_id": { "type": "string", "pattern": "^s[0-9]{1,3}$" },
+        "tool": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["ok", "failed", "skipped"] },
+        "error": { "type": "string", "minLength": 1 },
+        "detail": { "type": "string" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

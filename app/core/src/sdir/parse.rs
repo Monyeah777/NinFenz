@@ -9,7 +9,9 @@ use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 
 pub(super) fn is_hash64(s: &str) -> bool {
-    s.len() == 64 && s.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+    s.len() == 64
+        && s.chars()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
 }
 
 pub(super) fn str_field<'a>(v: &'a Value, key: &str) -> &'a str {
@@ -48,7 +50,11 @@ pub(super) fn fence_open(line: &str) -> Option<(char, usize, String)> {
         return None;
     }
     let info = t[n..].trim();
-    Some((ch, n, info.split_whitespace().next().unwrap_or("").to_string()))
+    Some((
+        ch,
+        n,
+        info.split_whitespace().next().unwrap_or("").to_string(),
+    ))
 }
 
 pub(super) fn fence_close(line: &str, ch: char, n: usize) -> bool {
@@ -80,14 +86,16 @@ pub(super) fn table_separator(line: &str) -> bool {
 
 pub(super) fn split_row(line: &str) -> Vec<String> {
     let t = line.trim().trim_matches('|');
-    t.split('|')
-        .map(|c| c.trim().replace("\\|", "|"))
-        .collect()
+    t.split('|').map(|c| c.trim().replace("\\|", "|")).collect()
 }
 
 pub(super) fn list_item(line: &str) -> Option<(bool, String)> {
     let t = line.trim_start();
-    if let Some(rest) = t.strip_prefix("- ").or_else(|| t.strip_prefix("* ")).or_else(|| t.strip_prefix("+ ")) {
+    if let Some(rest) = t
+        .strip_prefix("- ")
+        .or_else(|| t.strip_prefix("* "))
+        .or_else(|| t.strip_prefix("+ "))
+    {
         return Some((false, rest.trim().to_string()));
     }
     let mut digits = 0usize;
@@ -296,7 +304,11 @@ pub(super) struct Arena {
 }
 
 pub(super) fn build_tree(mut flat: Vec<Node>) -> (Node, Vec<(String, String)>) {
-    let mut arena = Arena { nodes: Vec::new(), parent: Vec::new(), level: Vec::new() };
+    let mut arena = Arena {
+        nodes: Vec::new(),
+        parent: Vec::new(),
+        level: Vec::new(),
+    };
     let root = Node::new("document", "");
     arena.nodes.push(root);
     arena.parent.push(usize::MAX);
@@ -323,7 +335,9 @@ pub(super) fn build_tree(mut flat: Vec<Node>) -> (Node, Vec<(String, String)>) {
         }
         arena.nodes.push(n);
         arena.parent.push(parent);
-        arena.level.push(if is_heading { lvl } else { arena.level[parent] });
+        arena
+            .level
+            .push(if is_heading { lvl } else { arena.level[parent] });
         if is_heading {
             stack.push(idx);
         }
@@ -352,7 +366,12 @@ pub(super) fn find_block<'a>(v: &'a Value, id: &str) -> Option<&'a Value> {
     if v.get("id").and_then(|x| x.as_str()) == Some(id) {
         return Some(v);
     }
-    for c in v.get("children").and_then(|x| x.as_array()).into_iter().flatten() {
+    for c in v
+        .get("children")
+        .and_then(|x| x.as_array())
+        .into_iter()
+        .flatten()
+    {
         if let Some(f) = find_block(c, id) {
             return Some(f);
         }
@@ -360,9 +379,19 @@ pub(super) fn find_block<'a>(v: &'a Value, id: &str) -> Option<&'a Value> {
     None
 }
 
-pub(super) fn walk<'a>(v: &'a Value, parent: Option<&'a Value>, out: &mut Vec<(&'a Value, Option<&'a Value>, usize)>, depth: usize) {
+pub(super) fn walk<'a>(
+    v: &'a Value,
+    parent: Option<&'a Value>,
+    out: &mut Vec<(&'a Value, Option<&'a Value>, usize)>,
+    depth: usize,
+) {
     out.push((v, parent, depth));
-    for c in v.get("children").and_then(|x| x.as_array()).into_iter().flatten() {
+    for c in v
+        .get("children")
+        .and_then(|x| x.as_array())
+        .into_iter()
+        .flatten()
+    {
         walk(c, Some(v), out, depth + 1);
     }
 }

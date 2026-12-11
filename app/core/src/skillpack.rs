@@ -22,7 +22,11 @@ pub fn build_skill_pack(
     spec_digest: &str,
     markdown_digest: &str,
 ) -> Result<Vec<u8>, CoreError> {
-    let id = if project_id.is_empty() { "nf-skill" } else { project_id };
+    let id = if project_id.is_empty() {
+        "nf-skill"
+    } else {
+        project_id
+    };
     let title = if title.is_empty() { id } else { title };
     let skill_md = format!(
         "---\nname: {id}\ndescription: {title} —— NF APP 导出的技能脚手架（AI 可读；MCP 描述见 mcp.json）\nlicense: MIT\n---\n\n# {title}\n\n> 本文件由 NF APP 导出（skill/MCP 脚手架）。它把「项目引用 + 产物摘要」钉在一起；按你的 Agent 平台要求补全 frontmatter 后即可使用。\n\n## 来源（digest 回钉）\n\n| 项 | digest |\n|---|---|\n| plan | {plan_digest} |\n| spec | {spec_digest} |\n| markdown | {markdown_digest} |\n\n## 使用\n\n1. 把本包内容（含 result.md，若存在）作为技能资料装载。\n2. 需要工具调用时，按 mcp.json 的 server 段配置 MCP 客户端（命令与参数按你的运行环境替换）。\n3. 产物校验：用 NF APP 的 validate 流程对 result.md 重跑 L0/L1。\n\n## 边界\n\n- 不含密钥/凭据；不含绝对路径；不含遥测。\n- 本脚手架不承诺任何具体 Agent 平台的私有格式；mcp.json 是**模板**，字段需按目标平台补全。\n",

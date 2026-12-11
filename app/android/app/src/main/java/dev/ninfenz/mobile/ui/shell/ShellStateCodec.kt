@@ -11,6 +11,7 @@ object ShellStateCodec {
             Detail.Search -> "Search"
             Detail.NewProject -> "NewProject"
             Detail.Settings -> "Settings"
+            Detail.Agent -> "Agent"
             Detail.DesignSystem -> "DesignSystem"
             Detail.DecisionLog -> "DecisionLog"
             Detail.ErrorCodes -> "ErrorCodes"
@@ -19,10 +20,20 @@ object ShellStateCodec {
             Detail.Protocol -> "Protocol"
             Detail.Graph -> "Graph"
             Detail.Assembly -> "Assembly"
+            Detail.Recipe -> "Recipe"
+            Detail.ExportCenter -> "ExportCenter"
+            Detail.UnifiedLibrary -> "UnifiedLibrary"
+            Detail.Portable -> "Portable"
+            Detail.IadeReview -> "IadeReview"
+            Detail.IadeSource -> "IadeSource"
             Detail.PackUpdate -> "PackUpdate"
             Detail.PackCenter -> "PackCenter"
             Detail.Ccos -> "Ccos"
             Detail.NfDocMerge -> "NfDocMerge"
+            Detail.Quick -> "Quick"
+            is Detail.Reader -> "Reader"
+            is Detail.Editor -> "Editor"
+            Detail.Pro -> "Pro"
             is Detail.Patch -> "Patch"
             is Detail.Project -> "Project"
             is Detail.Author -> "Author"
@@ -40,11 +51,14 @@ object ShellStateCodec {
             is Detail.PackBuilder -> d.id
             is Detail.Flow -> d.id
             is Detail.Pack -> d.id
+            is Detail.Reader -> d.draftId
+            is Detail.Editor -> d.draftId
             is Detail.Patch -> d.projectId ?: ""
             else -> ""
         }
         val arg2 = when (d) {
             is Detail.Pack -> d.version
+            is Detail.Editor -> d.blockId ?: ""
             else -> ""
         }
         return listOf(state.destination.name, type, arg1, arg2)
@@ -60,6 +74,7 @@ object ShellStateCodec {
             "Search" -> Detail.Search
             "NewProject" -> Detail.NewProject
             "Settings" -> Detail.Settings
+            "Agent" -> Detail.Agent
             "DesignSystem" -> Detail.DesignSystem
             "DecisionLog" -> Detail.DecisionLog
             "ErrorCodes" -> Detail.ErrorCodes
@@ -68,10 +83,22 @@ object ShellStateCodec {
             "Protocol" -> Detail.Protocol
             "Graph" -> Detail.Graph
             "Assembly" -> Detail.Assembly
+            "Recipe" -> Detail.Recipe
+            "ExportCenter" -> Detail.ExportCenter
+            "UnifiedLibrary" -> Detail.UnifiedLibrary
+            "Portable" -> Detail.Portable
+            "IadeReview" -> Detail.IadeReview
+            "IadeSource" -> Detail.IadeSource
             "PackUpdate" -> Detail.PackUpdate
             "PackCenter" -> Detail.PackCenter
             "Ccos" -> Detail.Ccos
             "NfDocMerge" -> Detail.NfDocMerge
+            "Quick" -> Detail.Quick
+            "Reader" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Reader(it) }
+            "Editor" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { id ->
+                Detail.Editor(id, values.getOrNull(3)?.takeIf { it.isNotBlank() })
+            }
+            "Pro" -> Detail.Pro
             "Patch" -> Detail.Patch(values.getOrNull(2)?.takeIf { it.isNotBlank() })
             "Project" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Project(it) }
             "Author" -> values.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Detail.Author(it) }

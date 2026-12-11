@@ -7,7 +7,10 @@ pub fn protocol_render(req: &Value) -> OpOutcome {
         Some(Value::Object(m)) => m.clone(),
         Some(_) => return Err(usage("请求字段 values 必须是 object")),
     };
-    let explain = req.get("explain").and_then(|v| v.as_bool()).unwrap_or(false);
+    let explain = req
+        .get("explain")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     let mut explain_out: Vec<Value> = Vec::new();
     // fail-closed：协议版本不在兼容范围直接拒绝（exit 3）
     if let (Some(pv), Some(compat)) = (
@@ -93,14 +96,18 @@ pub fn protocol_render(req: &Value) -> OpOutcome {
     if let Some(rules) = pack.get("rules").and_then(|v| v.as_array()) {
         for (i, rule) in rules.iter().enumerate() {
             let rid = rule.get("id").and_then(|v| v.as_str()).unwrap_or("");
-            let severity = rule.get("severity").and_then(|v| v.as_str()).unwrap_or("error");
+            let severity = rule
+                .get("severity")
+                .and_then(|v| v.as_str())
+                .unwrap_or("error");
             let expr = match rule.get("expr") {
                 Some(e) => e,
                 None => continue,
             };
             let value = if explain {
                 let mut trace: Vec<Value> = Vec::new();
-                let value = eval_expr_traced(expr, &values, &mut trace, &format!("$.rules[{i}].expr"))?;
+                let value =
+                    eval_expr_traced(expr, &values, &mut trace, &format!("$.rules[{i}].expr"))?;
                 explain_out.push(json!({"rule": rid, "value": value, "trace": trace}));
                 value
             } else {
@@ -117,9 +124,7 @@ pub fn protocol_render(req: &Value) -> OpOutcome {
                         format!("$.rules[{i}]"),
                         format!(
                             "规则 {rid} 不满足：{}",
-                            rule.get("message")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("")
+                            rule.get("message").and_then(|v| v.as_str()).unwrap_or("")
                         ),
                     ));
                 } else {

@@ -2,8 +2,18 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("app.cash.paparazzi") version "2.0.0-alpha02"
 }
+
+import java.util.Properties
+
+val productVersionProps = Properties().apply {
+    rootProject.file("../version.properties").reader(Charsets.UTF_8).use { load(it) }
+}
+val productVersion = productVersionProps.getProperty("product.version")
+val productPreview = productVersionProps.getProperty("product.preview")
+val productVersionCode = productVersionProps.getProperty("product.versionCode").toInt()
 
 val uploadStore = System.getenv("NF_UPLOAD_STORE_FILE")
 val uploadStorePass = System.getenv("NF_UPLOAD_STORE_PASSWORD")
@@ -23,9 +33,10 @@ android {
         applicationId = "dev.ninfenz.mobile"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.3.8-preview.1"
+        versionCode = productVersionCode
+        versionName = productVersion + "-" + productPreview
         buildConfigField("String", "NF_EDITION", "\"$nfEdition\"")
+        buildConfigField("boolean", "NF_AI_ENABLED", "false")
         // ABI 与 Rust 交叉编译目标一致（app/scripts/build_core_android.sh）
         if (!abiSplit) {
             ndk {
@@ -64,6 +75,20 @@ android {
         // lifecycle 接口），无法靠被测侧 keep 规则穷举；故 benchmark 变体关闭代码/资源压缩，
         // 让两侧 APK 的运行时类保持原始形态。**生产 release 仍是全量 R8**，口径差异已记入
         // results/app/0.3.7_PERF_BASELINE.md（benchmark 变体仅用于 harness/指标采集，不作发布物）。
+        // AI 接入专用变体：带 INTERNET、debug 签名、不混淆。**不出现在默认产物里**。
+        create("online") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = true
+            isMinifyEnabled = false
+            isShrinkResources = false
+            // 不加 applicationIdSuffix：Robolectric 用例按固定包名解析 MainActivity，
+            // 加后缀会让整套 UI 用例在 online 变体下集体失败（同一时间只装一个包，冲突可接受）。
+            versionNameSuffix = "-online"
+            buildConfigField("boolean", "NF_AI_ENABLED", "true")
+            // 动态功能模块只有 debug/release 变体，这里显式回退，否则 :feature:ocr 解析不到。
+            matchingFallbacks += listOf("release", "debug")
+        }
         create("benchmark") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
@@ -73,6 +98,9 @@ android {
             isShrinkResources = false
         }
     }
+
+    // AI 接入是**网络功能**：只在 online 变体里打开（release/debug 保持无 INTERNET 且不显示入口）。
+    // 在 defaultConfig 里按 build type 注入，避免 buildTypes 之间的 defaultConfig 继承顺序问题。
 
     buildFeatures {
         compose = true
@@ -147,11 +175,25 @@ tasks.named("preBuild") {
     }
 }
 
-// 错误码单一真源：把 app/schema/error_codes.json 复制进 build/generated（android.sourceSets.main.resources 已登记该目录）
-val errorCodeFile = rootProject.projectDir.toPath().resolve("../schema/error_codes.json").normalize().toFile()
+// schema 单一真源：把 app/schema/*.json 复制进 build/generated（android.sourceSets.main.resources 已登记该目录）。
+// 同时生成 index.json，供 Pro Schema Lab 枚举（Android 不能可靠列 Java 资源目录）。
+val schemaRoot = rootProject.projectDir.toPath().resolve("../schema").normalize().toFile()
 val copyErrorCatalog = tasks.register<Copy>("copyErrorCatalog") {
-    from(errorCodeFile)
+    outputs.upToDateWhen { false } // index.json 必须每次生成
+    from(schemaRoot) { include("*.json") }
     into(layout.buildDirectory.dir("generated/schema-resources/schema"))
+    doLast {
+        val outDir = layout.buildDirectory.dir("generated/schema-resources/schema").get().asFile
+        val names = (schemaRoot.listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: emptyArray())
+            .map { it.name }
+            .sorted()
+        val index = buildString {
+            append("{\"schema\":\"nf-schema-index/1\",\"names\":[")
+            append(names.joinToString(",") { "\"" + it + "\"" })
+            append("]}")
+        }
+        outDir.resolve("index.json").writeText(index, Charsets.UTF_8)
+    }
 }
 tasks.matching { it.name.startsWith("process") && it.name.endsWith("JavaRes") }.configureEach {
     dependsOn(copyErrorCatalog)
@@ -169,6 +211,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     // JNA aar：内含 Android ABI 的 libjnidispatch.so（Android 上 JNA 必须用 aar 变体）
+    implementation("dev.ninfenz:nf-shared:0.1.0")
     implementation("net.java.dev.jna:jna:5.17.0@aar")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0") {
         exclude(group = "org.bouncycastle")

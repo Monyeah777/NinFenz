@@ -1,0 +1,15 @@
+{
+  "schema": "nf-iade-ccos-result/1",
+  "task_id": "ct_demo-1234",
+  "document_id": "doc-demo",
+  "status": "succeeded",
+  "candidates": [
+    {
+      "block_id": "b_demo1",
+      "kind": "evidence",
+      "text": "candidate",
+      "confidence": 60
+    }
+  ],
+  "human_review": false
+}

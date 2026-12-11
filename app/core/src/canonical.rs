@@ -53,7 +53,10 @@ fn delete_path(v: &mut Value, path: &str) {
     let parts: Vec<String> = if let Some(rest) = path.strip_prefix("$.") {
         rest.split('.').map(|s| s.to_string()).collect()
     } else if let Some(rest) = path.strip_prefix('/') {
-        rest.split('/').filter(|s| !s.is_empty()).map(|s| s.to_string()).collect()
+        rest.split('/')
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+            .collect()
     } else {
         vec![path.to_string()]
     };
@@ -93,7 +96,10 @@ fn delete_path(v: &mut Value, path: &str) {
 fn encode(v: &Value, out: &mut String, path: &str, depth: u64) -> Result<(), CoreError> {
     if depth > limits().json_max_depth {
         return Err(CoreError::new("NF-SEC-003")
-            .with_message(format!("JSON 嵌套深度超过 {}（path={path}）", limits().json_max_depth))
+            .with_message(format!(
+                "JSON 嵌套深度超过 {}（path={path}）",
+                limits().json_max_depth
+            ))
             .at(path));
     }
     match v {
@@ -129,7 +135,12 @@ fn encode(v: &Value, out: &mut String, path: &str, depth: u64) -> Result<(), Cor
     Ok(())
 }
 
-fn encode_allow_float(v: &Value, out: &mut String, path: &str, depth: u64) -> Result<(), CoreError> {
+fn encode_allow_float(
+    v: &Value,
+    out: &mut String,
+    path: &str,
+    depth: u64,
+) -> Result<(), CoreError> {
     if depth > limits().json_max_depth {
         return Err(CoreError::new("NF-SEC-003").at(path));
     }
@@ -199,7 +210,9 @@ fn encode_string(s: &str, out: &mut String) {
 pub fn obj_path(base: &str, key: &str) -> String {
     if key.is_empty() {
         format!("{base}[\"\"]")
-    } else if key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    } else if key
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
         && !key.chars().next().unwrap().is_ascii_digit()
     {
         format!("{base}.{key}")
@@ -211,15 +224,18 @@ pub fn obj_path(base: &str, key: &str) -> String {
 /// 解析 JSON 输入（一次读完）：UTF-8 无 BOM、大小/深度上限。
 pub fn parse_json_bytes(bytes: &[u8]) -> Result<Value, CoreError> {
     if bytes.len() as u64 > limits().json_max_bytes {
-        return Err(CoreError::new("NF-SEC-003")
-            .with_message(format!("JSON 输入超过大小上限 {} 字节", limits().json_max_bytes)));
+        return Err(CoreError::new("NF-SEC-003").with_message(format!(
+            "JSON 输入超过大小上限 {} 字节",
+            limits().json_max_bytes
+        )));
     }
     if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
         return Err(CoreError::new("NF-E-003")
             .with_message("JSON 输入带 UTF-8 BOM（nf-canonical/1 禁 BOM）"));
     }
-    let text = std::str::from_utf8(bytes)
-        .map_err(|e| CoreError::new("NF-E-003").with_message(format!("JSON 输入不是合法 UTF-8: {e}")))?;
+    let text = std::str::from_utf8(bytes).map_err(|e| {
+        CoreError::new("NF-E-003").with_message(format!("JSON 输入不是合法 UTF-8: {e}"))
+    })?;
     let value: Value = serde_json::from_str(text)
         .map_err(|e| CoreError::new("NF-E-003").with_message(format!("JSON 解析失败: {e}")))?;
     check_depth(&value, "$", 1)?;
@@ -229,7 +245,10 @@ pub fn parse_json_bytes(bytes: &[u8]) -> Result<Value, CoreError> {
 pub fn check_depth(v: &Value, path: &str, depth: u64) -> Result<(), CoreError> {
     if depth > limits().json_max_depth {
         return Err(CoreError::new("NF-SEC-003")
-            .with_message(format!("JSON 嵌套深度超过 {}（path={path}）", limits().json_max_depth))
+            .with_message(format!(
+                "JSON 嵌套深度超过 {}（path={path}）",
+                limits().json_max_depth
+            ))
             .at(path));
     }
     match v {
@@ -258,9 +277,10 @@ pub fn find_float_path(v: &Value, path: &str) -> Option<String> {
                 Some(path.to_string())
             }
         }
-        Value::Array(arr) => arr.iter().enumerate().find_map(|(i, item)| {
-            find_float_path(item, &format!("{path}[{i}]"))
-        }),
+        Value::Array(arr) => arr
+            .iter()
+            .enumerate()
+            .find_map(|(i, item)| find_float_path(item, &format!("{path}[{i}]"))),
         Value::Object(map) => map
             .iter()
             .find_map(|(k, item)| find_float_path(item, &obj_path(path, k))),

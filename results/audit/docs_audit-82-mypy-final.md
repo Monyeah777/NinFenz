@@ -30,8 +30,10 @@ subjects:
   - desktop/src/core/daemon.py:5aa5532c006ed5d9f38dbd7ba4288db51dfc5975631eb1dfdaded1fdd8e89787
   - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
   - desktop/src/core/exporter.py:a087d01d180af71c05462281d8f3e28a27e0318635f01406073776c8d033fe9c
-  - protocol/code_metrics_baseline.json:3d1dd49431fa4b9286c0586397c1246b5dd7caa81612c41dcc4e10aff1066c9b
+  - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
 ---
+> 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
+
 > 重审（2026-11-28）：pipeline_loader 补 typing 导入（ruff F821 存量红，语义不变）
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

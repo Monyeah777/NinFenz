@@ -68,14 +68,23 @@ class ProjectStatusStore(
                 return@withContext StatusAdvanceResult.Advanced(ProjectModel.parse(raw.toString()), current, current)
             }
             val from = current
-            val forward = forwardPath(current, target, allowAuditSkip)
-            val stuckAt = forward.second
-            if (stuckAt != null) {
-                return@withContext StatusAdvanceResult.Failure(
-                    "NF-VAL-001", "无法从 " + stuckAt.wire + " 前进到 " + target.wire, "检查项目状态机"
-                )
+            // 内容重做（改槽位后重新装配/校验）允许回退：状态机只保证正常前进时相邻，
+            // 不让「已导出再改稿」变成一条死路；回退本身也写 history，由 project-validate 把关。
+            val backwards = target.ordinal < current.ordinal
+            val steps: List<ProjectStatus>
+            if (backwards) {
+                steps = listOf(target)
+            } else {
+                val forward = forwardPath(current, target, allowAuditSkip)
+                val stuckAt = forward.second
+                if (stuckAt != null) {
+                    return@withContext StatusAdvanceResult.Failure(
+                        "NF-VAL-001", "无法从 " + stuckAt.wire + " 前进到 " + target.wire, "检查项目状态机"
+                    )
+                }
+                steps = forward.first
             }
-            for (step in forward.first) {
+            for (step in steps) {
                 val outcome = applyStep(core, raw, project.id, current, step, assembly)
                 if (outcome is StepFailed) return@withContext outcome.failure
                 raw = (outcome as StepApplied).raw
@@ -123,16 +132,20 @@ class ProjectStatusStore(
         assembly: AssemblyArtifact?
     ): StepOutcome {
         var next = raw
-        if (step == ProjectStatus.ASSEMBLED && raw["refs"]?.jsonObject?.get("assembly") == null) {
-            val artifact = assembly ?: return StepFailed(
-                StatusAdvanceResult.Failure(
-                    "NF-VAL-001",
-                    "进入 assembled 前必须提供 assembly 引用",
-                    "先装配并写入 assembly.md 再写回状态"
+        if (step == ProjectStatus.ASSEMBLED) {
+            if (assembly != null) {
+                // 每次装配都刷新 assembly 引用（改稿重装配后旧摘要必须被替换）。
+                next = withAssembly(core, raw, projectId, assembly)
+                    ?: return StepFailed(StatusAdvanceResult.Failure("NF-E-005", "assembly 摘要计算失败", "检查核心 canonical"))
+            } else if (raw["refs"]?.jsonObject?.get("assembly") == null) {
+                return StepFailed(
+                    StatusAdvanceResult.Failure(
+                        "NF-VAL-001",
+                        "进入 assembled 前必须提供 assembly 引用",
+                        "先装配并写入 assembly.md 再写回状态"
+                    )
                 )
-            )
-            next = withAssembly(core, raw, projectId, artifact)
-                ?: return StepFailed(StatusAdvanceResult.Failure("NF-E-005", "assembly 摘要计算失败", "检查核心 canonical"))
+            }
         }
         if (step == ProjectStatus.EXPORTED) {
             next = withHistory(next, "export", sha256(("export:" + projectId).toByteArray(Charsets.UTF_8)))

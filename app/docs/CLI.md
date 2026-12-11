@@ -37,15 +37,48 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `import` | `file`, `source:{kind,name,mime?,size?,sha256?}` | `nf-import/1` | 低置信 → NF-IMP-002 (warn, exit 0)；未实现格式/超限 → 3 |
 | `map-suggest` | `import`: nf-import/1, `spec?`: nf-md-spec/1 | `nf-import/1`（`suggested` 已填） | 无候选 → NF-MAP-001 (warn) |
 | `zero-slice` | `text`, `spec?` | `{title, sections, mappings, exceptions, coverage}`（0–100 整数） | 空内容 → 2；spec.slots[] 缺 id/name → 2 |
+| `draft-create` | `title?`, `project_id?`, `lang?`, `text?`, `blocks?` | `nf-draft/1`（正文投影；结构仍由 spec 承载） | 空 text/blocks → 2（NF-E-003） |
+| `draft-block-op` | `draft`, `op`（insert/update/delete/move）, `block?`, `block_id?`, `index?` | `nf-draft/1`（新 digest） | 未知 op/块不存在/删到空 → 2（NF-E-003） |
+| `draft-diff` | `from`, `to`（均 nf-draft/1） | `{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved） | 草稿非法 → 3（NF-E-002） |
+| `draft-to-spec` | `draft`: nf-draft/1, `id?`, `title?` | `nf-md-spec/1`（按标题分节、按块建槽；不复制正文） | 草稿非法 → 3；投影非法 → 3（NF-E-002） |
+| `outline-suggest` | `draft`: nf-draft/1, `max_sections?`: int（默认 8，截断 1–20） | `{schema:nf-outline-suggest/1, source:rules, outline[], coverage:{blocks,covered,percent}}` | 草稿非法 → 3；有标题按标题分节，无标题按段落聚类 |
+| `outline-apply` | `draft`: nf-draft/1, `outline[]`（`{title, level?, block_ids[]}`）, `reorder?`: bool（默认 true） | `nf-draft/1`（outline 写入 + 按大纲重排块 + 新 digest） | 空大纲/块不存在/块重复引用 → 2（NF-E-003）；草稿非法 → 3 |
+| `variant-build` | `draft`: nf-draft/1, `forms?`: [summary/qa/cards/report/outline/long] | `nf-variant/1`（每个变体独立 digest；共享 base_digest） | 草稿非法 → 3；未知形态/空 forms → 2（NF-E-003） |
+| `draft-merge` | `base`, `ours`, `theirs`（均 nf-draft/1） | `{schema:nf-draft-merge/1, draft:nf-draft/1, conflicts[], stats}` | 草稿非法 → 3；三方删空 → 2；冲突默认保留 ours 并逐条列出 |
+| `quality-lite` | `draft`: nf-draft/1, `style?`: nf-style/1 | `nf-quality-lite/1`（可读性/重复/术语/结构；blocking 恒 false） | 草稿/风格非法 → 3；只建议不阻断导出 |
+| `reader-render` | `draft`: nf-draft/1 | `nf-reader/1`（目录+块+统计；只读） | 草稿非法 → 3 |
+| `fulltext-search` | `documents[]`（`{id,title?,text?}`）, `query?`, `limit?` | `nf-search/1`（AND 语义；中文按二元组；title 权重 2；snippet 首命中前后各 30 字） | documents 非数组/元素非对象/缺 id → 2（NF-E-003） |
+| `agent-plan-check` | `plan`（`nf-agent-plan/1`） | `nf-agent-plan-check/1`（verdict + summary{steps,risky,irreversible,scopes} + issues；step 重复/工具空白/预算不足/scope 重复/R3 不可逆 都记为 issue） | 计划不合 schema → 3（NF-E-002） |
+| `agent-trace-check` | `plan`（`nf-agent-plan/1`）, `trace`（`nf-agent-trace/1` 或 `nf-agent-trace/2`） | `nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue；v2 只以 `tool_result` 计步骤覆盖，`step_start` 不算完成） | plan_digest 与计划摘要不一致 → 3（NF-E-002）；trace 不合 schema → 3（NF-E-002） |
+| `agent-plan-execute` | `plan`（`nf-agent-plan/1`）, `max_steps?`, `start_at_ms?` | `nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50） | 计划不合 schema → 3（NF-E-002） |
+| `series-plan` | `title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`） | `nf-series/1`（jobs 全 queued；只产计划不执行） | 空/超 1000 条/values 非字符串 → 2（NF-E-003） |
+| `export-preset` | `draft`: nf-draft/1, `preset?`: longform/report/course, `out_dir` | `{schema:nf-export-preset/1, preset, files[](format/status/files/sha256), platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform；每个成功格式带逐文件 sha256） | 未知预设/空装配 → 2；草稿非法 → 3；单格式失败逐项记 failed 不中断 |
+| `quick-assemble` | `draft`: nf-draft/1, `inputs?`: {slot: str}（覆盖按块直填；未知槽位 → 2） | `{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎） | 草稿/投影/装配失败 → 1/2/3 |
+| `suggestion-apply` | `draft`: nf-draft/1, `suggestion`: nf-suggestion/1 | `nf-draft/1`（新 digest） | 目标草稿不一致/块不存在/删到空 → 2；schema 非法 → 3 |
 | `protocol-validate` | `pack`: nf-protocol-pack/1 | `nf-validate-report/1` | 结构/引用 → 1 |
 | `protocol-render` | `pack`, `values`: {field_id: value} | `{clauses:[{id, text}], warnings:[...]}` | 缺必填 → NF-PRT-003 (1)；未知占位符 → NF-PRT-004 (1)；规则不满足 → NF-PRT-005 语义（1） |
-| `graph-validate` | `graph`: nf-pipeline-graph/1 | `nf-validate-report/1`（L0+L1） | 失败 → 1 |
-| `graph-compile` | `graph`, `spec?`（用于 slots 推导） | `nf-assembly-plan/1` | 校验失败 → 1 |
+| `graph-validate` | `graph`: nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点） | `nf-validate-report/1`（L0+L1） | 失败 → 1（/2 结构错 NF-ASM-006/007） |
+| `graph-compile` | `graph`（/1 或 /2）, `spec?`（用于 slots 推导）, `granularity?`（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`）, `ranker_version?`（/2 专用：`ranker-v<数字>`，写进 settings 并入摘要） | `nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity） | 校验失败 → 1；未知粒度键/非布尔/ranker_version 非法 → 2（NF-E-003） |
+| `recipe-compile` | `recipe`: nf-recipe/1, `graph`: nf-pipeline-graph/1 或 /2, `spec?`: nf-md-spec/1 | `nf-assembly-plan/1` 或 /2（复用 graph-compile；overrides.weights 合并到 graph.weights） | 配方/引用不一致 → 1/2/3；图校验失败 → 1 |
+| `recipe-validate` | `recipe`: nf-recipe/1, `graph?`, `spec?`（可选引用对齐） | `nf-validate-report/1`（target=recipe） | 失败 → 1（NF-E-002） |
 | `spec-validate` | `spec`: nf-md-spec/1 | `nf-validate-report/1` | 失败 → 1 |
+| `prompt-compile` | `spec`: nf-md-spec/1, `inputs?`: {slot: str}, `style?`, `lang?` | `nf-prompt-pack/1` | spec 非法/空 slots/素材含绝对路径或密钥/bundle 超限 → NF-AI-003 (1)；inputs 未知槽位 → NF-AI-004 (1) |
 | `license-verify` | `code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0） | `nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`） | **恒 0**：valid=false 不是协议错误（无授权 ≠ 产物校验失败） |
-| `assemble` | `plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?` | `{markdown: str, meta: nf-assemble-result/1}`（`out_dir` 时写 `result.md` + `result.meta.json`） | 必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1) |
+| `assemble` | `plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`, `lock?` + `available?`（带锁则先过锁） | `{markdown: str, meta: nf-assemble-result/1}`（`out_dir` 时写 `result.md` + `result.meta.json`） | 必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1)；锁不符 → NF-PCK-008 (1) |
 | `validate` | `markdown`, `spec`, `plan`, `level`: L0/L1/L2 | `nf-validate-report/1` | fail → 1；L2 不可用 → NF-VAL-005 (4) |
 | `export` | `markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**skill**（pdf=平台打印）, `out_dir`, `manifest?: bool` | `nf-export-manifest/1` | 越界 → NF-EXP-002 (3)；重名 → NF-EXP-003 (1)；pdf → NF-EXP-004 (4，平台打印) |
+| `assemble-run` | `plan`: nf-assembly-plan/2, `mode`: dry_run/step/until/all, `until`?, `run_dir`（dry_run 可省） | `nf-run/1`（run.json：status/steps/next/gate，过 `nf-run-state` schema） | 计划非 /2 / 形状不合规 → NF-ASM-008 (1)；粒度未实现 → NF-ASM-013 (3)；非 dry_run 缺 run_dir → NF-E-003 (2) |
+| `assemble-resume` | `run_dir`, `plan`?, `confirm_gate`?, `recompute`? | `nf-run/1` | gate 未确认 → NF-ASM-009 (1)；计划变更下游过期 → NF-ASM-011 (1)；run.json 不合 schema → NF-E-002 (3) |
+| `assemble-rollback` | `run_dir`, `to`? | `nf-run/1`（回滚后状态） | 目标步不存在 → NF-E-003 (2) |
+| `assemble-inspect` | `run_dir` | `nf-run-inspect/1`（只读摘要） | run.json 缺失 → NF-E-004 (2)；schema 自检不过（含版本不符） → NF-E-002 (3) |
+| `module-recall` | `need`, `pipeline`, `assets`?, `modules`? 或 `pack_root`?, `history`?, `limit`?（默认 20，上限 20） | `nf-module-recall/1`（candidates[] 带 score/signals/reason + rejected[]） | 缺 need/pipeline 或 limit 越界 → NF-E-003 (2)；模块不过 nf-module → NF-E-002 (3) |
+| `plan-replace` | `old`, `new`（均 plan/2）, `edited`?, `decisions`? | `nf-plan-replace/1`（合并计划 + adopted/kept/added/removed） | 非 plan/2 → NF-ASM-008 (1)；两边都改未裁决 → exit 1 + `nf-plan-replace-conflict/1`（conflicts[]）；decisions 非 bool → NF-E-003 (2) |
+| `edit-append` | `log`: [nf-edit/1], `edit`: nf-edit/1 | `nf-edit-log/1`（count/op_digest/log） | edit 不过 schema → NF-E-002 (3)；seq/prev 接不上 → NF-EDT-001 (1) |
+| `edit-replay` | `doc`: nf-sdir/1, `log`: [nf-edit/1] | `nf-edit-replay/1`（doc/doc_digest/applied/log_digest） | 链或 basis 不符 → NF-EDT-001 (1)；块不存在 → NF-EDT-002 (3)；patch 未实现 → NF-EDT-003 (3) |
+| `pack-resolve` | `root`: nf-pack/1, `available`?: [nf-pack/1] | `nf-pack-set-lock/1`（root/packs/set_digest） | 依赖缺失/区间无解 → NF-PCK-005 (1)；同 id+version 双树 → NF-PCK-004 (3) |
+| `pack-lock-verify` | `lock`: nf-pack-set-lock/1, `available`?: [nf-pack/1] | `nf-pack-lock-verify/1`（ok/checked/set_digest） | 缺件/树不符/摘要被改 → NF-PCK-008 (1)；锁不过 schema → NF-E-002 (3) |
+| `capability-list` | — | `nf-capabilities/1`（version/digest/capabilities/ops） | 注册表缺失/非法 → NF-E-002 (3) |
+| `cap-check` | `grant`: nf-capability-grant/1, `capability` | `nf-cap-check/1`（allowed/reason/session/actor） | 未授权/被收回/只读会话 → NF-AUTH-001 (1)；未知能力 → NF-E-003 (2)；grant 不合 schema → NF-E-002 (3) |
 | `pack-diff` | `old_root`, `new_root`, `projects?: [nf-project/1]` | `nf-pack-update/1` | 清单不符 → 1 |
 | `pack-merge` | `update`, `base_root`, `new_root`, `overlay?`, `decisions?: {conflict_id: option}`, `out_dir` | `{applied: bool, conflicts:[...], result_tree: sha256}` | 冲突未裁决 → NF-PCK-006 (1)；摘要不符 → NF-PCK-004 (3) |
 | `pack-update` | `release`, `trust_path?`, `pack_root?` + `pack-merge` 入参 | 同 `pack-merge` | 未签名/树不符/回滚 → 1 |
@@ -93,6 +126,10 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `report-fidelity` / `report-a11y` | `sdir` | `nf-report/1` | blocker → 1 |
 | `extension-list/verify/apply` | `dir` / `manifest,strict?` | `nf-extension-list/1` / report | 非法/未签名 strict → 1 |
 | `preset-list` / `preset-apply` | `presets?` / `preset,prefs?` | `nf-preset-list/1` / apply | 预设非法 → 1 |
+| `sync-status` | `state?`: nf-sync-state/1, `objects[]`: `{kind,id,digest,deleted?}` | `nf-sync-status/1`（added/changed/removed + counts） | 未知 kind/digest/重复对象 → 2（NF-E-003） |
+| `sync-export` | `project_id`, `device_id`, `created_at`, `base_digest?`, `state?`, `objects[]`, `tombstones[]?` | `nf-sync-bundle/1`（按 state 过滤；bundle_id/manifest_sha256 确定性） | 缺字段/未知 kind/digest → 2；无写盘 |
+| `sync-merge` | `project_id`, `base[]`, `local[]`, `remote[]` | `nf-sync-merge/1`（objects + conflicts；草稿块级合并） | 未知 kind/digest/重复对象 → 2；同块冲突 exit 0 + ok=false |
+| `sync-apply` | `project_id`, `base[]`, `local[]`, `remote[]`, `resolutions[]` | `nf-sync-apply/1`（objects + 未解决 conflicts + applied） | 未知 resolution/对象不存在 → 2 |
 | `portable-export/import/exit` | `created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?` | `nf-portable/1` | 清单/冲突 → 1 |
 | `sdir-export` / `sdir-load` | `sdir` | `nf-sdir/1` JSON | 非法 → 1 |
 

@@ -8,14 +8,18 @@ auditor: 本轮执行者
 subjects:
   - CHANGELOG.md:90a4221af07e088a8a031685050b8d9e3f9ff1132efb79e6a3bca209ba8a743e
   - docs/meta/VERSION-MATRIX.md:1e24642c6d55c5844d31c1d543be4bfb76fc8a8764b71edf0badd5afb372c5f8
-  - README.md:231d6c696e0f44ba81c5f8d06055c748b05157c366a1f368f3a1ba073f3201b3
+  - README.md:52a51c7099197ebe8e5ddffca0b5c954468af1a076b17fe52c6cbd553f51252b
   - desktop/src/core/changelog_gen.py:878e870df58e5ab782cabffa426a4ca4c8df7b864b464bc473bb604d7a04f8a2
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:68050d08eae690dcd9a42f7876a65213ae2f4d5a5dc2e0ac34c4f735d4f19b67
+  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
 
 ---
+> 重审（2026-11-30）：2026-11-30 底座口径改版：README 主叙事改为「内容生产底座 + 审计兜底」、增补分层与不是什么；STRATEGY §一 同步改版并新增「不绑定任何外部平台」；README 内容变更后按审计件要求重绑摘要
+
+> 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-15）：NF-Final WP-52：新增 protocol/keywords.json、core/keywords.py、docs/keywords.md、test_keywords_contract.py、nf keywords check（命令 80/索引 215）；verify.sh check57 + quality_baseline 57 条/PASS=107；check12 预算 2185→2195（+1.4s CLI 烟测，容量调整）

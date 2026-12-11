@@ -1,0 +1,31 @@
+<Page
+    x:Class="NFStudio.App.Pages.ReaderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Padding="24">
+        <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBox x:Name="SearchBox" Header="阅读内搜索" Width="240" />
+            <Button Content="Filter" Click="OnFilter" />
+            <Button Content="Clear" Click="OnClear" />
+            <Button x:Name="NightButton" Content="Night" Click="OnNight" />
+            <Button x:Name="FocusButton" Content="Focus" Click="OnFocus" />
+            <Button x:Name="PrintButton" Content="Print preview" Click="OnPrintPreview" />
+        </StackPanel>
+        <StackPanel x:Name="ChromePanel">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="TagBox" Header="标签" Width="160" />
+                <Button Content="Add tag" Click="OnAddTag" />
+                <Button Content="Bookmark" Click="OnBookmark" />
+            </StackPanel>
+            <ListView x:Name="TagList" Height="60" />
+            <ListView x:Name="TocList" Height="100" SelectionChanged="OnTocSelected" />
+            <ListView x:Name="BookmarkList" Height="80" SelectionChanged="OnBookmarkSelected" />
+        </StackPanel>
+        <TextBlock x:Name="PrintNote" Foreground="Gray" Visibility="Collapsed" />
+        <ScrollViewer x:Name="ReaderScroll" Height="520">
+            <TextBlock x:Name="BodyText" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="16" />
+        </ScrollViewer>
+        </StackPanel>
+    </Grid>
+</Page>

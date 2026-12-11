@@ -13,7 +13,10 @@ fn text_of(v: &Value) -> &str {
 }
 
 fn level_of(v: &Value) -> u64 {
-    v.get("attrs").and_then(|a| a.get("level")).and_then(|x| x.as_u64()).unwrap_or(2)
+    v.get("attrs")
+        .and_then(|a| a.get("level"))
+        .and_then(|x| x.as_u64())
+        .unwrap_or(2)
 }
 
 fn walk_paths(root: &Value, stack: &mut Vec<String>, out: &mut Vec<(String, u64)>) {
@@ -23,7 +26,12 @@ fn walk_paths(root: &Value, stack: &mut Vec<String>, out: &mut Vec<(String, u64)
         stack.push(text);
         out.push((stack.join("/"), level_of(root)));
     }
-    for c in root.get("children").and_then(|x| x.as_array()).into_iter().flatten() {
+    for c in root
+        .get("children")
+        .and_then(|x| x.as_array())
+        .into_iter()
+        .flatten()
+    {
         walk_paths(c, stack, out);
     }
     if ty == "heading" {
@@ -45,7 +53,11 @@ fn slug(text: &str) -> String {
         }
     }
     let s = out.trim_matches('-').to_string();
-    if s.is_empty() { "section".to_string() } else { s }
+    if s.is_empty() {
+        "section".to_string()
+    } else {
+        s
+    }
 }
 
 pub fn induce(req: &Value) -> OpOutcome {
@@ -56,7 +68,11 @@ pub fn induce(req: &Value) -> OpOutcome {
     if docs.is_empty() {
         return Err(usage("docs 不能为空"));
     }
-    let min_support = req.get("min_support").and_then(|v| v.as_u64()).unwrap_or(1).max(1) as usize;
+    let min_support = req
+        .get("min_support")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(1)
+        .max(1) as usize;
     let mut counts: BTreeMap<String, (u64, u64)> = BTreeMap::new();
     for (i, d) in docs.iter().enumerate() {
         let report = validate_sdir_value(d);
@@ -95,15 +111,18 @@ pub fn induce(req: &Value) -> OpOutcome {
             "support": count
         }));
     }
-    Ok((0, json!({
-        "schema": "nf-template-induction/1",
-        "id": opt_str(req, "id")?.unwrap_or("induced"),
-        "docs": n,
-        "min_support": min_support,
-        "headings": headings,
-        "slots": slots,
-        "summary": {"slots": idx, "required": slots.iter().filter(|s| s["required"].as_bool().unwrap_or(false)).count() as u64}
-    })))
+    Ok((
+        0,
+        json!({
+            "schema": "nf-template-induction/1",
+            "id": opt_str(req, "id")?.unwrap_or("induced"),
+            "docs": n,
+            "min_support": min_support,
+            "headings": headings,
+            "slots": slots,
+            "summary": {"slots": idx, "required": slots.iter().filter(|s| s["required"].as_bool().unwrap_or(false)).count() as u64}
+        }),
+    ))
 }
 
 fn recompute(v: &mut Value) -> Result<String, CoreError> {
@@ -120,7 +139,9 @@ fn recompute(v: &mut Value) -> Result<String, CoreError> {
         "children": child_hashes
     });
     let h = digest_value(&m)?;
-    v.as_object_mut().unwrap().insert("hash".into(), Value::String(h.clone()));
+    v.as_object_mut()
+        .unwrap()
+        .insert("hash".into(), Value::String(h.clone()));
     Ok(h)
 }
 
@@ -140,7 +161,12 @@ pub fn migrate(req: &Value) -> OpOutcome {
     let root = out["blocks"][0].as_object_mut().unwrap();
     let children = root.entry("children").or_insert_with(|| json!([]));
     let arr = children.as_array_mut().unwrap();
-    for slot in template.get("slots").and_then(|v| v.as_array()).into_iter().flatten() {
+    for slot in template
+        .get("slots")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
         if slot.get("required").and_then(|v| v.as_bool()) != Some(true) {
             continue;
         }
@@ -156,21 +182,53 @@ pub fn migrate(req: &Value) -> OpOutcome {
         h.insert("id".into(), Value::String(id.clone()));
         h.insert("type".into(), Value::String("heading".into()));
         h.insert("text".into(), Value::String(leaf.to_string()));
-        h.insert("attrs".into(), json!({"level": level, "anchor": slug(leaf)}));
+        h.insert(
+            "attrs".into(),
+            json!({"level": level, "anchor": slug(leaf)}),
+        );
         h.insert("hash".into(), Value::String("0".repeat(64)));
         arr.push(Value::Object(h));
         added.push((id, path.to_string(), level));
     }
     recompute(&mut out["blocks"][0])?;
     if !added.is_empty() {
-        let source = out.get("sources").and_then(|v| v.as_array()).and_then(|a| a.first()).cloned()
-            .ok_or_else(|| CoreError::new("NF-SDIR-002").with_message("模板迁移缺 source，无法写溯源").with_exit(1))?;
-        let source_id = source.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let source_sha = source.get("bytes_sha").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let mut order = out.get("accessibility").and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|x| x.get("reading_order").and_then(|v| v.as_u64())).max().unwrap_or(0) + 1)
+        let source = out
+            .get("sources")
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.first())
+            .cloned()
+            .ok_or_else(|| {
+                CoreError::new("NF-SDIR-002")
+                    .with_message("模板迁移缺 source，无法写溯源")
+                    .with_exit(1)
+            })?;
+        let source_id = source
+            .get("id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let source_sha = source
+            .get("bytes_sha")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let mut order = out
+            .get("accessibility")
+            .and_then(|v| v.as_array())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.get("reading_order").and_then(|v| v.as_u64()))
+                    .max()
+                    .unwrap_or(0)
+                    + 1
+            })
             .unwrap_or(0);
-        let lang = out.get("meta").and_then(|m| m.get("lang")).and_then(|v| v.as_str()).unwrap_or("und").to_string();
+        let lang = out
+            .get("meta")
+            .and_then(|m| m.get("lang"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("und")
+            .to_string();
         for (id, path, level) in &added {
             let _ = path;
             out["accessibility"].as_array_mut().unwrap().push(json!({
@@ -199,20 +257,28 @@ pub fn migrate(req: &Value) -> OpOutcome {
         v.into_iter().collect()
     };
     let lost: Vec<String> = before.difference(&after).cloned().collect();
-    Ok((0, json!({
-        "schema": "nf-template-migration/1",
-        "sdir": out,
-        "added": added.iter().map(|(_, p, _)| p.clone()).collect::<Vec<_>>(),
-        "lost_blocks": lost,
-        "summary": {"added": added.len() as u64, "lost": lost.len() as u64}
-    })))
+    Ok((
+        0,
+        json!({
+            "schema": "nf-template-migration/1",
+            "sdir": out,
+            "added": added.iter().map(|(_, p, _)| p.clone()).collect::<Vec<_>>(),
+            "lost_blocks": lost,
+            "summary": {"added": added.len() as u64, "lost": lost.len() as u64}
+        }),
+    ))
 }
 
 fn collect_ids(v: &Value, out: &mut Vec<String>) {
     if let Some(id) = v.get("id").and_then(|x| x.as_str()) {
         out.push(id.to_string());
     }
-    for c in v.get("children").and_then(|x| x.as_array()).into_iter().flatten() {
+    for c in v
+        .get("children")
+        .and_then(|x| x.as_array())
+        .into_iter()
+        .flatten()
+    {
         collect_ids(c, out);
     }
 }
@@ -250,11 +316,22 @@ fn collect_sections(
         {
             let e = stats.entry(path.clone()).or_insert_with(|| {
                 *order += 1;
-                SecStat { support: 0, order: *order, min_chars: u64::MAX, max_chars: 0, ..Default::default() }
+                SecStat {
+                    support: 0,
+                    order: *order,
+                    min_chars: u64::MAX,
+                    max_chars: 0,
+                    ..Default::default()
+                }
             });
             e.support += 1;
         }
-        for c in v.get("children").and_then(|x| x.as_array()).into_iter().flatten() {
+        for c in v
+            .get("children")
+            .and_then(|x| x.as_array())
+            .into_iter()
+            .flatten()
+        {
             if c.get("type").and_then(|x| x.as_str()) == Some("heading") {
                 collect_sections(c, stack, stats, order);
             } else {
@@ -271,7 +348,12 @@ fn collect_sections(
         }
         stack.pop();
     } else {
-        for c in v.get("children").and_then(|x| x.as_array()).into_iter().flatten() {
+        for c in v
+            .get("children")
+            .and_then(|x| x.as_array())
+            .into_iter()
+            .flatten()
+        {
             collect_sections(c, stack, stats, order);
         }
     }
@@ -285,7 +367,11 @@ pub fn induce_spec(req: &Value) -> OpOutcome {
     if docs.is_empty() {
         return Err(usage("docs 不能为空"));
     }
-    let min_support = req.get("min_support").and_then(|v| v.as_u64()).unwrap_or(1).max(1);
+    let min_support = req
+        .get("min_support")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(1)
+        .max(1);
     let mut stats: BTreeMap<String, SecStat> = BTreeMap::new();
     let mut order = 0u64;
     for d in docs {
@@ -296,7 +382,10 @@ pub fn induce_spec(req: &Value) -> OpOutcome {
         collect_sections(&d["blocks"][0], &mut Vec::new(), &mut stats, &mut order);
     }
     let n = docs.len() as u64;
-    let mut entries: Vec<(&String, &SecStat)> = stats.iter().filter(|(_, s)| s.support >= min_support).collect();
+    let mut entries: Vec<(&String, &SecStat)> = stats
+        .iter()
+        .filter(|(_, s)| s.support >= min_support)
+        .collect();
     entries.sort_by_key(|(_, s)| s.order);
     let mut sections = Vec::new();
     let mut slots = Vec::new();
@@ -304,7 +393,12 @@ pub fn induce_spec(req: &Value) -> OpOutcome {
         let sec_id = format!("SEC-{:02}", i + 1);
         let slot_id = format!("SLT-{:02}", i + 1);
         let title = path.rsplit('/').next().unwrap_or(path);
-        let kind = s.kinds.iter().max_by_key(|(_, c)| *c).map(|(k, _)| k.clone()).unwrap_or_else(|| "text".to_string());
+        let kind = s
+            .kinds
+            .iter()
+            .max_by_key(|(_, c)| *c)
+            .map(|(k, _)| k.clone())
+            .unwrap_or_else(|| "text".to_string());
         let required = s.support == n;
         sections.push(json!({"id": sec_id, "title": title, "order": i as u64 + 1, "required": required, "slots": [slot_id.clone()]}));
         let max_chars = s.max_chars.max(1);
@@ -350,7 +444,13 @@ pub fn induce_spec(req: &Value) -> OpOutcome {
     Ok((0, spec))
 }
 
-pub fn induce_spec_op(req: &Value) -> OpOutcome { induce_spec(req) }
+pub fn induce_spec_op(req: &Value) -> OpOutcome {
+    induce_spec(req)
+}
 
-pub fn induce_op(req: &Value) -> OpOutcome { induce(req) }
-pub fn migrate_op(req: &Value) -> OpOutcome { migrate(req) }
+pub fn induce_op(req: &Value) -> OpOutcome {
+    induce(req)
+}
+pub fn migrate_op(req: &Value) -> OpOutcome {
+    migrate(req)
+}

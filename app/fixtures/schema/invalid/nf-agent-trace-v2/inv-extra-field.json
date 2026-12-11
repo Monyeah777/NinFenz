@@ -1,0 +1,11 @@
+{
+  "schema": "nf-agent-trace/2",
+  "plan_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "events": [
+    {
+      "type": "plan_created",
+      "at": 0,
+      "debug": "x"
+    }
+  ]
+}

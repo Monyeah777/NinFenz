@@ -15,7 +15,9 @@ fn build_zip(entries: &[(&str, &[u8])]) -> Vec<u8> {
     {
         let mut writer = ZipWriter::new(&mut cursor);
         for (name, data) in entries {
-            writer.start_file(*name, SimpleFileOptions::default()).unwrap();
+            writer
+                .start_file(*name, SimpleFileOptions::default())
+                .unwrap();
             writer.write_all(data).unwrap();
         }
         writer.finish().unwrap();
@@ -40,7 +42,10 @@ fn replace_all(hay: &mut [u8], from: &[u8], to: &[u8]) {
 fn zip_slip_rejected() {
     let mut bytes = build_zip(&[("aa/evil.txt", b"x")]);
     replace_all(&mut bytes, b"aa/evil.txt", b"../evil.txt");
-    let env = dispatch("import-sniff", &json!({"name": "x.zip", "bytes_path": write_bytes_to_tmp(&bytes)}));
+    let env = dispatch(
+        "import-sniff",
+        &json!({"name": "x.zip", "bytes_path": write_bytes_to_tmp(&bytes)}),
+    );
     assert_eq!(env.exit, 3);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-SEC-001");
 }
@@ -68,7 +73,10 @@ fn zip_bomb_ratio_rejected() {
         writer.finish().unwrap();
     }
     let bytes = cursor.into_inner();
-    let env = dispatch("import-sniff", &json!({"name": "bomb.zip", "bytes_path": write_bytes_to_tmp(&bytes)}));
+    let env = dispatch(
+        "import-sniff",
+        &json!({"name": "bomb.zip", "bytes_path": write_bytes_to_tmp(&bytes)}),
+    );
     assert_eq!(env.exit, 3);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-SEC-003");
 }
@@ -84,7 +92,10 @@ fn zip_symlink_rejected() {
         writer.finish().unwrap();
     }
     let bytes = cursor.into_inner();
-    let env = dispatch("import-sniff", &json!({"name": "sym.zip", "bytes_path": write_bytes_to_tmp(&bytes)}));
+    let env = dispatch(
+        "import-sniff",
+        &json!({"name": "sym.zip", "bytes_path": write_bytes_to_tmp(&bytes)}),
+    );
     assert_eq!(env.exit, 3);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-SEC-002");
 }
@@ -94,7 +105,10 @@ fn zip_duplicate_entry_rejected() {
     // zip crate 写入器自己拒重名；改字节把 b.txt 改成 a.txt 造出重名归档。
     let mut bytes = build_zip(&[("a.txt", b"1"), ("b.txt", b"2")]);
     replace_all(&mut bytes, b"b.txt", b"a.txt");
-    let env = dispatch("import-sniff", &json!({"name": "dup.zip", "bytes_path": write_bytes_to_tmp(&bytes)}));
+    let env = dispatch(
+        "import-sniff",
+        &json!({"name": "dup.zip", "bytes_path": write_bytes_to_tmp(&bytes)}),
+    );
     assert_eq!(env.exit, 3);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-PCK-003");
 }
@@ -103,7 +117,10 @@ fn zip_duplicate_entry_rejected() {
 fn zip_nested_rejected() {
     let inner = build_zip(&[("a.txt", b"1")]);
     let bytes = build_zip(&[("inner.zip", &inner)]);
-    let env = dispatch("import-sniff", &json!({"name": "nested.zip", "bytes_path": write_bytes_to_tmp(&bytes)}));
+    let env = dispatch(
+        "import-sniff",
+        &json!({"name": "nested.zip", "bytes_path": write_bytes_to_tmp(&bytes)}),
+    );
     assert_eq!(env.exit, 3);
     assert_eq!(env.error.as_ref().unwrap()["code"], "NF-SEC-003");
 }

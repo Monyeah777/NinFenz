@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-eval-result.schema.json",
+  "title": "NF 评估结果（nf-eval-result/1）",
+  "description": "本地离线评估结果：逐任务得分 + 总分 + 是否过线 + 基线对比。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "eval",
+    "version",
+    "score",
+    "pass",
+    "results"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-eval-result/1"
+    },
+    "eval": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "baseline": {
+      "type": "string"
+    },
+    "baseline_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "ok",
+          "score"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "output": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "threshold": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}

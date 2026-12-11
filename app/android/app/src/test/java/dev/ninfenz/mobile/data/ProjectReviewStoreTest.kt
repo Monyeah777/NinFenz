@@ -27,7 +27,7 @@ class ProjectReviewStoreTest {
             id = "p", title = "p", packId = "demo-pack", packVersion = "1.0.0", packTree = hex,
             protocolId = "proto", protocolVersion = "1.0.0", protocolDigest = hex,
             graphId = "graph", graphVersion = "1.0.0", graphDigest = hex, graphSha256 = hex,
-            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex
+            specId = "spec", specVersion = "1.0.0", specDigest = hex, specSha256 = hex, specPath = "pack/spec/main.nfspec.json"
         )).toMutableMap()
         doc["status"] = JsonPrimitive("validated")
         File(projects, "p.nfproject.json").writeText(kotlinx.serialization.json.JsonObject(doc).toString(), Charsets.UTF_8)

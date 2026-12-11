@@ -16,7 +16,12 @@ pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> Str
             continue;
         }
         if in_code {
-            parts.push(paragraph_code(if line.is_empty() { " " } else { line }, Some("Code"), false, num_id));
+            parts.push(paragraph_code(
+                if line.is_empty() { " " } else { line },
+                Some("Code"),
+                false,
+                num_id,
+            ));
             continue;
         }
         if trimmed.is_empty() {
@@ -41,7 +46,12 @@ pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> Str
             continue;
         }
         if trimmed.starts_with('>') {
-            parts.push(paragraph(trimmed.trim_start_matches('>').trim(), Some("Quote"), false, num_id));
+            parts.push(paragraph(
+                trimmed.trim_start_matches('>').trim(),
+                Some("Quote"),
+                false,
+                num_id,
+            ));
             continue;
         }
         if trimmed.len() >= 3
@@ -68,7 +78,11 @@ pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> Str
             .or_else(|| trimmed.strip_prefix("* "))
             .or_else(|| trimmed.strip_prefix("+ "))
         {
-            let bullet_text = if numbered { rest.to_string() } else { format!("• {rest}") };
+            let bullet_text = if numbered {
+                rest.to_string()
+            } else {
+                format!("• {rest}")
+            };
             parts.push(paragraph(&bullet_text, None, numbered, num_id));
             continue;
         }
@@ -167,10 +181,16 @@ pub fn build_docx_with_styles(
         .replace_all(sect_xml_raw, "")
         .to_string();
     if header.is_some() {
-        sect_xml = sect_xml.replace("</w:sectPr>", "<w:headerReference w:type=\"default\" r:id=\"rId100\"/></w:sectPr>");
+        sect_xml = sect_xml.replace(
+            "</w:sectPr>",
+            "<w:headerReference w:type=\"default\" r:id=\"rId100\"/></w:sectPr>",
+        );
     }
     if footer.is_some() {
-        sect_xml = sect_xml.replace("</w:sectPr>", "<w:footerReference w:type=\"default\" r:id=\"rId101\"/></w:sectPr>");
+        sect_xml = sect_xml.replace(
+            "</w:sectPr>",
+            "<w:footerReference w:type=\"default\" r:id=\"rId101\"/></w:sectPr>",
+        );
     }
     let sect_xml = sect_xml.as_str();
     if let Some(t) = theme {
@@ -201,7 +221,10 @@ pub fn build_docx_with_styles(
                 .with_exit(3));
         }
     }
-    if sect_xml.len() > 1024 * 1024 || !sect_xml.contains("<w:sectPr") || !sect_xml.contains("</w:sectPr>") {
+    if sect_xml.len() > 1024 * 1024
+        || !sect_xml.contains("<w:sectPr")
+        || !sect_xml.contains("</w:sectPr>")
+    {
         return Err(CoreError::new("NF-EXP-002")
             .with_message("docx 参考页面设置非法（需 w:sectPr）")
             .with_exit(3));
@@ -289,7 +312,10 @@ pub fn build_docx_with_styles(
             "word/document.xml".to_string(),
             document_xml(markdown, sect_xml, numbering.is_some(), &num_id).into_bytes(),
         ),
-        ("word/styles.xml".to_string(), styles_xml.as_bytes().to_vec()),
+        (
+            "word/styles.xml".to_string(),
+            styles_xml.as_bytes().to_vec(),
+        ),
     ];
     if let Some(n) = numbering {
         entries.push(("word/numbering.xml".to_string(), n.as_bytes().to_vec()));

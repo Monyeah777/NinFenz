@@ -28,8 +28,27 @@ pub fn assemble(req: &Value) -> OpOutcome {
             ));
         }
     }
+    // D2：带了版本锁就必须先过锁再装配——锁不符时「尽量装配」等于把版本钉死这件事作废。
+    if let Some(lock) = req.get("lock") {
+        if !lock.is_null() {
+            let available = req
+                .get("available")
+                .cloned()
+                .unwrap_or(serde_json::json!([]));
+            crate::packlock::pack_lock_verify(&serde_json::json!({
+                "lock": lock,
+                "available": available,
+            }))?;
+        }
+    }
     let stage = opt_str(req, "stage")?;
     let block = opt_str(req, "block")?;
+    // A6：可选输出「槽位在 markdown 中的位置」，供 quick-assemble 回填给 Android 做精确图文插入。
+    // 只在整篇装配（无 block）时提供：block 模式替换的是 base_markdown 的片段，偏移口径不同。
+    let with_spans = req
+        .get("with_spans")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     if let Some(st) = stage {
         let exists = plan
             .get("steps")
@@ -75,6 +94,7 @@ pub fn assemble(req: &Value) -> OpOutcome {
         .unwrap_or_default();
 
     let markdown;
+    let mut byte_spans: Vec<Value> = Vec::new();
     let mut rendered_by_id: BTreeMap<String, RenderedSection> = BTreeMap::new();
     let mut missing: Vec<String> = Vec::new();
 
@@ -114,7 +134,7 @@ pub fn assemble(req: &Value) -> OpOutcome {
             Ok(r) => r,
             Err(report) => return Ok((1, report)),
         };
-        let (start_line, end_line) = match section_span(base, &rendered.heading, heading_level) {
+        let (start_line, end_line) = match section_span(base, &rendered.heading, rendered.level) {
             Some(s) => s,
             None => {
                 return Ok((
@@ -150,11 +170,12 @@ pub fn assemble(req: &Value) -> OpOutcome {
         rendered_by_id.insert(b.to_string(), rendered);
     } else {
         let mut blocks: Vec<String> = Vec::new();
+        let mut cursor: usize = 0;
         for sec in &ordered {
             if let Some(allowed) = &allowed {
                 let sec_slot_ids = section_slot_ids(sec);
-                let hit = sec_slot_ids.iter().any(|id| allowed.contains(id))
-                    || plan_slots.is_empty();
+                let hit =
+                    sec_slot_ids.iter().any(|id| allowed.contains(id)) || plan_slots.is_empty();
                 if !hit {
                     continue;
                 }
@@ -164,14 +185,32 @@ pub fn assemble(req: &Value) -> OpOutcome {
                 Err(report) => return Ok((1, report)),
             };
             let body = rendered.body.clone();
+            let sid = sec
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
             let text = if body.is_empty() {
                 rendered.heading.clone()
             } else {
                 format!("{}\n\n{}", rendered.heading, body)
             };
+            if with_spans && !body.is_empty() {
+                // 块内布局：标题行 + 空行 + 正文；正文由各槽位渲染结果以空行连接。
+                let body_start = cursor + rendered.heading.len() + 2;
+                for (slot_id, off, len) in &rendered.part_spans {
+                    let start = body_start + off;
+                    byte_spans.push(json!({
+                        "slot": slot_id,
+                        "section": sid,
+                        "start": start,
+                        "end": start + len,
+                    }));
+                }
+            }
+            cursor += text.len() + 2;
             blocks.push(text);
             missing.extend(rendered.missing.clone());
-            let sid = sec.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
             rendered_by_id.insert(sid, rendered);
         }
         markdown = if blocks.is_empty() {
@@ -181,6 +220,29 @@ pub fn assemble(req: &Value) -> OpOutcome {
         };
     }
 
+    let spans = if with_spans {
+        // Rust 侧偏移是 UTF-8 字节；Kotlin 的 String 索引是 UTF-16 code unit，这里换算一次，
+        // 避免 Android 自己按字节切串（中文/emoji 会切坏）。
+        let mut out: Vec<Value> = Vec::new();
+        for span in byte_spans {
+            let start = span["start"].as_u64().unwrap_or(0) as usize;
+            let end = span["end"].as_u64().unwrap_or(0) as usize;
+            if start > markdown.len() || end > markdown.len() || start > end {
+                continue;
+            }
+            let u16_start = markdown[..start].encode_utf16().count();
+            let u16_end = u16_start + markdown[start..end].encode_utf16().count();
+            out.push(json!({
+                "slot": span["slot"].clone(),
+                "section": span["section"].clone(),
+                "start": u16_start,
+                "end": u16_end,
+            }));
+        }
+        out
+    } else {
+        Vec::new()
+    };
     let meta = build_meta(
         plan,
         spec,
@@ -205,7 +267,11 @@ pub fn assemble(req: &Value) -> OpOutcome {
         crate::fsutil::write_bytes(&dir.join("result.md"), markdown.as_bytes())?;
         crate::fsutil::write_json_canonical(&dir.join("result.meta.json"), &meta)?;
     }
-    Ok((0, json!({"markdown": markdown, "meta": meta})))
+    let mut out = json!({"markdown": markdown, "meta": meta});
+    if with_spans {
+        out["spans"] = Value::Array(spans);
+    }
+    Ok((0, out))
 }
 
 pub(crate) fn build_meta(
@@ -222,10 +288,13 @@ pub(crate) fn build_meta(
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
-    let spec_digest = digest_value(spec)
-        .unwrap_or_else(|_| crate::canonical::digest_allow_float(spec));
+    let spec_digest =
+        digest_value(spec).unwrap_or_else(|_| crate::canonical::digest_allow_float(spec));
     let mut meta = Map::new();
-    meta.insert("schema".into(), Value::String("nf-assemble-result/1".into()));
+    meta.insert(
+        "schema".into(),
+        Value::String("nf-assemble-result/1".into()),
+    );
     meta.insert("plan_digest".into(), Value::String(plan_digest));
     meta.insert("spec_digest".into(), Value::String(spec_digest));
     meta.insert(

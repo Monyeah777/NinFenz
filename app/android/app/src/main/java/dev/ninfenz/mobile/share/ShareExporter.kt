@@ -50,6 +50,13 @@ object ShareExporter {
         context.startActivity(chooser)
     }
 
+    /** D6：纯文本分享（调用方先脱敏），不落临时文件。 */
+    fun shareTextIntent(text: String, subject: String): Intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+    }
+
     fun shareMarkdown(context: Context, title: String, markdown: String): Intent {
         val file = writeSharedFile(context, title, "md", markdown)
         return shareFileIntent(context, file, "text/markdown", title)

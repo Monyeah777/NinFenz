@@ -1,0 +1,8 @@
+{
+  "schema": "nf-policy/1",
+  "id": "pol-empty",
+  "version": "1.0.0",
+  "title": "严格",
+  "description": "审计必须问",
+  "rules": []
+}

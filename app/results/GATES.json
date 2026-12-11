@@ -25,7 +25,7 @@
       "owner": null,
       "probes": {
         "hits": [],
-        "scanned_files": 58,
+        "scanned_files": 152,
         "void_hits": 0
       },
       "status": "covered",
@@ -239,14 +239,14 @@
     }
   ],
   "gates": {
-    "QA0": {
-      "checks": 10,
+    "QA8": {
+      "checks": 3,
       "fail": 0,
       "open": 0,
-      "pass": 10
+      "pass": 3
     }
   },
-  "head": "a148dbf7e63e2516b93d25f36827f198f9c5e728",
+  "head": "5ab6cba2a2640f789790c5ab494d921d9f77eee9",
   "open_items": [
     {
       "id": "S3",
@@ -269,212 +269,75 @@
   ],
   "results": [
     {
-      "check": "q0-schema-json",
+      "check": "q8-production-cards",
       "detail": null,
       "evidence": [
-        "app/schema/ccos-result.schema.json",
-        "app/schema/ccos-task.schema.json",
-        "app/schema/nf-assemble-result.schema.json",
-        "app/schema/nf-assembly-plan.schema.json",
-        "app/schema/nf-backup.schema.json",
-        "app/schema/nf-doc.schema.json",
-        "app/schema/nf-export-manifest.schema.json",
-        "app/schema/nf-import.schema.json",
-        "app/schema/nf-md-spec.schema.json",
-        "app/schema/nf-overlay.schema.json",
-        "app/schema/nf-pack-update.schema.json",
-        "app/schema/nf-pack.schema.json",
-        "app/schema/nf-patch.schema.json",
-        "app/schema/nf-pipeline-graph.schema.json",
-        "app/schema/nf-project.schema.json",
-        "app/schema/nf-protocol-pack.schema.json",
-        "app/schema/nf-template.schema.json",
-        "app/schema/nf-validate-report.schema.json"
+        "results/app/production/A1.md",
+        "results/app/production/A10.md",
+        "results/app/production/A11.md",
+        "results/app/production/A12.md",
+        "results/app/production/A2.md",
+        "results/app/production/A3.md",
+        "results/app/production/A4.md",
+        "results/app/production/A5.md",
+        "results/app/production/A6.md",
+        "results/app/production/A7.md",
+        "results/app/production/A8.md",
+        "results/app/production/A9.md",
+        "results/app/production/B1.md",
+        "results/app/production/B10.md",
+        "results/app/production/B2.md",
+        "results/app/production/B3.md",
+        "results/app/production/B4.md",
+        "results/app/production/B5.md",
+        "results/app/production/B6.md",
+        "results/app/production/B7.md"
       ],
-      "gate": "QA0",
-      "kind": "glob_json",
-      "next": null,
-      "owner": null,
-      "required": true,
-      "status": "PASS",
-      "title": "13 个 schema 可解析且在场"
-    },
-    {
-      "check": "q0-schema-json",
-      "detail": null,
-      "evidence": [
-        "app/schema/ccos-result.schema.json",
-        "app/schema/ccos-task.schema.json",
-        "app/schema/error_codes.json",
-        "app/schema/limits.json",
-        "app/schema/nf-assemble-result.schema.json",
-        "app/schema/nf-assembly-plan.schema.json",
-        "app/schema/nf-backup.schema.json",
-        "app/schema/nf-doc.schema.json",
-        "app/schema/nf-export-manifest.schema.json",
-        "app/schema/nf-import.schema.json",
-        "app/schema/nf-md-spec.schema.json",
-        "app/schema/nf-overlay.schema.json",
-        "app/schema/nf-pack-update.schema.json",
-        "app/schema/nf-pack.schema.json",
-        "app/schema/nf-patch.schema.json",
-        "app/schema/nf-pipeline-graph.schema.json",
-        "app/schema/nf-project.schema.json",
-        "app/schema/nf-protocol-pack.schema.json",
-        "app/schema/nf-template.schema.json",
-        "app/schema/nf-validate-report.schema.json"
-      ],
-      "gate": "QA0",
-      "kind": "glob_json",
-      "next": null,
-      "owner": null,
-      "required": true,
-      "status": "PASS",
-      "title": "schema + limits/error_codes 全 JSON 可解析（≥15 件）"
-    },
-    {
-      "check": "q0-contract-docs",
-      "detail": null,
-      "evidence": [
-        "app/docs/ARCHITECTURE.md",
-        "app/docs/CLI.md",
-        "app/docs/CONTRACT.md",
-        "app/docs/THREAT_MODEL.md"
-      ],
-      "gate": "QA0",
-      "kind": "files",
-      "next": null,
-      "owner": null,
-      "required": true,
-      "status": "PASS",
-      "title": "契约/CLI/架构/威胁模型文档在位"
-    },
-    {
-      "check": "q0-adr",
-      "detail": null,
-      "evidence": [
-        "app/docs/adr/ADR-APP-001.md",
-        "app/docs/adr/ADR-APP-002.md",
-        "app/docs/adr/ADR-APP-003.md",
-        "app/docs/adr/ADR-APP-004.md",
-        "app/docs/adr/ADR-APP-005.md",
-        "app/docs/adr/ADR-APP-006.md",
-        "app/docs/adr/ADR-APP-007.md",
-        "app/docs/adr/ADR-APP-008.md",
-        "app/docs/adr/ADR-APP-009.md",
-        "app/docs/adr/ADR-APP-010.md",
-        "app/docs/adr/ADR-APP-011.md"
-      ],
-      "gate": "QA0",
+      "gate": "QA8",
       "kind": "glob_min",
       "next": null,
       "owner": null,
       "required": true,
       "status": "PASS",
-      "title": "10 条 ADR 在位（ADR-APP-001…010 + 偏差记录）"
+      "title": "results/app/production 至少 38 张卡"
     },
     {
-      "check": "q0-fixtures",
-      "detail": null,
-      "evidence": [
-        "app/fixtures/schema/invalid",
-        "app/fixtures/schema/invalid/EXPECTED.json",
-        "app/fixtures/schema/valid"
-      ],
-      "gate": "QA0",
-      "kind": "files",
+      "check": "q8-card-sections",
+      "detail": "卡片 38/38，问题 0",
+      "evidence": [],
+      "gate": "QA8",
+      "kind": "func",
       "next": null,
       "owner": null,
       "required": true,
       "status": "PASS",
-      "title": "schema 正反夹具与期望错误清单在位"
+      "title": "卡结构：L1–L5 + 未验 + L5 演示/OPEN"
     },
     {
-      "check": "q0-schema-tests",
+      "check": "q8-cards-sync",
       "detail": null,
       "evidence": {
         "argv": [
           "python",
-          "-m",
-          "pytest",
-          "app/tests/test_schema_valid.py",
-          "app/tests/test_schema_negative.py",
-          "-q"
+          "scripts/production_cards.py",
+          "--check"
         ],
         "exit": 0,
-        "log": "app/results/logs/python_-m_pytest_app-tests-test_schema_valid.py_app-tests-test_schema_negative.py_-q.log",
+        "log": "app/results/logs/python_scripts-production_cards.py_--check.log",
         "summary": {
           "collected": null,
           "errors": null,
           "failed": null,
-          "passed": 113
+          "passed": null
         }
       },
-      "gate": "QA0",
+      "gate": "QA8",
       "kind": "cmd",
       "next": null,
       "owner": null,
       "required": true,
       "status": "PASS",
-      "title": "schema 正/反样例测试全绿"
-    },
-    {
-      "check": "q0-encoding",
-      "detail": "坏件 0",
-      "evidence": [],
-      "gate": "QA0",
-      "kind": "func",
-      "next": null,
-      "owner": null,
-      "required": true,
-      "status": "PASS",
-      "title": "app/ 文本文件 UTF-8 无 BOM + LF（仓库编码卫生口径）"
-    },
-    {
-      "check": "q0-no-machine-paths",
-      "detail": "命中 0",
-      "evidence": [],
-      "gate": "QA0",
-      "kind": "func",
-      "next": null,
-      "owner": null,
-      "required": true,
-      "status": "PASS",
-      "title": "契约/核心/控制面/测试/夹具无本机绝对路径硬编码"
-    },
-    {
-      "check": "q0-ux-v002-shell",
-      "detail": null,
-      "evidence": [
-        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/NfMobileApp.kt",
-        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/components/NfComponents.kt",
-        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/screens/TopLevelScreens.kt",
-        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/shell/ShellState.kt",
-        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/theme/Theme.kt",
-        "app/android/app/src/main/java/dev/ninfenz/mobile/ui/theme/Tokens.kt"
-      ],
-      "gate": "QA0",
-      "kind": "files",
-      "next": null,
-      "owner": null,
-      "required": true,
-      "status": "PASS",
-      "title": "v0.02 UX 外壳/设计 token/四目的地文件在位"
-    },
-    {
-      "check": "q0-ux-v002-i18n",
-      "detail": null,
-      "evidence": [
-        "app/android/app/src/main/res/values-en/strings.xml",
-        "app/android/app/src/main/res/values/strings.xml"
-      ],
-      "gate": "QA0",
-      "kind": "files",
-      "next": null,
-      "owner": null,
-      "required": true,
-      "status": "PASS",
-      "title": "v0.02 外壳 i18n 资源（zh/en）在位"
+      "title": "卡片由生成器复现一致"
     }
   ],
   "schema": "nf-app-gates/1",
@@ -485,6 +348,6 @@
     "open": 3,
     "p0": 0,
     "p1": 3,
-    "stop_condition": "QA0–QA6 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
+    "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
   }
 }

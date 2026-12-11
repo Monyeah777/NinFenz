@@ -1,0 +1,19 @@
+{
+  "schema": "nf-iade-wrong/1",
+  "id": "as_demo1",
+  "version": "1.0.0",
+  "kind": "report",
+  "title": "Demo",
+  "source_ids": [
+    "src-demo"
+  ],
+  "files": [
+    {
+      "path": "report.md",
+      "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "license": "author-owned",
+  "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "signature": "sig_demo"
+}

@@ -1,0 +1,1 @@
+{"accepts":{"assets":["report"],"pipelines":["content-assembly-pipeline","*"]},"constraints":["单卡不超过 120 字"],"emits":{"blocks":["section","list"]},"id":"mod-cards","kind":"section","schema":"nf-module/1","template":"### {{SLT-01}}\n\n{{SLT-02}}\n","title":"图文卡片","version":"1.0.0"}

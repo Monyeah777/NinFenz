@@ -1,0 +1,115 @@
+{
+  "schema": "nf-pack/1",
+  "id": "creator-pack",
+  "version": "1.2.0",
+  "kind": "base",
+  "title": "内容交付产线包",
+  "description": "同一份素材 → 长文 / 图文卡片 / 问答；protocol + pipeline + 三份 md-spec + 8 个装配模块 + 语气与素材样例。",
+  "items": [
+    {
+      "path": "assets/glossary.json",
+      "kind": "assets",
+      "sha256": "d340a806dd40f384dceb75c65b5282a89d18828d065a27e13ffdbafb29cd1ca9",
+      "size": 209
+    },
+    {
+      "path": "assets/tone.md",
+      "kind": "assets",
+      "sha256": "14a8b5e74ebaec7d5b263fb3756e78bc13f212a060f7b8b5d331bdc7f85b4e81",
+      "size": 154
+    },
+    {
+      "path": "docs/source-sample.md",
+      "kind": "docs",
+      "sha256": "5595edc537b3f2992adbc34f2a4497b175ab3deb34b316ffacb13c1f25d99136",
+      "size": 502
+    },
+    {
+      "path": "modules/mod-brief.json",
+      "kind": "module",
+      "sha256": "bbba1ee507f67462981f5a5a2749266de827fd95c036f75622ff9c34edae64cf",
+      "size": 344
+    },
+    {
+      "path": "modules/mod-cards.json",
+      "kind": "module",
+      "sha256": "2e2cc88d3ce617069fa1415b106b96b95c89003e2fafeb9f746a84f7cdaff312",
+      "size": 301
+    },
+    {
+      "path": "modules/mod-checklist.json",
+      "kind": "module",
+      "sha256": "630dd98a2d43b9f1e79673c59f2b0a930e6661da6ba841062bbe0a5b640ea556",
+      "size": 312
+    },
+    {
+      "path": "modules/mod-gate.json",
+      "kind": "module",
+      "sha256": "9a8aea23aea31e0a2514a36da41e465d2a9f86c6a22ec60652aa829da12ecdd9",
+      "size": 306
+    },
+    {
+      "path": "modules/mod-longform.json",
+      "kind": "module",
+      "sha256": "87a612b2032ef75daea8c0ffd9b687cc86c2ece6e67eadd938b8af6c1589e0e1",
+      "size": 338
+    },
+    {
+      "path": "modules/mod-qa.json",
+      "kind": "module",
+      "sha256": "0c3b36d854112f2d72f2a1d195358f6af77132968e6d83ff39791e0d4506b96f",
+      "size": 337
+    },
+    {
+      "path": "modules/mod-slice.json",
+      "kind": "module",
+      "sha256": "60ce795619636ade2589ca61d8cd8011f3533a8aeb2d7477d801212293c36d8d",
+      "size": 329
+    },
+    {
+      "path": "modules/mod-table.json",
+      "kind": "module",
+      "sha256": "904b82d5a8db93ea04636c41c6be325a93f12b9fdb765edf7901b453daa76f91",
+      "size": 337
+    },
+    {
+      "path": "pipeline/main.nfg.json",
+      "kind": "pipeline",
+      "sha256": "2f49018c0ee1a95b820ec5d275867bbe27c524ba9495870468bf1862f7f7c598",
+      "size": 1329
+    },
+    {
+      "path": "protocol/nf-protocol-pack.json",
+      "kind": "protocol",
+      "sha256": "902008dd929b7204809e57ba59ee9f487643425cd807914858ea864c293b6cc1",
+      "size": 1872
+    },
+    {
+      "path": "spec/cards.nfspec.json",
+      "kind": "md-spec",
+      "sha256": "2c5f0aa66411d8624f91522300f432f83fa0e415b1cd2b9b8b078377d72e00fe",
+      "size": 1686
+    },
+    {
+      "path": "spec/main.nfspec.json",
+      "kind": "md-spec",
+      "sha256": "8206ba11d4a6920a16edaa59df432100f202b7238e0c8551158a427a4588f93d",
+      "size": 2042
+    },
+    {
+      "path": "spec/qa.nfspec.json",
+      "kind": "md-spec",
+      "sha256": "7b1bfe2c0cc0edd19fec2187449b3044ca4fa9278ab0dcc255181d5ed347fc48",
+      "size": 1561
+    }
+  ],
+  "hashes": {
+    "tree": "2b5dc67800ce51de0ebaac072088e2da4425f2cbacc69a688c72a7206df36c94",
+    "count": 16
+  },
+  "requires": [],
+  "compat": {
+    "min_app_version": "0.1.0",
+    "schema_version": 1
+  }
+}

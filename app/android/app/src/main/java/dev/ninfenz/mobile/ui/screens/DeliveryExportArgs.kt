@@ -12,6 +12,7 @@ import java.io.File
 
 internal class DeliveryExportArgs(
     val project: Project,
+    val planJson: kotlinx.serialization.json.JsonObject?,
     val markdown: String?,
     val exportMarkdown: String?,
     val report: ValidateReport?,

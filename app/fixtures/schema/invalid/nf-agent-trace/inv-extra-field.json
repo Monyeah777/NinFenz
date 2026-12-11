@@ -1,0 +1,13 @@
+{
+  "schema": "nf-agent-trace/1",
+  "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "events": [
+    {
+      "step_id": "s1",
+      "tool": "draft-create",
+      "status": "ok",
+      "at": 1700000000000
+    }
+  ],
+  "debug": true
+}

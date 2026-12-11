@@ -258,6 +258,7 @@ internal class ImportUiState(
     var launchPreservePicker: (Array<String>) -> Unit = {}
     var launchCsvPicker: (Array<String>) -> Unit = {}
     var launchFilePicker: (Array<String>) -> Unit = {}
+    var launchCamera: () -> Unit = {}
     var launchMultiPicker: (Array<String>) -> Unit = {}
     var importStep: Int = 0
 

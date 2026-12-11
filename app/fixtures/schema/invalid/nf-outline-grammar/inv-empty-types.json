@@ -1,0 +1,18 @@
+{
+  "schema": "nf-outline-grammar/1",
+  "id": "ogm-report",
+  "version": "1.0.0",
+  "title": "报告语法",
+  "description": "开篇/正文/附录",
+  "chapter_types": [],
+  "order": [
+    "intro",
+    "body",
+    "appendix"
+  ],
+  "bounds": {
+    "min_chapters": 3,
+    "max_chapters": 12,
+    "min_coverage": 80
+  }
+}

@@ -47,7 +47,10 @@ pub fn verify_manifest(root: &Path, manifest: &Value) -> Result<ManifestVerify, 
         issues.push((
             "NF-PCK-002".into(),
             "$.hashes.tree".into(),
-            format!("tree 摘要不符：清单 {declared_tree}，实际 {}", computed.tree),
+            format!(
+                "tree 摘要不符：清单 {declared_tree}，实际 {}",
+                computed.tree
+            ),
         ));
     }
     let declared_count = manifest

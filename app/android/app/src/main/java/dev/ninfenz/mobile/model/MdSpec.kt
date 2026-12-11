@@ -2,12 +2,21 @@ package dev.ninfenz.mobile.model
 
 import dev.ninfenz.mobile.core.J
 import dev.ninfenz.mobile.core.ModelException
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-data class SpecSection(val id: String, val title: String, val order: Int, val required: Boolean, val slots: List<String>)
+data class SpecSection(
+    val id: String,
+    val title: String,
+    val order: Int,
+    val required: Boolean,
+    val slots: List<String>,
+    /** A11：该节标题的 markdown 层级；缺省用 spec.heading_level。 */
+    val level: Int? = null
+)
 data class SpecVisibleIf(val slot: String, val equals: String)
 data class SpecSlot(
     val id: String,
@@ -22,7 +31,11 @@ data class SpecSlot(
     val nonEmpty: Boolean = false,
     val startsWith: String? = null,
     val endsWith: String? = null,
-    val visibleIf: SpecVisibleIf? = null
+    val visibleIf: SpecVisibleIf? = null,
+    /** 以下字段原先 parse 读不到/ toJson 会丢；补齐用于约束可视化编辑的 round-trip。 */
+    val lang: String? = null,
+    val maxTokens: Int? = null,
+    val acceptanceIds: List<String> = emptyList()
 )
 
 data class MdSpec(
@@ -31,7 +44,12 @@ data class MdSpec(
     val version: String,
     val headingLevel: Int,
     val sections: List<SpecSection>,
-    val slots: List<SpecSlot>
+    val slots: List<SpecSlot>,
+    /** 顶层字段原先 parse 不读、toJson 不写，保存一次就会丢；这里原样保留。 */
+    val domain: String = "",
+    val constraints: List<JsonElement> = emptyList(),
+    val acceptance: List<JsonElement> = emptyList(),
+    val references: List<JsonElement> = emptyList()
 )
 
 object SpecModel {
@@ -50,7 +68,8 @@ object SpecModel {
                 title = J.string(s, "title", p),
                 order = J.int(s, "order", p),
                 required = J.bool(s, "required", p),
-                slots = J.optStringList(s, "slots")
+                slots = J.optStringList(s, "slots"),
+                level = J.optInt(s, "level")
             )
         }
         val slots = J.array(o, "slots", "").mapIndexed { i, el ->
@@ -70,6 +89,10 @@ object SpecModel {
                 nonEmpty = J.optArray(s, "constraints").mapNotNull { it as? JsonObject }.any { J.optString(it, "op") == "non_empty" },
                 startsWith = constraintString(s, "starts_with"),
                 endsWith = constraintString(s, "ends_with"),
+                lang = J.optString(s, "lang"),
+                maxTokens = J.optChild(s, "budget")?.let { J.optInt(it, "max_tokens") }
+                    ?: constraintInt(s, "max_tokens"),
+                acceptanceIds = J.optStringList(s, "acceptance"),
                 visibleIf = J.optChild(s, "visible_if")?.let { c ->
                     SpecVisibleIf(
                         slot = J.optString(c, "slot") ?: "",
@@ -84,7 +107,11 @@ object SpecModel {
             version = J.string(o, "version", ""),
             headingLevel = J.int(o, "heading_level", ""),
             sections = sections,
-            slots = slots
+            slots = slots,
+            domain = J.optString(o, "domain").orEmpty(),
+            constraints = J.optArray(o, "constraints"),
+            acceptance = J.optArray(o, "acceptance"),
+            references = J.optArray(o, "references")
         )
     }
 
@@ -133,6 +160,7 @@ object SpecModel {
         put("schema", SCHEMA)
         put("id", s.id)
         put("title", s.title)
+        put("domain", s.domain)
         put("version", s.version)
         put("heading_level", s.headingLevel)
         put("sections", buildJsonArray {
@@ -141,6 +169,7 @@ object SpecModel {
                 put("title", section.title)
                 put("order", section.order)
                 put("required", section.required)
+                section.level?.let { put("level", it) }
                 put("slots", buildJsonArray { for (slot in section.slots) add(kotlinx.serialization.json.JsonPrimitive(slot)) })
             })
         })
@@ -151,8 +180,40 @@ object SpecModel {
                 put("section", slot.section)
                 put("kind", slot.kind)
                 put("required", slot.required)
+                slot.lang?.takeIf { it.isNotBlank() }?.let { put("lang", it) }
+                // nf-md-spec/1 要求 slot 带 constraints/examples/acceptance/budget；
+                // 原先 toJson 漏写这些字段，保存一次就会丢掉约束（A8 修复）。
+                put("constraints", buildJsonArray {
+                    slot.minChars?.let { add(buildJsonObject { put("op", "min_chars"); put("value", it) }) }
+                    slot.maxChars?.let { add(buildJsonObject { put("op", "max_chars"); put("value", it) }) }
+                    slot.maxTokens?.let { add(buildJsonObject { put("op", "max_tokens"); put("value", it) }) }
+                    slot.pattern?.takeIf { it.isNotBlank() }?.let {
+                        add(buildJsonObject { put("op", "pattern"); put("value", it) })
+                    }
+                    if (slot.nonEmpty) add(buildJsonObject { put("op", "non_empty") })
+                    slot.startsWith?.takeIf { it.isNotBlank() }?.let {
+                        add(buildJsonObject { put("op", "starts_with"); put("value", it) })
+                    }
+                    slot.endsWith?.takeIf { it.isNotBlank() }?.let {
+                        add(buildJsonObject { put("op", "ends_with"); put("value", it) })
+                    }
+                })
+                put("examples", buildJsonArray {
+                    slot.examples.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) }
+                })
+                put("acceptance", buildJsonArray {
+                    slot.acceptanceIds.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) }
+                })
+                put("budget", buildJsonObject {
+                    // schema 要求 budget.max_chars 且 >=1；缺省 200 只是让旧 spec 能保存，不新增语义。
+                    put("max_chars", (slot.maxChars ?: 200).coerceAtLeast(1))
+                    slot.maxTokens?.takeIf { it > 0 }?.let { put("max_tokens", it) }
+                })
                 slot.visibleIf?.let { v -> put("visible_if", buildJsonObject { put("slot", v.slot); put("equals", v.equals) }) }
             })
         })
+        put("constraints", buildJsonArray { s.constraints.forEach { add(it) } })
+        put("acceptance", buildJsonArray { s.acceptance.forEach { add(it) } })
+        put("references", buildJsonArray { s.references.forEach { add(it) } })
     }
 }

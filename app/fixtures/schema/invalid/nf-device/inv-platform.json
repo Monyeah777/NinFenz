@@ -1,0 +1,6 @@
+{
+  "schema": "nf-device/1",
+  "device_id": "dev_a",
+  "platform": "linux",
+  "created_at": "2026-12-07T00:00:00Z"
+}

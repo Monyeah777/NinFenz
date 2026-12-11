@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-mod path_guard;
 mod pack_io;
+mod path_guard;
 
-pub use path_guard::*;
 pub use pack_io::*;
+pub use path_guard::*;

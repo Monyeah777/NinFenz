@@ -1,0 +1,11 @@
+{
+  "schema": "nf-iade-annotation/1",
+  "id": "a_demo1",
+  "document_id": "doc-demo",
+  "block_id": "b_demo1",
+  "kind": "evidence",
+  "text": "check",
+  "status": "candidate",
+  "created_at": "2026-12-07T00:00:00Z",
+  "author": "local"
+}

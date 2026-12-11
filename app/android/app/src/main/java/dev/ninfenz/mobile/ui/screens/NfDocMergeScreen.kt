@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -186,6 +187,17 @@ private fun NfDocMergeResultSection(
     Column(Modifier.padding(horizontal = NfSpacing.page, vertical = NfSpacing.s), verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
         Text(pluralStringResource(R.plurals.nfdoc_merge_result, merged.doc.blocks.size, merged.doc.blocks.size, merged.doc.sources.size))
         Text(stringResource(R.string.nfdoc_merge_conflicts, merged.conflicts.size), color = MaterialTheme.colorScheme.primary)
+        val continuity = remember(merged.doc) { NfDocMerger.continuity(merged.doc) }
+        if (continuity.isNotEmpty()) {
+            Text(
+                stringResource(R.string.nfdoc_continuity_title, continuity.size),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("nfdoc_continuity")
+            )
+            continuity.take(6).forEach { issue ->
+                Text(issue.message, style = NfType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         merged.conflicts.take(8).forEach { c ->
             NfDocConflictRow(c, merged, onResult, onSaved)
         }

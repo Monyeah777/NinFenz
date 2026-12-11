@@ -1,0 +1,10 @@
+{
+  "schema": "nf-quality-lite/1",
+  "issues": [],
+  "counts": {
+    "error": 0,
+    "warn": 0,
+    "info": 0
+  },
+  "blocking": true
+}

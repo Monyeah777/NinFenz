@@ -1,0 +1,107 @@
+name: app-native
+# 原生双端骨架：Windows C#/WinUI + macOS SwiftUI。当前只验证 CoreClient 与空壳可构建；
+# 功能面在 app/windows / app/macos 的后续阶段补齐。
+on:
+  push:
+    paths:
+      - 'app/windows/**'
+      - 'app/macos/**'
+      - 'app/core/**'
+      - 'app/version.properties'
+      - '.github/workflows/app-native.yml'
+  pull_request:
+    paths:
+      - 'app/windows/**'
+      - 'app/macos/**'
+      - 'app/core/**'
+      - 'app/version.properties'
+      - '.github/workflows/app-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: app-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: windows-native
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build core
+        run: cargo build --release --manifest-path app/core/Cargo.toml
+      - name: dotnet test CoreClient
+        run: dotnet test app/windows/tests/NFStudio.CoreClient.Tests/NFStudio.CoreClient.Tests.csproj -c Release --nologo
+      - name: dotnet CoreClient smoke
+        env:
+          NF_CORE_DLL: ${{ github.workspace }}/app/core/target/release/nf_app_core.dll
+        run: dotnet run --project app/windows/tests/CoreClientSmoke/CoreClientSmoke.csproj -c Release --nologo
+      - name: AI provider mock smoke
+        run: dotnet run --project app/windows/tests/NFStudio.AiSmoke/NFStudio.AiSmoke.csproj -c Release --nologo
+      - name: dotnet route/core smoke
+        run: dotnet run --project app/windows/tests/NFStudio.App.Core.Smoke/NFStudio.App.Core.Smoke.csproj -c Release --nologo
+      - uses: microsoft/setup-msbuild@v2
+      - name: msbuild WinUI shell
+        run: msbuild app/windows/src/NFStudio.App/NFStudio.App.csproj -p:Configuration=Release -p:Platform=x64 -restore -nologo -v:minimal
+      - name: package MSIX (unsigned)
+        run: python app/scripts/package_winui_msix.py --app-dir app/windows/src/NFStudio.App/bin/x64/Release/net8.0-windows10.0.19041.0 --out app/windows/build/NFStudio-0.4.0.msix --version 0.4.0.0 --core app/core/target/release/nf_app_core.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfstudio-windows-unsigned-msix
+          path: app/windows/build/*.msix
+          if-no-files-found: error
+
+  macos:
+    name: macos-native
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build core dylib
+        run: cargo build --release --manifest-path app/core/Cargo.toml
+      - name: swift test
+        run: swift test --package-path app/macos
+        env:
+          NF_CORE_DYLIB: ${{ github.workspace }}/app/core/target/release/libnf_app_core.dylib
+      - name: swift build app
+        run: swift build --package-path app/macos --product NFStudioApp
+      - name: package app (unsigned)
+        run: bash app/macos/package_app.sh app/core/target/release/libnf_app_core.dylib
+      - name: DMG launch smoke
+        run: |
+          set -e
+          DMG="$(ls -t app/macos/build/*.dmg | head -1)"
+          hdiutil attach "$DMG" -nobrowse -mountpoint /tmp/nf-dmg
+          APP="$(find /tmp/nf-dmg -maxdepth 1 -name '*.app' | head -1)"
+          open "$APP"
+          sleep 5
+          pgrep -f NFStudioApp
+          pkill -f NFStudioApp || true
+          hdiutil detach /tmp/nf-dmg
+          echo "DMG app process alive"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfstudio-macos-unsigned
+          path: app/macos/build/*.dmg
+          if-no-files-found: error
+      - name: SwiftUI process smoke
+        run: |
+          set -e
+          swift run --package-path app/macos NFStudioApp > /tmp/nf-app.log 2>&1 &
+          echo $! > /tmp/nf-app.pid
+          sleep 5
+          kill -0 "$(cat /tmp/nf-app.pid)"
+          kill "$(cat /tmp/nf-app.pid)" || true
+          echo "app process alive"

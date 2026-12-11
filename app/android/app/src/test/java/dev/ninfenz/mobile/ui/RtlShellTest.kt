@@ -28,7 +28,7 @@ class RtlShellTest {
     @Test
     fun rtlStillShowsDestinations() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val prefs = AppPrefs(context).apply { onboardingDone = true }
+        val prefs = AppPrefs(context).apply { onboardingDone = true; appMode = dev.ninfenz.mobile.data.AppMode.STUDIO }
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 NfTheme { NfMobileApp(prefs, ThemeMode.SYSTEM, {}) }

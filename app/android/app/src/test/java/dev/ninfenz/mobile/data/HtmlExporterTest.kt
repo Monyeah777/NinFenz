@@ -25,6 +25,25 @@ class HtmlExporterTest {
     }
 
     @Test
+    fun exportIsByteIdenticalAcrossRuns() {
+        val markdown = "# 标题\n\n正文 **粗** 与 `code`\n\n- 一\n- 二\n"
+        val a = Files.createTempDirectory("nf-html-det-a").toFile()
+        val b = Files.createTempDirectory("nf-html-det-b").toFile()
+        val first = HtmlExporter.export(markdown, "确定性", a, "x.html")
+        val second = HtmlExporter.export(markdown, "确定性", b, "x.html")
+        org.junit.Assert.assertEquals(
+            "同输入两次导出必须逐字节一致",
+            first.file.readBytes().toList(),
+            second.file.readBytes().toList()
+        )
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(first.file.readBytes()).joinToString("") { "%02x".format(it) }
+        val again = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(second.file.readBytes()).joinToString("") { "%02x".format(it) }
+        org.junit.Assert.assertEquals(digest, again)
+    }
+
+    @Test
     fun rendersPipeTable() {
         val dir = Files.createTempDirectory("nf-html-table").toFile()
         val created = HtmlExporter.export("| A | B |\n|---|---|\n| 1 | 2 |", "t", dir)

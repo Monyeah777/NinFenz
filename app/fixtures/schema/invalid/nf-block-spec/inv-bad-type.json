@@ -1,0 +1,16 @@
+{
+  "schema": "nf-block-spec/1",
+  "id": "blk-bad-type",
+  "version": "1.0.0",
+  "title": "案例卡",
+  "description": "案例块",
+  "type": "Bad Type",
+  "template": "### {{title}}\n\n{{body}}",
+  "exports": {
+    "md": "### {{title}}\n\n{{body}}"
+  },
+  "a11y": {
+    "role": "group",
+    "alt_template": "案例：{{title}}"
+  }
+}

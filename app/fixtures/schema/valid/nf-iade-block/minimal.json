@@ -1,0 +1,10 @@
+{
+  "schema": "nf-iade-block/1",
+  "id": "b_demo1",
+  "document_id": "doc-demo",
+  "ordinal": 0,
+  "kind": "heading",
+  "text": "Demo",
+  "anchor": "/0",
+  "content_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "nf-block/1",
+  "id": "b_01",
+  "type": "paragraph",
+  "text": "第一段正文，作为独立块的样例。",
+  "origin": { "kind": "human" }
+}

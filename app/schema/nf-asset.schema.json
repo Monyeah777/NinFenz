@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-asset.schema.json",
+  "title": "NF 素材（nf-asset/1）",
+  "description": "统一素材条目：文本/文件/图片/片段/引用。digest 必须匹配内容；素材只在本地索引，不上传。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "kind", "name", "digest", "size"],
+  "properties": {
+    "schema": { "const": "nf-asset/1" },
+    "id": { "type": "string", "pattern": "^a_[a-z0-9][a-z0-9-]{1,62}$" },
+    "kind": { "enum": ["text", "file", "image", "fragment", "quote"] },
+    "name": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "size": { "type": "integer", "minimum": 0 },
+    "mime": { "type": "string" },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["import", "paste", "share", "capture", "manual"] },
+        "ref": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    },
+    "license": { "type": "string" },
+    "created_at": { "type": "string" }
+  }
+}

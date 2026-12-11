@@ -9,6 +9,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -21,7 +23,11 @@ import dev.ninfenz.mobile.ui.components.NfTopAppBar
 import dev.ninfenz.mobile.ui.screens.InboxScreen
 import dev.ninfenz.mobile.ui.screens.LibraryHomeScreen
 import dev.ninfenz.mobile.ui.screens.PackBuilderScreen
+import dev.ninfenz.mobile.ui.screens.QuickScreen
+import dev.ninfenz.mobile.ui.screens.ReaderScreen
 import dev.ninfenz.mobile.ui.screens.OnboardingScreen
+import dev.ninfenz.mobile.data.QuickState
+import dev.ninfenz.mobile.data.ReaderState
 import dev.ninfenz.mobile.ui.theme.NfTheme
 import org.junit.Rule
 import org.junit.Test
@@ -51,6 +57,27 @@ class A11yComposeTest {
         compose.onNodeWithContentDescription("搜索").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         compose.onNodeWithContentDescription("设置").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         compose.onNodeWithText("导入内容").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+    }
+
+
+    @Test
+    fun quickGenerateMeetsTarget() {
+        compose.setContent { NfTheme { QuickScreen(QuickState.Idle, onRun = {}, onReset = {}, onBack = {}) } }
+        compose.onNode(hasText("生成") and hasClickAction()).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun readerFontControlsAreAccessible() {
+        compose.setContent {
+            NfTheme {
+                ReaderScreen(
+                    markdown = "# 标题", state = ReaderState("d_01"),
+                    onFontScale = {}, onBack = {}
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("缩小字号").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithContentDescription("放大字号").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
     }
 
     @Test

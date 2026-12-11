@@ -31,6 +31,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.core.CoreError
+import dev.ninfenz.mobile.core.Core
 import dev.ninfenz.mobile.core.CoreResponse
 import dev.ninfenz.mobile.core.J
 import dev.ninfenz.mobile.data.Capability
@@ -38,6 +39,7 @@ import dev.ninfenz.mobile.data.CapabilityRegistry
 import dev.ninfenz.mobile.data.FileAccess
 import dev.ninfenz.mobile.data.LibraryStore
 import dev.ninfenz.mobile.data.BackupRestoreService
+import dev.ninfenz.mobile.data.PackUpdateGuard
 import dev.ninfenz.mobile.data.BackupService
 import dev.ninfenz.mobile.data.PackEntry
 import dev.ninfenz.mobile.data.PackStore
@@ -76,6 +78,9 @@ internal class PackUpdateState(
     var error by mutableStateOf<CoreError?>(null)
     var decisions by mutableStateOf<Map<String, String>>(emptyMap())
     var resultText by mutableStateOf<String?>(null)
+
+    /** 更新后自检（pack-verify/tree/用户数据），逐条展示，失败可回滚。 */
+    var updateAudit by mutableStateOf<List<String>>(emptyList())
     var busy by mutableStateOf(false)
     var packs by mutableStateOf<List<PackEntry>>(emptyList())
     var matrixProjects by mutableStateOf<List<dev.ninfenz.mobile.data.ProjectEntry>>(emptyList())
@@ -183,6 +188,10 @@ internal class PackUpdateState(
                                 error = null
                                 resultText = null
                                 try {
+                                    updateAudit = emptyList()
+                                    val beforeData = withContext(Dispatchers.IO) {
+                                        dev.ninfenz.mobile.data.PackUpdateGuard.snapshotUserData(context.filesDir)
+                                    }
                                     preUpdateBackup = withContext(Dispatchers.IO) {
                                         BackupService.create(context.filesDir).file
                                     }
@@ -217,6 +226,36 @@ internal class PackUpdateState(
                                             ).error
                                         } else {
                                             installedUpdateTarget = installed
+                                            val check = withContext(Dispatchers.IO) {
+                                                PackUpdateGuard.checkInstalled(Core.bridge, installed, u.to.tree)
+                                            }
+                                            val afterData = withContext(Dispatchers.IO) {
+                                                PackUpdateGuard.snapshotUserData(context.filesDir)
+                                            }
+                                            val changed = PackUpdateGuard.changed(beforeData, afterData)
+                                            updateAudit = buildList {
+                                                add(context.getString(dev.ninfenz.mobile.R.string.packupdate_audit_verify, check.detail))
+                                                add(
+                                                    context.getString(
+                                                        dev.ninfenz.mobile.R.string.packupdate_audit_tree,
+                                                        if (check.treeMatches) context.getString(dev.ninfenz.mobile.R.string.packupdate_audit_ok)
+                                                        else context.getString(dev.ninfenz.mobile.R.string.packupdate_audit_bad)
+                                                    )
+                                                )
+                                                if (changed.isEmpty()) {
+                                                    add(context.getString(dev.ninfenz.mobile.R.string.packupdate_audit_userdata, afterData.size))
+                                                } else {
+                                                    add(context.getString(dev.ninfenz.mobile.R.string.packupdate_audit_userdata_changed, changed.take(5).joinToString(", ")))
+                                                }
+                                            }
+                                            if (!check.ok || changed.isNotEmpty()) {
+                                                error = CoreResponse.failure(
+                                                    "NF-PCK-005",
+                                                    context.getString(dev.ninfenz.mobile.R.string.packupdate_audit_failed),
+                                                    context.getString(dev.ninfenz.mobile.R.string.packupdate_install_fix),
+                                                    3
+                                                ).error
+                                            }
                                         }
                                     } else {
                                         error = response.error

@@ -1,0 +1,22 @@
+<Page
+    x:Class="NFStudio.App.Pages.BoardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" Padding="24">
+        <TextBlock Text="Board" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Name="SummaryText" />
+        <TextBox x:Name="InputBox" Header="输入文件夹" />
+        <TextBox x:Name="OutBox" Header="输出文件夹" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Queue job" Click="OnQueue" />
+            <Button Content="Pause" Click="OnPause" />
+            <Button Content="Resume" Click="OnResume" />
+            <Button Content="Retry" Click="OnRetry" />
+            <Button Content="Replay" Click="OnReplay" />
+        </StackPanel>
+        <ListView x:Name="JobList" Height="180" SelectionChanged="OnJobSelected" />
+        <TextBlock x:Name="EventsText" TextWrapping="Wrap" Height="100" />
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+        <TextBlock Text="本机 job 台账；不联网。" Foreground="Gray" />
+    </StackPanel>
+</Page>

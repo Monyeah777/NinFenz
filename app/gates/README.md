@@ -1,4 +1,4 @@
-# app/gates —— APP 门禁（QA0–QA6 + S0–S15 自审计）
+# app/gates —— APP 门禁（QA0–QA8 + S0–S15 自审计）
 
 > ⛔ 操作指令：本目录是 APP 侧**唯一机检入口**。判据登记在 `gates.json`（只增不减），自审计维度在 `dimensions.json`（S0–S15），运行证据落 `app/results/{GATES,SELF_AUDIT}.json` 与 `app/results/logs/`。改判据前先读 `app/docs/QA_PLAN.md` 与 `app/docs/DOD.md`。
 
@@ -17,7 +17,7 @@
 ## 复跑
 
 ```bash
-python app/gates/run_gates.py                  # 全量（QA0–QA6 + S0–S15），写 app/results/
+python app/gates/run_gates.py                  # 全量（QA0–QA8 + S0–S15），写 app/results/
 python app/gates/run_gates.py --only QA0 QA2   # 单门
 python app/gates/run_gates.py --json           # 机器面摘要（ok/p0/p1/gates/head）
 ```

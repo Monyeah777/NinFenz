@@ -12,7 +12,10 @@ import dev.ninfenz.mobile.ui.shell.TopDestination
 /** 顶层面（库/工作台/创作/交付/我的）路由，原 NfMobileApp.topLevelContent 内联 when。 */
 @Composable
 internal fun NfTopLevelContent(host: NfShellHost) {
-    when (host.shell.destination) {
+    // 模式隐藏了当前目的地（例如进程死亡恢复出 FLOW 但已是 QUICK）时回落库页，
+    // 避免渲染一个导航上已不可达的界面。
+    when (dev.ninfenz.mobile.ui.shell.ModePolicy.fallback(host.appMode, host.shell.destination)) {
+        TopDestination.QUICK -> NfQuickDetail(host, topLevel = true)
         TopDestination.LIBRARY -> NfLibraryDestination(host)
         TopDestination.FLOW -> NfFlowDestination(host)
         TopDestination.CREATE -> NfCreateDestination(host)
@@ -29,6 +32,8 @@ private fun NfLibraryDestination(host: NfShellHost) {
         errors = host.packs.errors + host.projectErrors,
         seedState = host.seedState,
         seeding = host.seeding,
+        seedNotice = host.seedNotice,
+        onSeedNoticeShown = { host.seedNotice = null },
         onSeed = host::runSeed,
         onImport = {
             host.quickPasteImport = false
@@ -38,6 +43,13 @@ private fun NfLibraryDestination(host: NfShellHost) {
             host.quickPasteImport = true
             host.open(Detail.Import)
         },
+        onQuickDraft = { host.open(Detail.Quick) },
+        onOpenRecent = { id ->
+            host.projects.firstOrNull { it.project.id == id }?.let { host.open(Detail.Project(id)) }
+                ?: host.open(Detail.Quick)
+        },
+        onTemplates = { host.open(Detail.Templates) },
+        onIntent = { host.runIntent(it) },
         onDailyText = { text ->
             ImportSeed.put(text)
             host.quickPasteImport = false
@@ -111,6 +123,10 @@ private fun NfMeDestination(host: NfShellHost) {
         nativeReady = host.nativeReady,
         abi = host.abi,
         onSettings = { host.open(Detail.Settings) },
-        onAbout = { host.showAbout = true }
+        onAbout = { host.showAbout = true },
+        onPro = { host.open(Detail.Pro) },
+        onExportCenter = { host.open(Detail.ExportCenter) },
+        onLibrary = { host.open(Detail.UnifiedLibrary) },
+        onPortable = { host.open(Detail.Portable) }
     )
 }

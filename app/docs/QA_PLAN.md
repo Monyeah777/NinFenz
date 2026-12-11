@@ -1,4 +1,4 @@
-# NF APP 质量与测试计划（QA0–QA6）
+# NF APP 质量与测试计划（QA0–QA8）
 
 > ⛔ 操作指令：本件是 APP 门禁口径（计划 §13）。所有结论必须由 `python app/gates/run_gates.py` 现场复跑产生；`app/gates/gates.json` 是登记表，`app/results/GATES.json` 是证据。未跑不写成 pass。
 > 状态：v1（2026-11-15）。
@@ -37,7 +37,7 @@ P1 盲区：图编辑器无障碍、分享/深链/FileProvider、备份/恢复�
 ## 4. 复跑
 
 ```bash
-python app/gates/run_gates.py            # 全量门禁（QA0–QA6 + S0–S15）
+python app/gates/run_gates.py            # 全量门禁（QA0–QA8 + S0–S15）
 python app/gates/run_gates.py --only QA2 # 单门
 python -m pytest app/tests -q            # 控制面/契约/安全/golden/E2E
 cd app/core && cargo test                # 核心单测

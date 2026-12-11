@@ -117,10 +117,12 @@
           "enum": [
             "protocol",
             "pipeline",
+            "module",
             "md-spec",
             "assets",
             "template",
             "overlay",
+            "recipe",
             "docs",
             "meta"
           ]

@@ -45,7 +45,10 @@ fn pack_diff_changes_and_impact() {
     let changes = &update["changes"];
     assert_eq!(changes["added"][0]["path"], "docs/new.md");
     assert_eq!(changes["removed"][0]["path"], "docs/old.md");
-    assert_eq!(changes["modified"][0]["path"], "protocol/demo-protocol.json");
+    assert_eq!(
+        changes["modified"][0]["path"],
+        "protocol/demo-protocol.json"
+    );
     assert_eq!(update["impact"]["breaking"], true);
     assert!(update["impact"]["overlay_keys"]
         .as_array()
@@ -98,9 +101,10 @@ fn pack_merge_applies_changes() {
     assert_eq!(result["result_tree"].as_str().unwrap().len(), 64);
     assert!(out.join("docs").join("new.md").is_file());
     assert!(!out.join("docs").join("old.md").exists());
-    let protocol: Value =
-        serde_json::from_slice(&std::fs::read(out.join("protocol").join("demo-protocol.json")).unwrap())
-            .unwrap();
+    let protocol: Value = serde_json::from_slice(
+        &std::fs::read(out.join("protocol").join("demo-protocol.json")).unwrap(),
+    )
+    .unwrap();
     assert!(protocol["clauses"][0]["text"]
         .as_str()
         .unwrap()
@@ -167,7 +171,13 @@ fn pack_merge_decisions_take_new() {
         .as_array()
         .unwrap()
         .iter()
-        .map(|i| i["path"].as_str().unwrap().trim_start_matches("$.conflicts.").to_string())
+        .map(|i| {
+            i["path"]
+                .as_str()
+                .unwrap()
+                .trim_start_matches("$.conflicts.")
+                .to_string()
+        })
         .collect();
     assert!(!ids.is_empty());
     let mut decisions = serde_json::Map::new();
@@ -207,7 +217,8 @@ fn pack_merge_apply_then_reverse_restores_base_tree() {
         }),
     );
     let base_tree = run_ok("pack-hash", &json!({"root": pstr(&r.base)}))["hashes"]["tree"].clone();
-    let applied_tree = run_ok("pack-hash", &json!({"root": pstr(&applied)}))["hashes"]["tree"].clone();
+    let applied_tree =
+        run_ok("pack-hash", &json!({"root": pstr(&applied)}))["hashes"]["tree"].clone();
     assert_ne!(applied_tree, base_tree, "apply 后 tree 必须变化");
     // 逆 update：from=v2, to=v1，changes 取交换
     let mut reverse = update.clone();
@@ -251,8 +262,12 @@ fn pack_merge_apply_then_reverse_restores_base_tree() {
             "out_dir": pstr(&rolled),
         }),
     );
-    let rolled_tree = run_ok("pack-hash", &json!({"root": pstr(&rolled)}))["hashes"]["tree"].clone();
-    assert_eq!(rolled_tree, base_tree, "apply→逆 apply 后 tree 必须回到 base tree");
+    let rolled_tree =
+        run_ok("pack-hash", &json!({"root": pstr(&rolled)}))["hashes"]["tree"].clone();
+    assert_eq!(
+        rolled_tree, base_tree,
+        "apply→逆 apply 后 tree 必须回到 base tree"
+    );
 }
 
 #[test]
@@ -290,9 +305,10 @@ fn overlay_apply_toggles_clauses() {
     assert_eq!(result["tree"].as_str().unwrap().len(), 64);
     assert_eq!(result["base"]["id"], "demo-pack");
     assert!(out.join("overlay").join("nf-overlay.json").is_file());
-    let protocol: Value =
-        serde_json::from_slice(&std::fs::read(out.join("protocol").join("demo-protocol.json")).unwrap())
-            .unwrap();
+    let protocol: Value = serde_json::from_slice(
+        &std::fs::read(out.join("protocol").join("demo-protocol.json")).unwrap(),
+    )
+    .unwrap();
     assert_eq!(protocol["clauses"][0]["enabled"], false);
     assert_eq!(protocol["clauses"][1]["enabled"], true);
     let hashed = run_ok("pack-hash", &json!({"root": pstr(&out)}));

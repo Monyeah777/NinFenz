@@ -1,0 +1,22 @@
+{
+  "schema": "nf-series/1",
+  "id": "s_01",
+  "title": "十篇教程",
+  "recipe_id": "tutorial",
+  "output_preset": "course",
+  "inputs": [
+    { "id": "i_01", "label": "第一讲", "values": { "SLT-01": "开场" } }
+  ],
+  "jobs": [
+    {
+      "id": "j_01",
+      "kind": "series_item",
+      "state": "queued",
+      "progress": 0,
+      "attempts": 0,
+      "input_ref": "i_01",
+      "artifacts": []
+    }
+  ],
+  "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

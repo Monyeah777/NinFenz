@@ -111,8 +111,11 @@ fn golden_gen_preserves_ops_subtree() {
         .join("golden-ops-guard");
     let _ = std::fs::remove_dir_all(&tmp);
     std::fs::create_dir_all(tmp.join("ops").join("canonical")).unwrap();
-    std::fs::write(tmp.join("ops").join("canonical").join("case.json"), b"{\"op\":\"x\"}\n")
-        .unwrap();
+    std::fs::write(
+        tmp.join("ops").join("canonical").join("case.json"),
+        b"{\"op\":\"x\"}\n",
+    )
+    .unwrap();
     let status = Command::new(bin())
         .args(["golden-gen", "--out", tmp.to_str().unwrap()])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -120,7 +123,10 @@ fn golden_gen_preserves_ops_subtree() {
         .expect("运行 golden-gen");
     assert!(status.success());
     assert!(
-        tmp.join("ops").join("canonical").join("case.json").is_file(),
+        tmp.join("ops")
+            .join("canonical")
+            .join("case.json")
+            .is_file(),
         "golden-gen 删除了 Python 侧 ops/ 子树"
     );
     assert_eq!(
@@ -138,11 +144,7 @@ fn golden_regeneration_matches_committed() {
         .join("golden-regen");
     let _ = std::fs::remove_dir_all(&tmp);
     let status = Command::new(bin())
-        .args([
-            "golden-gen",
-            "--out",
-            tmp.to_str().unwrap(),
-        ])
+        .args(["golden-gen", "--out", tmp.to_str().unwrap()])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .status()
         .expect("运行 golden-gen");

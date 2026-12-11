@@ -140,16 +140,19 @@ internal class LibraryHomeState(
     val context: android.content.Context,
     val clipboard: androidx.compose.ui.platform.ClipboardManager,
     val snackbarScope: kotlinx.coroutines.CoroutineScope,
-    var packs: List<PackEntry>,
-    var projects: List<ProjectEntry>,
-    var errors: List<String>,
-    var seedState: SeedResult?,
-    var seeding: Boolean,
-    var archived: List<File>,
-    var refreshing: Boolean,
+    initialPacks: List<PackEntry>,
+    initialProjects: List<ProjectEntry>,
+    initialErrors: List<String>,
+    initialSeedState: SeedResult?,
+    initialSeeding: Boolean,
+    initialArchived: List<File>,
+    initialRefreshing: Boolean,
     var onSeed: () -> Unit,
     var onImport: () -> Unit,
     var onQuickPaste: () -> Unit,
+    var onQuickDraft: () -> Unit = {},
+    var onOpenRecent: (String) -> Unit = {},
+    var onTemplates: () -> Unit = {},
     var onDailyText: (String) -> Unit,
     var onNewProject: () -> Unit,
     var onOpenPack: (PackEntry) -> Unit,
@@ -170,12 +173,33 @@ internal class LibraryHomeState(
     projectsExpandedState: androidx.compose.runtime.MutableState<Boolean>,
     groupModeState: androidx.compose.runtime.MutableState<String>,
     selectionModeState: androidx.compose.runtime.MutableState<Boolean>,
+    intentTextState: androidx.compose.runtime.MutableState<String> = androidx.compose.runtime.mutableStateOf(""),
 ) {
     val viewFilesDir = runCatching { context.filesDir }.orNullLogged("TopLevelScreens")
 
     val viewStore = viewFilesDir?.let { LibraryViewStore(it) }
 
     val savedView = viewStore?.load()
+
+    /**
+     * 可观察的库面数据：库页是 remember 出来的长生命周期对象，字段必须是 Compose State，
+     * 否则冷启动刷新完成后（或 seed 后）列表/徽标不会重组，表现为「明明有数据却显示 0 个项目」。
+     */
+    var packs: List<PackEntry> by mutableStateOf(initialPacks)
+    var projects: List<ProjectEntry> by mutableStateOf(initialProjects)
+    var errors: List<String> by mutableStateOf(initialErrors)
+    var seedState: SeedResult? by mutableStateOf(initialSeedState)
+    var seeding: Boolean by mutableStateOf(initialSeeding)
+    var archived: List<File> by mutableStateOf(initialArchived)
+    var refreshing: Boolean by mutableStateOf(initialRefreshing)
+
+    /** seed 完成事件 → 库面 Snackbar；由 NfShellHost 写入，展示后由本页回调清空。 */
+    var seedNotice: dev.ninfenz.mobile.ui.SeedNotice? by mutableStateOf(null)
+
+    var onSeedNoticeShown: () -> Unit = {}
+
+    /** C1 V2：首页「一句话开始」→ 本地意图路由（离线规则，见 IntentRouter）。 */
+    var onIntent: (String) -> Unit = {}
 
     var pendingDeleteArchive by mutableStateOf<File?>(null)
 
@@ -218,6 +242,8 @@ internal class LibraryHomeState(
     var recentIds by mutableStateOf(recentStore?.load() ?: emptyList())
 
     var dailyText by dailyTextState
+
+    var intentText by intentTextState
 
     var statusFilter by statusFilterState
 

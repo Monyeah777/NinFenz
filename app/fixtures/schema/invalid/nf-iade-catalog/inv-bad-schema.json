@@ -1,0 +1,12 @@
+{
+  "schema": "nf-iade-wrong/1",
+  "generated_at": "2026-12-07T00:00:00Z",
+  "assets": [
+    {
+      "id": "as_demo1",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "license": "author-owned",
+      "title": "Demo"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-agent-execute.schema.json",
+  "title": "NF Agent 只读执行结果（nf-agent-execute/1）",
+  "description": "只读执行器 agent-plan-execute 的结果：真实轨迹 + 执行计数 + 轨迹自检 + 拒绝/失败原因。执行器只跑白名单只读工具与 R0/R1 步骤，写操作一律 blocked 且不执行。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "verdict", "trace", "summary", "check", "issues"],
+  "properties": {
+    "schema": { "const": "nf-agent-execute/1" },
+    "verdict": { "enum": ["pass", "fail"] },
+    "trace": { "$ref": "#/$defs/trace" },
+    "summary": { "$ref": "#/$defs/summary" },
+    "check": {
+      "type": "object",
+      "required": ["schema", "verdict"],
+      "properties": {
+        "schema": { "const": "nf-agent-trace-check/1" },
+        "verdict": { "enum": ["pass", "fail"] }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/issue" }
+    }
+  },
+  "$defs": {
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "plan_digest", "events"],
+      "properties": {
+        "schema": { "const": "nf-agent-trace/1" },
+        "plan_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/event" }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "tool", "status", "at"],
+      "properties": {
+        "step_id": { "type": "string", "pattern": "^s[0-9]{1,3}$" },
+        "tool": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["ok", "failed", "skipped"] },
+        "at": { "type": "integer", "minimum": 0 },
+        "error": { "type": "string", "minLength": 1 }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "executed", "skipped", "blocked", "failed"],
+      "properties": {
+        "steps": { "type": "integer", "minimum": 0 },
+        "executed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "blocked": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^NF-[A-Z0-9]+-[0-9]{3}$" },
+        "message": { "type": "string", "minLength": 1 },
+        "step_id": { "type": "string", "pattern": "^s[0-9]{1,3}$" }
+      }
+    }
+  }
+}

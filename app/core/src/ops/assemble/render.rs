@@ -13,7 +13,9 @@ pub(crate) fn plan_report(plan: &Value, code: &str, path: &str, message: &str) -
 }
 
 pub(crate) fn check_plan(plan: &Value) -> Option<Value> {
-    let issues = schema_validate("nf-assembly-plan", plan);
+    // plan/1 与 plan/2 都要能装配：执行器产出的是 /2，写死 v1 会把整条链路掐断
+    //（auto 选件按 schema 字段分派，见 schema::validate_auto）。
+    let issues = crate::schema::validate_auto("nf-assembly-plan", plan);
     if !issues.is_empty() {
         let refid = plan
             .get("pipeline")
@@ -153,7 +155,11 @@ pub(crate) fn slot_by_id(spec: &Value) -> BTreeMap<String, Value> {
         .unwrap_or_default()
 }
 
-pub(crate) fn selected_slots(_spec: &Value, plan: &Value, stage: Option<&str>) -> Option<BTreeSet<String>> {
+pub(crate) fn selected_slots(
+    _spec: &Value,
+    plan: &Value,
+    stage: Option<&str>,
+) -> Option<BTreeSet<String>> {
     let stage = stage?;
     let mut allowed: BTreeSet<String> = BTreeSet::new();
     let mut any_declared = false;
@@ -183,11 +189,23 @@ pub(crate) fn selected_slots(_spec: &Value, plan: &Value, stage: Option<&str>) -
     }
 }
 
+/// A11：section 的标题层级；未声明时回落全局 `heading_level`。
+pub(crate) fn section_level(sec: &Value, fallback: usize) -> usize {
+    sec.get("level")
+        .and_then(|v| v.as_u64())
+        .map(|v| (v as usize).clamp(1, 6))
+        .unwrap_or(fallback.clamp(1, 6))
+}
+
 pub(crate) struct RenderedSection {
     pub(crate) heading: String,
+    pub(crate) level: usize,
     pub(crate) body: String,
     pub(crate) slots: Vec<Value>,
     pub(crate) missing: Vec<String>,
+    /// (slot_id, 在 body 中的字节起始偏移, 字节长度)。正文由各槽位渲染结果以空行连接，
+    /// 供 quick-assemble 回填「槽位在 markdown 里的位置」，Android 侧做精确图文插入。
+    pub(crate) part_spans: Vec<(String, usize, usize)>,
 }
 
 pub(crate) fn section_slot_ids(sec: &Value) -> Vec<String> {
@@ -202,10 +220,14 @@ pub(crate) fn section_slot_ids(sec: &Value) -> Vec<String> {
 }
 
 pub(crate) fn slot_visible(slot: &Value, inputs: &Map<String, Value>) -> bool {
-    let Some(cond) = slot.get("visible_if") else { return true };
+    let Some(cond) = slot.get("visible_if") else {
+        return true;
+    };
     let field = cond.get("slot").and_then(|v| v.as_str()).unwrap_or("");
     let equals = cond.get("equals").and_then(|v| v.as_str()).unwrap_or("");
-    if field.is_empty() { return true }
+    if field.is_empty() {
+        return true;
+    }
     inputs.get(field).and_then(|v| v.as_str()) == Some(equals)
 }
 
@@ -218,9 +240,12 @@ pub(crate) fn render_section(
 ) -> Result<RenderedSection, Value> {
     let sid = sec.get("id").and_then(|v| v.as_str()).unwrap_or("");
     let title = sec.get("title").and_then(|v| v.as_str()).unwrap_or("");
-    let heading = format!("{} {}", "#".repeat(heading_level), title);
+    // A11：节自带 level 时用它，否则回落 spec.heading_level（旧 pack 行为不变）。
+    let level = section_level(sec, heading_level);
+    let heading = format!("{} {}", "#".repeat(level), title);
     let mut parts: Vec<String> = Vec::new();
     let mut slots: Vec<Value> = Vec::new();
+    let mut part_spans: Vec<(String, usize, usize)> = Vec::new();
     let mut missing: Vec<String> = Vec::new();
     for slot_id in section_slot_ids(sec) {
         let slot = match slot_map.get(&slot_id) {
@@ -240,6 +265,12 @@ pub(crate) fn render_section(
                         "section": sid,
                         "chars": text.chars().count() as u64,
                     }));
+                    let offset = if parts.is_empty() {
+                        0
+                    } else {
+                        parts.iter().map(|p| p.len()).sum::<usize>() + 2 * parts.len()
+                    };
+                    part_spans.push((slot_id.clone(), offset, text.len()));
                     parts.push(text);
                 }
                 Err(msg) => {
@@ -271,9 +302,11 @@ pub(crate) fn render_section(
     }
     Ok(RenderedSection {
         heading,
+        level,
         body: parts.join("\n\n"),
         slots,
         missing,
+        part_spans,
     })
 }
 
@@ -316,7 +349,9 @@ pub(crate) fn section_span(base: &str, heading: &str, level: usize) -> Option<(u
     let heads = heading_lines(base);
     let start = heads
         .iter()
-        .find(|(idx, lvl)| *lvl == level && lines.get(*idx).map(|l| l.trim_end()) == Some(heading.trim_end()))
+        .find(|(idx, lvl)| {
+            *lvl == level && lines.get(*idx).map(|l| l.trim_end()) == Some(heading.trim_end())
+        })
         .map(|(idx, _)| *idx)?;
     let end = heads
         .iter()
@@ -326,11 +361,18 @@ pub(crate) fn section_span(base: &str, heading: &str, level: usize) -> Option<(u
     Some((start, end))
 }
 
-pub(crate) fn merged_slot_meta(spec: &Value, rendered: &BTreeMap<String, RenderedSection>) -> Vec<Value> {
+pub(crate) fn merged_slot_meta(
+    spec: &Value,
+    rendered: &BTreeMap<String, RenderedSection>,
+) -> Vec<Value> {
     let mut chars_by_id: BTreeMap<String, u64> = BTreeMap::new();
     for r in rendered.values() {
         for s in &r.slots {
-            let id = s.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let id = s
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
             let chars = s.get("chars").and_then(|v| v.as_u64()).unwrap_or(0);
             chars_by_id.insert(id, chars);
         }

@@ -65,7 +65,7 @@
 
 <h1>Put it to work</h1>
 <p class="lede sub">Three entry paths - pick the one that matches what you have. All of them point at commands and files that <strong>already exist</strong> in the repository: no server, no API key, no sign-up.</p>
-<p>Quality evidence: <strong>verify v2.35 · check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107</strong> via the single entry point <code>bash verify.sh</code> · machine-readable facts at <a href="../facts.json">/facts.json</a></p>
+<p>Quality evidence: <strong>verify v2.35 · check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107</strong> via the single entry point <code>bash verify.sh</code> · machine-readable facts at <a href="../../facts.json">/facts.json</a></p>
 
 <h2 id="client-ai">1. Client AI (read it off the web, zero install)</h2>
 <p>Give your AI client (ChatGPT / Claude / Gemini / any model that can read a link) the address of <code>/nf.txt</code>. If it cannot fetch links, paste the whole block below.</p>
@@ -80,15 +80,15 @@ If you cannot open links, do this instead:
 Then ask me one question: assemble a complete edition, fetch by ID, run the gates, or a protocol walkthrough?</pre>
 <table class="tbl-narrow">
 <tr><th>What you want</th><th>Fetch</th><th>What it is</th></tr>
-<tr><td>Loader</td><td><a href="../nf.txt">/nf.txt</a></td><td>three hard rules + branch table + fetch bases (best starting point)</td></tr>
-<tr><td>Everything, one file</td><td><a href="../llms-full.txt">/llms-full.txt</a></td><td>definition / facts / glossary / quickstart / FAQ / citation</td></tr>
-<tr><td>Machine-readable facts</td><td><a href="../facts.json">/facts.json</a></td><td>every claim carries its source and anchor</td></tr>
-<tr><td>Index</td><td><a href="../llms.txt">/llms.txt</a></td><td>what else is readable</td></tr>
+<tr><td>Loader</td><td><a href="../../nf.txt">/nf.txt</a></td><td>three hard rules + branch table + fetch bases (best starting point)</td></tr>
+<tr><td>Everything, one file</td><td><a href="../../llms-full.txt">/llms-full.txt</a></td><td>definition / facts / glossary / quickstart / FAQ / citation</td></tr>
+<tr><td>Machine-readable facts</td><td><a href="../../facts.json">/facts.json</a></td><td>every claim carries its source and anchor</td></tr>
+<tr><td>Index</td><td><a href="../../llms.txt">/llms.txt</a></td><td>what else is readable</td></tr>
 </table>
 <p class="src">These machine surfaces send <code>Access-Control-Allow-Origin: *</code>, so an AI client running inside a browser can fetch them cross-origin. The home pages also negotiate: with <code>Accept: text/markdown</code> they return the single full file.</p>
 
 <h2 id="agent">2. Agent (run the whole project locally)</h2>
-<p>For agents that can execute commands. The full sequence with expected outputs is in <a href="../agent.txt">/agent.txt</a>; the minimal one:</p>
+<p>For agents that can execute commands. The full sequence with expected outputs is in <a href="../../agent.txt">/agent.txt</a>; the minimal one:</p>
 <button class="copy" data-for="c2" data-label="Copy commands">Copy commands</button>
 <pre id="c2">git clone https://github.com/Monyeah777/NinFenz && cd NinFenz
 python scripts/nf.py doctor          # expect last line: 17/17 checks passed
@@ -133,7 +133,7 @@ curl -fsSL https://ninfenz.dev/run.sh | sh -s -- --full   # adds: all check1-44/
 
 <footer>
 <p><span class="badge">MIT</span><span class="badge">offline</span><span class="badge">zero third-party deps</span><span class="badge">model-agnostic</span></p>
-<p>Repository: <a href="https://github.com/Monyeah777/NinFenz">github.com/Monyeah777/NinFenz</a> · machine surfaces: <a href="../llms.txt">/llms.txt</a> · <a href="../llms-full.txt">/llms-full.txt</a> · <a href="../facts.json">/facts.json</a> · <a href="../nf.txt">/nf.txt</a> · <a href="../agent.txt">/agent.txt</a></p>
+<p>Repository: <a href="https://github.com/Monyeah777/NinFenz">github.com/Monyeah777/NinFenz</a> · machine surfaces: <a href="../../llms.txt">/llms.txt</a> · <a href="../../llms-full.txt">/llms-full.txt</a> · <a href="../../facts.json">/facts.json</a> · <a href="../../nf.txt">/nf.txt</a> · <a href="../../agent.txt">/agent.txt</a></p>
 </footer>
 </div>
 <script>

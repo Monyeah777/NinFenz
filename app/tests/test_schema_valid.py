@@ -38,7 +38,7 @@ def test_valid_fixture_passes_schema(stem: str, path: Path) -> None:
 
 def test_every_schema_has_valid_fixture() -> None:
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 50, stems  # 34 + 4 0.3.6 free-layer contracts
+    assert len(stems) == 104, stems  # + nf-module/nf-run-state/nf-edit/nf-pack-set-lock/nf-capability-grant + v1 生产线 9 个 + IADE sync
     for stem in stems:
         docs = list((VALID_DIR / stem).glob("*.json"))
         assert docs, f"{stem} 缺正样例"
@@ -54,3 +54,11 @@ def test_valid_fixtures_are_canonicalizable() -> None:
             canonical_bytes(doc)
         except CanonicalError as exc:  # pragma: no cover - 夹具错误时给出可读信息
             pytest.fail(f"{path} 不可 canonical: {exc}")
+
+
+def test_sync_bundle_accepts_nf_project_id() -> None:
+    """Android nf-project/1 的 id 形如 demo-project；同步 schema 必须兼容，不能只收 p_ 前缀。"""
+    doc = json.loads((VALID_DIR / "nf-sync-bundle" / "minimal.json").read_text(encoding="utf-8"))
+    doc["project_id"] = "demo-project"
+    errors = sorted(_validator("nf-sync-bundle").iter_errors(doc), key=lambda e: list(e.absolute_path))
+    assert errors == [], [e.message for e in errors]

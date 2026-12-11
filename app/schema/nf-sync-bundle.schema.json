@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-sync-bundle.schema.json",
+  "title": "NF 同步包（nf-sync-bundle/1）",
+  "description": "显式同步包清单：项目基线、对象 digest、墓碑；文件内容按内容寻址放在 objects/。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "bundle_id", "project_id", "base_digest", "created_at", "device_id", "objects"],
+  "properties": {
+    "schema": { "const": "nf-sync-bundle/1" },
+    "bundle_id": { "type": "string", "pattern": "^sb_[a-z0-9][a-z0-9-]{1,62}$" },
+    "project_id": { "type": "string", "pattern": "^(p_[a-z0-9][a-z0-9-]{1,62}|[a-z][a-z0-9-]{1,63})$" },
+    "base_digest": { "type": "string", "pattern": "^([0-9a-f]{64})?$" },
+    "created_at": { "type": "string", "minLength": 1 },
+    "device_id": { "type": "string", "pattern": "^dev_[a-z0-9][a-z0-9-]{0,62}$" },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "id", "digest"],
+        "properties": {
+          "kind": { "enum": ["project", "draft", "asset", "pack", "style", "settings"] },
+          "id": { "type": "string", "minLength": 1 },
+          "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "prev_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "deleted": { "type": "boolean" },
+          "version_vector": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "tombstones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "id", "deleted_at"],
+        "properties": {
+          "kind": { "enum": ["project", "draft", "asset", "pack", "style", "settings"] },
+          "id": { "type": "string", "minLength": 1 },
+          "deleted_at": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

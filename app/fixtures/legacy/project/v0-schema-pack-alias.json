@@ -1,0 +1,14 @@
+{
+  "schema": "nf-project/0",
+  "id": "legacy-pack-alias",
+  "title": "旧项目：pack 别名",
+  "refs": {
+    "pack": { "id": "demo-pack", "version": "1.0.0" },
+    "protocol": { "id": "demo-protocol", "version": "1.0.0", "digest": "3333333333333333333333333333333333333333333333333333333333333333" },
+    "graph": { "id": "demo-pipeline", "version": "1.0.0", "digest": "4444444444444444444444444444444444444444444444444444444444444444" },
+    "spec": { "id": "demo-spec", "version": "1.0.0", "digest": "5555555555555555555555555555555555555555555555555555555555555555" }
+  },
+  "status": "authoring",
+  "review": { "state": "pending" },
+  "history": []
+}

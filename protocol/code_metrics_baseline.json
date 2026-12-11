@@ -5,50 +5,60 @@
       "max_fn_cc": 0,
       "max_fn_lines": 0
     },
+    "desktop/src/core/_cq6_dims.py": {
+      "lines": 177,
+      "max_fn_cc": 9,
+      "max_fn_lines": 21
+    },
+    "desktop/src/core/_ops_checks.py": {
+      "lines": 368,
+      "max_fn_cc": 9,
+      "max_fn_lines": 16
+    },
     "desktop/src/core/absence_guard.py": {
       "lines": 60,
       "max_fn_cc": 8,
       "max_fn_lines": 19
     },
     "desktop/src/core/accessibility.py": {
-      "lines": 139,
-      "max_fn_cc": 41,
-      "max_fn_lines": 67
+      "lines": 186,
+      "max_fn_cc": 8,
+      "max_fn_lines": 16
     },
     "desktop/src/core/adr.py": {
-      "lines": 192,
-      "max_fn_cc": 27,
-      "max_fn_lines": 50
+      "lines": 267,
+      "max_fn_cc": 9,
+      "max_fn_lines": 21
     },
     "desktop/src/core/agent_adapter.py": {
-      "lines": 227,
-      "max_fn_cc": 20,
+      "lines": 270,
+      "max_fn_cc": 10,
       "max_fn_lines": 41
     },
     "desktop/src/core/agent_rules_adapter.py": {
-      "lines": 86,
-      "max_fn_cc": 11,
-      "max_fn_lines": 20
+      "lines": 94,
+      "max_fn_cc": 7,
+      "max_fn_lines": 13
     },
     "desktop/src/core/ai_evidence.py": {
-      "lines": 197,
-      "max_fn_cc": 18,
-      "max_fn_lines": 38
+      "lines": 218,
+      "max_fn_cc": 7,
+      "max_fn_lines": 22
     },
     "desktop/src/core/ai_governance.py": {
-      "lines": 132,
-      "max_fn_cc": 42,
-      "max_fn_lines": 69
+      "lines": 173,
+      "max_fn_cc": 7,
+      "max_fn_lines": 15
     },
     "desktop/src/core/aibom_export.py": {
-      "lines": 195,
-      "max_fn_cc": 32,
-      "max_fn_lines": 57
+      "lines": 241,
+      "max_fn_cc": 9,
+      "max_fn_lines": 51
     },
     "desktop/src/core/aigc_labeling.py": {
-      "lines": 161,
-      "max_fn_cc": 30,
-      "max_fn_lines": 56
+      "lines": 197,
+      "max_fn_cc": 10,
+      "max_fn_lines": 16
     },
     "desktop/src/core/allowlist_expiry.py": {
       "lines": 50,
@@ -56,19 +66,19 @@
       "max_fn_lines": 18
     },
     "desktop/src/core/anchor_align.py": {
-      "lines": 240,
-      "max_fn_cc": 15,
-      "max_fn_lines": 36
+      "lines": 301,
+      "max_fn_cc": 9,
+      "max_fn_lines": 24
     },
     "desktop/src/core/approval.py": {
-      "lines": 133,
-      "max_fn_cc": 11,
+      "lines": 143,
+      "max_fn_cc": 10,
       "max_fn_lines": 30
     },
     "desktop/src/core/artifact_manifest.py": {
-      "lines": 106,
-      "max_fn_cc": 17,
-      "max_fn_lines": 38
+      "lines": 129,
+      "max_fn_cc": 7,
+      "max_fn_lines": 20
     },
     "desktop/src/core/as_of.py": {
       "lines": 47,
@@ -76,54 +86,54 @@
       "max_fn_lines": 22
     },
     "desktop/src/core/assemble_build.py": {
-      "lines": 337,
-      "max_fn_cc": 22,
-      "max_fn_lines": 42
+      "lines": 372,
+      "max_fn_cc": 9,
+      "max_fn_lines": 35
     },
     "desktop/src/core/assemble_plan.py": {
-      "lines": 241,
-      "max_fn_cc": 18,
-      "max_fn_lines": 50
+      "lines": 282,
+      "max_fn_cc": 8,
+      "max_fn_lines": 34
     },
     "desktop/src/core/assembly_runtime.py": {
-      "lines": 201,
-      "max_fn_cc": 21,
-      "max_fn_lines": 83
+      "lines": 256,
+      "max_fn_cc": 8,
+      "max_fn_lines": 54
     },
     "desktop/src/core/assertions.py": {
-      "lines": 299,
-      "max_fn_cc": 26,
-      "max_fn_lines": 73
+      "lines": 398,
+      "max_fn_cc": 9,
+      "max_fn_lines": 33
     },
     "desktop/src/core/asset_contract.py": {
-      "lines": 1463,
-      "max_fn_cc": 28,
-      "max_fn_lines": 62
+      "lines": 140,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/asset_density.py": {
-      "lines": 413,
-      "max_fn_cc": 18,
-      "max_fn_lines": 77
+      "lines": 60,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/asset_ledger.py": {
-      "lines": 471,
-      "max_fn_cc": 28,
-      "max_fn_lines": 76
+      "lines": 66,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/asset_ledger_projection.py": {
-      "lines": 107,
-      "max_fn_cc": 10,
-      "max_fn_lines": 28
+      "lines": 114,
+      "max_fn_cc": 7,
+      "max_fn_lines": 21
     },
     "desktop/src/core/asset_line_baseline.py": {
-      "lines": 133,
-      "max_fn_cc": 14,
-      "max_fn_lines": 36
+      "lines": 150,
+      "max_fn_cc": 6,
+      "max_fn_lines": 18
     },
     "desktop/src/core/assurance.py": {
-      "lines": 217,
-      "max_fn_cc": 49,
-      "max_fn_lines": 69
+      "lines": 328,
+      "max_fn_cc": 9,
+      "max_fn_lines": 20
     },
     "desktop/src/core/ast_missing.py": {
       "lines": 38,
@@ -136,24 +146,24 @@
       "max_fn_lines": 43
     },
     "desktop/src/core/attachment.py": {
-      "lines": 136,
-      "max_fn_cc": 19,
-      "max_fn_lines": 48
+      "lines": 185,
+      "max_fn_cc": 9,
+      "max_fn_lines": 34
     },
     "desktop/src/core/attest.py": {
-      "lines": 401,
-      "max_fn_cc": 16,
-      "max_fn_lines": 53
+      "lines": 63,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/audit.py": {
-      "lines": 185,
-      "max_fn_cc": 13,
+      "lines": 198,
+      "max_fn_cc": 9,
       "max_fn_lines": 38
     },
     "desktop/src/core/audit_legacy.py": {
-      "lines": 66,
-      "max_fn_cc": 15,
-      "max_fn_lines": 29
+      "lines": 75,
+      "max_fn_cc": 10,
+      "max_fn_lines": 16
     },
     "desktop/src/core/audit_subject.py": {
       "lines": 51,
@@ -161,14 +171,14 @@
       "max_fn_lines": 31
     },
     "desktop/src/core/autofix.py": {
-      "lines": 95,
-      "max_fn_cc": 13,
-      "max_fn_lines": 21
+      "lines": 123,
+      "max_fn_cc": 6,
+      "max_fn_lines": 15
     },
     "desktop/src/core/bench.py": {
-      "lines": 161,
-      "max_fn_cc": 11,
-      "max_fn_lines": 30
+      "lines": 182,
+      "max_fn_cc": 7,
+      "max_fn_lines": 28
     },
     "desktop/src/core/boot_check.py": {
       "lines": 71,
@@ -181,9 +191,9 @@
       "max_fn_lines": 12
     },
     "desktop/src/core/build_isolation.py": {
-      "lines": 157,
-      "max_fn_cc": 14,
-      "max_fn_lines": 34
+      "lines": 179,
+      "max_fn_cc": 7,
+      "max_fn_lines": 18
     },
     "desktop/src/core/calibration.py": {
       "lines": 108,
@@ -196,9 +206,9 @@
       "max_fn_lines": 5
     },
     "desktop/src/core/capability_battery.py": {
-      "lines": 159,
-      "max_fn_cc": 18,
-      "max_fn_lines": 37
+      "lines": 181,
+      "max_fn_cc": 9,
+      "max_fn_lines": 19
     },
     "desktop/src/core/case_schema.py": {
       "lines": 23,
@@ -206,9 +216,9 @@
       "max_fn_lines": 7
     },
     "desktop/src/core/category_registry.py": {
-      "lines": 206,
-      "max_fn_cc": 13,
-      "max_fn_lines": 43
+      "lines": 241,
+      "max_fn_cc": 7,
+      "max_fn_lines": 18
     },
     "desktop/src/core/ccv3_adapter.py": {
       "lines": 174,
@@ -221,19 +231,19 @@
       "max_fn_lines": 33
     },
     "desktop/src/core/check_compile.py": {
-      "lines": 241,
-      "max_fn_cc": 39,
-      "max_fn_lines": 76
+      "lines": 310,
+      "max_fn_cc": 8,
+      "max_fn_lines": 32
     },
     "desktop/src/core/check_policy.py": {
-      "lines": 184,
-      "max_fn_cc": 33,
-      "max_fn_lines": 56
+      "lines": 253,
+      "max_fn_cc": 7,
+      "max_fn_lines": 19
     },
     "desktop/src/core/check_text_to_intent.py": {
-      "lines": 148,
-      "max_fn_cc": 10,
-      "max_fn_lines": 57
+      "lines": 167,
+      "max_fn_cc": 9,
+      "max_fn_lines": 36
     },
     "desktop/src/core/claim_labels.py": {
       "lines": 25,
@@ -246,9 +256,9 @@
       "max_fn_lines": 23
     },
     "desktop/src/core/closure.py": {
-      "lines": 128,
-      "max_fn_cc": 32,
-      "max_fn_lines": 54
+      "lines": 156,
+      "max_fn_cc": 7,
+      "max_fn_lines": 18
     },
     "desktop/src/core/closure_scan.py": {
       "lines": 76,
@@ -256,19 +266,19 @@
       "max_fn_lines": 30
     },
     "desktop/src/core/code_metrics.py": {
-      "lines": 147,
-      "max_fn_cc": 12,
-      "max_fn_lines": 33
+      "lines": 159,
+      "max_fn_cc": 6,
+      "max_fn_lines": 22
     },
     "desktop/src/core/cognition.py": {
-      "lines": 122,
-      "max_fn_cc": 21,
-      "max_fn_lines": 41
+      "lines": 158,
+      "max_fn_cc": 10,
+      "max_fn_lines": 21
     },
     "desktop/src/core/cognition_plan.py": {
-      "lines": 211,
-      "max_fn_cc": 18,
-      "max_fn_lines": 68
+      "lines": 248,
+      "max_fn_cc": 9,
+      "max_fn_lines": 32
     },
     "desktop/src/core/commit_title_guard.py": {
       "lines": 22,
@@ -276,24 +286,24 @@
       "max_fn_lines": 7
     },
     "desktop/src/core/community_inventory.py": {
-      "lines": 313,
-      "max_fn_cc": 11,
-      "max_fn_lines": 53
+      "lines": 335,
+      "max_fn_cc": 9,
+      "max_fn_lines": 29
     },
     "desktop/src/core/composer.py": {
-      "lines": 141,
+      "lines": 143,
       "max_fn_cc": 9,
       "max_fn_lines": 39
     },
     "desktop/src/core/concept_graph.py": {
-      "lines": 402,
-      "max_fn_cc": 35,
-      "max_fn_lines": 73
+      "lines": 66,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/conformance_decl.py": {
-      "lines": 140,
-      "max_fn_cc": 25,
-      "max_fn_lines": 43
+      "lines": 199,
+      "max_fn_cc": 8,
+      "max_fn_lines": 21
     },
     "desktop/src/core/conformance_report.py": {
       "lines": 396,
@@ -306,9 +316,9 @@
       "max_fn_lines": 11
     },
     "desktop/src/core/conformance_scan.py": {
-      "lines": 1159,
-      "max_fn_cc": 26,
-      "max_fn_lines": 97
+      "lines": 328,
+      "max_fn_cc": 7,
+      "max_fn_lines": 51
     },
     "desktop/src/core/content_face.py": {
       "lines": 68,
@@ -316,19 +326,19 @@
       "max_fn_lines": 12
     },
     "desktop/src/core/context_packer.py": {
-      "lines": 207,
-      "max_fn_cc": 19,
-      "max_fn_lines": 56
+      "lines": 252,
+      "max_fn_cc": 10,
+      "max_fn_lines": 22
     },
     "desktop/src/core/contract_history.py": {
-      "lines": 292,
-      "max_fn_cc": 13,
-      "max_fn_lines": 62
+      "lines": 323,
+      "max_fn_cc": 7,
+      "max_fn_lines": 41
     },
     "desktop/src/core/contract_lifecycle.py": {
-      "lines": 120,
-      "max_fn_cc": 19,
-      "max_fn_lines": 28
+      "lines": 149,
+      "max_fn_cc": 7,
+      "max_fn_lines": 20
     },
     "desktop/src/core/contract_pin.py": {
       "lines": 33,
@@ -336,34 +346,34 @@
       "max_fn_lines": 12
     },
     "desktop/src/core/contract_text.py": {
-      "lines": 120,
-      "max_fn_cc": 11,
-      "max_fn_lines": 37
+      "lines": 145,
+      "max_fn_cc": 8,
+      "max_fn_lines": 28
     },
     "desktop/src/core/coupling_metrics.py": {
-      "lines": 202,
-      "max_fn_cc": 15,
-      "max_fn_lines": 37
+      "lines": 245,
+      "max_fn_cc": 8,
+      "max_fn_lines": 23
     },
     "desktop/src/core/cq6_scorecard.py": {
-      "lines": 296,
-      "max_fn_cc": 49,
-      "max_fn_lines": 113
+      "lines": 246,
+      "max_fn_cc": 9,
+      "max_fn_lines": 28
     },
     "desktop/src/core/cq_scan.py": {
-      "lines": 417,
-      "max_fn_cc": 35,
-      "max_fn_lines": 48
+      "lines": 68,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/crosscheck.py": {
-      "lines": 257,
-      "max_fn_cc": 20,
-      "max_fn_lines": 70
+      "lines": 273,
+      "max_fn_cc": 9,
+      "max_fn_lines": 20
     },
     "desktop/src/core/daemon.py": {
-      "lines": 944,
-      "max_fn_cc": 16,
-      "max_fn_lines": 70
+      "lines": 399,
+      "max_fn_cc": 9,
+      "max_fn_lines": 44
     },
     "desktop/src/core/daemon_shell.py": {
       "lines": 58,
@@ -371,14 +381,14 @@
       "max_fn_lines": 0
     },
     "desktop/src/core/decision_layer.py": {
-      "lines": 472,
-      "max_fn_cc": 43,
-      "max_fn_lines": 86
+      "lines": 75,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/decisions.py": {
-      "lines": 523,
-      "max_fn_cc": 8,
-      "max_fn_lines": 21
+      "lines": 103,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/declined_ledger.py": {
       "lines": 25,
@@ -391,9 +401,9 @@
       "max_fn_lines": 11
     },
     "desktop/src/core/delivery.py": {
-      "lines": 198,
-      "max_fn_cc": 26,
-      "max_fn_lines": 63
+      "lines": 250,
+      "max_fn_cc": 9,
+      "max_fn_lines": 33
     },
     "desktop/src/core/dep_closure.py": {
       "lines": 41,
@@ -406,19 +416,19 @@
       "max_fn_lines": 9
     },
     "desktop/src/core/disk_cache.py": {
-      "lines": 443,
-      "max_fn_cc": 10,
-      "max_fn_lines": 37
+      "lines": 104,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/doc_family.py": {
-      "lines": 135,
-      "max_fn_cc": 12,
-      "max_fn_lines": 24
+      "lines": 167,
+      "max_fn_cc": 8,
+      "max_fn_lines": 17
     },
     "desktop/src/core/doc_hygiene.py": {
-      "lines": 337,
-      "max_fn_cc": 13,
-      "max_fn_lines": 42
+      "lines": 375,
+      "max_fn_cc": 8,
+      "max_fn_lines": 25
     },
     "desktop/src/core/doc_routing.py": {
       "lines": 27,
@@ -426,14 +436,14 @@
       "max_fn_lines": 12
     },
     "desktop/src/core/docs_claims.py": {
-      "lines": 149,
-      "max_fn_cc": 24,
-      "max_fn_lines": 61
+      "lines": 181,
+      "max_fn_cc": 8,
+      "max_fn_lines": 27
     },
     "desktop/src/core/domain_metrics.py": {
-      "lines": 481,
-      "max_fn_cc": 52,
-      "max_fn_lines": 78
+      "lines": 59,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/domain_neutral.py": {
       "lines": 57,
@@ -441,19 +451,19 @@
       "max_fn_lines": 25
     },
     "desktop/src/core/domain_pack.py": {
-      "lines": 2108,
-      "max_fn_cc": 63,
-      "max_fn_lines": 152
+      "lines": 127,
+      "max_fn_cc": 1,
+      "max_fn_lines": 8
     },
     "desktop/src/core/drill_fidelity.py": {
-      "lines": 531,
-      "max_fn_cc": 13,
-      "max_fn_lines": 46
+      "lines": 78,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/driver.py": {
-      "lines": 118,
-      "max_fn_cc": 40,
-      "max_fn_lines": 66
+      "lines": 163,
+      "max_fn_cc": 9,
+      "max_fn_lines": 22
     },
     "desktop/src/core/ed25519.py": {
       "lines": 169,
@@ -461,9 +471,9 @@
       "max_fn_lines": 16
     },
     "desktop/src/core/effect_rows.py": {
-      "lines": 121,
-      "max_fn_cc": 16,
-      "max_fn_lines": 32
+      "lines": 142,
+      "max_fn_cc": 7,
+      "max_fn_lines": 16
     },
     "desktop/src/core/endpoint.py": {
       "lines": 207,
@@ -491,34 +501,34 @@
       "max_fn_lines": 18
     },
     "desktop/src/core/eval_harness.py": {
-      "lines": 343,
-      "max_fn_cc": 36,
-      "max_fn_lines": 70
+      "lines": 396,
+      "max_fn_cc": 10,
+      "max_fn_lines": 49
     },
     "desktop/src/core/eval_validity.py": {
-      "lines": 162,
-      "max_fn_cc": 53,
-      "max_fn_lines": 76
+      "lines": 254,
+      "max_fn_cc": 7,
+      "max_fn_lines": 16
     },
     "desktop/src/core/evidence.py": {
-      "lines": 1891,
-      "max_fn_cc": 25,
-      "max_fn_lines": 161
+      "lines": 350,
+      "max_fn_cc": 6,
+      "max_fn_lines": 170
     },
     "desktop/src/core/execution_drill.py": {
-      "lines": 323,
-      "max_fn_cc": 15,
-      "max_fn_lines": 34
+      "lines": 384,
+      "max_fn_cc": 10,
+      "max_fn_lines": 30
     },
     "desktop/src/core/export_schema.py": {
-      "lines": 235,
-      "max_fn_cc": 26,
-      "max_fn_lines": 45
+      "lines": 279,
+      "max_fn_cc": 10,
+      "max_fn_lines": 20
     },
     "desktop/src/core/exporter.py": {
-      "lines": 138,
+      "lines": 143,
       "max_fn_cc": 5,
-      "max_fn_lines": 23
+      "max_fn_lines": 21
     },
     "desktop/src/core/face_coverage.py": {
       "lines": 22,
@@ -531,9 +541,9 @@
       "max_fn_lines": 8
     },
     "desktop/src/core/feature_lifecycle.py": {
-      "lines": 45,
-      "max_fn_cc": 12,
-      "max_fn_lines": 22
+      "lines": 56,
+      "max_fn_cc": 7,
+      "max_fn_lines": 16
     },
     "desktop/src/core/fence_health.py": {
       "lines": 54,
@@ -546,9 +556,9 @@
       "max_fn_lines": 15
     },
     "desktop/src/core/gap_review.py": {
-      "lines": 260,
-      "max_fn_cc": 17,
-      "max_fn_lines": 66
+      "lines": 343,
+      "max_fn_cc": 9,
+      "max_fn_lines": 34
     },
     "desktop/src/core/gate_cache.py": {
       "lines": 95,
@@ -556,9 +566,9 @@
       "max_fn_lines": 21
     },
     "desktop/src/core/gate_check.py": {
-      "lines": 91,
-      "max_fn_cc": 12,
-      "max_fn_lines": 24
+      "lines": 125,
+      "max_fn_cc": 8,
+      "max_fn_lines": 18
     },
     "desktop/src/core/gate_datalog.py": {
       "lines": 65,
@@ -566,29 +576,29 @@
       "max_fn_lines": 30
     },
     "desktop/src/core/gate_engine.py": {
-      "lines": 642,
-      "max_fn_cc": 20,
-      "max_fn_lines": 80
+      "lines": 103,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/gate_faces.py": {
-      "lines": 326,
-      "max_fn_cc": 19,
-      "max_fn_lines": 35
+      "lines": 371,
+      "max_fn_cc": 10,
+      "max_fn_lines": 28
     },
     "desktop/src/core/gate_graph.py": {
-      "lines": 89,
-      "max_fn_cc": 10,
+      "lines": 97,
+      "max_fn_cc": 8,
       "max_fn_lines": 22
     },
     "desktop/src/core/gate_inproc.py": {
-      "lines": 274,
-      "max_fn_cc": 12,
-      "max_fn_lines": 78
+      "lines": 289,
+      "max_fn_cc": 10,
+      "max_fn_lines": 58
     },
     "desktop/src/core/gate_labels.py": {
-      "lines": 257,
-      "max_fn_cc": 15,
-      "max_fn_lines": 35
+      "lines": 275,
+      "max_fn_cc": 9,
+      "max_fn_lines": 29
     },
     "desktop/src/core/gate_native.py": {
       "lines": 82,
@@ -596,19 +606,19 @@
       "max_fn_lines": 22
     },
     "desktop/src/core/gate_observe.py": {
-      "lines": 219,
-      "max_fn_cc": 11,
-      "max_fn_lines": 35
+      "lines": 266,
+      "max_fn_cc": 10,
+      "max_fn_lines": 29
     },
     "desktop/src/core/gate_router.py": {
-      "lines": 96,
-      "max_fn_cc": 16,
+      "lines": 108,
+      "max_fn_cc": 8,
       "max_fn_lines": 28
     },
     "desktop/src/core/gate_select.py": {
-      "lines": 182,
-      "max_fn_cc": 12,
-      "max_fn_lines": 34
+      "lines": 206,
+      "max_fn_cc": 7,
+      "max_fn_lines": 22
     },
     "desktop/src/core/gate_verdict.py": {
       "lines": 94,
@@ -616,19 +626,19 @@
       "max_fn_lines": 13
     },
     "desktop/src/core/generator.py": {
-      "lines": 233,
-      "max_fn_cc": 20,
-      "max_fn_lines": 79
-    },
-    "desktop/src/core/governance_adapters.py": {
-      "lines": 131,
-      "max_fn_cc": 23,
+      "lines": 259,
+      "max_fn_cc": 10,
       "max_fn_lines": 35
     },
+    "desktop/src/core/governance_adapters.py": {
+      "lines": 162,
+      "max_fn_cc": 8,
+      "max_fn_lines": 19
+    },
     "desktop/src/core/governance_report.py": {
-      "lines": 156,
-      "max_fn_cc": 16,
-      "max_fn_lines": 61
+      "lines": 223,
+      "max_fn_cc": 8,
+      "max_fn_lines": 28
     },
     "desktop/src/core/grain_units.py": {
       "lines": 22,
@@ -636,9 +646,9 @@
       "max_fn_lines": 11
     },
     "desktop/src/core/graph_health.py": {
-      "lines": 44,
-      "max_fn_cc": 9,
-      "max_fn_lines": 22
+      "lines": 55,
+      "max_fn_cc": 5,
+      "max_fn_lines": 11
     },
     "desktop/src/core/grounding.py": {
       "lines": 67,
@@ -646,14 +656,14 @@
       "max_fn_lines": 16
     },
     "desktop/src/core/grouped_report.py": {
-      "lines": 83,
-      "max_fn_cc": 10,
-      "max_fn_lines": 29
+      "lines": 89,
+      "max_fn_cc": 9,
+      "max_fn_lines": 16
     },
     "desktop/src/core/handover.py": {
-      "lines": 88,
-      "max_fn_cc": 11,
-      "max_fn_lines": 27
+      "lines": 103,
+      "max_fn_cc": 7,
+      "max_fn_lines": 19
     },
     "desktop/src/core/host_projection.py": {
       "lines": 34,
@@ -666,29 +676,29 @@
       "max_fn_lines": 28
     },
     "desktop/src/core/i18n_checks.py": {
-      "lines": 186,
-      "max_fn_cc": 53,
-      "max_fn_lines": 74
+      "lines": 277,
+      "max_fn_cc": 10,
+      "max_fn_lines": 22
     },
     "desktop/src/core/impact_check.py": {
-      "lines": 222,
-      "max_fn_cc": 12,
+      "lines": 241,
+      "max_fn_cc": 9,
       "max_fn_lines": 39
     },
     "desktop/src/core/import_adapter.py": {
-      "lines": 432,
-      "max_fn_cc": 20,
-      "max_fn_lines": 73
+      "lines": 61,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/import_graph.py": {
-      "lines": 228,
-      "max_fn_cc": 17,
-      "max_fn_lines": 29
+      "lines": 241,
+      "max_fn_cc": 7,
+      "max_fn_lines": 24
     },
     "desktop/src/core/independence.py": {
-      "lines": 244,
-      "max_fn_cc": 15,
-      "max_fn_lines": 46
+      "lines": 307,
+      "max_fn_cc": 9,
+      "max_fn_lines": 28
     },
     "desktop/src/core/ingest_common.py": {
       "lines": 227,
@@ -696,9 +706,9 @@
       "max_fn_lines": 19
     },
     "desktop/src/core/injection_budget.py": {
-      "lines": 50,
-      "max_fn_cc": 10,
-      "max_fn_lines": 26
+      "lines": 57,
+      "max_fn_cc": 8,
+      "max_fn_lines": 22
     },
     "desktop/src/core/injection_ledger.py": {
       "lines": 54,
@@ -706,19 +716,19 @@
       "max_fn_lines": 20
     },
     "desktop/src/core/instruction_evidence.py": {
-      "lines": 164,
-      "max_fn_cc": 24,
-      "max_fn_lines": 51
+      "lines": 220,
+      "max_fn_cc": 10,
+      "max_fn_lines": 28
     },
     "desktop/src/core/instruction_step_audit.py": {
-      "lines": 63,
-      "max_fn_cc": 12,
-      "max_fn_lines": 35
+      "lines": 71,
+      "max_fn_cc": 8,
+      "max_fn_lines": 23
     },
     "desktop/src/core/intake.py": {
-      "lines": 97,
-      "max_fn_cc": 27,
-      "max_fn_lines": 51
+      "lines": 130,
+      "max_fn_cc": 7,
+      "max_fn_lines": 17
     },
     "desktop/src/core/intake_quota.py": {
       "lines": 82,
@@ -726,14 +736,14 @@
       "max_fn_lines": 18
     },
     "desktop/src/core/intake_surface.py": {
-      "lines": 226,
-      "max_fn_cc": 14,
+      "lines": 261,
+      "max_fn_cc": 10,
       "max_fn_lines": 28
     },
     "desktop/src/core/integrations.py": {
-      "lines": 239,
-      "max_fn_cc": 57,
-      "max_fn_lines": 138
+      "lines": 298,
+      "max_fn_cc": 10,
+      "max_fn_lines": 29
     },
     "desktop/src/core/interop.py": {
       "lines": 172,
@@ -741,9 +751,9 @@
       "max_fn_lines": 33
     },
     "desktop/src/core/interop_export.py": {
-      "lines": 1106,
-      "max_fn_cc": 23,
-      "max_fn_lines": 96
+      "lines": 93,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/interp_diet.py": {
       "lines": 52,
@@ -756,9 +766,9 @@
       "max_fn_lines": 10
     },
     "desktop/src/core/io_types.py": {
-      "lines": 252,
-      "max_fn_cc": 27,
-      "max_fn_lines": 60
+      "lines": 293,
+      "max_fn_cc": 10,
+      "max_fn_lines": 22
     },
     "desktop/src/core/ir.py": {
       "lines": 172,
@@ -771,9 +781,9 @@
       "max_fn_lines": 20
     },
     "desktop/src/core/job_ledger.py": {
-      "lines": 171,
-      "max_fn_cc": 17,
-      "max_fn_lines": 35
+      "lines": 185,
+      "max_fn_cc": 9,
+      "max_fn_lines": 24
     },
     "desktop/src/core/json_doc.py": {
       "lines": 130,
@@ -781,9 +791,9 @@
       "max_fn_lines": 26
     },
     "desktop/src/core/json_schema.py": {
-      "lines": 381,
+      "lines": 387,
       "max_fn_cc": 10,
-      "max_fn_lines": 32
+      "max_fn_lines": 33
     },
     "desktop/src/core/judge_calibration.py": {
       "lines": 143,
@@ -791,44 +801,44 @@
       "max_fn_lines": 49
     },
     "desktop/src/core/judgement_coverage.py": {
-      "lines": 116,
-      "max_fn_cc": 11,
-      "max_fn_lines": 34
+      "lines": 121,
+      "max_fn_cc": 8,
+      "max_fn_lines": 32
     },
     "desktop/src/core/key_naming.py": {
-      "lines": 98,
-      "max_fn_cc": 13,
+      "lines": 112,
+      "max_fn_cc": 9,
       "max_fn_lines": 29
     },
     "desktop/src/core/key_transparency.py": {
-      "lines": 217,
-      "max_fn_cc": 19,
-      "max_fn_lines": 49
+      "lines": 257,
+      "max_fn_cc": 9,
+      "max_fn_lines": 26
     },
     "desktop/src/core/keywords.py": {
-      "lines": 168,
-      "max_fn_cc": 49,
-      "max_fn_lines": 82
+      "lines": 223,
+      "max_fn_cc": 9,
+      "max_fn_lines": 18
     },
     "desktop/src/core/knowledge.py": {
-      "lines": 502,
-      "max_fn_cc": 62,
-      "max_fn_lines": 104
+      "lines": 73,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/knowledge_sig.py": {
-      "lines": 124,
-      "max_fn_cc": 16,
-      "max_fn_lines": 41
+      "lines": 134,
+      "max_fn_cc": 8,
+      "max_fn_lines": 24
     },
     "desktop/src/core/label_carrier.py": {
-      "lines": 548,
-      "max_fn_cc": 17,
-      "max_fn_lines": 48
+      "lines": 78,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/label_ir.py": {
-      "lines": 183,
-      "max_fn_cc": 13,
-      "max_fn_lines": 35
+      "lines": 201,
+      "max_fn_cc": 9,
+      "max_fn_lines": 28
     },
     "desktop/src/core/label_sidecar.py": {
       "lines": 130,
@@ -836,19 +846,19 @@
       "max_fn_lines": 41
     },
     "desktop/src/core/label_watermark.py": {
-      "lines": 300,
-      "max_fn_cc": 16,
-      "max_fn_lines": 41
+      "lines": 333,
+      "max_fn_cc": 9,
+      "max_fn_lines": 31
     },
     "desktop/src/core/layer_model.py": {
-      "lines": 639,
-      "max_fn_cc": 22,
-      "max_fn_lines": 47
+      "lines": 99,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/layer_reports.py": {
-      "lines": 195,
-      "max_fn_cc": 17,
-      "max_fn_lines": 49
+      "lines": 222,
+      "max_fn_cc": 8,
+      "max_fn_lines": 42
     },
     "desktop/src/core/lazy_yaml.py": {
       "lines": 82,
@@ -856,23 +866,23 @@
       "max_fn_lines": 24
     },
     "desktop/src/core/legal.py": {
-      "lines": 224,
-      "max_fn_cc": 77,
-      "max_fn_lines": 101
+      "lines": 326,
+      "max_fn_cc": 10,
+      "max_fn_lines": 26
     },
     "desktop/src/core/library.py": {
-      "lines": 505,
-      "max_fn_cc": 48,
-      "max_fn_lines": 94
+      "lines": 73,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/library_entries.py": {
-      "lines": 104,
-      "max_fn_cc": 17,
-      "max_fn_lines": 37
+      "lines": 120,
+      "max_fn_cc": 7,
+      "max_fn_lines": 20
     },
     "desktop/src/core/license_gate.py": {
-      "lines": 146,
-      "max_fn_cc": 19,
+      "lines": 169,
+      "max_fn_cc": 7,
       "max_fn_lines": 36
     },
     "desktop/src/core/load_state.py": {
@@ -881,14 +891,14 @@
       "max_fn_lines": 17
     },
     "desktop/src/core/locales.py": {
-      "lines": 317,
-      "max_fn_cc": 53,
-      "max_fn_lines": 133
+      "lines": 397,
+      "max_fn_cc": 10,
+      "max_fn_lines": 30
     },
     "desktop/src/core/lsp.py": {
-      "lines": 712,
-      "max_fn_cc": 12,
-      "max_fn_lines": 36
+      "lines": 111,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/lsp_client.py": {
       "lines": 48,
@@ -896,29 +906,29 @@
       "max_fn_lines": 25
     },
     "desktop/src/core/lsp_doc.py": {
-      "lines": 318,
-      "max_fn_cc": 14,
-      "max_fn_lines": 45
+      "lines": 362,
+      "max_fn_cc": 9,
+      "max_fn_lines": 33
     },
     "desktop/src/core/lsp_framing.py": {
-      "lines": 80,
-      "max_fn_cc": 14,
-      "max_fn_lines": 32
+      "lines": 89,
+      "max_fn_cc": 9,
+      "max_fn_lines": 20
     },
     "desktop/src/core/lsp_params.py": {
-      "lines": 120,
-      "max_fn_cc": 12,
+      "lines": 125,
+      "max_fn_cc": 9,
       "max_fn_lines": 20
     },
     "desktop/src/core/machine_contract.py": {
-      "lines": 321,
-      "max_fn_cc": 16,
-      "max_fn_lines": 39
+      "lines": 375,
+      "max_fn_cc": 8,
+      "max_fn_lines": 36
     },
     "desktop/src/core/market_analyzer.py": {
-      "lines": 282,
-      "max_fn_cc": 29,
-      "max_fn_lines": 78
+      "lines": 351,
+      "max_fn_cc": 8,
+      "max_fn_lines": 32
     },
     "desktop/src/core/mcp_adapter.py": {
       "lines": 98,
@@ -926,24 +936,29 @@
       "max_fn_lines": 28
     },
     "desktop/src/core/mcp_ingress.py": {
-      "lines": 176,
-      "max_fn_cc": 19,
-      "max_fn_lines": 53
+      "lines": 191,
+      "max_fn_cc": 16,
+      "max_fn_lines": 36
     },
     "desktop/src/core/mcp_manifest.py": {
-      "lines": 233,
-      "max_fn_cc": 28,
-      "max_fn_lines": 45
+      "lines": 292,
+      "max_fn_cc": 8,
+      "max_fn_lines": 32
+    },
+    "desktop/src/core/mcp_ops.py": {
+      "lines": 492,
+      "max_fn_cc": 11,
+      "max_fn_lines": 39
     },
     "desktop/src/core/mcp_package.py": {
-      "lines": 101,
-      "max_fn_cc": 35,
-      "max_fn_lines": 68
+      "lines": 134,
+      "max_fn_cc": 10,
+      "max_fn_lines": 28
     },
     "desktop/src/core/mcp_runtime.py": {
-      "lines": 1871,
-      "max_fn_cc": 30,
-      "max_fn_lines": 69
+      "lines": 217,
+      "max_fn_cc": 8,
+      "max_fn_lines": 20
     },
     "desktop/src/core/md_blocks.py": {
       "lines": 36,
@@ -951,9 +966,9 @@
       "max_fn_lines": 17
     },
     "desktop/src/core/method_pack.py": {
-      "lines": 256,
-      "max_fn_cc": 35,
-      "max_fn_lines": 59
+      "lines": 318,
+      "max_fn_cc": 10,
+      "max_fn_lines": 21
     },
     "desktop/src/core/missing_sentinel.py": {
       "lines": 27,
@@ -961,9 +976,9 @@
       "max_fn_lines": 7
     },
     "desktop/src/core/modeling.py": {
-      "lines": 270,
-      "max_fn_cc": 28,
-      "max_fn_lines": 56
+      "lines": 385,
+      "max_fn_cc": 10,
+      "max_fn_lines": 21
     },
     "desktop/src/core/models.py": {
       "lines": 215,
@@ -971,8 +986,8 @@
       "max_fn_lines": 16
     },
     "desktop/src/core/module_lifecycle.py": {
-      "lines": 214,
-      "max_fn_cc": 15,
+      "lines": 225,
+      "max_fn_cc": 10,
       "max_fn_lines": 26
     },
     "desktop/src/core/module_signature.py": {
@@ -981,24 +996,24 @@
       "max_fn_lines": 24
     },
     "desktop/src/core/mvu_adapter.py": {
-      "lines": 330,
-      "max_fn_cc": 23,
-      "max_fn_lines": 59
+      "lines": 367,
+      "max_fn_cc": 10,
+      "max_fn_lines": 41
     },
     "desktop/src/core/nf_expr.py": {
-      "lines": 277,
-      "max_fn_cc": 13,
-      "max_fn_lines": 38
+      "lines": 291,
+      "max_fn_cc": 10,
+      "max_fn_lines": 23
     },
     "desktop/src/core/nf_language.py": {
-      "lines": 424,
-      "max_fn_cc": 17,
-      "max_fn_lines": 29
+      "lines": 76,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/nfal.py": {
-      "lines": 665,
-      "max_fn_cc": 14,
-      "max_fn_lines": 30
+      "lines": 100,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/nfal_cli.py": {
       "lines": 146,
@@ -1006,9 +1021,9 @@
       "max_fn_lines": 35
     },
     "desktop/src/core/nfal_rules.py": {
-      "lines": 328,
-      "max_fn_cc": 20,
-      "max_fn_lines": 65
+      "lines": 369,
+      "max_fn_cc": 9,
+      "max_fn_lines": 35
     },
     "desktop/src/core/numeric_grounding.py": {
       "lines": 26,
@@ -1021,14 +1036,14 @@
       "max_fn_lines": 0
     },
     "desktop/src/core/ops.py": {
-      "lines": 356,
-      "max_fn_cc": 73,
-      "max_fn_lines": 99
+      "lines": 212,
+      "max_fn_cc": 9,
+      "max_fn_lines": 20
     },
     "desktop/src/core/orchestration.py": {
-      "lines": 451,
-      "max_fn_cc": 16,
-      "max_fn_lines": 94
+      "lines": 70,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/orphan_scan.py": {
       "lines": 24,
@@ -1041,19 +1056,19 @@
       "max_fn_lines": 7
     },
     "desktop/src/core/output_forms.py": {
-      "lines": 1508,
-      "max_fn_cc": 29,
-      "max_fn_lines": 71
+      "lines": 391,
+      "max_fn_cc": 10,
+      "max_fn_lines": 31
     },
     "desktop/src/core/output_validation.py": {
-      "lines": 167,
-      "max_fn_cc": 15,
-      "max_fn_lines": 36
+      "lines": 203,
+      "max_fn_cc": 6,
+      "max_fn_lines": 20
     },
     "desktop/src/core/pack_combo.py": {
-      "lines": 1299,
-      "max_fn_cc": 63,
-      "max_fn_lines": 145
+      "lines": 123,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/package_index.py": {
       "lines": 113,
@@ -1061,9 +1076,9 @@
       "max_fn_lines": 17
     },
     "desktop/src/core/parser.py": {
-      "lines": 218,
-      "max_fn_cc": 35,
-      "max_fn_lines": 54
+      "lines": 278,
+      "max_fn_cc": 9,
+      "max_fn_lines": 18
     },
     "desktop/src/core/path_moved.py": {
       "lines": 48,
@@ -1081,29 +1096,29 @@
       "max_fn_lines": 34
     },
     "desktop/src/core/patterns.py": {
-      "lines": 193,
-      "max_fn_cc": 26,
-      "max_fn_lines": 54
+      "lines": 242,
+      "max_fn_cc": 7,
+      "max_fn_lines": 36
     },
     "desktop/src/core/payload_consumer.py": {
-      "lines": 44,
-      "max_fn_cc": 12,
-      "max_fn_lines": 28
+      "lines": 54,
+      "max_fn_cc": 9,
+      "max_fn_lines": 14
     },
     "desktop/src/core/payload_evidence.py": {
-      "lines": 75,
-      "max_fn_cc": 10,
-      "max_fn_lines": 25
+      "lines": 82,
+      "max_fn_cc": 6,
+      "max_fn_lines": 16
     },
     "desktop/src/core/payload_harvest.py": {
-      "lines": 268,
-      "max_fn_cc": 21,
-      "max_fn_lines": 41
+      "lines": 322,
+      "max_fn_cc": 10,
+      "max_fn_lines": 20
     },
     "desktop/src/core/payload_registry.py": {
-      "lines": 61,
-      "max_fn_cc": 11,
-      "max_fn_lines": 41
+      "lines": 77,
+      "max_fn_cc": 6,
+      "max_fn_lines": 26
     },
     "desktop/src/core/payload_typing.py": {
       "lines": 49,
@@ -1111,29 +1126,29 @@
       "max_fn_lines": 16
     },
     "desktop/src/core/perf_budget.py": {
-      "lines": 183,
-      "max_fn_cc": 21,
-      "max_fn_lines": 40
+      "lines": 224,
+      "max_fn_cc": 9,
+      "max_fn_lines": 22
     },
     "desktop/src/core/pipeline.py": {
-      "lines": 91,
-      "max_fn_cc": 9,
-      "max_fn_lines": 54
+      "lines": 105,
+      "max_fn_cc": 10,
+      "max_fn_lines": 58
     },
     "desktop/src/core/pipeline_loader.py": {
-      "lines": 247,
-      "max_fn_cc": 19,
-      "max_fn_lines": 50
+      "lines": 287,
+      "max_fn_cc": 10,
+      "max_fn_lines": 23
     },
     "desktop/src/core/pipeline_scaffold.py": {
-      "lines": 97,
-      "max_fn_cc": 25,
-      "max_fn_lines": 66
+      "lines": 113,
+      "max_fn_cc": 7,
+      "max_fn_lines": 29
     },
     "desktop/src/core/pipelinerun.py": {
-      "lines": 305,
-      "max_fn_cc": 52,
-      "max_fn_lines": 146
+      "lines": 399,
+      "max_fn_cc": 9,
+      "max_fn_lines": 40
     },
     "desktop/src/core/plan_token.py": {
       "lines": 33,
@@ -1146,19 +1161,19 @@
       "max_fn_lines": 11
     },
     "desktop/src/core/plugin_gate.py": {
-      "lines": 105,
-      "max_fn_cc": 17,
-      "max_fn_lines": 58
+      "lines": 114,
+      "max_fn_cc": 8,
+      "max_fn_lines": 36
     },
     "desktop/src/core/plugin_manifest.py": {
-      "lines": 218,
-      "max_fn_cc": 19,
-      "max_fn_lines": 34
+      "lines": 234,
+      "max_fn_cc": 10,
+      "max_fn_lines": 24
     },
     "desktop/src/core/policy_engine.py": {
-      "lines": 123,
-      "max_fn_cc": 18,
-      "max_fn_lines": 34
+      "lines": 166,
+      "max_fn_cc": 9,
+      "max_fn_lines": 19
     },
     "desktop/src/core/policy_snapshot.py": {
       "lines": 19,
@@ -1166,14 +1181,14 @@
       "max_fn_lines": 3
     },
     "desktop/src/core/posix_shell.py": {
-      "lines": 69,
-      "max_fn_cc": 12,
-      "max_fn_lines": 19
+      "lines": 84,
+      "max_fn_cc": 6,
+      "max_fn_lines": 10
     },
     "desktop/src/core/postmortem.py": {
-      "lines": 107,
-      "max_fn_cc": 24,
-      "max_fn_lines": 42
+      "lines": 152,
+      "max_fn_cc": 8,
+      "max_fn_lines": 18
     },
     "desktop/src/core/preset_manager.py": {
       "lines": 107,
@@ -1181,49 +1196,49 @@
       "max_fn_lines": 29
     },
     "desktop/src/core/privacy_scan.py": {
-      "lines": 80,
-      "max_fn_cc": 11,
+      "lines": 88,
+      "max_fn_cc": 9,
       "max_fn_lines": 32
     },
     "desktop/src/core/product.py": {
-      "lines": 178,
-      "max_fn_cc": 73,
-      "max_fn_lines": 105
+      "lines": 282,
+      "max_fn_cc": 8,
+      "max_fn_lines": 18
     },
     "desktop/src/core/production_metrics.py": {
-      "lines": 139,
-      "max_fn_cc": 13,
+      "lines": 145,
+      "max_fn_cc": 9,
       "max_fn_lines": 47
     },
     "desktop/src/core/prose_lint.py": {
-      "lines": 234,
-      "max_fn_cc": 19,
-      "max_fn_lines": 60
+      "lines": 311,
+      "max_fn_cc": 9,
+      "max_fn_lines": 21
     },
     "desktop/src/core/protocol_golden.py": {
-      "lines": 194,
-      "max_fn_cc": 12,
-      "max_fn_lines": 66
-    },
-    "desktop/src/core/protocol_projection.py": {
-      "lines": 91,
-      "max_fn_cc": 13,
+      "lines": 209,
+      "max_fn_cc": 9,
       "max_fn_lines": 39
     },
+    "desktop/src/core/protocol_projection.py": {
+      "lines": 95,
+      "max_fn_cc": 7,
+      "max_fn_lines": 23
+    },
     "desktop/src/core/protocol_wizard.py": {
-      "lines": 128,
-      "max_fn_cc": 20,
-      "max_fn_lines": 48
+      "lines": 180,
+      "max_fn_cc": 7,
+      "max_fn_lines": 36
     },
     "desktop/src/core/provenance_external.py": {
-      "lines": 123,
-      "max_fn_cc": 13,
+      "lines": 134,
+      "max_fn_cc": 9,
       "max_fn_lines": 29
     },
     "desktop/src/core/purity_scan.py": {
-      "lines": 588,
-      "max_fn_cc": 24,
-      "max_fn_lines": 96
+      "lines": 103,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/quality_baseline.py": {
       "lines": 65,
@@ -1241,9 +1256,9 @@
       "max_fn_lines": 24
     },
     "desktop/src/core/quant_metrics.py": {
-      "lines": 345,
-      "max_fn_cc": 18,
-      "max_fn_lines": 50
+      "lines": 390,
+      "max_fn_cc": 8,
+      "max_fn_lines": 57
     },
     "desktop/src/core/rating_gate.py": {
       "lines": 120,
@@ -1251,19 +1266,19 @@
       "max_fn_lines": 34
     },
     "desktop/src/core/receipts.py": {
-      "lines": 279,
-      "max_fn_cc": 13,
+      "lines": 305,
+      "max_fn_cc": 9,
       "max_fn_lines": 52
     },
     "desktop/src/core/redos_scan.py": {
-      "lines": 137,
-      "max_fn_cc": 12,
-      "max_fn_lines": 24
+      "lines": 143,
+      "max_fn_cc": 9,
+      "max_fn_lines": 23
     },
     "desktop/src/core/registry_cross.py": {
-      "lines": 89,
+      "lines": 98,
       "max_fn_cc": 8,
-      "max_fn_lines": 29
+      "max_fn_lines": 27
     },
     "desktop/src/core/registry_loader.py": {
       "lines": 284,
@@ -1276,29 +1291,29 @@
       "max_fn_lines": 31
     },
     "desktop/src/core/regression_score.py": {
-      "lines": 215,
-      "max_fn_cc": 19,
+      "lines": 231,
+      "max_fn_cc": 9,
       "max_fn_lines": 52
     },
     "desktop/src/core/release_gate.py": {
-      "lines": 284,
-      "max_fn_cc": 25,
-      "max_fn_lines": 78
+      "lines": 308,
+      "max_fn_cc": 7,
+      "max_fn_lines": 45
     },
     "desktop/src/core/repo_face.py": {
-      "lines": 142,
-      "max_fn_cc": 13,
-      "max_fn_lines": 33
+      "lines": 144,
+      "max_fn_cc": 6,
+      "max_fn_lines": 17
     },
     "desktop/src/core/repo_index.py": {
-      "lines": 538,
-      "max_fn_cc": 17,
-      "max_fn_lines": 39
+      "lines": 52,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/repo_stats.py": {
-      "lines": 292,
-      "max_fn_cc": 21,
-      "max_fn_lines": 83
+      "lines": 341,
+      "max_fn_cc": 7,
+      "max_fn_lines": 28
     },
     "desktop/src/core/repo_trust.py": {
       "lines": 152,
@@ -1306,9 +1321,14 @@
       "max_fn_lines": 21
     },
     "desktop/src/core/report_meta.py": {
-      "lines": 43,
-      "max_fn_cc": 11,
+      "lines": 51,
+      "max_fn_cc": 9,
       "max_fn_lines": 14
+    },
+    "desktop/src/core/report_module.py": {
+      "lines": 62,
+      "max_fn_cc": 3,
+      "max_fn_lines": 10
     },
     "desktop/src/core/requirement_coverage.py": {
       "lines": 45,
@@ -1321,14 +1341,14 @@
       "max_fn_lines": 10
     },
     "desktop/src/core/response_cache.py": {
-      "lines": 193,
+      "lines": 207,
       "max_fn_cc": 7,
       "max_fn_lines": 46
     },
     "desktop/src/core/retriever.py": {
-      "lines": 199,
-      "max_fn_cc": 15,
-      "max_fn_lines": 45
+      "lines": 200,
+      "max_fn_cc": 7,
+      "max_fn_lines": 33
     },
     "desktop/src/core/retry_semantics.py": {
       "lines": 35,
@@ -1336,24 +1356,24 @@
       "max_fn_lines": 4
     },
     "desktop/src/core/revocations.py": {
-      "lines": 384,
-      "max_fn_cc": 39,
-      "max_fn_lines": 140
+      "lines": 50,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/rfc.py": {
-      "lines": 107,
-      "max_fn_cc": 26,
-      "max_fn_lines": 56
+      "lines": 134,
+      "max_fn_cc": 9,
+      "max_fn_lines": 18
     },
     "desktop/src/core/role_model.py": {
-      "lines": 478,
-      "max_fn_cc": 17,
-      "max_fn_lines": 35
+      "lines": 87,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/round_drill.py": {
-      "lines": 54,
-      "max_fn_cc": 13,
-      "max_fn_lines": 27
+      "lines": 64,
+      "max_fn_cc": 6,
+      "max_fn_lines": 14
     },
     "desktop/src/core/round_header.py": {
       "lines": 75,
@@ -1371,9 +1391,9 @@
       "max_fn_lines": 15
     },
     "desktop/src/core/rust_engine.py": {
-      "lines": 381,
-      "max_fn_cc": 13,
-      "max_fn_lines": 45
+      "lines": 399,
+      "max_fn_cc": 10,
+      "max_fn_lines": 38
     },
     "desktop/src/core/rust_pyext.py": {
       "lines": 50,
@@ -1381,14 +1401,14 @@
       "max_fn_lines": 12
     },
     "desktop/src/core/sbom.py": {
-      "lines": 93,
-      "max_fn_cc": 15,
-      "max_fn_lines": 26
+      "lines": 102,
+      "max_fn_cc": 6,
+      "max_fn_lines": 17
     },
     "desktop/src/core/schema_lint.py": {
-      "lines": 464,
-      "max_fn_cc": 46,
-      "max_fn_lines": 103
+      "lines": 60,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/schema_pins.py": {
       "lines": 36,
@@ -1401,14 +1421,14 @@
       "max_fn_lines": 37
     },
     "desktop/src/core/self_scan.py": {
-      "lines": 250,
-      "max_fn_cc": 45,
-      "max_fn_lines": 104
+      "lines": 302,
+      "max_fn_cc": 8,
+      "max_fn_lines": 23
     },
     "desktop/src/core/semantic_conflict.py": {
-      "lines": 118,
-      "max_fn_cc": 16,
-      "max_fn_lines": 37
+      "lines": 148,
+      "max_fn_cc": 7,
+      "max_fn_lines": 20
     },
     "desktop/src/core/semantics.py": {
       "lines": 61,
@@ -1416,7 +1436,7 @@
       "max_fn_lines": 25
     },
     "desktop/src/core/session_watch.py": {
-      "lines": 143,
+      "lines": 147,
       "max_fn_cc": 4,
       "max_fn_lines": 26
     },
@@ -1426,9 +1446,9 @@
       "max_fn_lines": 36
     },
     "desktop/src/core/silent_skip.py": {
-      "lines": 102,
-      "max_fn_cc": 18,
-      "max_fn_lines": 41
+      "lines": 125,
+      "max_fn_cc": 8,
+      "max_fn_lines": 22
     },
     "desktop/src/core/since_tags.py": {
       "lines": 29,
@@ -1446,34 +1466,34 @@
       "max_fn_lines": 8
     },
     "desktop/src/core/spec_compiler.py": {
-      "lines": 231,
-      "max_fn_cc": 21,
-      "max_fn_lines": 59
+      "lines": 291,
+      "max_fn_cc": 8,
+      "max_fn_lines": 31
     },
     "desktop/src/core/st_quality.py": {
-      "lines": 111,
-      "max_fn_cc": 32,
-      "max_fn_lines": 54
+      "lines": 157,
+      "max_fn_cc": 10,
+      "max_fn_lines": 23
     },
     "desktop/src/core/st_validator.py": {
-      "lines": 153,
-      "max_fn_cc": 17,
-      "max_fn_lines": 35
+      "lines": 204,
+      "max_fn_cc": 8,
+      "max_fn_lines": 19
     },
     "desktop/src/core/stability.py": {
-      "lines": 164,
-      "max_fn_cc": 16,
+      "lines": 169,
+      "max_fn_cc": 8,
       "max_fn_lines": 41
     },
     "desktop/src/core/state_front.py": {
-      "lines": 150,
-      "max_fn_cc": 21,
-      "max_fn_lines": 48
+      "lines": 172,
+      "max_fn_cc": 8,
+      "max_fn_lines": 23
     },
     "desktop/src/core/steelman.py": {
-      "lines": 299,
-      "max_fn_cc": 20,
-      "max_fn_lines": 43
+      "lines": 328,
+      "max_fn_cc": 9,
+      "max_fn_lines": 38
     },
     "desktop/src/core/storage.py": {
       "lines": 335,
@@ -1491,49 +1511,49 @@
       "max_fn_lines": 11
     },
     "desktop/src/core/subcheck_cache.py": {
-      "lines": 347,
-      "max_fn_cc": 15,
-      "max_fn_lines": 63
+      "lines": 351,
+      "max_fn_cc": 8,
+      "max_fn_lines": 32
     },
     "desktop/src/core/telemetry_semconv.py": {
-      "lines": 185,
-      "max_fn_cc": 12,
-      "max_fn_lines": 39
+      "lines": 204,
+      "max_fn_cc": 6,
+      "max_fn_lines": 19
     },
     "desktop/src/core/terminal.py": {
-      "lines": 2422,
-      "max_fn_cc": 37,
-      "max_fn_lines": 89
+      "lines": 165,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/text_hygiene.py": {
-      "lines": 293,
-      "max_fn_cc": 26,
-      "max_fn_lines": 92
+      "lines": 366,
+      "max_fn_cc": 9,
+      "max_fn_lines": 27
     },
     "desktop/src/core/timestamp.py": {
-      "lines": 198,
-      "max_fn_cc": 16,
-      "max_fn_lines": 49
+      "lines": 225,
+      "max_fn_cc": 10,
+      "max_fn_lines": 39
     },
     "desktop/src/core/tool_face.py": {
-      "lines": 68,
-      "max_fn_cc": 12,
+      "lines": 74,
+      "max_fn_cc": 10,
       "max_fn_lines": 33
     },
     "desktop/src/core/trace_drill.py": {
-      "lines": 122,
-      "max_fn_cc": 19,
-      "max_fn_lines": 59
+      "lines": 141,
+      "max_fn_cc": 9,
+      "max_fn_lines": 37
     },
     "desktop/src/core/transparency_log.py": {
-      "lines": 128,
-      "max_fn_cc": 17,
-      "max_fn_lines": 43
+      "lines": 153,
+      "max_fn_cc": 9,
+      "max_fn_lines": 26
     },
     "desktop/src/core/trust_anchor.py": {
-      "lines": 161,
-      "max_fn_cc": 17,
-      "max_fn_lines": 45
+      "lines": 192,
+      "max_fn_cc": 9,
+      "max_fn_lines": 25
     },
     "desktop/src/core/trust_boundary.py": {
       "lines": 185,
@@ -1546,9 +1566,9 @@
       "max_fn_lines": 9
     },
     "desktop/src/core/validator.py": {
-      "lines": 83,
-      "max_fn_cc": 22,
-      "max_fn_lines": 51
+      "lines": 100,
+      "max_fn_cc": 8,
+      "max_fn_lines": 18
     },
     "desktop/src/core/value_replay.py": {
       "lines": 25,
@@ -1581,9 +1601,9 @@
       "max_fn_lines": 41
     },
     "desktop/src/core/watch.py": {
-      "lines": 348,
+      "lines": 358,
       "max_fn_cc": 13,
-      "max_fn_lines": 51
+      "max_fn_lines": 50
     },
     "desktop/src/core/web_pages.py": {
       "lines": 167,
@@ -1591,34 +1611,34 @@
       "max_fn_lines": 2
     },
     "desktop/src/core/wiki_compiler.py": {
-      "lines": 378,
-      "max_fn_cc": 27,
-      "max_fn_lines": 75
+      "lines": 62,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/workflow_hardening.py": {
-      "lines": 164,
-      "max_fn_cc": 11,
+      "lines": 173,
+      "max_fn_cc": 8,
       "max_fn_lines": 31
     },
     "desktop/src/core/workflow_policy.py": {
-      "lines": 123,
-      "max_fn_cc": 12,
-      "max_fn_lines": 37
+      "lines": 140,
+      "max_fn_cc": 7,
+      "max_fn_lines": 21
     },
     "desktop/src/core/workloop.py": {
-      "lines": 365,
-      "max_fn_cc": 17,
-      "max_fn_lines": 88
+      "lines": 399,
+      "max_fn_cc": 7,
+      "max_fn_lines": 45
     },
     "desktop/src/core/world_model.py": {
-      "lines": 786,
-      "max_fn_cc": 28,
-      "max_fn_lines": 73
+      "lines": 65,
+      "max_fn_cc": 0,
+      "max_fn_lines": 0
     },
     "desktop/src/core/world_slots.py": {
-      "lines": 85,
-      "max_fn_cc": 16,
-      "max_fn_lines": 32
+      "lines": 98,
+      "max_fn_cc": 9,
+      "max_fn_lines": 18
     },
     "desktop/src/core/yaml_recheck.py": {
       "lines": 26,
@@ -1626,7 +1646,7 @@
       "max_fn_lines": 14
     },
     "scripts/abi_call_vectors.py": {
-      "lines": 259,
+      "lines": 262,
       "max_fn_cc": 5,
       "max_fn_lines": 40
     },
@@ -1771,9 +1791,9 @@
       "max_fn_lines": 34
     },
     "scripts/evidence_vectors.py": {
-      "lines": 436,
+      "lines": 454,
       "max_fn_cc": 9,
-      "max_fn_lines": 79
+      "max_fn_lines": 88
     },
     "scripts/fde_sample_run.py": {
       "lines": 328,
@@ -1786,7 +1806,7 @@
       "max_fn_lines": 24
     },
     "scripts/gate.py": {
-      "lines": 272,
+      "lines": 278,
       "max_fn_cc": 16,
       "max_fn_lines": 59
     },
@@ -1825,6 +1845,11 @@
       "max_fn_cc": 18,
       "max_fn_lines": 55
     },
+    "scripts/issue_license.py": {
+      "lines": 347,
+      "max_fn_cc": 10,
+      "max_fn_lines": 35
+    },
     "scripts/jcs.py": {
       "lines": 209,
       "max_fn_cc": 15,
@@ -1856,7 +1881,7 @@
       "max_fn_lines": 26
     },
     "scripts/nf.py": {
-      "lines": 10157,
+      "lines": 10275,
       "max_fn_cc": 132,
       "max_fn_lines": 443
     },
@@ -1864,6 +1889,11 @@
       "lines": 187,
       "max_fn_cc": 11,
       "max_fn_lines": 42
+    },
+    "scripts/nf_tools.py": {
+      "lines": 245,
+      "max_fn_cc": 11,
+      "max_fn_lines": 35
     },
     "scripts/nf_verify.py": {
       "lines": 887,
@@ -2006,9 +2036,9 @@
       "max_fn_lines": 47
     },
     "scripts/trust_verify.py": {
-      "lines": 435,
+      "lines": 471,
       "max_fn_cc": 78,
-      "max_fn_lines": 299
+      "max_fn_lines": 335
     },
     "scripts/verifier_status.py": {
       "lines": 98,

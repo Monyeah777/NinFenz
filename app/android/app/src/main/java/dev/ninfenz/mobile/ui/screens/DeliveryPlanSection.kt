@@ -24,7 +24,16 @@ internal fun DeliveryPlanSection(
     busy: Boolean,
     constraintConflicts: List<List<dev.ninfenz.mobile.model.ConstraintMUS.Rule>>,
     onBrowsePlan: () -> Unit,
-    onCompile: () -> Unit
+    onCompile: () -> Unit,
+    recall: dev.ninfenz.mobile.model.ModuleRecall? = null,
+    selectedStep: String? = null,
+    onSelectStep: (String) -> Unit = {},
+    onPickCandidate: (dev.ninfenz.mobile.model.ModuleCandidate) -> Unit = {},
+    pendingReplace: dev.ninfenz.mobile.model.PendingReplace? = null,
+    lockDigest: String? = null,
+    recallError: dev.ninfenz.mobile.core.CoreError? = null,
+    onDecideConflict: (Boolean) -> Unit = {},
+    onDismissConflict: () -> Unit = {}
 ) {
     NfSectionHeader(
         stringResource(dev.ninfenz.mobile.R.string.delivery_plan),
@@ -44,6 +53,32 @@ internal fun DeliveryPlanSection(
             stringResource(dev.ninfenz.mobile.R.string.delivery_plan_summary, p.steps.size, p.slots.size),
             style = NfType.meta,
             modifier = Modifier.padding(horizontal = NfSpacing.page)
+        )
+        DeliveryStepCardsSection(plan = p, onSelectStep = onSelectStep, selectedStep = selectedStep)
+    }
+    recall?.let { r ->
+        ModuleCandidatePanel(recall = r, onPick = onPickCandidate)
+    }
+    recallError?.let { err ->
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.plan_recall_failed, err.message),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(horizontal = NfSpacing.page)
+        )
+    }
+    lockDigest?.let { digest ->
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.plan_lock_line, digest),
+            style = NfType.meta,
+            modifier = Modifier.padding(horizontal = NfSpacing.page)
+        )
+    }
+    pendingReplace?.let { pending ->
+        ReplaceConflictDialog(
+            pending = pending,
+            onDecide = onDecideConflict,
+            onDismiss = onDismissConflict
         )
     }
     if (constraintConflicts.isNotEmpty()) {

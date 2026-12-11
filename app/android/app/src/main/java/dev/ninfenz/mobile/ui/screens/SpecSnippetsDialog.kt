@@ -5,9 +5,11 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +25,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -82,6 +87,7 @@ import dev.ninfenz.mobile.model.GraphModel
 import dev.ninfenz.mobile.model.GraphNode
 import dev.ninfenz.mobile.model.PipelineGraph
 import dev.ninfenz.mobile.model.Project
+import dev.ninfenz.mobile.model.SpecEdit
 import dev.ninfenz.mobile.model.SpecModel
 import dev.ninfenz.mobile.model.SpecSection
 import dev.ninfenz.mobile.model.SpecSlot
@@ -114,22 +120,63 @@ import kotlinx.serialization.json.put
 
 @Composable
 internal fun SpecSectionsEditor(spec: MdSpec, onApply: (MdSpec) -> Unit) {
-    for (section in spec.sections) {
+    val ordered = spec.sections.sortedBy { it.order }
+    ordered.forEachIndexed { index, section ->
         NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {
             Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
-                Text(section.id + " · order=" + section.order, style = NfType.meta)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        section.id + " · order=" + section.order,
+                        style = NfType.meta,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Checkbox(
+                        checked = section.required,
+                        onCheckedChange = { onApply(SpecEdit.setSectionRequired(spec, section.id, it)) },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("spec_section_required_" + section.id)
+                    )
+                    Text(
+                        stringResource(dev.ninfenz.mobile.R.string.author_required_label),
+                        style = NfType.meta
+                    )
+                }
                 FormTextField(
                     label = stringResource(dev.ninfenz.mobile.R.string.author_section_title),
                     value = section.title,
-                    onValueChange = { newTitle ->
-                        onApply(spec.copy(sections = spec.sections.map { if (it.id == section.id) it.copy(title = newTitle) else it }))
-                    }
+                    onValueChange = { newTitle -> onApply(SpecEdit.setSectionTitle(spec, section.id, newTitle)) }
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                    TextButton(
+                        enabled = index > 0,
+                        onClick = { onApply(SpecEdit.moveSection(spec, section.id, -1)) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("spec_section_up_" + section.id)
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.author_section_up)) }
+                    TextButton(
+                        enabled = index < ordered.lastIndex,
+                        onClick = { onApply(SpecEdit.moveSection(spec, section.id, 1)) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("spec_section_down_" + section.id)
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.author_section_down)) }
+                    TextButton(
+                        enabled = section.slots.isEmpty(),
+                        onClick = { SpecEdit.removeSection(spec, section.id)?.let(onApply) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("spec_section_delete_" + section.id)
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.author_section_delete)) }
+                    TextButton(
+                        onClick = { SpecEdit.addSlot(spec, section.id)?.let(onApply) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("spec_section_add_slot_" + section.id)
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.author_section_add_slot)) }
+                }
                 Text(
                     stringResource(
                         dev.ninfenz.mobile.R.string.author_order,
                         section.order,
-                        if (section.required) stringResource(dev.ninfenz.mobile.R.string.author_required_label) else stringResource(dev.ninfenz.mobile.R.string.author_optional_label),
+                        if (section.required) {
+                            stringResource(dev.ninfenz.mobile.R.string.author_required_label)
+                        } else {
+                            stringResource(dev.ninfenz.mobile.R.string.author_optional_label)
+                        },
                         section.slots.joinToString(",")
                     ),
                     style = NfType.meta,
@@ -138,6 +185,13 @@ internal fun SpecSectionsEditor(spec: MdSpec, onApply: (MdSpec) -> Unit) {
             }
         }
     }
+    TextButton(
+        onClick = { onApply(SpecEdit.addSection(spec)) },
+        modifier = Modifier
+            .padding(horizontal = NfSpacing.page)
+            .heightIn(min = 48.dp)
+            .testTag("spec_section_add")
+    ) { Text(stringResource(dev.ninfenz.mobile.R.string.author_section_add)) }
 }
 
 @Composable
@@ -155,13 +209,108 @@ internal fun SpecSlotsEditor(
     for (slot in spec.slots) {
         NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {
             Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
-                Text(slot.id + " · " + slot.kind + (if (slot.required) " · " + stringResource(dev.ninfenz.mobile.R.string.author_required_label) else ""), style = NfType.meta)
+                Text(
+                    slot.id + " · " + slot.kind +
+                        if (slot.required) {
+                            " · " + stringResource(dev.ninfenz.mobile.R.string.author_required_label)
+                        } else {
+                            ""
+                        },
+                    style = NfType.meta
+                )
                 FormTextField(
                     label = stringResource(dev.ninfenz.mobile.R.string.author_slot_name),
                     value = slot.name,
-                    onValueChange = { newName ->
-                        onApply(spec.copy(slots = spec.slots.map { if (it.id == slot.id) it.copy(name = newName) else it }))
+                    onValueChange = { newName -> onApply(SpecEdit.setSlotName(spec, slot.id, newName)) }
+                )
+                var kindMenu by remember(slot.id) { mutableStateOf(false) }
+                var sectionMenu by remember(slot.id) { mutableStateOf(false) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(dev.ninfenz.mobile.R.string.author_slot_kind),
+                        style = NfType.label,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box {
+                        TextButton(
+                            onClick = { kindMenu = true },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("spec_slot_kind_" + slot.id)
+                        ) { Text(slot.kind) }
+                        DropdownMenu(expanded = kindMenu, onDismissRequest = { kindMenu = false }) {
+                            listOf("text", "list", "table", "code", "json").forEach { kind ->
+                                DropdownMenuItem(
+                                    text = { Text(kind) },
+                                    onClick = {
+                                        kindMenu = false
+                                        if (kind != slot.kind) onApply(SpecEdit.setSlotKind(spec, slot.id, kind))
+                                    }
+                                )
+                            }
+                        }
                     }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(dev.ninfenz.mobile.R.string.author_slot_section),
+                        style = NfType.label,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box {
+                        TextButton(
+                            onClick = { sectionMenu = true },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("spec_slot_section_" + slot.id)
+                        ) { Text(slot.section) }
+                        DropdownMenu(expanded = sectionMenu, onDismissRequest = { sectionMenu = false }) {
+                            spec.sections.sortedBy { it.order }.forEach { section ->
+                                DropdownMenuItem(
+                                    text = { Text(section.id + " · " + section.title) },
+                                    onClick = {
+                                        sectionMenu = false
+                                        if (section.id != slot.section) {
+                                            SpecEdit.assignSlot(spec, slot.id, section.id)?.let(onApply)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = slot.required,
+                        onCheckedChange = { onApply(SpecEdit.setSlotRequired(spec, slot.id, it)) },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("spec_slot_required_" + slot.id)
+                    )
+                    Text(stringResource(dev.ninfenz.mobile.R.string.author_required_label), style = NfType.meta)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    OutlinedTextField(
+                        value = slot.minChars?.toString().orEmpty(),
+                        onValueChange = { raw ->
+                            onApply(SpecEdit.setSlotBounds(spec, slot.id, raw.toIntOrNull(), slot.maxChars))
+                        },
+                        label = { Text(stringResource(dev.ninfenz.mobile.R.string.author_slot_min)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("spec_slot_min_" + slot.id)
+                    )
+                    OutlinedTextField(
+                        value = slot.maxChars?.toString().orEmpty(),
+                        onValueChange = { raw ->
+                            onApply(SpecEdit.setSlotBounds(spec, slot.id, slot.minChars, raw.toIntOrNull()))
+                        },
+                        label = { Text(stringResource(dev.ninfenz.mobile.R.string.author_slot_max)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("spec_slot_max_" + slot.id)
+                    )
+                }
+                OutlinedTextField(
+                    value = slot.pattern.orEmpty(),
+                    onValueChange = { raw -> onApply(SpecEdit.setSlotPattern(spec, slot.id, raw)) },
+                    label = { Text(stringResource(dev.ninfenz.mobile.R.string.author_slot_pattern)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("spec_slot_pattern_" + slot.id)
                 )
                 if (capabilityRevision >= 0 && CapabilityRegistry.isEnabled(Capability.CONTRACT)) {
                     FormTextField(
@@ -172,9 +321,15 @@ internal fun SpecSlotsEditor(
                     TextButton(onClick = {
                         contractStore.saveValues(contractValues)
                         onContractValuesChange(contractStore.loadValues())
-                        onContractNoteChange(context.getString(dev.ninfenz.mobile.R.string.author_contract_values_saved))
+                        onContractNoteChange(
+                            context.getString(dev.ninfenz.mobile.R.string.author_contract_values_saved)
+                        )
                     }) { Text(stringResource(dev.ninfenz.mobile.R.string.author_contract_values_save)) }
                 }
+                TextButton(
+                    onClick = { onApply(SpecEdit.removeSlot(spec, slot.id)) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("spec_slot_delete_" + slot.id)
+                ) { Text(stringResource(dev.ninfenz.mobile.R.string.author_slot_delete)) }
             }
         }
     }

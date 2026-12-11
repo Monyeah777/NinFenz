@@ -1,6 +1,7 @@
 # NF 硬技术治理包
 
-> 状态：2026-11-24；proven 24/24；未跑 Trials 0/10。
+> 状态：2026-11-24 建台账；proven 24/24、Trials passed 10/10。
+> 证据语料：脚本生成的合成夹具（`bench_*.py` / `make_pdf.py` / `hardtech_bench.py`），**不等于外部真实文档实测**；`result_sha256` 绑定盘上提交态字节，重跑证据后必须跑 `rebind`。
 > 目标：用 24 个硬能力 + 10 条 Frontier Trials 证明“别人很难或做不到”的技术力；112 节点只做覆盖基线。
 
 ## 文件

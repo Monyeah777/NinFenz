@@ -1,0 +1,406 @@
+{
+  "schema": "nf-agent-policy-cases/1",
+  "cases": [
+    {
+      "name": "read draft allowed",
+      "tool": "read_draft",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "read draft out of scope",
+      "tool": "read_draft",
+      "profile": "co_pilot",
+      "scopes": [],
+      "approval": null,
+      "expected": "deny"
+    },
+    {
+      "name": "read allowed in suggest",
+      "tool": "read_draft",
+      "profile": "suggest",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "suggest blocks write",
+      "tool": "edit_block",
+      "profile": "suggest",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "deny"
+    },
+    {
+      "name": "co-pilot edits draft",
+      "tool": "edit_block",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "autopilot edits draft",
+      "tool": "edit_block",
+      "profile": "autopilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "custom edits draft",
+      "tool": "edit_block",
+      "profile": "custom",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "write out of scope asks",
+      "tool": "edit_block",
+      "profile": "co_pilot",
+      "scopes": [
+        "pack"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "explicit deny wins",
+      "tool": "edit_block",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": "deny",
+      "expected": "deny"
+    },
+    {
+      "name": "import asset asks",
+      "tool": "import_asset",
+      "profile": "co_pilot",
+      "scopes": [
+        "library"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "import approved once",
+      "tool": "import_asset",
+      "profile": "co_pilot",
+      "scopes": [
+        "library"
+      ],
+      "approval": "once",
+      "expected": "allow"
+    },
+    {
+      "name": "import approved session",
+      "tool": "import_asset",
+      "profile": "co_pilot",
+      "scopes": [
+        "library"
+      ],
+      "approval": "session",
+      "expected": "allow"
+    },
+    {
+      "name": "import approved always",
+      "tool": "import_asset",
+      "profile": "co_pilot",
+      "scopes": [
+        "library"
+      ],
+      "approval": "always",
+      "expected": "allow"
+    },
+    {
+      "name": "import denied",
+      "tool": "import_asset",
+      "profile": "co_pilot",
+      "scopes": [
+        "library"
+      ],
+      "approval": "deny",
+      "expected": "deny"
+    },
+    {
+      "name": "suggest blocks import",
+      "tool": "import_asset",
+      "profile": "suggest",
+      "scopes": [
+        "library"
+      ],
+      "approval": null,
+      "expected": "deny"
+    },
+    {
+      "name": "export asks",
+      "tool": "export",
+      "profile": "co_pilot",
+      "scopes": [
+        "export"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "export approved once",
+      "tool": "export",
+      "profile": "co_pilot",
+      "scopes": [
+        "export"
+      ],
+      "approval": "once",
+      "expected": "allow"
+    },
+    {
+      "name": "autopilot auto R2",
+      "tool": "export",
+      "profile": "autopilot",
+      "scopes": [
+        "export"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "suggest blocks export",
+      "tool": "export",
+      "profile": "suggest",
+      "scopes": [
+        "export"
+      ],
+      "approval": null,
+      "expected": "deny"
+    },
+    {
+      "name": "export out of scope asks",
+      "tool": "export",
+      "profile": "co_pilot",
+      "scopes": [],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "export all asks",
+      "tool": "export_all",
+      "profile": "co_pilot",
+      "scopes": [
+        "export"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "autopilot still asks R3",
+      "tool": "export_all",
+      "profile": "autopilot",
+      "scopes": [
+        "export"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "export all approved once",
+      "tool": "export_all",
+      "profile": "co_pilot",
+      "scopes": [
+        "export"
+      ],
+      "approval": "once",
+      "expected": "allow"
+    },
+    {
+      "name": "delete default deny",
+      "tool": "delete_draft",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "deny"
+    },
+    {
+      "name": "approval cannot enable delete",
+      "tool": "delete_draft",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": "always",
+      "expected": "deny"
+    },
+    {
+      "name": "network asks",
+      "tool": "suggest_outline",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "network scope missing asks",
+      "tool": "suggest_outline",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "suggest blocks network",
+      "tool": "suggest_outline",
+      "profile": "suggest",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "approval": null,
+      "expected": "deny"
+    },
+    {
+      "name": "autopilot still asks R4",
+      "tool": "suggest_outline",
+      "profile": "autopilot",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "network approved always",
+      "tool": "suggest_outline",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft",
+        "network"
+      ],
+      "approval": "always",
+      "expected": "allow"
+    },
+    {
+      "name": "quality check allows",
+      "tool": "quality_check",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "quality check in suggest",
+      "tool": "quality_check",
+      "profile": "suggest",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "quality check out of scope",
+      "tool": "quality_check",
+      "profile": "co_pilot",
+      "scopes": [],
+      "approval": null,
+      "expected": "deny"
+    },
+    {
+      "name": "write approved once",
+      "tool": "edit_block",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": "once",
+      "expected": "allow"
+    },
+    {
+      "name": "restore asks",
+      "tool": "restore_version",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "run series asks",
+      "tool": "run_series",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft",
+        "export"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "autopilot still asks run series",
+      "tool": "run_series",
+      "profile": "autopilot",
+      "scopes": [
+        "draft",
+        "export"
+      ],
+      "approval": null,
+      "expected": "ask"
+    },
+    {
+      "name": "pause job allows",
+      "tool": "pause_job",
+      "profile": "co_pilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "autopilot auto assemble",
+      "tool": "assemble",
+      "profile": "autopilot",
+      "scopes": [
+        "draft",
+        "export"
+      ],
+      "approval": null,
+      "expected": "allow"
+    },
+    {
+      "name": "autopilot auto plan series",
+      "tool": "plan_series",
+      "profile": "autopilot",
+      "scopes": [
+        "draft"
+      ],
+      "approval": null,
+      "expected": "allow"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-job.schema.json",
+  "title": "NF 生成任务（nf-job/1）",
+  "description": "可断点的任务状态机：queued/running/paused/failed/done。任务文件独立落盘，系列只引用 job id + 内嵌快照。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "kind", "state", "progress", "attempts", "artifacts"],
+  "properties": {
+    "schema": { "const": "nf-job/1" },
+    "id": { "type": "string", "pattern": "^j_[a-z0-9][a-z0-9-]{1,62}$" },
+    "kind": { "enum": ["assemble", "variant", "export", "series_item"] },
+    "state": { "enum": ["queued", "running", "paused", "failed", "done"] },
+    "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "attempts": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "input_ref": { "type": "string" },
+    "output_ref": { "type": "string" },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "path"],
+        "properties": {
+          "kind": { "enum": ["md", "docx", "pdf", "epub", "html", "zip", "json", "manifest"] },
+          "path": { "type": "string", "minLength": 1 },
+          "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    },
+    "started_at": { "type": "string" },
+    "updated_at": { "type": "string" }
+  }
+}

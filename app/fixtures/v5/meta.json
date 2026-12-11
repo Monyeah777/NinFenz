@@ -1,0 +1,1111 @@
+{
+  "schema": "nf-v5-matrix/1",
+  "source": ".nf-logs/research/NF-APP-生产优先大方案-v5-元能力册-2026-12-02.md",
+  "generated_at": "2026-12-06T19:40:00Z",
+  "levels": [
+    "object",
+    "compile",
+    "registry",
+    "runtime",
+    "evolution",
+    "ui"
+  ],
+  "functions": [
+    {
+      "id": "block-sdk",
+      "title": "Block SDK",
+      "section": "6.1",
+      "probe": "block_sdk",
+      "object": "nf-block-spec/1：type/fields/template/exports/a11y；禁止覆盖内置块",
+      "compile": "占位符白名单 + md/html/docx 导出映射校验 + preview/digest",
+      "registry": "block 对象的安装/列版本/rollback/verify/pack",
+      "runtime": "render + to_blocks（真实 core 解析）+ expand_draft；CLI 消费",
+      "evolution": "1.0→1.1 安装与回滚 + 导出保真复核",
+      "ui": "Daily 编辑器插入/导出展开；Pro/Studio 块列表与导入"
+    },
+    {
+      "id": "transform-dsl",
+      "title": "Transform DSL",
+      "section": "6.2",
+      "probe": "transform_dsl",
+      "object": "nf-transform/1：template/replacements/chain/forbid/require/sentence 约束",
+      "compile": "规则编译 + dry-run diff + 约束校验 + mode(rules/model)",
+      "registry": "transform 对象的安装/版本/rollback/verify",
+      "runtime": "apply → nf-suggestion/1 → core suggestion-apply；第二篇同样生效",
+      "evolution": "eval A/B + 回滚判定（不低于基线才保留）",
+      "ui": "Daily 选区变换/采纳拒绝；Pro/Studio 变换列表"
+    },
+    {
+      "id": "recipe-plan",
+      "title": "Recipe / Plan 编译器",
+      "section": "6.3",
+      "probe": "recipe_plan",
+      "object": "nf-recipe/1：refs/overrides/output_presets；不复制 Graph/Spec",
+      "compile": "refs id+digest 校验、params 合并、plan preview、稳定 digest",
+      "registry": "recipe 对象的安装/版本/rollback",
+      "runtime": "recipe-preview/recipe-ab 走真实 recipe-compile；A/B 可比",
+      "evolution": "两版配方 plan digest A/B + 回滚",
+      "ui": "Delivery/Studio 配方预览与 A/B（现有 RecipeScreen 扩展）"
+    },
+    {
+      "id": "outline-grammar",
+      "title": "大纲语法 / 结构求解",
+      "section": "6.4",
+      "probe": "outline_grammar",
+      "object": "nf-outline-grammar/1：章节类型/顺序/长度/覆盖约束",
+      "compile": "类型/顺序/边界校验 + 规则说明",
+      "registry": "grammar 对象安装/版本/rollback",
+      "runtime": "solve 候选 + 可解释评分 + core outline-apply 逐条接受",
+      "evolution": "候选评分 + 10 章覆盖率验收 + 回滚",
+      "ui": "OutlinePane 候选/评分展示；Android 删第二实现（bounded）"
+    },
+    {
+      "id": "layout-renderer",
+      "title": "Layout / Renderer 协议",
+      "section": "6.5",
+      "probe": "layout_renderer",
+      "object": "nf-layout-spec/1：页面/边距/字体/行高/flow/cjk/outputs",
+      "compile": "版心/字号/行高/流式规则校验 + 编译模型",
+      "registry": "layout 对象安装/版本/rollback",
+      "runtime": "同一 nf-layout-tree/1 → html/print；tree_digest 同源",
+      "evolution": "tree digest 复算 + 版本回滚",
+      "ui": "PrintLayout/PdfExporter 读 layout-spec（bounded：平台 PDF 仍各自渲染）"
+    },
+    {
+      "id": "tool-builder",
+      "title": "Tool Builder",
+      "section": "6.6",
+      "probe": "tool_builder",
+      "object": "nf-tool-spec/1：ops/steps/effect/risk/scopes/reversible",
+      "compile": "op 白名单 + 风险/副作用从 op 派生，拒绝自报降低 + dry-run",
+      "registry": "tool 对象安装/版本/rollback",
+      "runtime": "tool-dry-run/tool-run 逐 op 判定并执行；Agent 工具表消费",
+      "evolution": "版本/回滚 + 两版 dry-run 决策对比",
+      "ui": "Pro 工具列表与调用；Agent 计划消费（bounded）"
+    },
+    {
+      "id": "prompt-skill",
+      "title": "Prompt / Skill Studio",
+      "section": "6.7",
+      "probe": "prompt_skill",
+      "object": "nf-skill/1：prompt + 工具白名单 + output_schema + eval",
+      "compile": "白名单/输出 schema 校验 + prompt digest",
+      "registry": "skill 对象安装/版本/rollback",
+      "runtime": "skill-check 输出 schema；A/B 走 eval",
+      "evolution": "两版 skill 在 nf-eval/1 上 A/B + 回滚判定",
+      "ui": "Pro Skill 列表/编辑（bounded）"
+    },
+    {
+      "id": "registry-pack",
+      "title": "Registry / Pack 签名",
+      "section": "6.8",
+      "probe": "registry_pack",
+      "object": "nf-meta-pack/1：kind/id/version/digest/spec/compiled",
+      "compile": "pack 导出/导入逐项 digest 校验；篡改拒绝",
+      "registry": "本地离线 registry：安装/激活/回滚/删除/verify/rebuild",
+      "runtime": "CLI + Android 导入 pack 后离线消费（Android 数据层）",
+      "evolution": "版本激活/回滚 + verify 复核",
+      "ui": "Android Pro 导入/列表/回滚；Desktop Meta Studio（bounded）"
+    },
+    {
+      "id": "eval-harness",
+      "title": "Eval Harness",
+      "section": "6.9",
+      "probe": "eval_harness",
+      "object": "nf-eval/1 + nf-eval-result/1：任务/指标/通过线/基线",
+      "compile": "任务唯一/指标白名单/阈值校验",
+      "registry": "eval 对象安装/版本/rollback",
+      "runtime": "离线 run/run_transform：20 条样例、确定性指标",
+      "evolution": "baseline compare + 差则 rollback 判定",
+      "ui": "Pro 评估运行/结果列表（bounded）"
+    },
+    {
+      "id": "policy-kernel",
+      "title": "Policy / Capability Kernel",
+      "section": "6.10",
+      "probe": "policy_kernel",
+      "object": "nf-policy/1：rules(subject/name/decision/risk/scopes/priority) + default",
+      "compile": "冲突检测（同优先级 deny/allow）+ 规则规范化",
+      "registry": "policy 对象安装/版本/rollback",
+      "runtime": "apply_policy 接 agent-plan：deny 不放宽、allow 不提权、rule id 可查",
+      "evolution": "规则版本/回滚 + JSONL 日志",
+      "ui": "Pro 策略列表/编辑（bounded）"
+    }
+  ],
+  "cells": [
+    {
+      "id": "block-sdk",
+      "title": "Block SDK",
+      "section": "6.1",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-block-spec/1：type/fields/template/exports/a11y；禁止覆盖内置块",
+        "accept": "Given 元能力 Block SDK 的 object 面；When 按 v5 §6.1 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "block_sdk"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "block-sdk",
+      "title": "Block SDK",
+      "section": "6.1",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "占位符白名单 + md/html/docx 导出映射校验 + preview/digest",
+        "accept": "Given 元能力 Block SDK 的 compile 面；When 按 v5 §6.1 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "block_sdk"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "block-sdk",
+      "title": "Block SDK",
+      "section": "6.1",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "block 对象的安装/列版本/rollback/verify/pack",
+        "accept": "Given 元能力 Block SDK 的 registry 面；When 按 v5 §6.1 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "block_sdk"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "block-sdk",
+      "title": "Block SDK",
+      "section": "6.1",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "render + to_blocks（真实 core 解析）+ expand_draft；CLI 消费",
+        "accept": "Given 元能力 Block SDK 的 runtime 面；When 按 v5 §6.1 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "block_sdk"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "block-sdk",
+      "title": "Block SDK",
+      "section": "6.1",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "1.0→1.1 安装与回滚 + 导出保真复核",
+        "accept": "Given 元能力 Block SDK 的 evolution 面；When 按 v5 §6.1 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "block_sdk"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "block-sdk",
+      "title": "Block SDK",
+      "section": "6.1",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "Daily 编辑器插入/导出展开；Pro Meta 列表",
+        "accept": "Given 元能力 Block SDK 的 ui 面；When 按 v5 §6.1 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/DraftEditorMetaTest.kt::insertsMetaBlockThroughEditorSession",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::insertsCustomBlockForEditorPalette",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::expandsCustomBlockToBuiltinBlocks",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "transform-dsl",
+      "title": "Transform DSL",
+      "section": "6.2",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-transform/1：template/replacements/chain/forbid/require/sentence 约束",
+        "accept": "Given 元能力 Transform DSL 的 object 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "transform_dsl"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "transform-dsl",
+      "title": "Transform DSL",
+      "section": "6.2",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "规则编译 + dry-run diff + 约束校验 + mode(rules/model)",
+        "accept": "Given 元能力 Transform DSL 的 compile 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "transform_dsl"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "transform-dsl",
+      "title": "Transform DSL",
+      "section": "6.2",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "transform 对象的安装/版本/rollback/verify",
+        "accept": "Given 元能力 Transform DSL 的 registry 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "transform_dsl"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "transform-dsl",
+      "title": "Transform DSL",
+      "section": "6.2",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "apply → nf-suggestion/1 → core suggestion-apply；第二篇同样生效",
+        "accept": "Given 元能力 Transform DSL 的 runtime 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "transform_dsl"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "transform-dsl",
+      "title": "Transform DSL",
+      "section": "6.2",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "eval A/B + 回滚判定（不低于基线才保留）",
+        "accept": "Given 元能力 Transform DSL 的 evolution 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "transform_dsl"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "transform-dsl",
+      "title": "Transform DSL",
+      "section": "6.2",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "Daily 选区变换/采纳拒绝；Pro Meta 列表",
+        "accept": "Given 元能力 Transform DSL 的 ui 面；When 按 v5 §6.2 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/SuggestPaneCustomTransformTest.kt::customTransformChipInvokesCallback",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::transformRunnerProducesSuggestion"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "recipe-plan",
+      "title": "Recipe / Plan 编译器",
+      "section": "6.3",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-recipe/1：refs/overrides/output_presets；不复制 Graph/Spec",
+        "accept": "Given 元能力 Recipe / Plan 编译器 的 object 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "recipe_plan"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "recipe-plan",
+      "title": "Recipe / Plan 编译器",
+      "section": "6.3",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "refs id+digest 校验、params 合并、plan preview、稳定 digest",
+        "accept": "Given 元能力 Recipe / Plan 编译器 的 compile 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "recipe_plan"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "recipe-plan",
+      "title": "Recipe / Plan 编译器",
+      "section": "6.3",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "recipe 对象的安装/版本/rollback",
+        "accept": "Given 元能力 Recipe / Plan 编译器 的 registry 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "recipe_plan"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "recipe-plan",
+      "title": "Recipe / Plan 编译器",
+      "section": "6.3",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "recipe-preview/recipe-ab 走真实 recipe-compile；A/B 可比",
+        "accept": "Given 元能力 Recipe / Plan 编译器 的 runtime 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "recipe_plan"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "recipe-plan",
+      "title": "Recipe / Plan 编译器",
+      "section": "6.3",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "两版配方 plan digest A/B + 回滚",
+        "accept": "Given 元能力 Recipe / Plan 编译器 的 evolution 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "recipe_plan"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "recipe-plan",
+      "title": "Recipe / Plan 编译器",
+      "section": "6.3",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "Delivery 配方预览；Pro Meta 列表",
+        "accept": "Given 元能力 Recipe / Plan 编译器 的 ui 面；When 按 v5 §6.3 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/RecipePreflightTest.kt::allRefsResolve",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MetaPaneTest.kt::showsInstalledMetaObjects"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "outline-grammar",
+      "title": "大纲语法 / 结构求解",
+      "section": "6.4",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-outline-grammar/1：章节类型/顺序/长度/覆盖约束",
+        "accept": "Given 元能力 大纲语法 / 结构求解 的 object 面；When 按 v5 §6.4 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "outline_grammar"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "outline-grammar",
+      "title": "大纲语法 / 结构求解",
+      "section": "6.4",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "类型/顺序/边界校验 + 规则说明",
+        "accept": "Given 元能力 大纲语法 / 结构求解 的 compile 面；When 按 v5 §6.4 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "outline_grammar"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "outline-grammar",
+      "title": "大纲语法 / 结构求解",
+      "section": "6.4",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "grammar 对象安装/版本/rollback",
+        "accept": "Given 元能力 大纲语法 / 结构求解 的 registry 面；When 按 v5 §6.4 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "outline_grammar"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "outline-grammar",
+      "title": "大纲语法 / 结构求解",
+      "section": "6.4",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "solve 候选 + 可解释评分 + core outline-apply 逐条接受",
+        "accept": "Given 元能力 大纲语法 / 结构求解 的 runtime 面；When 按 v5 §6.4 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "outline_grammar"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "outline-grammar",
+      "title": "大纲语法 / 结构求解",
+      "section": "6.4",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "候选评分 + 10 章覆盖率验收 + 回滚",
+        "accept": "Given 元能力 大纲语法 / 结构求解 的 evolution 面；When 按 v5 §6.4 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "outline_grammar"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "outline-grammar",
+      "title": "大纲语法 / 结构求解",
+      "section": "6.4",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "OutlinePane 覆盖率/长度提示（现有）；Pro Meta 列表",
+        "accept": "Given 元能力 大纲语法 / 结构求解 的 ui 面；When 按 v5 §6.4 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/OutlinePaneCoverageTest.kt::showsLengthSpreadWhenProvided"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "layout-renderer",
+      "title": "Layout / Renderer 协议",
+      "section": "6.5",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-layout-spec/1：页面/边距/字体/行高/flow/cjk/outputs",
+        "accept": "Given 元能力 Layout / Renderer 协议 的 object 面；When 按 v5 §6.5 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "layout_renderer"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "layout-renderer",
+      "title": "Layout / Renderer 协议",
+      "section": "6.5",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "版心/字号/行高/流式规则校验 + 编译模型",
+        "accept": "Given 元能力 Layout / Renderer 协议 的 compile 面；When 按 v5 §6.5 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "layout_renderer"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "layout-renderer",
+      "title": "Layout / Renderer 协议",
+      "section": "6.5",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "layout 对象安装/版本/rollback",
+        "accept": "Given 元能力 Layout / Renderer 协议 的 registry 面；When 按 v5 §6.5 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "layout_renderer"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "layout-renderer",
+      "title": "Layout / Renderer 协议",
+      "section": "6.5",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "同一 nf-layout-tree/1 → html/print；tree_digest 同源",
+        "accept": "Given 元能力 Layout / Renderer 协议 的 runtime 面；When 按 v5 §6.5 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "layout_renderer"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "layout-renderer",
+      "title": "Layout / Renderer 协议",
+      "section": "6.5",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "tree digest 复算 + 版本回滚",
+        "accept": "Given 元能力 Layout / Renderer 协议 的 evolution 面；When 按 v5 §6.5 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "layout_renderer"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "layout-renderer",
+      "title": "Layout / Renderer 协议",
+      "section": "6.5",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "MetaLayoutSpec → PrintLayout 映射；平台 PDF 仍各自渲染",
+        "accept": "Given 元能力 Layout / Renderer 协议 的 ui 面；When 按 v5 §6.5 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaConsumerTest.kt::layoutSpecMapsToPrintLayout",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/PrintLayoutTest.kt::contentWidthIsPageMinusMargins"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "tool-builder",
+      "title": "Tool Builder",
+      "section": "6.6",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-tool-spec/1：ops/steps/effect/risk/scopes/reversible",
+        "accept": "Given 元能力 Tool Builder 的 object 面；When 按 v5 §6.6 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "tool_builder"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "tool-builder",
+      "title": "Tool Builder",
+      "section": "6.6",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "op 白名单 + 风险/副作用从 op 派生，拒绝自报降低 + dry-run",
+        "accept": "Given 元能力 Tool Builder 的 compile 面；When 按 v5 §6.6 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "tool_builder"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "tool-builder",
+      "title": "Tool Builder",
+      "section": "6.6",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "tool 对象安装/版本/rollback",
+        "accept": "Given 元能力 Tool Builder 的 registry 面；When 按 v5 §6.6 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "tool_builder"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "tool-builder",
+      "title": "Tool Builder",
+      "section": "6.6",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "tool-dry-run/tool-run 逐 op 判定并执行；Agent 工具表消费",
+        "accept": "Given 元能力 Tool Builder 的 runtime 面；When 按 v5 §6.6 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "tool_builder"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "tool-builder",
+      "title": "Tool Builder",
+      "section": "6.6",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "版本/回滚 + 两版 dry-run 决策对比",
+        "accept": "Given 元能力 Tool Builder 的 evolution 面；When 按 v5 §6.6 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "tool_builder"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "tool-builder",
+      "title": "Tool Builder",
+      "section": "6.6",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "Pro 工具列表；Agent 计划消费",
+        "accept": "Given 元能力 Tool Builder 的 ui 面；When 按 v5 §6.6 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MetaPaneTest.kt::showsInstalledMetaObjects"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "prompt-skill",
+      "title": "Prompt / Skill Studio",
+      "section": "6.7",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-skill/1：prompt + 工具白名单 + output_schema + eval",
+        "accept": "Given 元能力 Prompt / Skill Studio 的 object 面；When 按 v5 §6.7 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "prompt_skill"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "prompt-skill",
+      "title": "Prompt / Skill Studio",
+      "section": "6.7",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "白名单/输出 schema 校验 + prompt digest",
+        "accept": "Given 元能力 Prompt / Skill Studio 的 compile 面；When 按 v5 §6.7 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "prompt_skill"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "prompt-skill",
+      "title": "Prompt / Skill Studio",
+      "section": "6.7",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "skill 对象安装/版本/rollback",
+        "accept": "Given 元能力 Prompt / Skill Studio 的 registry 面；When 按 v5 §6.7 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "prompt_skill"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "prompt-skill",
+      "title": "Prompt / Skill Studio",
+      "section": "6.7",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "skill-check 输出 schema；A/B 走 eval",
+        "accept": "Given 元能力 Prompt / Skill Studio 的 runtime 面；When 按 v5 §6.7 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "prompt_skill"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "prompt-skill",
+      "title": "Prompt / Skill Studio",
+      "section": "6.7",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "两版 skill 在 nf-eval/1 上 A/B + 回滚判定",
+        "accept": "Given 元能力 Prompt / Skill Studio 的 evolution 面；When 按 v5 §6.7 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "prompt_skill"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "prompt-skill",
+      "title": "Prompt / Skill Studio",
+      "section": "6.7",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "Pro Meta 列表（Skill 对象可安装/列举）",
+        "accept": "Given 元能力 Prompt / Skill Studio 的 ui 面；When 按 v5 §6.7 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "registry-pack",
+      "title": "Registry / Pack 签名",
+      "section": "6.8",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-meta-pack/1：kind/id/version/digest/spec/compiled",
+        "accept": "Given 元能力 Registry / Pack 签名 的 object 面；When 按 v5 §6.8 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "registry_pack"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "registry-pack",
+      "title": "Registry / Pack 签名",
+      "section": "6.8",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "pack 导出/导入逐项 digest 校验；篡改拒绝",
+        "accept": "Given 元能力 Registry / Pack 签名 的 compile 面；When 按 v5 §6.8 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "registry_pack"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "registry-pack",
+      "title": "Registry / Pack 签名",
+      "section": "6.8",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "本地离线 registry：安装/激活/回滚/删除/verify/rebuild",
+        "accept": "Given 元能力 Registry / Pack 签名 的 registry 面；When 按 v5 §6.8 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "registry_pack"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "registry-pack",
+      "title": "Registry / Pack 签名",
+      "section": "6.8",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "CLI + Android 导入 pack 后离线消费（Android 数据层）",
+        "accept": "Given 元能力 Registry / Pack 签名 的 runtime 面；When 按 v5 §6.8 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "registry_pack"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "registry-pack",
+      "title": "Registry / Pack 签名",
+      "section": "6.8",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "版本激活/回滚 + verify 复核",
+        "accept": "Given 元能力 Registry / Pack 签名 的 evolution 面；When 按 v5 §6.8 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "registry_pack"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "registry-pack",
+      "title": "Registry / Pack 签名",
+      "section": "6.8",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "Android Pro 导入/列表/回滚",
+        "accept": "Given 元能力 Registry / Pack 签名 的 ui 面；When 按 v5 §6.8 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaRegistryTest.kt::importsPackVerifiesDigestAndRollsBack",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaRegistryTest.kt::rollbackMovesActiveToOlderVersion"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "eval-harness",
+      "title": "Eval Harness",
+      "section": "6.9",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-eval/1 + nf-eval-result/1：任务/指标/通过线/基线",
+        "accept": "Given 元能力 Eval Harness 的 object 面；When 按 v5 §6.9 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "eval_harness"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "eval-harness",
+      "title": "Eval Harness",
+      "section": "6.9",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "任务唯一/指标白名单/阈值校验",
+        "accept": "Given 元能力 Eval Harness 的 compile 面；When 按 v5 §6.9 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "eval_harness"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "eval-harness",
+      "title": "Eval Harness",
+      "section": "6.9",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "eval 对象安装/版本/rollback",
+        "accept": "Given 元能力 Eval Harness 的 registry 面；When 按 v5 §6.9 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "eval_harness"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "eval-harness",
+      "title": "Eval Harness",
+      "section": "6.9",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "离线 run/run_transform：20 条样例、确定性指标",
+        "accept": "Given 元能力 Eval Harness 的 runtime 面；When 按 v5 §6.9 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "eval_harness"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "eval-harness",
+      "title": "Eval Harness",
+      "section": "6.9",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "baseline compare + 差则 rollback 判定",
+        "accept": "Given 元能力 Eval Harness 的 evolution 面；When 按 v5 §6.9 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "eval_harness"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "eval-harness",
+      "title": "Eval Harness",
+      "section": "6.9",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "Pro Meta 列表；CLI eval-run",
+        "accept": "Given 元能力 Eval Harness 的 ui 面；When 按 v5 §6.9 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "id": "policy-kernel",
+      "title": "Policy / Capability Kernel",
+      "section": "6.10",
+      "level": "object",
+      "cell": {
+        "status": "done",
+        "text": "nf-policy/1：rules(subject/name/decision/risk/scopes/priority) + default",
+        "accept": "Given 元能力 Policy / Capability Kernel 的 object 面；When 按 v5 §6.10 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "policy_kernel"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "policy-kernel",
+      "title": "Policy / Capability Kernel",
+      "section": "6.10",
+      "level": "compile",
+      "cell": {
+        "status": "done",
+        "text": "冲突检测（同优先级 deny/allow）+ 规则规范化",
+        "accept": "Given 元能力 Policy / Capability Kernel 的 compile 面；When 按 v5 §6.10 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "policy_kernel"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "policy-kernel",
+      "title": "Policy / Capability Kernel",
+      "section": "6.10",
+      "level": "registry",
+      "cell": {
+        "status": "done",
+        "text": "policy 对象安装/版本/rollback",
+        "accept": "Given 元能力 Policy / Capability Kernel 的 registry 面；When 按 v5 §6.10 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "policy_kernel"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "policy-kernel",
+      "title": "Policy / Capability Kernel",
+      "section": "6.10",
+      "level": "runtime",
+      "cell": {
+        "status": "done",
+        "text": "apply_policy 接 agent-plan：deny 不放宽、allow 不提权、rule id 可查",
+        "accept": "Given 元能力 Policy / Capability Kernel 的 runtime 面；When 按 v5 §6.10 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "policy_kernel"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "policy-kernel",
+      "title": "Policy / Capability Kernel",
+      "section": "6.10",
+      "level": "evolution",
+      "cell": {
+        "status": "done",
+        "text": "规则版本/回滚 + JSONL 日志",
+        "accept": "Given 元能力 Policy / Capability Kernel 的 evolution 面；When 按 v5 §6.10 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [
+          "policy_kernel"
+        ],
+        "tests": [],
+        "missing": ""
+      }
+    },
+    {
+      "id": "policy-kernel",
+      "title": "Policy / Capability Kernel",
+      "section": "6.10",
+      "level": "ui",
+      "cell": {
+        "status": "code",
+        "text": "Pro Meta 列表；CLI policy-check",
+        "accept": "Given 元能力 Policy / Capability Kernel 的 ui 面；When 按 v5 §6.10 执行；Then 对象/编译/运行结果可复算且有证据",
+        "probes": [],
+        "tests": [
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/ProConsoleMetaTest.kt::metaTabListsInstalledObjects",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/data/MetaCatalogTest.kt::listsAllKindsForProAndFiltersDailyBlocks",
+          "app/android/app/src/test/java/dev/ninfenz/mobile/ui/MetaPaneTest.kt::showsInstalledMetaObjects"
+        ],
+        "missing": ""
+      }
+    }
+  ]
+}

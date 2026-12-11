@@ -177,8 +177,11 @@ pub fn make_pack(
     version: &str,
     files: &[(String, String)],
 ) -> Result<Value, CoreError> {
-    std::fs::create_dir_all(dir)
-        .map_err(|e| CoreError::new("NF-E-004").with_message(format!("建目录失败: {e}")).with_exit(2))?;
+    std::fs::create_dir_all(dir).map_err(|e| {
+        CoreError::new("NF-E-004")
+            .with_message(format!("建目录失败: {e}"))
+            .with_exit(2)
+    })?;
     for (rel, content) in files {
         write_file(dir, rel, content)?;
     }
@@ -205,7 +208,10 @@ pub fn canon_text(value: &Value) -> String {
 
 pub fn pack_v1_files() -> Vec<(String, String)> {
     vec![
-        ("protocol/demo-protocol.json".to_string(), canon_text(&protocol_pack())),
+        (
+            "protocol/demo-protocol.json".to_string(),
+            canon_text(&protocol_pack()),
+        ),
         ("pipeline/demo-graph.json".to_string(), canon_text(&graph())),
         ("spec/demo-spec.json".to_string(), canon_text(&spec())),
         ("docs/old.md".to_string(), "# 旧文档\n".to_string()),
@@ -216,7 +222,10 @@ pub fn pack_v2_files() -> Vec<(String, String)> {
     let mut protocol = protocol_pack();
     protocol["clauses"][0]["text"] = Value::String("角色 {{F-001}} 位于 {{F-002}}（v2）。".into());
     vec![
-        ("protocol/demo-protocol.json".to_string(), canon_text(&protocol)),
+        (
+            "protocol/demo-protocol.json".to_string(),
+            canon_text(&protocol),
+        ),
         ("pipeline/demo-graph.json".to_string(), canon_text(&graph())),
         ("spec/demo-spec.json".to_string(), canon_text(&spec())),
         ("docs/new.md".to_string(), "# 新文档\n".to_string()),

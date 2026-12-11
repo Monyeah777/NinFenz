@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-search.schema.json",
+  "title": "NF 全文检索结果（nf-search/1）",
+  "description": "纯内存、确定性全文检索的结果：AND 语义（所有查询词都命中）、title 权重更高、snippet 为首个命中词前后各 30 字；limit 截断时 total 仍是真实命中数。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "query", "hits", "total", "truncated"],
+  "properties": {
+    "schema": { "const": "nf-search/1" },
+    "query": { "type": "string" },
+    "hits": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "score", "snippet"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "score": { "type": "integer", "minimum": 1 },
+          "snippet": { "type": "string" }
+        }
+      }
+    },
+    "total": { "type": "integer", "minimum": 0 },
+    "truncated": { "type": "boolean" }
+  }
+}

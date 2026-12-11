@@ -10,7 +10,13 @@ object HtmlImporter {
         return if (cs != null) String(bytes, cs) else TextEncoding.decodeText(bytes)
     }
 
+    /** 标签数上限：超过就退化为单遍纯文本（见下方说明）。 */
+    private const val MAX_TAGS = 8_000
+
     fun toMarkdown(html: String): String {
+        // 多遍正则转 Markdown 在"大量未闭合标签"的病理输入上会退化成 O(n²)（实测 2 万 <b> 4s+）。
+        // 分享进来的 HTML 来自任意来源，不能让它把导入流程拖死：超限直接走单遍纯文本，宁可少保留格式。
+        if (countTags(html) > MAX_TAGS) return plainText(html)
         var text = html
         text = Regex("(?is)<script.*?</script>").replace(text, " ")
         text = Regex("(?is)<style.*?</style>").replace(text, " ")
@@ -60,6 +66,40 @@ object HtmlImporter {
         return text.split('\n').joinToString("\n") { it.trimEnd() }
             .replace(Regex("\n{3,}"), "\n\n")
             .trim()
+    }
+
+    /** 线性数一遍标签开括号：这里只要一个上限判据，不做精细解析。 */
+    private fun countTags(html: String): Int {
+        var n = 0
+        for (c in html) if (c == '<') n += 1
+        return n
+    }
+
+    /** 单遍纯文本：删标签、跳过 script/style 内容、解码实体（不做格式保留）。 */
+    private fun plainText(html: String): String {
+        val out = StringBuilder(html.length / 2)
+        var i = 0
+        while (i < html.length) {
+            val c = html[i]
+            if (c != '<') { out.append(c); i += 1; continue }
+            val end = html.indexOf('>', i)
+            if (end < 0) break
+            val tag = html.substring(i + 1, end).trim().lowercase()
+            i = end + 1
+            if (tag.startsWith("script") || tag.startsWith("style")) {
+                val close = "</" + tag.substringBefore(' ').trimStart('/')
+                val closeAt = html.indexOf(close, i)
+                if (closeAt >= 0) {
+                    val closeEnd = html.indexOf('>', closeAt)
+                    i = if (closeEnd < 0) html.length else closeEnd + 1
+                } else {
+                    i = html.length
+                }
+            } else {
+                out.append(' ')
+            }
+        }
+        return decode(out.toString()).trim()
     }
 
     private fun lists(html: String): String {

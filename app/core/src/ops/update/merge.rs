@@ -71,9 +71,14 @@ pub fn pack_merge(req: &Value) -> OpOutcome {
     let overlay = match req.get("overlay") {
         None | Some(Value::Null) => None,
         Some(v @ Value::Object(_)) => {
-            if let Some(report) =
-                schema_report("nf-overlay", v, "NF-VAL-001", "L0", "overlay", &ref_id(v, "id"))
-            {
+            if let Some(report) = schema_report(
+                "nf-overlay",
+                v,
+                "NF-VAL-001",
+                "L0",
+                "overlay",
+                &ref_id(v, "id"),
+            ) {
                 return Ok((1, report));
             }
             Some(v.clone())
@@ -131,7 +136,10 @@ pub fn pack_merge(req: &Value) -> OpOutcome {
     let mut keep_old: BTreeSet<String> = BTreeSet::new();
     let mut conflict_by_path: BTreeMap<String, (&ConflictPlan, String)> = BTreeMap::new();
     for c in &conflicts {
-        let dec = effective.get(&c.id).cloned().unwrap_or_else(|| "defer".into());
+        let dec = effective
+            .get(&c.id)
+            .cloned()
+            .unwrap_or_else(|| "defer".into());
         if let Some(p) = &c.removed {
             conflict_by_path.insert(p.clone(), (c, dec.clone()));
         }
@@ -162,7 +170,11 @@ pub fn pack_merge(req: &Value) -> OpOutcome {
     }
     // 清除 old out_dir 内容（out_dir 必须存在；只清理本 op 生成的 pack 文件）
     for entry in std::fs::read_dir(&out_dir)
-        .map_err(|e| CoreError::new("NF-E-004").with_message(format!("读 out_dir 失败: {e}")).with_exit(2))?
+        .map_err(|e| {
+            CoreError::new("NF-E-004")
+                .with_message(format!("读 out_dir 失败: {e}"))
+                .with_exit(2)
+        })?
         .flatten()
     {
         let p = entry.path();
@@ -179,7 +191,10 @@ pub fn pack_merge(req: &Value) -> OpOutcome {
                 .with_message(format!("读 new_root/{path} 失败: {e}"))
                 .with_exit(2)
         })?;
-        fsutil::write_bytes(&out_dir.join(path.replace('/', std::path::MAIN_SEPARATOR_STR)), &bytes)?;
+        fsutil::write_bytes(
+            &out_dir.join(path.replace('/', std::path::MAIN_SEPARATOR_STR)),
+            &bytes,
+        )?;
     }
     for path in &keep_old {
         let src = base_root.join(path.replace('/', std::path::MAIN_SEPARATOR_STR));
@@ -189,7 +204,10 @@ pub fn pack_merge(req: &Value) -> OpOutcome {
                     .with_message(format!("读 base_root/{path} 失败: {e}"))
                     .with_exit(2)
             })?;
-            fsutil::write_bytes(&out_dir.join(path.replace('/', std::path::MAIN_SEPARATOR_STR)), &bytes)?;
+            fsutil::write_bytes(
+                &out_dir.join(path.replace('/', std::path::MAIN_SEPARATOR_STR)),
+                &bytes,
+            )?;
         }
     }
     // 重写清单（按写出实况重建 items/tree）

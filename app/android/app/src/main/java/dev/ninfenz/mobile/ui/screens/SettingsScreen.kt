@@ -86,9 +86,13 @@ fun SettingsScreen(
     onDecisionLog: () -> Unit = {},
     onExtensions: () -> Unit = {},
     onTemplates: () -> Unit = {},
+    onRecipes: () -> Unit = {},
     onThemeMode: (ThemeMode) -> Unit = {},
     onLanguageMode: (LanguageMode) -> Unit = {},
-    onDynamicColor: (Boolean) -> Unit = {}
+    onDynamicColor: (Boolean) -> Unit = {},
+    mode: dev.ninfenz.mobile.data.AppMode = dev.ninfenz.mobile.data.AppMode.QUICK,
+    onModeChange: (dev.ninfenz.mobile.data.AppMode) -> Unit = {},
+    onPro: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -97,7 +101,7 @@ fun SettingsScreen(
     val nav = SettingsNav(
         onBack = onBack, onErrorCodes = onErrorCodes, onDataRestored = onDataRestored,
         onNfDocMerge = onNfDocMerge, onPatch = onPatch, onDesignSystem = onDesignSystem,
-        onDecisionLog = onDecisionLog, onExtensions = onExtensions, onTemplates = onTemplates,
+        onDecisionLog = onDecisionLog, onExtensions = onExtensions, onTemplates = onTemplates, onRecipes = onRecipes,
         onThemeMode = onThemeMode, onLanguageMode = onLanguageMode, onDynamicColor = onDynamicColor
     )
     val chainFirstPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -121,6 +125,10 @@ fun SettingsScreen(
 
     NfScaffold(title = stringResource(dev.ninfenz.mobile.R.string.settings_title), onBack = onBack) {
         SettingsCoreDiagCard(s, nav)
+        SettingsModeCard(mode, onModeChange)
+        SettingsManualCard()
+        SettingsOfflineCard()
+        SettingsDeveloperCard(onPro)
         SettingsUpgradeChainCards(s, nav, pickers)
         SettingsTierCard(s)
         SettingsLicenseCard(s)
@@ -132,6 +140,7 @@ fun SettingsScreen(
             SettingsStyleSection()
         }
         SettingsSelfCheckCard(s)
+        SettingsAgentTraceCard()
         SettingsWorkspaceCard(s, nav)
         SettingsStorageCard(s, nav, pickers)
         SettingsPrivacySection()

@@ -8,7 +8,9 @@ use crate::zipsec;
 use serde_json::{json, Value};
 
 fn is_hex64(s: &str) -> bool {
-    s.len() == 64 && s.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+    s.len() == 64
+        && s.chars()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
 }
 
 fn valid_rel_path(p: &str) -> bool {
@@ -22,12 +24,7 @@ fn digest_or_empty(v: Option<&Value>) -> Option<String> {
 }
 
 /// 来源摘要：请求显式 > 旧 sources[{kind,ref,digest}] > result.meta > 空串摘要占位。
-fn resolve_digest(
-    req: &Value,
-    key: &str,
-    kind: &str,
-    result: Option<&Value>,
-) -> String {
+fn resolve_digest(req: &Value, key: &str, kind: &str, result: Option<&Value>) -> String {
     if let Some(d) = digest_or_empty(req.get(key)) {
         return d;
     }
@@ -44,6 +41,15 @@ fn resolve_digest(
         if let Some(meta) = result.get("meta") {
             let key_meta = format!("{key}");
             if let Some(d) = digest_or_empty(meta.get(&key_meta)) {
+                return d;
+            }
+        }
+    }
+    // 请求里带了源对象（plan/spec）时由核心算规范摘要：端壳不必自己算，
+    // 也不会再把空摘要（e3b0c4…）写进交付清单。
+    if let Some(obj) = req.get(kind) {
+        if obj.is_object() {
+            if let Ok(d) = crate::canonical::digest_value(obj) {
                 return d;
             }
         }

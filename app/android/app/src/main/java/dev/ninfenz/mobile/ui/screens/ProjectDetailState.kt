@@ -164,6 +164,28 @@ internal class ProjectDetailState(
 ) {
     val showAudit = dev.ninfenz.mobile.data.FeatureGate.auditEnabled()
 
+    /** v3 §7.3：项目页的「快速编辑」入口（同一份 Draft，不复制）。 */
+    var onOpenDraft: (String) -> Unit = {}
+
+    /** v3 §6.5：旧项目没有草稿时，生成读取投影再进编辑器。 */
+    var onCreateDraft: () -> Unit = {}
+
+    /** 删除项目时是否同时删除关联草稿（默认勾选；v3 §4.6 需确认）。 */
+    var deleteDraftToo by mutableStateOf(true)
+
+    /** 删除确认后的执行入口（带“是否删草稿”）。 */
+    var onDeleteProject: (Boolean) -> Unit = { onDelete() }
+
+    var linkedDraft by mutableStateOf<dev.ninfenz.mobile.data.LinkedDraft?>(null)
+
+    var linkedDraftLoaded by mutableStateOf(false)
+
+    fun refreshLinkedDraft(force: Boolean = false) {
+        if (!force && linkedDraftLoaded) return
+        linkedDraft = dev.ninfenz.mobile.data.LinkedDraftResolver.resolve(context.filesDir, project.id)
+        linkedDraftLoaded = true
+    }
+
     val metaStore = LibraryMetaStore(context.filesDir)
 
     val packLockStore = PackLockStore(context.filesDir)

@@ -1,0 +1,15 @@
+{
+  "schema": "nf-sync-state/1",
+  "device_id": "dev_a",
+  "base_digest": "",
+  "last_bundle_id": "sb_01",
+  "objects": {
+    "draft:d_demo": {
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version_vector": {
+        "dev_a": 2
+      }
+    }
+  },
+  "tombstones": {}
+}

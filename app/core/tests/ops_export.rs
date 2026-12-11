@@ -28,7 +28,10 @@ fn export_md_writes_file_and_manifest() {
         nf_app_core::canonical::sha256_hex(&bytes)
     );
     assert_eq!(r["source"]["plan_digest"].as_str().unwrap().len(), 64);
-    assert_eq!(nf_app_core::schema::validate("nf-export-manifest", &r).len(), 0);
+    assert_eq!(
+        nf_app_core::schema::validate("nf-export-manifest", &r).len(),
+        0
+    );
     assert!(out.join("manifest.json").is_file());
     let manifest: serde_json::Value =
         serde_json::from_slice(&std::fs::read(out.join("manifest.json")).unwrap()).unwrap();
@@ -73,9 +76,18 @@ fn export_zip_is_deterministic_and_normalized() {
         assert!(extra.is_none() || extra.unwrap().is_empty());
     }
     assert_eq!(r1["files"][0]["name"], "result.zip");
-    assert_eq!(r1["files"][0]["sha256"], nf_app_core::canonical::sha256_hex(&z1));
-    assert_eq!(r1["source"]["plan_digest"], nf_app_core::fixtures::hex64('a'));
-    assert_eq!(r1["source"]["spec_digest"], nf_app_core::fixtures::hex64('b'));
+    assert_eq!(
+        r1["files"][0]["sha256"],
+        nf_app_core::canonical::sha256_hex(&z1)
+    );
+    assert_eq!(
+        r1["source"]["plan_digest"],
+        nf_app_core::fixtures::hex64('a')
+    );
+    assert_eq!(
+        r1["source"]["spec_digest"],
+        nf_app_core::fixtures::hex64('b')
+    );
 }
 
 #[test]
@@ -144,9 +156,18 @@ fn export_source_digests_explicit() {
             "spec_digest": nf_app_core::fixtures::hex64('d')
         }),
     );
-    assert_eq!(r["source"]["plan_digest"], nf_app_core::fixtures::hex64('c'));
-    assert_eq!(r["source"]["spec_digest"], nf_app_core::fixtures::hex64('d'));
-    assert_eq!(nf_app_core::schema::validate("nf-export-manifest", &r).len(), 0);
+    assert_eq!(
+        r["source"]["plan_digest"],
+        nf_app_core::fixtures::hex64('c')
+    );
+    assert_eq!(
+        r["source"]["spec_digest"],
+        nf_app_core::fixtures::hex64('d')
+    );
+    assert_eq!(
+        nf_app_core::schema::validate("nf-export-manifest", &r).len(),
+        0
+    );
 }
 
 #[test]
@@ -168,7 +189,10 @@ fn export_docx_is_valid_ooxml_and_deterministic() {
     let ba = std::fs::read(a.join("result.docx")).unwrap();
     let bb = std::fs::read(b.join("result.docx")).unwrap();
     assert_eq!(ba, bb, "同输入两次 docx 必须逐字节一致");
-    assert_eq!(ra["files"][0]["sha256"], nf_app_core::canonical::sha256_hex(&ba));
+    assert_eq!(
+        ra["files"][0]["sha256"],
+        nf_app_core::canonical::sha256_hex(&ba)
+    );
     let entries = nf_app_core::zipsec::read_zip_bytes(&ba).unwrap();
     let names: Vec<&str> = entries.iter().map(|e| e.name.as_str()).collect();
     for need in [
@@ -178,7 +202,10 @@ fn export_docx_is_valid_ooxml_and_deterministic() {
         "word/styles.xml",
         "docProps/core.xml",
     ] {
-        assert!(names.contains(&need), "docx 缺 entry {need}（实有 {names:?}）");
+        assert!(
+            names.contains(&need),
+            "docx 缺 entry {need}（实有 {names:?}）"
+        );
     }
     let doc = entries
         .iter()
@@ -188,7 +215,10 @@ fn export_docx_is_valid_ooxml_and_deterministic() {
     assert!(doc.contains("Heading1"), "一级标题应用 Heading1 样式");
     assert!(doc.contains("标题一"));
     assert!(doc.contains("• 列表一"), "列表应转为项目符号段落");
-    assert_eq!(nf_app_core::schema::validate("nf-export-manifest", &ra).len(), 0);
+    assert_eq!(
+        nf_app_core::schema::validate("nf-export-manifest", &ra).len(),
+        0
+    );
 }
 
 #[test]
@@ -213,7 +243,10 @@ fn export_docx_reference_styles_are_used() {
         .map(|e| String::from_utf8_lossy(&e.data).to_string())
         .unwrap();
     assert_eq!(actual, styles);
-    assert_eq!(r["files"][0]["sha256"], nf_app_core::canonical::sha256_hex(&bytes));
+    assert_eq!(
+        r["files"][0]["sha256"],
+        nf_app_core::canonical::sha256_hex(&bytes)
+    );
 }
 
 #[test]
@@ -353,11 +386,19 @@ fn export_docx_reference_header_footer_are_used() {
     assert!(doc.contains("rId100"));
     assert!(doc.contains("rId101"));
     assert_eq!(
-        entries.iter().find(|e| e.name == "word/header1.xml").map(|e| String::from_utf8_lossy(&e.data).to_string()).unwrap(),
+        entries
+            .iter()
+            .find(|e| e.name == "word/header1.xml")
+            .map(|e| String::from_utf8_lossy(&e.data).to_string())
+            .unwrap(),
         header
     );
     assert_eq!(
-        entries.iter().find(|e| e.name == "word/footer1.xml").map(|e| String::from_utf8_lossy(&e.data).to_string()).unwrap(),
+        entries
+            .iter()
+            .find(|e| e.name == "word/footer1.xml")
+            .map(|e| String::from_utf8_lossy(&e.data).to_string())
+            .unwrap(),
         footer
     );
 }
@@ -501,11 +542,17 @@ fn export_skill_pack_contains_scaffold() {
     assert_eq!(r["format"], "skill");
     assert_eq!(r["files"][0]["name"], "result.skill.zip");
     let bytes = std::fs::read(out.join("result.skill.zip")).unwrap();
-    assert_eq!(r["files"][0]["sha256"], nf_app_core::canonical::sha256_hex(&bytes));
+    assert_eq!(
+        r["files"][0]["sha256"],
+        nf_app_core::canonical::sha256_hex(&bytes)
+    );
     let entries = nf_app_core::zipsec::read_zip_bytes(&bytes).unwrap();
     let names: Vec<&str> = entries.iter().map(|e| e.name.as_str()).collect();
     for need in ["SKILL.md", "mcp.json", "README.md", "result.md"] {
-        assert!(names.contains(&need), "skill 包缺 entry {need}（实有 {names:?}）");
+        assert!(
+            names.contains(&need),
+            "skill 包缺 entry {need}（实有 {names:?}）"
+        );
     }
     let mcp: serde_json::Value = serde_json::from_slice(
         &entries
@@ -517,8 +564,14 @@ fn export_skill_pack_contains_scaffold() {
     .unwrap();
     assert_eq!(mcp["schema"], "nf-mcp-scaffold/1");
     assert_eq!(mcp["server"]["transport"], "stdio");
-    assert_eq!(mcp["provenance"]["markdown_digest"], r["source"]["markdown_digest"]);
-    assert_eq!(nf_app_core::schema::validate("nf-export-manifest", &r).len(), 0);
+    assert_eq!(
+        mcp["provenance"]["markdown_digest"],
+        r["source"]["markdown_digest"]
+    );
+    assert_eq!(
+        nf_app_core::schema::validate("nf-export-manifest", &r).len(),
+        0
+    );
     assert!(out.join("manifest.json").is_file());
 }
 
@@ -530,5 +583,51 @@ fn export_pdf_is_explicit_open_exit4() {
         &json!({"markdown": "# t\n", "format": "pdf", "out_dir": pstr(&out)}),
         4,
         "NF-EXP-004",
+    );
+}
+
+#[test]
+fn export_manifest_derives_digests_from_plan_and_spec() {
+    let out = tmpdir("exp_digest_sources");
+    let plan = json!({
+        "schema": "nf-assembly-plan/1",
+        "pipeline": {"id": "pipeline-demo", "version": "1.0.0", "digest": nf_app_core::fixtures::hex64('a')},
+        "steps": [],
+        "slots": [],
+        "output": {"form": "md"}
+    });
+    let spec = json!({
+        "schema": "nf-md-spec/1",
+        "id": "spec-demo",
+        "title": "题目",
+        "version": "1.0.0",
+        "heading_level": 2,
+        "sections": [],
+        "slots": []
+    });
+    let r = run_ok(
+        "export",
+        &json!({
+            "markdown": "# 标题
+正文
+",
+            "format": "md",
+            "out_dir": pstr(&out),
+            "manifest": true,
+            "plan": plan,
+            "spec": spec
+        }),
+    );
+    assert_eq!(
+        r["source"]["plan_digest"],
+        nf_app_core::canonical::digest_value(&plan).unwrap()
+    );
+    assert_eq!(
+        r["source"]["spec_digest"],
+        nf_app_core::canonical::digest_value(&spec).unwrap()
+    );
+    assert_ne!(
+        r["source"]["spec_digest"].as_str().unwrap(),
+        nf_app_core::canonical::sha256_hex(b"")
     );
 }

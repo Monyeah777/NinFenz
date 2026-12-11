@@ -41,6 +41,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.Capability
@@ -136,6 +140,9 @@ internal fun kindLabel(kind: SearchKind): String = when (kind) {
     SearchKind.NODE -> stringResource(dev.ninfenz.mobile.R.string.search_kind_node)
     SearchKind.SECTION -> stringResource(dev.ninfenz.mobile.R.string.search_kind_section)
     SearchKind.SLOT -> stringResource(dev.ninfenz.mobile.R.string.search_kind_slot)
+    SearchKind.DRAFT -> stringResource(dev.ninfenz.mobile.R.string.search_kind_draft)
+    SearchKind.ASSET -> stringResource(dev.ninfenz.mobile.R.string.search_kind_asset)
+    SearchKind.PRODUCT -> stringResource(dev.ninfenz.mobile.R.string.search_kind_product)
 }
 
 @Composable
@@ -202,7 +209,12 @@ internal fun SectionLabel(text: String) {
 }
 
 @Composable
-internal fun ResultRow(hit: SearchHit, selected: Boolean, onClick: () -> Unit) {
+internal fun ResultRow(
+    hit: SearchHit,
+    selected: Boolean,
+    query: String = "",
+    onClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -210,13 +222,44 @@ internal fun ResultRow(hit: SearchHit, selected: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = NfSpacing.page, vertical = 12.dp)
     ) {
-        Text(hit.title, style = NfType.itemTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(
+        HighlightedText(hit.title, query, NfType.itemTitle)
+        HighlightedText(
             hit.detail,
+            query,
             style = NfType.meta,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            maxLines = 1
         )
     }
+}
+
+@Composable
+private fun HighlightedText(
+    text: String,
+    query: String,
+    style: androidx.compose.ui.text.TextStyle,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
+    maxLines: Int = 1
+) {
+    val spans = remember(text, query) { dev.ninfenz.mobile.data.SearchHighlight.spans(text, query) }
+    val annotated = remember(text, spans) {
+        buildAnnotatedString {
+            var cursor = 0
+            spans.forEach { span ->
+                append(text.substring(cursor, span.start))
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                    append(text.substring(span.start, span.end))
+                }
+                cursor = span.end
+            }
+            append(text.substring(cursor))
+        }
+    }
+    Text(
+        annotated,
+        style = style,
+        color = color,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis
+    )
 }

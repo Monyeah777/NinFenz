@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-series.schema.json",
+  "title": "NF 系列（nf-series/1）",
+  "description": "一个配方 × 一组输入 → N 个任务。系列是批量单位：失败隔离、断点续跑、整批 manifest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "title", "inputs", "jobs", "digest"],
+  "properties": {
+    "schema": { "const": "nf-series/1" },
+    "id": { "type": "string", "pattern": "^s_[a-z0-9][a-z0-9-]{1,62}$" },
+    "title": { "type": "string", "minLength": 1 },
+    "recipe_id": { "type": "string", "minLength": 1 },
+    "output_preset": { "type": "string", "minLength": 1 },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^i_[a-z0-9][a-z0-9-]{1,62}$" },
+          "label": { "type": "string", "minLength": 1 },
+          "values": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      }
+    },
+    "jobs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/job" }
+    },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "$defs": {
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "state", "progress", "attempts", "artifacts"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^j_[a-z0-9][a-z0-9-]{1,62}$" },
+        "kind": { "enum": ["assemble", "variant", "export", "series_item"] },
+        "state": { "enum": ["queued", "running", "paused", "failed", "done"] },
+        "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "attempts": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "input_ref": { "type": "string" },
+        "output_ref": { "type": "string" },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "path"],
+            "properties": {
+              "kind": { "enum": ["md", "docx", "pdf", "epub", "html", "zip", "json", "manifest"] },
+              "path": { "type": "string", "minLength": 1 },
+              "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

@@ -56,6 +56,9 @@ class CoreBridgeNative(
     }
 
     override suspend fun call(op: String, payload: JsonObject): CoreResponse = withContext(Dispatchers.IO) {
+        if (op !in dev.ninfenz.shared.AppOps.appFacing) {
+            return@withContext CoreResponse.failure("NF-E-003", "op 不在 App allowlist：$op", "改用登记过的 app op", 2)
+        }
         val l = lib ?: return@withContext CoreResponse.failure(
             "NF-E-005",
             "共享核心原生库缺失或加载失败（libnf_app_core.so）：" + (loadFailure ?: "未打包"),

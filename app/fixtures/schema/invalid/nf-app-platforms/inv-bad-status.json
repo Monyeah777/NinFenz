@@ -1,0 +1,16 @@
+{
+  "schema": "nf-app-platforms/1",
+  "generated_at": "2026-12-09T00:00:00Z",
+  "source": "x",
+  "modules": [
+    {
+      "id": "A1",
+      "levels": {
+        "MVP": {"android": "unknown", "windows": "none", "macos": "none", "cli": "none", "evidence": []},
+        "V1": {"android": "none", "windows": "none", "macos": "none", "cli": "none", "evidence": []},
+        "V2": {"android": "none", "windows": "none", "macos": "none", "cli": "none", "evidence": []}
+      },
+      "target": {"android": "partial", "windows": "full", "macos": "full", "cli": "partial"}
+    }
+  ]
+}

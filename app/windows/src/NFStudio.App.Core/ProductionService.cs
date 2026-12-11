@@ -1,0 +1,67 @@
+using System.Text.Json.Nodes;
+using NFStudio.CoreClient;
+using CoreNative = NFStudio.CoreClient.CoreClient;
+
+namespace NFStudio.App.Core;
+
+/// <summary>P0 生产链：import → draft-create → quick-assemble → export。只编排 core，不复制语义。</summary>
+public sealed class ProductionService
+{
+    private readonly CoreNative _client;
+
+    public ProductionService(CoreNative client) => _client = client;
+
+    public string AbiVersion => _client.AbiVersion();
+    public CoreNative Client => _client;
+
+    public CoreResponse ImportFile(string path)
+    {
+        var payload = new JsonObject
+        {
+            ["file"] = Path.GetFullPath(path),
+            ["source"] = new JsonObject
+            {
+                ["kind"] = "file",
+                ["name"] = Path.GetFileName(path)
+            }
+        };
+        return _client.Call("import", payload);
+    }
+
+    public CoreResponse Build(string title, string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
+        }
+        var draft = _client.Call("draft-create", new JsonObject
+        {
+            ["title"] = string.IsNullOrWhiteSpace(title) ? "未命名" : title,
+            ["text"] = text
+        });
+        if (!draft.Ok) return draft;
+        if (draft.Result is not JsonObject draftObject)
+        {
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "draft-create 未返回对象", "检查核心 ABI", 4));
+        }
+        return _client.Call("quick-assemble", new JsonObject { ["draft"] = draftObject.DeepClone() });
+    }
+
+    public CoreResponse Export(string title, string markdown, string outDir, string format = "md")
+    {
+        if (format is not ("md" or "docx" or "zip" or "json"))
+        {
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", $"不支持的导出格式: {format}", "用 md/docx/zip/json", 2));
+        }
+        return _client.Call("export", new JsonObject
+        {
+            ["format"] = format,
+            ["out_dir"] = Path.GetFullPath(outDir),
+            ["markdown"] = markdown,
+            ["title"] = string.IsNullOrWhiteSpace(title) ? "NF Export" : title
+        });
+    }
+
+    public static string MarkdownOf(CoreResponse response) =>
+        response.Result?["markdown"]?.GetValue<string>() ?? "";
+}

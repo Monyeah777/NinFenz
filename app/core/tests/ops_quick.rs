@@ -1,0 +1,178 @@
+//! quick-assemble：草稿 → 投影 → plan → assemble（复用既有引擎）。
+
+#[path = "common/mod.rs"]
+mod common;
+
+use common::*;
+use serde_json::json;
+
+#[test]
+fn quick_assemble_renders_sections_and_slots() {
+    let d = run_ok(
+        "draft-create",
+        &json!({"title": "演示", "text": "# 开篇\n\n正文甲\n\n## 结尾\n\n正文乙"}),
+    );
+    let out = run_ok("quick-assemble", &json!({"draft": d}));
+    assert_eq!(out["meta"]["schema"], "nf-assemble-result/1");
+    assert!(out["markdown"].as_str().unwrap().contains("开篇"));
+    assert!(out["markdown"].as_str().unwrap().contains("正文甲"));
+    assert!(out["markdown"].as_str().unwrap().contains("正文乙"));
+    assert_eq!(out["spec"]["schema"], "nf-md-spec/1");
+    assert_eq!(out["plan"]["schema"], "nf-assembly-plan/1");
+}
+
+/// A11：块类型必须影响导出 markdown，而不是所有非标题块都退化成段落。
+#[test]
+fn quick_assemble_renders_block_types_as_markdown() {
+    let d = run_ok(
+        "draft-create",
+        &json!({
+            "title": "富块",
+            "blocks": [
+                {"id": "b_01", "type": "heading", "text": "开篇", "level": 1},
+                {"id": "b_02", "type": "paragraph", "text": "正文甲"},
+                {"id": "b_03", "type": "quote", "text": "引用行一\n引用行二"},
+                {"id": "b_04", "type": "list", "text": "甲\n乙"},
+                {"id": "b_05", "type": "code", "text": "let x = 1;"},
+                {"id": "b_06", "type": "table", "text": "列A,列B\n1,2"},
+                {"id": "b_07", "type": "divider", "text": ""},
+                {"id": "b_08", "type": "image", "text": "![图](data:image/png;base64,AAAA)"}
+            ]
+        }),
+    );
+    let out = run_ok("quick-assemble", &json!({"draft": d}));
+    let md = out["markdown"].as_str().unwrap();
+    assert!(md.contains("开篇"), "标题不能丢：{md}");
+    assert!(md.contains("正文甲"), "正文不能丢：{md}");
+    assert!(
+        md.contains("> 引用行一") && md.contains("> 引用行二"),
+        "引用要变 blockquote：{md}"
+    );
+    assert!(
+        md.contains("- 甲") && md.contains("- 乙"),
+        "列表要变列表项：{md}"
+    );
+    assert!(
+        md.contains("let x = 1;") && md.contains("```"),
+        "代码要有围栏：{md}"
+    );
+    assert!(
+        md.contains("| 列A | 列B |") && md.contains("|---|---|"),
+        "表格要变表格：{md}"
+    );
+    assert!(md.contains("\n---"), "分隔线要保留：{md}");
+    assert!(
+        md.contains("data:image/png;base64,AAAA"),
+        "图片 markdown 不能丢：{md}"
+    );
+}
+
+/// 公式与图表：槽位 kind 是 text，必须在 quick 层先渲染成围栏。
+#[test]
+fn quick_assemble_renders_math_and_diagram_fences() {
+    let d = run_ok(
+        "draft-create",
+        &json!({
+            "title": "公式图",
+            "blocks": [
+                {"id": "b_01", "type": "paragraph", "text": "前言"},
+                {"id": "b_02", "type": "math", "text": "a+b"},
+                {"id": "b_03", "type": "diagram", "text": "graph TD\nA-->B"}
+            ]
+        }),
+    );
+    let out = run_ok("quick-assemble", &json!({"draft": d}));
+    let md = out["markdown"].as_str().unwrap();
+    assert!(md.contains("$$\na+b\n$$"), "公式应包 $$：{md}");
+    assert!(md.contains("```mermaid"), "图表应包 mermaid 围栏：{md}");
+    assert!(md.contains("graph TD"), "图表源码不能丢：{md}");
+}
+
+/// A11：标题层级必须随块走（# T1 与 ### T3 同时出现），不能统一成 heading_level。
+#[test]
+fn quick_assemble_preserves_heading_levels() {
+    let d = run_ok(
+        "draft-create",
+        &json!({
+            "title": "层级",
+            "blocks": [
+                {"id": "b_01", "type": "heading", "text": "T1", "level": 1},
+                {"id": "b_02", "type": "paragraph", "text": "正文一"},
+                {"id": "b_03", "type": "heading", "text": "T3", "level": 3},
+                {"id": "b_04", "type": "paragraph", "text": "正文二"}
+            ]
+        }),
+    );
+    let out = run_ok("quick-assemble", &json!({"draft": d}));
+    let md = out["markdown"].as_str().unwrap();
+    assert!(
+        md.lines().any(|l| l.trim_end() == "# T1"),
+        "H1 标题要保真：{md}"
+    );
+    assert!(
+        md.lines().any(|l| l.trim_end() == "### T3"),
+        "H3 标题要保真：{md}"
+    );
+    // 投影出的 spec 也要带 level，否则后续 assemble/validate 无从得知层级。
+    assert_eq!(out["spec"]["sections"][0]["level"], 1);
+    assert_eq!(out["spec"]["sections"][1]["level"], 3);
+}
+
+#[test]
+fn quick_assemble_is_deterministic() {
+    let d = run_ok("draft-create", &json!({"title": "t", "text": "# 一\n\n甲"}));
+    let one = run_ok("quick-assemble", &json!({"draft": d.clone()}));
+    let two = run_ok("quick-assemble", &json!({"draft": d}));
+    assert_eq!(one["markdown"], two["markdown"]);
+    assert_eq!(one["meta"]["digest"], two["meta"]["digest"]);
+}
+
+/// A6：quick-assemble 必须把「槽位在 markdown 里的位置」以 placements 暴露出来，
+/// 且切出来的子串就是该槽位渲染后的内容（UTF-16 口径，供 Android 直接 String 索引）。
+#[test]
+fn quick_assemble_exposes_slot_placements() {
+    let d = run_ok(
+        "draft-create",
+        &json!({
+            "title": "定位",
+            "blocks": [
+                {"id": "b_01", "type": "heading", "text": "开篇", "level": 1},
+                {"id": "b_02", "type": "paragraph", "text": "正文甲"},
+                {"id": "b_03", "type": "quote", "text": "引用一"}
+            ]
+        }),
+    );
+    let out = run_ok("quick-assemble", &json!({"draft": d}));
+    let markdown = out["markdown"].as_str().unwrap();
+    let units: Vec<u16> = markdown.encode_utf16().collect();
+    let placements = out["placements"]
+        .as_array()
+        .expect("quick-assemble 必须返回 placements");
+    assert!(!placements.is_empty(), "placements 不该为空");
+
+    // 至少能按 block 的渲染结果对上：正文甲、"> 引用一" 必须能被某个 span 精确切出。
+    let slices: Vec<String> = placements
+        .iter()
+        .map(|p| {
+            let start = p["start"].as_u64().unwrap() as usize;
+            let end = p["end"].as_u64().unwrap() as usize;
+            assert!(end <= units.len(), "placement 越界：{start}..{end}");
+            String::from_utf16(&units[start..end]).unwrap()
+        })
+        .collect();
+    assert!(
+        slices.iter().any(|s| s == "正文甲"),
+        "缺「正文甲」的 span：{slices:?}"
+    );
+    assert!(
+        slices.iter().any(|s| s == "> 引用一"),
+        "quote 渲染结果缺 span：{slices:?}"
+    );
+
+    // 每个 placement 都要落在 markdown 里，且 start<end、section/slot 字段齐全。
+    for p in placements {
+        assert!(p["start"].as_u64().unwrap() < p["end"].as_u64().unwrap());
+        assert!(p["slot"].as_str().unwrap().starts_with("SLT-"));
+        assert!(p["section"].as_str().unwrap().starts_with("SEC-"));
+    }
+}

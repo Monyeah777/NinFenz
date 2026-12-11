@@ -79,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -300,33 +301,86 @@ internal fun LazyListScope.LibraryHomeProjectsBlock(s: LibraryHomeState) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 internal fun LazyListScope.LibraryHomeQuickCard(s: LibraryHomeState) {
-                item {
-                    Surface(
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = NfSpacing.page)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(NfSpacing.l),
-                            verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
-                        ) {
-                            Text(
-                                stringResource(dev.ninfenz.mobile.R.string.library_quick_title),
-                                style = NfType.sectionTitle
-                            )
-                            Text(
-                                stringResource(dev.ninfenz.mobile.R.string.library_quick_body),
-                                style = NfType.secondary,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
-                                OutlinedButton(onClick = s.onQuickPaste, modifier = Modifier.heightIn(min = 48.dp)) {
-                                    Text(stringResource(dev.ninfenz.mobile.R.string.library_quick_paste))
-                                }
-                            }
-                        }
-                    }
+    item {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = NfSpacing.page)
+        ) {
+            Column(
+                modifier = Modifier.padding(NfSpacing.l),
+                verticalArrangement = Arrangement.spacedBy(NfSpacing.s)
+            ) {
+                Text(
+                    stringResource(dev.ninfenz.mobile.R.string.home_start_title),
+                    style = NfType.sectionTitle
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)
+                ) {
+                    Button(
+                        onClick = s.onQuickDraft,
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp)
+                            .testTag("home_start_write")
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.home_start_write)) }
+                    OutlinedButton(
+                        onClick = s.onImport,
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp)
+                            .testTag("home_start_source")
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.home_start_source)) }
+                    OutlinedButton(
+                        onClick = {
+                            s.recentIds.firstOrNull()?.let { id -> s.onOpenRecent(id) }
+                                ?: s.onQuickDraft()
+                        },
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp)
+                            .testTag("home_start_continue")
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.home_start_continue)) }
                 }
+                Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+                    TextButton(
+                        onClick = s.onTemplates,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("home_start_templates")
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.home_start_templates)) }
+                    TextButton(
+                        onClick = s.onQuickPaste,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.library_quick_paste)) }
+                }
+                Text(
+                    stringResource(dev.ninfenz.mobile.R.string.home_offline_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().testTag("home_offline_note")
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.s),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = s.intentText,
+                        onValueChange = { s.intentText = it },
+                        modifier = Modifier.weight(1f).testTag("home_intent_input"),
+                        singleLine = true,
+                        placeholder = { Text(stringResource(dev.ninfenz.mobile.R.string.home_intent_hint)) }
+                    )
+                    Button(
+                        enabled = s.intentText.isNotBlank(),
+                        onClick = {
+                            val text = s.intentText.trim()
+                            if (text.isNotEmpty()) {
+                                s.onIntent(text)
+                                s.intentText = ""
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("home_intent_run")
+                    ) { Text(stringResource(dev.ninfenz.mobile.R.string.home_intent_run)) }
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)

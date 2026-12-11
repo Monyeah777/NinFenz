@@ -1,0 +1,14 @@
+{
+  "schema": "nf-iade-sync/1",
+  "exported_at": "2026-12-08T00:00:00Z",
+  "documents": [
+    {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "a.md",
+      "text": "# T\n\n正文。",
+      "annotations": [
+        { "block_id": "b_aaaaaaaa-1", "kind": "evidence", "text": "check" }
+      ]
+    }
+  ]
+}

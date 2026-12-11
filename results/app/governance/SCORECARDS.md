@@ -1,6 +1,8 @@
 # 硬技术记分卡
 
-> 当前 proven 24/24；未跑 Trials 0/10。proven 只来自 trials/ 下可复算结果。
+> 当前 proven 24/24；Trials passed 10/10。proven 只来自 benchmarks/ 与 trials/ 下的可复算结果。
+
+> 证据语料是脚本生成的合成夹具（bench_*.py / make_pdf.py / hardtech_bench.py），不等于外部真实文档实测。
 
 ## 六层 × 四项
 

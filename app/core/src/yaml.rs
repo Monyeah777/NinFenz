@@ -118,7 +118,10 @@ fn scalar(raw: &str, line_no: usize) -> Result<Value, CoreError> {
         || (s.starts_with('\'') && s.ends_with('\'') && s.len() >= 2)
     {
         let inner = &s[1..s.len() - 1];
-        let unescaped = inner.replace("\\\"", "\"").replace("\\n", "\n").replace("\\t", "\t");
+        let unescaped = inner
+            .replace("\\\"", "\"")
+            .replace("\\n", "\n")
+            .replace("\\t", "\t");
         return Ok(Value::String(unescaped));
     }
     if matches!(s, "null" | "Null" | "NULL" | "~") {
@@ -191,7 +194,10 @@ fn parse_seq(lines: &[Line], idx: &mut usize, indent: usize) -> Result<Value, Co
             let _ = &mut v;
             map.insert(key, v);
             // 同一 sequence 项内的后续 mapping 行（缩进 > indent）
-            if *idx < lines.len() && lines[*idx].indent > indent && !lines[*idx].content.starts_with("- ") {
+            if *idx < lines.len()
+                && lines[*idx].indent > indent
+                && !lines[*idx].content.starts_with("- ")
+            {
                 let child_indent = lines[*idx].indent;
                 let extra = parse_map(lines, idx, child_indent)?;
                 if let Value::Object(m) = extra {
@@ -224,7 +230,12 @@ fn parse_map(lines: &[Line], idx: &mut usize, indent: usize) -> Result<Value, Co
         let line_no = line.line_no;
         let (key, value) = match split_key(&line.content, line_no) {
             Some(kv) => kv,
-            None => return Err(yaml_invalid(line_no, format!("mapping 行缺少键值分隔: {}", line.content))),
+            None => {
+                return Err(yaml_invalid(
+                    line_no,
+                    format!("mapping 行缺少键值分隔: {}", line.content),
+                ))
+            }
         };
         if key.is_empty() {
             return Err(yaml_invalid(line_no, "空键"));

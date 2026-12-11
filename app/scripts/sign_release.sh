@@ -20,13 +20,21 @@ AAB="$AAB_DIR/app-release.aab"
 OUT_APK="$APK_DIR/app-release-signed.apk"
 OUT_AAB="$AAB_DIR/app-release-signed.aab"
 
-apksigner sign \
+APKSIGNER="${APKSIGNER:-$(command -v apksigner || true)}"
+if [[ -z "$APKSIGNER" ]]; then
+  for cand in "${ANDROID_HOME:-}"/*/build-tools/*/apksigner "${ANDROID_SDK_ROOT:-}"/*/build-tools/*/apksigner; do
+    [[ -n "$cand" && -f "$cand" ]] && APKSIGNER="$cand" && break
+  done
+fi
+[[ -n "$APKSIGNER" ]] || { echo "缺 apksigner（设 APKSIGNER 或 ANDROID_HOME）"; exit 4; }
+
+"$APKSIGNER" sign \
   --ks "$NF_UPLOAD_STORE_FILE" \
   --ks-pass "pass:$NF_UPLOAD_STORE_PASSWORD" \
   --ks-key-alias "$NF_UPLOAD_KEY_ALIAS" \
   --key-pass "pass:$NF_UPLOAD_KEY_PASSWORD" \
   --out "$OUT_APK" "$APK"
-apksigner verify --print-certs "$OUT_APK"
+"$APKSIGNER" verify --print-certs "$OUT_APK"
 
 jarsigner \
   -keystore "$NF_UPLOAD_STORE_FILE" \

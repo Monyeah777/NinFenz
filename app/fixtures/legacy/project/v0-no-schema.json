@@ -1,0 +1,11 @@
+{
+  "id": "legacy-no-schema",
+  "title": "旧项目：无 schema",
+  "refs": {
+    "pack": { "id": "demo-pack", "version": "1.0.0" },
+    "graph": { "id": "demo-pipeline", "version": "1.0.0", "digest": "1111111111111111111111111111111111111111111111111111111111111111" },
+    "spec": { "id": "demo-spec", "version": "1.0.0", "digest": "2222222222222222222222222222222222222222222222222222222222222222" }
+  },
+  "status": "draft",
+  "review": { "state": "pending" }
+}

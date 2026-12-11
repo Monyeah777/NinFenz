@@ -1,0 +1,111 @@
+{
+  "schema": "nf-assembly-plan/2",
+  "pipeline": {
+    "id": "demo-pipeline-v2",
+    "version": "2.0.0",
+    "digest": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5"
+  },
+  "steps": [
+    {
+      "id": "S01",
+      "node": "N02",
+      "stage": "N01",
+      "module": "mod-outline",
+      "executor": "shell",
+      "weight": 40,
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "outline"
+      ],
+      "params": {
+        "tone": "冷静"
+      },
+      "effects": [
+        {
+          "kind": "none"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "node": "N03",
+      "stage": "N01",
+      "executor": "operation",
+      "weight": 20,
+      "inputs": [
+        "outline"
+      ],
+      "outputs": [
+        "prompt"
+      ],
+      "inputs_digest": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+      "produces": [
+        "prompt"
+      ],
+      "effects": [
+        {
+          "kind": "fs_write",
+          "target": "out/prompt.json"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "node": "N04",
+      "stage": "N01",
+      "executor": "gate",
+      "weight": 10,
+      "inputs": [
+        "prompt"
+      ],
+      "outputs": [
+        "prompt"
+      ],
+      "gate": {
+        "prompt": "确认提示词可用？",
+        "block_on": "always"
+      },
+      "effects": [
+        {
+          "kind": "none"
+        }
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "mod-outline",
+      "version": "1.0.0",
+      "digest": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8"
+    }
+  ],
+  "assets": [
+    {
+      "key": "tone",
+      "digest": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918"
+    }
+  ],
+  "slots": [
+    "SLT-01"
+  ],
+  "output": {
+    "form": "md",
+    "path": "result.md"
+  },
+  "fallback": {
+    "on_failure": "abort",
+    "max_retries": 0
+  },
+  "settings": {
+    "seed": 42
+  },
+  "provenance": {
+    "graph_digest": "9f2c1b3a4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8",
+    "parent_digest": "",
+    "revision": 0,
+    "author": "ai"
+  },
+  "digest": "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278"
+}

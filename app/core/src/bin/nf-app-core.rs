@@ -6,7 +6,9 @@ use std::io::Read;
 use std::process::ExitCode;
 
 fn fail(msg: impl Into<String>) -> ExitCode {
-    let err = CoreError::new("NF-E-003").with_message(msg.into()).with_exit(2);
+    let err = CoreError::new("NF-E-003")
+        .with_message(msg.into())
+        .with_exit(2);
     let env = Envelope::failure(&err, None);
     print!("{}", String::from_utf8_lossy(&cli::envelope_bytes(&env)));
     ExitCode::from(2)
@@ -74,13 +76,11 @@ fn read_input(path: Option<&str>) -> Result<Vec<u8>, CoreError> {
     match path {
         None | Some("-") => {
             let mut buf = Vec::new();
-            std::io::stdin()
-                .read_to_end(&mut buf)
-                .map_err(|e| {
-                    CoreError::new("NF-E-004")
-                        .with_message(format!("读 stdin 失败: {e}"))
-                        .with_exit(2)
-                })?;
+            std::io::stdin().read_to_end(&mut buf).map_err(|e| {
+                CoreError::new("NF-E-004")
+                    .with_message(format!("读 stdin 失败: {e}"))
+                    .with_exit(2)
+            })?;
             Ok(buf)
         }
         Some(p) => std::fs::read(p).map_err(|e| {

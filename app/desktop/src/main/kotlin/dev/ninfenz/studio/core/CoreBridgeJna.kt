@@ -1,6 +1,7 @@
 package dev.ninfenz.studio.core
 
 import com.sun.jna.Library
+import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +20,7 @@ class CoreBridgeJna : CoreBridge {
 
     private interface NativeLib : Library {
         fun nf_app_core_abi_version(): Pointer?
-        fun nf_app_core_call(reqJson: String): Pointer?
+        fun nf_app_core_call(reqJson: Pointer?): Pointer?
         fun nf_app_core_free(ptr: Pointer?)
     }
 
@@ -56,6 +57,9 @@ class CoreBridgeJna : CoreBridge {
     override fun loadDiagnostic(): String? = diagnostic
 
     override suspend fun call(op: String, payload: JsonObject): CoreResponse = withContext(Dispatchers.IO) {
+        if (op !in dev.ninfenz.shared.AppOps.appFacing) {
+            return@withContext CoreResponse.failure("NF-E-003", "op 不在 App allowlist：$op", "改用登记过的 app op", 2)
+        }
         val native = lib ?: return@withContext CoreResponse.failure(
             "NF-E-005",
             "共享核心原生库不可用：" + (diagnostic ?: "未打包"),
@@ -66,8 +70,12 @@ class CoreBridgeJna : CoreBridge {
             put("op", op)
             put("in", payload)
         }.toString()
+        val requestBytes = request.toByteArray(Charsets.UTF_8)
+        val requestMemory = Memory((requestBytes.size + 1).toLong())
+        requestMemory.write(0, requestBytes, 0, requestBytes.size)
+        requestMemory.setByte(requestBytes.size.toLong(), 0)
         val handle: Pointer = try {
-            native.nf_app_core_call(request)
+            native.nf_app_core_call(requestMemory)
         } catch (t: Throwable) {
             return@withContext CoreResponse.failure("NF-E-005", "核心调用失败（JNA）：" + (t.message ?: t.javaClass.simpleName),
                 "确认 DLL 与 JDK 位数一致（x64），查看 stderr 日志", 4)
@@ -90,38 +98,54 @@ class CoreBridgeJna : CoreBridge {
     }
 
     companion object {
-        fun locateDll(): File? {
-            val explicit = System.getProperty("nf.core.dll")
+        private fun libName(): String {
+            val os = System.getProperty("os.name").lowercase()
+            return when {
+                os.contains("mac") -> "libnf_app_core.dylib"
+                os.contains("linux") -> "libnf_app_core.so"
+                else -> "nf_app_core.dll"
+            }
+        }
+
+        fun locateNative(): File? {
+            val name = libName()
+            val explicit = System.getProperty("nf.core.lib") ?: System.getProperty("nf.core.dll")
             if (!explicit.isNullOrBlank()) {
                 val f = File(explicit)
                 if (f.isFile) return f
             }
-            var resource = CoreBridgeJna::class.java.getResourceAsStream("/native/nf_app_core.dll")
-            if (resource == null) resource = CoreBridgeJna::class.java.getResourceAsStream("/nf_app_core.dll")
+            var resource = CoreBridgeJna::class.java.getResourceAsStream("/native/$name")
+            if (resource == null) resource = CoreBridgeJna::class.java.getResourceAsStream("/$name")
             if (resource != null) {
                 try {
                     val dir = Files.createTempDirectory("nf-studio-core").toFile()
-                    val target = File(dir, "nf_app_core.dll")
+                    val target = File(dir, name)
                     resource.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
                     target.deleteOnExit()
                     return target
                 } catch (t: Throwable) {
-                    System.err.println("解包 nf_app_core.dll 失败: " + (t.message ?: t.javaClass.simpleName))
+                    System.err.println("解包 $name 失败: " + (t.message ?: t.javaClass.simpleName))
                 }
             }
             val cwd = File(System.getProperty("user.dir"))
-            val relative = listOf(
-                "../core/target/release/nf_app_core.dll",
-                "../../core/target/release/nf_app_core.dll",
-                "core/target/release/nf_app_core.dll",
-                "../core/target/debug/nf_app_core.dll"
-            )
+            val triples = listOf("", "aarch64-apple-darwin/", "x86_64-apple-darwin/")
+            val relative = triples.flatMap { triple ->
+                listOf(
+                    "../core/target/${triple}release/$name",
+                    "../../core/target/${triple}release/$name",
+                    "core/target/${triple}release/$name",
+                    "../core/target/${triple}debug/$name"
+                )
+            }
             for (path in relative) {
                 val f = File(cwd, path)
                 if (f.isFile) return f
             }
             return null
         }
+
+        /** 兼容旧调用点；Windows 上等价于 locateNative()。 */
+        fun locateDll(): File? = locateNative()
     }
 }
 

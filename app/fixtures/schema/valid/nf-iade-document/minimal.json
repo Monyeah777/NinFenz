@@ -1,0 +1,8 @@
+{
+  "schema": "nf-iade-document/1",
+  "id": "doc-demo",
+  "source_id": "src-demo",
+  "name": "demo.md",
+  "text_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "created_at": "2026-12-07T00:00:00Z"
+}

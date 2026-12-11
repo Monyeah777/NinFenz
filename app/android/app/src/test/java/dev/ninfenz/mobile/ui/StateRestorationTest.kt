@@ -36,7 +36,7 @@ class StateRestorationTest {
                     error = null,
                     onBack = {},
                     onLoadSample = {},
-                    onCreate = { _, _ -> }
+                    onCreate = { _, _, _ -> }
                 )
             }
         }
@@ -58,7 +58,7 @@ class StateRestorationTest {
                     error = null,
                     onBack = {},
                     onLoadSample = {},
-                    onCreate = { _, _ -> }
+                    onCreate = { _, _, _ -> }
                 )
             }
         }

@@ -21,10 +21,7 @@ pub fn extract_format(format: &str, bytes: &[u8]) -> Result<Extracted, CoreError
             let text = normalize_text(bytes)?;
             if text.chars().count() as u64 > l.text_max_chars {
                 return Err(CoreError::new("NF-IMP-003")
-                    .with_message(format!(
-                        "文本字符数超过上限 {}",
-                        l.text_max_chars
-                    ))
+                    .with_message(format!("文本字符数超过上限 {}", l.text_max_chars))
                     .with_exit(3));
             }
             out.structure = match format {
@@ -112,7 +109,10 @@ pub fn import(req: &Value) -> OpOutcome {
     let source = build_source(req, &file_name, &bytes)?;
     let mime = source.get("mime").and_then(|v| v.as_str());
     let sniffed = sniff(
-        source.get("name").and_then(|v| v.as_str()).unwrap_or(&file_name),
+        source
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or(&file_name),
         mime,
         Some(&bytes),
     )?
@@ -161,10 +161,7 @@ pub fn import(req: &Value) -> OpOutcome {
     if let Some(text) = &extracted.text {
         doc.insert("text".into(), Value::String(text.clone()));
     }
-    doc.insert(
-        "text_digest".into(),
-        Value::String(extracted.text_digest),
-    );
+    doc.insert("text_digest".into(), Value::String(extracted.text_digest));
     doc.insert(
         "structure".into(),
         json!({
@@ -175,20 +172,11 @@ pub fn import(req: &Value) -> OpOutcome {
         }),
     );
     doc.insert("assets".into(), Value::Array(extracted.assets));
-    doc.insert(
-        "suggested".into(),
-        json!({"mappings": [], "unmapped": []}),
-    );
+    doc.insert("suggested".into(), json!({"mappings": [], "unmapped": []}));
     doc.insert("warnings".into(), Value::Array(warnings));
     let doc = Value::Object(doc);
-    if let Some(report) = schema_report(
-        "nf-import",
-        &doc,
-        "NF-IMP-001",
-        "L0",
-        "import",
-        &file_name,
-    ) {
+    if let Some(report) = schema_report("nf-import", &doc, "NF-IMP-001", "L0", "import", &file_name)
+    {
         return Ok((1, report));
     }
     Ok((0, doc))

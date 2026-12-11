@@ -1,0 +1,10 @@
+{
+  "schema": "nf-reader-state/1",
+  "draft_id": "d_01",
+  "position": { "block_id": "b_02", "offset": 3 },
+  "percent": 40,
+  "bookmarks": [{ "block_id": "b_02", "label": "读到一半" }],
+  "font_scale": 100,
+  "theme": "system",
+  "updated_at": "2026-12-03T10:00:00+08:00"
+}

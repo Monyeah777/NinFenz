@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
@@ -92,6 +93,7 @@ internal fun SettingsCoreDiagCard(s: SettingsUiState, nav: SettingsNav) {
                 text = stringResource(dev.ninfenz.mobile.R.string.settings_error_hint, ErrorCatalog.all().size),
                 style = NfType.meta
             )
+            // 360dp 上六个入口一行会溢出：拆两行，第二行放模板/配方/决策日志。
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = nav.onErrorCodes) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.error_codes_title))
@@ -102,8 +104,13 @@ internal fun SettingsCoreDiagCard(s: SettingsUiState, nav: SettingsNav) {
                 OutlinedButton(onClick = nav.onExtensions) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.extensions_title))
                 }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = nav.onTemplates) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.template_gallery_title))
+                }
+                OutlinedButton(onClick = nav.onRecipes) {
+                    Text(stringResource(dev.ninfenz.mobile.R.string.recipe_title))
                 }
                 if (s.audit) OutlinedButton(onClick = nav.onDecisionLog) {
                     Text(stringResource(dev.ninfenz.mobile.R.string.settings_decision_log))
@@ -163,6 +170,118 @@ internal fun SettingsUpgradeChainCards(s: SettingsUiState, nav: SettingsNav, pic
                 Text(it, style = NfType.meta, color = if (it == s.context.getString(dev.ninfenz.mobile.R.string.settings_chain_ok)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
             }
         }
+}
+
+@Composable
+internal fun SettingsModeCard(mode: dev.ninfenz.mobile.data.AppMode, onModeChange: (dev.ninfenz.mobile.data.AppMode) -> Unit) {
+    CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_mode_title)) {
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.settings_mode_desc),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s)) {
+            dev.ninfenz.mobile.data.AppMode.values().forEach { option ->
+                val label = when (option) {
+                    dev.ninfenz.mobile.data.AppMode.QUICK -> dev.ninfenz.mobile.R.string.mode_quick
+                    dev.ninfenz.mobile.data.AppMode.STUDIO -> dev.ninfenz.mobile.R.string.mode_studio
+                    dev.ninfenz.mobile.data.AppMode.EXPERT -> dev.ninfenz.mobile.R.string.mode_expert
+                }
+                FilterChip(
+                    selected = mode == option,
+                    onClick = { onModeChange(option) },
+                    label = { Text(stringResource(label)) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SettingsDeveloperCard(onOpenPro: () -> Unit) {
+    if (!dev.ninfenz.mobile.data.FeatureGate.allows("dev.op_explorer")) return
+    CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_developer_title)) {
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.settings_developer_desc),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Button(onClick = onOpenPro, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(dev.ninfenz.mobile.R.string.settings_developer_open))
+        }
+    }
+}
+
+@Composable
+internal fun SettingsOfflineCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var rows by remember { mutableStateOf<List<dev.ninfenz.mobile.data.OfflineCheck>>(emptyList()) }
+    var busy by remember { mutableStateOf(false) }
+    CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_offline_title)) {
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.settings_offline_desc),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Button(
+            enabled = !busy,
+            onClick = {
+                busy = true
+                scope.launch {
+                    rows = dev.ninfenz.mobile.data.OfflineReadiness.check(
+                        context.filesDir,
+                        dev.ninfenz.mobile.data.PackStore(context.filesDir).scan().packs,
+                        Core.bridge
+                    )
+                    busy = false
+                }
+            },
+            modifier = Modifier.heightIn(min = 48.dp)
+        ) {
+            Text(
+                stringResource(
+                    if (busy) dev.ninfenz.mobile.R.string.settings_offline_busy
+                    else dev.ninfenz.mobile.R.string.settings_offline_run
+                )
+            )
+        }
+        rows.forEach { row ->
+            Text(
+                stringResource(
+                    if (row.ok) dev.ninfenz.mobile.R.string.settings_offline_ok
+                    else dev.ninfenz.mobile.R.string.settings_offline_fail,
+                    row.detail
+                ),
+                style = NfType.meta,
+                color = if (row.ok) MaterialTheme.colorScheme.onSurfaceVariant
+                else MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
+@Composable
+internal fun SettingsManualCard() {
+    val context = LocalContext.current
+    val prefs = remember { dev.ninfenz.mobile.data.AppPrefs(context) }
+    var manual by remember { mutableStateOf(prefs.manualMode) }
+    CardBox(title = stringResource(dev.ninfenz.mobile.R.string.settings_manual_title)) {
+        Text(
+            stringResource(dev.ninfenz.mobile.R.string.settings_manual_desc),
+            style = NfType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(NfSpacing.s), verticalAlignment = Alignment.CenterVertically) {
+            Switch(
+                checked = manual,
+                onCheckedChange = {
+                    manual = it
+                    prefs.manualMode = it
+                }
+            )
+        }
+    }
 }
 
 @Composable

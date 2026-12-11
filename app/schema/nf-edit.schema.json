@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-edit.schema.json",
+  "title": "NF 编辑操作（nf-edit/1）",
+  "description": "追加式编辑日志的一条记录：谁（actor）在什么基础上（basis）对哪个块（target）做了什么（patch），以及要不要人批（approval）。日志链靠 prev 串起来（prev = 上一条的 entry_digest），重放时逐条校验 basis.digest 与文档当时的状态，任何一处对不上即 NF-EDT-001。approval.at 是人读字段，按 CONTRACT §7 在计算摘要时剔除。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "op_id",
+    "seq",
+    "prev",
+    "actor",
+    "target",
+    "basis",
+    "patch",
+    "approval"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-edit/1"
+    },
+    "op_id": {
+      "type": "string",
+      "pattern": "^edit-[0-9]{4,8}$"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "0 起的序号；重放按它排序，缺号视为链断"
+    },
+    "prev": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64})?$",
+      "description": "上一条的 entry_digest；第一条为空串"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "session"],
+      "properties": {
+        "kind": {
+          "enum": ["human", "ai"]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["doc", "block", "layer"],
+      "properties": {
+        "doc": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "被编辑文档（如 nf-sdir/1）的摘要"
+        },
+        "block": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "块 id；insert 时它是插入锚点，doc 级补丁为 null"
+        },
+        "layer": {
+          "enum": ["block", "doc", "meta"]
+        }
+      }
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "ops"],
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "执行本条前的文档摘要；重放时用它判定「改动是否建立在同一份文档上」"
+        },
+        "ops": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^edit-[0-9]{4,8}$"
+          }
+        }
+      }
+    },
+    "patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": {
+          "enum": ["replace", "insert", "delete", "move", "set-slot"]
+        },
+        "value": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "by", "at"],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "人读时间戳；只在实例里声明 x-digest-exclude 时允许存在（摘要不计它）"
+        }
+      }
+    }
+  }
+}

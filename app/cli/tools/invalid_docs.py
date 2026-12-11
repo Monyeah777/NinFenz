@@ -24,6 +24,9 @@ def invalid_docs(valid: dict[str, list[dict]]) -> list[tuple[str, str, dict, lis
     assemble_meta = valid["nf-assemble-result"][0]
     export_manifest = valid["nf-export-manifest"][0]
     backup = valid["nf-backup"][0]
+    prompt_pack = valid["nf-prompt-pack"][0]
+    module = valid["nf-module"][0]
+    run_state = valid["nf-run-state"][0]
 
     def add(stem, name, doc, codes, violated):
         rows.append((stem, name, doc, codes, violated))
@@ -84,4 +87,12 @@ def invalid_docs(valid: dict[str, list[dict]]) -> list[tuple[str, str, dict, lis
 
     add("nf-backup", "inv-tree-short.json", mutate(backup, lambda x: x.__setitem__("tree", "abc")), ["NF-PCK-007"], "tree 必须 64hex（备份清单不可校验）")
     add("nf-backup", "inv-file-path-empty.json", mutate(backup, lambda x: x["files"][0].__setitem__("path", "")), ["NF-PCK-007"], "files[].path minLength 1")
+
+    add("nf-prompt-pack", "inv-digest.json", mutate(prompt_pack, lambda x: x.__setitem__("spec_digest", "not-a-sha256")), ["NF-AI-003"], "spec_digest 必须 64 位小写十六进制")
+    add("nf-prompt-pack", "inv-missing-prompt.json", mutate(prompt_pack, lambda x: x["tasks"][0].pop("prompt")), ["NF-AI-003"], "tasks[] required prompt")
+    add("nf-module", "inv-accepts-empty.json", mutate(module, lambda x: x["accepts"].__setitem__("pipelines", [])), ["NF-ASM-012"], "accepts.pipelines 至少 1 项（不接受任何管线即不可装配）")
+    add("nf-module", "inv-emits-unknown-block.json", mutate(module, lambda x: x["emits"].__setitem__("blocks", ["figure"])), ["NF-E-002"], "emits.blocks 不在块类型白名单（未知块 fail-closed）")
+    add("nf-run-state", "inv-unknown-status.json", mutate(run_state, lambda x: x.__setitem__("status", "done")), ["NF-E-002"], "status 只认 stopped|awaiting_gate|completed（done 是 step 的状态，不是 run 的状态）")
+    add("nf-run-state", "inv-step-missing-executor.json", mutate(run_state, lambda x: x["steps"][0].pop("executor")), ["NF-E-002"], "steps[] required executor（状态里每一步都必须能指回执行面）")
+    add("nf-run-state", "inv-timestamp-field.json", mutate(run_state, lambda x: x.__setitem__("updated_at", "2026-12-01T00:00:00Z")), ["NF-E-002"], "状态是输入的确定性函数：顶层不接受时间戳（additionalProperties=false）；要记时间须升版 nf-run-state/2 并声明 x-digest-exclude")
     return rows

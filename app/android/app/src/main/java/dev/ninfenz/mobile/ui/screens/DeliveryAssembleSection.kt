@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import dev.ninfenz.mobile.model.AssemblyPlan
 import dev.ninfenz.mobile.model.ReportModel
 import dev.ninfenz.mobile.model.ValidateReport
@@ -26,6 +27,7 @@ import dev.ninfenz.mobile.ui.design.NfType
 import java.io.File
 
 internal class DeliveryAssembleArgs(
+    val audit: Boolean,
     val needsRevalidate: Boolean,
     val busy: Boolean,
     val canAssemble: Boolean,
@@ -48,11 +50,36 @@ internal class DeliveryAssembleArgs(
     val onValidate: () -> Unit,
     val onShareFix: (ValidateReport) -> Unit,
     val onSign: (List<Pair<String, Boolean>>) -> Unit,
-    val onGoValidate: () -> Unit
+    val onGoValidate: () -> Unit,
+    val recipes: List<dev.ninfenz.mobile.data.RecipeStore.Recipe> = emptyList(),
+    val recipeNote: String? = null,
+    val onApplyRecipe: (dev.ninfenz.mobile.data.RecipeStore.Recipe) -> Unit = {}
 )
 
 @Composable
 internal fun DeliveryAssembleSection(a: DeliveryAssembleArgs) {
+    if (a.recipes.isNotEmpty() || a.recipeNote != null) {
+        NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {
+            Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
+                Text(stringResource(dev.ninfenz.mobile.R.string.delivery_recipe_title), style = NfType.itemTitle)
+                a.recipeNote?.let {
+                    Text(it, style = NfType.meta, color = MaterialTheme.colorScheme.primary)
+                }
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(NfSpacing.s),
+                    verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)
+                ) {
+                    a.recipes.forEach { recipe ->
+                        TextButton(
+                            enabled = !a.busy,
+                            onClick = { a.onApplyRecipe(recipe) },
+                            modifier = Modifier.testTag("delivery_recipe_" + recipe.id)
+                        ) { Text(recipe.title.ifBlank { recipe.id }) }
+                    }
+                }
+            }
+        }
+    }
     if (a.needsRevalidate) {
         NfCard(modifier = Modifier.padding(horizontal = NfSpacing.page)) {
             Column(verticalArrangement = Arrangement.spacedBy(NfSpacing.xs)) {
@@ -63,9 +90,11 @@ internal fun DeliveryAssembleSection(a: DeliveryAssembleArgs) {
     }
     NfSectionHeader(stringResource(dev.ninfenz.mobile.R.string.delivery_assemble_validate))
     DeliveryAssembleButtons(a)
-    a.report?.let { r -> DeliveryReportBlock(r, a.markdown, a.validateRepro, a.onShareFix) }
-    if (a.report?.verdict == "pass" && a.markdown != null) DeliveryContractBlock(a)
-    if (a.markdown != null && a.exportMarkdown == null) DeliveryExportBlockedRow(a.onGoValidate)
+    if (a.audit) {
+        a.report?.let { r -> DeliveryReportBlock(r, a.markdown, a.validateRepro, a.onShareFix) }
+        if (a.report?.verdict == "pass" && a.markdown != null) DeliveryContractBlock(a)
+        if (a.markdown != null && a.exportMarkdown == null) DeliveryExportBlockedRow(a.onGoValidate)
+    }
 }
 
 @Composable
@@ -104,11 +133,13 @@ internal fun DeliveryAssembleButtons(a: DeliveryAssembleArgs) {
                 modifier = Modifier.padding(horizontal = NfSpacing.page)
             )
         }
-        Button(
-            enabled = a.canValidate,
-            modifier = Modifier.bringIntoViewRequester(a.validateRequester),
-            onClick = a.onValidate
-        ) { Text(if (a.busy) stringResource(dev.ninfenz.mobile.R.string.delivery_validating) else stringResource(dev.ninfenz.mobile.R.string.delivery_validate)) }
+        if (a.audit) {
+            Button(
+                enabled = a.canValidate,
+                modifier = Modifier.bringIntoViewRequester(a.validateRequester),
+                onClick = a.onValidate
+            ) { Text(if (a.busy) stringResource(dev.ninfenz.mobile.R.string.delivery_validating) else stringResource(dev.ninfenz.mobile.R.string.delivery_validate)) }
+        }
     }
 }
 

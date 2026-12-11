@@ -14,7 +14,7 @@ NF APP = **人的控制面**。它把「作者 → 协议/图/规范 → 装配 
 |---|---|---|---|
 | G-1 | 13 个共享格式有单一真源，三端同语义 | `app/schema/*.schema.json` + `python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py -q` | partial（schema 15 件 + 正反夹具在场；schema 测试 **87/88 passed**（`nf-project/minimal.json` 夹具与 schema 漂移，owner python-plane）；三端同语义未验） |
 | G-2 | 共享核心以单一实现承载全部 op 语义 | `cd app/core && cargo test --offline` + `app/docs/CLI.md` §3 op 表 | partial（`app/core/src` 取证时刻 25 个源文件 / 7,715 行；编译失败 2 处，owner rust-core） |
-| G-3 | Python 控制面提供用户流（import/map/project/author/assemble/validate/export/share/pack/ccos/selftest） | `python -m pytest app/tests/test_cli_contract.py -q` | partial（`app/cli/nf_app/` 已落模块含 `__main__.py`/`cli.py`/`commands`/`pack.py`；`test_cli_contract.py` 7 项红，owner python-plane） |
+| G-3 | Python 控制面提供用户流（import/map/project/author/assemble/validate/export/share/pack/ccos/cap/edit/selftest） | `python -m pytest app/tests/test_cli_contract.py -q` | partial（`app/cli/nf_app/` 已落模块含 `__main__.py`/`cli.py`/`commands`/`pack.py`；`test_cli_contract.py` 7 项红，owner python-plane） |
 | G-4 | Pack 可校验、可 diff/merge、可回滚（base+overlay） | `app/core` 的 `pack-verify`/`pack-diff`/`pack-merge`/`overlay-apply` + 负例 | partial（`ops/pack.rs`、`ops/update.rs` 已落；未通过编译/测试） |
 | G-5 | 导入管线统一（嗅探 → 结构抽取 → 映射建议），未实现格式 fail-closed | `app/schema/nf-import.schema.json` + `NF-IMP-004` 负例 | partial（`ops/import_ops.rs` 已落；未通过编译/测试） |
 | G-6 | 装配/校验/导出确定性（同输入同字节） | 两次运行 `diff`；golden 逐字节比对 `app/tests/test_golden.py` | partial（`test_oracle_parity.py` 已落；取证时刻 2 项红） |
@@ -153,7 +153,7 @@ NF APP = **人的控制面**。它把「作者 → 协议/图/规范 → 装配 
 | 共享核心 | 全部 op 语义的唯一实现 | `app/core/src/**`（取证时刻 25 文件 / 7,715 行） | `cd app/core && cargo test --offline` | partial（编译失败 2 处，owner rust-core） |
 | 控制面 | 用户流/脱敏/数据目录/CCOS 打包 | `app/cli/nf_app/**` | `python -m pytest app/tests/test_cli_contract.py -q` | partial（owner python-plane） |
 | 契约层 | 13 格式 + limits + error_codes | `app/schema/**`（15 件 JSON） | `python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py -q` | partial（15 件可解析；schema 正反测试 87/88 passed） |
-| APP 门禁 | QA0–QA6 + S0–S15 聚合 | `app/gates/run_gates.py`、`gates.json`、`dimensions.json` | `python app/gates/run_gates.py --only QA0` | partial（门禁可跑；QA1 核心面必红，见 R-01） |
+| APP 门禁 | QA0–QA8 + S0–S15 聚合 | `app/gates/run_gates.py`、`gates.json`、`dimensions.json` | `python app/gates/run_gates.py --only QA0` | partial（门禁可跑；QA1 核心面必红，见 R-01） |
 
 ### 4.4 C4 Component（核心 + 控制面内部）
 
@@ -209,7 +209,7 @@ napp-core（app/core/src/）                       nf_app（app/cli/nf_app/）
 | `io_utils.py` | UTF-8 stdio、严格读、原子写、摘要 | `app/cli/nf_app/io_utils.py` | 契约用例 | partial |
 | `core.py` | subprocess 桥；核心缺失 → `NF-E-005`（exit 4），不降级 | `app/cli/nf_app/core.py` | 契约用例 + 缺核心负例 | partial |
 | `paths.py` | 仓库根/核心候选路径发现（可用 `NF_APP_REPO_ROOT` 覆盖，不写死盘符） | `app/cli/nf_app/paths.py` | 契约用例 | partial |
-| 用户流入口 | `python -m nf_app`（import/map/project/author/assemble/validate/export/share/pack/ccos/selftest） | `app/cli/nf_app/__main__.py`、`cli.py`、`commands/` | `python -m nf_app --help`；`python -m pytest app/tests/test_cli_contract.py -q` | partial（入口已落；7 项契约测试红） |
+| 用户流入口 | `python -m nf_app`（import/map/project/author/assemble/validate/export/share/pack/ccos/cap/edit/selftest） | `app/cli/nf_app/__main__.py`、`cli.py`、`commands/` | `python -m nf_app --help`；`python -m pytest app/tests/test_cli_contract.py -q` | partial（入口已落；7 项契约测试红） |
 
 ## 6. 运行时视图
 
@@ -372,7 +372,7 @@ napp-core（app/core/src/）                       nf_app（app/cli/nf_app/）
 python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py -q
 # 核心
 cd app/core && cargo test --offline   # cargo 配置按 cwd 发现；从仓库根用 --manifest-path 会绕过 .cargo/config.toml
-# APP 门禁（QA0–QA6 + S0–S15）
+# APP 门禁（QA0–QA8 + S0–S15）
 python app/gates/run_gates.py --only QA0 QA1 QA2 QA5 QA6
 # TUI（复用面，不重写）
 python tui/nf.py --selftest
