@@ -199,6 +199,17 @@
         "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "A10": {
+      "MVP": [
+        "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml",
+        "app/windows/src/NFStudio.App.Core/Glossary.cs"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/TranslationMemory.cs",
+        "app/windows/src/NFStudio.App.Core/BatchTranslationService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {
@@ -388,6 +399,17 @@
         "app/macos/Sources/NFStudioCore/StyleFingerprintService.swift",
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
         "app/macos/Tests/NFStudioCoreTests/StyleFingerprintTests.swift"
+      ]
+    },
+    "A10": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/Glossary.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/TranslationMemory.swift",
+        "app/macos/Sources/NFStudioCore/BatchTranslationService.swift",
+        "app/macos/Tests/NFStudioCoreTests/TranslationMemoryTests.swift"
       ]
     }
   }

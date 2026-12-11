@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-11T03:45:28.709964+00:00",
+  "generated_at": "2026-12-11T03:55:51.538716+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -657,8 +657,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::requestCarriesTermsAndStyleConstraints",
@@ -670,15 +670,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::memoryHintFillsTargetWhenTapped",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/Glossary.swift",
             "app/macos/Sources/NFStudioCore/TranslationService.swift",
+            "app/windows/src/NFStudio.App.Core/Glossary.cs",
             "app/windows/src/NFStudio.App.Core/TranslationService.cs",
             "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::requestCarriesTermsAndStyleConstraints",
@@ -690,9 +692,15 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::memoryHintFillsTargetWhenTapped",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BatchTranslationService.swift",
+            "app/macos/Sources/NFStudioCore/TranslationMemory.swift",
             "app/macos/Sources/NFStudioCore/TranslationService.swift",
+            "app/macos/Tests/NFStudioCoreTests/TranslationMemoryTests.swift",
+            "app/windows/src/NFStudio.App.Core/BatchTranslationService.cs",
+            "app/windows/src/NFStudio.App.Core/TranslationMemory.cs",
             "app/windows/src/NFStudio.App.Core/TranslationService.cs",
-            "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
+            "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V2": {
