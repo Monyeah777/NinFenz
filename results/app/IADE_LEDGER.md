@@ -5,7 +5,7 @@
 
 | ID | 功能 | 状态 | 证据 | commit | 下一步 |
 |---|---|---|---|---|---|
-| G1 | 备份恢复 | code | `IADE_GAP_AUDIT-2026-12-11.md` G1 | — | 设计 restore（确认覆盖闸门） |
+| G1 | 备份恢复 | code | `results/app/2026-12-11_iade-backup-restore.md`；`./gradlew test --tests '*IadeBackupServiceTest*'` success | 393c62f2c | UI 手验 / 旧库清理 |
 | G2 | PDF/EPUB/HTML 导出 | code | `results/app/2026-12-11_iade-html-epub-export.md`；`./gradlew test --tests '*ProductionServiceTest*'` success | 662e965f4 | PDF 仍 author（平台打印）；HTML/EPUB 待 UI 手验 |
 | G3 | OCR | author | 审计 G3；`IADE.md:16` | — | 需本地 OCR 引擎/许可 |
 | G4 | IADE 同步删除/墓碑 | code | 审计 G4；`IadeSyncImporter.kt` 无 tombstone | — | v1 增量兼容 |

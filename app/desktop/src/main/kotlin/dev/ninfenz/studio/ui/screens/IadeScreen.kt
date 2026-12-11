@@ -19,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,6 +58,14 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun IadeScreen() {
+    var epoch by remember { mutableStateOf(0) }
+    key(epoch) {
+        IadeScreenBody(onRestored = { epoch++ })
+    }
+}
+
+@Composable
+private fun IadeScreenBody(onRestored: () -> Unit) {
     val home = remember { File(System.getProperty("user.home"), "NFStudio") }
     val service = remember { IadeService(home) }
     val assets = remember { IadeAssetService(home, service) }
@@ -83,6 +92,7 @@ fun IadeScreen() {
     var lastDeletedAnnotation by remember { mutableStateOf<dev.ninfenz.studio.production.IadeAnnotation?>(null) }
     var historyVersion by remember { mutableStateOf(0) }
     var confirmDelete by remember { mutableStateOf<IadeDocument?>(null) }
+    var confirmRestore by remember { mutableStateOf<File?>(null) }
     var licenseTarget by remember { mutableStateOf<IadeSource?>(null) }
     var licenseStatusEdit by remember { mutableStateOf("") }
     var licenseTierEdit by remember { mutableStateOf("") }
@@ -154,6 +164,10 @@ fun IadeScreen() {
                 val response = backup.export(file)
                 message = if (response.ok) "备份已导出（含 SQLite/CAS，不含私钥）" else (response.error?.message ?: "备份失败")
             }) { Text("导出备份") }
+            OutlinedButton(enabled = !busy, onClick = {
+                val file = FileDialogs.openFile("恢复 IADE 备份", "zip") ?: return@OutlinedButton
+                confirmRestore = file
+            }) { Text("恢复备份") }
             OutlinedButton(enabled = !busy, onClick = {
                 val file = FileDialogs.saveFile("导出 IADE 同步包", "iade-sync.json", "json") ?: return@OutlinedButton
                 val response = bundleExporter.export(file)
@@ -488,6 +502,25 @@ fun IadeScreen() {
                 }
             }
         }
+    }
+
+    confirmRestore?.let { file ->
+        AlertDialog(
+            onDismissRequest = { confirmRestore = null },
+            title = { Text("恢复 IADE 备份？") },
+            text = { Text("会覆盖当前本地 IADE 库；当前库会移到 .iade-before-restore-*，不删除原文件。") },
+            confirmButton = {
+                TextButton(enabled = !busy, onClick = {
+                    busy = true
+                    val response = backup.restore(file) { service.close() }
+                    message = if (response.ok) "备份已恢复；已重载本地库" else (response.error?.message ?: "恢复失败")
+                    confirmRestore = null
+                    busy = false
+                    onRestored()
+                }) { Text("确认恢复") }
+            },
+            dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text("取消") } }
+        )
     }
 
     confirmDelete?.let { doc ->
