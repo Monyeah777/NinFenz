@@ -12,6 +12,7 @@
             <ComboBoxItem Content="中文" />
             <ComboBoxItem Content="日本語" />
         </ComboBox>
+        <ComboBox x:Name="SectionBox" Header="块" />
         <Button Content="Translate current body" Click="OnTranslate" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
         <Grid ColumnSpacing="12">

@@ -9,6 +9,13 @@ public sealed partial class TranslatePage : Page
     public TranslatePage()
     {
         InitializeComponent();
+        if (AppServices.Ensure())
+        {
+            SectionBox.Items.Add("整篇");
+            foreach (var section in BatchTranslationService.SplitSections(AppServices.Workbench!.Text))
+                SectionBox.Items.Add(section.Split('\n')[0].Trim());
+            SectionBox.SelectedIndex = 0;
+        }
     }
 
     private async void OnTranslate(object sender, RoutedEventArgs e)
@@ -28,7 +35,25 @@ public sealed partial class TranslatePage : Page
         StatusText.Text = result.Ok ? "已生成译文；已写翻译记忆" : result.Error;
     }
 
-    private void OnTranslateBlock(object sender, RoutedEventArgs e) => OnTranslate(sender, e);
+    private async void OnTranslateBlock(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
+        if (!AppServices.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线模式不翻译。"; return; }
+        var sections = BatchTranslationService.SplitSections(AppServices.Workbench!.Text);
+        var index = SectionBox.SelectedIndex - 1;
+        if (index < 0 || index >= sections.Count) { OnTranslate(sender, e); return; }
+        var target = (TargetBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "English";
+        SourceBox.Text = sections[index];
+        var memory = new NFStudio.App.Core.TranslationMemory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio"));
+        var hit = memory.Lookup(SourceBox.Text, target);
+        if (hit is not null) { ResultBox.Text = hit; StatusText.Text = "命中翻译记忆"; return; }
+        using var provider = new OpenAiCompatibleProvider(AppServices.AiConfig);
+        var result = await new TranslationService(provider).TranslateAsync(SourceBox.Text, target + new NFStudio.App.Core.Glossary().Prompt(GlossaryBox.Text));
+        ResultBox.Text = result.Text;
+        if (result.Ok) memory.Remember(SourceBox.Text, result.Text, target);
+        ResultBox.FlowDirection = RtlBox.IsChecked == true ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        StatusText.Text = result.Ok ? "已翻译所选块；已写翻译记忆" : result.Error;
+    }
 
     private async void OnBatch(object sender, RoutedEventArgs e)
     {

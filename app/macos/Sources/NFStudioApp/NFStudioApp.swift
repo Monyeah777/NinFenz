@@ -65,6 +65,7 @@ final class StudioModel: ObservableObject {
     @Published var translateSource = ""
     @Published var translateRtl = false
     @Published var translateGlossary = ""
+    @Published var translateSection = 0
     private let translationMemory = TranslationMemory(root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path)
     @Published var mergeLeft = ""
     @Published var mergeRight = ""
@@ -378,6 +379,19 @@ final class StudioModel: ObservableObject {
         commandHistory.removeAll { $0 == id }
         commandHistory.insert(id, at: 0)
         if commandHistory.count > 20 { commandHistory.removeLast() }
+    }
+
+    func translateBlock() async {
+        let config = AiProviderConfig(); config.baseUrl = aiBase; config.model = aiModel; config.apiKey = aiKey; config.networkEnabled = aiNetwork
+        guard config.isConfigured else { translateMessage = "未配置 AI/联网；离线不翻译。"; return }
+        let sections = BatchTranslationService.splitSections(workbench?.text ?? "")
+        guard sections.indices.contains(translateSection) else { translateMessage = "没有可用章节"; return }
+        translateSource = sections[translateSection]
+        if let hit = translationMemory.lookup(translateSource, language: translateTarget) { translateResult = hit; translateMessage = "命中翻译记忆"; return }
+        let result = await TranslationService(provider: OpenAiCompatibleProvider(config: config)).translate(text: translateSource, targetLanguage: translateTarget + Glossary.prompt(translateGlossary))
+        translateResult = result.text
+        if result.ok { translationMemory.remember(translateSource, target: result.text, language: translateTarget) }
+        translateMessage = result.ok ? "已翻译所选块" : result.error
     }
 
     func importFile() {
@@ -819,6 +833,13 @@ struct TranslateView: View {
                 }
                 Button("Translate current body") { Task { await model.translateBody() } }
                 TextField("术语表（term=译名）", text: $model.translateGlossary)
+                Picker("块", selection: $model.translateSection) {
+                    ForEach(Array(BatchTranslationService.splitSections(model.text).enumerated()), id: \.offset) { index, section in
+                        Text(section.components(separatedBy: "
+").first ?? "块").tag(index)
+                    }
+                }
+                Button("Translate selected block") { Task { await model.translateBlock() } }
                 Button("Batch translate sections") {
                     Task {
                         let config = AiProviderConfig(); config.baseUrl = model.aiBase; config.model = model.aiModel; config.apiKey = model.aiKey; config.networkEnabled = model.aiNetwork
