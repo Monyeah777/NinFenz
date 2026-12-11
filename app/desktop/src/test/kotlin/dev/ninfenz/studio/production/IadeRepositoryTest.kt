@@ -7,6 +7,21 @@ import org.junit.Test
 
 class IadeRepositoryTest {
     @Test
+    fun deleteWritesTombstoneAndReimportClearsIt() {
+        val home = File.createTempFile("nf-iade-tomb-", "").apply { delete(); mkdirs() }
+        val repo = IadeRepository(home)
+        val source = IadeSource("src", "a.md", "a".repeat(64), "b".repeat(64), "2026-12-08T00:00:00Z")
+        val doc = IadeDocument("src", "a.md", "正文")
+        val meta = IadeDocumentMeta("src", "src", "a.md", "b".repeat(64), "2026-12-08T00:00:00Z")
+        repo.insertImported(source, doc, meta, listOf(IadeBlock("b1", "paragraph", "正文")))
+        assertTrue(repo.deleteDocument("src"))
+        assertTrue(repo.tombstones().contains("document" to "src"))
+        repo.insertImported(source, doc, meta, listOf(IadeBlock("b1", "paragraph", "正文")))
+        assertTrue(repo.tombstones().none { it == "document" to "src" })
+        repo.close()
+    }
+
+    @Test
     fun indexesTenThousandBlocksAndSearches() {
         val home = File.createTempFile("nf-iade-repo-", "").apply { delete(); mkdirs() }
         val repo = IadeRepository(home)

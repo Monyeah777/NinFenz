@@ -47,6 +47,7 @@ class IadeRepository(home: File) : AutoCloseable {
             st.execute("CREATE TABLE IF NOT EXISTS blocks(id TEXT PRIMARY KEY, document_id TEXT NOT NULL, ordinal INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, anchor TEXT NOT NULL, content_digest TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 0)")
             st.execute("CREATE TABLE IF NOT EXISTS annotations(id TEXT PRIMARY KEY, document_id TEXT NOT NULL, block_id TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'candidate', created_at TEXT NOT NULL)")
             st.execute("CREATE TABLE IF NOT EXISTS block_history(id INTEGER PRIMARY KEY AUTOINCREMENT, block_id TEXT NOT NULL, document_id TEXT NOT NULL, old_text TEXT NOT NULL, created_at TEXT NOT NULL)")
+            st.execute("CREATE TABLE IF NOT EXISTS iade_tombstones(kind TEXT NOT NULL, id TEXT NOT NULL, deleted_at TEXT NOT NULL, PRIMARY KEY(kind,id))")
             runCatching { st.execute("ALTER TABLE blocks ADD COLUMN level INTEGER NOT NULL DEFAULT 0") }
             runCatching { st.execute("ALTER TABLE sources ADD COLUMN license TEXT NOT NULL DEFAULT 'unknown'") }
             st.execute("CREATE VIRTUAL TABLE IF NOT EXISTS blocks_fts USING fts5(block_id UNINDEXED, text)")
@@ -122,6 +123,7 @@ class IadeRepository(home: File) : AutoCloseable {
         val previous = db.autoCommit
         db.autoCommit = false
         try {
+            db.prepareStatement("DELETE FROM iade_tombstones WHERE kind='document' AND id=?").use { ps -> ps.setString(1, documentMeta.id); ps.executeUpdate() }
             db.prepareStatement("INSERT OR REPLACE INTO sources(id,name,digest,text_digest,license_status,tier,imported_at,license) VALUES(?,?,?,?,?,?,?,?)").use { ps ->
                 ps.setString(1, source.id); ps.setString(2, source.name); ps.setString(3, source.digest)
                 ps.setString(4, source.textDigest); ps.setString(5, source.licenseStatus); ps.setString(6, source.tier)
@@ -172,6 +174,7 @@ class IadeRepository(home: File) : AutoCloseable {
             db.prepareStatement("DELETE FROM blocks WHERE document_id=?").use { ps -> ps.setString(1, id); ps.executeUpdate() }
             db.prepareStatement("DELETE FROM documents WHERE id=?").use { ps -> ps.setString(1, id); ps.executeUpdate() }
             db.prepareStatement("DELETE FROM sources WHERE id=?").use { ps -> ps.setString(1, id); ps.executeUpdate() }
+            db.prepareStatement("INSERT OR REPLACE INTO iade_tombstones(kind,id,deleted_at) VALUES('document',?,?)").use { ps -> ps.setString(1, id); ps.setString(2, Instant.now().toString()); ps.executeUpdate() }
             db.commit()
             return true
         } catch (e: Exception) {
@@ -179,6 +182,28 @@ class IadeRepository(home: File) : AutoCloseable {
         } finally {
             db.autoCommit = previous
         }
+    }
+
+    fun addTombstone(kind: String, id: String) {
+        db.prepareStatement("INSERT OR REPLACE INTO iade_tombstones(kind,id,deleted_at) VALUES(?,?,?)").use { ps ->
+            ps.setString(1, kind); ps.setString(2, id); ps.setString(3, Instant.now().toString()); ps.executeUpdate()
+        }
+    }
+
+    fun tombstones(): List<Pair<String, String>> = db.prepareStatement("SELECT kind,id FROM iade_tombstones ORDER BY deleted_at").use { ps ->
+        ps.executeQuery().use { rs -> buildList { while (rs.next()) add(rs.getString(1) to rs.getString(2)) } }
+    }
+
+    fun clearTombstones(tombstones: Set<Pair<String, String>>) {
+        if (tombstones.isEmpty()) return
+        db.autoCommit = false
+        try {
+            db.prepareStatement("DELETE FROM iade_tombstones WHERE kind=? AND id=?").use { ps ->
+                for ((kind, id) in tombstones) { ps.setString(1, kind); ps.setString(2, id); ps.addBatch() }
+                ps.executeBatch()
+            }
+            db.commit()
+        } catch (e: Exception) { db.rollback(); throw e } finally { db.autoCommit = true }
     }
 
     fun countDocumentsByTextDigest(digest: String): Int =
