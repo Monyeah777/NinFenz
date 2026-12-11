@@ -24,6 +24,10 @@ LEVELS = ("MVP", "V1", "V2")
 # 把 2× 推过矩阵上限（38 模块 × 7 分 = 266）而永久不可达。
 ANDROID_BASELINE = 133.0
 DESKTOP_REQUIRED = 2 * ANDROID_BASELINE
+# 2026-12-11 作者调整 2× 验收：1.0 前用“模块数 + 总分”双门槛，
+# 266 保留为 1.0 最终目标；不把 266 当当前唯一门禁。
+FULL_REQUIRED = 30
+SCORE_REQUIRED = 240.0
 
 
 def has_android(module: dict) -> bool:
@@ -102,6 +106,10 @@ def score(doc: dict, platform: str) -> float:
     return value
 
 
+def full_count(doc: dict, platform: str) -> int:
+    return sum(1 for m in doc["modules"] if all(m["levels"][level][platform] == "full" for level in LEVELS))
+
+
 def render_doc(doc: dict) -> str:
     lines = [
         "# NF 三端能力矩阵（生成物）",
@@ -126,9 +134,9 @@ def render_doc(doc: dict) -> str:
         f"- Windows: `{score(doc, 'windows'):.1f}`",
         f"- macOS: `{score(doc, 'macos'):.1f}`",
         "",
-        f"验收要求：`windows >= {DESKTOP_REQUIRED:.1f}` 且 `macos >= {DESKTOP_REQUIRED:.1f}`"
-        f"（2× 0.4.0 Android 基线 {ANDROID_BASELINE:.1f}）；`unknown` 不存在。",
-        f"当前 Android 分数若高于基线，不反向提高桌面门槛；矩阵上限 266。",
+        f"1.0 前验收（ADR-APP-027）：Windows/macOS 各自 `full` 模块数 >= {FULL_REQUIRED} 且总分 >= {SCORE_REQUIRED:.1f}；"
+        f"1.0 最终目标仍为 `{DESKTOP_REQUIRED:.1f}`（2× 0.4.0 Android 基线 {ANDROID_BASELINE:.1f}）。",
+        f"当前 full 模块：Win {full_count(doc, 'windows')}/38，Mac {full_count(doc, 'macos')}/38；矩阵上限 266。",
         "",
     ]
     return "\n".join(lines)
@@ -161,6 +169,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--score", action="store_true")
     parser.add_argument("--gate", action="store_true")
+    parser.add_argument("--gate-final", action="store_true")
     args = parser.parse_args()
     doc = build()
     errors = validate(doc)
@@ -192,13 +201,23 @@ def main() -> int:
     if args.gate:
         windows = score(doc, "windows")
         macos = score(doc, "macos")
-        if windows < DESKTOP_REQUIRED or macos < DESKTOP_REQUIRED:
+        win_full = full_count(doc, "windows")
+        mac_full = full_count(doc, "macos")
+        if win_full < FULL_REQUIRED or mac_full < FULL_REQUIRED or windows < SCORE_REQUIRED or macos < SCORE_REQUIRED:
             print(
-                f"desktop 2× 未达：windows={windows:.1f} macos={macos:.1f} required={DESKTOP_REQUIRED:.1f}",
+                f"1.0 前双门槛未达：Win full={win_full}/38 score={windows:.1f}; "
+                f"Mac full={mac_full}/38 score={macos:.1f}; required full>={FULL_REQUIRED}, score>={SCORE_REQUIRED:.1f}",
                 file=sys.stderr,
             )
             return 1
-        print(f"ok: desktop 2× 达 {DESKTOP_REQUIRED:.1f}")
+        print(f"ok: 1.0 前双门槛达 full>={FULL_REQUIRED}, score>={SCORE_REQUIRED:.1f}")
+    if args.gate_final:
+        windows = score(doc, "windows")
+        macos = score(doc, "macos")
+        if windows < DESKTOP_REQUIRED or macos < DESKTOP_REQUIRED:
+            print(f"1.0 最终 2× 未达：windows={windows:.1f} macos={macos:.1f} required={DESKTOP_REQUIRED:.1f}", file=sys.stderr)
+            return 1
+        print(f"ok: 1.0 最终 2× 达 {DESKTOP_REQUIRED:.1f}")
     return 0
 
 

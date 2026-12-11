@@ -43,6 +43,8 @@ def test_desktop_2x_rule_is_frozen_to_baseline() -> None:
 
     assert app_platforms.ANDROID_BASELINE == 133.0
     assert app_platforms.DESKTOP_REQUIRED == 266.0
+    assert app_platforms.FULL_REQUIRED == 30
+    assert app_platforms.SCORE_REQUIRED == 240.0
 
 
 def test_matrix_has_no_unknown_status() -> None:

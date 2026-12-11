@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-10T15:20:15.106104+00:00",
+  "generated_at": "2026-12-11T03:45:28.709964+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
