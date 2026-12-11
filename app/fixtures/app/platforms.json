@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-11T03:55:51.538716+00:00",
+  "generated_at": "2026-12-11T04:00:53.219643+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -705,8 +705,8 @@
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AiTranslateTest.kt::requestCarriesTermsAndStyleConstraints",
@@ -718,9 +718,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::memoryHintFillsTargetWhenTapped",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/BilingualPaneTest.kt::typingTargetEnablesAcceptAndReturnsRow",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/BilingualAligner.swift",
             "app/macos/Sources/NFStudioCore/TranslationService.swift",
+            "app/macos/Tests/NFStudioCoreTests/BilingualAlignerTests.swift",
+            "app/windows/src/NFStudio.App.Core/BilingualAligner.cs",
             "app/windows/src/NFStudio.App.Core/TranslationService.cs",
-            "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml"
+            "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml",
+            "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml.cs",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },

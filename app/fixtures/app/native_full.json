@@ -209,6 +209,11 @@
         "app/windows/src/NFStudio.App.Core/TranslationMemory.cs",
         "app/windows/src/NFStudio.App.Core/BatchTranslationService.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/BilingualAligner.cs",
+        "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
     }
   },
@@ -410,6 +415,11 @@
         "app/macos/Sources/NFStudioCore/TranslationMemory.swift",
         "app/macos/Sources/NFStudioCore/BatchTranslationService.swift",
         "app/macos/Tests/NFStudioCoreTests/TranslationMemoryTests.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/BilingualAligner.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+        "app/macos/Tests/NFStudioCoreTests/BilingualAlignerTests.swift"
       ]
     }
   }
