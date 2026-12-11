@@ -215,6 +215,19 @@
         "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "C7": {
+      "MVP": [
+        "app/windows/src/NFStudio.App/Pages/ExportPage.xaml"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/ExportHistory.cs",
+        "app/windows/src/NFStudio.App/Pages/ExportPage.xaml.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/ExportHistory.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {
@@ -420,6 +433,19 @@
         "app/macos/Sources/NFStudioCore/BilingualAligner.swift",
         "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
         "app/macos/Tests/NFStudioCoreTests/BilingualAlignerTests.swift"
+      ]
+    },
+    "C7": {
+      "MVP": [
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/ExportHistory.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/ExportHistory.swift",
+        "app/macos/Tests/NFStudioCoreTests/ExportHistoryTests.swift"
       ]
     }
   }

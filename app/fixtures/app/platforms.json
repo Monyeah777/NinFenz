@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-11T04:00:53.219643+00:00",
+  "generated_at": "2026-12-11T04:32:15.643995+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2036,8 +2036,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportCenterTest.kt::rerunUsesRecordedDraftAndPreset",
@@ -2054,8 +2054,8 @@
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportCenterTest.kt::rerunUsesRecordedDraftAndPreset",
@@ -2063,17 +2063,20 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::pickDraftExportAndRerun",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::showsRecentExportsWithStateAndError",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ExportHistory.swift",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
+            "app/windows/src/NFStudio.App.Core/ExportHistory.cs",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
             "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+            "app/windows/src/NFStudio.App/Pages/ExportPage.xaml.cs",
             "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/ExportCenterTest.kt::rerunUsesRecordedDraftAndPreset",
@@ -2081,10 +2084,14 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::pickDraftExportAndRerun",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/screens/ExportCenterScreenTest.kt::showsRecentExportsWithStateAndError",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
+            "app/macos/Sources/NFStudioCore/ExportHistory.swift",
             "app/macos/Sources/NFStudioCore/ProductionService.swift",
+            "app/macos/Tests/NFStudioCoreTests/ExportHistoryTests.swift",
             "app/tests/test_l5_contracts.py::test_export_preset_is_byte_reproducible",
+            "app/windows/src/NFStudio.App.Core/ExportHistory.cs",
             "app/windows/src/NFStudio.App.Core/ProductionService.cs",
             "app/windows/src/NFStudio.App/Pages/ExportPage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs",
             "app/windows/tests/NFStudio.UiSmoke/Program.cs"
           ]
         }
