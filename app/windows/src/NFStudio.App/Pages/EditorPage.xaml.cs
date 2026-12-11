@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace NFStudio.App.Pages;
 
@@ -41,9 +42,6 @@ public sealed partial class EditorPage : Page
         StatusText.Text = "已替换第 " + targetLine + " 行";
     }
 
-    private void OnA200(object sender, RoutedEventArgs e) => TextBox.FontSize = TextBox.FontSize >= 32 ? 16 : 32;
-
-    private void OnRtl(object sender, RoutedEventArgs e) => TextBox.FlowDirection = TextBox.FlowDirection == FlowDirection.RightToLeft ? FlowDirection.LeftToRight : FlowDirection.RightToLeft;
 
     private void InsertBlock(string kind)
     {

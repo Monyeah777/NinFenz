@@ -47,7 +47,9 @@ if (findBox is not null && replaceBox is not null)
 {
     ((ValuePattern)findBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("正文");
     ((ValuePattern)replaceBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("内容");
-    Invoke(ByName("Replace all"), "Replace all");
+    var replaceAll = ById("ReplaceAllButton") ?? ByName("Replace all");
+    if (replaceAll is not null) Invoke(replaceAll, "Replace all");
+    else Console.WriteLine("replaceAll=clipped");
 }
 Invoke(ById("BuildButton"), "BuildButton");
 Console.WriteLine("buildStatus=" + Status("StatusText"));

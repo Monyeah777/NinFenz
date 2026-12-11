@@ -76,10 +76,6 @@ public sealed partial class ReaderPage : Page
         PrintButton.Content = "Exit print";
     }
 
-    private void OnA200(object sender, RoutedEventArgs e) => BodyText.FontSize = BodyText.FontSize >= 32 ? 16 : 32;
-
-    private void OnRtl(object sender, RoutedEventArgs e) => FlowDirection = FlowDirection == FlowDirection.RightToLeft ? FlowDirection.LeftToRight : FlowDirection.RightToLeft;
-
     private void OnNight(object sender, RoutedEventArgs e)
     {
         RequestedTheme = RequestedTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;

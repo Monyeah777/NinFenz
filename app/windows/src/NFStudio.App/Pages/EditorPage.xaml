@@ -16,7 +16,7 @@
                 <ComboBoxItem Content="H2" />
                 <ComboBoxItem Content="H3" />
             </ComboBox>
-            <Button Content="Replace all" Click="OnReplace" />
+            <Button x:Name="ReplaceAllButton" Content="Replace all" Click="OnReplace" />
             <Button Content="Preview" Click="OnPreview" />
             <Button Content="Replace selected" Click="OnReplaceSelected" />
         </StackPanel>

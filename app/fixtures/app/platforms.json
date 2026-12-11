@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-11T04:46:13.804927+00:00",
+  "generated_at": "2026-12-11T05:00:56.773190+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2626,8 +2626,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "full",
-          "macos": "full",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::libraryIconActionsHaveDescriptionsAndTargets",
@@ -2637,17 +2637,15 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::followsConfiguredDirection",
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::pseudoForcesRtlForPreview",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
-            "app/windows/src/NFStudio.App/App.xaml",
             "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
             "app/windows/src/NFStudio.App/Pages/IadePage.xaml",
-            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
-            "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml"
+            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "full",
-          "macos": "full",
+          "windows": "partial",
+          "macos": "partial",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/A11yComposeTest.kt::libraryIconActionsHaveDescriptionsAndTargets",
@@ -2658,10 +2656,8 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/LayoutDirectionPolicyTest.kt::pseudoForcesRtlForPreview",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/windows/src/NFStudio.App/Pages/EditorPage.xaml",
-            "app/windows/src/NFStudio.App/Pages/EditorPage.xaml.cs",
             "app/windows/src/NFStudio.App/Pages/IadePage.xaml",
-            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml",
-            "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml.cs"
+            "app/windows/src/NFStudio.App/Pages/ImportPage.xaml"
           ]
         },
         "V2": {
