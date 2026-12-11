@@ -1,6 +1,6 @@
 {
   "schema": "nf-app-platforms/1",
-  "generated_at": "2026-12-11T04:32:15.643995+00:00",
+  "generated_at": "2026-12-11T04:41:49.410726+00:00",
   "source": "app/fixtures/app/features.json",
   "modules": [
     {
@@ -2691,8 +2691,8 @@
       "levels": {
         "MVP": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt::corruptStoreFailsClosed",
@@ -2706,19 +2706,22 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CapabilityGateTest.kt::writeOpWithoutCapabilityIsDeniedAndTargetNotCalled",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/IadeReceipt.swift",
+            "app/macos/Sources/NFStudioCore/SecurityService.swift",
             "app/tests/test_agent_injection.py::test_planner_ignores_injected_instructions",
             "app/tests/test_cap_cli.py::test_cap_check_denies_by_default",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/tests/test_release_manifest_offline.py::test_main_manifest_pins_internet_out_of_release",
             "app/tests/test_security_negative.py::test_safe_join_escape_rejected",
             "app/windows/src/NFStudio.App.Core/IadeReceiptService.cs",
-            "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
+            "app/windows/src/NFStudio.App.Core/SecurityService.cs",
+            "app/windows/src/NFStudio.App/Pages/IadePage.xaml",
+            "app/windows/src/NFStudio.App/Pages/SecurityPage.xaml"
           ]
         },
         "V1": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt::corruptStoreFailsClosed",
@@ -2732,19 +2735,23 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CapabilityGateTest.kt::writeOpWithoutCapabilityIsDeniedAndTargetNotCalled",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/IadeReceipt.swift",
+            "app/macos/Sources/NFStudioCore/SecurityService.swift",
+            "app/macos/Tests/NFStudioCoreTests/SecurityTests.swift",
             "app/tests/test_agent_injection.py::test_planner_ignores_injected_instructions",
             "app/tests/test_cap_cli.py::test_cap_check_denies_by_default",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/tests/test_release_manifest_offline.py::test_main_manifest_pins_internet_out_of_release",
             "app/tests/test_security_negative.py::test_safe_join_escape_rejected",
             "app/windows/src/NFStudio.App.Core/IadeReceiptService.cs",
-            "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
+            "app/windows/src/NFStudio.App.Core/SecurityService.cs",
+            "app/windows/src/NFStudio.App/Pages/IadePage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         },
         "V2": {
           "android": "partial",
-          "windows": "partial",
-          "macos": "partial",
+          "windows": "full",
+          "macos": "full",
           "cli": "none",
           "evidence": [
             "app/android/app/src/test/java/dev/ninfenz/mobile/data/AgentApprovalsTest.kt::corruptStoreFailsClosed",
@@ -2758,13 +2765,17 @@
             "app/android/app/src/test/java/dev/ninfenz/mobile/ui/CapabilityGateTest.kt::writeOpWithoutCapabilityIsDeniedAndTargetNotCalled",
             "app/macos/Sources/NFStudioApp/NFStudioApp.swift",
             "app/macos/Sources/NFStudioCore/IadeReceipt.swift",
+            "app/macos/Sources/NFStudioCore/SecurityService.swift",
+            "app/macos/Tests/NFStudioCoreTests/SecurityTests.swift",
             "app/tests/test_agent_injection.py::test_planner_ignores_injected_instructions",
             "app/tests/test_cap_cli.py::test_cap_check_denies_by_default",
             "app/tests/test_offline_e2e.py::test_offline_e2e_all_steps",
             "app/tests/test_release_manifest_offline.py::test_main_manifest_pins_internet_out_of_release",
             "app/tests/test_security_negative.py::test_safe_join_escape_rejected",
             "app/windows/src/NFStudio.App.Core/IadeReceiptService.cs",
-            "app/windows/src/NFStudio.App/Pages/IadePage.xaml"
+            "app/windows/src/NFStudio.App.Core/SecurityService.cs",
+            "app/windows/src/NFStudio.App/Pages/IadePage.xaml",
+            "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
           ]
         }
       },

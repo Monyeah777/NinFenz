@@ -228,6 +228,20 @@
         "app/windows/src/NFStudio.App.Core/ExportHistory.cs",
         "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
       ]
+    },
+    "D6": {
+      "MVP": [
+        "app/windows/src/NFStudio.App.Core/SecurityService.cs",
+        "app/windows/src/NFStudio.App/Pages/SecurityPage.xaml"
+      ],
+      "V1": [
+        "app/windows/src/NFStudio.App.Core/SecurityService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ],
+      "V2": [
+        "app/windows/src/NFStudio.App.Core/SecurityService.cs",
+        "app/windows/tests/NFStudio.App.Core.Smoke/Program.cs"
+      ]
     }
   },
   "macos": {
@@ -446,6 +460,20 @@
       "V2": [
         "app/macos/Sources/NFStudioCore/ExportHistory.swift",
         "app/macos/Tests/NFStudioCoreTests/ExportHistoryTests.swift"
+      ]
+    },
+    "D6": {
+      "MVP": [
+        "app/macos/Sources/NFStudioCore/SecurityService.swift",
+        "app/macos/Sources/NFStudioApp/NFStudioApp.swift"
+      ],
+      "V1": [
+        "app/macos/Sources/NFStudioCore/SecurityService.swift",
+        "app/macos/Tests/NFStudioCoreTests/SecurityTests.swift"
+      ],
+      "V2": [
+        "app/macos/Sources/NFStudioCore/SecurityService.swift",
+        "app/macos/Tests/NFStudioCoreTests/SecurityTests.swift"
       ]
     }
   }
