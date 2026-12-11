@@ -95,6 +95,9 @@ final class StudioModel: ObservableObject {
     @Published var searchQuery = ""
     @Published var perfMessage = ""
     @Published var readerFontSize: Double = 16
+    @Published var readerRtl = false
+    @Published var editorFontSize: Double = 16
+    @Published var editorRtl = false
     @Published var themeMode = "System"
     @Published var exportHistory: [ExportRecord] = []
 
@@ -912,8 +915,12 @@ struct EditorView: View {
                 Button("List") { insert("list") }
                 Button("Quote") { insert("quote") }
                 Button("Code") { insert("code") }
+                Button("A200") { model.editorFontSize = model.editorFontSize >= 32 ? 16 : 32 }
+                Button("RTL") { model.editorRtl.toggle() }
             }
-            TextEditor(text: $model.text).frame(minHeight: 300)
+            TextEditor(text: $model.text)
+                .font(.system(size: model.editorFontSize))
+                .environment(\.layoutDirection, model.editorRtl ? .rightToLeft : .leftToRight).frame(minHeight: 300)
             HStack {
                 TextField("查找 / h1 / regex:", text: $find)
                 TextField("替换为", text: $replace)
@@ -1009,6 +1016,8 @@ struct ReaderView: View {
                         Button(night ? "Day" : "Night") { night.toggle() }
                         Button("Focus") { focus = true }
                         Button(printPreview ? "Exit print" : "Print preview") { printPreview.toggle() }
+                        Button("A200") { model.readerFontSize = model.readerFontSize >= 32 ? 16 : 32 }
+                        Button("RTL") { model.readerRtl.toggle() }
                     }.padding(.horizontal)
                     HStack {
                         TextField("标签", text: $tagDraft)
@@ -1039,6 +1048,7 @@ struct ReaderView: View {
                         }
                     }
                     .frame(width: printPreview ? printLayout.contentWidthDips : nil, alignment: .leading)
+                    .environment(\.layoutDirection, model.readerRtl ? .rightToLeft : .leftToRight)
                     .padding()
                 }
             }
