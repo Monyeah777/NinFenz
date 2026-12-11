@@ -835,8 +835,7 @@ struct TranslateView: View {
                 TextField("术语表（term=译名）", text: $model.translateGlossary)
                 Picker("块", selection: $model.translateSection) {
                     ForEach(Array(BatchTranslationService.splitSections(model.text).enumerated()), id: \.offset) { index, section in
-                        Text(section.components(separatedBy: "
-").first ?? "块").tag(index)
+                        Text(section.components(separatedBy: "\n").first ?? "块").tag(index)
                     }
                 }
                 Button("Translate selected block") { Task { await model.translateBlock() } }
