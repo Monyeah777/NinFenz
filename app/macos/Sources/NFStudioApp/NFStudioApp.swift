@@ -477,6 +477,7 @@ struct ContentView: View {
                     Label("Outline", systemImage: "list.bullet.indent").tag("Outline")
                     Label("Blocks", systemImage: "square.grid.2x2").tag("Blocks")
                     Label("Validation", systemImage: "checkmark.seal").tag("Validation")
+                Label("Style", systemImage: "paintpalette").tag("Style")
                 Label("Security", systemImage: "lock.shield").tag("Security")
                     Label("Commands", systemImage: "command").tag("Commands")
                     Label("Share", systemImage: "square.and.arrow.up").tag("Share")
@@ -522,6 +523,7 @@ struct ContentView: View {
             case "Outline": OutlineView()
             case "Blocks": BlocksView()
             case "Validation": ValidationView()
+            case "Style": StyleView()
             case "Security": SecurityView()
             case "Export": ExportView()
             case "Commands": CommandPaletteView()
@@ -910,15 +912,16 @@ struct EditorView: View {
         VStack(alignment: .leading, spacing: 12) {
             TextField("标题", text: $model.title)
             HStack {
-                Button("H1") { insert("h1") }
-                Button("H2") { insert("h2") }
-                Button("List") { insert("list") }
-                Button("Quote") { insert("quote") }
-                Button("Code") { insert("code") }
+                Button("H1") { insert("h1") }.keyboardShortcut("1", modifiers: .command)
+                Button("H2") { insert("h2") }.keyboardShortcut("2", modifiers: .command)
+                Button("List") { insert("list") }.keyboardShortcut("l", modifiers: .command)
+                Button("Quote") { insert("quote") }.keyboardShortcut("q", modifiers: .command)
+                Button("Code") { insert("code") }.keyboardShortcut("0", modifiers: .command)
                 Button("A200") { model.editorFontSize = model.editorFontSize >= 32 ? 16 : 32 }
                 Button("RTL") { model.editorRtl.toggle() }
             }
             TextEditor(text: $model.text)
+                .accessibilityLabel("正文编辑器")
                 .font(.system(size: model.editorFontSize))
                 .environment(\.layoutDirection, model.editorRtl ? .rightToLeft : .leftToRight).frame(minHeight: 300)
             HStack {
@@ -1151,6 +1154,41 @@ struct ValidationView: View {
         }
         .padding()
         .navigationTitle("Validation")
+    }
+}
+
+struct StyleView: View {
+    @EnvironmentObject private var model: StudioModel
+    @State private var profile: StyleProfile?
+    @State private var name = "default"
+    @State private var terms = ""
+    @State private var banned = ""
+    @State private var message = ""
+    private let service = StyleProfileService()
+    var body: some View {
+        Form {
+            Section("Style") {
+                TextField("档案名", text: $name)
+                TextField("术语（逗号）", text: $terms)
+                TextField("禁词（逗号）", text: $banned)
+                HStack {
+                    Button("Extract profile") {
+                        var p = service.extract(model.text, name: name)
+                        p.terms = terms.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                        p.banned = banned.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                        profile = p; message = "已提取：" + p.fingerprint
+                    }
+                    Button("Save profile") { if let profile { service.save(profile, root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio").path); message = "已保存" } }
+                    Button("Check style") {
+                        guard let profile else { message = "先提取档案"; return }
+                        let r = service.check(model.text, profile: profile)
+                        message = "评分 \(r.score)" + (r.issues.isEmpty ? " · 通过" : " · " + r.issues.joined(separator: "；"))
+                    }
+                }
+                if !message.isEmpty { Text(message) }
+                Text("跨语言风格迁移只走可选 AI provider，不默认联网。").font(.caption).foregroundStyle(.secondary)
+            }
+        }.padding().navigationTitle("Style")
     }
 }
 
