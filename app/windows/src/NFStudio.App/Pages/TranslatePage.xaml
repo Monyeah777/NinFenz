@@ -26,5 +26,7 @@
         <Button Content="Translate selected block" Click="OnTranslateBlock" />
         <Button Content="Translate memory" Click="OnMemory" />
         <Button Content="Batch translate sections" Click="OnBatch" />
+        <Button Content="Bilingual check" Click="OnBilingual" />
+        <TextBlock x:Name="BilingualText" TextWrapping="Wrap" Foreground="Gray" />
     </StackPanel>
 </Page>

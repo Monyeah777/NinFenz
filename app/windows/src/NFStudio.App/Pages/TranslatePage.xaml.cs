@@ -66,6 +66,13 @@ public sealed partial class TranslatePage : Page
         StatusText.Text = result.Ok ? "已翻译 " + result.Sections.Count + " 节；未自动写回" : result.Error;
     }
 
+    private void OnBilingual(object sender, RoutedEventArgs e)
+    {
+        var report = new NFStudio.App.Core.BilingualAligner().Analyze(SourceBox.Text, ResultBox.Text, GlossaryBox.Text);
+        BilingualText.Text = $"对齐 {report.Pairs.Count} 段 · 风格偏差 {report.StyleDelta:0.00}" +
+            (report.GlossaryIssues.Count == 0 ? " · 术语通过" : " · " + string.Join("；", report.GlossaryIssues));
+    }
+
     private void OnMemory(object sender, RoutedEventArgs e)
     {
         var memory = new NFStudio.App.Core.TranslationMemory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio"));

@@ -853,6 +853,10 @@ struct TranslateView: View {
                     Text(model.translateResult).frame(maxWidth: .infinity, alignment: .leading).environment(\.layoutDirection, model.translateRtl ? .rightToLeft : .leftToRight)
                 }
                 Toggle("RTL", isOn: $model.translateRtl)
+                Button("Bilingual check") {
+                    let report = BilingualAligner().analyze(source: model.translateSource, target: model.translateResult, glossary: model.translateGlossary)
+                    model.translateMessage = "对齐 \(report.pairs.count) 段 · 风格偏差 \(String(format: "%.2f", report.styleDelta))" + (report.glossaryIssues.isEmpty ? " · 术语通过" : " · " + report.glossaryIssues.joined(separator: "；"))
+                }
                 Text("默认离线；只有配置 API 并开启网络才发送正文。").foregroundStyle(.secondary)
             }
         }
