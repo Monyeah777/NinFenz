@@ -34,7 +34,6 @@ public sealed partial class WorkbenchPage : Page
     private double _floatDockWidth;
     private bool _floatDockedHidden;
     private Window? _floatLeftWindow;
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatLeftTimer;
     private double _floatLeftWidth;
     private bool _floatLeftHidden;
     private Window? _floatCenterWindow;
@@ -248,30 +247,42 @@ public sealed partial class WorkbenchPage : Page
     private void OnFloatLeft(object sender, RoutedEventArgs e)
     {
         if (_floatLeftWindow is not null) { _floatLeftWindow.Activate(); return; }
-        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
-        var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = "IADE · 工作区（实时浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        panel.Children.Add(text);
-        var window = new Window { Title = "IADE · 工作区", Content = new ScrollViewer { Content = panel } };
-        var timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromMilliseconds(700);
-        timer.Tick += (_, _) =>
+        var docs = new ListView { Height = 360 };
+        foreach (var doc in _documents)
+            docs.Items.Add(doc["name"]?.GetValue<string>() ?? "document");
+        docs.SelectedIndex = DocList.SelectedIndex;
+        docs.SelectionChanged += (_, _) =>
         {
-            var docs = string.Join(Environment.NewLine, _documents.Select(d => "· " + (d["name"]?.GetValue<string>() ?? "document")));
-            text.Text = docs + Environment.NewLine + Environment.NewLine + "当前块：" + (SelectedBlockId ?? "未选择");
+            if (docs.SelectedIndex >= 0 && docs.SelectedIndex < _documents.Count)
+            {
+                DocList.SelectedIndex = docs.SelectedIndex;
+                SetStatus("浮出工作区已切换文档：" + (_documents[docs.SelectedIndex]["name"]?.GetValue<string>() ?? ""));
+            }
         };
+        var refresh = new Button { Content = "刷新列表" };
+        refresh.Click += (_, _) =>
+        {
+            docs.Items.Clear();
+            foreach (var doc in _documents) docs.Items.Add(doc["name"]?.GetValue<string>() ?? "document");
+            docs.SelectedIndex = DocList.SelectedIndex;
+        };
+        var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = "IADE · 工作区（可切换文档）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(refresh);
+        panel.Children.Add(docs);
+        var window = new Window { Title = "IADE · 工作区", Content = new ScrollViewer { Content = panel } };
         _floatLeftWidth = _layout.LeftWidth;
         _floatLeftHidden = true;
         LeftLane.Visibility = Visibility.Collapsed;
         LeftColumn.Width = new GridLength(0);
         window.Closed += (_, _) =>
         {
-            timer.Stop(); _floatLeftTimer = null; _floatLeftWindow = null;
+            _floatLeftWindow = null;
             if (_floatLeftHidden) { _layout.LeftWidth = _floatLeftWidth; _layout.LeftCollapsed = false; ApplyLayout(); _floatLeftHidden = false; }
         };
-        _floatLeftWindow = window; _floatLeftTimer = timer;
-        timer.Start(); window.Activate();
-        SetStatus("已浮出工作区；关闭浮窗会停靠回左车道。");
+        _floatLeftWindow = window;
+        window.Activate();
+        SetStatus("已浮出工作区；可在浮窗切换文档，关闭回停靠。");
     }
 
     private void OnFloatRight(object sender, RoutedEventArgs e)
