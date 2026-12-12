@@ -909,7 +909,7 @@ public sealed partial class WorkbenchPage : Page
     private void RunAssemble(bool allSources)
     {
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
-        var citationMap = new Dictionary<string, List<string>>();
+        var citationMap = new Dictionary<string, string>();
         var sourceTexts = new List<string>();
         var claims = new List<JsonObject>();
         if (EvidenceToggle.IsOn)
@@ -923,11 +923,21 @@ public sealed partial class WorkbenchPage : Page
             var text = block["text"]?.GetValue<string>() ?? "";
             var blockId = block["id"]?.GetValue<string>() ?? "";
             if (string.IsNullOrWhiteSpace(text)) return;
-            var blockClaims = claims.Where(c => c["block_id"]?.GetValue<string>() == blockId).ToList();
-            if (blockClaims.Count > 0)
+            foreach (var claim in claims.Where(c => c["block_id"]?.GetValue<string>() == blockId))
             {
-                citationMap[blockId] = blockClaims.Select(c => c["text"]?.GetValue<string>() ?? "").Where(t => t.Length > 0).ToList();
-                text += " [^" + blockId + "]";
+                var cid = claim["id"]?.GetValue<string>() ?? "";
+                var ctext = claim["text"]?.GetValue<string>() ?? "";
+                if (cid.Length == 0 || ctext.Length == 0) continue;
+                citationMap[cid] = ctext;
+                if (text.Contains(ctext, StringComparison.Ordinal))
+                {
+                    var at = text.IndexOf(ctext, StringComparison.Ordinal);
+                    text = text[..(at + ctext.Length)] + " [^" + cid + "]" + text[(at + ctext.Length)..];
+                }
+                else
+                {
+                    text += " [^" + cid + "]";
+                }
             }
             sourceTexts.Add(text);
         }
@@ -952,7 +962,7 @@ public sealed partial class WorkbenchPage : Page
         {
             var lines = new List<string> { "# 证据引用" };
             foreach (var pair in citationMap)
-                lines.Add("[^" + pair.Key + "]: " + string.Join("；", pair.Value));
+                lines.Add("[^" + pair.Key + "]: " + pair.Value);
             text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, lines);
         }
         if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = "没有可装配正文"; return; }
