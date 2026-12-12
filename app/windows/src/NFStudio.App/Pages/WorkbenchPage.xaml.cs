@@ -37,6 +37,9 @@ public sealed partial class WorkbenchPage : Page
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatLeftTimer;
     private double _floatLeftWidth;
     private bool _floatLeftHidden;
+    private Window? _floatCenterWindow;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatCenterTimer;
+    private bool _floatCenterHidden;
 
     private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
 
@@ -196,6 +199,34 @@ public sealed partial class WorkbenchPage : Page
                 break;
         }
         SetStatus("模块形态：" + (CardFormBox.SelectedItem as ComboBoxItem)?.Content);
+    }
+
+    private void OnFloatCenter(object sender, RoutedEventArgs e)
+    {
+        if (_floatCenterWindow is not null) { _floatCenterWindow.Activate(); return; }
+        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
+        var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = "IADE · 画布/文档（实时浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(text);
+        var window = new Window { Title = "IADE · 画布/文档", Content = new ScrollViewer { Content = panel } };
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(700);
+        timer.Tick += (_, _) =>
+        {
+            text.Text = DocTitleText.Text + Environment.NewLine + Environment.NewLine + "当前块：" + (SelectedBlockId ?? "未选择")
+                + Environment.NewLine + Environment.NewLine + (string.IsNullOrWhiteSpace(ResultBox.Text) ? "尚无装配结果" : ResultBox.Text);
+        };
+        CenterLane.Visibility = Visibility.Collapsed;
+        LaneGrid.ColumnDefinitions[2].Width = new GridLength(0);
+        _floatCenterHidden = true;
+        window.Closed += (_, _) =>
+        {
+            timer.Stop(); _floatCenterTimer = null; _floatCenterWindow = null;
+            if (_floatCenterHidden) { CenterLane.Visibility = Visibility.Visible; LaneGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star); _floatCenterHidden = false; }
+        };
+        _floatCenterWindow = window; _floatCenterTimer = timer;
+        timer.Start(); window.Activate();
+        SetStatus("已浮出画布/文档；关闭浮窗会停靠回中车道。");
     }
 
     private void OnFloatLeft(object sender, RoutedEventArgs e)

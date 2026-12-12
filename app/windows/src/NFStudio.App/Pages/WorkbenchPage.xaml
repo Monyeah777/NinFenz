@@ -144,7 +144,10 @@
                     <Grid Grid.Row="0" Padding="16,0">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock Text="画布 / 文档" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
-                        <TextBlock x:Name="CenterStatus" Grid.Column="1" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button Content="浮出" Click="OnFloatCenter" Style="{StaticResource WbTopButton}" />
+                            <TextBlock x:Name="CenterStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Grid>
                     <ScrollViewer Grid.Row="1" Padding="24,12">
                         <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Center">
