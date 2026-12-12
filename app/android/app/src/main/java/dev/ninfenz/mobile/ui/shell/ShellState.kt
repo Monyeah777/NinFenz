@@ -28,6 +28,7 @@ sealed interface Detail {
     data object ExportCenter : Detail
     data object UnifiedLibrary : Detail
     data object Portable : Detail
+    data object Workbench : Detail
     data object IadeReview : Detail
     data object IadeSource : Detail
     data object PackUpdate : Detail

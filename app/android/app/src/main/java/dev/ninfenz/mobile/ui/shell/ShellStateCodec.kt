@@ -24,6 +24,7 @@ object ShellStateCodec {
             Detail.ExportCenter -> "ExportCenter"
             Detail.UnifiedLibrary -> "UnifiedLibrary"
             Detail.Portable -> "Portable"
+            Detail.Workbench -> "Workbench"
             Detail.IadeReview -> "IadeReview"
             Detail.IadeSource -> "IadeSource"
             Detail.PackUpdate -> "PackUpdate"
@@ -87,6 +88,7 @@ object ShellStateCodec {
             "ExportCenter" -> Detail.ExportCenter
             "UnifiedLibrary" -> Detail.UnifiedLibrary
             "Portable" -> Detail.Portable
+            "Workbench" -> Detail.Workbench
             "IadeReview" -> Detail.IadeReview
             "IadeSource" -> Detail.IadeSource
             "PackUpdate" -> Detail.PackUpdate

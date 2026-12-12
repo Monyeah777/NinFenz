@@ -43,6 +43,7 @@ import dev.ninfenz.mobile.ui.screens.RecipeScreen
 import dev.ninfenz.mobile.ui.screens.SearchScreen
 import dev.ninfenz.mobile.ui.screens.SettingsScreen
 import dev.ninfenz.mobile.ui.screens.TemplateGalleryScreen
+import dev.ninfenz.mobile.ui.screens.WorkbenchScreen
 import dev.ninfenz.mobile.ui.screens.UnifiedLibraryScreen
 import dev.ninfenz.mobile.ui.shell.Detail
 import dev.ninfenz.mobile.ui.shell.TopDestination
@@ -91,8 +92,20 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
             onOpenReview = { host.open(Detail.IadeReview) },
             onOpenSource = { host.open(Detail.IadeSource) }
         )
+        is Detail.Workbench -> WorkbenchScreen(
+            onBack = host::back,
+            onSources = { host.open(Detail.IadeSource) },
+            onAssembly = { host.open(Detail.Assembly) },
+            onAgent = { host.open(Detail.Agent) },
+            onGraph = { host.open(Detail.Graph) },
+            onDelivery = { host.open(Detail.ExportCenter) }
+        )
         is Detail.IadeReview -> IadeReviewScreen(host.context.filesDir, onBack = host::back)
-        is Detail.IadeSource -> IadeSourceScreen(host.context.filesDir, onBack = host::back)
+        is Detail.IadeSource -> IadeSourceScreen(
+            host.context.filesDir,
+            onBack = host::back,
+            onOpenWorkbench = { host.open(Detail.Workbench) }
+        )
         is Detail.UnifiedLibrary -> UnifiedLibraryScreen(
             host.context.filesDir,
             onBack = host::back,

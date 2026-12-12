@@ -2798,4 +2798,15 @@
     <string name="versions_command_diff">将新增 %1$d · 删除 %2$d · 修改 %3$d</string>
     <string name="editor_advice_person">人称漂移：风格要求 %1$s，本段更像 %2$s</string>
     <string name="editor_advice_tone">风格要求正式，本段有口语词</string>
+    <string name="workbench_title">IADE 工作台</string>
+    <string name="workbench_sources">资料 / 证据</string>
+    <string name="workbench_sources_body">导入资料、切块、标注、claim，并在本地同步。</string>
+    <string name="workbench_assemble">装配</string>
+    <string name="workbench_assemble_body">生成计划、装配、校验并导出。</string>
+    <string name="workbench_agent">Agent</string>
+    <string name="workbench_agent_body">只读计划/执行；写权限按 Agent 策略控制。</string>
+    <string name="workbench_ade">ADE 图</string>
+    <string name="workbench_ade_body">工件图与任务入口；apply/rollback 在桌面端完成。</string>
+    <string name="workbench_delivery">交付</string>
+    <string name="workbench_delivery_body">查看交付、导出与分享结果。</string>
 </resources>

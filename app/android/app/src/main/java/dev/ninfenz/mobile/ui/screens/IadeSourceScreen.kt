@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
+fun IadeSourceScreen(filesDir: File, onBack: () -> Unit, onOpenWorkbench: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { IadeSourceStore(filesDir, pdfExtractor = { file -> PdfTextImporter.extract(context, file) }) }
@@ -95,6 +95,12 @@ fun IadeSourceScreen(filesDir: File, onBack: () -> Unit) {
     }
 
     NfScaffold(title = stringResource(R.string.iade_source_title), onBack = onBack) {
+        onOpenWorkbench?.let {
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+                onClick = it
+            ) { Text(stringResource(R.string.workbench_title)) }
+        }
         Button(
             enabled = !busy,
             modifier = Modifier.fillMaxWidth().height(48.dp),

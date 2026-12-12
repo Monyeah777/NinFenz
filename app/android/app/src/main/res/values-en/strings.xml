@@ -2802,4 +2802,15 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="versions_command_diff">Will add %1$d · remove %2$d · change %3$d</string>
     <string name="editor_advice_person">Person drift: style expects %1$s, this block reads %2$s</string>
     <string name="editor_advice_tone">Formal tone expected; this block uses casual particles</string>
+    <string name="workbench_title">IADE Workbench</string>
+    <string name="workbench_sources">Sources / Evidence</string>
+    <string name="workbench_sources_body">Import, chunk, annotate, claim, and sync locally.</string>
+    <string name="workbench_assemble">Assemble</string>
+    <string name="workbench_assemble_body">Plan, assemble, validate, and export.</string>
+    <string name="workbench_agent">Agent</string>
+    <string name="workbench_agent_body">Read-only planning/execution; write access follows policy.</string>
+    <string name="workbench_ade">ADE Graph</string>
+    <string name="workbench_ade_body">Artifact graph and task entry; apply/rollback on desktop.</string>
+    <string name="workbench_delivery">Delivery</string>
+    <string name="workbench_delivery_body">Review, export, and share results.</string>
 </resources>
