@@ -47,6 +47,17 @@ public sealed class ProductionService
         return _client.Call("quick-assemble", new JsonObject { ["draft"] = draftObject.DeepClone() });
     }
 
+    public CoreResponse RunAssemble(JsonObject plan, string runDir, string mode = "all")
+    {
+        Directory.CreateDirectory(runDir);
+        return _client.Call("assemble-run", new JsonObject
+        {
+            ["plan"] = plan.DeepClone(),
+            ["run_dir"] = Path.GetFullPath(runDir),
+            ["mode"] = mode
+        });
+    }
+
     public CoreResponse Validate(string markdown, JsonObject spec, JsonObject plan, string level = "L0")
         => _client.Call("validate", new JsonObject
         {

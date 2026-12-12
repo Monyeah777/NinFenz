@@ -1141,6 +1141,20 @@ public sealed partial class WorkbenchPage : Page
         AssembleStatus.Text = $"装配 {workbench.Markdown.Length} 字符；未导出";
     }
 
+    private void OnRunCheckpoint(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { AssembleStatus.Text = AppServices.Error ?? "core 未加载"; return; }
+        var plan = AppServices.Workbench?.LastPlan;
+        if (plan is null) { AssembleStatus.Text = "先装配生成 plan/2"; return; }
+        if (plan["schema"]?.GetValue<string>() != "nf-assembly-plan/2") { AssembleStatus.Text = "当前不是 plan/2"; return; }
+        var runDir = Path.Combine(HomePaths.DataHome(), "runs", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        var response = AppServices.Production!.RunAssemble(plan, runDir);
+        if (!response.Ok) { AssembleStatus.Text = "检查点失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
+        var status = response.Result?["status"]?.GetValue<string>() ?? "?";
+        var next = response.Result?["next"]?.GetValue<string>() ?? "";
+        AssembleStatus.Text = $"检查点 {status} · {runDir}" + (string.IsNullOrEmpty(next) ? "" : " · next " + next);
+    }
+
     private void OnExportResult(object sender, RoutedEventArgs e)
     {
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
