@@ -654,10 +654,11 @@ fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
         "home": home,
         "document_id": doc_id,
         "block_id": block_id,
-        "text": "Revenue is 100.",
+        "text": "Revenue was 100.",
         "created_at": "2026-01-01T00:00:00Z"
     }));
     assert_eq!(claim["claim"]["schema"], "nf-iade-claim/1");
+    assert!(claim["claim"]["span"].is_array(), "claim 应记录 block 内字符区间");
     let claims = ok("iade-claim-list", json!({"home": home, "document_id": doc_id}));
     assert_eq!(claims["claims"].as_array().unwrap().len(), 1);
 

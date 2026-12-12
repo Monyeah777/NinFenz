@@ -32,6 +32,13 @@
         "minLength": 1
       }
     },
+    "span": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"type": "integer", "minimum": 0},
+      "description": "claim 在 block 文本中的字符区间 [start,end)；无法定位时省略"
+    },
     "confidence": {
       "type": "number",
       "minimum": 0,

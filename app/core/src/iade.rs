@@ -669,7 +669,7 @@ pub fn iade_claim_create(req: &Value) -> OpOutcome {
     if !evidence_refs.is_array() { return Err(usage("evidence_refs 必须是数组")); }
     let confidence = req.get("confidence").and_then(|v| v.as_f64()).unwrap_or(0.5);
     let id = format!("c_{}", &sha256_hex(format!("{doc_id} {block_id} {text} {at}").as_bytes())[..16]);
-    let claim = json!({
+    let mut claim = json!({
         "schema": "nf-iade-claim/1",
         "id": id,
         "document_id": doc_id,
@@ -680,6 +680,14 @@ pub fn iade_claim_create(req: &Value) -> OpOutcome {
         "status": "candidate",
         "created_at": at
     });
+    if let Some(block) = blocks.iter().find(|b| b["id"].as_str() == Some(block_id)) {
+        let block_text = block["text"].as_str().unwrap_or("");
+        if let Some(byte_pos) = block_text.find(text.as_str()) {
+            let start = block_text[..byte_pos].chars().count();
+            let end = start + text.chars().count();
+            claim["span"] = json!([start, end]);
+        }
+    }
     let issues = validate("nf-iade-claim", &claim);
     if !issues.is_empty() {
         return Err(CoreError::new("NF-IADE-001").with_message(format!("claim 不合 schema: {issues:?}")));

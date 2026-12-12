@@ -1099,12 +1099,23 @@ public sealed partial class WorkbenchPage : Page
                 var ctext = claim["text"]?.GetValue<string>() ?? "";
                 if (cid.Length == 0 || ctext.Length == 0) continue;
                 citationMap[cid] = ctext;
-                if (text.Contains(ctext, StringComparison.Ordinal))
+                var inserted = false;
+                if (claim["span"] is JsonArray span && span.Count == 2)
+                {
+                    var start = span[0]?.GetValue<int>() ?? -1;
+                    var end = span[1]?.GetValue<int>() ?? -1;
+                    if (start >= 0 && end >= start && end <= text.Length)
+                    {
+                        text = text[..end] + " [^" + cid + "]" + text[end..];
+                        inserted = true;
+                    }
+                }
+                if (!inserted && text.Contains(ctext, StringComparison.Ordinal))
                 {
                     var at = text.IndexOf(ctext, StringComparison.Ordinal);
                     text = text[..(at + ctext.Length)] + " [^" + cid + "]" + text[(at + ctext.Length)..];
                 }
-                else
+                else if (!inserted)
                 {
                     text += " [^" + cid + "]";
                 }
