@@ -740,6 +740,7 @@ public sealed partial class WorkbenchPage : Page
         if (!response.Ok) { AdeStatus.Text = "apply 失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
         _adeRollbackText = beforeText;
         _adeRollbackBlock = node.Ref;
+        AdeDiffText.Text = "- " + beforeText + Environment.NewLine + "+ " + afterText;
         AdeStatus.Text = "patch 已应用：" + node.Ref + " · 可回滚";
         OnDocSelected(this, null!);
     }
@@ -750,7 +751,7 @@ public sealed partial class WorkbenchPage : Page
         if (doc is null || _adeRollbackBlock is null || _adeRollbackText is null) { AdeStatus.Text = "没有可回滚的 patch"; return; }
         var response = AppServices.IadeWorkspace!.UpdateBlock(doc, _adeRollbackBlock, _adeRollbackText);
         AdeStatus.Text = response.Ok ? "已回滚 " + _adeRollbackBlock : "回滚失败：" + response.Error?.Code;
-        if (response.Ok) { _adeRollbackBlock = null; _adeRollbackText = null; OnDocSelected(this, null!); }
+        if (response.Ok) { _adeRollbackBlock = null; _adeRollbackText = null; AdeDiffText.Text = "已回滚"; OnDocSelected(this, null!); }
     }
 
     private void OnAssemble(object sender, RoutedEventArgs e)
