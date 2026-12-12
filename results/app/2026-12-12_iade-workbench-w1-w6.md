@@ -23,7 +23,7 @@ VS MSBuild NFStudio.App.csproj Debug AnyCPU → 0 error
 cargo test --offline --test iade workbench_graph → 1 passed
 python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py → 581 passed
 Android :app:testDebugUnitTest --offline --no-daemon → 2037 tests / 0 failures / 4 skipped
-NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；App.Core smoke（布局 clamp/roundtrip + Agent 策略）→ PASS；Agent 报告由 core 单测 `agent_report_respects_read_only_policy` 覆盖；加入 ADE/卡形态后 WinUI UIA provider 出现超时，最新全量 smoke 未记 PASS；Android 单测已复跑：2037 / 0 failed / 4 skipped
+WorkbenchSmoke --core（启动/预设/正式模块/claim/证据/Agent/plan2/L0）→ PASS；App.Core smoke（布局 clamp/roundtrip + Agent 策略）→ PASS；Agent 报告由 core 单测 `agent_report_respects_read_only_policy` 覆盖；加入 ADE/卡形态后 WinUI UIA provider 出现超时，最新全量 smoke 未记 PASS；Android 单测已复跑：2037 / 0 failed / 4 skipped
 ```
 
 ## 未完成 / 不能宣称
