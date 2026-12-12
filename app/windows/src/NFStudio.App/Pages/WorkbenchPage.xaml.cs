@@ -141,6 +141,47 @@ public sealed partial class WorkbenchPage : Page
         SaveLayout();
     }
 
+    private void OnCardFormChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FormalModuleBand is null) return;
+        switch (CardFormBox.SelectedIndex)
+        {
+            case 1:
+                FormalModuleBand.CornerRadius = new CornerRadius(12);
+                FormalModuleBand.BorderThickness = new Thickness(1);
+                FormalModuleBand.Padding = new Thickness(16);
+                FormalModuleBand.MaxWidth = 320;
+                FormalModuleBand.HorizontalAlignment = HorizontalAlignment.Left;
+                FormalModuleBand.Margin = new Thickness(0);
+                break;
+            case 2:
+                FormalModuleBand.CornerRadius = new CornerRadius(0);
+                FormalModuleBand.BorderThickness = new Thickness(0, 0, 0, 1);
+                FormalModuleBand.Padding = new Thickness(8, 4, 8, 4);
+                FormalModuleBand.MaxWidth = double.PositiveInfinity;
+                FormalModuleBand.HorizontalAlignment = HorizontalAlignment.Stretch;
+                FormalModuleBand.Margin = new Thickness(0);
+                break;
+            case 3:
+                FormalModuleBand.CornerRadius = new CornerRadius(0);
+                FormalModuleBand.BorderThickness = new Thickness(1);
+                FormalModuleBand.Padding = new Thickness(8, 6, 8, 6);
+                FormalModuleBand.MaxWidth = double.PositiveInfinity;
+                FormalModuleBand.HorizontalAlignment = HorizontalAlignment.Stretch;
+                FormalModuleBand.Margin = new Thickness(0, -8, 0, 0);
+                break;
+            default:
+                FormalModuleBand.CornerRadius = new CornerRadius(8);
+                FormalModuleBand.BorderThickness = new Thickness(1);
+                FormalModuleBand.Padding = new Thickness(12, 10, 12, 10);
+                FormalModuleBand.MaxWidth = double.PositiveInfinity;
+                FormalModuleBand.HorizontalAlignment = HorizontalAlignment.Stretch;
+                FormalModuleBand.Margin = new Thickness(0);
+                break;
+        }
+        SetStatus("模块形态：" + (CardFormBox.SelectedItem as ComboBoxItem)?.Content);
+    }
+
     private void OnLeftSplitter(object sender, ManipulationDeltaRoutedEventArgs e)
     {
         if (_layout.LeftCollapsed) return;

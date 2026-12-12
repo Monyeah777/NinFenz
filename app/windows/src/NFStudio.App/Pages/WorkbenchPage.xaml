@@ -77,6 +77,12 @@
                     <Border Width="1" Height="20" Background="{ThemeResource WbOutlineVariant}" Margin="6,0" />
                     <Button Content="保存布局" Click="OnSaveLayout" Style="{StaticResource WbTopButton}" />
                     <Button Content="恢复默认" Click="OnResetLayout" Style="{StaticResource WbTopButton}" />
+                    <ComboBox x:Name="CardFormBox" Width="104" SelectedIndex="0" SelectionChanged="OnCardFormChanged" ToolTipService.ToolTip="模块卡片形态">
+                        <ComboBoxItem Content="对象带" />
+                        <ComboBoxItem Content="卡片" />
+                        <ComboBoxItem Content="括号带" />
+                        <ComboBoxItem Content="层叠块" />
+                    </ComboBox>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                     <Button x:Name="ThemeButton" Content="浅色" Click="OnToggleTheme" Style="{StaticResource WbTopButton}" />
