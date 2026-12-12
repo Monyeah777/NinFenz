@@ -175,6 +175,7 @@
                                         <TextBlock x:Name="FormalModuleMeta" Text="formal · mod-brief · 等待文档" Style="{StaticResource WbMeta}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                                        <Button Content="载入模块" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
                                         <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
                                         <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>

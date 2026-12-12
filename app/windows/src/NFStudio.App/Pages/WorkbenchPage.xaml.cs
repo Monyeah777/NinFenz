@@ -15,6 +15,7 @@ public sealed partial class WorkbenchPage : Page
     private readonly List<JsonObject> _annotations = new();
     private readonly List<JsonObject> _claims = new();
     private readonly WorkbenchLayoutStore _layoutStore = new();
+    private JsonObject _module = new();
     private readonly AgentPolicyStore _policyStore = new();
     private WorkbenchLayout _layout = WorkbenchLayoutStore.Default();
     private AgentPolicy _policy = new();
@@ -584,7 +585,8 @@ public sealed partial class WorkbenchPage : Page
         if (!AppServices.Ensure()) return;
         try
         {
-            var module = JsonNode.Parse(SampleModuleJson)!.AsObject();
+            if (_module.Count == 0) _module = JsonNode.Parse(SampleModuleJson)!.AsObject();
+            var module = _module;
             var response = AppServices.IadeWorkspace!.WorkbenchGraph(new[] { module }, EvidenceToggle.IsOn, _artifacts);
             if (!response.Ok)
             {
@@ -595,7 +597,10 @@ public sealed partial class WorkbenchPage : Page
             var nodeCount = nodes?.Count ?? 0;
             var annotationCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "annotation") ?? 0;
             var claimCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "claim") ?? 0;
-            FormalModuleMeta.Text = $"formal · mod-brief · {nodeCount} 节点 · {annotationCount} 标注 · {claimCount} claim";
+            var moduleId = module["id"]?.GetValue<string>() ?? "mod-brief";
+            var moduleTitle = module["title"]?.GetValue<string>() ?? "简报体";
+            FormalModuleTitle.Text = moduleTitle;
+            FormalModuleMeta.Text = $"formal · {moduleId} · {nodeCount} 节点 · {annotationCount} 标注 · {claimCount} claim";
             FormalCardMeta.Text = FormalBracketMeta.Text = FormalStackMeta.Text = FormalModuleMeta.Text;
             FillAdeNodes(response);
         }
@@ -640,6 +645,32 @@ public sealed partial class WorkbenchPage : Page
     {
         if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
         AnnotationBox.Text = _annotations[AnnotationList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
+    }
+
+    private async void OnLoadModule(object sender, RoutedEventArgs e)
+    {
+        var picker = new Windows.Storage.Pickers.FileOpenPicker();
+        picker.FileTypeFilter.Add(".json");
+        if (App.MainWindow is not null)
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        var file = await picker.PickSingleFileAsync();
+        if (file is null) return;
+        try
+        {
+            var parsed = JsonNode.Parse(File.ReadAllText(file.Path)) as JsonObject;
+            if (parsed is null || parsed["schema"]?.GetValue<string>() != "nf-module/1")
+            {
+                SetStatus("模块文件不是 nf-module/1");
+                return;
+            }
+            _module = parsed;
+            RefreshFormalModule();
+            SetStatus("已载入模块：" + (parsed["title"]?.GetValue<string>() ?? file.Name));
+        }
+        catch (Exception ex)
+        {
+            SetStatus("模块解析失败：" + ex.Message);
+        }
     }
 
     private void OnEditFormalModule(object sender, RoutedEventArgs e)
