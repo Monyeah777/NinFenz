@@ -7,14 +7,18 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.ninfenz.mobile.R
+import dev.ninfenz.mobile.data.JobStore
 import dev.ninfenz.mobile.data.LibraryStore
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Android 独立工作台：资料/证据、装配、Agent、ADE 图四个工作页签，共享同一 filesDir/library。 */
 @Composable
@@ -29,7 +33,8 @@ fun WorkbenchScreen(
         stringResource(R.string.iade_source_title),
         stringResource(R.string.screen_assembly),
         stringResource(R.string.agent_title),
-        stringResource(R.string.workbench_ade)
+        stringResource(R.string.workbench_ade),
+        stringResource(R.string.nav_deliver)
     )
     Column(modifier = Modifier.fillMaxSize()) {
         TabRow(selectedTabIndex = tab) {
@@ -45,7 +50,13 @@ fun WorkbenchScreen(
             0 -> IadeSourceScreen(filesDir, onBack = onBack)
             1 -> AssemblyScreen(onBack = onBack)
             2 -> AgentScreen(filesDir, onBack = onBack, manualMode = manualMode)
-            else -> GraphScreen(library, onBack = onBack)
+            3 -> GraphScreen(library, onBack = onBack)
+            else -> {
+                val recent by produceState(initialValue = emptyList<JobStore.Job>()) {
+                    value = withContext(Dispatchers.IO) { JobStore(filesDir).list() }
+                }
+                ExportCenterScreen(filesDir, onBack = onBack, recentExports = recent)
+            }
         }
     }
 }
