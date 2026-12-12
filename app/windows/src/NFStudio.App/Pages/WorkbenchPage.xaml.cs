@@ -27,6 +27,8 @@ public sealed partial class WorkbenchPage : Page
     private string? _adeRollbackBlock;
     private string? _adeRollbackKind;
     private string? _adeRollbackClaimId;
+    private Window? _floatWindow;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
 
     private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
 
@@ -186,20 +188,39 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnFloatRight(object sender, RoutedEventArgs e)
     {
+        if (_floatWindow is not null)
+        {
+            _floatWindow.Activate();
+            return;
+        }
+        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
         var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = "IADE · Agent / 检查器（浮出快照）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        panel.Children.Add(new TextBlock { Text = RightStatus.Text, TextWrapping = TextWrapping.Wrap });
-        if (_agentPlan is not null)
-            panel.Children.Add(new TextBlock { Text = "Agent plan: " + _agentPlan.ToJsonString(), TextWrapping = TextWrapping.Wrap });
-        if (!string.IsNullOrWhiteSpace(ResultBox.Text))
-            panel.Children.Add(new TextBlock { Text = "结果预览：" + Environment.NewLine + ResultBox.Text, TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = "IADE · Agent / 检查器（实时浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(text);
         var window = new Window
         {
             Title = "IADE · 浮出面板",
             Content = new ScrollViewer { Content = panel }
         };
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(500);
+        timer.Tick += (_, _) =>
+        {
+            var plan = _agentPlan is null ? "" : Environment.NewLine + "Agent plan: " + _agentPlan.ToJsonString();
+            var result = string.IsNullOrWhiteSpace(ResultBox.Text) ? "" : Environment.NewLine + "结果预览：" + Environment.NewLine + ResultBox.Text;
+            text.Text = RightStatus.Text + plan + result;
+        };
+        window.Closed += (_, _) =>
+        {
+            timer.Stop();
+            _floatTimer = null;
+            _floatWindow = null;
+        };
+        _floatWindow = window;
+        _floatTimer = timer;
+        timer.Start();
         window.Activate();
-        SetStatus("已浮出 Agent/检查器快照；完整浮动/停靠仍在 W6 待补。");
+        SetStatus("已浮出 Agent/检查器实时面板；完整停靠/双向联动仍在 W6 待补。");
     }
 
     private void OnLeftSplitter(object sender, ManipulationDeltaRoutedEventArgs e)
