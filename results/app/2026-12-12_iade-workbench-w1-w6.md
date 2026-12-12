@@ -24,7 +24,7 @@ NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；App.Core smoke（�
 
 ## 未完成 / 不能宣称
 
-- W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2）；`assemble-run` 检查点模式仍未接 UI。
+- W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2），并接入 `assemble-run` 检查点（run_dir/status/next）；检查点恢复/回滚 UI 仍待补。
 - W4 三源合并装配；证据开启时按 claim 文本命中插入 `[^claim_id]`，未命中则追加到 block 末尾，并生成脚注表；还不是语义级句法对齐。
 - W5 已有 `agent-report-v2` 与显式 grant 下的 assemble/export 写路径；仍无通用工具自主执行。
 - W6 四形态已有独立布局面板；三车道都支持实时浮出/停靠（只读）；ADE 支持 block/claim/artifact/code/dataset；code/artifact 选中后载入通用编辑器。
