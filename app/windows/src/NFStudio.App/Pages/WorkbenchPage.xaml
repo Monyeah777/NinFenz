@@ -218,6 +218,8 @@
                                 <Button x:Name="AssembleButton" Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
                                 <Button x:Name="AssembleAllButton" Content="三源合并装配" Click="OnAssembleAll" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="RunCheckpointButton" Content="运行检查点" Click="OnRunCheckpoint" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="ResumeCheckpointButton" Content="恢复检查点" Click="OnResumeCheckpoint" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="RollbackCheckpointButton" Content="回滚检查点" Click="OnRollbackCheckpoint" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="ExportButton" Content="导出 md" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
                                 <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             </StackPanel>

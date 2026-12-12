@@ -40,6 +40,7 @@ public sealed partial class WorkbenchPage : Page
     private Window? _floatCenterWindow;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatCenterTimer;
     private bool _floatCenterHidden;
+    private string? _lastRunDir;
 
     private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
 
@@ -1150,9 +1151,28 @@ public sealed partial class WorkbenchPage : Page
         var runDir = Path.Combine(HomePaths.DataHome(), "runs", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         var response = AppServices.Production!.RunAssemble(plan, runDir);
         if (!response.Ok) { AssembleStatus.Text = "检查点失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
+        _lastRunDir = runDir;
         var status = response.Result?["status"]?.GetValue<string>() ?? "?";
         var next = response.Result?["next"]?.GetValue<string>() ?? "";
         AssembleStatus.Text = $"检查点 {status} · {runDir}" + (string.IsNullOrEmpty(next) ? "" : " · next " + next);
+    }
+
+    private void OnResumeCheckpoint(object sender, RoutedEventArgs e)
+    {
+        if (_lastRunDir is null) { AssembleStatus.Text = "先运行检查点"; return; }
+        var response = AppServices.Production!.ResumeAssemble(_lastRunDir);
+        AssembleStatus.Text = response.Ok
+            ? "检查点恢复：" + (response.Result?["status"]?.GetValue<string>() ?? "?") + " · " + _lastRunDir
+            : "恢复失败：" + response.Error?.Code + " " + response.Error?.Message;
+    }
+
+    private void OnRollbackCheckpoint(object sender, RoutedEventArgs e)
+    {
+        if (_lastRunDir is null) { AssembleStatus.Text = "先运行检查点"; return; }
+        var response = AppServices.Production!.RollbackAssemble(_lastRunDir);
+        AssembleStatus.Text = response.Ok
+            ? "检查点回滚：" + (response.Result?["status"]?.GetValue<string>() ?? "?") + " · " + _lastRunDir
+            : "回滚失败：" + response.Error?.Code + " " + response.Error?.Message;
     }
 
     private void OnExportResult(object sender, RoutedEventArgs e)

@@ -58,6 +58,19 @@ public sealed class ProductionService
         });
     }
 
+    public CoreResponse ResumeAssemble(string runDir, bool confirmGate = true)
+        => _client.Call("assemble-resume", new JsonObject
+        {
+            ["run_dir"] = Path.GetFullPath(runDir),
+            ["confirm_gate"] = confirmGate
+        });
+
+    public CoreResponse RollbackAssemble(string runDir)
+        => _client.Call("assemble-rollback", new JsonObject
+        {
+            ["run_dir"] = Path.GetFullPath(runDir)
+        });
+
     public CoreResponse Validate(string markdown, JsonObject spec, JsonObject plan, string level = "L0")
         => _client.Call("validate", new JsonObject
         {
