@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""docs/modeling.md 契约：建模三件文档必须「12 scheme/37 规范/54 契约与 nf model 实读一致」。
+"""docs/modeling.md 契约：建模三件文档必须「12 scheme/37 规范/106 契约与 nf model 实读一致」。
 
 为什么必须有：这页把「词表 / 规范件 / 数据契约」三件建模问题变成机检件，读者据此判断
 「谁说了算 / 哪些件有约束力 / 每个机读件谁管」。三件的规模与解析面（42 checks + 24 assertions）
@@ -8,8 +8,8 @@
 范围：只判本文与 vocabularies/normative/data_contracts/CLI/判据事实自洽（不改册子）。
 同族判据：test_modeling.py（12 例）/ test_version_map.py / test_doc_hygiene.py /
 test_doc_examples.py。
-契约：最后更新位 + 复核、12 scheme、37 规范件、2445 说明件、66 回执、54 契约、
-42 checks/24 assertions、12 例、现状对照 + 复现三命令、literal 0 口径。
+契约：最后更新位 + 复核、12 scheme、37 规范件、2926 说明件、66 回执、106 契约、
+57 checks/79 assertions、12 例、现状对照 + 复现三命令、literal 0 口径。
 """
 import json
 import unittest
@@ -62,10 +62,10 @@ def modeling_issues(text: str) -> list:
         issues.append(f"literal 档非 0（{d['literal']}）")
     if d["normative"] != 37:
         issues.append(f"规范件数已变（{d['normative']}）")
-    if d["contracts"] != 54:
+    if d["contracts"] != 106:
         issues.append(f"数据契约数已变（{d['contracts']}）")
-    for label in ("**12**", "**37**", "**54**", "**2445**", "**66**",
-                  "**42 checks + 24 assertions**", "**12 例**"):
+    for label in ("**12**", "**37**", "**106**", "**2926**", "**66**",
+                  "**57 checks + 79 assertions**", "**12 例**"):
         if label not in text:
             issues.append(f"现状缺要素：{label}")
     if "literal 0" not in text:
@@ -103,7 +103,7 @@ class ModelingDocTest(unittest.TestCase):
         self.assertEqual(12, d["schemes"])
         self.assertEqual(0, d["literal"])
         self.assertEqual(37, d["normative"])
-        self.assertEqual(54, d["contracts"])
+        self.assertEqual(106, d["contracts"])
 
     def test_contract_catches_mutations(self):
         """变异自证：scheme 回退 / 规范件回退 / 契约回退 / 缺解析面 / 缺命令。"""
@@ -111,10 +111,10 @@ class ModelingDocTest(unittest.TestCase):
         self.assertTrue(any("12" in i for i in modeling_issues(old_s)))
         old_n = self.text.replace("**37**", "**30**")
         self.assertTrue(any("37" in i for i in modeling_issues(old_n)))
-        old_c = self.text.replace("**54**", "**50**")
-        self.assertTrue(any("54" in i for i in modeling_issues(old_c)))
-        old_q = self.text.replace("**42 checks + 24 assertions**", "**checks**")
-        self.assertTrue(any("42 checks" in i for i in modeling_issues(old_q)))
+        old_c = self.text.replace("**106**", "**100**")
+        self.assertTrue(any("106" in i for i in modeling_issues(old_c)))
+        old_q = self.text.replace("**57 checks + 79 assertions**", "**checks**")
+        self.assertTrue(any("57 checks" in i for i in modeling_issues(old_q)))
         no_cmd = self.text.replace("python scripts/nf.py model --json", "看结果")
         self.assertTrue(any("--json" in i for i in modeling_issues(no_cmd)))
         with self.assertRaises(ValueError):

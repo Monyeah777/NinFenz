@@ -1,8 +1,8 @@
 {
-  "approved_at": "2026-12-06",
+  "approved_at": "2026-12-12",
   "approved_by": "Monyeah777",
-  "note": "v2 逐功能顶尖化轮 2：A3/A4/A6/A7",
+  "note": "重封缄：modeling 文档现状数字按 nf model --json 重核（契约 106 / 说明件 2926 / 57 checks + 79 assertions）+ 本轮新增 results/发布脚本入库后的 root 变化",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
-  "subject_digest": "da4ce0063da18fce33dadbc325f015123aa135ab10e88c3e829f0ddee30427dc"
+  "subject_digest": "46da3ec77a8e7aace7781dd7117bc8bdba78794a9003f25f8f5542126d8a84fb"
 }
