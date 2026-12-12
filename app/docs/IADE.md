@@ -1,33 +1,44 @@
-# IADE 资料/证据入口（使用说明）
+# IADE：IDE + ADE 统一工作台（产品定位与现状）
 
-> IADE 是 NF 底座的可选「资料/证据入口面」，不是第二产品，也不是写作工具。
-> 0.4.0-preview.2 的发布面是 Windows 原生（WinUI）；macOS 按需再做；Compose reference / Android 不是发布面。
+> IADE = NF Studio 内的 **IDE（编辑）+ ADE（装配/交付）统一工作台**：编辑、证据、装配、交付、资产回库同一条链。
+> 它不是第二产品，不是写作工具，也不是“只做资料的旁路入口”。
+> 0.4.0-preview.2 的桌面发布面是 Windows 原生；macOS 按需；Android 是同一工作台的移动端，当前先落子集；Compose reference 不是发布 UI。
 
-IADE 负责把资料变成可引用的证据：导入 → 切块 → 标注 → 搜索 → 导出 source/asset。
-它不负责模块、计划、装配、门和产物发布；这些仍在 NF base 的 `plan/2` / `assemble` / gate。
+## 一条链
 
-## 原生 IADE（0.4.0-preview.2）
+```text
+编辑（文档/模块/资产/产物，粒度可切换）
+  → 证据（可选，默认关闭：标注/引用/审阅）
+  → plan/2（步骤/模块/槽位/granularity）
+  → assemble（确定性装配/代码生成/数据变换）
+  → 门（validate L0–L2 / lint / schema）
+  → 交付（md/docx/pdf/epub/文件树/patch/csv/json）
+  → 资产回库
+```
 
-平台：Windows WinUI 3；共享 Rust core `app/core/src/iade.rs`；macOS SwiftUI 代码保留，但当前未编译、按需再做。
+证据层不是必选；关闭时就是“编辑 → 装配 → 交付”。CCOS 是外部自主系统（自动审计、辅助 agent 思考），通过 task/result 接入，不是 IADE 内部按钮。
 
-支持：
+## 当前原生 v0（Windows）
 
-| 能力 | 状态 |
+已落的是“证据子集”，不是完整 IADE：
+
+| 能力 | 当前 |
 |---|---|
-| 导入 md / txt / json / yaml / csv | 原生 core |
-| 导入 html / docx / epub | 原生 core |
-| 导入 pdf | 原生 core，基础文本抽取；扫描件/复杂字体无 OCR |
-| 文件夹导入 | 顶层默认；可显式递归（上限 1000 文件 / 深度 8） |
-| 切块 / 编辑块 | 稳定块 id；块缓存可修复 |
-| 标注 / 更新 / 删除 / 人审 | accept / reject；CSV 导出含 review_status |
-| 搜索 | 块文本匹配，limit/offset 分页 |
-| 备份 / 恢复 | zip + manifest；恢复需显式确认 |
-| 同步 | `nf-iade-sync/1`；默认不覆盖冲突，显式 overwrite |
-| 签名资产 / 目录 | `nf-iade-asset/1` / `nf-iade-catalog/1`，本机 Ed25519 |
-| CCOS | 导出 `nf-iade-ccos-task/1`；导入 `nf-iade-ccos-result/1` 候选 |
-| 文档删除 / 工作区修复 / 统计 | 原生页面提供 |
+| 导入 md/txt/json/yaml/csv/html/docx/epub/pdf | 原生 core |
+| 文件夹导入（顶层/递归） | 原生 core |
+| 切块 / 编辑块 / 修复块缓存 | 原生 core |
+| 标注 / 人审 / CSV | 原生 core |
+| 搜索（分页） | 原生 core |
+| 备份/恢复 / 同步 | 原生 core |
+| 签名资产/目录 / CCOS task/result | 原生 core |
+| 文档删除 / 统计 | 原生 core |
+| 统一视图 / 粒度切换 / 模块操作 / 拖给 agent | **未实现** |
+| plan/2 / assemble / 门 / 交付 / 资产回库在 IADE 内 | **未接入** |
+| ADE / artifact graph 的旧能力复活 | **未接入** |
 
-存储：
+所以：当前 Windows 原生 IADE 只能算 **IDE+ADE 工作台的第一块（证据与资料）**。不要把它写成完整 IADE，也不要把 Compose reference 的旧屏当作目标形态。
+
+存储（原生 v0）：
 
 ```text
 <iade-home>/iade/workspace.json
@@ -40,36 +51,34 @@ IADE 负责把资料变成可引用的证据：导入 → 切块 → 标注 → 
 <iade-home>/iade/reviews.json
 ```
 
-原生流程：
+## 目标交互（P15，不是当前实现）
 
-1. 导入文件/文件夹，或载入示例；
-2. 选中文档，编辑块并保存；
-3. 添加/更新/接受/拒绝标注；
-4. 搜索块并跳回文档；
-5. 备份/同步/资产目录/CCOS 交接；
-6. 需要时用“修复工作区”重建块缓存。
+- **统一视图**：文档、模块、资产、证据、产物是同一张可缩放/可嵌套图上的对象；不是四个独立页面。
+- **粒度**：自动识别 + 尽可能提取所有可用粒度（工作区 → 产物 → 模块 → 块 → 资产/证据/字段），并允许手动覆盖、按对象类型定义。
+- **模块操作**：`【模块A】` 这类对象可直接精细编辑、替换内部资产、拖拽给 agent、运行/回滚。
+- **人机同视图**：人看到的和 agent 操作的是同一套对象/粒度；不是“人一个界面、agent 一个 API”。
+- **证据默认关闭**：需要时开启标注/引用/审阅；不把审计面常驻首屏。
+- **ADE**：旧的 artifact graph / 执行 / diff / apply / rollback 能力要重做 UI 后回到主视图，不是丢掉。
+- **CCOS**：外部自主系统，接自动审计与 agent 增强；IADE 只负责任务/结果边界。
 
-## 在 NF 底座中的位置
+## Android
 
-```text
-（可选）IADE：导入 → 切块 → 标注 → source / asset
-        ↓
-NF base：规范 → 需求/输入 → plan/2 → assemble → 门 → 产物 → 资产回库
-```
+同一 IADE 工作台的移动端，不是“阉割伴侣”。当前先落：
 
-IADE 是旁路输入，不是第七段，也不是另一条生产线。当前缺口：IADE 块/标注还没有导出成 `nf-sdir`/source/claim；IADE asset 还没有被装配链消费；IADE CCOS task 还没有接 `plan/2`。在这些桥完成前，IADE 只能算**旁路工作台**，不能写成“已接入装配底座”。
+- 本地导入/段落块/标注；
+- CCOS 候选审阅（accept/reject）；
+- `nf-iade-sync/1` 文档/标注交换；
+- 不承担签名/发布/完整装配。
 
-## Compose reference / Android（历史参考，不是发布面）
+目标：与桌面共享接近完整的能力、实时同步编辑结果，并发挥移动端独特优势；当前离目标还有距离，不能写成已对等。
 
-下面内容描述旧的 Compose/Android 参考实现，仅供设计参考：
+## Compose reference
 
-- 桌面 Compose reference 使用 PDFBox / POI / jsoup / FTS5；当前原生 core 不使用这些实现。
-- Android IADE 使用 PdfTextImporter，支持 `nf-iade-sync/1` 同步包；不是 0.4.0-preview.2 发布面。
-- Compose reference 的旧流程（块托盘、FTS5、Android 同步）不构成原生验收证据。
+`app/desktop` 的 13 屏旧 UI、PDFBox/POI/FTS5 实现是历史设计参考，不是 0.4.0-preview.2 发布面，也不代表 Android/原生现状。它的 ADE/artifact graph 想法保留，UI 不作为目标形态。
 
-## 信任边界
+## 边界
 
-- 资产签名、目录签名、公钥指纹都是**本机公钥**，不是第三方身份背书。
-- 许可字段是用户手工声明，不做法律审查。
+- 资产签名/目录签名/公钥指纹是**本机公钥**，不是第三方身份背书。
+- 许可字段由用户声明，不做法律审查。
 - 没有自动发布、没有遥测、没有强制账号。
-- PDF 只有基础文本层抽取，扫描件明确失败，不伪造 OCR。
+- PDF 只有基础文本抽取，扫描件明确失败，不伪造 OCR。

@@ -14,25 +14,26 @@
 | 对象 | 一行定位 | 不是什么 |
 |---|---|---|
 | NF | 规范驱动的跨域装配生产底座：把「做法」写成模块/管线/资产/门，把输入稳定装配成可核验产物 | 不是写作工具、不是投稿平台、不是审计/存证产品 |
-| NF Studio | NF 的原生工作面（当前 Windows WinUI；macOS 按需），只消费底座 | 不是底座本身，不是第二套产品 |
-| IADE | NF 的可选资料/证据入口面：导入 → 切块 → 标注 → 搜索 → 导出 source/asset | 不是第二产品、不是写作工具、不负责计划/装配/门 |
-| IADE 原生 | Rust core + WinUI 原生壳；0.4.0-preview.2 的发布面 | Compose reference / Android IADE 不是当前发布面 |
+| NF Studio | NF 的第一方原生应用；IADE 的宿主外壳（Windows WinUI；macOS 按需） | 不是底座本身，不是第二套产品 |
+| IADE | NF Studio 内的 **IDE+ADE 统一工作台**：编辑/证据/装配/交付/资产回库同一条链；证据层默认关闭，CCOS 是外部自主系统 | 不是第二产品、不是写作工具、不是“只做资料的旁路入口” |
+| IADE 原生 | Rust core + WinUI 桌面壳；0.4.0-preview.2 的桌面发布面 | 当前 v0 只落了证据子集；ADE/装配/统一视图仍需补齐 |
+| NF Mobile / Android | 同一 IADE 工作台的移动端：当前先落本地导入/段落块/标注、CCOS 候选审阅、sync；目标是接近完整能力 + 实时同步，不是“阉割伴侣” | 不是完整桌面（当前），不是底座，不承担签名/发布 |
 | Rust core（`app/core`） | 规范、装配、门与 IADE 数据面的共享实现 | 不是 UI，不是某一平台私有服务 |
-| Compose reference（`app/desktop`） | 历史设计参考与旧实现 | 不是 0.4.0-preview 的发布 UI |
-| `plan/2` | NF 的装配计划契约（步骤/模块/槽位/granularity） | 不是 IADE 的搜索/标注结果 |
-| `assemble` | 按计划做确定性装配的执行器 | 不是 IADE 工作台，不负责资料管理 |
+| Compose reference（`app/desktop`） | 历史设计参考与旧实现 | 不是 0.4.0-preview 的发布 UI，也不代表 Android 现状 |
+| `plan/2` | IADE ADE 链内的装配计划契约（步骤/模块/槽位/granularity） | 不是搜索/标注结果，也不是外部独立产品 |
+| `assemble` | IADE ADE 链内的确定性装配执行器 | 不是独立工作台，不负责资料管理 |
 | 门 / `validate` | 质量门与失败修复建议，默认后台静默 | 不是产品首屏，不是营销卖点 |
 | source / `nf-sdir` | 规范化输入/源件表示，供计划与装配消费 | IADE 目前尚未导出到这一层 |
 | asset / catalog | 可复用资产与签名目录，供装配/发布引用 | IADE 的 asset 尚未被装配链消费 |
-| CCOS | 候选执行与人工复核的交接面（task/result） | 不是 IADE 本身，不是模型 |
-| module / pipeline / pack | 规范的可装载单元、编排与打包 | 不是 IADE 的文档/块 |
-| ADE / LIVE-1 | Compose reference 里的 agentic/artifact-graph 原型 | 不是当前原生发布线 |
+| CCOS | 外部自主系统：自动审计、辅助 agent 思考；IADE 通过 task/result 接入 | 不是 IADE 内部按钮，不是模型本身 |
+| module / pipeline / pack | IADE 编辑/装配的可装载单元、编排与打包 | 不是只能看的文档/块 |
+| ADE / LIVE-1 | IADE 内的 agentic/artifact-graph 能力；旧 Compose UI 是历史参考，能力要重做不是丢掉 | 不是独立产品，也不是“废弃参考” |
 | 装配师 | 文档里给 AI 的执行角色 | 不是用户，不是产品名 |
 | 用户 | 手里有做法、要按件稳定产出的人（文档/代码/数据/行业内容） | 不是「作者」这一种角色 |
 | 公开仓 | 方向、结果状态、面向使用者的文档 | 不是计划/决策/交接档案 |
 | 私有 Plan 仓 | 计划、决策、交接、复盘 | 不是产品真源，不参与判据 |
 
-**IADE 的准确边界**：它是底座的旁路输入，不是第七条生产线；块/标注到 `nf-sdir`/source、asset 到装配链、CCOS 到 `plan/2` 的桥未完成前，只能写「旁路工作台」，不能写「已接入装配底座」。
+**IADE 的准确边界**：IADE = IDE+ADE 统一工作台，编辑、证据、装配、交付、资产回库同一条链；它是 NF Studio 的第一方工作面，不是底座本身，也不是旁路证据入口。证据层可默认关闭；CCOS 是外部自主系统。当前原生 v0 只落了证据子集，ADE/装配/统一视图仍是缺口，不能把 v0 写成完整 IADE。
 
 ## 一、NF 要实现什么
 
