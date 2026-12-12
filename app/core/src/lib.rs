@@ -23,6 +23,7 @@ pub mod ffi;
 pub mod fixtures;
 pub mod fsutil;
 pub mod golden;
+pub mod iade;
 pub mod layout;
 pub mod license_entitlement;
 pub mod limits;
