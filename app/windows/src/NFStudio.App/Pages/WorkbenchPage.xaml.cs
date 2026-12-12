@@ -150,6 +150,10 @@ public sealed partial class WorkbenchPage : Page
     private void OnCardFormChanged(object sender, SelectionChangedEventArgs e)
     {
         if (FormalModuleBand is null) return;
+        FormalModuleBand.Visibility = CardFormBox.SelectedIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+        FormalCardBand.Visibility = CardFormBox.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        FormalBracketBand.Visibility = CardFormBox.SelectedIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
+        FormalStackBand.Visibility = CardFormBox.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
         switch (CardFormBox.SelectedIndex)
         {
             case 1:
@@ -454,6 +458,7 @@ public sealed partial class WorkbenchPage : Page
             var annotationCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "annotation") ?? 0;
             var claimCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "claim") ?? 0;
             FormalModuleMeta.Text = $"formal · mod-brief · {nodeCount} 节点 · {annotationCount} 标注 · {claimCount} claim";
+            FormalCardMeta.Text = FormalBracketMeta.Text = FormalStackMeta.Text = FormalModuleMeta.Text;
             FillAdeNodes(response);
         }
         catch (Exception ex)

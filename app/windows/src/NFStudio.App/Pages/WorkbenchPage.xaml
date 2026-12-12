@@ -174,6 +174,24 @@
                                     </StackPanel>
                                 </Grid>
                             </Border>
+                            <Border x:Name="FormalCardBand" Visibility="Collapsed" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="12" Padding="16" MaxWidth="320" HorizontalAlignment="Left">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="模块卡片" FontSize="12" Foreground="{ThemeResource WbSecondary}" />
+                                    <TextBlock Text="简报体" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                    <TextBlock x:Name="FormalCardMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" />
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="FormalBracketBand" Visibility="Collapsed" BorderBrush="{ThemeResource WbText}" BorderThickness="2,0,0,0" Padding="12,6">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="简报体" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                    <TextBlock x:Name="FormalBracketMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel x:Name="FormalStackBand" Visibility="Collapsed" Spacing="0">
+                                <Border Background="{ThemeResource WbSurfaceVariant}" Padding="10,8"><TextBlock Text="简报体 · 层叠块 1" FontSize="14" Foreground="{ThemeResource WbText}" /></Border>
+                                <Border Background="{ThemeResource WbSurfaceCard}" Padding="10,8" Margin="6,-2,0,0"><TextBlock Text="简报体 · 层叠块 2" FontSize="14" Foreground="{ThemeResource WbText}" /></Border>
+                                <TextBlock x:Name="FormalStackMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" Margin="0,4,0,0" />
+                            </StackPanel>
                             <TextBlock Text="块正文" Style="{StaticResource WbLaneHeader}" />
                             <TextBox x:Name="BlockText" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
