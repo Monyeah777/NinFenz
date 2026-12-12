@@ -25,6 +25,7 @@ public sealed partial class WorkbenchPage : Page
     private readonly List<JsonObject> _artifacts = new();
     private JsonObject? _adeTask;
     private string? _adeGraphDigest;
+    private string? _adeTaskGraphDigest;
     private string? _adeRollbackText;
     private string? _adeRollbackBlock;
     private string? _adeRollbackKind;
@@ -1037,12 +1038,20 @@ public sealed partial class WorkbenchPage : Page
             ["status"] = "planned"
         };
         _adeTask = task;
+        _adeTaskGraphDigest = _adeGraphDigest;
         AdeStatus.Text = "ADE 任务 " + taskId + " · " + node.Type + " · 待应用";
     }
 
     private void OnAdeApply(object sender, RoutedEventArgs e)
     {
         if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
+        if (_adeTaskGraphDigest is not null && _adeTaskGraphDigest != _adeGraphDigest)
+        {
+            AdeStatus.Text = "ADE 任务已 stale（图 revision 变化）；请重新生成任务";
+            _adeTask = null;
+            _adeTaskGraphDigest = null;
+            return;
+        }
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
         var node = _adeNodes[AdeGraphList.SelectedIndex];
         if (node.Type == "artifact")
