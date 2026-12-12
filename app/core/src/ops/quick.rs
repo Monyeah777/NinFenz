@@ -257,3 +257,46 @@ pub fn workbench_assemble_v2(req: &Value) -> OpOutcome {
     result["plan"] = plan;
     Ok((0, result))
 }
+
+
+/// Agent/CCOS 报告执行：策略解析 → workbench v2 装配 →（有 out_dir 且非只读）导出。
+/// 不是通用 agent 执行器；只做报告这一条可审计的写路径。
+pub fn agent_report_v2(req: &Value) -> OpOutcome {
+    let draft = req_value(req, "draft")?;
+    let policy = req.get("policy").cloned().unwrap_or_else(|| json!({
+        "schema": "nf-agent-policy/1",
+        "id": "policy-default",
+        "default_profile": "safe",
+        "os_scope": "workspace",
+        "audit": "off",
+        "evidence": true,
+        "disclaimer": {"accepted": false}
+    }));
+    let (_, resolved) = crate::capability::agent_policy_resolve(&json!({
+        "policy": policy,
+        "profile": req.get("profile").cloned().unwrap_or(Value::Null)
+    }))?;
+    let read_only = resolved["effective_grant"]["read_only"].as_bool().unwrap_or(true);
+    let out_dir = req.get("out_dir").and_then(|v| v.as_str());
+    if out_dir.is_some() && read_only {
+        return Err(usage("只读策略不允许导出/写盘；先解锁 Balanced/Power 并接受免责声明"));
+    }
+    let title = req.get("title").and_then(|v| v.as_str()).unwrap_or("Agent report");
+    let (exit, mut result) = workbench_assemble_v2(&json!({
+        "draft": draft,
+        "inputs": req.get("inputs").cloned().unwrap_or(json!({}))
+    }))?;
+    if exit != 0 { return Ok((exit, result)); }
+    if let Some(out) = out_dir {
+        let (ee, exported) = crate::ops::export::export(&json!({
+            "markdown": result["markdown"].clone(),
+            "format": "md",
+            "out_dir": out,
+            "title": title
+        }))?;
+        if ee != 0 { return Ok((ee, exported)); }
+        result["export"] = exported;
+    }
+    result["agent_policy"] = resolved;
+    Ok((0, result))
+}

@@ -649,6 +649,31 @@ public sealed partial class WorkbenchPage : Page
         AgentStatus.Text = "计划已校验；可执行只读工具。";
     }
 
+    private void OnAgentReport(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { AgentStatus.Text = AppServices.Error ?? "core 未加载"; return; }
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b["text"]?.GetValue<string>() ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
+        if (string.IsNullOrWhiteSpace(text)) { AgentStatus.Text = "没有可生成正文"; return; }
+        var resolved = AgentPolicyStore.Resolve(_policy);
+        var outDir = resolved.ReadOnly ? null : Path.Combine(HomePaths.DataHome(), "agent-reports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        var title = string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Agent report" : DocTitleText.Text;
+        var response = AppServices.Production!.AgentReport(title, text, AgentPolicyStore.ToJson(_policy), outDir);
+        if (!response.Ok)
+        {
+            AgentStatus.Text = "Agent 报告失败：" + response.Error?.Code + " " + response.Error?.Message;
+            return;
+        }
+        ResultBox.Text = response.Result?["markdown"]?.GetValue<string>() ?? "";
+        PlanList.Items.Clear();
+        if (response.Result?["plan"]?["steps"] is JsonArray steps)
+            foreach (var step in steps.OfType<JsonObject>())
+                PlanList.Items.Add((step["id"]?.GetValue<string>() ?? "?") + " · " + (step["executor"]?.GetValue<string>() ?? "?"));
+        AgentStatus.Text = outDir is null
+            ? "Agent 生成报告（Safe 只读，未导出）"
+            : "Agent 生成报告并导出：" + outDir;
+    }
+
     private void OnAgentExecute(object sender, RoutedEventArgs e)
     {
         if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }

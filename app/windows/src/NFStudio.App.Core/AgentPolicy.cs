@@ -125,6 +125,30 @@ public sealed class AgentPolicyStore
         return new AgentPolicyResolution(effective, needsDisclaimer, readOnly, granted, denied, os, audit, policy.Evidence, summary);
     }
 
+    public static System.Text.Json.Nodes.JsonObject ToJson(AgentPolicy policy) => new()
+    {
+        ["schema"] = "nf-agent-policy/1",
+        ["id"] = "policy-main",
+        ["default_profile"] = policy.Profile.ToString().ToLowerInvariant(),
+        ["os_scope"] = policy.OsScope switch
+        {
+            AgentOsScope.WorkspaceReadOnlySystem => "workspace_system",
+            AgentOsScope.Host => "host",
+            AgentOsScope.Task => "task",
+            _ => "workspace"
+        },
+        ["audit"] = policy.Audit.ToString().ToLowerInvariant(),
+        ["evidence"] = policy.Evidence,
+        ["disclaimer"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["accepted"] = policy.DisclaimerAccepted,
+            ["accepted_at"] = policy.DisclaimerAcceptedAt
+        },
+        ["custom_granted"] = new System.Text.Json.Nodes.JsonArray(policy.CustomGranted.Select(x => (System.Text.Json.Nodes.JsonNode?)System.Text.Json.Nodes.JsonValue.Create(x)).ToArray()),
+        ["custom_denied"] = new System.Text.Json.Nodes.JsonArray(policy.CustomDenied.Select(x => (System.Text.Json.Nodes.JsonNode?)System.Text.Json.Nodes.JsonValue.Create(x)).ToArray()),
+        ["levels"] = new System.Text.Json.Nodes.JsonArray()
+    };
+
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,

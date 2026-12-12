@@ -5,6 +5,7 @@ mod common;
 
 use common::*;
 use serde_json::json;
+use std::fs;
 
 #[test]
 fn quick_assemble_renders_sections_and_slots() {
@@ -192,4 +193,40 @@ fn workbench_v2_emits_plan2_and_assembles() {
     assert_eq!(out["plan"]["steps"].as_array().unwrap().len(), 2, "{}", out["plan"]);
     assert_eq!(out["plan"]["steps"][0]["executor"], "module");
     assert_eq!(out["plan"]["steps"][1]["executor"], "gate");
+}
+
+#[test]
+fn agent_report_respects_read_only_policy() {
+    let d = run_ok("draft-create", &json!({"title": "Agent", "text": "# 标题\n\n正文"}));
+    let safe = json!({
+        "schema": "nf-agent-policy/1", "id": "policy-main", "default_profile": "safe",
+        "os_scope": "workspace", "audit": "off", "evidence": true,
+        "disclaimer": {"accepted": false}
+    });
+    let out = run_ok("agent-report-v2", &json!({"draft": d.clone(), "policy": safe.clone()}));
+    assert_eq!(out["plan"]["schema"], "nf-assembly-plan/2");
+    assert!(out["markdown"].as_str().unwrap().contains("正文"));
+
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("target").join(format!("agent-report-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let err = run_err(
+        "agent-report-v2",
+        &json!({"draft": d.clone(), "policy": safe, "out_dir": dir.to_string_lossy()}),
+        2,
+        "NF-E-003",
+    );
+    assert_eq!(err.error.unwrap()["code"], "NF-E-003");
+
+    let balanced = json!({
+        "schema": "nf-agent-policy/1", "id": "policy-main", "default_profile": "balanced",
+        "os_scope": "workspace", "audit": "auto", "evidence": true,
+        "disclaimer": {"accepted": false}
+    });
+    let exported = run_ok("agent-report-v2", &json!({
+        "draft": d, "policy": balanced, "out_dir": dir.to_string_lossy(), "title": "Agent report"
+    }));
+    assert_eq!(exported["export"]["schema"], "nf-export-manifest/1");
+    let _ = fs::remove_dir_all(&dir);
 }

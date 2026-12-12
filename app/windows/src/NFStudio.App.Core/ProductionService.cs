@@ -75,6 +75,30 @@ public sealed class ProductionService
         return _client.Call("workbench-assemble-v2", new JsonObject { ["draft"] = draftObject.DeepClone() });
     }
 
+    public CoreResponse AgentReport(string title, string text, JsonObject policy, string? outDir = null)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
+        var draft = _client.Call("draft-create", new JsonObject
+        {
+            ["title"] = string.IsNullOrWhiteSpace(title) ? "Agent report" : title,
+            ["text"] = text
+        });
+        if (!draft.Ok) return draft;
+        var args = new JsonObject
+        {
+            ["draft"] = draft.Result!.DeepClone(),
+            ["policy"] = policy.DeepClone(),
+            ["title"] = title
+        };
+        if (!string.IsNullOrWhiteSpace(outDir))
+        {
+            Directory.CreateDirectory(outDir);
+            args["out_dir"] = Path.GetFullPath(outDir);
+        }
+        return _client.Call("agent-report-v2", args);
+    }
+
     public CoreResponse Export(string title, string markdown, string outDir, string format = "md")
     {
         if (format is not ("md" or "docx" or "zip" or "json"))

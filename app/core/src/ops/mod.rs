@@ -205,6 +205,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "assemble" => assemble::assemble(req),
         "quick-assemble" => quick::quick_assemble(req),
         "workbench-assemble-v2" => quick::workbench_assemble_v2(req),
+        "agent-report-v2" => quick::agent_report_v2(req),
         "validate" => maybe_fail(assemble::validate(req)),
         "export" => export::export(req),
         "pack-diff" => update::pack_diff(req),
