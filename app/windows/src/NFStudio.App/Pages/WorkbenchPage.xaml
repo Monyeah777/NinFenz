@@ -209,7 +209,10 @@
                     <Grid Grid.Row="0" Padding="12,0">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock Text="Agent / 检查器" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="收起" Click="OnCollapseRight" Style="{StaticResource WbTopButton}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <Button Content="浮出" Click="OnFloatRight" Style="{StaticResource WbTopButton}" />
+                            <Button Content="收起" Click="OnCollapseRight" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
                     </Grid>
                     <StackPanel Grid.Row="1" Padding="12,8" Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">

@@ -182,6 +182,24 @@ public sealed partial class WorkbenchPage : Page
         SetStatus("模块形态：" + (CardFormBox.SelectedItem as ComboBoxItem)?.Content);
     }
 
+    private void OnFloatRight(object sender, RoutedEventArgs e)
+    {
+        var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = "IADE · Agent / 检查器（浮出快照）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = RightStatus.Text, TextWrapping = TextWrapping.Wrap });
+        if (_agentPlan is not null)
+            panel.Children.Add(new TextBlock { Text = "Agent plan: " + _agentPlan.ToJsonString(), TextWrapping = TextWrapping.Wrap });
+        if (!string.IsNullOrWhiteSpace(ResultBox.Text))
+            panel.Children.Add(new TextBlock { Text = "结果预览：" + Environment.NewLine + ResultBox.Text, TextWrapping = TextWrapping.Wrap });
+        var window = new Window
+        {
+            Title = "IADE · 浮出面板",
+            Content = new ScrollViewer { Content = panel }
+        };
+        window.Activate();
+        SetStatus("已浮出 Agent/检查器快照；完整浮动/停靠仍在 W6 待补。");
+    }
+
     private void OnLeftSplitter(object sender, ManipulationDeltaRoutedEventArgs e)
     {
         if (_layout.LeftCollapsed) return;
