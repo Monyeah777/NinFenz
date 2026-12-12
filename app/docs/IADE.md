@@ -1,53 +1,75 @@
-# IADE 本地工作台（使用说明）
+# IADE 资料/证据入口（使用说明）
 
-> 0.4.0-preview.2 原生数据面 v0（Rust core + WinUI/SwiftUI）：当前支持 md/txt/json/yaml/csv/html/docx/epub/pdf 的单个/文件夹顶层导入、块、标注、搜索（分页）、备份/恢复、基础跨机同步、标注 CSV、签名资产导出/校验、目录导出/验签、文档删除、工作区修复/统计、CCOS 交接任务与结果候选导入、候选接受/拒绝；PDF 仅基础文本抽取，扫描件需 OCR。Compose reference 不作为发布面。
+> IADE 是 NF 底座的可选「资料/证据入口面」，不是第二产品，也不是写作工具。
+> 0.4.0-preview.2 的发布面是 Windows 原生（WinUI）；macOS 按需再做；Compose reference / Android 不是发布面。
 
-IADE 是 NF Studio 的本地资料工作台：导入资料、切块、标注、搜索（分页）、导出，并经 CCOS task/result 与 Android 同步。默认不联网、不上传、不自动发布。
+IADE 负责把资料变成可引用的证据：导入 → 切块 → 标注 → 搜索 → 导出 source/asset。
+它不负责模块、计划、装配、门和产物发布；这些仍在 NF base 的 `plan/2` / `assemble` / gate。
 
-## 支持格式
+## 原生 IADE（0.4.0-preview.2）
 
-| 格式 | 桌面 | Android |
-|---|---|---|
-| Markdown / 文本 / JSON / YAML | 核心 import | 核心 import |
-| PDF | PDFBox 文字层 | PdfTextImporter 文字层 |
-| DOCX | POI | 未接 |
-| HTML | jsoup | 未接 |
-| CSV | 直接读文本 | 未接 |
-| ZIP / NFTPL / NFPACK | 核心 import | 未接 |
+平台：Windows WinUI 3；共享 Rust core `app/core/src/iade.rs`；macOS SwiftUI 代码保留，但当前未编译、按需再做。
 
-扫描件 PDF 没有文字层会明确失败，不伪造 OCR。
+支持：
 
-## 桌面流程
+| 能力 | 状态 |
+|---|---|
+| 导入 md / txt / json / yaml / csv | 原生 core |
+| 导入 html / docx / epub | 原生 core |
+| 导入 pdf | 原生 core，基础文本抽取；扫描件/复杂字体无 OCR |
+| 文件夹导入 | 顶层默认；可显式递归（上限 1000 文件 / 深度 8） |
+| 切块 / 编辑块 | 稳定块 id；块缓存可修复 |
+| 标注 / 更新 / 删除 / 人审 | accept / reject；CSV 导出含 review_status |
+| 搜索 | 块文本匹配，limit/offset 分页 |
+| 备份 / 恢复 | zip + manifest；恢复需显式确认 |
+| 同步 | `nf-iade-sync/1`；默认不覆盖冲突，显式 overwrite |
+| 签名资产 / 目录 | `nf-iade-asset/1` / `nf-iade-catalog/1`，本机 Ed25519 |
+| CCOS | 导出 `nf-iade-ccos-task/1`；导入 `nf-iade-ccos-result/1` 候选 |
+| 文档删除 / 工作区修复 / 统计 | 原生页面提供 |
 
-1. **导入**：单文件、文件夹、或“载入示例”（演示数据，非真实研究）。
-2. **切块**：按段落/标题切块；标题保留层级。
-3. **标注**：写证据/待核；可删除并撤销最后一条；CSV 可导出。
-4. **编辑**：块可改并保存；保留最近 20 次旧文本，可恢复最近 3 条；可重建文档快照（不改原始文件）。
-5. **搜索**：Ctrl+K 聚焦；FTS5。
-6. **装配**：块加入托盘，可 ↑/↓/移除；导出按托盘顺序。
-7. **目录**：只有“签名 + `license_status=cleared` + 摘要匹配”的资产进 catalog。
+存储：
 
-## Android 流程
+```text
+<iade-home>/iade/workspace.json
+<iade-home>/iade/objects/<sha>.txt
+<iade-home>/iade/blocks/<doc>.json
+<iade-home>/iade/keys/*
+<iade-home>/iade/receipts/*
+<iade-home>/iade/assets/*
+<iade-home>/iade/ccos/tasks/*
+<iade-home>/iade/reviews.json
+```
 
-1. 进入 IADE，选择一或多个文件导入；PDF 走文字层。
-2. 本地块/标注；“导出审阅结果”只导出已接受的 CCOS 候选。
-3. “导出同步包”生成 `nf-iade-sync/1`，由桌面导入；桌面也可导出给 Android。
+原生流程：
 
-## 同步与备份
+1. 导入文件/文件夹，或载入示例；
+2. 选中文档，编辑块并保存；
+3. 添加/更新/接受/拒绝标注；
+4. 搜索块并跳回文档；
+5. 备份/同步/资产目录/CCOS 交接；
+6. 需要时用“修复工作区”重建块缓存。
 
-- 同步包只含文档 + 标注 + 墓碑，不含原始文件；手动分享/导入，不是后台自动同步。
-- 墓碑按 `document`/`annotation` id 传播；导入后对应对象不复活。
-- 同步包限制：20MB、200 篇、1000 标注/篇；id 必须 64 位十六进制，拒绝路径穿越。
-- 备份 zip 含 SQLite + CAS 文本对象 + manifest，**不含私钥**；目前只有导出，没有恢复 UI。
+## 在 NF 底座中的位置
 
-## CCOS 交接
+```text
+（可选）IADE：导入 → 切块 → 标注 → source / asset
+        ↓
+NF base：规范 → 需求/输入 → plan/2 → assemble → 门 → 产物 → 资产回库
+```
 
-- 选中块导出 `nf-iade-ccos-task/1`，带 `task_digest`。
-- 结果 `nf-iade-ccos-result/1` 必须 `human_review=false`；本地 task 存在时摘要必须匹配。
-- “本地形式执行”只校验形式约束，`candidates` 恒空；**不调模型、不写正文**。
+IADE 是旁路输入，不是第七段，也不是另一条生产线。当前缺口：IADE 块/标注还没有导出成 `nf-sdir`/source/claim；IADE asset 还没有被装配链消费；IADE CCOS task 还没有接 `plan/2`。在这些桥完成前，IADE 只能算**旁路工作台**，不能写成“已接入装配底座”。
+
+## Compose reference / Android（历史参考，不是发布面）
+
+下面内容描述旧的 Compose/Android 参考实现，仅供设计参考：
+
+- 桌面 Compose reference 使用 PDFBox / POI / jsoup / FTS5；当前原生 core 不使用这些实现。
+- Android IADE 使用 PdfTextImporter，支持 `nf-iade-sync/1` 同步包；不是 0.4.0-preview.2 发布面。
+- Compose reference 的旧流程（块托盘、FTS5、Android 同步）不构成原生验收证据。
 
 ## 信任边界
 
 - 资产签名、目录签名、公钥指纹都是**本机公钥**，不是第三方身份背书。
 - 许可字段是用户手工声明，不做法律审查。
-- 没有自动发布，没有遥测，没有强制账号。
+- 没有自动发布、没有遥测、没有强制账号。
+- PDF 只有基础文本层抽取，扫描件明确失败，不伪造 OCR。
