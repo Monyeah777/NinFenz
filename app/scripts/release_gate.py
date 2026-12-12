@@ -28,6 +28,16 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def tree_digest(path: Path) -> str:
+    """目录形态的确定性摘要（与 release_artifacts.tree_digest 同口径）。"""
+    h = hashlib.sha256()
+    for q in sorted((f for f in Path(path).rglob("*") if f.is_file()),
+                    key=lambda f: f.relative_to(path).as_posix()):
+        rel = q.relative_to(path).as_posix()
+        h.update((rel + "|" + sha256(q)).encode("utf-8"))
+    return h.hexdigest()
+
+
 def _run(cmd: list[str], timeout: int = 60, env: dict[str, str] | None = None) -> tuple[int, str]:
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env)
     return proc.returncode, (proc.stdout + proc.stderr)
@@ -71,6 +81,8 @@ def signature(kind: str, path: Path) -> tuple[str, str]:
             return "unknown", out.strip()[-400:]
         status = next((line.split("=", 1)[1] for line in out.splitlines() if line.startswith("STATUS=")), "")
         return ("signed" if status == "Valid" else "unsigned"), out.strip()[-400:]
+    if kind == "dir":
+        return "unsigned", "目录形态（未打包）：无 Authenticode 签名，内部 exe 的签名需另验"
     if kind == "dmg":
         return "unknown", "Windows 无法验证 Apple 公证；需 spctl/stapler"
     return "unknown", f"未知产物类型 {kind}"
@@ -95,9 +107,14 @@ def main(argv: list[str]) -> int:
         path = Path(row["path"])
         if not path.is_absolute():
             path = ROOT / path
-        exists = path.is_file()
-        size_ok = exists and path.stat().st_size == row.get("size")
-        actual = sha256(path) if exists else ""
+        if row.get("kind") == "dir":
+            exists = path.is_dir()
+            actual = tree_digest(path) if exists else ""
+            size_ok = exists and sum(q.stat().st_size for q in path.rglob("*") if q.is_file()) == row.get("size")
+        else:
+            exists = path.is_file()
+            actual = sha256(path) if exists else ""
+            size_ok = exists and path.stat().st_size == row.get("size")
         digest_ok = actual == row.get("sha256")
         hash_ok = hash_ok and exists and size_ok and digest_ok
         status, detail = signature(row.get("kind", ""), path) if exists else ("missing", "文件不存在")
