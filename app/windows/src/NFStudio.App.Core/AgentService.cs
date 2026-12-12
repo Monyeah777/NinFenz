@@ -30,6 +30,13 @@ public sealed class AgentService
     public CoreResponse CheckPlanObject(JsonObject plan) =>
         _client.Call("agent-plan-check", new JsonObject { ["plan"] = plan.DeepClone() });
 
+    public CoreResponse ExecutePlanObject(JsonObject plan, int maxSteps = 10) =>
+        _client.Call("agent-plan-execute", new JsonObject
+        {
+            ["plan"] = plan.DeepClone(),
+            ["max_steps"] = maxSteps
+        });
+
     public CoreResponse ExecutePlan(string path, int maxSteps = 10)
     {
         var parsed = ReadPlan(path);

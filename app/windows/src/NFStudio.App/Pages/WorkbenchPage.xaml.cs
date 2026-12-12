@@ -14,7 +14,11 @@ public sealed partial class WorkbenchPage : Page
     private readonly List<JsonObject> _annotations = new();
     private readonly List<JsonObject> _claims = new();
     private readonly WorkbenchLayoutStore _layoutStore = new();
+    private readonly AgentPolicyStore _policyStore = new();
     private WorkbenchLayout _layout = WorkbenchLayoutStore.Default();
+    private AgentPolicy _policy = new();
+    private JsonObject? _agentPlan;
+    private bool _policyReady;
 
     private const string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"简报体\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
 
@@ -26,7 +30,9 @@ public sealed partial class WorkbenchPage : Page
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         _layout = _layoutStore.Load();
+        _policy = _policyStore.Load();
         ApplyLayout();
+        ApplyPolicy();
         if (!AppServices.Ensure())
         {
             SetStatus(AppServices.Error ?? "core 未加载");
@@ -196,6 +202,8 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnThreeSourceDemo(object sender, RoutedEventArgs e)
     {
+        try
+        {
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var dir = Path.Combine(HomePaths.DataHome(), "three-source-demo");
         Directory.CreateDirectory(dir);
@@ -222,10 +230,25 @@ public sealed partial class WorkbenchPage : Page
             AppServices.IadeWorkspace!.Annotate(docId, block, "Q3 revenue evidence");
             AppServices.IadeWorkspace!.ClaimCreate(docId, block, "Q3 revenue evidence", new[] { block });
         }
-        Refresh();
-        if (firstDoc is not null) SelectDocById(firstDoc);
-        SetStatus($"三源 demo：导入 {imported.Count} 篇，各 1 标注/claim；PDF+MD+HTML");
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            Refresh();
+            if (firstDoc is not null) SelectDocById(firstDoc);
+            SetStatus($"三源 demo：导入 {imported.Count} 篇，各 1 标注/claim；PDF+MD+HTML");
+        });
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                File.AppendAllText(Path.Combine(HomePaths.DataHome(), "workbench-error.log"), DateTimeOffset.Now + " " + ex + Environment.NewLine);
+            }
+            catch { }
+            SetStatus("三源 demo 异常：" + ex.Message);
+        }
     }
+
+
 
     private static byte[] MinimalPdf()
     {
@@ -440,6 +463,138 @@ public sealed partial class WorkbenchPage : Page
         var response = AppServices.IadeWorkspace!.ClaimUpdate(id, status);
         SetStatus(response.Ok ? "claim 已更新：" + status : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
+    }
+
+    private void ApplyPolicy()
+    {
+        _policyReady = false;
+        PolicyProfile.SelectedIndex = _policy.Profile switch
+        {
+            AgentProfile.Balanced => 1,
+            AgentProfile.Power => 2,
+            AgentProfile.Custom => 3,
+            _ => 0
+        };
+        DisclaimerCheck.IsChecked = _policy.DisclaimerAccepted;
+        AuditModeBox.SelectedIndex = _policy.Audit switch
+        {
+            AgentAuditMode.Auto => 1,
+            AgentAuditMode.On => 2,
+            _ => 0
+        };
+        _policyReady = true;
+        var resolved = AgentPolicyStore.Resolve(_policy);
+        PolicyChip.Text = resolved.Summary;
+        AgentRunButton.IsEnabled = false;
+        AgentPlanButton.IsEnabled = true;
+        AgentStatus.Text = resolved.NeedsDisclaimer
+            ? "Power/Custom 需要免责声明；已回退 Safe。"
+            : "权限解析：" + resolved.Summary;
+    }
+
+    private void OnPolicyChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_policyReady) return;
+        _policy.Profile = PolicyProfile.SelectedIndex switch
+        {
+            1 => AgentProfile.Balanced,
+            2 => AgentProfile.Power,
+            3 => AgentProfile.Custom,
+            _ => AgentProfile.Safe
+        };
+        _policy.Audit = AuditModeBox.SelectedIndex switch
+        {
+            1 => AgentAuditMode.Auto,
+            2 => AgentAuditMode.On,
+            _ => AgentAuditMode.Off
+        };
+        _policyStore.Save(_policy);
+        ApplyPolicy();
+    }
+
+    private void OnDisclaimerChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_policyReady) return;
+        _policy.DisclaimerAccepted = DisclaimerCheck.IsChecked == true;
+        _policy.DisclaimerAcceptedAt = _policy.DisclaimerAccepted ? DateTimeOffset.UtcNow.ToString("O") : null;
+        _policyStore.Save(_policy);
+        ApplyPolicy();
+    }
+
+    private void OnAgentPlan(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { AgentStatus.Text = AppServices.Error ?? "core 未加载"; return; }
+        var goal = AgentGoalBox.Text.Trim();
+        if (goal.Length == 0) { AgentStatus.Text = "先写目标"; return; }
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b["text"]?.GetValue<string>() ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        if (text.Length == 0) text = BlockText.Text;
+        var profile = AgentPolicyStore.Resolve(_policy).EffectiveProfile;
+        var mode = profile == AgentProfile.Safe ? "suggest" : "co_pilot";
+        var plan = new JsonObject
+        {
+            ["schema"] = "nf-agent-plan/1",
+            ["id"] = "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"),
+            ["goal"] = goal,
+            ["mode"] = mode,
+            ["context"] = new JsonObject { ["selection"] = SelectedDocId ?? "" },
+            ["steps"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "s001",
+                    ["tool"] = "fulltext-search",
+                    ["args"] = new JsonObject
+                    {
+                        ["documents"] = new JsonArray
+                        {
+                            new JsonObject { ["id"] = SelectedDocId ?? "workbench", ["title"] = DocTitleText.Text, ["text"] = text }
+                        },
+                        ["query"] = goal,
+                        ["limit"] = 5
+                    },
+                    ["effect"] = "read",
+                    ["risk"] = "R0",
+                    ["reversible"] = true,
+                    ["status"] = "pending"
+                }
+            },
+            ["budget"] = new JsonObject { ["max_steps"] = 3, ["max_tokens"] = 2000, ["max_seconds"] = 30 },
+            ["permissions"] = new JsonObject
+            {
+                ["profile"] = mode,
+                ["scopes"] = new JsonArray { "draft", "project" }
+            },
+            ["status"] = "planned"
+        };
+        var check = AppServices.Agent!.CheckPlanObject(plan);
+        if (!check.Ok)
+        {
+            AgentStatus.Text = "计划校验失败：" + check.Error?.Code + " " + check.Error?.Message;
+            return;
+        }
+        _agentPlan = plan;
+        AgentPlanList.Items.Clear();
+        AgentPlanList.Items.Add("s001 · fulltext-search · R0 · read");
+        AgentRunButton.IsEnabled = true;
+        AgentStatus.Text = "计划已校验；可执行只读工具。";
+    }
+
+    private void OnAgentExecute(object sender, RoutedEventArgs e)
+    {
+        if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
+        var response = AppServices.Agent!.ExecutePlanObject(_agentPlan);
+        if (!response.Ok)
+        {
+            AgentStatus.Text = "执行失败：" + response.Error?.Code + " " + response.Error?.Message;
+            return;
+        }
+        var verdict = response.Result?["verdict"]?.GetValue<string>() ?? "?";
+        var events = response.Result?["events"] as JsonArray;
+        AgentStatus.Text = $"执行 {verdict}，事件 {events?.Count ?? 0}；只读工具，无写盘。";
+        AgentPlanList.Items.Clear();
+        if (events is not null)
+            foreach (var ev in events.OfType<JsonObject>())
+                AgentPlanList.Items.Add((ev["step_id"]?.GetValue<string>() ?? "?") + " · " + (ev["status"]?.GetValue<string>() ?? "?") + " · " + (ev["tool"]?.GetValue<string>() ?? "?"));
     }
 
     private void OnAssemble(object sender, RoutedEventArgs e)

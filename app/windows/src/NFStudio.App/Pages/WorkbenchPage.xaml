@@ -207,16 +207,28 @@
                     <StackPanel Grid.Row="1" Padding="12,8" Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Border Background="{ThemeResource WbSurfaceVariant}" CornerRadius="8" Padding="8,4">
-                                <TextBlock Text="Safe" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                <TextBlock x:Name="PolicyChip" Text="Safe · workspace · audit off" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
                             </Border>
-                            <TextBlock Text="权限 / 审计可配置" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBox x:Name="AgentGoalBox" PlaceholderText="给 agent 的目标（W5 接入执行）" IsEnabled="False" />
+                        <ComboBox x:Name="PolicyProfile" Header="权限档" SelectionChanged="OnPolicyChanged">
+                            <ComboBoxItem Content="Safe" />
+                            <ComboBoxItem Content="Balanced" />
+                            <ComboBoxItem Content="Power" />
+                            <ComboBoxItem Content="Custom" />
+                        </ComboBox>
+                        <CheckBox x:Name="DisclaimerCheck" Content="免责声明（解锁 Power/Custom）" Click="OnDisclaimerChanged" />
+                        <ComboBox x:Name="AuditModeBox" Header="审计" SelectionChanged="OnPolicyChanged">
+                            <ComboBoxItem Content="Off" />
+                            <ComboBoxItem Content="Auto" />
+                            <ComboBoxItem Content="On" />
+                        </ComboBox>
+                        <TextBox x:Name="AgentGoalBox" PlaceholderText="给 agent 的目标（只读工具可执行）" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button Content="生成计划" IsEnabled="False" Style="{StaticResource WbTopButton}" />
-                            <Button Content="执行" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
+                            <Button x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
                         </StackPanel>
-                        <TextBlock Text="W1 只落壳与布局；计划/执行在 W3/W5 接入，不会伪造结果。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="AgentStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                        <ListView x:Name="AgentPlanList" Height="120" />
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="12,0">
                         <StackPanel Spacing="12">

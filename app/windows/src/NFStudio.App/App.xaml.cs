@@ -11,6 +11,15 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        UnhandledException += (_, args) =>
+        {
+            try
+            {
+                var dir = NFStudio.App.Core.HomePaths.DataHome();
+                File.AppendAllText(Path.Combine(dir, "workbench-crash.log"), DateTimeOffset.Now + " " + args.Exception + Environment.NewLine);
+            }
+            catch { }
+        };
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)

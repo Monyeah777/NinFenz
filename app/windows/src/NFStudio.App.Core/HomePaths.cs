@@ -5,6 +5,12 @@ public static class HomePaths
 {
     public static string DataHome()
     {
+        var overrideHome = Environment.GetEnvironmentVariable("NFSTUDIO_HOME");
+        if (!string.IsNullOrWhiteSpace(overrideHome))
+        {
+            Directory.CreateDirectory(overrideHome);
+            return overrideHome;
+        }
         var candidates = new[]
         {
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio"),
