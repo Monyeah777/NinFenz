@@ -205,17 +205,32 @@ public sealed partial class WorkbenchPage : Page
     private void OnFloatCenter(object sender, RoutedEventArgs e)
     {
         if (_floatCenterWindow is not null) { _floatCenterWindow.Activate(); return; }
-        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+        var editor = new TextBox
+        {
+            Text = BlockText.Text,
+            AcceptsReturn = true,
+            TextWrapping = TextWrapping.Wrap,
+            MinHeight = 320
+        };
+        var sync = new Button { Content = "同步回主编辑器" };
+        sync.Click += (_, _) =>
+        {
+            BlockText.Text = editor.Text;
+            SetStatus("浮出编辑器已同步回主编辑区；保存仍需主界面“保存块”/apply。");
+        };
         var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = "IADE · 画布/文档（实时浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        panel.Children.Add(text);
+        panel.Children.Add(new TextBlock { Text = "IADE · 画布/文档（可编辑浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(status);
+        panel.Children.Add(editor);
+        panel.Children.Add(sync);
         var window = new Window { Title = "IADE · 画布/文档", Content = new ScrollViewer { Content = panel } };
         var timer = DispatcherQueue.CreateTimer();
         timer.Interval = TimeSpan.FromMilliseconds(700);
         timer.Tick += (_, _) =>
         {
-            text.Text = DocTitleText.Text + Environment.NewLine + Environment.NewLine + "当前块：" + (SelectedBlockId ?? "未选择")
-                + Environment.NewLine + Environment.NewLine + (string.IsNullOrWhiteSpace(ResultBox.Text) ? "尚无装配结果" : ResultBox.Text);
+            status.Text = DocTitleText.Text + " · 当前块：" + (SelectedBlockId ?? "未选择")
+                + Environment.NewLine + (string.IsNullOrWhiteSpace(ResultBox.Text) ? "尚无装配结果" : "已有装配结果");
         };
         CenterLane.Visibility = Visibility.Collapsed;
         LaneGrid.ColumnDefinitions[2].Width = new GridLength(0);
@@ -227,7 +242,7 @@ public sealed partial class WorkbenchPage : Page
         };
         _floatCenterWindow = window; _floatCenterTimer = timer;
         timer.Start(); window.Activate();
-        SetStatus("已浮出画布/文档；关闭浮窗会停靠回中车道。");
+        SetStatus("已浮出可编辑画布/文档；同步按钮回写主编辑区，关闭回停靠。");
     }
 
     private void OnFloatLeft(object sender, RoutedEventArgs e)
