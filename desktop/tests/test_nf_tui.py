@@ -150,11 +150,16 @@ class RenderTest(unittest.TestCase):
 
 
 def _goto_action(ui, pred):
-    """把选择指到第一个满足 pred 的动作（测试内导航助手）。"""
-    for zi, (_title, acts) in enumerate(TUI.ZONES):
+    """把选择指到第一个满足 pred 的动作（测试内导航助手）。
+
+    注意：视图里的能力区是**过滤后**的（验收/审计面默认收起），所以 zpos 要用可见位置，
+    不能用 ZONES 的原始下标——否则写盘闸门类用例会点到隔壁区。
+    """
+    visible = {title: pos for pos, (_i, title, _n) in enumerate(TUI.zones_view(ui))}
+    for _zi, (title, acts) in enumerate(TUI.ZONES):
         for ai, act in enumerate(acts):
             if pred(act):
-                ui.zpos, ui.apos, ui.focus = zi, ai, TUI.FOCUS_ACTIONS
+                ui.zpos, ui.apos, ui.focus = visible[title], ai, TUI.FOCUS_ACTIONS
                 return act
     raise AssertionError("未找到目标动作")
 
@@ -203,7 +208,8 @@ class InteractionTest(unittest.TestCase):
         TUI.handle_key(self.ui, "ENTER", self.lay)
         self.assertEqual(1, len(TUI.zones_view(self.ui)))
         TUI.handle_key(self.ui, "ESC", self.lay)
-        self.assertEqual(len(TUI.ZONES), len(TUI.zones_view(self.ui)))
+        hidden = sum(1 for t, _acts in TUI.ZONES if t in TUI.AUDIT_ZONE_TITLES)
+        self.assertEqual(len(TUI.ZONES) - hidden, len(TUI.zones_view(self.ui)))
 
     def test_question_mark_opens_help_and_any_key_closes(self):
         TUI.handle_key(self.ui, "?", self.lay)

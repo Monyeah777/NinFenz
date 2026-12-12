@@ -8,7 +8,7 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/concept_graph.py:134f7407fb81698a2465957518c7bb604717d949535181aaf79c53f8d9cfb647
   - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
-  - README.en.md:66170c7a3ca6bca2df188056aa4931e0ec5c4d200c2908a395b2ff1a19a3cbc1
+  - README.en.md:c4db37fc1658c288a73c4f86045b78accee45e131bfe245656e2b2cf48878626
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - community/量化金融域包/assets/DATA_CONTRACT.md:3815cd420ce535b571149a1ca0725b2d5c1757660e83d0edd8ed1d5c14ed2af1
   - community/量化金融域包/assets/STRATEGY_SPECS.md:9174638b5caf2d5d8586b80d07ed9aeca5d221e16f01ec19ce0e4c0f50859e65
@@ -149,6 +149,8 @@ subjects:
 
 > 签收位：本件**未填 `accepted_by`/`accepted_at`**——验收签收属作者动作，执行者不自签。
 > subjects = 本波承重件（判据实现 / 门禁 / 双语入口 / 巡检工具 / 三件资产）；任一件再改，本件结论即失效须重审。
+
+> 重审（2026-12-12）：README 演示帧随 TUI 验收/审计面默认收起而更新（能力区 9→8），仅对象摘要变化
 
 ## 一、六项裁决：逐项最优解与理由
 

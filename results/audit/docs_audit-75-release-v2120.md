@@ -8,7 +8,7 @@ auditor: 本轮执行者
 subjects:
   - CHANGELOG.md:90a4221af07e088a8a031685050b8d9e3f9ff1132efb79e6a3bca209ba8a743e
   - docs/meta/VERSION-MATRIX.md:1e24642c6d55c5844d31c1d543be4bfb76fc8a8764b71edf0badd5afb372c5f8
-  - README.md:52a51c7099197ebe8e5ddffca0b5c954468af1a076b17fe52c6cbd553f51252b
+  - README.md:b9643787af50fa1f9fa669cd3b7f6251757ecdc3062e42661a9ea00a2d01eefb
   - desktop/src/core/changelog_gen.py:878e870df58e5ab782cabffa426a4ca4c8df7b864b464bc473bb604d7a04f8a2
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
@@ -295,6 +295,8 @@ subjects:
 
 > 签收位：本件**未填 `accepted_by`/`accepted_at`**——验收签收属作者动作，执行者不自签。
 > subjects 不含派生物：`protocol/conformance_report.json` / `protocol/RECEIPTS.json` / `protocol/generated/*` / `results/interop/*` / `protocol/approvals/*` / `.release-frozen/*` 均为可复算投影或每次重签即变。
+
+> 重审（2026-12-12）：README 演示帧随 TUI 验收/审计面默认收起而更新（能力区 9→8），仅对象摘要变化
 
 ## 一、首例实战取证（开工依据）
 

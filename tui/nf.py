@@ -382,6 +382,14 @@ def _materialize_zone(zone: dict) -> tuple:
 #: 能力区（**投影物化**，真源 `core/terminal.py::ZONES`——本模块不留手抄表）
 ZONES = tuple(_materialize_zone(z) for z in _surface.ZONES)
 
+#: 验收/审计面默认收起：底座的卖点是产线，审计是保险丝。设 NF_AUDIT_SURFACE=1 才显示。
+AUDIT_ZONE_TITLES = frozenset({"校验与体检"})
+
+
+def audit_surface_enabled(env: dict | None = None) -> bool:
+    raw = ((env if env is not None else os.environ).get("NF_AUDIT_SURFACE") or "").strip().lower()
+    return raw in ("1", "true", "yes", "on")
+
 
 def all_actions():
     for zone_no, (title, actions) in enumerate(ZONES):
@@ -723,8 +731,10 @@ def _match(term: str, *hay) -> bool:
 
 
 def zones_view(ui: Ui) -> list:
+    show_audit = audit_surface_enabled()
     return [(i, title, len(acts)) for i, (title, acts) in enumerate(ZONES)
-            if _match(ui.zone_filter, title)]
+            if _match(ui.zone_filter, title)
+            and (show_audit or title not in AUDIT_ZONE_TITLES)]
 
 
 def actions_view(ui: Ui) -> list:
@@ -1028,7 +1038,7 @@ def _pane_zones(ui: Ui, lay: dict) -> list:
         style = "normal"
         if actual == ui.zpos:
             style = "focus" if ui.focus == FOCUS_ZONES else "accent"
-        body.append(("%s %d %s（%d）" % (mark, zone_index, text, count), style))
+        body.append(("%s %d %s（%d）" % (mark, actual, text, count), style))
     return [title] + body + [("", "normal")] * (lay["left_items"] - len(body))
 
 
@@ -1111,7 +1121,7 @@ def render_lines(ui: Ui, width=100, height=30) -> list:
     rows.append(("┌%s┐" % (head + "─" * max(0, w - 2 - display_width(head))), "frame"))
     scope = ui.zone_filter or ui.action_filter
     left = "%s · 能力区 %d" % (("仓库 %s" % ui.repo) if ui.repo else "未发现仓库（演示模式）",
-                              len(ZONES))
+                              len(zones_view(ui)))
     if scope:
         left += " · 过滤「%s」" % scope
     right = "焦点 %s · %s" % (FOCUS_LABELS[ui.focus], ui.notice)
