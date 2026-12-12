@@ -7,7 +7,7 @@
 
 - W1：`WorkbenchPage` 三车道壳、Studio/Simple/ADE 预设、布局保存/恢复、深浅主题、断点宽度。
 - W2：core `workbench-graph` 只读投影；正式 `nf-module` 对象带；三类模块来源结构（正式/文档结构；临时圈选待接）。
-- W3：`draft-create → workbench-assemble-v2 → plan/2 → assemble → validate L0 → export md` 已接入；PlanList/ResultBox/导出。
+- W3：`draft-create → workbench-assemble-v2 → plan/2 → assemble → validate L0 → 导出 md/docx/zip/json` 已接入；PlanList/ResultBox。
 - W4：`iade-claim-*` CRUD、claims.json、claim 图节点/`derived_from`、证据层开关、三源 demo（PDF+MD+HTML 各 1 标注/claim）。
 - W5：四级权限档 Safe/Balanced/Power/Custom、免责声明、审计档、只读 agent 计划/执行；新增 `agent-report-v2`：按策略装配报告；`agent-plan-execute` 在显式 grant 下允许 `assemble`/`export` 两个写工具；WinUI 新增“Agent 导出结果”使用该路径。core 新增 `nf-agent-policy/1` 与 `agent-policy-resolve`，危险档无免责回退 Safe。
 - W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（block + claim + artifact/code/dataset 节点）；对象带/卡片/括号带/层叠块四形态独立布局面板（同一数据轻量呈现）。
@@ -24,7 +24,7 @@ NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；App.Core smoke（�
 
 ## 未完成 / 不能宣称
 
-- W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2），并接入 `assemble-run` 检查点（run_dir/status/next）；检查点恢复/回滚 UI 已接。
+- W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2），接入 `assemble-run` 检查点与恢复/回滚；交付支持 md/docx/zip/json。
 - W4 三源合并装配；证据开启时按 claim `span` 位置插入 `[^claim_id]`，无 span 退回文本命中，并生成脚注表；仍未到句法级对齐。
 - W5 已有 `agent-report-v2` 与显式 grant 下的 assemble/export 写路径；仍无通用工具自主执行。
 - W6 四形态已有独立布局面板；三车道都支持实时浮出/停靠；三车道浮出都可操作：左可切换文档、中可编辑同步、右可生成计划/报告；ADE 支持 block/claim/artifact/code/dataset；code/artifact 选中后载入通用编辑器。
