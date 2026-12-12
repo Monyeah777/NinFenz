@@ -42,10 +42,12 @@ nf approve --verify   → 全部批准记录有效
 - `pytest tests/test_modeling.py` → 13 passed。
 - `cargo test --offline --test iade` → 21 passed（顺手给 `search_paginates_hits` 补了越界页断言：
   offset 超过命中总数时给空页、`total` 仍是真实总数——原生「下一页」靠这个判末页）。
-- `pytest tests -k "conformance or modeling or approve"` → 6 failed / 59 passed。6 条全是既有缺口：
-  `protocol/trust/human-review.schema.json` 缺失、建模文档里数据契约数仍写 54（实际 106）、
-  Rust 引擎 conformance 输出与 Python 不一致。用 HEAD 干净 worktree 复跑同一批测试同样失败（13 failed），
-  确认不是本轮引入；未修，留给下一棒。
+- 从**仓库根**跑 `pytest desktop/tests -k "conformance or modeling or approve"` → 3 failed / 62 passed：
+  建模文档数据契约数仍写 54（已修，见第五节）、Rust 引擎 conformance 输出与 Python 不一致。
+  （先前从 `desktop/` 跑出现的 6 条里有 4 条是我的 cwd 错误——`root="."` 相对 `desktop/` 找不到
+  `protocol/trust/human-review.schema.json`；从仓库根跑这 4 条本子通过，schema 并不缺。）
+- **挂账**：`test_rust_engine::test_conformance_run_parity` 仍红——Rust 引擎的 conformance 输出与
+  Python 不一致（Python 侧 issues 为空，Rust 侧有内容）。属引擎侧实现/构建陈旧，未修。
 
 ## 四、发布前整理（详见私有计划件）
 
