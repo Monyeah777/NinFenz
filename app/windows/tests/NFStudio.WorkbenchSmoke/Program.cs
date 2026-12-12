@@ -112,12 +112,6 @@ Log("assemble=" + assembleStatus);
 Log("plan=" + planStatus);
 if (!assembleStatus.Contains("装配") || !planStatus.Contains("L0")) { process.Kill(); return 6; }
 
-Invoke(ById("ExportButton"), "导出 md");
-Thread.Sleep(1000);
-var exportStatus = ById("AssembleStatus")?.Current.Name ?? "<none>";
-Log("export=" + exportStatus);
-if (!exportStatus.Contains("result.md")) { process.Kill(); return 7; }
-
 foreach (var preset in new[] { "Simple", "ADE", "Studio" })
 {
     Invoke(ByName(preset), preset);

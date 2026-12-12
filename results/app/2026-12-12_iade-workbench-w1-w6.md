@@ -10,7 +10,7 @@
 - W3：`draft-create → quick-assemble → validate L0 → export md` 在同一页面走通；PlanList/ResultBox/导出。
 - W4：`iade-claim-*` CRUD、claims.json、claim 图节点/`derived_from`、证据层开关、三源 demo（PDF+MD+HTML 各 1 标注/claim）。
 - W5：四级权限档 Safe/Balanced/Power/Custom、免责声明、审计档、只读 agent 计划/执行（`fulltext-search`，不写盘）。
-- W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（仅 block 节点）。
+- W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（仅 block 节点）；对象带/卡片/括号带/层叠块四形态切换（基础样式，非四套完整模板）。
 
 ## 验证
 
@@ -18,7 +18,7 @@
 VS MSBuild NFStudio.App.csproj Debug AnyCPU → 0 error
 cargo test --offline --test iade workbench_graph → 1 passed
 python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py → 576 passed
-NFStudio.WorkbenchSmoke（W1–W5 路径）→ PASS；ADE/导出后续 UIA 可能因 WinUI provider 超时，未记 PASS
+NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；加入 ADE/卡形态后 WinUI UIA provider 出现超时，最新全量 smoke 未记 PASS
 ```
 
 ## 未完成 / 不能宣称
@@ -26,7 +26,7 @@ NFStudio.WorkbenchSmoke（W1–W5 路径）→ PASS；ADE/导出后续 UIA 可�
 - W3 仍用 `nf-assembly-plan/1`（quick-assemble），计划视图未升级到 `/2`。
 - W4 三源 demo 只做导入+标注+claim，未把三源合并进同一报告装配。
 - W5 agent 只执行只读工具；无模型/CCOS 自主写盘、diff/apply/rollback。
-- W6 四种卡片形态只实现对象带；卡片/括号/层叠、浮动/停靠车道未完成；ADE 只对 block 生效。
+- W6 四种卡片形态已有基础样式切换（对象带/卡片/括号/层叠），但非四套完整模板；浮动/停靠车道未完成；ADE 只对 block 生效。
 - W7 Android 独立 UI/本地完整装配/远程同步未开始；macOS 按需。
 - 未做目标机 Windows App Runtime 验证、正式截图矩阵、P2 剩余 UI 点验。
 
