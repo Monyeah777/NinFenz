@@ -328,7 +328,11 @@ def run(root: str = ".") -> Dict[str, Any]:
 
     27 项契约里多路扫描器会读同一批协议件 / 模块文档；作用域严格等于这一次 `run()`
     （出口即清，不跨调用复用），因此判定与「新起进程」一致。
+
+    root 先解析成绝对路径：此前传相对路径（如从 `desktop/` 调 `run("..")`）时，
+    管线 dry-run 按 cwd 解析模块路径而判红，同一仓库给出两个 Merkle 根。
     """
+    root = str(Path(root).resolve())
     from core import conformance_scan as _csc
     with _csc.read_memo():
         return _run_impl(root)

@@ -377,9 +377,12 @@ def _tracked(root: str) -> set | None:
     """
     try:
         out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"],
-                             capture_output=True, text=True, timeout=60)
+                             capture_output=True, timeout=60)
     except Exception:
         return None  # best-effort 显式忽略（不可读/不可用属预期，由上层门禁另行报出）
-    if out.returncode != 0:
+    if out.returncode != 0 or out.stdout is None:
         return None
-    return {p for p in out.stdout.split("\0") if p}
+    # 必须按字节解码：仓库含中文路径，text=True 会按 locale（Windows=GBK）解码，
+    # 抛 UnicodeDecodeError 后 stdout 变成 None，门禁直接崩成“契约执行异常”。
+    text = out.stdout.decode("utf-8", "surrogateescape")
+    return {p for p in text.split("\0") if p}
