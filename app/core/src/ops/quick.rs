@@ -191,3 +191,69 @@ mod footnote_tests {
         assert_eq!(text_slot_markdown("footnote", "  ", "b_7"), "");
     }
 }
+
+
+/// 统一工作台的报告主链：draft → spec → graph/2 → plan/2 → assemble。
+/// 与 quick-assemble 的区别：显式产出 plan/2，带 stage/module/gate 执行器；输入映射仍按草稿块顺序。
+pub fn workbench_assemble_v2(req: &Value) -> OpOutcome {
+    let draft = req_value(req, "draft")?;
+    let (_, spec) = crate::ops::draft::draft_to_spec(&json!({"draft": draft.clone()}))?;
+    let graph = json!({
+        "schema": "nf-pipeline-graph/2",
+        "id": "graph-workbench-report",
+        "version": "1.0.0",
+        "title": "Workbench report",
+        "mode": "pro",
+        "nodes": [
+            {"id": "N01", "kind": "stage", "title": "输入", "ports": {"in": [], "out": ["text"]}},
+            {"id": "N02", "kind": "module", "title": "报告正文", "module_ref": {"id": "mod-brief", "version": "1.0.0"}, "ports": {"in": ["text"], "out": ["out"]}},
+            {"id": "N03", "kind": "gate", "title": "交付确认", "gate": {"prompt": "确认报告可交付？", "block_on": "always"}, "ports": {"in": ["out"], "out": ["out"]}}
+        ],
+        "edges": [
+            {"id": "E01", "from": "N01", "to": "N02", "from_port": "text", "to_port": "text", "type": "data"},
+            {"id": "E02", "from": "N02", "to": "N03", "from_port": "out", "to_port": "out", "type": "data"}
+        ],
+        "weights": {"N01": 30, "N02": 50, "N03": 20},
+        "params": {},
+        "settings": {"required_stages": ["N01"], "seed": 0}
+    });
+    let (_, plan) = crate::ops::graph::graph_compile(&json!({"graph": graph, "spec": spec.clone()}))?;
+
+    let slot_ids: Vec<String> = spec
+        .get("slots")
+        .and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|s| s.get("id").and_then(|v| v.as_str()).map(|s| s.to_string())).collect())
+        .unwrap_or_default();
+    let mut inputs = Map::new();
+    let texts: Vec<String> = draft
+        .get("blocks")
+        .and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|b| {
+            let ty = b.get("type").and_then(|v| v.as_str()).unwrap_or("paragraph");
+            if ty == "heading" { None } else {
+                b.get("text").and_then(|v| v.as_str()).map(|t| text_slot_markdown(ty, t, b.get("id").and_then(|v| v.as_str()).unwrap_or("fn")))
+            }
+        }).collect())
+        .unwrap_or_default();
+    for (i, slot) in slot_ids.iter().enumerate() {
+        inputs.insert(slot.clone(), json!(texts.get(i).cloned().unwrap_or_default()));
+    }
+    if let Some(explicit) = req.get("inputs") {
+        let Some(map) = explicit.as_object() else { return Err(usage("inputs 必须是 object")); };
+        for (slot, value) in map {
+            if !slot_ids.iter().any(|id| id == slot) {
+                return Err(usage(format!("inputs.{slot} 不在投影出的槽位里")));
+            }
+            let Some(text) = value.as_str() else { return Err(usage(format!("inputs.{slot} 必须是 string"))); };
+            inputs.insert(slot.clone(), json!(text));
+        }
+    }
+
+    let (exit, mut result) = crate::ops::assemble::assemble(&json!({
+        "plan": plan.clone(), "spec": spec.clone(), "inputs": inputs, "with_spans": true
+    }))?;
+    if exit != 0 { return Ok((exit, result)); }
+    result["spec"] = spec;
+    result["plan"] = plan;
+    Ok((0, result))
+}

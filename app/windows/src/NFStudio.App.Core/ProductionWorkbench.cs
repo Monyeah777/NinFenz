@@ -56,7 +56,7 @@ public sealed class ProductionWorkbench
         Message = null;
         try
         {
-            var response = _service.Build(Title, Text);
+            var response = _service.BuildV2(Title, Text);
             if (!response.Ok)
             {
                 Error = Describe(response);

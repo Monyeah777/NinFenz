@@ -56,6 +56,25 @@ public sealed class ProductionService
             ["level"] = level
         });
 
+    public CoreResponse BuildV2(string title, string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
+        }
+        var draft = _client.Call("draft-create", new JsonObject
+        {
+            ["title"] = string.IsNullOrWhiteSpace(title) ? "未命名" : title,
+            ["text"] = text
+        });
+        if (!draft.Ok) return draft;
+        if (draft.Result is not JsonObject draftObject)
+        {
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "draft-create 未返回对象", "检查核心 ABI", 4));
+        }
+        return _client.Call("workbench-assemble-v2", new JsonObject { ["draft"] = draftObject.DeepClone() });
+    }
+
     public CoreResponse Export(string title, string markdown, string outDir, string format = "md")
     {
         if (format is not ("md" or "docx" or "zip" or "json"))

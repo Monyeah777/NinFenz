@@ -176,3 +176,20 @@ fn quick_assemble_exposes_slot_placements() {
         assert!(p["section"].as_str().unwrap().starts_with("SEC-"));
     }
 }
+
+#[test]
+fn workbench_v2_emits_plan2_and_assembles() {
+    let d = run_ok(
+        "draft-create",
+        &json!({"title": "工作台报告", "text": "# 标题\n\n正文甲\n\n正文乙"}),
+    );
+    let out = run_ok("workbench-assemble-v2", &json!({"draft": d}));
+    assert_eq!(out["plan"]["schema"], "nf-assembly-plan/2");
+    assert_eq!(out["meta"]["schema"], "nf-assemble-result/1");
+    let md = out["markdown"].as_str().unwrap();
+    assert!(md.contains("标题"));
+    assert!(md.contains("正文甲"));
+    assert_eq!(out["plan"]["steps"].as_array().unwrap().len(), 2, "{}", out["plan"]);
+    assert_eq!(out["plan"]["steps"][0]["executor"], "module");
+    assert_eq!(out["plan"]["steps"][1]["executor"], "gate");
+}
