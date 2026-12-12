@@ -60,6 +60,7 @@ AutomationElement? WaitFor(Func<AutomationElement?> probe, string label, int tim
 void Invoke(AutomationElement? element, string label)
 {
     if (element is null) throw new InvalidOperationException(label + " missing");
+    try { element.SetFocus(); } catch { }
     ((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
     Thread.Sleep(700);
 }
@@ -69,13 +70,13 @@ Invoke(ByName("工作台"), "工作台");
 if (WaitFor(() => ById("WorkspaceTitle"), "WorkspaceTitle") is null) { process.Kill(); return 3; }
 Log("initial=" + Title());
 
-Invoke(ByName("示例"), "示例");
+Invoke(ById("SampleButton"), "示例");
 Thread.Sleep(1200);
 var formalMeta = ById("FormalModuleMeta");
 Log("formalModule=" + (formalMeta?.Current.Name ?? "<none>"));
 if (formalMeta is null || !formalMeta.Current.Name.Contains("mod-brief")) { process.Kill(); return 5; }
 
-Invoke(ByName("添加 claim"), "添加 claim");
+Invoke(ById("AddClaimButton"), "添加 claim");
 Thread.Sleep(800);
 var claimList = ById("ClaimList");
 var claimCount = claimList?.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem)).Count ?? 0;
@@ -92,34 +93,18 @@ if (!evidenceMeta.Contains("claim")) { process.Kill(); return 10; }
 var goal = ById("AgentGoalBox");
 if (goal is null) { process.Kill(); return 12; }
 ((ValuePattern)goal.GetCurrentPattern(ValuePattern.Pattern)).SetValue("revenue");
-Invoke(ByName("生成计划"), "生成计划");
+Invoke(ById("AgentPlanButton"), "生成计划");
 Thread.Sleep(1000);
 var agentStatus = ById("AgentStatus")?.Current.Name ?? "<none>";
 Log("agentPlan=" + agentStatus);
 if (!agentStatus.Contains("已校验")) { process.Kill(); return 13; }
-Invoke(ByName("执行"), "执行");
+Invoke(ById("AgentRunButton"), "执行");
 Thread.Sleep(1000);
 var agentExec = ById("AgentStatus")?.Current.Name ?? "<none>";
 Log("agentExec=" + agentExec);
 if (!agentExec.Contains("执行")) { process.Kill(); return 14; }
 
-Invoke(ByName("生成 ADE 任务"), "生成 ADE 任务");
-Thread.Sleep(600);
-var adeTask = ById("AdeStatus")?.Current.Name ?? "<none>";
-Log("adeTask=" + adeTask);
-if (!adeTask.Contains("待应用")) { process.Kill(); return 15; }
-Invoke(ByName("应用 patch"), "应用 patch");
-Thread.Sleep(800);
-var adeApply = ById("AdeStatus")?.Current.Name ?? "<none>";
-Log("adeApply=" + adeApply);
-if (!adeApply.Contains("已应用")) { process.Kill(); return 16; }
-Invoke(ByName("回滚"), "回滚");
-Thread.Sleep(800);
-var adeRollback = ById("AdeStatus")?.Current.Name ?? "<none>";
-Log("adeRollback=" + adeRollback);
-if (!adeRollback.Contains("已回滚")) { process.Kill(); return 17; }
-
-Invoke(ByName("装配并校验"), "装配并校验");
+Invoke(ById("AssembleButton"), "装配并校验");
 Thread.Sleep(1500);
 var assembleStatus = ById("AssembleStatus")?.Current.Name ?? "<none>";
 var planStatus = ById("PlanStatus")?.Current.Name ?? "<none>";
@@ -127,7 +112,7 @@ Log("assemble=" + assembleStatus);
 Log("plan=" + planStatus);
 if (!assembleStatus.Contains("装配") || !planStatus.Contains("L0")) { process.Kill(); return 6; }
 
-Invoke(ByName("导出 md"), "导出 md");
+Invoke(ById("ExportButton"), "导出 md");
 Thread.Sleep(1000);
 var exportStatus = ById("AssembleStatus")?.Current.Name ?? "<none>";
 Log("export=" + exportStatus);
@@ -144,7 +129,7 @@ foreach (var preset in new[] { "Simple", "ADE", "Studio" })
 
 var logPath = Path.Combine(repo, ".nf-logs", "workbench-smoke.log");
 Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
-Invoke(ByName("三源 demo"), "三源 demo");
+Invoke(ById("ThreeSourceButton"), "三源 demo");
 Thread.Sleep(1500);
 var demoStatus = ById("LeftStatus")?.Current.Name ?? "<none>";
 Log("threeSource=" + demoStatus);

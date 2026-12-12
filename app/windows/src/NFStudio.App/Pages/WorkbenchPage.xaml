@@ -110,8 +110,8 @@
                     <StackPanel Grid.Row="1" Padding="8,4" Orientation="Horizontal" Spacing="4">
                         <Button Content="导入" Click="OnImport" Style="{StaticResource WbTopButton}" />
                         <Button Content="文件夹" Click="OnImportFolder" Style="{StaticResource WbTopButton}" />
-                        <Button Content="示例" Click="OnSample" Style="{StaticResource WbTopButton}" />
-                        <Button Content="三源 demo" Click="OnThreeSourceDemo" Style="{StaticResource WbTopButton}" />
+                        <Button x:Name="SampleButton" Content="示例" Click="OnSample" Style="{StaticResource WbTopButton}" />
+                        <Button x:Name="ThreeSourceButton" Content="三源 demo" Click="OnThreeSourceDemo" Style="{StaticResource WbTopButton}" />
                         <Button Content="刷新" Click="OnRefresh" Style="{StaticResource WbTopButton}" />
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="8,0">
@@ -179,14 +179,14 @@
                             <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
                             <TextBox x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button Content="添加 claim" Click="OnClaimCreate" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="AddClaimButton" Content="添加 claim" Click="OnClaimCreate" Style="{StaticResource WbTopButton}" />
                                 <Button Content="接受 claim" Click="OnClaimAccept" Style="{StaticResource WbTopButton}" />
                                 <Button Content="拒绝 claim" Click="OnClaimReject" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <ListView x:Name="ClaimList" Height="100" SelectionChanged="OnClaimSelected" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
-                                <Button Content="导出 md" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="AssembleButton" Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
+                                <Button x:Name="ExportButton" Content="导出 md" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
                                 <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             </StackPanel>
                             <TextBox x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" PlaceholderText="装配后的 Markdown 会显示在这里" />
@@ -238,9 +238,9 @@
                             <TextBlock Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
                             <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button Content="生成 ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
-                                <Button Content="应用 patch" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
-                                <Button Content="回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="AdeTaskButton" Content="生成 ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="AdeApplyButton" Content="应用 patch" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="AdeRollbackButton" Content="回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                             <TextBlock Text="证据" Style="{StaticResource WbLaneHeader}" />
