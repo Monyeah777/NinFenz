@@ -700,7 +700,7 @@ public sealed partial class WorkbenchPage : Page
     private void OnAgentExecute(object sender, RoutedEventArgs e)
     {
         if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
-        var response = AppServices.Agent!.ExecutePlanObject(_agentPlan);
+        var response = AppServices.Agent!.ExecutePlanObject(_agentPlan, AgentPolicyStore.ToGrant(_policy));
         if (!response.Ok)
         {
             AgentStatus.Text = "执行失败：" + response.Error?.Code + " " + response.Error?.Message;

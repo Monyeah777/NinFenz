@@ -149,6 +149,24 @@ public sealed class AgentPolicyStore
         ["levels"] = new System.Text.Json.Nodes.JsonArray()
     };
 
+    public static System.Text.Json.Nodes.JsonObject ToGrant(AgentPolicy policy)
+    {
+        var resolved = Resolve(policy);
+        var granted = new System.Text.Json.Nodes.JsonArray();
+        foreach (var item in resolved.Granted) granted.Add(item);
+        var denied = new System.Text.Json.Nodes.JsonArray();
+        foreach (var item in resolved.Denied) denied.Add(item);
+        return new System.Text.Json.Nodes.JsonObject
+        {
+            ["schema"] = "nf-capability-grant/1",
+            ["session"] = "workbench-agent",
+            ["actor"] = new System.Text.Json.Nodes.JsonObject { ["kind"] = "ai", ["id"] = "ccos" },
+            ["granted"] = granted,
+            ["denied"] = denied,
+            ["read_only"] = resolved.ReadOnly
+        };
+    }
+
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,

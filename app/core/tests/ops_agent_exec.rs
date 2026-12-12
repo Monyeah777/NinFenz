@@ -251,3 +251,32 @@ fn result_must_satisfy_execute_schema() {
         "缺 summary.failed 必须被判违规（否则 schema 没有约束力）"
     );
 }
+
+#[test]
+fn granted_write_tool_executes() {
+    let dir = tmpdir("agent_exec_granted_export");
+    std::fs::create_dir_all(dir.join("out")).unwrap();
+    let out = run_ok(
+        "agent-plan-execute",
+        &json!({
+            "grant": {
+                "schema": "nf-capability-grant/1",
+                "session": "s-grant",
+                "actor": {"kind": "ai", "id": "ccos"},
+                "granted": ["export"],
+                "denied": []
+            },
+            "plan": plan(
+                json!([{
+                    "id": "s1", "tool": "export",
+                    "args": {"format": "md", "markdown": "# granted", "title": "t", "out_dir": dir.join("out").to_string_lossy()},
+                    "effect": "write", "risk": "R1", "reversible": true
+                }]),
+                5
+            )
+        }),
+    );
+    assert_eq!(out["verdict"], "pass", "{}", out);
+    assert_eq!(out["summary"]["executed"], 1);
+    assert!(dir.join("out").exists(), "授权写工具应执行");
+}

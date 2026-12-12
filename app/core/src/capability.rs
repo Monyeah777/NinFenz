@@ -135,6 +135,11 @@ pub fn capability_of(op: &str) -> Option<String> {
     registry().ok().and_then(|r| r.by_op.get(op).cloned())
 }
 
+/// 供执行器复用的授权判定；调用方仍需先做 schema 自检。
+pub fn allows(grant: &Value, capability: &str) -> bool {
+    decide(grant, capability).0
+}
+
 pub fn cap_check(req: &Value) -> OpOutcome {
     let grant = req_value(req, "grant")?;
     let capability = req_str(req, "capability")?;

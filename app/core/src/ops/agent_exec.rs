@@ -26,6 +26,9 @@ use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
 /// 允许被执行器调用的只读工具（显式白名单，宁少不多）。
+/// 允许在显式 grant 下执行的写工具（仍受 R0/R1 与能力注册表约束）。
+pub const WRITE_ALLOWLIST: &[&str] = &["assemble", "export"];
+
 pub const READ_ONLY_TOOLS: &[&str] = &[
     "canonical",
     "fulltext-search",
@@ -68,6 +71,13 @@ fn issue(code: &str, message: String, step_id: Option<&str>) -> Value {
 /// 白名单 + 能力注册表双重判定：注册表里有写能力的 op 一律不算只读。
 pub fn is_read_only_tool(tool: &str) -> bool {
     READ_ONLY_TOOLS.contains(&tool) && crate::capability::capability_of(tool).is_none()
+}
+
+fn is_write_allowed(tool: &str, grant: Option<&Value>) -> bool {
+    if !WRITE_ALLOWLIST.contains(&tool) { return false; }
+    let Some(grant) = grant else { return false; };
+    let Some(cap) = crate::capability::capability_of(tool) else { return false; };
+    crate::capability::allows(grant, &cap)
 }
 
 fn event(step_id: &str, tool: &str, status: &str, at: u64, error: Option<&str>) -> Value {
@@ -117,6 +127,16 @@ pub fn agent_plan_execute(req: &Value) -> OpOutcome {
     let limit = requested.min(budget_steps).min(HARD_MAX_STEPS);
 
     let empty: Vec<Value> = Vec::new();
+    let grant = req.get("grant").filter(|v| v.is_object());
+    if let Some(grant) = grant {
+        let issues = validate("nf-capability-grant", grant);
+        if !issues.is_empty() {
+            return Err(CoreError::new("NF-E-002")
+                .with_message(format!("grant 不合 nf-capability-grant/1: {}", crate::schema::first_issue_text(&issues)))
+                .with_exit(3));
+        }
+    }
+
     let steps = plan
         .get("steps")
         .and_then(|v| v.as_array())
@@ -174,11 +194,11 @@ pub fn agent_plan_execute(req: &Value) -> OpOutcome {
             continue;
         }
 
-        if !is_read_only_tool(&tool) {
+        if !is_read_only_tool(&tool) && !is_write_allowed(&tool, grant) {
             blocked += 1;
             issues.push(issue(
                 "NF-EXEC-001",
-                format!("工具 {tool} 不在只读白名单（或带写能力），不执行"),
+                format!("工具 {tool} 不在只读白名单，且没有显式授权"),
                 Some(&step_id),
             ));
             events.push(event(

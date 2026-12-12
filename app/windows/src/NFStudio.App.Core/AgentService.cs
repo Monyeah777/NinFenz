@@ -30,12 +30,12 @@ public sealed class AgentService
     public CoreResponse CheckPlanObject(JsonObject plan) =>
         _client.Call("agent-plan-check", new JsonObject { ["plan"] = plan.DeepClone() });
 
-    public CoreResponse ExecutePlanObject(JsonObject plan, int maxSteps = 10) =>
-        _client.Call("agent-plan-execute", new JsonObject
-        {
-            ["plan"] = plan.DeepClone(),
-            ["max_steps"] = maxSteps
-        });
+    public CoreResponse ExecutePlanObject(JsonObject plan, JsonObject? grant = null, int maxSteps = 10)
+    {
+        var args = new JsonObject { ["plan"] = plan.DeepClone(), ["max_steps"] = maxSteps };
+        if (grant is not null) args["grant"] = grant.DeepClone();
+        return _client.Call("agent-plan-execute", args);
+    }
 
     public CoreResponse ExecutePlan(string path, int maxSteps = 10)
     {
