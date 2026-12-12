@@ -1225,24 +1225,28 @@ public sealed partial class WorkbenchPage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var workbench = AppServices.Workbench!;
         if (string.IsNullOrWhiteSpace(workbench.Markdown)) { AssembleStatus.Text = "先装配"; return; }
+        var format = (ExportFormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "md";
         var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
         var outDir = Path.Combine(HomePaths.DataHome(), "exports", stamp);
         Directory.CreateDirectory(outDir);
-        if (workbench.Export(outDir, "md"))
+        if (!workbench.Export(outDir, format))
         {
-            var resultPath = Path.Combine(outDir, "result.md");
-            AssembleStatus.Text = "已导出 md：" + resultPath;
-            _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "result-md");
+            AssembleStatus.Text = workbench.Error ?? "导出失败";
+            return;
+        }
+        AssembleStatus.Text = $"已导出 {format}：" + outDir;
+        _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "result-export");
+        var resultPath = Directory.EnumerateFiles(outDir, "*", SearchOption.TopDirectoryOnly).FirstOrDefault();
+        if (resultPath is not null)
+        {
             var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(resultPath))).ToLowerInvariant();
             _artifacts.Add(new JsonObject
             {
-                ["id"] = "result-md", ["type"] = "artifact", ["label"] = "result.md",
+                ["id"] = "result-export", ["type"] = "artifact", ["label"] = Path.GetFileName(resultPath),
                 ["digest"] = digest, ["ref"] = resultPath
             });
             RefreshFormalModule();
         }
-        else
-            AssembleStatus.Text = workbench.Error ?? "导出失败";
     }
 
     private void OnCommand(object sender, RoutedEventArgs e)

@@ -220,7 +220,13 @@
                                 <Button x:Name="RunCheckpointButton" Content="运行检查点" Click="OnRunCheckpoint" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="ResumeCheckpointButton" Content="恢复检查点" Click="OnResumeCheckpoint" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="RollbackCheckpointButton" Content="回滚检查点" Click="OnRollbackCheckpoint" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="ExportButton" Content="导出 md" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
+                                <ComboBox x:Name="ExportFormatBox" Width="88" SelectedIndex="0">
+                                    <ComboBoxItem Content="md" />
+                                    <ComboBoxItem Content="docx" />
+                                    <ComboBoxItem Content="zip" />
+                                    <ComboBoxItem Content="json" />
+                                </ComboBox>
+                                <Button x:Name="ExportButton" Content="导出" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
                                 <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             </StackPanel>
                             <TextBox x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" PlaceholderText="装配后的 Markdown 会显示在这里" />
