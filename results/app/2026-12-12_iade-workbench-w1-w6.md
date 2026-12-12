@@ -15,6 +15,10 @@
 ## 验证
 
 ```text
+Windows publish → .nf-logs/workbench-publish：74 文件 / 52.5 MB（框架依赖绿色目录）；启动冒烟未完成
+```
+
+```text
 VS MSBuild NFStudio.App.csproj Debug AnyCPU → 0 error
 cargo test --offline --test iade workbench_graph → 1 passed
 python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py → 581 passed
