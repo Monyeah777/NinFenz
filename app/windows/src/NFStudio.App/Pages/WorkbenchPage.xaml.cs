@@ -33,6 +33,10 @@ public sealed partial class WorkbenchPage : Page
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
     private double _floatDockWidth;
     private bool _floatDockedHidden;
+    private Window? _floatLeftWindow;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatLeftTimer;
+    private double _floatLeftWidth;
+    private bool _floatLeftHidden;
 
     private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
 
@@ -192,6 +196,35 @@ public sealed partial class WorkbenchPage : Page
                 break;
         }
         SetStatus("模块形态：" + (CardFormBox.SelectedItem as ComboBoxItem)?.Content);
+    }
+
+    private void OnFloatLeft(object sender, RoutedEventArgs e)
+    {
+        if (_floatLeftWindow is not null) { _floatLeftWindow.Activate(); return; }
+        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
+        var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = "IADE · 工作区（实时浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(text);
+        var window = new Window { Title = "IADE · 工作区", Content = new ScrollViewer { Content = panel } };
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(700);
+        timer.Tick += (_, _) =>
+        {
+            var docs = string.Join(Environment.NewLine, _documents.Select(d => "· " + (d["name"]?.GetValue<string>() ?? "document")));
+            text.Text = docs + Environment.NewLine + Environment.NewLine + "当前块：" + (SelectedBlockId ?? "未选择");
+        };
+        _floatLeftWidth = _layout.LeftWidth;
+        _floatLeftHidden = true;
+        LeftLane.Visibility = Visibility.Collapsed;
+        LeftColumn.Width = new GridLength(0);
+        window.Closed += (_, _) =>
+        {
+            timer.Stop(); _floatLeftTimer = null; _floatLeftWindow = null;
+            if (_floatLeftHidden) { _layout.LeftWidth = _floatLeftWidth; _layout.LeftCollapsed = false; ApplyLayout(); _floatLeftHidden = false; }
+        };
+        _floatLeftWindow = window; _floatLeftTimer = timer;
+        timer.Start(); window.Activate();
+        SetStatus("已浮出工作区；关闭浮窗会停靠回左车道。");
     }
 
     private void OnFloatRight(object sender, RoutedEventArgs e)
