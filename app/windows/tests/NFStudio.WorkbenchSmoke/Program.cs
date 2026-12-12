@@ -11,7 +11,8 @@ var repo = Path.GetFullPath(AppContext.BaseDirectory);
 for (var i = 0; i < 8 && !File.Exists(Path.Combine(repo, "AGENTS.md")); i++)
     repo = Path.GetFullPath(Path.Combine(repo, ".."));
 
-var exe = Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "Debug", "net8.0-windows10.0.19041.0", "NFStudio.App.exe");
+var exe = Environment.GetEnvironmentVariable("NF_WORKBENCH_EXE")
+    ?? Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "Debug", "net8.0-windows10.0.19041.0", "NFStudio.App.exe");
 var dll = Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
 if (!File.Exists(exe)) { Log("missing exe: " + exe); return 1; }
 if (!File.Exists(dll)) { Log("missing core dll: " + dll); return 1; }
@@ -69,6 +70,7 @@ string Title() => ById("WorkspaceTitle")?.Current.Name ?? "<none>";
 Invoke(ByName("工作台"), "工作台");
 if (WaitFor(() => ById("WorkspaceTitle"), "WorkspaceTitle") is null) { process.Kill(); return 3; }
 Log("initial=" + Title());
+if (args.Contains("minimal")) { process.Kill(); Log("PASS minimal: " + exe); return 0; }
 
 Invoke(ById("SampleButton"), "示例");
 Thread.Sleep(1200);
