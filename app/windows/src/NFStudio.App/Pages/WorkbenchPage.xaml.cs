@@ -364,8 +364,8 @@ public sealed partial class WorkbenchPage : Page
         }
         catch { }
         AgentGoalBox.Text = "处理模块 " + module + "：生成/审阅对应报告内容";
-        OnAgentPlan(this, new RoutedEventArgs());
-        SetStatus("已把 " + module + " 放入 Agent 车道并生成计划；确认后执行。");
+        OnAgentReport(this, new RoutedEventArgs());
+        SetStatus("已把 " + module + " 放入 Agent 车道并按当前策略生成报告。");
     }
 
     private void OnLeftSplitter(object sender, ManipulationDeltaRoutedEventArgs e)
