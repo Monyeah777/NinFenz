@@ -65,7 +65,7 @@ if ($LASTEXITCODE -ne 0) { throw "MSBuild Publish 失败（exit $LASTEXITCODE）
 Copy-Item $coreDll (Join-Path $OutDir "nf_app_core.dll") -Force
 
 # 编译后的 XAML（.xbf）只在 bin 里有，publish 不会带；缺了就是启动即崩（stowed exception）
-$binDir = Join-Path $repo "app/windows/src/NFStudio.App/bin/x64/Release/net8.0-windows10.0.19041.0"
+$binDir = Join-Path $repo "app/windows/src/NFStudio.App/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64"
 Get-ChildItem $binDir -Filter *.xbf -File | Copy-Item -Destination $OutDir -Force
 $binPages = Join-Path $binDir "Pages"
 if (Test-Path $binPages) {
