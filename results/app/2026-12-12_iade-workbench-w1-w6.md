@@ -7,7 +7,7 @@
 
 - W1：`WorkbenchPage` 三车道壳、Studio/Simple/ADE 预设、布局保存/恢复、深浅主题、断点宽度。
 - W2：core `workbench-graph` 只读投影；正式 `nf-module` 对象带；三类模块来源结构（正式/文档结构；临时圈选待接）。
-- W3：`draft-create → quick-assemble → validate L0 → export md` 在同一页面走通；PlanList/ResultBox/导出。
+- W3：`draft-create → workbench-assemble-v2 → plan/2 → assemble → validate L0 → export md` 已接入；PlanList/ResultBox/导出。
 - W4：`iade-claim-*` CRUD、claims.json、claim 图节点/`derived_from`、证据层开关、三源 demo（PDF+MD+HTML 各 1 标注/claim）。
 - W5：四级权限档 Safe/Balanced/Power/Custom、免责声明、审计档、只读 agent 计划/执行（`fulltext-search`，不写盘）。
 - W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（仅 block 节点）；对象带/卡片/括号带/层叠块四形态切换（基础样式，非四套完整模板）。
@@ -18,12 +18,12 @@
 VS MSBuild NFStudio.App.csproj Debug AnyCPU → 0 error
 cargo test --offline --test iade workbench_graph → 1 passed
 python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py → 576 passed
-NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；加入 ADE/卡形态后 WinUI UIA provider 出现超时，最新全量 smoke 未记 PASS
+NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；加入 ADE/卡形态后 WinUI UIA provider 出现超时，最新全量 smoke 未记 PASS；Android Graal 单测本轮因 Gradle/AAPT daemon 被连接重置未完成
 ```
 
 ## 未完成 / 不能宣称
 
-- W3 仍用 `nf-assembly-plan/1`（quick-assemble），计划视图未升级到 `/2`。
+- W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2）；`assemble-run` 检查点模式仍未接 UI。
 - W4 三源 demo 只做导入+标注+claim，未把三源合并进同一报告装配。
 - W5 agent 只执行只读工具；无模型/CCOS 自主写盘、diff/apply/rollback。
 - W6 四种卡片形态已有基础样式切换（对象带/卡片/括号/层叠），但非四套完整模板；浮动/停靠车道未完成；ADE 只对 block 生效。
