@@ -230,3 +230,19 @@ fn agent_report_respects_read_only_policy() {
     assert_eq!(exported["export"]["schema"], "nf-export-manifest/1");
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn workbench_plan2_runs_as_checkpoint() {
+    let d = run_ok("draft-create", &json!({"title": "Run", "text": "# 标题\n\n正文"}));
+    let assembled = run_ok("workbench-assemble-v2", &json!({"draft": d}));
+    let run_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("target").join(format!("workbench-run-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&run_dir);
+    fs::create_dir_all(&run_dir).unwrap();
+    let run = run_ok("assemble-run", &json!({
+        "plan": assembled["plan"].clone(), "run_dir": run_dir.to_string_lossy(), "mode": "all"
+    }));
+    assert_eq!(run["schema"], "nf-run/1");
+    assert!(run["status"].is_string());
+    let _ = fs::remove_dir_all(&run_dir);
+}
