@@ -754,14 +754,33 @@ public sealed partial class WorkbenchPage : Page
         if (response.Ok) { _adeRollbackBlock = null; _adeRollbackText = null; AdeDiffText.Text = "已回滚"; OnDocSelected(this, null!); }
     }
 
-    private void OnAssemble(object sender, RoutedEventArgs e)
+    private void OnAssemble(object sender, RoutedEventArgs e) => RunAssemble(false);
+    private void OnAssembleAll(object sender, RoutedEventArgs e) => RunAssemble(true);
+
+    private void RunAssemble(bool allSources)
     {
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b["text"]?.GetValue<string>() ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        var sourceTexts = new List<string>();
+        if (allSources)
+        {
+            foreach (var doc in _documents)
+            {
+                var id = doc["id"]?.GetValue<string>();
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                var opened = AppServices.IadeWorkspace!.Open(id);
+                if (opened.Result?["blocks"] is JsonArray blocks)
+                    sourceTexts.AddRange(blocks.OfType<JsonObject>().Select(b => b["text"]?.GetValue<string>() ?? ""));
+            }
+        }
+        else
+        {
+            sourceTexts.AddRange(_blocks.Select(b => b["text"]?.GetValue<string>() ?? ""));
+        }
+        var text = string.Join(Environment.NewLine + Environment.NewLine, sourceTexts.Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
         if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = "没有可装配正文"; return; }
-        var title = string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档"
-            ? "Workbench 报告" : DocTitleText.Text;
+        var title = allSources ? "三源合并报告"
+            : (string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Workbench 报告" : DocTitleText.Text);
         var workbench = AppServices.Workbench!;
         workbench.Title = title;
         workbench.SetText(text);
