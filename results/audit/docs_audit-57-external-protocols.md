@@ -7,7 +7,7 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
-  - .gitattributes:f6fb4175293c85a259d4c60564352c811dded74210c1ad54ec4bfc0376a4188a
+  - .gitattributes:0212407994f68355cbc22cd17dbf4175b9a5361ccd806309c9c3b2abfdd29e97
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
   - desktop/src/core/mcp_runtime.py:5d3577b8a8eab709c7b44a756673efe466505d2f8a61153f80e3ac73492f31a2
@@ -28,6 +28,8 @@ subjects:
 
 ---
 > 重审（2026-11-30）：2026-11-30 编码卫生门禁新增第 ⑤ 面：外部平台名混入产品面即判红（作者裁决：底座不绑定任何外部平台）；同批 products 命名收敛到交付形态。判据新增后按审计件要求重绑摘要
+
+> 重审（2026-12-12）：`.gitattributes` 新增 IADE 测试密钥二进制声明与 receipts `eol=lf`（commit bc870bb86）；主纪律不变，仅对象摘要同步
 
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
