@@ -909,7 +909,28 @@ public sealed partial class WorkbenchPage : Page
     private void RunAssemble(bool allSources)
     {
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
+        var citationMap = new Dictionary<string, List<string>>();
         var sourceTexts = new List<string>();
+        var claims = new List<JsonObject>();
+        if (EvidenceToggle.IsOn)
+        {
+            var claimResponse = AppServices.IadeWorkspace!.ClaimList();
+            if (claimResponse.Ok && claimResponse.Result?["claims"] is JsonArray rows)
+                claims.AddRange(rows.OfType<JsonObject>());
+        }
+        void AddBlock(JsonObject block)
+        {
+            var text = block["text"]?.GetValue<string>() ?? "";
+            var blockId = block["id"]?.GetValue<string>() ?? "";
+            if (string.IsNullOrWhiteSpace(text)) return;
+            var blockClaims = claims.Where(c => c["block_id"]?.GetValue<string>() == blockId).ToList();
+            if (blockClaims.Count > 0)
+            {
+                citationMap[blockId] = blockClaims.Select(c => c["text"]?.GetValue<string>() ?? "").Where(t => t.Length > 0).ToList();
+                text += " [^" + blockId + "]";
+            }
+            sourceTexts.Add(text);
+        }
         if (allSources)
         {
             foreach (var doc in _documents)
@@ -918,31 +939,21 @@ public sealed partial class WorkbenchPage : Page
                 if (string.IsNullOrWhiteSpace(id)) continue;
                 var opened = AppServices.IadeWorkspace!.Open(id);
                 if (opened.Result?["blocks"] is JsonArray blocks)
-                    sourceTexts.AddRange(blocks.OfType<JsonObject>().Select(b => b["text"]?.GetValue<string>() ?? ""));
+                    foreach (var block in blocks.OfType<JsonObject>()) AddBlock(block);
             }
         }
         else
         {
-            sourceTexts.AddRange(_blocks.Select(b => b["text"]?.GetValue<string>() ?? ""));
+            foreach (var block in _blocks) AddBlock(block);
         }
-        var text = string.Join(Environment.NewLine + Environment.NewLine, sourceTexts.Where(t => !string.IsNullOrWhiteSpace(t)));
+        var text = string.Join(Environment.NewLine + Environment.NewLine, sourceTexts);
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
-        if (EvidenceToggle.IsOn)
+        if (citationMap.Count > 0)
         {
-            var claimResponse = AppServices.IadeWorkspace!.ClaimList();
-            if (claimResponse.Ok && claimResponse.Result?["claims"] is JsonArray claims && claims.Count > 0)
-            {
-                var lines = new List<string> { "# 证据引用" };
-                foreach (var claim in claims.OfType<JsonObject>())
-                {
-                    var ctext = claim["text"]?.GetValue<string>() ?? "";
-                    var cstatus = claim["status"]?.GetValue<string>() ?? "candidate";
-                    var cblock = claim["block_id"]?.GetValue<string>() ?? "";
-                    if (!string.IsNullOrWhiteSpace(ctext))
-                        lines.Add("- [" + cstatus + "] " + ctext + "（" + cblock + "）");
-                }
-                if (lines.Count > 1) text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, lines);
-            }
+            var lines = new List<string> { "# 证据引用" };
+            foreach (var pair in citationMap)
+                lines.Add("[^" + pair.Key + "]: " + string.Join("；", pair.Value));
+            text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, lines);
         }
         if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = "没有可装配正文"; return; }
         var title = allSources ? "三源合并报告"
@@ -974,13 +985,9 @@ public sealed partial class WorkbenchPage : Page
         {
             var validation = AppServices.Production!.Validate(workbench.Markdown, workbench.LastSpec, workbench.LastPlan, "L0");
             if (validation.Ok)
-            {
                 PlanStatus.Text = $"plan {planSchema} · {PlanList.Items.Count} 步 · L0 通过 · md {metaDigest[..Math.Min(12, metaDigest.Length)]}";
-            }
             else
-            {
                 PlanStatus.Text = $"plan {planSchema} · L0 失败：{validation.Error?.Code} {validation.Error?.Message}";
-            }
         }
         else
         {
