@@ -57,6 +57,12 @@ Invoke(ByName("工作台"), "工作台");
 if (WaitFor(() => ById("WorkspaceTitle"), "WorkspaceTitle") is null) { process.Kill(); return 3; }
 Log("initial=" + Title());
 
+Invoke(ByName("示例"), "示例");
+Thread.Sleep(1200);
+var formalMeta = ById("FormalModuleMeta");
+Log("formalModule=" + (formalMeta?.Current.Name ?? "<none>"));
+if (formalMeta is null || !formalMeta.Current.Name.Contains("mod-brief")) { process.Kill(); return 5; }
+
 foreach (var preset in new[] { "Simple", "ADE", "Studio" })
 {
     Invoke(ByName(preset), preset);

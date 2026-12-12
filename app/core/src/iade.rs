@@ -483,6 +483,114 @@ pub fn iade_list(req: &Value) -> OpOutcome {
     })))
 }
 
+/// 统一工作台只读投影：IADE 文档/块/标注 + 显式传入的正式模块 → nf-artifact-graph/1。
+/// 不写第二份正文；节点只存引用、标签和摘要。include_evidence=false 时跳过标注。
+pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
+    let home = home_of(req)?;
+    let at = now(req);
+    let ws = load_workspace(&home, &at)?;
+    let include_evidence = opt_bool(req, "include_evidence").unwrap_or(false);
+    let mut nodes: Vec<Value> = Vec::new();
+    let mut edges: Vec<Value> = Vec::new();
+
+    fn node_id(prefix: &str, raw: &str) -> String {
+        let digest = sha256_hex(format!("{prefix} {raw}").as_bytes());
+        format!("n_{prefix}-{}", &digest[..16])
+    }
+
+    let empty = Vec::new();
+    let documents = ws["documents"].as_array().unwrap_or(&empty);
+    for doc in documents {
+        let doc_id = doc["id"].as_str().unwrap_or("");
+        if doc_id.is_empty() { continue; }
+        let doc_node = node_id("art", doc_id);
+        nodes.push(json!({
+            "id": doc_node,
+            "type": "artifact",
+            "label": doc["name"].as_str().unwrap_or(doc_id),
+            "digest": doc["text_digest"].as_str().unwrap_or(""),
+            "ref": doc_id
+        }));
+        if let Ok(blocks) = load_blocks(&home, doc) {
+            for block in &blocks {
+                let block_id = block["id"].as_str().unwrap_or("");
+                if block_id.is_empty() { continue; }
+                let block_node = node_id("blk", block_id);
+                let text = block["text"].as_str().unwrap_or("");
+                let label: String = text.chars().take(80).collect();
+                let digest = block["content_digest"].as_str().map(str::to_owned)
+                    .unwrap_or_else(|| sha256_hex(text.as_bytes()));
+                nodes.push(json!({
+                    "id": block_node,
+                    "type": "block",
+                    "label": if label.is_empty() { block_id } else { label.as_str() },
+                    "digest": digest,
+                    "ref": block_id
+                }));
+                edges.push(json!({"from": doc_node, "to": block_node, "kind": "contains"}));
+            }
+        }
+    }
+
+    if include_evidence {
+        let annotations = ws["annotations"].as_array().unwrap_or(&empty);
+        for annotation in annotations {
+            let aid = annotation["id"].as_str().unwrap_or("");
+            if aid.is_empty() { continue; }
+            let text = annotation["text"].as_str().unwrap_or("");
+            let ann_node = node_id("ann", aid);
+            nodes.push(json!({
+                "id": ann_node,
+                "type": "annotation",
+                "label": text.chars().take(80).collect::<String>(),
+                "digest": sha256_hex(text.as_bytes()),
+                "ref": aid
+            }));
+            let target = annotation["block_id"].as_str().unwrap_or("");
+            if !target.is_empty() {
+                let target_node = node_id("blk", target);
+                if nodes.iter().any(|n| n["id"] == target_node) {
+                    edges.push(json!({"from": ann_node, "to": target_node, "kind": "annotates"}));
+                }
+            }
+        }
+    }
+
+    if let Some(modules) = req.get("modules").and_then(|v| v.as_array()) {
+        for module in modules {
+            let mid = module["id"].as_str().unwrap_or("");
+            if mid.is_empty() { continue; }
+            let title = module["title"].as_str().unwrap_or(mid);
+            let bytes = serde_json::to_vec(module).unwrap_or_default();
+            nodes.push(json!({
+                "id": node_id("mod", mid),
+                "type": "module",
+                "label": title,
+                "digest": sha256_hex(&bytes),
+                "ref": mid
+            }));
+        }
+    }
+
+    let mut graph = json!({
+        "schema": "nf-artifact-graph/1",
+        "id": "ag_workbench",
+        "revision": 0,
+        "nodes": nodes,
+        "edges": edges
+    });
+    let bytes = serde_json::to_vec(&graph).unwrap_or_default();
+    graph["digest"] = Value::String(sha256_hex(&bytes));
+    Ok((0, json!({
+        "graph": graph,
+        "stats": {
+            "documents": documents.len(),
+            "nodes": graph["nodes"].as_array().map(|a| a.len()).unwrap_or(0),
+            "edges": graph["edges"].as_array().map(|a| a.len()).unwrap_or(0)
+        }
+    })))
+}
+
 pub fn iade_open(req: &Value) -> OpOutcome {
     let home = home_of(req)?;
     let id = req_str(req, "document_id")?;

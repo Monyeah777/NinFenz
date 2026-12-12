@@ -14,6 +14,8 @@ public sealed partial class WorkbenchPage : Page
     private readonly WorkbenchLayoutStore _layoutStore = new();
     private WorkbenchLayout _layout = WorkbenchLayoutStore.Default();
 
+    private const string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"简报体\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
+
     public WorkbenchPage()
     {
         InitializeComponent();
@@ -65,7 +67,6 @@ public sealed partial class WorkbenchPage : Page
 
     private WorkbenchLayout CurrentLayout()
     {
-        _layout.Preset = _layout.Preset;
         _layout.LeftCollapsed = LeftLane.Visibility == Visibility.Collapsed;
         _layout.RightCollapsed = RightLane.Visibility == Visibility.Collapsed;
         _layout.UpdatedAt = DateTimeOffset.UtcNow.ToString("O");
@@ -251,7 +252,31 @@ public sealed partial class WorkbenchPage : Page
         ModuleTitle.Text = "文档结构模块";
         ModuleMeta.Text = $"document · {_blocks.Count} 块 · {_annotations.Count} 标注";
         if (BlockList.Items.Count > 0) BlockList.SelectedIndex = 0;
+        RefreshFormalModule();
         SetStatus($"已打开：{_blocks.Count} 块 / {_annotations.Count} 标注");
+    }
+
+    private void RefreshFormalModule()
+    {
+        if (!AppServices.Ensure()) return;
+        try
+        {
+            var module = JsonNode.Parse(SampleModuleJson)!.AsObject();
+            var response = AppServices.IadeWorkspace!.WorkbenchGraph(new[] { module }, EvidenceToggle.IsOn);
+            if (!response.Ok)
+            {
+                FormalModuleMeta.Text = "formal · mod-brief · 图投影失败：" + (response.Error?.Code ?? "unknown");
+                return;
+            }
+            var nodes = response.Result?["graph"]?["nodes"] as JsonArray;
+            var nodeCount = nodes?.Count ?? 0;
+            var annotationCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "annotation") ?? 0;
+            FormalModuleMeta.Text = $"formal · mod-brief · {nodeCount} 节点 · {annotationCount} 证据";
+        }
+        catch (Exception ex)
+        {
+            FormalModuleMeta.Text = "formal · mod-brief · 投影异常：" + ex.Message;
+        }
     }
 
     private void OnBlockSelected(object sender, SelectionChangedEventArgs e)
@@ -291,6 +316,16 @@ public sealed partial class WorkbenchPage : Page
         AnnotationBox.Text = _annotations[AnnotationList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
     }
 
+    private void OnEditFormalModule(object sender, RoutedEventArgs e)
+    {
+        SetStatus("正式模块 简报体：W3 接入 plan/2 后编辑槽位/资产；当前不伪造保存。");
+    }
+
+    private void OnDragFormalToAgent(object sender, RoutedEventArgs e)
+    {
+        RightStatus.Text = "已选择正式模块 简报体；W5 接入计划/执行，当前不伪造运行。";
+    }
+
     private void OnEditModule(object sender, RoutedEventArgs e)
     {
         BlockText.Focus(FocusState.Programmatic);
@@ -305,6 +340,7 @@ public sealed partial class WorkbenchPage : Page
     private void OnEvidenceToggled(object sender, RoutedEventArgs e)
     {
         var on = EvidenceToggle.IsOn;
+        RefreshFormalModule();
         SetStatus(on ? "证据层：开（W4 接入 claim 回指）" : "证据层：关");
     }
 

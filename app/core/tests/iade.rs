@@ -630,3 +630,56 @@ fn list_and_delete_annotation() {
     let after = ok("iade-list", json!({"home": home}));
     assert_eq!(after["annotations"].as_array().unwrap().len(), 0);
 }
+
+#[test]
+fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
+    let home = home();
+    let imported = ok("iade-import-text", json!({
+        "home": home,
+        "name": "graph.md",
+        "text": "# Graph\n\nRevenue was 100.",
+        "created_at": "2026-01-01T00:00:00Z"
+    }));
+    let doc_id = imported["document"]["id"].as_str().unwrap().to_string();
+    let opened = ok("iade-open", json!({"home": home, "document_id": doc_id}));
+    let block_id = opened["blocks"][1]["id"].as_str().unwrap().to_string();
+    ok("iade-annotate", json!({
+        "home": home,
+        "document_id": doc_id,
+        "block_id": block_id,
+        "text": "evidence claim",
+        "created_at": "2026-01-01T00:00:00Z"
+    }));
+
+    let module = json!({
+        "schema": "nf-module/1",
+        "id": "mod-brief",
+        "version": "1.0.0",
+        "title": "简报体",
+        "kind": "section",
+        "accepts": {"pipelines": ["*"], "assets": ["report"]},
+        "emits": {"blocks": ["section", "paragraph"]},
+        "template": "# {{SLT-01}}"
+    });
+    let without = ok("workbench-graph", json!({
+        "home": home, "modules": [module.clone()], "include_evidence": false
+    }));
+    let graph = &without["graph"];
+    assert_eq!(graph["schema"], "nf-artifact-graph/1");
+    assert_eq!(graph["digest"].as_str().unwrap().len(), 64);
+    let types: Vec<&str> = graph["nodes"].as_array().unwrap().iter()
+        .filter_map(|n| n["type"].as_str()).collect();
+    assert!(types.contains(&"artifact"));
+    assert!(types.contains(&"block"));
+    assert!(types.contains(&"module"));
+    assert!(!types.contains(&"annotation"));
+
+    let with = ok("workbench-graph", json!({
+        "home": home, "modules": [module], "include_evidence": true
+    }));
+    let types: Vec<&str> = with["graph"]["nodes"].as_array().unwrap().iter()
+        .filter_map(|n| n["type"].as_str()).collect();
+    assert!(types.contains(&"annotation"));
+    assert!(with["graph"]["edges"].as_array().unwrap().iter()
+        .any(|e| e["kind"] == "annotates"));
+}

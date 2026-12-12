@@ -153,6 +153,20 @@
                                     </StackPanel>
                                 </Grid>
                             </Border>
+                            <Border x:Name="FormalModuleBand" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Border Width="2" Background="{ThemeResource WbText}" CornerRadius="1" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock x:Name="FormalModuleTitle" Text="简报体" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                        <TextBlock x:Name="FormalModuleMeta" Text="formal · mod-brief · 等待文档" Style="{StaticResource WbMeta}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                                        <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
+                                        <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
                             <TextBlock Text="块正文" Style="{StaticResource WbLaneHeader}" />
                             <TextBox x:Name="BlockText" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" />
                             <StackPanel Orientation="Horizontal" Spacing="8">

@@ -220,6 +220,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "iade-import-file" => crate::iade::iade_import_file(req),
         "iade-import-folder" => crate::iade::iade_import_folder(req),
         "iade-list" => crate::iade::iade_list(req),
+        "iade-workbench-graph" | "workbench-graph" => crate::iade::iade_workbench_graph(req),
         "iade-open" => crate::iade::iade_open(req),
         "iade-annotations" => crate::iade::iade_annotations(req),
         "iade-annotate" => crate::iade::iade_annotate(req),

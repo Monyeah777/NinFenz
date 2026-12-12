@@ -149,6 +149,18 @@ public sealed class IadeWorkspaceService
     public CoreResponse DeleteAnnotation(string id)
         => Call("iade-delete-annotation", new JsonObject { ["id"] = id });
 
+    public CoreResponse WorkbenchGraph(IEnumerable<JsonObject>? modules = null, bool includeEvidence = false)
+    {
+        var args = new JsonObject { ["include_evidence"] = includeEvidence };
+        if (modules is not null)
+        {
+            var arr = new JsonArray();
+            foreach (var module in modules) arr.Add(module.DeepClone());
+            args["modules"] = arr;
+        }
+        return Call("iade-workbench-graph", args);
+    }
+
     public CoreResponse Search(string query, int limit = 200, int offset = 0)
         => Call("iade-search", new JsonObject { ["query"] = query, ["limit"] = limit, ["offset"] = offset });
 }
