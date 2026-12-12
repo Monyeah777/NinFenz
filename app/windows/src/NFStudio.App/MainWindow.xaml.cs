@@ -1,18 +1,23 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using NFStudio.App.Core;
 using NFStudio.App.Pages;
 
 namespace NFStudio.App;
 
 public sealed partial class MainWindow : Window
 {
+    private string _mode = "Expert";
+
     public MainWindow()
     {
         InitializeComponent();
         ModeBox.SelectedIndex = 2;
         ModeBox.SelectionChanged += OnModeChanged;
         ApplyMode("Expert");
+        // 验收/审计面是可选面：设置里打开才出现在导航里（默认关闭，门禁仍在后台静默跑）。
+        AppSettings.Changed += () => ApplyMode(_mode);
         VersionText.Text = BuildInfo.Display;
         ContentFrame.Navigate(typeof(ImportPage));
     }
@@ -50,12 +55,16 @@ public sealed partial class MainWindow : Window
 
     private void ApplyMode(string mode)
     {
+        _mode = mode;
         var quick = mode == "Quick";
         var expert = mode == "Expert";
-        var advanced = new[] { PacksNav, BatchNav, RecipesNav, SearchNav, CommandsNav, BoardNav, PerfNav, StyleNav, ShareNav, BackupNav, ValidateNav };
+        var advanced = new[] { PacksNav, BatchNav, RecipesNav, SearchNav, CommandsNav, BoardNav, PerfNav, StyleNav, ShareNav, BackupNav };
         var expertOnly = new[] { CCOSNav, IADENav, AgentNav, MergeNav, IncrementalNav, AINav, TranslateNav };
         foreach (var button in advanced) button.Visibility = quick ? Visibility.Collapsed : Visibility.Visible;
         foreach (var button in expertOnly) button.Visibility = expert ? Visibility.Visible : Visibility.Collapsed;
+        // 验收/审计面：默认关闭；打开后才显示（与 Quick/Studio/Expert 无关）。
+        foreach (var button in new[] { ValidateNav })
+            button.Visibility = AppSettings.ShowAuditSurface ? Visibility.Visible : Visibility.Collapsed;
         var abi = AppServices.Ensure() ? AppServices.Workbench!.AbiVersion : "unavailable";
         ModeText.Text = mode + " 模式；核心 ABI " + abi + "；同一草稿，切换不丢状态。";
     }

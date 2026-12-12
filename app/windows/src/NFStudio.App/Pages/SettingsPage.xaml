@@ -7,6 +7,10 @@
         <TextBlock x:Name="VersionText" />
         <TextBlock x:Name="CoreText" />
         <TextBlock Text="无账号、无遥测；核心与数据在本机。" Foreground="Gray" />
+        <ToggleSwitch x:Name="AuditSurfaceToggle" Header="显示验收 / 审计面（默认关闭）"
+                      OnContent="显示" OffContent="隐藏" Toggled="OnAuditSurface" />
+        <TextBlock Text="门禁与校验始终在后台静默运行（fail-closed）；这里只是决定是否在导航里摆 Validate 面板。"
+                   Foreground="Gray" TextWrapping="Wrap" />
         <ComboBox x:Name="ThemeBox" Header="主题" SelectionChanged="OnTheme">
             <ComboBoxItem Content="System" />
             <ComboBoxItem Content="Light" />

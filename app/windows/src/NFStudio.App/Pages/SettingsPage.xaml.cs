@@ -14,10 +14,14 @@ public sealed partial class SettingsPage : Page
         AiModelBox.Text = AppServices.AiConfig.Model;
         AiNetworkToggle.IsOn = AppServices.AiConfig.NetworkEnabled;
         AiStatus.Text = "默认离线；API Key 不落盘。";
+        AuditSurfaceToggle.IsOn = NFStudio.App.Core.AppSettings.ShowAuditSurface;
         RefreshCore();
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshCore();
+
+    private void OnAuditSurface(object sender, RoutedEventArgs e) =>
+        NFStudio.App.Core.AppSettings.SetShowAuditSurface(AuditSurfaceToggle.IsOn);
 
     private void OnApplyAi(object sender, RoutedEventArgs e)
     {
