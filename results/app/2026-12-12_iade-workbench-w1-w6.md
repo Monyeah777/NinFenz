@@ -27,7 +27,7 @@ NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；App.Core smoke（�
 - W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2），接入 `assemble-run` 检查点与恢复/回滚；交付支持 md/docx/zip/json。
 - W4 三源合并装配；证据开启时按 claim `span` 位置插入 `[^claim_id]`，无 span 退回文本命中，并生成脚注表；仍未到句法级对齐。
 - W5 已有 `agent-report-v2` 与显式 grant 下的 assemble/export 写路径；仍无通用工具自主执行。
-- W6 四形态已有独立布局面板，正式模块可拖入 Agent 车道，按策略直接生成模块报告（不自动写盘/导出）；三车道都支持实时浮出/停靠；三车道浮出都可操作：左可切换文档、中可编辑同步、右可生成计划/报告；ADE 支持 block/claim/artifact/code/dataset；code/artifact 选中后载入通用编辑器。
+- W6 四形态已有独立布局面板，正式模块可拖入 Agent 车道；先确认，再按策略生成模块报告；三车道都支持实时浮出/停靠；三车道浮出都可操作：左可切换文档、中可编辑同步、右可生成计划/报告；ADE 支持 block/claim/artifact/code/dataset；code/artifact 选中后载入通用编辑器。
 - W7 Android 已有独立 UI/本地装配/交付/sync 与六页签工作台（资料/装配/Agent/ADE/交付/同步），宽屏为左侧导航 + 内容，窄屏为页签；桌面式三车道、四卡形态、完整 ADE apply/rollback 仍未移植。macOS 按需。
 - 未做目标机 Windows App Runtime 验证、正式截图矩阵、P2 剩余 UI 点验。
 
