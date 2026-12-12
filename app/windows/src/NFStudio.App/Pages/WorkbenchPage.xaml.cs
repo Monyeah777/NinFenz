@@ -1233,7 +1233,11 @@ public sealed partial class WorkbenchPage : Page
         {
             var validation = AppServices.Production!.Validate(workbench.Markdown, workbench.LastSpec, workbench.LastPlan, "L0");
             if (validation.Ok)
-                PlanStatus.Text = $"plan {planSchema} · {PlanList.Items.Count} 步 · L0 通过 · md {metaDigest[..Math.Min(12, metaDigest.Length)]}";
+            {
+                var moduleCount = workbench.LastPlan?["modules"]?.AsArray().Count ?? 0;
+                var slotCount = workbench.LastPlan?["slots"]?.AsArray().Count ?? 0;
+                PlanStatus.Text = $"plan {planSchema} · {PlanList.Items.Count} 步 · {moduleCount} 模块 · {slotCount} 槽位 · L0 通过 · md {metaDigest[..Math.Min(12, metaDigest.Length)]}";
+            }
             else
                 PlanStatus.Text = $"plan {planSchema} · L0 失败：{validation.Error?.Code} {validation.Error?.Message}";
         }
