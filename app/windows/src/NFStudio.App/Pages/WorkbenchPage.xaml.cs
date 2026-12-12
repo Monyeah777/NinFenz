@@ -364,6 +364,16 @@ public sealed partial class WorkbenchPage : Page
         }
         catch { }
         AgentGoalBox.Text = "处理模块 " + module + "：生成/审阅对应报告内容";
+        var dialog = new ContentDialog
+        {
+            Title = "模块交给 Agent？",
+            Content = "将使用当前模块生成报告，并按当前权限策略决定是否写盘。",
+            PrimaryButtonText = "生成报告",
+            CloseButtonText = "取消",
+            DefaultButton = ContentDialogButton.Primary,
+            XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         OnAgentReport(this, new RoutedEventArgs());
         SetStatus("已把 " + module + " 放入 Agent 车道并按当前策略生成报告。");
     }
