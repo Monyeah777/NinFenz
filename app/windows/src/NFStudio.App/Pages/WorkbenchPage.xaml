@@ -237,6 +237,7 @@
                             <Button x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
                             <Button x:Name="AgentReportButton" Content="Agent 生成报告" Click="OnAgentReport" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentExportButton" Content="Agent 导出结果" Click="OnAgentExport" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <TextBlock x:Name="AgentStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                         <ListView x:Name="AgentPlanList" Height="120" />

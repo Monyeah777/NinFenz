@@ -672,6 +672,41 @@ public sealed partial class WorkbenchPage : Page
         AgentStatus.Text = "计划已校验；可执行只读工具。";
     }
 
+    private void OnAgentExport(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { AgentStatus.Text = AppServices.Error ?? "core 未加载"; return; }
+        if (string.IsNullOrWhiteSpace(ResultBox.Text)) { AgentStatus.Text = "先生成/装配结果"; return; }
+        var outDir = Path.Combine(HomePaths.DataHome(), "agent-exports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        Directory.CreateDirectory(outDir);
+        var plan = new JsonObject
+        {
+            ["schema"] = "nf-agent-plan/1",
+            ["id"] = "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"),
+            ["goal"] = "导出当前工作台结果",
+            ["mode"] = "co_pilot",
+            ["steps"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "s001", ["tool"] = "export",
+                    ["args"] = new JsonObject
+                    {
+                        ["format"] = "md", ["markdown"] = ResultBox.Text,
+                        ["title"] = "Workbench result", ["out_dir"] = outDir
+                    },
+                    ["effect"] = "write", ["risk"] = "R1", ["reversible"] = true
+                }
+            },
+            ["budget"] = new JsonObject { ["max_steps"] = 1, ["max_tokens"] = 1000, ["max_seconds"] = 30 },
+            ["permissions"] = new JsonObject { ["profile"] = "co_pilot", ["scopes"] = new JsonArray { "draft", "project" } },
+            ["status"] = "planned"
+        };
+        var response = AppServices.Agent!.ExecutePlanObject(plan, AgentPolicyStore.ToGrant(_policy));
+        AgentStatus.Text = response.Ok
+            ? "Agent 导出：" + (response.Result?["verdict"]?.GetValue<string>() ?? "?") + " · " + outDir
+            : "Agent 导出失败：" + response.Error?.Code + " " + response.Error?.Message;
+    }
+
     private void OnAgentReport(object sender, RoutedEventArgs e)
     {
         if (!AppServices.Ensure()) { AgentStatus.Text = AppServices.Error ?? "core 未加载"; return; }
