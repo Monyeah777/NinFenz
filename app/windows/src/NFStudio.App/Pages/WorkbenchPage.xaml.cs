@@ -778,6 +778,23 @@ public sealed partial class WorkbenchPage : Page
         }
         var text = string.Join(Environment.NewLine + Environment.NewLine, sourceTexts.Where(t => !string.IsNullOrWhiteSpace(t)));
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
+        if (EvidenceToggle.IsOn)
+        {
+            var claimResponse = AppServices.IadeWorkspace!.ClaimList();
+            if (claimResponse.Ok && claimResponse.Result?["claims"] is JsonArray claims && claims.Count > 0)
+            {
+                var lines = new List<string> { "# 证据引用" };
+                foreach (var claim in claims.OfType<JsonObject>())
+                {
+                    var ctext = claim["text"]?.GetValue<string>() ?? "";
+                    var cstatus = claim["status"]?.GetValue<string>() ?? "candidate";
+                    var cblock = claim["block_id"]?.GetValue<string>() ?? "";
+                    if (!string.IsNullOrWhiteSpace(ctext))
+                        lines.Add("- [" + cstatus + "] " + ctext + "（" + cblock + "）");
+                }
+                if (lines.Count > 1) text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, lines);
+            }
+        }
         if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = "没有可装配正文"; return; }
         var title = allSources ? "三源合并报告"
             : (string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Workbench 报告" : DocTitleText.Text);
