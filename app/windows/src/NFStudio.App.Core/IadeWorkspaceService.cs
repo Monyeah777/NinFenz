@@ -176,7 +176,7 @@ public sealed class IadeWorkspaceService
         return Call("iade-claim-update", args);
     }
 
-    public CoreResponse WorkbenchGraph(IEnumerable<JsonObject>? modules = null, bool includeEvidence = false)
+    public CoreResponse WorkbenchGraph(IEnumerable<JsonObject>? modules = null, bool includeEvidence = false, IEnumerable<JsonObject>? artifacts = null)
     {
         var args = new JsonObject { ["include_evidence"] = includeEvidence };
         if (modules is not null)
@@ -184,6 +184,12 @@ public sealed class IadeWorkspaceService
             var arr = new JsonArray();
             foreach (var module in modules) arr.Add(module.DeepClone());
             args["modules"] = arr;
+        }
+        if (artifacts is not null)
+        {
+            var arr = new JsonArray();
+            foreach (var artifact in artifacts) arr.Add(artifact.DeepClone());
+            args["artifacts"] = arr;
         }
         return Call("iade-workbench-graph", args);
     }

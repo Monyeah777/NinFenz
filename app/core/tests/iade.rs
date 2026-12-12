@@ -672,7 +672,8 @@ fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
         "template": "# {{SLT-01}}"
     });
     let without = ok("workbench-graph", json!({
-        "home": home, "modules": [module.clone()], "include_evidence": false
+        "home": home, "modules": [module.clone()], "include_evidence": false,
+        "artifacts": [{"id": "result-md", "type": "artifact", "label": "result.md", "digest": "a".repeat(64), "ref": "result.md"}]
     }));
     let graph = &without["graph"];
     assert_eq!(graph["schema"], "nf-artifact-graph/1");
@@ -682,6 +683,7 @@ fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
     assert!(types.contains(&"artifact"));
     assert!(types.contains(&"block"));
     assert!(types.contains(&"module"));
+    assert!(types.contains(&"artifact"));
     assert!(!types.contains(&"annotation"));
     assert!(!types.contains(&"claim"));
 

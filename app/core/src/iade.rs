@@ -599,6 +599,23 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
         }
     }
 
+    if let Some(artifacts) = req.get("artifacts").and_then(|v| v.as_array()) {
+        for artifact in artifacts {
+            let aid = artifact["id"].as_str().unwrap_or("");
+            if aid.is_empty() { continue; }
+            let node_type = match artifact["type"].as_str().unwrap_or("artifact") {
+                "code" => "code", "dataset" => "dataset", "table" => "table", _ => "artifact"
+            };
+            nodes.push(json!({
+                "id": node_id("artf", aid),
+                "type": node_type,
+                "label": artifact["label"].as_str().unwrap_or(aid),
+                "digest": artifact["digest"].as_str().unwrap_or(""),
+                "ref": artifact["ref"].as_str().unwrap_or("")
+            }));
+        }
+    }
+
     if let Some(modules) = req.get("modules").and_then(|v| v.as_array()) {
         for module in modules {
             let mid = module["id"].as_str().unwrap_or("");

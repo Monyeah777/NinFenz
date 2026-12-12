@@ -21,12 +21,14 @@ public sealed partial class WorkbenchPage : Page
     private JsonObject? _agentPlan;
     private bool _policyReady;
     private readonly List<AdeNode> _adeNodes = new();
+    private readonly List<JsonObject> _artifacts = new();
     private JsonObject? _adeTask;
     private string? _adeGraphDigest;
     private string? _adeRollbackText;
     private string? _adeRollbackBlock;
     private string? _adeRollbackKind;
     private string? _adeRollbackClaimId;
+    private string? _adeRollbackArtifactPath;
     private Window? _floatWindow;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
 
@@ -441,7 +443,7 @@ public sealed partial class WorkbenchPage : Page
         try
         {
             var module = JsonNode.Parse(SampleModuleJson)!.AsObject();
-            var response = AppServices.IadeWorkspace!.WorkbenchGraph(new[] { module }, EvidenceToggle.IsOn);
+            var response = AppServices.IadeWorkspace!.WorkbenchGraph(new[] { module }, EvidenceToggle.IsOn, _artifacts);
             if (!response.Ok)
             {
                 FormalModuleMeta.Text = "formal · mod-brief · 图投影失败：" + (response.Error?.Code ?? "unknown");
@@ -778,6 +780,24 @@ public sealed partial class WorkbenchPage : Page
         if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
         var node = _adeNodes[AdeGraphList.SelectedIndex];
+        if (node.Type == "artifact")
+        {
+            var path = Path.GetFullPath(node.Ref);
+            var root = Path.GetFullPath(HomePaths.DataHome());
+            if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
+            {
+                AdeStatus.Text = "artifact 路径不在 NFStudio 数据目录或文件不存在";
+                return;
+            }
+            var beforeArtifact = File.ReadAllText(path);
+            File.WriteAllText(path, BlockText.Text);
+            _adeRollbackKind = "artifact";
+            _adeRollbackArtifactPath = path;
+            _adeRollbackText = beforeArtifact;
+            AdeDiffText.Text = "- " + beforeArtifact + Environment.NewLine + "+ " + BlockText.Text;
+            AdeStatus.Text = "artifact patch 已应用：" + path + " · 可回滚";
+            return;
+        }
         if (node.Type == "claim")
         {
             var claim = AppServices.IadeWorkspace!.ClaimList().Result?["claims"] as JsonArray;
@@ -831,6 +851,16 @@ public sealed partial class WorkbenchPage : Page
     private void OnAdeRollback(object sender, RoutedEventArgs e)
     {
         if (_adeRollbackText is null) { AdeStatus.Text = "没有可回滚的 patch"; return; }
+        if (_adeRollbackKind == "artifact" && _adeRollbackArtifactPath is not null)
+        {
+            File.WriteAllText(_adeRollbackArtifactPath, _adeRollbackText);
+            AdeStatus.Text = "已回滚 artifact：" + _adeRollbackArtifactPath;
+            _adeRollbackKind = null;
+            _adeRollbackArtifactPath = null;
+            _adeRollbackText = null;
+            AdeDiffText.Text = "已回滚";
+            return;
+        }
         if (_adeRollbackKind == "claim" && _adeRollbackClaimId is not null)
         {
             var claimResponse = AppServices.IadeWorkspace!.ClaimUpdate(_adeRollbackClaimId, text: _adeRollbackText);
@@ -940,7 +970,18 @@ public sealed partial class WorkbenchPage : Page
         var outDir = Path.Combine(HomePaths.DataHome(), "exports", stamp);
         Directory.CreateDirectory(outDir);
         if (workbench.Export(outDir, "md"))
-            AssembleStatus.Text = "已导出 md：" + Path.Combine(outDir, "result.md");
+        {
+            var resultPath = Path.Combine(outDir, "result.md");
+            AssembleStatus.Text = "已导出 md：" + resultPath;
+            _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "result-md");
+            var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(resultPath))).ToLowerInvariant();
+            _artifacts.Add(new JsonObject
+            {
+                ["id"] = "result-md", ["type"] = "artifact", ["label"] = "result.md",
+                ["digest"] = digest, ["ref"] = resultPath
+            });
+            RefreshFormalModule();
+        }
         else
             AssembleStatus.Text = workbench.Error ?? "导出失败";
     }
