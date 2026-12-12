@@ -282,9 +282,17 @@ public sealed partial class WorkbenchPage : Page
             return;
         }
         var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
+        var goal = new TextBox { Text = AgentGoalBox.Text, PlaceholderText = "给 agent 的目标" };
+        var planButton = new Button { Content = "生成计划" };
+        var reportButton = new Button { Content = "Agent 生成报告" };
+        planButton.Click += (_, _) => { AgentGoalBox.Text = goal.Text; OnAgentPlan(this, new RoutedEventArgs()); };
+        reportButton.Click += (_, _) => { AgentGoalBox.Text = goal.Text; OnAgentReport(this, new RoutedEventArgs()); };
         var panel = new StackPanel { Spacing = 8, Padding = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = "IADE · Agent / 检查器（实时浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = "IADE · Agent / 检查器（可操作浮出）", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         panel.Children.Add(text);
+        panel.Children.Add(goal);
+        panel.Children.Add(planButton);
+        panel.Children.Add(reportButton);
         var window = new Window
         {
             Title = "IADE · 浮出面板",
