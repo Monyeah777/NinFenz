@@ -15,7 +15,7 @@
 ## 验证
 
 ```text
-Windows publish → .nf-logs/workbench-publish：74 文件 / 52.5 MB（框架依赖绿色目录）；启动冒烟未完成
+Windows publish → .nf-logs/workbench-publish2：75 文件 / 52.5 MB（框架依赖绿色目录）；启动 PASS（NF Studio 窗口存活）
 ```
 
 ```text
