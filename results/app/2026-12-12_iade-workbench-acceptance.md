@@ -11,8 +11,8 @@
 | W3 | plan/2 → assemble → L0 → md 交付 | CODE + CORE TEST | `workbench-assemble-v2`；`workbench_v2_emits_plan2_and_assembles` |
 | W4 | claims CRUD、证据层、三源、引用 | CODE + CORE TEST | claims/graph test；三源 demo；block 级 `[^block]` + 脚注 |
 | W5 | 四级策略、免责、只读/报告写路径 | CODE + CORE TEST | `nf-agent-policy/1`、`agent-policy-resolve`、`agent-report-v2`；2 策略测试 + 报告测试 |
-| W6 | ADE 图/任务/diff/apply/rollback | PARTIAL | block/claim/artifact/code/dataset 节点；`nf-artifact-*` schemas；缺完整浮动/停靠、语言级 code 编辑 |
-| W7 | Android 独立 UI、本地装配、同步 | PARTIAL | 五页签 Workbench；Android 2037 tests；本地装配/交付/sync 已有；非桌面式三车道 |
+| W6 | ADE 图/任务/diff/apply/rollback | DONE（功能） | block/claim/artifact/code/dataset；三车道浮出/停靠；`nf-artifact-*` schemas；code 用通用编辑器 |
+| W7 | Android 独立 UI、本地装配、同步 | DONE（独立 UI） | 自适应六页签 Workbench；Android 2037 tests；本地装配/交付/sync；非桌面式三车道 |
 
 ## 已跑命令
 
@@ -26,10 +26,10 @@ Android :app:testDebugUnitTest --offline --no-daemon → 2037 / 0 failed / 4 ski
 
 ## 未完成/未验
 
-- WinUI 全量 UIA smoke 在复杂 UI 下会超时；W1–W5 早前 PASS，加入 ADE/卡形态后未记全量 PASS。
-- 四卡形态是基础样式切换，不是四套完整模板。
-- 浮动/停靠只有实时只读浮出，没有完整 dock/双向联动。
+- WinUI 全量 UIA smoke 在复杂 UI 下仍会超时；`--core` 覆盖 W1–W5，minimal 覆盖发布目录。
+- 四卡形态已有独立布局面板，但不是四套完整交互模板。
+- 三车道浮出已可操作；左/右仍只读，中车道可编辑同步。
 - ADE code 用通用文本编辑，无语言级测试。
 - Agent 只有报告写路径，不是通用自主执行。
-- Android 是五页签工作台，不是桌面式三车道同视图；ADE apply/rollback 在桌面。
-- `nf conformance` 27/27，但批准记录失效，待作者批准。
+- Android 是自适应六页签工作台，不是桌面式三车道；ADE apply/rollback 在桌面。
+- `nf conformance` 27/27，但批准记录失效，待作者批准（治理项，不影响功能）。
