@@ -28,7 +28,7 @@ NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；Agent 报告由 cor
 - W4 三源合并装配；证据开启时按 block 加 `[^block_id]` 内联引用，并在文末生成证据脚注表；claim 仍按 block 聚合，不是逐句 claim 级。
 - W5 agent 只执行只读工具；无模型/CCOS 自主写盘、diff/apply/rollback。
 - W6 四形态已有基础样式切换；Agent/检查器“实时浮出面板”（500ms 刷新）；ADE 支持 block + claim + artifact（导出结果文件）。
-- W7 Android 已有独立 UI/本地装配/交付/sync 与四页签工作台（资料/装配/Agent/ADE）；桌面式三车道、四卡形态、完整 ADE apply/rollback 仍未移植。macOS 按需。
+- W7 Android 已有独立 UI/本地装配/交付/sync 与五页签工作台（资料/装配/Agent/ADE/交付）；桌面式三车道、四卡形态、完整 ADE apply/rollback 仍未移植。macOS 按需。
 - 未做目标机 Windows App Runtime 验证、正式截图矩阵、P2 剩余 UI 点验。
 
 ## 下一步
