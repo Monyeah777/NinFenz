@@ -10,7 +10,7 @@
 - W3：`draft-create → workbench-assemble-v2 → plan/2 → assemble → validate L0 → export md` 已接入；PlanList/ResultBox/导出。
 - W4：`iade-claim-*` CRUD、claims.json、claim 图节点/`derived_from`、证据层开关、三源 demo（PDF+MD+HTML 各 1 标注/claim）。
 - W5：四级权限档 Safe/Balanced/Power/Custom、免责声明、审计档、只读 agent 计划/执行；新增 `agent-report-v2`：按策略装配报告，Safe 不写盘、Balanced 可导出。core 新增 `nf-agent-policy/1` 与 `agent-policy-resolve`，危险档无免责回退 Safe。
-- W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（block + claim + artifact 节点）；对象带/卡片/括号带/层叠块四形态切换（基础样式，非四套完整模板）。
+- W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（block + claim + artifact/code/dataset 节点）；对象带/卡片/括号带/层叠块四形态切换（基础样式，非四套完整模板）。
 
 ## 验证
 
