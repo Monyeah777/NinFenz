@@ -63,6 +63,20 @@ var formalMeta = ById("FormalModuleMeta");
 Log("formalModule=" + (formalMeta?.Current.Name ?? "<none>"));
 if (formalMeta is null || !formalMeta.Current.Name.Contains("mod-brief")) { process.Kill(); return 5; }
 
+Invoke(ByName("装配并校验"), "装配并校验");
+Thread.Sleep(1500);
+var assembleStatus = ById("AssembleStatus")?.Current.Name ?? "<none>";
+var planStatus = ById("PlanStatus")?.Current.Name ?? "<none>";
+Log("assemble=" + assembleStatus);
+Log("plan=" + planStatus);
+if (!assembleStatus.Contains("装配") || !planStatus.Contains("L0")) { process.Kill(); return 6; }
+
+Invoke(ByName("导出 md"), "导出 md");
+Thread.Sleep(1000);
+var exportStatus = ById("AssembleStatus")?.Current.Name ?? "<none>";
+Log("export=" + exportStatus);
+if (!exportStatus.Contains("result.md")) { process.Kill(); return 7; }
+
 foreach (var preset in new[] { "Simple", "ADE", "Studio" })
 {
     Invoke(ByName(preset), preset);

@@ -344,6 +344,70 @@ public sealed partial class WorkbenchPage : Page
         SetStatus(on ? "证据层：开（W4 接入 claim 回指）" : "证据层：关");
     }
 
+    private void OnAssemble(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b["text"]?.GetValue<string>() ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
+        if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = "没有可装配正文"; return; }
+        var title = string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档"
+            ? "Workbench 报告" : DocTitleText.Text;
+        var workbench = AppServices.Workbench!;
+        workbench.Title = title;
+        workbench.SetText(text);
+        if (!workbench.Build())
+        {
+            AssembleStatus.Text = workbench.Error ?? "装配失败";
+            return;
+        }
+        ResultBox.Text = workbench.Markdown;
+        PlanList.Items.Clear();
+        if (workbench.LastPlan?["steps"] is JsonArray steps)
+        {
+            foreach (var step in steps.OfType<JsonObject>())
+            {
+                var id = step["id"]?.GetValue<string>() ?? "?";
+                var stage = step["stage"]?.GetValue<string>() ?? "";
+                var executor = step["executor"]?.GetValue<string>() ?? "";
+                var module = step["module"]?.GetValue<string>() ?? "";
+                PlanList.Items.Add($"{id} · {stage} · {executor}" + (string.IsNullOrEmpty(module) ? "" : $" · {module}"));
+            }
+        }
+        var planSchema = workbench.LastPlan?["schema"]?.GetValue<string>() ?? "?";
+        var metaDigest = workbench.LastMeta?["markdown_digest"]?.GetValue<string>() ?? "";
+        if (workbench.LastPlan is not null && workbench.LastSpec is not null)
+        {
+            var validation = AppServices.Production!.Validate(workbench.Markdown, workbench.LastSpec, workbench.LastPlan, "L0");
+            if (validation.Ok)
+            {
+                PlanStatus.Text = $"plan {planSchema} · {PlanList.Items.Count} 步 · L0 通过 · md {metaDigest[..Math.Min(12, metaDigest.Length)]}";
+            }
+            else
+            {
+                PlanStatus.Text = $"plan {planSchema} · L0 失败：{validation.Error?.Code} {validation.Error?.Message}";
+            }
+        }
+        else
+        {
+            PlanStatus.Text = $"plan {planSchema} · 未返回 spec/plan";
+        }
+        AssembleStatus.Text = $"装配 {workbench.Markdown.Length} 字符；未导出";
+    }
+
+    private void OnExportResult(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
+        var workbench = AppServices.Workbench!;
+        if (string.IsNullOrWhiteSpace(workbench.Markdown)) { AssembleStatus.Text = "先装配"; return; }
+        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var outDir = Path.Combine(HomePaths.DataHome(), "exports", stamp);
+        Directory.CreateDirectory(outDir);
+        if (workbench.Export(outDir, "md"))
+            AssembleStatus.Text = "已导出 md：" + Path.Combine(outDir, "result.md");
+        else
+            AssembleStatus.Text = workbench.Error ?? "导出失败";
+    }
+
     private void OnCommand(object sender, RoutedEventArgs e)
     {
         SetStatus("命令面板在 W1 仅保留入口；W2 接入对象命令。");

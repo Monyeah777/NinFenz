@@ -47,6 +47,15 @@ public sealed class ProductionService
         return _client.Call("quick-assemble", new JsonObject { ["draft"] = draftObject.DeepClone() });
     }
 
+    public CoreResponse Validate(string markdown, JsonObject spec, JsonObject plan, string level = "L0")
+        => _client.Call("validate", new JsonObject
+        {
+            ["markdown"] = markdown,
+            ["spec"] = spec.DeepClone(),
+            ["plan"] = plan.DeepClone(),
+            ["level"] = level
+        });
+
     public CoreResponse Export(string title, string markdown, string outDir, string format = "md")
     {
         if (format is not ("md" or "docx" or "zip" or "json"))

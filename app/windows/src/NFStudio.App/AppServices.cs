@@ -6,6 +6,7 @@ namespace NFStudio.App;
 public static class AppServices
 {
     public static ProductionWorkbench? Workbench { get; private set; }
+    public static ProductionService? Production { get; private set; }
     public static ProjectEditor? ProjectEditor { get; private set; }
     public static PackInstaller? PackInstaller { get; private set; }
     public static IadeReceiptService? Iade { get; private set; }
@@ -32,7 +33,8 @@ public static class AppServices
         try
         {
             var client = CoreClient.CoreClient.Load(path);
-            Workbench = new ProductionWorkbench(new ProductionService(client));
+            Production = new ProductionService(client);
+            Workbench = new ProductionWorkbench(Production);
             ProjectEditor = new ProjectEditor(client);
             PackInstaller = new PackInstaller(client);
             var home = HomePaths.DataHome();

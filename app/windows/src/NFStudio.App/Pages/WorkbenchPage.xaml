@@ -177,6 +177,12 @@
                             <TextBlock Text="标注" Style="{StaticResource WbLaneHeader}" />
                             <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
                             <TextBox x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
+                                <Button Content="导出 md" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
+                                <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <TextBox x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" PlaceholderText="装配后的 Markdown 会显示在这里" />
                             <TextBlock x:Name="CenterStatusBottom" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                         </StackPanel>
                     </ScrollViewer>
@@ -208,9 +214,8 @@
                     <ScrollViewer Grid.Row="2" Padding="12,0">
                         <StackPanel Spacing="12">
                             <TextBlock Text="计划 / 运行" Style="{StaticResource WbLaneHeader}" />
-                            <Border Background="{ThemeResource WbSurface}" CornerRadius="8" Padding="12" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1">
-                                <TextBlock Text="尚无计划。W3 会在这里显示 plan/2 的步骤、模块、槽位和门结果。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
-                            </Border>
+                            <ListView x:Name="PlanList" Height="220" />
+                            <TextBlock x:Name="PlanStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                             <TextBlock Text="证据" Style="{StaticResource WbLaneHeader}" />
                             <ToggleSwitch x:Name="EvidenceToggle" Header="显示证据层" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceToggled" />
                             <TextBlock Text="默认关闭；W4 接入 claim 回指。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
