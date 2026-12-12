@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 
@@ -19,6 +20,13 @@ public sealed partial class WorkbenchPage : Page
     private AgentPolicy _policy = new();
     private JsonObject? _agentPlan;
     private bool _policyReady;
+    private readonly List<AdeNode> _adeNodes = new();
+    private JsonObject? _adeTask;
+    private string? _adeGraphDigest;
+    private string? _adeRollbackText;
+    private string? _adeRollbackBlock;
+
+    private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
 
     private const string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"简报体\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
 
@@ -362,6 +370,7 @@ public sealed partial class WorkbenchPage : Page
             var annotationCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "annotation") ?? 0;
             var claimCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "claim") ?? 0;
             FormalModuleMeta.Text = $"formal · mod-brief · {nodeCount} 节点 · {annotationCount} 标注 · {claimCount} claim";
+            FillAdeNodes(response);
         }
         catch (Exception ex)
         {
@@ -595,6 +604,112 @@ public sealed partial class WorkbenchPage : Page
         if (events is not null)
             foreach (var ev in events.OfType<JsonObject>())
                 AgentPlanList.Items.Add((ev["step_id"]?.GetValue<string>() ?? "?") + " · " + (ev["status"]?.GetValue<string>() ?? "?") + " · " + (ev["tool"]?.GetValue<string>() ?? "?"));
+    }
+
+    private void FillAdeNodes(NFStudio.CoreClient.CoreResponse response)
+    {
+        _adeNodes.Clear();
+        AdeGraphList.Items.Clear();
+        _adeGraphDigest = response.Result?["graph"]?["digest"]?.GetValue<string>();
+        if (response.Result?["graph"]?["nodes"] is not JsonArray nodes) return;
+        foreach (var node in nodes.OfType<JsonObject>())
+        {
+            var id = node["id"]?.GetValue<string>() ?? "";
+            var type = node["type"]?.GetValue<string>() ?? "?";
+            var label = node["label"]?.GetValue<string>() ?? "";
+            var @ref = node["ref"]?.GetValue<string>() ?? "";
+            var digest = node["digest"]?.GetValue<string>() ?? "";
+            if (id.Length == 0) continue;
+            _adeNodes.Add(new AdeNode(id, type, label, @ref, digest));
+            AdeGraphList.Items.Add(type + " · " + label);
+        }
+        var firstBlock = _adeNodes.FindIndex(n => n.Type == "block");
+        if (firstBlock >= 0) AdeGraphList.SelectedIndex = firstBlock;
+    }
+
+    private void OnAdeNodeSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) return;
+        var node = _adeNodes[AdeGraphList.SelectedIndex];
+        AdeStatus.Text = node.Type + " · " + node.Ref + " · " + node.Digest[..Math.Min(12, node.Digest.Length)];
+    }
+
+    private void OnAdeTask(object sender, RoutedEventArgs e)
+    {
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        var node = _adeNodes[AdeGraphList.SelectedIndex];
+        var taskId = "at_" + DateTime.UtcNow.Ticks.ToString("x")[..16];
+        var task = new JsonObject
+        {
+            ["schema"] = "nf-artifact-task/1",
+            ["id"] = taskId,
+            ["graph_id"] = "ag_workbench",
+            ["revision"] = 0,
+            ["goal"] = "编辑所选对象",
+            ["mode"] = "co_pilot",
+            ["granularity"] = "block",
+            ["selection"] = new JsonArray { new JsonObject { ["node_id"] = node.NodeId, ["type"] = node.Type } },
+            ["annotations"] = new JsonArray(),
+            ["constraints"] = new JsonArray(),
+            ["plan"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "s01", ["op"] = "patch", ["node_ids"] = new JsonArray { node.NodeId },
+                    ["effect"] = "write", ["risk"] = "R1", ["reversible"] = true, ["expected"] = "块正文被替换"
+                }
+            },
+            ["expected"] = "块正文被替换",
+            ["status"] = "planned"
+        };
+        _adeTask = task;
+        AdeStatus.Text = "ADE 任务 " + taskId + " · " + node.Type + " · 待应用";
+    }
+
+    private void OnAdeApply(object sender, RoutedEventArgs e)
+    {
+        if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        var node = _adeNodes[AdeGraphList.SelectedIndex];
+        if (node.Type != "block") { AdeStatus.Text = "当前 W6 只对 block 应用 patch"; return; }
+        var doc = SelectedDocId;
+        if (doc is null) { AdeStatus.Text = "先选文档"; return; }
+        var beforeText = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == node.Ref)?["text"]?.GetValue<string>();
+        if (beforeText is null) { AdeStatus.Text = "找不到块正文"; return; }
+        var afterText = BlockText.Text;
+        var patch = new JsonObject
+        {
+            ["schema"] = "nf-artifact-patch/1",
+            ["id"] = "pt_" + DateTime.UtcNow.Ticks.ToString("x")[..16],
+            ["task_id"] = _adeTask["id"]!.GetValue<string>(),
+            ["base_revision"] = 0,
+            ["base_graph_digest"] = _adeGraphDigest ?? new string('0', 64),
+            ["ops"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["op"] = "replace-block", ["node_id"] = node.NodeId, ["text"] = afterText,
+                    ["before_digest"] = node.Digest
+                }
+            }
+        };
+        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(patch.ToJsonString()))).ToLowerInvariant();
+        patch["digest"] = digest;
+        var response = AppServices.IadeWorkspace!.UpdateBlock(doc, node.Ref, afterText);
+        if (!response.Ok) { AdeStatus.Text = "apply 失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
+        _adeRollbackText = beforeText;
+        _adeRollbackBlock = node.Ref;
+        AdeStatus.Text = "patch 已应用：" + node.Ref + " · 可回滚";
+        OnDocSelected(this, null!);
+    }
+
+    private void OnAdeRollback(object sender, RoutedEventArgs e)
+    {
+        var doc = SelectedDocId;
+        if (doc is null || _adeRollbackBlock is null || _adeRollbackText is null) { AdeStatus.Text = "没有可回滚的 patch"; return; }
+        var response = AppServices.IadeWorkspace!.UpdateBlock(doc, _adeRollbackBlock, _adeRollbackText);
+        AdeStatus.Text = response.Ok ? "已回滚 " + _adeRollbackBlock : "回滚失败：" + response.Error?.Code;
+        if (response.Ok) { _adeRollbackBlock = null; _adeRollbackText = null; OnDocSelected(this, null!); }
     }
 
     private void OnAssemble(object sender, RoutedEventArgs e)

@@ -103,6 +103,22 @@ var agentExec = ById("AgentStatus")?.Current.Name ?? "<none>";
 Log("agentExec=" + agentExec);
 if (!agentExec.Contains("执行")) { process.Kill(); return 14; }
 
+Invoke(ByName("生成 ADE 任务"), "生成 ADE 任务");
+Thread.Sleep(600);
+var adeTask = ById("AdeStatus")?.Current.Name ?? "<none>";
+Log("adeTask=" + adeTask);
+if (!adeTask.Contains("待应用")) { process.Kill(); return 15; }
+Invoke(ByName("应用 patch"), "应用 patch");
+Thread.Sleep(800);
+var adeApply = ById("AdeStatus")?.Current.Name ?? "<none>";
+Log("adeApply=" + adeApply);
+if (!adeApply.Contains("已应用")) { process.Kill(); return 16; }
+Invoke(ByName("回滚"), "回滚");
+Thread.Sleep(800);
+var adeRollback = ById("AdeStatus")?.Current.Name ?? "<none>";
+Log("adeRollback=" + adeRollback);
+if (!adeRollback.Contains("已回滚")) { process.Kill(); return 17; }
+
 Invoke(ByName("装配并校验"), "装配并校验");
 Thread.Sleep(1500);
 var assembleStatus = ById("AssembleStatus")?.Current.Name ?? "<none>";

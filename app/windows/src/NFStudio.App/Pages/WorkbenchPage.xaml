@@ -233,8 +233,16 @@
                     <ScrollViewer Grid.Row="2" Padding="12,0">
                         <StackPanel Spacing="12">
                             <TextBlock Text="计划 / 运行" Style="{StaticResource WbLaneHeader}" />
-                            <ListView x:Name="PlanList" Height="220" />
+                            <ListView x:Name="PlanList" Height="160" />
                             <TextBlock x:Name="PlanStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                            <TextBlock Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
+                            <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Content="生成 ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
+                                <Button Content="应用 patch" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
+                                <Button Content="回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
+                            </StackPanel>
+                            <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                             <TextBlock Text="证据" Style="{StaticResource WbLaneHeader}" />
                             <ToggleSwitch x:Name="EvidenceToggle" Header="显示证据层" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceToggled" />
                             <TextBlock Text="默认关闭；W4 接入 claim 回指。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
