@@ -56,7 +56,38 @@ nf approve --verify   → 全部批准记录有效
 - 存储后端决策包：`D:/NF-Plan/IADE-STORAGE-DECISION-2026-12-12.md`（建议 0.4.0-preview.2 继续 JSON，
   给了四条量化触发条件；等作者拍板）。
 
-## 五、边界
+## 五、本轮追加（作者 2026-12-12 决策后）
+
+### 存储后端：选 A
+
+作者选 **A（继续 JSON workspace）**；四条量化阈值沿用决策包：文档 > 2,000 或块 > 100,000、
+搜索 p95 > 300 ms、出现多写者、需要增量同步游标。决策包：`D:/NF-Plan/IADE-STORAGE-DECISION-2026-12-12.md`。
+
+### 原生 Windows 发布：绿色目录已跑通
+
+- `app/windows/publish.ps1`：用 VS 的 MSBuild `-t:Publish` 出**框架依赖**绿色目录。
+  `dotnet publish` 会撞 MrtCore PRI 任务（dotnet SDK 无 AppxPackage 任务，MSB4062）。
+- 两个坑都写进脚本：publish 不带 `.xbf`（缺了启动即崩，`0xC000027B` / `Microsoft.UI.Xaml.dll`），
+  且不跑 `AfterBuild` 的 `CopyCoreNative`；脚本补 `*.xbf`（含 `Pages/`）与 `nf_app_core.dll`。
+- 自包含形态（`-SelfContained`）保留开关但默认关：自包含 + 未打包目前同样启动即崩，待另做部署工程。
+- 实测：74 文件 / 52.4 MB，启动后主窗口存活；`release_artifacts.py --dir` 出目录摘要，
+  `release_gate.py --allow-unsigned` → `ok=true`。
+- 边界：框架依赖形态要求目标机已装 Windows App Runtime 1.7。
+
+### 提交：8 个 commit，未推送
+
+`fix(conformance)` · `chore(audit)` · `feat(iade-core)` · `feat(iade-native)` ·
+`docs(results)` · `test(iade)` · `feat(release)` · `docs(modeling)`。
+Compose/LIVE-1 的 17+ 项仍留在工作区未提交，等作者裁决。
+重封缄：`conformance` 27/27，`root=a0b501a5…`，批准记录已重绑。
+
+### UI 三项：仍未点验
+
+按作者指示在桌面空闲时重跑驱动：`forceForeground=False`、Alt+Tab 注入后前台仍是别的进程，
+选择器点不到。**但状态栏修正被实跑证实**——修复结果现在显示「修复：重建 0 个块缓存…」，
+旧版会被 `Refresh()` 的统计行覆盖。三项判据仍 OPEN。
+
+## 六、边界
 
 - 未 commit、未 push；Compose/LIVE-1 那 17+ 项原样挂着。
 - 三项 UI 点验仍 OPEN（本会话拿不到交互桌面输入所有权，见 `2026-12-12_iade-p2-check.md`）。
