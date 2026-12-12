@@ -2,16 +2,82 @@
     x:Class="NFStudio.App.Pages.IadePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Spacing="12" Padding="24">
-        <TextBlock Text="IADE" Style="{StaticResource TitleTextBlockStyle}" />
-        <TextBox x:Name="SubjectBox" Header="subject_digest (64 hex)" PlaceholderText="sha256" />
-        <TextBox x:Name="OperationBox" Header="operation" Text="iade.document.export" />
-        <TextBox x:Name="ActorBox" Header="actor" Text="local" />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="Create receipt" Click="OnCreate" AutomationProperties.Name="Create IADE receipt" />
-            <Button Content="Verify receipt…" Click="OnVerify" />
+    <ScrollViewer>
+        <StackPanel Spacing="12" Padding="24">
+            <TextBlock Text="IADE" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock Text="本地资料工作台：导入 → 块 → 标注 → 搜索；数据面在共享 Rust core。" Foreground="Gray" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="导入文件…" Click="OnImport" AutomationProperties.Name="Import IADE file" />
+                <Button Content="导入文件夹…" Click="OnImportFolder" />
+                <CheckBox x:Name="RecursiveFolder" Content="递归子目录" />
+                <Button Content="载入示例" Click="OnSample" />
+                <Button Content="刷新" Click="OnRefresh" />
+                <Button Content="修复工作区" Click="OnRepair" />
+                <Button Content="备份…" Click="OnBackup" />
+                <Button Content="恢复…" Click="OnRestoreBackup" />
+                <Button Content="导出同步…" Click="OnExportSync" />
+                <Button Content="导入同步…" Click="OnImportSync" />
+                <Button Content="导出标注…" Click="OnExportAnnotations" />
+                <Button Content="导出资产…" Click="OnCreateAsset" />
+                <Button Content="校验资产…" Click="OnVerifyAsset" />
+                <Button Content="导出资产目录…" Click="OnExportCatalog" />
+                <Button Content="校验资产目录…" Click="OnVerifyCatalog" />
+                <Button Content="导出 CCOS 任务…" Click="OnCreateCcosTask" />
+                <Button Content="导入 CCOS 结果…" Click="OnImportCcosResult" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Spacing="8">
+                    <TextBlock Text="文档" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ListView x:Name="DocList" Height="240" SelectionChanged="OnDocSelected" />
+                    <Button Content="删除文档" Click="OnDeleteDocument" />
+                    <TextBlock Text="语义块" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ListView x:Name="BlockList" Height="320" SelectionChanged="OnBlockSelected" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="8">
+                    <TextBlock x:Name="DocTitleText" Text="未选择文档" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBox x:Name="BlockText" Header="块正文" AcceptsReturn="True" Height="160" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="保存块" Click="OnSaveBlock" />
+                        <TextBlock x:Name="BlockMetaText" Foreground="Gray" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBox x:Name="AnnotationBox" Header="标注/待核" PlaceholderText="证据、约束、待核" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="添加标注" Click="OnAnnotate" AutomationProperties.Name="Add IADE annotation" />
+                        <Button Content="删除选中标注" Click="OnDeleteAnnotation" />
+                        <Button Content="更新选中标注" Click="OnUpdateAnnotation" />
+                        <Button Content="接受候选" Click="OnAcceptAnnotation" />
+                        <Button Content="拒绝候选" Click="OnRejectAnnotation" />
+                    </StackPanel>
+                    <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
+                    <TextBlock Text="搜索" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="SearchBox" Width="320" PlaceholderText="搜索块" />
+                        <Button Content="搜索" Click="OnSearch" />
+                        <Button Content="下一页" Click="OnNextSearchPage" />
+                    </StackPanel>
+                    <ListView x:Name="HitsList" Height="160" SelectionChanged="OnHitSelected" />
+                </StackPanel>
+            </Grid>
+
+            <Expander Header="回执（本机签名）">
+                <StackPanel Spacing="8" Padding="8">
+                    <TextBox x:Name="SubjectBox" Header="subject_digest (64 hex)" PlaceholderText="sha256" />
+                    <TextBox x:Name="OperationBox" Header="operation" Text="iade.document.export" />
+                    <TextBox x:Name="ActorBox" Header="actor" Text="local" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Create receipt" Click="OnCreate" AutomationProperties.Name="Create IADE receipt" />
+                        <Button Content="Verify receipt…" Click="OnVerify" />
+                    </StackPanel>
+                    <TextBlock x:Name="ReceiptStatusText" TextWrapping="Wrap" />
+                    <TextBlock Text="本机 Ed25519 签名；不是第三方身份。" Foreground="Gray" />
+                </StackPanel>
+            </Expander>
         </StackPanel>
-        <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="本机 Ed25519 签名；不是第三方身份。" Foreground="Gray" />
-    </StackPanel>
+    </ScrollViewer>
 </Page>

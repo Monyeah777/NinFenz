@@ -9,6 +9,7 @@ public static class AppServices
     public static ProjectEditor? ProjectEditor { get; private set; }
     public static PackInstaller? PackInstaller { get; private set; }
     public static IadeReceiptService? Iade { get; private set; }
+    public static IadeWorkspaceService? IadeWorkspace { get; private set; }
     public static CcosService? Ccos { get; private set; }
     public static AgentService? Agent { get; private set; }
     public static IncrementalService? Incremental { get; private set; }
@@ -34,7 +35,9 @@ public static class AppServices
             Workbench = new ProductionWorkbench(new ProductionService(client));
             ProjectEditor = new ProjectEditor(client);
             PackInstaller = new PackInstaller(client);
-            Iade = new IadeReceiptService(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            var home = HomePaths.DataHome();
+            Iade = new IadeReceiptService(home);
+            IadeWorkspace = new IadeWorkspaceService(client, home);
             Ccos = new CcosService(client);
             Agent = new AgentService(client);
             Incremental = new IncrementalService(client);

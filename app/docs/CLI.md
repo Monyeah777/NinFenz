@@ -89,6 +89,34 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `ccos-build-task` | `project`, `task_id`（调用方生成，确定性）, `created_at`（显式）, `budget`, `variables?` | `ccos-task/1` | 项目未 validated → NF-CCOS-001 (1)；含密钥形状 → NF-CCOS-003 (3) |
 | `ccos-import-result` | `task`, `result` | `{status, review:{state}, issues}` | digest 不符 → NF-CCOS-002 (1)；缺人审 → NF-CCOS-004 (warn) |
 | `project-validate` | `project` | `nf-validate-report/1` | 引用失配/状态非法 → 1 |
+| `iade-import-text` | `home`, `name`, `text`, `id?`, `created_at?` | `{document, blocks, source}` | 空正文/重复 id → NF-IADE-001/006 |
+| `iade-import-file` | `home`, `path`, `name?`, `created_at?` | 同 `iade-import-text`；支持 md/txt/json/yaml/csv/html/docx/epub/pdf（PDF 基础文本抽取，无 OCR） | 不支持格式/PDF 无文本 → NF-IADE-004 (3) |
+| `iade-import-folder` | `home`, `dir`, `recursive?`, `created_at?` | `{imported, skipped, errors}`（默认仅顶层，递归需显式） | 目录不存在 → NF-IADE-005 (2) |
+| `iade-list` | `home` | `{sources, documents, annotations}` | 工作区损坏 → NF-IADE-002 (3) |
+| `iade-open` | `home`, `document_id` | `{document, source, blocks, annotations}` | 文档不存在 → NF-IADE-003 (3) |
+| `iade-annotate` | `home`, `document_id`, `block_id`, `text`, `kind?`, `id?`, `created_at?` | `{annotation}` | 文档/块不存在 → NF-IADE-003 (3) |
+| `iade-annotations` | `home`, `document_id` | `{annotations}` | 文档不存在 → NF-IADE-003 (3) |
+| `iade-update-annotation` | `home`, `id`, `text?`/`kind?` | `{annotation}` | 标注不存在/字段非法 → NF-IADE-003/001 |
+| `iade-delete-annotation` | `home`, `id` | `{deleted}` | 标注不存在 → NF-IADE-003 (3) |
+| `iade-update-block` | `home`, `document_id`, `block_id`, `text`, `created_at?` | `{document_id, blocks}` | 块不存在 → NF-IADE-003 (3) |
+| `iade-delete-document` | `home`, `document_id`, `created_at?` | `{deleted, annotations}` | 文档不存在 → NF-IADE-003 (3)；同时清 blocks/标注/未引用对象 |
+| `iade-repair` | `home`, `created_at?` | `{documents, rebuilt_blocks, missing_objects, orphan_annotations}` | 只重建块缓存/报告缺失；不删除标注 |
+| `iade-stats` | `home`, `created_at?` | `{documents, blocks, annotations, candidates, accepted, rejected, assets, receipts}` | 只读统计 |
+| `iade-search` | `home`, `query`, `limit?`(≤1000), `offset?` | `{query, hits, total, limit, offset}` | 工作区损坏 → NF-IADE-002 (3) |
+| `iade-backup` | `home`, `out_path`, `created_at?` | `{archive, tree, files, bytes}`（manifest=nf-backup/1） | IO/工作区缺失 → NF-IADE-005 (2) |
+| `iade-restore` | `home`, `archive`, `confirm` | `{restored, tree, files}` | 非 confirm/摘要不符/路径非法 → NF-IADE-001/002 |
+| `iade-sync-export` | `home`, `out_path`, `created_at?` | `{path, documents, bytes, digest}`（nf-iade-sync/1） | IO/工作区 → NF-IADE-005/002 |
+| `iade-sync-import` | `home`, `path`, `conflict?`(skip/overwrite), `created_at?` | `{imported, skipped, overwritten, conflicts}` | schema/包非法 → NF-IADE-002；默认不同正文不覆盖 |
+| `iade-receipt-create` | `home`, `subject_digest`(64 hex), `operation`, `actor`, `created_at?` | `{receipt, path}`（nf-iade-receipt/1，本机 Ed25519） | 字段非法 → NF-IADE-001 |
+| `iade-receipt-verify` | `home`, `receipt` | `{verified, id}` | 摘要/签名不匹配 → NF-IADE-007 (3) |
+| `iade-export-annotations` | `home`, `out_path`, `document_id?` | `{path, annotations, bytes}`（CSV，含 review_status） | 无标注 → NF-IADE-003 (3) |
+| `iade-asset-create` | `home`, `document_id`, `out_dir`, `block_ids?`, `kind?`, `created_at?` | `{manifest, path}`（nf-iade-asset/1，本机 Ed25519） | 文档/块非法 → NF-IADE-001/003 |
+| `iade-asset-verify` | `home`, `manifest_path` | `{verified, id}` | 文件/签名不符 → NF-IADE-008 (3) |
+| `iade-ccos-task` | `home`, `document_id`, `out_dir`, `block_ids?`, `created_at?` | `{task, path, cache}`（nf-iade-ccos-task/1） | 文档/块非法 → NF-IADE-003/001 |
+| `iade-ccos-import-result` | `home`, `path`（nf-iade-ccos-result/1） | `{imported, candidates, conflicts}` | schema/摘要/human_review 非法 → NF-IADE-002/001 |
+| `iade-review-annotation` | `home`, `id`, `decision`(accept/reject), `created_at?` | `{annotation}`（带 review_status） | 标注不存在/decision 非法 → NF-IADE-003/001 |
+| `iade-catalog-export` | `home`, `out_path`, `created_at?` | `{path, assets, skipped, bytes}`（nf-iade-catalog/1；逐个校验签名） | IO → NF-IADE-005/002 |
+| `iade-catalog-verify` | `home`, `catalog_path` | `{verified, assets}` | schema/签名/指纹不符 → NF-IADE-009 (3) |
 | `sdir-import` | `markdown` / `doc` / `docx_path` / `epub_path`, `source:{name,mime,bytes_sha?}?`, `created_at`, `title?`, `lang?` | `nf-sdir/1` | 源/摘要不符 → 1；不支持格式 → 3 |
 | `layout-import` | `source:{name,mime,bytes_sha,size}`, `created_at`, `pages:[{number,width,height,words}]`, `lang?` | `nf-sdir/1`（page/bbox/fidelity） | 无词/摘要非法 → 1/3 |
 | `sdir-repair` | `sdir` | `nf-sdir-repair/1` | 修复后仍非法 → 1（NF-SDIR-005） |

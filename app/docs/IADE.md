@@ -1,6 +1,8 @@
 # IADE 本地工作台（使用说明）
 
-IADE 是 NF Studio 的本地资料工作台：导入资料、切块、标注、搜索、导出，并经 CCOS task/result 与 Android 同步。默认不联网、不上传、不自动发布。
+> 0.4.0-preview.2 原生数据面 v0（Rust core + WinUI/SwiftUI）：当前支持 md/txt/json/yaml/csv/html/docx/epub/pdf 的单个/文件夹顶层导入、块、标注、搜索（分页）、备份/恢复、基础跨机同步、标注 CSV、签名资产导出/校验、目录导出/验签、文档删除、工作区修复/统计、CCOS 交接任务与结果候选导入、候选接受/拒绝；PDF 仅基础文本抽取，扫描件需 OCR。Compose reference 不作为发布面。
+
+IADE 是 NF Studio 的本地资料工作台：导入资料、切块、标注、搜索（分页）、导出，并经 CCOS task/result 与 Android 同步。默认不联网、不上传、不自动发布。
 
 ## 支持格式
 
@@ -33,7 +35,8 @@ IADE 是 NF Studio 的本地资料工作台：导入资料、切块、标注、�
 
 ## 同步与备份
 
-- 同步包只含文档 + 标注，不含原始文件；手动分享/导入，不是后台自动同步。
+- 同步包只含文档 + 标注 + 墓碑，不含原始文件；手动分享/导入，不是后台自动同步。
+- 墓碑按 `document`/`annotation` id 传播；导入后对应对象不复活。
 - 同步包限制：20MB、200 篇、1000 标注/篇；id 必须 64 位十六进制，拒绝路径穿越。
 - 备份 zip 含 SQLite + CAS 文本对象 + manifest，**不含私钥**；目前只有导出，没有恢复 UI。
 

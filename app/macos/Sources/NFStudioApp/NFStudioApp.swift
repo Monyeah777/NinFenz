@@ -16,6 +16,11 @@ struct NFStudioApp: App {
     }
 }
 
+struct IadeDocRow: Identifiable { let id: String; let name: String }
+struct IadeBlockRow: Identifiable { let id: String; let kind: String; let text: String }
+struct IadeAnnotationRow: Identifiable { let id: String; let text: String; let reviewStatus: String }
+struct IadeHitRow: Identifiable { let id: String; let documentId: String; let blockId: String; let text: String }
+
 final class StudioModel: ObservableObject {
     @Published var route = "Import"
     @Published var mode = "Expert"
@@ -42,6 +47,19 @@ final class StudioModel: ObservableObject {
     @Published var iadeOperation = "iade.document.export"
     @Published var iadeActor = "local"
     @Published var iadeMessage = ""
+    @Published var iadeDocs: [IadeDocRow] = []
+    @Published var iadeBlocks: [IadeBlockRow] = []
+    @Published var iadeAnnotations: [IadeAnnotationRow] = []
+    @Published var iadeDocId = ""
+    @Published var iadeBlockId = ""
+    @Published var iadeBlockText = ""
+    @Published var iadeAnnotationText = ""
+    @Published var iadeEditingAnnotationId = ""
+    @Published var iadeSearchQuery = ""
+    @Published var iadeHits: [IadeHitRow] = []
+    private var iadeSearchOffset = 0
+    private var iadeSearchTotal = 0
+    private var iadeLastSearch = ""
     @Published var ccosProject = ""
     @Published var ccosTask = "ccos-local-1"
     @Published var ccosCreated = "2026-12-09T00:00:00Z"
@@ -101,6 +119,7 @@ final class StudioModel: ObservableObject {
     @Published var themeMode = "System"
     @Published var exportHistory: [ExportRecord] = []
 
+    private(set) var iadeWorkspace: IadeWorkspaceService?
     private(set) var workbench: ProductionWorkbench?
     private(set) var projectEditor: ProjectEditor?
     private(set) var productionService: ProductionService?
@@ -112,7 +131,7 @@ final class StudioModel: ObservableObject {
     private let projectStore = ProjectStore()
     private let packStore = PackStore()
     private let recipeStore = RecipeStore()
-    private let iadeHome = FileManager.default.homeDirectoryForCurrentUser
+    private let iadeHome = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("NFStudio")
 
     init() {
         let env = ProcessInfo.processInfo.environment["NF_CORE_DLL"]
@@ -122,6 +141,7 @@ final class StudioModel: ObservableObject {
             .first { FileManager.default.fileExists(atPath: $0) } ?? "nf_app_core.dylib"
         do {
             let client = try CoreClient(libraryPath: path)
+            self.iadeWorkspace = IadeWorkspaceService(core: client, home: iadeHome.path)
             let service = ProductionService(client: client)
             let workbench = ProductionWorkbench(service: service)
             self.workbench = workbench
@@ -162,14 +182,468 @@ final class StudioModel: ObservableObject {
                packs.filter { $0.title.localizedCaseInsensitiveContains(q) || $0.id.localizedCaseInsensitiveContains(q) }.map { "pack · " + $0.title + " · " + $0.id }
     }
 
-    func createIade() {
+    private func iadeFail(_ response: CoreResponse) -> String {
+        if let error = response.error { return error.code + ": " + error.message }
+        return "IADE core 返回失败"
+    }
+
+    func repairIade() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
         do {
-            let receipt = try IadeReceiptService(home: iadeHome).create(
+            let response = try service.repair()
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            let result = response.result as? [String: Any]
+            let rebuilt = result?["rebuilt_blocks"] as? Int ?? 0
+            let missing = (result?["missing_objects"] as? [String])?.count ?? 0
+            let orphans = (result?["orphan_annotations"] as? [String])?.count ?? 0
+            iadeMessage = "修复：重建 \(rebuilt) 块，缺失对象 \(missing)，孤儿标注 \(orphans)"
+            refreshIade()
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func refreshIade() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        do {
+            let response = try service.list()
+            guard response.ok, let result = response.result as? [String: Any] else {
+                iadeMessage = iadeFail(response); return
+            }
+            iadeDocs = (result["documents"] as? [[String: Any]] ?? []).compactMap { row in
+                guard let id = row["id"] as? String, let name = row["name"] as? String else { return nil }
+                return IadeDocRow(id: id, name: name)
+            }
+            if let stats = try? service.stats(), stats.ok, let counts = stats.result as? [String: Any] {
+                let docs = counts["documents"] as? Int ?? iadeDocs.count
+                let blocks = counts["blocks"] as? Int ?? 0
+                let annotations = counts["annotations"] as? Int ?? 0
+                let candidates = counts["candidates"] as? Int ?? 0
+                iadeMessage = "文档 \(docs) · 块 \(blocks) · 标注 \(annotations)（候选 \(candidates)）"
+            } else {
+                iadeMessage = "文档 \(iadeDocs.count) 篇"
+            }
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func openIade(_ id: String) {
+        guard let service = iadeWorkspace else { return }
+        do {
+            let response = try service.open(documentId: id)
+            guard response.ok, let result = response.result as? [String: Any] else {
+                iadeMessage = iadeFail(response); return
+            }
+            iadeDocId = id
+            iadeBlocks = (result["blocks"] as? [[String: Any]] ?? []).compactMap { row in
+                guard let blockId = row["id"] as? String, let kind = row["kind"] as? String, let text = row["text"] as? String else { return nil }
+                return IadeBlockRow(id: blockId, kind: kind, text: text)
+            }
+            iadeAnnotations = (result["annotations"] as? [[String: Any]] ?? []).compactMap { row in
+                guard let annotationId = row["id"] as? String, let text = row["text"] as? String else { return nil }
+                let status = row["review_status"] as? String ?? "candidate"
+                return IadeAnnotationRow(id: annotationId, text: text, reviewStatus: status)
+            }
+            iadeBlockId = iadeBlocks.first?.id ?? ""
+            iadeBlockText = iadeBlocks.first?.text ?? ""
+            iadeMessage = "已打开：\(iadeBlocks.count) 块 / \(iadeAnnotations.count) 标注"
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func importIadeSample() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        do {
+            let text = "# IADE 示例
+
+Q3 revenue was 100, growth 10%.
+
+Q1 and Q2 are out of scope."
+            let response = try service.importText(name: "iade-sample.md", text: text)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            refreshIade()
+            if let doc = (response.result as? [String: Any])?["document"] as? [String: Any], let id = doc["id"] as? String {
+                openIade(id)
+            }
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func importIadeFolder() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let response = try service.importFolder(dir: url.path, recursive: true)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            let result = response.result as? [String: Any]
+            let imported = result?["imported"] as? Int ?? 0
+            let skipped = result?["skipped"] as? Int ?? 0
+            let errors = (result?["errors"] as? [[String: Any]])?.count ?? 0
+            iadeMessage = "导入文件夹：新增 \(imported)，跳过 \(skipped)，失败 \(errors)"
+            refreshIade()
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func importIadeFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = []
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        do {
+            let response = try service.importFile(path: url.path)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            refreshIade()
+            if let doc = (response.result as? [String: Any])?["document"] as? [String: Any], let id = doc["id"] as? String {
+                openIade(id)
+            }
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func saveIadeBlock() {
+        guard let service = iadeWorkspace, !iadeDocId.isEmpty, !iadeBlockId.isEmpty else { return }
+        do {
+            let response = try service.updateBlock(documentId: iadeDocId, blockId: iadeBlockId, text: iadeBlockText)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            openIade(iadeDocId)
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func deleteIadeDocument() {
+        guard let service = iadeWorkspace, !iadeDocId.isEmpty else { return }
+        let alert = NSAlert()
+        alert.messageText = "删除文档？"
+        alert.informativeText = "文档、块、标注和相关审阅状态会被删除。"
+        alert.addButton(withTitle: "删除")
+        alert.addButton(withTitle: "取消")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            let response = try service.deleteDocument(documentId: iadeDocId)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            iadeDocs.removeAll { $0.id == iadeDocId }
+            iadeBlocks = []
+            iadeAnnotations = []
+            iadeDocId = ""
+            iadeMessage = "文档已删除"
+            refreshIade()
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func reviewIadeAnnotation(_ decision: String) {
+        guard let service = iadeWorkspace, !iadeEditingAnnotationId.isEmpty else { return }
+        do {
+            let response = try service.reviewAnnotation(id: iadeEditingAnnotationId, decision: decision)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            iadeMessage = decision == "accept" ? "候选已接受" : "候选已拒绝"
+            if !iadeDocId.isEmpty { openIade(iadeDocId) }
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func updateIadeAnnotation() {
+        guard let service = iadeWorkspace, !iadeEditingAnnotationId.isEmpty else { return }
+        let text = iadeAnnotationText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        do {
+            let response = try service.updateAnnotation(id: iadeEditingAnnotationId, text: text)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            iadeEditingAnnotationId = ""
+            iadeAnnotationText = ""
+            if !iadeDocId.isEmpty { openIade(iadeDocId) }
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func addIadeAnnotation() {
+        guard let service = iadeWorkspace, !iadeDocId.isEmpty, !iadeBlockId.isEmpty else { return }
+        let text = iadeAnnotationText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        do {
+            let response = try service.annotate(documentId: iadeDocId, blockId: iadeBlockId, text: text)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            iadeAnnotationText = ""
+            iadeEditingAnnotationId = ""
+            openIade(iadeDocId)
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func openIadeHit(_ documentId: String, _ blockId: String) {
+        openIade(documentId)
+        if let block = iadeBlocks.first(where: { $0.id == blockId }) {
+            iadeBlockId = block.id
+            iadeBlockText = block.text
+        }
+    }
+
+    func searchIade() {
+        let q = iadeSearchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return }
+        iadeLastSearch = q
+        iadeSearchOffset = 0
+        loadIadeSearchPage()
+    }
+
+    func nextIadeSearchPage() {
+        guard !iadeLastSearch.isEmpty, iadeSearchOffset + 50 < iadeSearchTotal else { return }
+        iadeSearchOffset += 50
+        loadIadeSearchPage()
+    }
+
+    private func loadIadeSearchPage() {
+        guard let service = iadeWorkspace else { return }
+        do {
+            let response = try service.search(query: iadeLastSearch, limit: 50, offset: iadeSearchOffset)
+            guard response.ok, let result = response.result as? [String: Any] else {
+                iadeMessage = iadeFail(response); return
+            }
+            iadeHits = (result["hits"] as? [[String: Any]] ?? []).compactMap { row in
+                guard let documentId = row["document_id"] as? String,
+                      let blockId = row["block_id"] as? String,
+                      let name = row["name"] as? String,
+                      let text = row["text"] as? String else { return nil }
+                return IadeHitRow(id: documentId + ":" + blockId, documentId: documentId, blockId: blockId, text: name + " · " + text)
+            }
+            iadeSearchTotal = result["total"] as? Int ?? iadeHits.count
+            iadeMessage = "显示 \(iadeSearchOffset + 1)-\(iadeSearchOffset + iadeHits.count)/\(iadeSearchTotal) 个命中"
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func backupIade() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "iade-backup.zip"
+        panel.allowedFileTypes = ["zip"]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let response = try service.backup(outPath: url.path)
+            iadeMessage = response.ok ? "备份已写入：" + url.path : iadeFail(response)
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func verifyIadeCatalog() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSOpenPanel()
+        panel.allowedFileTypes = ["json"]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let response = try service.verifyCatalog(catalogPath: url.path)
+            iadeMessage = response.ok ? "资产目录校验通过" : iadeFail(response)
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func exportIadeCatalog() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "catalog.json"
+        panel.allowedFileTypes = ["json"]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let response = try service.exportCatalog(outPath: url.path)
+            iadeMessage = response.ok ? "资产目录已导出：" + url.path : iadeFail(response)
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func importIadeCcosResult() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSOpenPanel()
+        panel.allowedFileTypes = ["json"]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let response = try service.importCcosResult(path: url.path)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            let result = response.result as? [String: Any]
+            let imported = result?["imported"] as? Int ?? 0
+            let candidates = result?["candidates"] as? Int ?? 0
+            let conflicts = (result?["conflicts"] as? [[String: Any]])?.count ?? 0
+            iadeMessage = "CCOS 结果：候选 \(imported)/\(candidates)，冲突 \(conflicts)；均需人审"
+            refreshIade()
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func createIadeCcosTask() {
+        guard let service = iadeWorkspace, !iadeDocId.isEmpty else { iadeMessage = "先选择文档"; return }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let blocks = iadeBlockId.isEmpty ? nil : [iadeBlockId]
+            let response = try service.createCcosTask(documentId: iadeDocId, outDir: url.path, blockIds: blocks)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            let path = (response.result as? [String: Any])?["path"] as? String ?? ""
+            iadeMessage = "CCOS 任务已导出：" + path
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func createIadeAsset() {
+        guard let service = iadeWorkspace, !iadeDocId.isEmpty else { iadeMessage = "先选择文档"; return }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let blocks = iadeBlockId.isEmpty ? nil : [iadeBlockId]
+            let response = try service.createAsset(documentId: iadeDocId, outDir: url.path, blockIds: blocks)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            let path = (response.result as? [String: Any])?["path"] as? String ?? ""
+            iadeMessage = "资产已导出：" + path
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func verifyIadeAsset() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSOpenPanel()
+        panel.allowedFileTypes = ["json"]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let response = try service.verifyAsset(manifestPath: url.path)
+            iadeMessage = response.ok ? "资产校验通过" : iadeFail(response)
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func exportIadeAnnotations() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "iade-annotations.csv"
+        panel.allowedFileTypes = ["csv"]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let response = try service.exportAnnotations(outPath: url.path, documentId: iadeDocId.isEmpty ? nil : iadeDocId)
+            if response.ok {
+                iadeMessage = "标注已导出：" + url.path
+            } else {
+                iadeMessage = iadeFail(response)
+            }
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func exportIadeSync() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "iade-sync.json"
+        panel.allowedFileTypes = ["json"]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let response = try service.exportSync(outPath: url.path)
+            iadeMessage = response.ok ? "同步包已写入：" + url.path : iadeFail(response)
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func importIadeSync() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSOpenPanel()
+        panel.allowedFileTypes = ["json"]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            var response = try service.importSync(path: url.path)
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            var result = response.result as? [String: Any]
+            let conflicts = (result?["conflicts"] as? [[String: Any]])?.count ?? 0
+            if conflicts > 0 {
+                let alert = NSAlert()
+                alert.messageText = "同步冲突"
+                alert.informativeText = "有 \(conflicts) 篇文档正文摘要不同。默认保留本地；是否覆盖本地？"
+                alert.addButton(withTitle: "保留本地")
+                alert.addButton(withTitle: "覆盖冲突")
+                if alert.runModal() == .alertSecondButtonReturn {
+                    response = try service.importSync(path: url.path, conflict: "overwrite")
+                    if !response.ok { iadeMessage = iadeFail(response); return }
+                    result = response.result as? [String: Any]
+                }
+            }
+            let imported = result?["imported"] as? Int ?? 0
+            let skipped = result?["skipped"] as? Int ?? 0
+            let overwritten = result?["overwritten"] as? Int ?? 0
+            iadeMessage = "同步导入：新增 \(imported)，跳过 \(skipped)，覆盖 \(overwritten)，冲突 \(conflicts)"
+            refreshIade()
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func restoreIade() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        let panel = NSOpenPanel()
+        panel.allowedFileTypes = ["zip"]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let alert = NSAlert()
+        alert.messageText = "恢复 IADE 备份？"
+        alert.informativeText = "当前 IADE 工作区会被备份内容替换。"
+        alert.addButton(withTitle: "恢复")
+        alert.addButton(withTitle: "取消")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            let response = try service.restore(archive: url.path)
+            iadeMessage = response.ok ? "已恢复：" + url.path : iadeFail(response)
+            if response.ok { refreshIade() }
+        } catch {
+            iadeMessage = error.localizedDescription
+        }
+    }
+
+    func createIade() {
+        guard let service = iadeWorkspace else { iadeMessage = coreStatus; return }
+        do {
+            let response = try service.createReceipt(
                 subjectDigest: iadeSubject,
                 operation: iadeOperation,
                 actor: iadeActor
             )
-            iadeMessage = "已生成回执 \(receipt.path)"
+            if !response.ok { iadeMessage = iadeFail(response); return }
+            let path = (response.result as? [String: Any])?["path"] as? String ?? ""
+            iadeMessage = path.isEmpty ? "已生成回执" : "已生成回执 " + path
         } catch {
             iadeMessage = error.localizedDescription
         }
@@ -720,8 +1194,77 @@ struct BatchView: View {
 
 struct IadeView: View {
     @EnvironmentObject private var model: StudioModel
+
     var body: some View {
         Form {
+            Section("IADE 资料库（共享 Rust core）") {
+                HStack {
+                    Button("Import file…") { model.importIadeFile() }
+                    Button("Import folder…") { model.importIadeFolder() }
+                    Button("载入示例") { model.importIadeSample() }
+                    Button("刷新") { model.refreshIade() }
+                    Button("修复工作区") { model.repairIade() }
+                    Button("备份…") { model.backupIade() }
+                    Button("恢复…") { model.restoreIade() }
+                    Button("导出同步…") { model.exportIadeSync() }
+                    Button("导入同步…") { model.importIadeSync() }
+                    Button("导出标注…") { model.exportIadeAnnotations() }
+                    Button("导出资产…") { model.createIadeAsset() }
+                    Button("校验资产…") { model.verifyIadeAsset() }
+                    Button("导出 CCOS 任务…") { model.createIadeCcosTask() }
+                    Button("导入 CCOS 结果…") { model.importIadeCcosResult() }
+                    Button("导出资产目录…") { model.exportIadeCatalog() }
+                    Button("校验资产目录…") { model.verifyIadeCatalog() }
+                }
+                if !model.iadeMessage.isEmpty { Text(model.iadeMessage).foregroundStyle(.secondary) }
+            }
+            Section("文档") {
+                if model.iadeDocs.isEmpty { Text("尚无文档").foregroundStyle(.secondary) }
+                ForEach(model.iadeDocs) { doc in
+                    Button(doc.name + " · " + doc.id) { model.openIade(doc.id) }
+                }
+                Button("删除当前文档") { model.deleteIadeDocument() }
+            }
+            Section("语义块") {
+                ForEach(model.iadeBlocks) { block in
+                    Button("[" + block.kind + "] " + block.text) {
+                        model.iadeBlockId = block.id
+                        model.iadeBlockText = block.text
+                    }
+                }
+                TextEditor(text: $model.iadeBlockText)
+                    .frame(minHeight: 120)
+                HStack {
+                    Button("保存块") { model.saveIadeBlock() }
+                    Text(model.iadeBlockId).foregroundStyle(.secondary)
+                }
+            }
+            Section("标注") {
+                TextField("证据/待核", text: $model.iadeAnnotationText)
+                HStack {
+                    Button("添加标注") { model.addIadeAnnotation() }
+                    Button("更新选中标注") { model.updateIadeAnnotation() }
+                    Button("接受候选") { model.reviewIadeAnnotation("accept") }
+                    Button("拒绝候选") { model.reviewIadeAnnotation("reject") }
+                }
+                ForEach(model.iadeAnnotations) { annotation in
+                    Button(annotation.reviewStatus + " · " + annotation.text) {
+                        model.iadeEditingAnnotationId = annotation.id
+                        model.iadeAnnotationText = annotation.text
+                    }
+                }
+            }
+            Section("搜索") {
+                HStack {
+                    TextField("搜索块", text: $model.iadeSearchQuery)
+                    Button("搜索") { model.searchIade() }
+                    Button("下一页") { model.nextIadeSearchPage() }
+                }
+                ForEach(model.iadeHits) { hit in
+                    Button(hit.text) { model.openIadeHit(hit.documentId, hit.blockId) }
+                        .font(.caption)
+                }
+            }
             Section("IADE Receipt") {
                 TextField("subject_digest (64 hex)", text: $model.iadeSubject)
                 TextField("operation", text: $model.iadeOperation)
@@ -732,6 +1275,7 @@ struct IadeView: View {
         }
         .padding()
         .navigationTitle("IADE")
+        .onAppear { model.refreshIade() }
     }
 }
 
