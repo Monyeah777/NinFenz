@@ -9,7 +9,7 @@
 - W2：core `workbench-graph` 只读投影；正式 `nf-module` 对象带；三类模块来源结构（正式/文档结构；临时圈选待接）。
 - W3：`draft-create → workbench-assemble-v2 → plan/2 → assemble → validate L0 → export md` 已接入；PlanList/ResultBox/导出。
 - W4：`iade-claim-*` CRUD、claims.json、claim 图节点/`derived_from`、证据层开关、三源 demo（PDF+MD+HTML 各 1 标注/claim）。
-- W5：四级权限档 Safe/Balanced/Power/Custom、免责声明、审计档、只读 agent 计划/执行（`fulltext-search`，不写盘）；core 新增 `nf-agent-policy/1` 与 `agent-policy-resolve`，危险档无免责回退 Safe。
+- W5：四级权限档 Safe/Balanced/Power/Custom、免责声明、审计档、只读 agent 计划/执行；新增 `agent-report-v2`：按策略装配报告，Safe 不写盘、Balanced 可导出。core 新增 `nf-agent-policy/1` 与 `agent-policy-resolve`，危险档无免责回退 Safe。
 - W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（block + claim 节点）；对象带/卡片/括号带/层叠块四形态切换（基础样式，非四套完整模板）。
 
 ## 验证
@@ -19,7 +19,7 @@ VS MSBuild NFStudio.App.csproj Debug AnyCPU → 0 error
 cargo test --offline --test iade workbench_graph → 1 passed
 python -m pytest app/tests/test_schema_valid.py app/tests/test_schema_negative.py → 581 passed
 Android :app:testDebugUnitTest --offline --no-daemon → 2037 tests / 0 failures / 4 skipped
-NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；加入 ADE/卡形态后 WinUI UIA provider 出现超时，最新全量 smoke 未记 PASS；Android 单测已复跑：2037 / 0 failed / 4 skipped
+NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；Agent 报告由 core 单测 `agent_report_respects_read_only_policy` 覆盖；加入 ADE/卡形态后 WinUI UIA provider 出现超时，最新全量 smoke 未记 PASS；Android 单测已复跑：2037 / 0 failed / 4 skipped
 ```
 
 ## 未完成 / 不能宣称
