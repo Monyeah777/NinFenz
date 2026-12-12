@@ -10,7 +10,7 @@
 - W3：`draft-create → workbench-assemble-v2 → plan/2 → assemble → validate L0 → export md` 已接入；PlanList/ResultBox/导出。
 - W4：`iade-claim-*` CRUD、claims.json、claim 图节点/`derived_from`、证据层开关、三源 demo（PDF+MD+HTML 各 1 标注/claim）。
 - W5：四级权限档 Safe/Balanced/Power/Custom、免责声明、审计档、只读 agent 计划/执行（`fulltext-search`，不写盘）。
-- W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（仅 block 节点）；对象带/卡片/括号带/层叠块四形态切换（基础样式，非四套完整模板）。
+- W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（block + claim 节点）；对象带/卡片/括号带/层叠块四形态切换（基础样式，非四套完整模板）。
 
 ## 验证
 
@@ -27,7 +27,7 @@ NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；加入 ADE/卡形�
 - W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2）；`assemble-run` 检查点模式仍未接 UI。
 - W4 三源 demo 已有“三源合并装配”入口；证据开启时 claim 会追加为“证据引用”附录，但还不是逐句 inline citation。
 - W5 agent 只执行只读工具；无模型/CCOS 自主写盘、diff/apply/rollback。
-- W6 四形态已有基础样式切换；新增 Agent/检查器“浮出快照窗口”（只读快照，未实现完整停靠/双向联动）；ADE 只对 block 生效。
+- W6 四形态已有基础样式切换；新增 Agent/检查器“浮出快照窗口”（只读快照，未实现完整停靠/双向联动）；ADE 支持 block + claim。
 - W7 Android 已有独立 UI/本地装配/交付/sync 与统一入口；桌面式同视图、四卡形态、完整 ADE apply/rollback 仍未移植。macOS 按需。
 - 未做目标机 Windows App Runtime 验证、正式截图矩阵、P2 剩余 UI 点验。
 
