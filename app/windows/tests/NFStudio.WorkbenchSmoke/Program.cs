@@ -113,6 +113,7 @@ var planStatus = ById("PlanStatus")?.Current.Name ?? "<none>";
 Log("assemble=" + assembleStatus);
 Log("plan=" + planStatus);
 if (!assembleStatus.Contains("装配") || !planStatus.Contains("L0")) { process.Kill(); return 6; }
+if (args.Contains("core")) { process.Kill(); Log("PASS core: W1-W5"); return 0; }
 
 foreach (var preset in new[] { "Simple", "ADE", "Studio" })
 {
