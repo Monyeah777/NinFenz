@@ -1,0 +1,74 @@
+using System.IO;
+using System.Diagnostics;
+using System.Text;
+using System.Windows.Automation;
+
+var log = new StringBuilder();
+void Log(string line) { Console.WriteLine(line); log.AppendLine(line); }
+
+var repo = Path.GetFullPath(AppContext.BaseDirectory);
+for (var i = 0; i < 8 && !File.Exists(Path.Combine(repo, "AGENTS.md")); i++)
+    repo = Path.GetFullPath(Path.Combine(repo, ".."));
+
+var exe = Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "Debug", "net8.0-windows10.0.19041.0", "NFStudio.App.exe");
+var dll = Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
+if (!File.Exists(exe)) { Log("missing exe: " + exe); return 1; }
+if (!File.Exists(dll)) { Log("missing core dll: " + dll); return 1; }
+
+var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
+psi.Environment["NF_CORE_DLL"] = dll;
+using var process = Process.Start(psi) ?? throw new InvalidOperationException("start failed");
+IntPtr hwnd = IntPtr.Zero;
+for (var i = 0; i < 40 && hwnd == IntPtr.Zero; i++)
+{
+    Thread.Sleep(500);
+    process.Refresh();
+    hwnd = process.MainWindowHandle;
+}
+if (hwnd == IntPtr.Zero) { process.Kill(); Log("no hwnd"); return 2; }
+var root = AutomationElement.FromHandle(hwnd);
+Log("window=" + root.Current.Name);
+
+AutomationElement? ByName(string name) =>
+    root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
+AutomationElement? ById(string id) =>
+    root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
+AutomationElement? WaitFor(Func<AutomationElement?> probe, string label, int timeoutMs = 10000)
+{
+    var end = Environment.TickCount + timeoutMs;
+    while (Environment.TickCount < end)
+    {
+        var found = probe();
+        if (found is not null) return found;
+        Thread.Sleep(200);
+    }
+    Log("timeout: " + label);
+    return null;
+}
+void Invoke(AutomationElement? element, string label)
+{
+    if (element is null) throw new InvalidOperationException(label + " missing");
+    ((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+    Thread.Sleep(700);
+}
+string Title() => ById("WorkspaceTitle")?.Current.Name ?? "<none>";
+
+Invoke(ByName("工作台"), "工作台");
+if (WaitFor(() => ById("WorkspaceTitle"), "WorkspaceTitle") is null) { process.Kill(); return 3; }
+Log("initial=" + Title());
+
+foreach (var preset in new[] { "Simple", "ADE", "Studio" })
+{
+    Invoke(ByName(preset), preset);
+    var expected = "IADE · " + preset;
+    var got = Title();
+    Log($"{preset}: got={got} expected={expected} ok={got == expected}");
+    if (got != expected) { process.Kill(); return 4; }
+}
+
+var logPath = Path.Combine(repo, ".nf-logs", "workbench-smoke.log");
+Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+File.WriteAllText(logPath, log.ToString(), new UTF8Encoding(false));
+process.Kill();
+Log("PASS");
+return 0;

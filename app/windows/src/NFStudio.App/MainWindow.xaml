@@ -32,6 +32,7 @@
             <Button x:Name="BatchNav" Content="Batch" HorizontalAlignment="Stretch" Click="OnBatch" />
             <Button x:Name="RecipesNav" Content="Recipes" HorizontalAlignment="Stretch" Click="OnRecipes" />
             <Button x:Name="PacksNav" Content="Packs" HorizontalAlignment="Stretch" Click="OnPacks" />
+            <Button x:Name="WorkbenchNav" Content="工作台" HorizontalAlignment="Stretch" Click="OnWorkbench" />
             <Button x:Name="IADENav" Content="IADE" HorizontalAlignment="Stretch" Click="OnIade" />
             <Button x:Name="ValidateNav" Content="Validate" HorizontalAlignment="Stretch" Click="OnValidate" />
             <Button x:Name="MergeNav" Content="Merge" HorizontalAlignment="Stretch" Click="OnMerge" />

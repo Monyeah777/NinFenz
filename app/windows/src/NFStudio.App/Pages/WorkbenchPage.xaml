@@ -1,0 +1,210 @@
+<Page
+    x:Class="NFStudio.App.Pages.WorkbenchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="OnLoaded">
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="WbSurface" Color="#F7FAF9" />
+                    <SolidColorBrush x:Key="WbSurfaceCard" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="WbSurfaceVariant" Color="#E6EDEB" />
+                    <SolidColorBrush x:Key="WbText" Color="#14181A" />
+                    <SolidColorBrush x:Key="WbSecondary" Color="#46524F" />
+                    <SolidColorBrush x:Key="WbOutlineVariant" Color="#C9D4D1" />
+                    <SolidColorBrush x:Key="WbInk" Color="#14181A" />
+                    <SolidColorBrush x:Key="WbInkText" Color="#FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="WbSurface" Color="#0F1413" />
+                    <SolidColorBrush x:Key="WbSurfaceCard" Color="#1B2725" />
+                    <SolidColorBrush x:Key="WbSurfaceVariant" Color="#34433F" />
+                    <SolidColorBrush x:Key="WbText" Color="#E3E9E7" />
+                    <SolidColorBrush x:Key="WbSecondary" Color="#A9B6B3" />
+                    <SolidColorBrush x:Key="WbOutlineVariant" Color="#3A4744" />
+                    <SolidColorBrush x:Key="WbInk" Color="#E3E9E7" />
+                    <SolidColorBrush x:Key="WbInkText" Color="#0F1413" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <Style x:Key="WbTopButton" TargetType="Button">
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Background" Value="{ThemeResource WbSurfaceCard}" />
+                <Setter Property="Foreground" Value="{ThemeResource WbText}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource WbOutlineVariant}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <Style x:Key="WbPrimaryButton" TargetType="Button">
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Background" Value="{ThemeResource WbInk}" />
+                <Setter Property="Foreground" Value="{ThemeResource WbInkText}" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+            <Style x:Key="WbLaneHeader" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{ThemeResource WbSecondary}" />
+            </Style>
+            <Style x:Key="WbMeta" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource WbSecondary}" />
+            </Style>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <Grid Background="{ThemeResource WbSurface}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="0,0,0,1">
+            <Grid Padding="12,0" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="WorkspaceTitle" Text="IADE · 工作台" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button Content="Simple" Click="OnSimple" Style="{StaticResource WbTopButton}" />
+                    <Button Content="Studio" Click="OnStudio" Style="{StaticResource WbTopButton}" />
+                    <Button Content="ADE" Click="OnAde" Style="{StaticResource WbTopButton}" />
+                    <Border Width="1" Height="20" Background="{ThemeResource WbOutlineVariant}" Margin="6,0" />
+                    <Button Content="保存布局" Click="OnSaveLayout" Style="{StaticResource WbTopButton}" />
+                    <Button Content="恢复默认" Click="OnResetLayout" Style="{StaticResource WbTopButton}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button x:Name="ThemeButton" Content="浅色" Click="OnToggleTheme" Style="{StaticResource WbTopButton}" />
+                    <Button Content="命令" Click="OnCommand" Style="{StaticResource WbTopButton}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="LaneGrid" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftColumn" Width="260" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition x:Name="RightColumn" Width="360" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="LeftLane" Grid.Column="0" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="36" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Padding="12,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="工作区" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="收起" Click="OnCollapseLeft" Style="{StaticResource WbTopButton}" />
+                    </Grid>
+                    <StackPanel Grid.Row="1" Padding="8,4" Orientation="Horizontal" Spacing="4">
+                        <Button Content="导入" Click="OnImport" Style="{StaticResource WbTopButton}" />
+                        <Button Content="文件夹" Click="OnImportFolder" Style="{StaticResource WbTopButton}" />
+                        <Button Content="示例" Click="OnSample" Style="{StaticResource WbTopButton}" />
+                        <Button Content="刷新" Click="OnRefresh" Style="{StaticResource WbTopButton}" />
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="2" Padding="8,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="文档" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
+                            <ListView x:Name="DocList" SelectionChanged="OnDocSelected" Height="220" />
+                            <TextBlock Text="语义块" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
+                            <ListView x:Name="BlockList" SelectionChanged="OnBlockSelected" Height="260" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <TextBlock Grid.Row="3" x:Name="LeftStatus" Margin="12,8" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="Transparent" ManipulationMode="TranslateX" ManipulationDelta="OnLeftSplitter" ManipulationCompleted="OnSplitterCompleted" />
+            <Border Grid.Column="3" Background="Transparent" ManipulationMode="TranslateX" ManipulationDelta="OnRightSplitter" ManipulationCompleted="OnSplitterCompleted" />
+
+            <Border x:Name="CenterLane" Grid.Column="2" Background="{ThemeResource WbSurface}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="36" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Padding="16,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="画布 / 文档" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CenterStatus" Grid.Column="1" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" Padding="24,12">
+                        <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Center">
+                            <TextBlock x:Name="DocTitleText" Text="未选择文档" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" />
+                            <Border x:Name="ModuleBand" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Border Width="2" Background="{ThemeResource WbText}" CornerRadius="1" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock x:Name="ModuleTitle" Text="文档结构模块" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                        <TextBlock x:Name="ModuleMeta" Text="document · 0 块" Style="{StaticResource WbMeta}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                                        <Button Content="编辑" Click="OnEditModule" Style="{StaticResource WbTopButton}" />
+                                        <Button Content="拖给 agent" Click="OnDragToAgent" Style="{StaticResource WbTopButton}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="块正文" Style="{StaticResource WbLaneHeader}" />
+                            <TextBox x:Name="BlockText" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbPrimaryButton}" />
+                                <Button Content="添加标注" Click="OnAnnotate" Style="{StaticResource WbTopButton}" />
+                                <TextBlock x:Name="BlockMetaText" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="标注" Style="{StaticResource WbLaneHeader}" />
+                            <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
+                            <TextBox x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" />
+                            <TextBlock x:Name="CenterStatusBottom" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <Border x:Name="RightLane" Grid.Column="4" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="36" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Padding="12,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Agent / 检查器" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="收起" Click="OnCollapseRight" Style="{StaticResource WbTopButton}" />
+                    </Grid>
+                    <StackPanel Grid.Row="1" Padding="12,8" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Background="{ThemeResource WbSurfaceVariant}" CornerRadius="8" Padding="8,4">
+                                <TextBlock Text="Safe" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                            </Border>
+                            <TextBlock Text="权限 / 审计可配置" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBox x:Name="AgentGoalBox" PlaceholderText="给 agent 的目标（W5 接入执行）" IsEnabled="False" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button Content="生成计划" IsEnabled="False" Style="{StaticResource WbTopButton}" />
+                            <Button Content="执行" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
+                        </StackPanel>
+                        <TextBlock Text="W1 只落壳与布局；计划/执行在 W3/W5 接入，不会伪造结果。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="2" Padding="12,0">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="计划 / 运行" Style="{StaticResource WbLaneHeader}" />
+                            <Border Background="{ThemeResource WbSurface}" CornerRadius="8" Padding="12" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1">
+                                <TextBlock Text="尚无计划。W3 会在这里显示 plan/2 的步骤、模块、槽位和门结果。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                            </Border>
+                            <TextBlock Text="证据" Style="{StaticResource WbLaneHeader}" />
+                            <ToggleSwitch x:Name="EvidenceToggle" Header="显示证据层" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceToggled" />
+                            <TextBlock Text="默认关闭；W4 接入 claim 回指。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <TextBlock Grid.Row="3" x:Name="RightStatus" Margin="12,8" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>
