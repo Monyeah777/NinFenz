@@ -246,3 +246,14 @@ fn workbench_plan2_runs_as_checkpoint() {
     assert!(run["status"].is_string());
     let _ = fs::remove_dir_all(&run_dir);
 }
+
+#[test]
+fn workbench_v2_uses_requested_module() {
+    let d = run_ok("draft-create", &json!({"title": "M", "text": "# 标题\n\n正文"}));
+    let out = run_ok("workbench-assemble-v2", &json!({
+        "draft": d,
+        "module": {"schema": "nf-module/1", "id": "mod-custom", "version": "2.0.0", "title": "自定义", "kind": "section"}
+    }));
+    assert_eq!(out["plan"]["modules"][0]["id"], "mod-custom");
+    assert_eq!(out["plan"]["modules"][0]["version"], "2.0.0");
+}

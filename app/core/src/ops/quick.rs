@@ -198,6 +198,8 @@ mod footnote_tests {
 pub fn workbench_assemble_v2(req: &Value) -> OpOutcome {
     let draft = req_value(req, "draft")?;
     let (_, spec) = crate::ops::draft::draft_to_spec(&json!({"draft": draft.clone()}))?;
+    let module_id = req.get("module").and_then(|m| m.get("id")).and_then(|v| v.as_str()).unwrap_or("mod-brief");
+    let module_version = req.get("module").and_then(|m| m.get("version")).and_then(|v| v.as_str()).unwrap_or("1.0.0");
     let graph = json!({
         "schema": "nf-pipeline-graph/2",
         "id": "graph-workbench-report",
@@ -206,7 +208,7 @@ pub fn workbench_assemble_v2(req: &Value) -> OpOutcome {
         "mode": "pro",
         "nodes": [
             {"id": "N01", "kind": "stage", "title": "输入", "ports": {"in": [], "out": ["text"]}},
-            {"id": "N02", "kind": "module", "title": "报告正文", "module_ref": {"id": "mod-brief", "version": "1.0.0"}, "ports": {"in": ["text"], "out": ["out"]}},
+            {"id": "N02", "kind": "module", "title": "报告正文", "module_ref": {"id": module_id, "version": module_version}, "ports": {"in": ["text"], "out": ["out"]}},
             {"id": "N03", "kind": "gate", "title": "交付确认", "gate": {"prompt": "确认报告可交付？", "block_on": "always"}, "ports": {"in": ["out"], "out": ["out"]}}
         ],
         "edges": [
@@ -284,6 +286,7 @@ pub fn agent_report_v2(req: &Value) -> OpOutcome {
     let title = req.get("title").and_then(|v| v.as_str()).unwrap_or("Agent report");
     let (exit, mut result) = workbench_assemble_v2(&json!({
         "draft": draft,
+        "module": req.get("module").cloned().unwrap_or(Value::Null),
         "inputs": req.get("inputs").cloned().unwrap_or(json!({}))
     }))?;
     if exit != 0 { return Ok((exit, result)); }

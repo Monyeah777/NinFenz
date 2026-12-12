@@ -890,7 +890,7 @@ public sealed partial class WorkbenchPage : Page
         var resolved = AgentPolicyStore.Resolve(_policy);
         var outDir = resolved.ReadOnly ? null : Path.Combine(HomePaths.DataHome(), "agent-reports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         var title = string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Agent report" : DocTitleText.Text;
-        var response = AppServices.Production!.AgentReport(title, text, AgentPolicyStore.ToJson(_policy), outDir);
+        var response = AppServices.Production!.AgentReport(title, text, AgentPolicyStore.ToJson(_policy), _module, outDir);
         if (!response.Ok)
         {
             AgentStatus.Text = "Agent 报告失败：" + response.Error?.Code + " " + response.Error?.Message;

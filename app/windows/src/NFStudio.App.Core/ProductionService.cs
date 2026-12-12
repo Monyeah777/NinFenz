@@ -99,7 +99,7 @@ public sealed class ProductionService
         return _client.Call("workbench-assemble-v2", new JsonObject { ["draft"] = draftObject.DeepClone() });
     }
 
-    public CoreResponse AgentReport(string title, string text, JsonObject policy, string? outDir = null)
+    public CoreResponse AgentReport(string title, string text, JsonObject policy, JsonObject? module = null, string? outDir = null)
     {
         if (string.IsNullOrWhiteSpace(text))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
@@ -115,6 +115,7 @@ public sealed class ProductionService
             ["policy"] = policy.DeepClone(),
             ["title"] = title
         };
+        if (module is not null) args["module"] = module.DeepClone();
         if (!string.IsNullOrWhiteSpace(outDir))
         {
             Directory.CreateDirectory(outDir);
