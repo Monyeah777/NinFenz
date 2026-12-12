@@ -26,15 +26,15 @@ NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；App.Core smoke（�
 
 - W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2）；`assemble-run` 检查点模式仍未接 UI。
 - W4 三源合并装配；证据开启时按 claim 文本命中插入 `[^claim_id]`，未命中则追加到 block 末尾，并生成脚注表；还不是语义级句法对齐。
-- W5 agent 只执行只读工具；无模型/CCOS 自主写盘、diff/apply/rollback。
-- W6 四形态已有独立布局面板；三车道都支持实时浮出（浮出时对应车道隐藏，关闭回停靠）；仍是只读面板；ADE 支持 block + claim + artifact（导出结果文件）。
+- W5 已有 `agent-report-v2` 与显式 grant 下的 assemble/export 写路径；仍无通用工具自主执行。
+- W6 四形态已有独立布局面板；三车道都支持实时浮出/停靠（只读）；ADE 支持 block/claim/artifact/code/dataset；code/artifact 选中后载入通用编辑器。
 - W7 Android 已有独立 UI/本地装配/交付/sync 与六页签工作台（资料/装配/Agent/ADE/交付/同步）；桌面式三车道、四卡形态、完整 ADE apply/rollback 仍未移植。macOS 按需。
 - 未做目标机 Windows App Runtime 验证、正式截图矩阵、P2 剩余 UI 点验。
 
 ## 下一步
 
-1. 完成 W6 四形态与浮动车道，ADE 扩到 code/artifact；
-2. 升级 W3 到 plan/2 + assemble-run；
-3. 三源合并报告 fixture；
-4. CCOS 外部后端/自主执行边界；
-5. Android 独立 UI。
+1. W6 浮动面板改为可编辑/双向联动；
+2. `assemble-run` 检查点模式接 UI；
+3. 三源报告 claim 语义级引用；
+4. CCOS 外部后端/通用自主执行；
+5. Android 桌面式三车道适配。
