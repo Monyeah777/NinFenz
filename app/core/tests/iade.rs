@@ -650,6 +650,16 @@ fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
         "text": "evidence claim",
         "created_at": "2026-01-01T00:00:00Z"
     }));
+    let claim = ok("iade-claim-create", json!({
+        "home": home,
+        "document_id": doc_id,
+        "block_id": block_id,
+        "text": "Revenue is 100.",
+        "created_at": "2026-01-01T00:00:00Z"
+    }));
+    assert_eq!(claim["claim"]["schema"], "nf-iade-claim/1");
+    let claims = ok("iade-claim-list", json!({"home": home, "document_id": doc_id}));
+    assert_eq!(claims["claims"].as_array().unwrap().len(), 1);
 
     let module = json!({
         "schema": "nf-module/1",
@@ -673,6 +683,7 @@ fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
     assert!(types.contains(&"block"));
     assert!(types.contains(&"module"));
     assert!(!types.contains(&"annotation"));
+    assert!(!types.contains(&"claim"));
 
     let with = ok("workbench-graph", json!({
         "home": home, "modules": [module], "include_evidence": true
@@ -680,6 +691,9 @@ fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
     let types: Vec<&str> = with["graph"]["nodes"].as_array().unwrap().iter()
         .filter_map(|n| n["type"].as_str()).collect();
     assert!(types.contains(&"annotation"));
+    assert!(types.contains(&"claim"));
     assert!(with["graph"]["edges"].as_array().unwrap().iter()
         .any(|e| e["kind"] == "annotates"));
+    assert!(with["graph"]["edges"].as_array().unwrap().iter()
+        .any(|e| e["kind"] == "derived_from"));
 }

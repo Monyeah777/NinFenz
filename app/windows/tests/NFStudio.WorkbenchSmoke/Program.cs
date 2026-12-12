@@ -63,6 +63,26 @@ var formalMeta = ById("FormalModuleMeta");
 Log("formalModule=" + (formalMeta?.Current.Name ?? "<none>"));
 if (formalMeta is null || !formalMeta.Current.Name.Contains("mod-brief")) { process.Kill(); return 5; }
 
+Invoke(ByName("三源 demo"), "三源 demo");
+Thread.Sleep(1500);
+var demoStatus = ById("LeftStatus")?.Current.Name ?? "<none>";
+Log("threeSource=" + demoStatus);
+if (!demoStatus.Contains("三源 demo")) { process.Kill(); return 11; }
+
+Invoke(ByName("添加 claim"), "添加 claim");
+Thread.Sleep(800);
+var claimList = ById("ClaimList");
+var claimCount = claimList?.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem)).Count ?? 0;
+Log("claims=" + claimCount + " name=" + (claimList?.Current.Name ?? "<none>"));
+
+var evidenceToggle = ById("EvidenceToggle");
+if (evidenceToggle is null) { process.Kill(); return 9; }
+((TogglePattern)evidenceToggle.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+Thread.Sleep(800);
+var evidenceMeta = ById("FormalModuleMeta")?.Current.Name ?? "<none>";
+Log("evidenceMeta=" + evidenceMeta);
+if (!evidenceMeta.Contains("claim")) { process.Kill(); return 10; }
+
 Invoke(ByName("装配并校验"), "装配并校验");
 Thread.Sleep(1500);
 var assembleStatus = ById("AssembleStatus")?.Current.Name ?? "<none>";

@@ -149,6 +149,33 @@ public sealed class IadeWorkspaceService
     public CoreResponse DeleteAnnotation(string id)
         => Call("iade-delete-annotation", new JsonObject { ["id"] = id });
 
+    public CoreResponse ClaimCreate(string documentId, string blockId, string text, IEnumerable<string>? evidenceRefs = null)
+    {
+        var args = new JsonObject { ["document_id"] = documentId, ["block_id"] = blockId, ["text"] = text };
+        if (evidenceRefs is not null)
+        {
+            var arr = new JsonArray();
+            foreach (var r in evidenceRefs) arr.Add(r);
+            args["evidence_refs"] = arr;
+        }
+        return Call("iade-claim-create", args);
+    }
+
+    public CoreResponse ClaimList(string? documentId = null)
+    {
+        var args = new JsonObject();
+        if (!string.IsNullOrWhiteSpace(documentId)) args["document_id"] = documentId;
+        return Call("iade-claim-list", args);
+    }
+
+    public CoreResponse ClaimUpdate(string id, string? status = null, string? text = null)
+    {
+        var args = new JsonObject { ["id"] = id };
+        if (!string.IsNullOrWhiteSpace(status)) args["status"] = status;
+        if (!string.IsNullOrWhiteSpace(text)) args["text"] = text;
+        return Call("iade-claim-update", args);
+    }
+
     public CoreResponse WorkbenchGraph(IEnumerable<JsonObject>? modules = null, bool includeEvidence = false)
     {
         var args = new JsonObject { ["include_evidence"] = includeEvidence };

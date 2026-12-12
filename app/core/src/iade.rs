@@ -39,6 +39,10 @@ fn ws_path(home: &Path) -> PathBuf {
     home.join("iade").join("workspace.json")
 }
 
+fn claims_path(home: &Path) -> PathBuf {
+    home.join("iade").join("claims.json")
+}
+
 fn object_path(home: &Path, digest: &str) -> PathBuf {
     home.join("iade").join("objects").join(format!("{digest}.txt"))
 }
@@ -101,6 +105,20 @@ fn save_workspace(home: &Path, ws: &Value) -> Result<(), CoreError> {
     let bytes = serde_json::to_vec_pretty(ws)
         .map_err(|e| CoreError::new("NF-IADE-002").with_message(format!("workspace 序列化失败: {e}")))?;
     atomic_write(&ws_path(home), &bytes)
+}
+
+fn load_claims(home: &Path) -> Value {
+    fs::read(claims_path(home)).ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .filter(|v| v.is_array())
+        .unwrap_or_else(|| json!([]))
+}
+
+fn save_claims(home: &Path, claims: &Value) -> Result<(), CoreError> {
+    let path = claims_path(home);
+    if let Some(parent) = path.parent() { fs::create_dir_all(parent).map_err(io_err)?; }
+    let bytes = serde_json::to_vec_pretty(claims).map_err(|e| CoreError::new("NF-IADE-001").with_message(e.to_string()))?;
+    atomic_write(&path, &bytes)
 }
 
 fn array_mut<'a>(ws: &'a mut Value, key: &str) -> &'a mut Vec<Value> {
@@ -494,7 +512,7 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
     let mut edges: Vec<Value> = Vec::new();
 
     fn node_id(prefix: &str, raw: &str) -> String {
-        let digest = sha256_hex(format!("{prefix} {raw}").as_bytes());
+        let digest = sha256_hex(format!("{prefix}\0{raw}").as_bytes());
         format!("n_{prefix}-{}", &digest[..16])
     }
 
@@ -556,6 +574,31 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
         }
     }
 
+    if include_evidence {
+        let claims = load_claims(&home);
+        if let Some(rows) = claims.as_array() {
+            for claim in rows {
+                let cid = claim["id"].as_str().unwrap_or("");
+                if cid.is_empty() { continue; }
+                let text = claim["text"].as_str().unwrap_or("");
+                let claim_node = node_id("clm", cid);
+                nodes.push(json!({
+                    "id": claim_node,
+                    "type": "claim",
+                    "label": text.chars().take(80).collect::<String>(),
+                    "digest": sha256_hex(text.as_bytes()),
+                    "ref": cid
+                }));
+                if let Some(block_id) = claim["block_id"].as_str() {
+                    let target = node_id("blk", block_id);
+                    if nodes.iter().any(|n| n["id"] == target) {
+                        edges.push(json!({"from": claim_node, "to": target, "kind": "derived_from"}));
+                    }
+                }
+            }
+        }
+    }
+
     if let Some(modules) = req.get("modules").and_then(|v| v.as_array()) {
         for module in modules {
             let mid = module["id"].as_str().unwrap_or("");
@@ -589,6 +632,88 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
             "edges": graph["edges"].as_array().map(|a| a.len()).unwrap_or(0)
         }
     })))
+}
+
+pub fn iade_claim_create(req: &Value) -> OpOutcome {
+    let home = home_of(req)?;
+    let doc_id = req_str(req, "document_id")?;
+    let block_id = req_str(req, "block_id")?;
+    let text = req_str(req, "text")?.trim().to_string();
+    if text.is_empty() { return Err(usage("text 不能为空")); }
+    let at = now(req);
+    let ws = load_workspace(&home, &at)?;
+    let doc = find_doc(&ws, doc_id)
+        .ok_or_else(|| CoreError::new("NF-IADE-003").with_message("文档不存在"))?;
+    let blocks = load_blocks(&home, doc)?;
+    if !blocks.iter().any(|b| b["id"].as_str() == Some(block_id)) {
+        return Err(CoreError::new("NF-IADE-004").with_message("块不存在"));
+    }
+    let evidence_refs = req.get("evidence_refs").cloned().unwrap_or_else(|| json!([block_id]));
+    if !evidence_refs.is_array() { return Err(usage("evidence_refs 必须是数组")); }
+    let confidence = req.get("confidence").and_then(|v| v.as_f64()).unwrap_or(0.5);
+    let id = format!("c_{}", &sha256_hex(format!("{doc_id} {block_id} {text} {at}").as_bytes())[..16]);
+    let claim = json!({
+        "schema": "nf-iade-claim/1",
+        "id": id,
+        "document_id": doc_id,
+        "block_id": block_id,
+        "text": text,
+        "evidence_refs": evidence_refs,
+        "confidence": confidence.clamp(0.0, 1.0),
+        "status": "candidate",
+        "created_at": at
+    });
+    let issues = validate("nf-iade-claim", &claim);
+    if !issues.is_empty() {
+        return Err(CoreError::new("NF-IADE-001").with_message(format!("claim 不合 schema: {issues:?}")));
+    }
+    let mut claims = load_claims(&home);
+    claims.as_array_mut().unwrap().push(claim.clone());
+    save_claims(&home, &claims)?;
+    Ok((0, json!({"claim": claim})))
+}
+
+pub fn iade_claim_list(req: &Value) -> OpOutcome {
+    let home = home_of(req)?;
+    let filter = opt_str(req, "document_id")?;
+    let claims = load_claims(&home);
+    let rows: Vec<Value> = claims.as_array().map(|a| a.iter()
+        .filter(|c| filter.is_none() || c["document_id"].as_str() == filter)
+        .cloned().collect()).unwrap_or_default();
+    Ok((0, json!({"claims": rows})))
+}
+
+pub fn iade_claim_update(req: &Value) -> OpOutcome {
+    let home = home_of(req)?;
+    let id = req_str(req, "id")?;
+    let mut claims = load_claims(&home);
+    let rows = claims.as_array_mut().ok_or_else(|| CoreError::new("NF-IADE-001").with_message("claims 不是数组"))?;
+    let claim = rows.iter_mut().find(|c| c["id"].as_str() == Some(id))
+        .ok_or_else(|| CoreError::new("NF-IADE-003").with_message("claim 不存在"))?;
+    if let Some(text) = req.get("text").and_then(|v| v.as_str()) {
+        if text.trim().is_empty() { return Err(usage("text 不能为空")); }
+        claim["text"] = json!(text);
+    }
+    if let Some(status) = req.get("status").and_then(|v| v.as_str()) {
+        if !["candidate", "supported", "disputed", "rejected"].contains(&status) {
+            return Err(usage("status 非法"));
+        }
+        claim["status"] = json!(status);
+    }
+    if let Some(refs) = req.get("evidence_refs") {
+        if !refs.is_array() { return Err(usage("evidence_refs 必须是数组")); }
+        claim["evidence_refs"] = refs.clone();
+    }
+    if let Some(conf) = req.get("confidence").and_then(|v| v.as_f64()) {
+        claim["confidence"] = json!(conf.clamp(0.0, 1.0));
+    }
+    let issues = validate("nf-iade-claim", claim);
+    if !issues.is_empty() {
+        return Err(CoreError::new("NF-IADE-001").with_message(format!("claim 不合 schema: {issues:?}")));
+    }
+    let updated = claim.clone();
+    save_claims(&home, &claims)?;
+    Ok((0, json!({"claim": updated})))
 }
 
 pub fn iade_open(req: &Value) -> OpOutcome {

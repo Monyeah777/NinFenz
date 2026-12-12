@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace NFStudio.App.Pages;
@@ -11,6 +12,7 @@ public sealed partial class WorkbenchPage : Page
     private readonly List<JsonObject> _documents = new();
     private readonly List<JsonObject> _blocks = new();
     private readonly List<JsonObject> _annotations = new();
+    private readonly List<JsonObject> _claims = new();
     private readonly WorkbenchLayoutStore _layoutStore = new();
     private WorkbenchLayout _layout = WorkbenchLayoutStore.Default();
 
@@ -192,6 +194,59 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnRefresh(object sender, RoutedEventArgs e) => Refresh();
 
+    private void OnThreeSourceDemo(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
+        var dir = Path.Combine(HomePaths.DataHome(), "three-source-demo");
+        Directory.CreateDirectory(dir);
+        var pdf = Path.Combine(dir, "q3-paper.pdf");
+        var md = Path.Combine(dir, "q3-notes.md");
+        var html = Path.Combine(dir, "q3-web.html");
+        File.WriteAllBytes(pdf, MinimalPdf());
+        File.WriteAllText(md, "# Q3 notes" + Environment.NewLine + Environment.NewLine + "Revenue 100; growth 10%." + Environment.NewLine, new UTF8Encoding(false));
+        File.WriteAllText(html, "<h1>Q3 web</h1><p>Revenue 100; growth 10%.</p>", new UTF8Encoding(false));
+
+        var imported = new List<string>();
+        string? firstDoc = null;
+        foreach (var path in new[] { pdf, md, html })
+        {
+            var response = AppServices.IadeWorkspace!.ImportFile(path);
+            if (!response.Ok) { SetStatus("三源导入失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
+            var docId = response.Result?["document"]?["id"]?.GetValue<string>();
+            if (string.IsNullOrWhiteSpace(docId)) continue;
+            imported.Add(docId);
+            firstDoc ??= docId;
+            var opened = AppServices.IadeWorkspace!.Open(docId);
+            var block = opened.Result?["blocks"]?[0]?["id"]?.GetValue<string>();
+            if (block is null) continue;
+            AppServices.IadeWorkspace!.Annotate(docId, block, "Q3 revenue evidence");
+            AppServices.IadeWorkspace!.ClaimCreate(docId, block, "Q3 revenue evidence", new[] { block });
+        }
+        Refresh();
+        if (firstDoc is not null) SelectDocById(firstDoc);
+        SetStatus($"三源 demo：导入 {imported.Count} 篇，各 1 标注/claim；PDF+MD+HTML");
+    }
+
+    private static byte[] MinimalPdf()
+    {
+        var content = "BT /F1 12 Tf 72 720 Td (Q3 revenue was 100. Growth was 10 percent.) Tj ET";
+        var pdf = string.Join(Environment.NewLine, new[]
+        {
+            "%PDF-1.4",
+            "1 0 obj",
+            "<< /Length " + content.Length + " >>",
+            "stream",
+            content,
+            "endstream",
+            "endobj",
+            "trailer",
+            "<<>>",
+            "%%EOF",
+            ""
+        });
+        return Encoding.ASCII.GetBytes(pdf);
+    }
+
     private void Refresh()
     {
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
@@ -238,6 +293,17 @@ public sealed partial class WorkbenchPage : Page
                 BlockList.Items.Add("[" + (node["kind"]?.GetValue<string>() ?? "?") + "] " + (text.Length > 120 ? text[..120] + "…" : text));
             }
         }
+        _claims.Clear();
+        ClaimList.Items.Clear();
+        var claims = AppServices.IadeWorkspace!.ClaimList(id);
+        if (claims.Ok && claims.Result?["claims"] is JsonArray claimRows)
+        {
+            foreach (var node in claimRows.OfType<JsonObject>())
+            {
+                _claims.Add(node);
+                ClaimList.Items.Add((node["status"]?.GetValue<string>() ?? "candidate") + " · " + (node["text"]?.GetValue<string>() ?? ""));
+            }
+        }
         _annotations.Clear();
         AnnotationList.Items.Clear();
         if (response.Result?["annotations"] is JsonArray annotations)
@@ -271,7 +337,8 @@ public sealed partial class WorkbenchPage : Page
             var nodes = response.Result?["graph"]?["nodes"] as JsonArray;
             var nodeCount = nodes?.Count ?? 0;
             var annotationCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "annotation") ?? 0;
-            FormalModuleMeta.Text = $"formal · mod-brief · {nodeCount} 节点 · {annotationCount} 证据";
+            var claimCount = nodes?.Count(n => n?["type"]?.GetValue<string>() == "claim") ?? 0;
+            FormalModuleMeta.Text = $"formal · mod-brief · {nodeCount} 节点 · {annotationCount} 标注 · {claimCount} claim";
         }
         catch (Exception ex)
         {
@@ -342,6 +409,37 @@ public sealed partial class WorkbenchPage : Page
         var on = EvidenceToggle.IsOn;
         RefreshFormalModule();
         SetStatus(on ? "证据层：开（W4 接入 claim 回指）" : "证据层：关");
+    }
+
+    private void OnClaimCreate(object sender, RoutedEventArgs e)
+    {
+        var doc = SelectedDocId;
+        var block = SelectedBlockId;
+        if (doc is null || block is null) { SetStatus("先选择文档和块"); return; }
+        var text = string.IsNullOrWhiteSpace(AnnotationBox.Text) ? BlockText.Text.Trim() : AnnotationBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(text)) { SetStatus("claim 文本为空"); return; }
+        var response = AppServices.IadeWorkspace!.ClaimCreate(doc, block, text, new[] { block });
+        SetStatus(response.Ok ? "claim 已创建" : (response.Error?.Code + ": " + response.Error?.Message));
+        if (response.Ok) OnDocSelected(this, null!);
+    }
+
+    private void OnClaimSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) return;
+        AnnotationBox.Text = _claims[ClaimList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
+    }
+
+    private void OnClaimAccept(object sender, RoutedEventArgs e) => ReviewClaim("supported");
+    private void OnClaimReject(object sender, RoutedEventArgs e) => ReviewClaim("rejected");
+
+    private void ReviewClaim(string status)
+    {
+        if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus("先选择 claim"); return; }
+        var id = _claims[ClaimList.SelectedIndex]["id"]?.GetValue<string>();
+        if (id is null) return;
+        var response = AppServices.IadeWorkspace!.ClaimUpdate(id, status);
+        SetStatus(response.Ok ? "claim 已更新：" + status : (response.Error?.Code + ": " + response.Error?.Message));
+        if (response.Ok) OnDocSelected(this, null!);
     }
 
     private void OnAssemble(object sender, RoutedEventArgs e)

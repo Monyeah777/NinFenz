@@ -111,6 +111,7 @@
                         <Button Content="导入" Click="OnImport" Style="{StaticResource WbTopButton}" />
                         <Button Content="文件夹" Click="OnImportFolder" Style="{StaticResource WbTopButton}" />
                         <Button Content="示例" Click="OnSample" Style="{StaticResource WbTopButton}" />
+                        <Button Content="三源 demo" Click="OnThreeSourceDemo" Style="{StaticResource WbTopButton}" />
                         <Button Content="刷新" Click="OnRefresh" Style="{StaticResource WbTopButton}" />
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="8,0">
@@ -177,6 +178,12 @@
                             <TextBlock Text="标注" Style="{StaticResource WbLaneHeader}" />
                             <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
                             <TextBox x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Content="添加 claim" Click="OnClaimCreate" Style="{StaticResource WbTopButton}" />
+                                <Button Content="接受 claim" Click="OnClaimAccept" Style="{StaticResource WbTopButton}" />
+                                <Button Content="拒绝 claim" Click="OnClaimReject" Style="{StaticResource WbTopButton}" />
+                            </StackPanel>
+                            <ListView x:Name="ClaimList" Height="100" SelectionChanged="OnClaimSelected" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
                                 <Button Content="导出 md" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
