@@ -886,6 +886,24 @@ public sealed partial class WorkbenchPage : Page
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) return;
         var node = _adeNodes[AdeGraphList.SelectedIndex];
         AdeStatus.Text = node.Type + " · " + node.Ref + " · " + node.Digest[..Math.Min(12, node.Digest.Length)];
+        if (node.Type is "artifact" or "code" or "dataset" or "table")
+        {
+            try
+            {
+                var path = Path.GetFullPath(node.Ref);
+                var root = Path.GetFullPath(HomePaths.DataHome());
+                if (path.StartsWith(root, StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+                {
+                    BlockText.Text = File.ReadAllText(path);
+                    BlockMetaText.Text = node.Type + ": " + path;
+                    AdeStatus.Text += " · 已载入编辑器";
+                }
+            }
+            catch (Exception ex)
+            {
+                AdeStatus.Text += " · 载入失败：" + ex.Message;
+            }
+        }
     }
 
     private void OnAdeTask(object sender, RoutedEventArgs e)
