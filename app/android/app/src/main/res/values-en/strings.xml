@@ -2813,4 +2813,5 @@ App license: PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercia
     <string name="workbench_ade_body">Artifact graph and task entry; apply/rollback on desktop.</string>
     <string name="workbench_delivery">Delivery</string>
     <string name="workbench_delivery_body">Review, export, and share results.</string>
+    <string name="workbench_sync">Sync</string>
 </resources>

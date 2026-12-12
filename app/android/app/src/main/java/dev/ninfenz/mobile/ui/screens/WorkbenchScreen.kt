@@ -34,7 +34,8 @@ fun WorkbenchScreen(
         stringResource(R.string.screen_assembly),
         stringResource(R.string.agent_title),
         stringResource(R.string.workbench_ade),
-        stringResource(R.string.nav_deliver)
+        stringResource(R.string.nav_deliver),
+        stringResource(R.string.workbench_sync)
     )
     Column(modifier = Modifier.fillMaxSize()) {
         TabRow(selectedTabIndex = tab) {
@@ -51,12 +52,13 @@ fun WorkbenchScreen(
             1 -> AssemblyScreen(onBack = onBack)
             2 -> AgentScreen(filesDir, onBack = onBack, manualMode = manualMode)
             3 -> GraphScreen(library, onBack = onBack)
-            else -> {
+            4 -> {
                 val recent by produceState(initialValue = emptyList<JobStore.Job>()) {
                     value = withContext(Dispatchers.IO) { JobStore(filesDir).list() }
                 }
                 ExportCenterScreen(filesDir, onBack = onBack, recentExports = recent)
             }
+            else -> PortableScreen(filesDir, onBack = onBack)
         }
     }
 }

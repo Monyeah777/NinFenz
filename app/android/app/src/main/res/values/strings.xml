@@ -2809,4 +2809,5 @@
     <string name="workbench_ade_body">工件图与任务入口；apply/rollback 在桌面端完成。</string>
     <string name="workbench_delivery">交付</string>
     <string name="workbench_delivery_body">查看交付、导出与分享结果。</string>
+    <string name="workbench_sync">同步</string>
 </resources>
