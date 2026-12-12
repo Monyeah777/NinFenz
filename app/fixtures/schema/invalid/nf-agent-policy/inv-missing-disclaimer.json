@@ -1,0 +1,8 @@
+{
+  "schema": "nf-agent-policy/1",
+  "id": "policy-main",
+  "default_profile": "safe",
+  "os_scope": "workspace",
+  "audit": "off",
+  "evidence": false
+}

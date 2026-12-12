@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-agent-policy.schema.json",
+  "title": "NF Agent/CCOS 策略（nf-agent-policy/1）",
+  "description": "四级权限策略：全局/项目/会话/动作；默认 Safe；危险档需免责声明；解析为 nf-capability-grant/1。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "default_profile", "os_scope", "audit", "evidence", "disclaimer"],
+  "properties": {
+    "schema": {"const": "nf-agent-policy/1"},
+    "id": {"type": "string", "pattern": "^policy-[a-z0-9][a-z0-9-]{1,62}$"},
+    "default_profile": {"enum": ["safe", "balanced", "power", "custom"]},
+    "os_scope": {"enum": ["workspace", "workspace_system", "host", "task"]},
+    "audit": {"enum": ["off", "auto", "on"]},
+    "evidence": {"type": "boolean"},
+    "disclaimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accepted"],
+      "properties": {
+        "accepted": {"type": "boolean"},
+        "accepted_at": {"type": "string"},
+        "text_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "custom_granted": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "custom_denied": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level", "profile"],
+        "properties": {
+          "level": {"enum": ["global", "project", "session", "action"]},
+          "profile": {"enum": ["safe", "balanced", "power", "custom"]},
+          "id": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

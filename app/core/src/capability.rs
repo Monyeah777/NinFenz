@@ -177,3 +177,59 @@ pub fn cap_check(req: &Value) -> OpOutcome {
         }),
     ))
 }
+
+
+/// 四级策略 → 有效授权；危险档无免责声明时回退 Safe（不静默放行）。
+pub fn agent_policy_resolve(req: &Value) -> OpOutcome {
+    let policy = req_value(req, "policy")?;
+    let issues = crate::schema::validate("nf-agent-policy", &policy);
+    if !issues.is_empty() {
+        return Err(CoreError::new("NF-E-002")
+            .with_message(format!("策略不合 nf-agent-policy/1: {}", crate::schema::first_issue_text(&issues)))
+            .with_exit(3));
+    }
+    let requested = req.get("profile").and_then(|v| v.as_str())
+        .or_else(|| policy.get("default_profile").and_then(|v| v.as_str()))
+        .unwrap_or("safe");
+    let accepted = policy.get("disclaimer").and_then(|d| d.get("accepted")).and_then(|v| v.as_bool()).unwrap_or(false);
+    let dangerous = requested == "power" || requested == "custom";
+    let needs_disclaimer = dangerous && !accepted;
+    let effective = if needs_disclaimer { "safe" } else { requested };
+    let mut granted: Vec<String> = Vec::new();
+    let mut denied: Vec<String> = Vec::new();
+    let mut read_only = false;
+    match effective {
+        "balanced" => {
+            granted.extend(["run", "export", "import", "edit", "audit", "ccos"].iter().map(|s| s.to_string()));
+            denied.extend(["network", "system", "host", "credentials", "publish"].iter().map(|s| s.to_string()));
+        }
+        "power" => granted.push("*".to_string()),
+        "custom" => {
+            granted = policy.get("custom_granted").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect()).unwrap_or_default();
+            denied = policy.get("custom_denied").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect()).unwrap_or_default();
+        }
+        _ => {
+            read_only = true;
+            denied.extend(["*"].iter().map(|s| s.to_string()));
+        }
+    }
+    let session = req.get("session").and_then(|v| v.as_str()).unwrap_or("policy-session");
+    let grant = json!({
+        "schema": "nf-capability-grant/1",
+        "session": session,
+        "actor": {"kind": "ai", "id": "ccos"},
+        "granted": granted,
+        "denied": denied,
+        "read_only": read_only
+    });
+    Ok((0, json!({
+        "schema": "nf-agent-policy-resolved/1",
+        "requested_profile": requested,
+        "effective_profile": effective,
+        "needs_disclaimer": needs_disclaimer,
+        "os_scope": policy.get("os_scope").cloned().unwrap_or(json!("workspace")),
+        "audit": if read_only { json!("off") } else { policy.get("audit").cloned().unwrap_or(json!("off")) },
+        "evidence": policy.get("evidence").cloned().unwrap_or(json!(false)),
+        "effective_grant": grant
+    })))
+}

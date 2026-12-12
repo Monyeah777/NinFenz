@@ -126,3 +126,45 @@ fn capability_list_is_registry_backed() {
         .iter()
         .any(|o| o["op"] == "assemble-run" && o["capability"] == "run"));
 }
+
+#[test]
+fn agent_policy_safe_is_read_only() {
+    let out = run_ok("agent-policy-resolve", &json!({
+        "policy": {
+            "schema": "nf-agent-policy/1",
+            "id": "policy-main",
+            "default_profile": "safe",
+            "os_scope": "workspace",
+            "audit": "off",
+            "evidence": false,
+            "disclaimer": {"accepted": false}
+        }
+    }));
+    assert_eq!(out["effective_profile"], "safe");
+    assert_eq!(out["effective_grant"]["read_only"], true);
+    assert_eq!(out["needs_disclaimer"], false);
+}
+
+#[test]
+fn agent_policy_power_requires_disclaimer_and_falls_back_safe() {
+    let policy = json!({
+        "schema": "nf-agent-policy/1",
+        "id": "policy-main",
+        "default_profile": "power",
+        "os_scope": "host",
+        "audit": "on",
+        "evidence": true,
+        "disclaimer": {"accepted": false}
+    });
+    let blocked = run_ok("agent-policy-resolve", &json!({"policy": policy.clone()}));
+    assert_eq!(blocked["needs_disclaimer"], true);
+    assert_eq!(blocked["effective_profile"], "safe");
+    assert_eq!(blocked["effective_grant"]["read_only"], true);
+
+    let mut accepted = policy;
+    accepted["disclaimer"]["accepted"] = json!(true);
+    let out = run_ok("agent-policy-resolve", &json!({"policy": accepted}));
+    assert_eq!(out["effective_profile"], "power");
+    assert_eq!(out["effective_grant"]["granted"][0], "*");
+    assert_eq!(out["effective_grant"]["read_only"], false);
+}

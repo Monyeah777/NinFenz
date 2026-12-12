@@ -1588,6 +1588,20 @@
       ],
       "schema": "nf-artifact-patch",
       "violated": "task_id required"
+    },
+    "invalid/nf-agent-policy/inv-bad-profile.json": {
+      "schema": "nf-agent-policy",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "default_profile enum"
+    },
+    "invalid/nf-agent-policy/inv-missing-disclaimer.json": {
+      "schema": "nf-agent-policy",
+      "codes": [
+        "NF-E-002"
+      ],
+      "violated": "disclaimer required"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
