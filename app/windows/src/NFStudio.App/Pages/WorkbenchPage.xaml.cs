@@ -736,6 +736,34 @@ public sealed partial class WorkbenchPage : Page
         if (firstBlock >= 0) AdeGraphList.SelectedIndex = firstBlock;
     }
 
+    private async void OnAttachArtifact(object sender, RoutedEventArgs e)
+    {
+        var picker = new Windows.Storage.Pickers.FileOpenPicker();
+        foreach (var ext in new[] { ".txt", ".md", ".json", ".csv", ".yaml", ".yml", ".py", ".js", ".ts", ".cs", ".rs", ".html" })
+            picker.FileTypeFilter.Add(ext);
+        if (App.MainWindow is not null)
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        var file = await picker.PickSingleFileAsync();
+        if (file is null) return;
+        var dir = Path.Combine(HomePaths.DataHome(), "artifacts");
+        Directory.CreateDirectory(dir);
+        var target = Path.Combine(dir, Path.GetFileName(file.Path));
+        File.Copy(file.Path, target, overwrite: true);
+        var extArtifact = Path.GetExtension(target).ToLowerInvariant();
+        var type = extArtifact is ".py" or ".js" or ".ts" or ".cs" or ".rs" ? "code"
+            : extArtifact is ".csv" or ".json" ? "dataset" : "artifact";
+        var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(target))).ToLowerInvariant();
+        var id = "file-" + digest[..12];
+        _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == id);
+        _artifacts.Add(new JsonObject
+        {
+            ["id"] = id, ["type"] = type, ["label"] = Path.GetFileName(target),
+            ["digest"] = digest, ["ref"] = target
+        });
+        RefreshFormalModule();
+        AdeStatus.Text = "已挂 " + type + " artifact：" + target;
+    }
+
     private void OnAdeNodeSelected(object sender, SelectionChangedEventArgs e)
     {
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) return;
