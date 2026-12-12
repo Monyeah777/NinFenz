@@ -341,6 +341,31 @@ public sealed partial class WorkbenchPage : Page
         SetStatus("已浮出 Agent/检查器实时面板；关闭浮窗会停靠回右车道。");
     }
 
+    private void OnModuleDragStarting(UIElement sender, DragStartingEventArgs e)
+    {
+        e.Data.SetText("mod-brief");
+        e.Data.Properties["module_id"] = "mod-brief";
+        e.Data.Properties["module_title"] = "简报体";
+    }
+
+    private void OnAgentDragOver(object sender, DragEventArgs e)
+    {
+        e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Copy;
+    }
+
+    private async void OnAgentDrop(object sender, DragEventArgs e)
+    {
+        string module = "mod-brief";
+        try
+        {
+            if (e.DataView.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.Text))
+                module = await e.DataView.GetTextAsync();
+        }
+        catch { }
+        AgentGoalBox.Text = "处理模块 " + module + "：生成/审阅对应报告内容";
+        SetStatus("已把 " + module + " 放入 Agent 车道；按当前策略生成计划/报告。");
+    }
+
     private void OnLeftSplitter(object sender, ManipulationDeltaRoutedEventArgs e)
     {
         if (_layout.LeftCollapsed) return;

@@ -166,7 +166,7 @@
                                     </StackPanel>
                                 </Grid>
                             </Border>
-                            <Border x:Name="FormalModuleBand" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                            <Border x:Name="FormalModuleBand" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="8" Padding="12,10" CanDrag="True" DragStarting="OnModuleDragStarting">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <Border Width="2" Background="{ThemeResource WbText}" CornerRadius="1" />
@@ -236,7 +236,7 @@
                 </Grid>
             </Border>
 
-            <Border x:Name="RightLane" Grid.Column="4" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1,0,0,0">
+            <Border x:Name="RightLane" Grid.Column="4" AllowDrop="True" DragOver="OnAgentDragOver" Drop="OnAgentDrop" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1,0,0,0">
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="36" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid Grid.Row="0" Padding="12,0">
