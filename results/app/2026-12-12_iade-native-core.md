@@ -1,5 +1,7 @@
 # IADE 数据面迁入 Rust core + 原生壳（2026-12-12）
 
+> 2026-12-12 作者决定：macOS 按需再做，存储后端以后有需求再做；当前 0.4.0-preview.2 的验证面以 Windows 原生为准。
+
 ## 目标纠正
 
 0.4.0-preview.2 的发布面是原生：
@@ -94,7 +96,7 @@ iade-catalog-verify
 
 新增 `NFStudioCore/IadeWorkspaceService.swift`，同样只调 core。
 `NFStudioApp.swift` 的 `IadeView` 扩展为文档/块/标注/搜索；`StudioModel` 增加对应状态与方法（含备份/恢复/同步）。
-**未在 macOS 上编译/运行**，本机没有 Swift/macOS 环境。
+作者 2026-12-12 明确 macOS “以后有需求再做”，当前为 **deferred**；**未在 macOS 上编译/运行**，本机没有 Swift/macOS 环境。
 
 ## 验证
 
@@ -131,13 +133,21 @@ cargo build --release --offline
 - IADE 页面 `Loaded` 自动刷新：进入页面即列出文档并自动选中第一篇（当前数据为 `native-sample.pdf`），块正文直接显示 `Native PDF import works`；
 - 选中 `iade-sample.md` → 删除文档 → 确认后 DocList 只剩 `native-sample.pdf`。
 
+### Windows 原生绿色目录
+
+- `app/windows/publish.ps1` 出框架依赖绿色目录（约 74 文件 / 52.4 MB）；
+- 目标机需 Windows App Runtime 1.7；
+- `release_artifacts.py --dir` + `release_gate.py --allow-unsigned` 通过；启动后进程存活；
+- 自包含形态启动崩溃（0xC000027B），未作为当前验收路径；
+- 发布物不是 Compose MSI。
+
 ### macOS
 
-未编译；`swiftc` 不在本机。不能写成 macOS 通过。
+未编译；`swiftc` 不在本机。作者 2026-12-12 决定按需再做，不能写成 macOS 通过。
 
 ## 边界
 
 - 签名资产导出/校验、资产目录导出/验签已进 core；资产 license 字段仍按 `needs-review` 记录，许可证策略未定。PDF 仅完成基础文本抽取（无 OCR/复杂字体解码）；同步 merge 已完成基础版（同摘要合并，冲突可显式覆盖）；本机回执已进 core。
 - Windows 备份/恢复、同步导出/导入、资产目录导出/校验已原生点验；资产导出（文件夹选择）尚未点验。
 - Windows 原生 IADE 已是默认 IADE 页面；Compose reference 不再作为 0.4.0-preview 证据。
-- 未 commit/push；公开提交待作者确认。
+- 本地 commit 已落 10 个；未 push；公开提交待作者确认。

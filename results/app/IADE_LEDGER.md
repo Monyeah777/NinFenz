@@ -17,7 +17,7 @@
 
 | ID | 功能 | 状态 | 证据 | 下一步 |
 |---|---|---|---|---|
-| N1 | IADE core：文本/HTML/DOCX/EPUB/PDF 导入、块/标注（含更新）/搜索、备份/恢复、同步 merge/冲突覆盖、本机回执 | code | `app/core/src/iade.rs`；21 IADE tests；`cargo test --offline` 通过 | 扫描件/OCR、许可证策略、macOS 验证 |
+| N1 | IADE core：文本/HTML/DOCX/EPUB/PDF 导入、块/标注（含更新）/搜索、备份/恢复、同步 merge/冲突覆盖、本机回执 | code | `app/core/src/iade.rs`；21 IADE tests；`cargo test --offline` 通过 | 扫描件/OCR、许可证策略、Windows 原生打包 |
 | N2 | Windows WinUI IADE 页面 | code | `app/windows/.../IadePage.xaml`；VS MSBuild 成功；示例显示 3 块/1 标注；备份/恢复/同步/文件夹导入按钮已显示；搜索分页/命中可导航；标注可导出 CSV；签名资产导出/校验、CCOS 任务/结果、候选接受/拒绝、资产目录/目录校验/删除/修复/递归导入按钮已显示；进入页面自动刷新并选中首篇、删除确认已点验；`results/app/2026-12-12_iade-p2-check.md`：MSBuild 复跑成功，修掉“操作结果被 Refresh 状态覆盖”“末页仍显示可下一页”两处 UI 缺陷（未点验） | 选择器/搜索下一页/修复三项 UI 点验仍待（本机取不到交互桌面输入所有权） |
-| N3 | macOS SwiftUI IADE | code（未编译） | `IadeWorkspaceService.swift` + `IadeView` | 需 macOS 编译/运行 |
+| N3 | macOS SwiftUI IADE | deferred（按需） | `IadeWorkspaceService.swift` + `IadeView`；作者 2026-12-12 决定以后有需求再做 | 需 macOS 编译/运行 |
 | N4 | 原生 Windows 绿色目录发布 | code | `app/windows/publish.ps1` + `release_artifacts.py --dir`/`release_gate.py`；74 文件 / 52.4 MB，启动后进程存活，gate ok=true | 目标机需 Windows App Runtime 1.7；自包含形态待部署工程 |
