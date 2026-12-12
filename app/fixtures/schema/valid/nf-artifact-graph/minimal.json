@@ -1,0 +1,23 @@
+{
+  "schema": "nf-artifact-graph/1",
+  "id": "ag_live-demo",
+  "revision": 1,
+  "nodes": [
+    {"id": "n_asset-brief", "type": "asset", "label": "brief", "digest": "1111111111111111111111111111111111111111111111111111111111111111", "ref": "iade:doc-brief"},
+    {"id": "n_block-q3", "type": "block", "label": "evidence q3", "digest": "2222222222222222222222222222222222222222222222222222222222222222", "ref": "iade:doc-brief#b-1"},
+    {"id": "n_dataset-metrics", "type": "dataset", "label": "metrics.csv", "digest": "3333333333333333333333333333333333333333333333333333333333333333", "ref": "live-demo/metrics.csv"},
+    {"id": "n_code-revenue", "type": "code", "label": "Revenue.java", "digest": "4444444444444444444444444444444444444444444444444444444444444444", "ref": "live-demo/Revenue.java"},
+    {"id": "n_module-q3", "type": "module", "label": "q3 module", "digest": "5555555555555555555555555555555555555555555555555555555555555555"},
+    {"id": "n_artifact-report", "type": "artifact", "label": "report.md", "digest": "6666666666666666666666666666666666666666666666666666666666666666", "ref": "live-demo/report.md"},
+    {"id": "n_annotation-q3", "type": "annotation", "label": "q3 annotation", "digest": "7777777777777777777777777777777777777777777777777777777777777777"}
+  ],
+  "edges": [
+    {"from": "n_module-q3", "to": "n_code-revenue", "kind": "contains"},
+    {"from": "n_module-q3", "to": "n_artifact-report", "kind": "contains"},
+    {"from": "n_module-q3", "to": "n_dataset-metrics", "kind": "references"},
+    {"from": "n_module-q3", "to": "n_block-q3", "kind": "references"},
+    {"from": "n_block-q3", "to": "n_asset-brief", "kind": "derived_from"},
+    {"from": "n_annotation-q3", "to": "n_module-q3", "kind": "annotates"}
+  ],
+  "digest": "8888888888888888888888888888888888888888888888888888888888888888"
+}

@@ -1,0 +1,1 @@
+{"schema":"nf-artifact-task/1","id":"at_sync-q3","graph_id":"ag_live-demo","revision":1,"goal":"g","mode":"co_pilot","granularity":"module","selection":[],"annotations":[],"constraints":[],"plan":[{"id":"s1","op":"read","node_ids":["n_dataset-metrics"],"effect":"read","risk":"R0","reversible":true,"expected":"read"}],"expected":"out","status":"planned"}

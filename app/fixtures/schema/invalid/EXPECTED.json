@@ -1546,6 +1546,48 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-artifact-graph/inv-bad-type.json": {
+      "codes": [
+        "NF-ART-004"
+      ],
+      "schema": "nf-artifact-graph",
+      "violated": "nodes[].type enum does not include workflow"
+    },
+    "invalid/nf-artifact-graph/inv-short-digest.json": {
+      "codes": [
+        "NF-ART-004"
+      ],
+      "schema": "nf-artifact-graph",
+      "violated": "node.digest must be 64 hex"
+    },
+    "invalid/nf-artifact-task/inv-empty-selection.json": {
+      "codes": [
+        "NF-ART-004"
+      ],
+      "schema": "nf-artifact-task",
+      "violated": "selection minItems 1"
+    },
+    "invalid/nf-artifact-task/inv-bad-granularity.json": {
+      "codes": [
+        "NF-ART-004"
+      ],
+      "schema": "nf-artifact-task",
+      "violated": "granularity enum"
+    },
+    "invalid/nf-artifact-patch/inv-unknown-op.json": {
+      "codes": [
+        "NF-ART-004"
+      ],
+      "schema": "nf-artifact-patch",
+      "violated": "ops[].op enum"
+    },
+    "invalid/nf-artifact-patch/inv-missing-task.json": {
+      "codes": [
+        "NF-ART-004"
+      ],
+      "schema": "nf-artifact-patch",
+      "violated": "task_id required"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

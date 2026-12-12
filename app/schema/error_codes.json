@@ -1058,6 +1058,111 @@
       "exit": 1,
       "message": "执行后置条件不满足",
       "fix": "查看 trace 的验证失败项；重跑该步或改计划"
+    },
+    {
+      "code": "NF-ART-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "工件任务/选择已过期（图 revision 变化）",
+      "fix": "基于当前 revision 重新规划，不要复用旧任务"
+    },
+    {
+      "code": "NF-ART-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "选择粒度不允许该写入",
+      "fix": "提高粒度或只做读取/标注"
+    },
+    {
+      "code": "NF-ART-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "补丁基线 revision/digest 不匹配",
+      "fix": "重新规划并基于新基线生成补丁"
+    },
+    {
+      "code": "NF-ART-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "未知/不支持的工件节点或操作",
+      "fix": "检查 node_id/op 是否在图中且类型匹配"
+    },
+    {
+      "code": "NF-ART-005",
+      "severity": "error",
+      "exit": 4,
+      "message": "Java 运行时不可用",
+      "fix": "安装 JDK 21 或在打包运行时加入 jdk.compiler"
+    },
+    {
+      "code": "NF-ART-006",
+      "severity": "error",
+      "exit": 4,
+      "message": "Java 代码运行失败/超时/输出超限",
+      "fix": "检查源码、退出码与超时限制"
+    },
+    {
+      "code": "NF-IADE-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "IADE 请求缺少必要字段或字段类型错误",
+      "fix": "检查 home/document_id/block_id/text"
+    },
+    {
+      "code": "NF-IADE-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "IADE 工作区损坏或版本不支持",
+      "fix": "备份后重建 workspace.json"
+    },
+    {
+      "code": "NF-IADE-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "IADE 文档/块不存在",
+      "fix": "刷新列表后重选"
+    },
+    {
+      "code": "NF-IADE-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "IADE 不支持的导入格式",
+      "fix": "先转换为 md/txt/json/yaml/csv"
+    },
+    {
+      "code": "NF-IADE-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "IADE 文件读写失败",
+      "fix": "检查路径、权限和磁盘"
+    },
+    {
+      "code": "NF-IADE-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "IADE 标注/块 id 非法或重复",
+      "fix": "使用生成 id 或刷新"
+    },
+    {
+      "code": "NF-IADE-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "IADE 回执签名或摘要不匹配",
+      "fix": "重新生成回执或检查本机密钥"
+    },
+    {
+      "code": "NF-IADE-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "IADE 资产 manifest/文件/签名不匹配",
+      "fix": "重新导出资产或检查文件"
+    },
+    {
+      "code": "NF-IADE-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "IADE 资产目录签名/指纹不匹配",
+      "fix": "重新导出目录或检查文件"
     }
   ]
 }

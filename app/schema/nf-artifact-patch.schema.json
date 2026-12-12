@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-artifact-patch.schema.json",
+  "title": "NF 工件语义补丁（nf-artifact-patch/1）",
+  "description": "对图节点做类型化替换；apply 前校验 base revision 与每个 before_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "task_id", "base_revision", "base_graph_digest", "ops", "digest"],
+  "properties": {
+    "schema": {"const": "nf-artifact-patch/1"},
+    "id": {"type": "string", "pattern": "^pt_[a-z0-9][a-z0-9-]{1,62}$"},
+    "task_id": {"type": "string", "pattern": "^at_[a-z0-9][a-z0-9-]{1,62}$"},
+    "base_revision": {"type": "integer", "minimum": 0},
+    "base_graph_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "node_id", "text", "before_digest"],
+        "properties": {
+          "op": {"enum": ["replace-block", "replace-code", "replace-artifact"]},
+          "node_id": {"type": "string", "pattern": "^n_[a-z0-9][a-z0-9-]{1,63}$"},
+          "text": {"type": "string", "maxLength": 200000},
+          "before_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

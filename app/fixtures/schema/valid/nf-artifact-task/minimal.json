@@ -1,0 +1,26 @@
+{
+  "schema": "nf-artifact-task/1",
+  "id": "at_sync-q3",
+  "graph_id": "ag_live-demo",
+  "revision": 1,
+  "goal": "sync Q3 to report and code",
+  "mode": "co_pilot",
+  "granularity": "module",
+  "selection": [
+    {"node_id": "n_module-q3", "type": "module"}
+  ],
+  "annotations": [
+    {"id": "a_q3", "text": "Q3 must match metrics.csv; do not touch Q1/Q2"}
+  ],
+  "constraints": ["only Q3"],
+  "plan": [
+    {"id": "s1", "op": "read", "node_ids": ["n_dataset-metrics", "n_block-q3"], "effect": "read", "risk": "R0", "reversible": true, "expected": "read inputs"},
+    {"id": "s2", "op": "validate", "node_ids": ["n_dataset-metrics"], "effect": "read", "risk": "R0", "reversible": true, "expected": "Q3 row is valid"},
+    {"id": "s3", "op": "patch", "node_ids": ["n_code-revenue"], "effect": "write", "risk": "R1", "reversible": true, "expected": "code constants updated"},
+    {"id": "s4", "op": "patch", "node_ids": ["n_artifact-report"], "effect": "write", "risk": "R1", "reversible": true, "expected": "report updated"},
+    {"id": "s5", "op": "run", "node_ids": ["n_code-revenue"], "effect": "read", "risk": "R2", "reversible": true, "expected": "Java output matches Q3"},
+    {"id": "s6", "op": "diff", "node_ids": ["n_code-revenue", "n_artifact-report"], "effect": "read", "risk": "R0", "reversible": true, "expected": "typed diff"}
+  ],
+  "expected": "report and code use Q3=120 growth=12%",
+  "status": "planned"
+}

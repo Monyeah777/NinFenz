@@ -25,6 +25,9 @@
 | `nf-overlay.schema.json` | `nf-overlay/1` | 用户覆盖层（clauses/params/presets/custom_assets） |
 | `nf-project.schema.json` | `nf-project/1` | 项目引用 + 状态机 + 评审 + history |
 | `nf-draft.schema.json` | `nf-draft/1` | 草稿正文（块/slot_ref/版本/来源）；不存结构（结构真源 = nf-md-spec） |
+| `nf-artifact-graph.schema.json` | `nf-artifact-graph/1` | IDE/ADE 共享工件图索引（节点引用+digest，不复制正文） |
+| `nf-artifact-task.schema.json` | `nf-artifact-task/1` | 粒度选择 + 白箱计划 + revision 绑定 |
+| `nf-artifact-patch.schema.json` | `nf-artifact-patch/1` | 工件语义补丁（replace-block/code/artifact + before_digest） |
 | `nf-recipe.schema.json` | `nf-recipe/1` | 配方引用（Pack/Graph/Spec/Module/Asset）+ overrides + 输出预设；不复制结构/正文 |
 | `nf-suggestion.schema.json` | `nf-suggestion/1` | AI 建议（目标草稿/块 + 结构化 patch + 理由/置信度）；应用由 suggestion-apply 落盘 |
 | `nf-agent-plan.schema.json` | `nf-agent-plan/1` | Agent 任务计划（步骤/工具/风险/预算/能力范围）；白箱可预览 |
