@@ -25,9 +25,9 @@ NFStudio.WorkbenchSmoke（早前 W1–W5 路径）→ PASS；加入 ADE/卡形�
 ## 未完成 / 不能宣称
 
 - W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2）；`assemble-run` 检查点模式仍未接 UI。
-- W4 三源 demo 已新增“三源合并装配”入口，把全部文档块合并进同一 plan/2 报告；claim 作为证据层保留，尚未嵌入报告正文引用。
+- W4 三源 demo 已有“三源合并装配”入口；证据开启时 claim 会追加为“证据引用”附录，但还不是逐句 inline citation。
 - W5 agent 只执行只读工具；无模型/CCOS 自主写盘、diff/apply/rollback。
-- W6 四种卡片形态已有基础样式切换（对象带/卡片/括号/层叠），但非四套完整模板；浮动/停靠车道未完成；ADE 只对 block 生效。
+- W6 四形态已有基础样式切换；新增 Agent/检查器“浮出快照窗口”（只读快照，未实现完整停靠/双向联动）；ADE 只对 block 生效。
 - W7 Android 已有独立 UI/本地装配/交付/sync 与统一入口；桌面式同视图、四卡形态、完整 ADE apply/rollback 仍未移植。macOS 按需。
 - 未做目标机 Windows App Runtime 验证、正式截图矩阵、P2 剩余 UI 点验。
 
