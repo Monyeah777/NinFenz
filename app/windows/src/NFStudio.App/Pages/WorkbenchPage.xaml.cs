@@ -31,6 +31,8 @@ public sealed partial class WorkbenchPage : Page
     private string? _adeRollbackArtifactPath;
     private Window? _floatWindow;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
+    private double _floatDockWidth;
+    private bool _floatDockedHidden;
 
     private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
 
@@ -221,12 +223,23 @@ public sealed partial class WorkbenchPage : Page
             timer.Stop();
             _floatTimer = null;
             _floatWindow = null;
+            if (_floatDockedHidden)
+            {
+                _layout.RightWidth = _floatDockWidth > 0 ? _floatDockWidth : WorkbenchLayoutStore.Default().RightWidth;
+                _layout.RightCollapsed = false;
+                ApplyLayout();
+                _floatDockedHidden = false;
+            }
         };
+        _floatDockWidth = _layout.RightWidth;
+        _floatDockedHidden = true;
+        RightLane.Visibility = Visibility.Collapsed;
+        RightColumn.Width = new GridLength(0);
         _floatWindow = window;
         _floatTimer = timer;
         timer.Start();
         window.Activate();
-        SetStatus("已浮出 Agent/检查器实时面板；完整停靠/双向联动仍在 W6 待补。");
+        SetStatus("已浮出 Agent/检查器实时面板；关闭浮窗会停靠回右车道。");
     }
 
     private void OnLeftSplitter(object sender, ManipulationDeltaRoutedEventArgs e)
