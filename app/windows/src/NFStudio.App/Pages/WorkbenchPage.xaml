@@ -3,6 +3,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Loaded="OnLoaded">
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="OnSaveAccel" />
+        <KeyboardAccelerator Key="Enter" Modifiers="Control" Invoked="OnAssembleAccel" />
+        <KeyboardAccelerator Key="E" Modifiers="Control" Invoked="OnExportAccel" />
+        <KeyboardAccelerator Key="F5" Invoked="OnRefreshAccel" />
+    </Page.KeyboardAccelerators>
     <Page.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>

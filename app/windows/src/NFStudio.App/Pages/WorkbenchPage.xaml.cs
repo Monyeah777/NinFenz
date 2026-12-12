@@ -1329,6 +1329,30 @@ public sealed partial class WorkbenchPage : Page
         }
     }
 
+    private void OnSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnSaveBlock(this, new RoutedEventArgs());
+    }
+
+    private void OnAssembleAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnAssemble(this, new RoutedEventArgs());
+    }
+
+    private void OnExportAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnExportResult(this, new RoutedEventArgs());
+    }
+
+    private void OnRefreshAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        Refresh();
+    }
+
     private void OnCommand(object sender, RoutedEventArgs e)
     {
         SetStatus("命令面板在 W1 仅保留入口；W2 接入对象命令。");
