@@ -93,12 +93,10 @@ internal fun NfDetailContent(host: NfShellHost, detail: Detail) {
             onOpenSource = { host.open(Detail.IadeSource) }
         )
         is Detail.Workbench -> WorkbenchScreen(
-            onBack = host::back,
-            onSources = { host.open(Detail.IadeSource) },
-            onAssembly = { host.open(Detail.Assembly) },
-            onAgent = { host.open(Detail.Agent) },
-            onGraph = { host.open(Detail.Graph) },
-            onDelivery = { host.open(Detail.ExportCenter) }
+            filesDir = host.context.filesDir,
+            library = host.library,
+            manualMode = host.prefs.manualMode,
+            onBack = host::back
         )
         is Detail.IadeReview -> IadeReviewScreen(host.context.filesDir, onBack = host::back)
         is Detail.IadeSource -> IadeSourceScreen(
