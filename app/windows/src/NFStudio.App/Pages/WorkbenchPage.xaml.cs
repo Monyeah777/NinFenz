@@ -556,6 +556,14 @@ public sealed partial class WorkbenchPage : Page
         HitsList.SelectedIndex = (HitsList.SelectedIndex + 1) % _hits.Count;
     }
 
+    private void OnClearSearchHistory(object sender, RoutedEventArgs e)
+    {
+        _searchHistory.Clear();
+        RefreshSearchHistory();
+        try { if (File.Exists(SearchHistoryPath)) File.Delete(SearchHistoryPath); } catch { }
+        SetStatus("搜索历史已清空");
+    }
+
     private void OnSearchHistory(object sender, SelectionChangedEventArgs e)
     {
         if (SearchHistoryBox.SelectedItem is not string query) return;
