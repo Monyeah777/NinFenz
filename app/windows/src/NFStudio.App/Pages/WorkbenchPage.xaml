@@ -284,6 +284,7 @@
                                 <Button x:Name="AddClaimButton" Content="添加 claim" Click="OnClaimCreate" Style="{StaticResource WbTopButton}" />
                                 <Button Content="接受 claim" Click="OnClaimAccept" Style="{StaticResource WbTopButton}" />
                                 <Button Content="拒绝 claim" Click="OnClaimReject" Style="{StaticResource WbTopButton}" />
+                                <Button Content="选句" Click="OnSelectClaimText" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <ListView x:Name="ClaimList" Height="100" SelectionChanged="OnClaimSelected" />
                             <StackPanel Orientation="Horizontal" Spacing="8">

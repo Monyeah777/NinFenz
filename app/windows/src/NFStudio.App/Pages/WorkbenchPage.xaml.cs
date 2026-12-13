@@ -943,6 +943,20 @@ public sealed partial class WorkbenchPage : Page
         ClaimPreview.Visibility = Visibility.Visible;
     }
 
+    private void OnSelectClaimText(object sender, RoutedEventArgs e)
+    {
+        if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus("先选择 claim"); return; }
+        var claim = _claims[ClaimList.SelectedIndex];
+        var anchor = claim["span"] as JsonArray ?? claim["sentence_span"] as JsonArray;
+        if (anchor is null || anchor.Count != 2) { SetStatus("claim 没有可定位的 span"); return; }
+        var start = Math.Clamp(anchor[0]?.GetValue<int>() ?? 0, 0, BlockText.Text.Length);
+        var end = Math.Clamp(anchor[1]?.GetValue<int>() ?? start, start, BlockText.Text.Length);
+        BlockText.Focus(FocusState.Programmatic);
+        BlockText.SelectionStart = start;
+        BlockText.SelectionLength = end - start;
+        SetStatus($"已选中 claim 文本 {end - start} 字；可继续创建子 claim");
+    }
+
     private void OnClaimAccept(object sender, RoutedEventArgs e) => ReviewClaim("supported");
     private void OnClaimReject(object sender, RoutedEventArgs e) => ReviewClaim("rejected");
 
