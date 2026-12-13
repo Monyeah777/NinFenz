@@ -54,8 +54,8 @@ WorkbenchSmoke --core（启动/预设/正式模块/claim/证据/Agent/plan2/L0�
 
 - 四卡形态：对象带/卡片/括号带/层叠块均有载入/编辑/拖给 agent/状态，可独立交互。
 - 布局：全局/项目/任务作用域；
-- ADE：多级回滚栈、task/patch trace 落盘；code 语言标签、行号、JSON/括号检查、JSON 格式化、通用编辑 + apply/rollback；patch 行级 diff；diff/检查抽成 `WorkbenchCodeOps` 并有测试。
-- Agent：通用步骤编排（工具 + JSON 参数）、步骤移除/重试；写工具受 grant 限制；CCOS 派单/导入接右车道。
+- ADE：多级回滚栈、task/patch trace 落盘；code 语言标签、行号、语法高亮、JSON/括号检查、格式化、通用编辑 + apply/rollback；patch 行级 diff；diff/检查抽成 `WorkbenchCodeOps` 并有测试。
+- Agent：通用步骤编排（工具 + JSON 参数）、自动编排、步骤移除/重试；写工具受 grant 限制；CCOS 派单/导入接右车道。
 - claims：`span` + `sentence_span` + `sentence`，引用优先句末。
 - Android：≥1200dp 三车道；ADE 本地 apply/rollback，显示 block graph/task/patch JSON；`replaceText` 单测覆盖 apply/rollback。
-- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 `workbench-publish13` minimal PASS；core full + schema 581 + Android 2037 + App.Core code ops 全通过。
+- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 `workbench-publish14` minimal PASS；core full + schema 581 + Android 2037 + App.Core code ops 全通过。
