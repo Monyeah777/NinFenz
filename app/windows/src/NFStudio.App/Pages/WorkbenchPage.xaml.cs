@@ -510,13 +510,43 @@ public sealed partial class WorkbenchPage : Page
             {
                 n++;
                 _hits.Add(node);
-                HitsList.Items.Add((node["name"]?.GetValue<string>() ?? "?") + " · " + (node["text"]?.GetValue<string>() ?? ""));
+                HitsList.Items.Add(HitView(node["name"]?.GetValue<string>() ?? "?", node["text"]?.GetValue<string>() ?? "", _lastSearch));
             }
         }
         _searchTotal = response.Result?["total"]?.GetValue<int>() ?? n;
         if (_searchTotal == 0) SetStatus("命中 0 个块");
         else if (_searchOffset + n < _searchTotal) SetStatus($"显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（可下一页）");
         else SetStatus($"显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（已到末页）");
+    }
+
+    private static Microsoft.UI.Xaml.Controls.RichTextBlock HitView(string name, string text, string query)
+    {
+        var block = new Microsoft.UI.Xaml.Controls.RichTextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+        var para = new Microsoft.UI.Xaml.Documents.Paragraph();
+        para.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = name + " · " });
+        if (query.Length == 0)
+        {
+            para.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = text });
+        }
+        else
+        {
+            var index = 0;
+            while (index < text.Length)
+            {
+                var at = text.IndexOf(query, index, StringComparison.OrdinalIgnoreCase);
+                if (at < 0) { para.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = text[index..] }); break; }
+                if (at > index) para.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = text[index..at] });
+                para.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run
+                {
+                    Text = text.Substring(at, query.Length),
+                    FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+                    Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE8, 0xB3, 0x39))
+                });
+                index = at + query.Length;
+            }
+        }
+        block.Blocks.Add(para);
+        return block;
     }
 
     private void OnHitSelected(object sender, SelectionChangedEventArgs e)
@@ -859,7 +889,9 @@ public sealed partial class WorkbenchPage : Page
             ? selected
             : string.IsNullOrWhiteSpace(AnnotationBox.Text) ? BlockText.Text.Trim() : AnnotationBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(text)) { SetStatus("claim 文本为空"); return; }
-        var response = AppServices.IadeWorkspace!.ClaimCreate(doc, block, text, new[] { block });
+        var refs = ClaimEvidenceBox.Text.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var evidence = refs.Length > 0 ? refs : new[] { block };
+        var response = AppServices.IadeWorkspace!.ClaimCreate(doc, block, text, evidence);
         SetStatus(response.Ok
             ? (selected.Length > 0 ? $"claim 已创建（选中 {selected.Length} 字）" : "claim 已创建")
             : (response.Error?.Code + ": " + response.Error?.Message));
