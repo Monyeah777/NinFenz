@@ -954,6 +954,7 @@ public sealed partial class WorkbenchPage : Page
             foreach (var step in _agentSteps)
                 AgentPlanList.Items.Add((step["id"]?.GetValue<string>() ?? "?") + " · " + (step["tool"]?.GetValue<string>() ?? "?") + " · " + (step["risk"]?.GetValue<string>() ?? "?"));
             AgentRunButton.IsEnabled = true;
+            AgentRetryButton.IsEnabled = true;
             AgentStatus.Text = $"计划已校验：{_agentSteps.Count} 步；写工具需要当前 grant。";
             return;
         }
@@ -1003,6 +1004,7 @@ public sealed partial class WorkbenchPage : Page
         AgentPlanList.Items.Clear();
         AgentPlanList.Items.Add("s001 · fulltext-search · R0 · read");
         AgentRunButton.IsEnabled = true;
+        AgentRetryButton.IsEnabled = true;
         AgentStatus.Text = "计划已校验；可执行只读工具。";
     }
 
@@ -1093,6 +1095,14 @@ public sealed partial class WorkbenchPage : Page
         AgentStatus.Text = "已加步骤 " + tool + "；点“生成计划”校验。";
     }
 
+    private void OnAgentRemoveStep(object sender, RoutedEventArgs e)
+    {
+        if (_agentSteps.Count == 0) { AgentStatus.Text = "没有步骤"; return; }
+        _agentSteps.RemoveAt(_agentSteps.Count - 1);
+        AgentStepList.Items.RemoveAt(AgentStepList.Items.Count - 1);
+        AgentStatus.Text = "已移除最后一步；剩余 " + _agentSteps.Count;
+    }
+
     private void OnAgentClearSteps(object sender, RoutedEventArgs e)
     {
         _agentSteps.Clear();
@@ -1111,7 +1121,7 @@ public sealed partial class WorkbenchPage : Page
         }
         var verdict = response.Result?["verdict"]?.GetValue<string>() ?? "?";
         var events = response.Result?["events"] as JsonArray;
-        AgentStatus.Text = $"执行 {verdict}，事件 {events?.Count ?? 0}；只读工具，无写盘。";
+        AgentStatus.Text = $"执行 {verdict}，事件 {events?.Count ?? 0}；可重试。";
         AgentPlanList.Items.Clear();
         if (events is not null)
             foreach (var ev in events.OfType<JsonObject>())

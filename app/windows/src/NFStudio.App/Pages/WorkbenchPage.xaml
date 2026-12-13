@@ -337,6 +337,8 @@
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="AgentAddStepButton" Content="加一步" Click="OnAgentAddStep" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentClearButton" Content="清空步骤" Click="OnAgentClearSteps" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentRemoveStepButton" Content="移除一步" Click="OnAgentRemoveStep" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentRetryButton" Content="重试" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <ListView x:Name="AgentStepList" Height="100" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
