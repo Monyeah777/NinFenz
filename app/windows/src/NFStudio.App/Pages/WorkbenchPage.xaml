@@ -157,6 +157,10 @@
                                     <ComboBoxItem Content="标题" />
                                     <ComboBoxItem Content="正文" />
                                 </ComboBox>
+                                <ComboBox x:Name="SearchSortBox" Width="72" SelectedIndex="0">
+                                    <ComboBoxItem Content="默认" />
+                                    <ComboBoxItem Content="标题" />
+                                </ComboBox>
                                 <Button x:Name="SearchButton" Content="搜索" Click="OnSearch" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="NextSearchButton" Content="下一页" Click="OnNextSearchPage" Style="{StaticResource WbTopButton}" />
                             </StackPanel>

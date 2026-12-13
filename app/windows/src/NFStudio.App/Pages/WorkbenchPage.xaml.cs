@@ -530,7 +530,8 @@ public sealed partial class WorkbenchPage : Page
     {
         if (!AppServices.Ensure()) return;
         var field = SearchFilterBox.SelectedIndex switch { 1 => "title", 2 => "text", _ => "all" };
-        var response = AppServices.IadeWorkspace!.Search(_lastSearch, SearchPageSize, _searchOffset, field);
+        var sort = SearchSortBox.SelectedIndex == 1 ? "title" : "default";
+        var response = AppServices.IadeWorkspace!.Search(_lastSearch, SearchPageSize, _searchOffset, field, sort);
         HitsList.Items.Clear();
         _hits.Clear();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }

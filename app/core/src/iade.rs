@@ -932,6 +932,7 @@ pub fn iade_search(req: &Value) -> OpOutcome {
     let home = home_of(req)?;
     let q = req_str(req, "query")?.to_lowercase();
     let field = req.get("field").and_then(|v| v.as_str()).unwrap_or("all");
+    let sort = req.get("sort").and_then(|v| v.as_str()).unwrap_or("default");
     if q.trim().is_empty() {
         return Ok((0, json!({"query": q, "hits": [], "total": 0, "limit": 200, "offset": 0})));
     }
@@ -961,6 +962,9 @@ pub fn iade_search(req: &Value) -> OpOutcome {
                 }));
             }
         }
+    }
+    if sort == "title" {
+        hits.sort_by_key(|h| h["name"].as_str().unwrap_or("").to_lowercase());
     }
     let total = hits.len();
     let page: Vec<Value> = hits.into_iter().skip(offset).take(limit).collect();
