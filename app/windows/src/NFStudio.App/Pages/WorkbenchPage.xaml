@@ -106,9 +106,9 @@
                     </ComboBox>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Button x:Name="AdeTaskButton" Content="ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
-                    <Button x:Name="AdeApplyButton" Content="ADE 应用" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
-                    <Button x:Name="AdeRollbackButton" Content="ADE 回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
+                    <Button x:Name="AdeTaskButton" AccessKey="T" Content="ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
+                    <Button x:Name="AdeApplyButton" AccessKey="A" Content="ADE 应用" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
+                    <Button x:Name="AdeRollbackButton" AccessKey="Z" Content="ADE 回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
                     <Button x:Name="ShortcutsButton" Content="快捷键" Click="OnShortcuts" Style="{StaticResource WbTopButton}" />
                     <Button x:Name="ThemeButton" Content="浅色" Click="OnToggleTheme" Style="{StaticResource WbTopButton}" />
                     <Button Content="命令" Click="OnCommand" Style="{StaticResource WbTopButton}" />
