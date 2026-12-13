@@ -499,7 +499,8 @@ public sealed partial class WorkbenchPage : Page
     private void LoadSearchPage()
     {
         if (!AppServices.Ensure()) return;
-        var response = AppServices.IadeWorkspace!.Search(_lastSearch, SearchPageSize, _searchOffset);
+        var field = SearchFilterBox.SelectedIndex switch { 1 => "title", 2 => "text", _ => "all" };
+        var response = AppServices.IadeWorkspace!.Search(_lastSearch, SearchPageSize, _searchOffset, field);
         HitsList.Items.Clear();
         _hits.Clear();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }

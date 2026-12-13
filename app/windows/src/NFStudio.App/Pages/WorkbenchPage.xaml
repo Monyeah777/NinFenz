@@ -148,6 +148,11 @@
                             <TextBlock Text="搜索" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <TextBox x:Name="SearchBox" Width="150" PlaceholderText="搜索块" />
+                                <ComboBox x:Name="SearchFilterBox" Width="78" SelectedIndex="0">
+                                    <ComboBoxItem Content="全部" />
+                                    <ComboBoxItem Content="标题" />
+                                    <ComboBoxItem Content="正文" />
+                                </ComboBox>
                                 <Button x:Name="SearchButton" Content="搜索" Click="OnSearch" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="NextSearchButton" Content="下一页" Click="OnNextSearchPage" Style="{StaticResource WbTopButton}" />
                             </StackPanel>

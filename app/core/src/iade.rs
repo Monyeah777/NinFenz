@@ -931,6 +931,7 @@ pub fn iade_update_block(req: &Value) -> OpOutcome {
 pub fn iade_search(req: &Value) -> OpOutcome {
     let home = home_of(req)?;
     let q = req_str(req, "query")?.to_lowercase();
+    let field = req.get("field").and_then(|v| v.as_str()).unwrap_or("all");
     if q.trim().is_empty() {
         return Ok((0, json!({"query": q, "hits": [], "total": 0, "limit": 200, "offset": 0})));
     }
@@ -941,9 +942,16 @@ pub fn iade_search(req: &Value) -> OpOutcome {
     let mut hits = Vec::new();
     for doc in ws["documents"].as_array().cloned().unwrap_or_default() {
         let blocks = load_blocks(&home, &doc)?;
+        let name_match = doc["name"].as_str().unwrap_or("").to_lowercase().contains(&q);
         for b in blocks {
             let text = b["text"].as_str().unwrap_or("");
-            if text.to_lowercase().contains(&q) {
+            let text_match = text.to_lowercase().contains(&q);
+            let matched = match field {
+                "title" => name_match,
+                "text" => text_match,
+                _ => name_match || text_match,
+            };
+            if matched {
                 hits.push(json!({
                     "document_id": doc["id"],
                     "name": doc["name"],

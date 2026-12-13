@@ -194,6 +194,6 @@ public sealed class IadeWorkspaceService
         return Call("iade-workbench-graph", args);
     }
 
-    public CoreResponse Search(string query, int limit = 200, int offset = 0)
-        => Call("iade-search", new JsonObject { ["query"] = query, ["limit"] = limit, ["offset"] = offset });
+    public CoreResponse Search(string query, int limit = 200, int offset = 0, string field = "all")
+        => Call("iade-search", new JsonObject { ["query"] = query, ["limit"] = limit, ["offset"] = offset, ["field"] = field });
 }
