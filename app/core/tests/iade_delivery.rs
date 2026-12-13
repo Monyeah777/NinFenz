@@ -21,9 +21,15 @@ fn docx_delivery_preserves_markdown_citations() {
     archive.by_name("word/document.xml").unwrap().read_to_string(&mut xml).unwrap();
     let mut notes = String::new();
     archive.by_name("word/footnotes.xml").unwrap().read_to_string(&mut notes).unwrap();
+    let mut types = String::new();
+    archive.by_name("[Content_Types].xml").unwrap().read_to_string(&mut types).unwrap();
+    let mut rels = String::new();
+    archive.by_name("word/_rels/document.xml.rels").unwrap().read_to_string(&mut rels).unwrap();
     assert!(xml.contains("footnoteReference"), "docx 缺 footnoteReference：{xml}");
     assert!(xml.contains("营收增长"), "docx 缺正文：{xml}");
     assert!(notes.contains("Q3 财报"), "footnotes 缺来源：{notes}");
+    assert!(types.contains("/word/footnotes.xml"), "缺 footnotes content-type");
+    assert!(rels.contains("footnotes.xml"), "缺 footnotes relationship");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
