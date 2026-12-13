@@ -389,12 +389,7 @@
                             <TextBlock Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
                             <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button x:Name="AdeTaskButton" Content="生成 ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="AdeApplyButton" Content="应用 patch" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Name="AdeAddStepButton" Content="加任务步骤" Click="OnAdeAddTaskStep" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="AdeRollbackButton" Content="回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <ListView x:Name="AdeTaskList" Height="70" />
@@ -405,7 +400,14 @@
                             <TextBlock Text="默认关闭；W4 接入 claim 回指。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                         </StackPanel>
                     </ScrollViewer>
-                    <TextBlock Grid.Row="3" x:Name="RightStatus" Margin="12,8" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                    <StackPanel Grid.Row="3" Padding="12,8" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="AdeTaskButton" Content="ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AdeApplyButton" Content="应用" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AdeRollbackButton" Content="回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
+                        <TextBlock x:Name="RightStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>
