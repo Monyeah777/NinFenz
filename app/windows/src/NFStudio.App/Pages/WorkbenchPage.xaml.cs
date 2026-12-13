@@ -77,6 +77,11 @@ public sealed partial class WorkbenchPage : Page
             return;
         }
         Refresh();
+        if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
+        {
+            BlockText.Text = "{\"a\": 1, \"b\": [true, null, 3.5], \"s\": \"hi\"}";
+            SetCodeMode(true, "smoke.json");
+        }
     }
 
     private string? SelectedDocId =>
@@ -2090,6 +2095,11 @@ public sealed partial class WorkbenchPage : Page
     {
         args.Handled = true;
         Refresh();
+        if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
+        {
+            BlockText.Text = "{\"a\": 1, \"b\": [true, null, 3.5], \"s\": \"hi\"}";
+            SetCodeMode(true, "smoke.json");
+        }
     }
 
     private void OnCommand(object sender, RoutedEventArgs e)

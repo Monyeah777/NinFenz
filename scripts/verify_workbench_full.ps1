@@ -5,6 +5,8 @@ Push-Location $repo
 try {
     dotnet run --project app/windows/tests/NFStudio.WorkbenchSmoke -- core
     if ($LASTEXITCODE -ne 0) { throw "core smoke failed: $LASTEXITCODE" }
+    dotnet run --project app/windows/tests/NFStudio.WorkbenchSmoke -- code
+    if ($LASTEXITCODE -ne 0) { throw "code smoke failed: $LASTEXITCODE" }
     dotnet run --project app/windows/tests/NFStudio.WorkbenchSmoke -- agent
     if ($LASTEXITCODE -ne 0) { throw "agent smoke failed: $LASTEXITCODE" }
     dotnet run --project app/windows/tests/NFStudio.WorkbenchSmoke -- p2

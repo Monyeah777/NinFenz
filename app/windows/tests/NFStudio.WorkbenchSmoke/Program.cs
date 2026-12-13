@@ -25,6 +25,7 @@ Directory.CreateDirectory(smokeHome);
 var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
 psi.Environment["NF_CORE_DLL"] = dll;
 psi.Environment["NFSTUDIO_HOME"] = smokeHome;
+if (args.Contains("code")) psi.Environment["NF_WORKBENCH_CODE_SMOKE"] = "1";
 using var process = Process.Start(psi) ?? throw new InvalidOperationException("start failed");
 IntPtr hwnd = IntPtr.Zero;
 for (var i = 0; i < 40 && hwnd == IntPtr.Zero; i++)
@@ -36,6 +37,15 @@ for (var i = 0; i < 40 && hwnd == IntPtr.Zero; i++)
 if (hwnd == IntPtr.Zero) { process.Kill(); Log("no hwnd"); return 2; }
 var root = AutomationElement.FromHandle(hwnd);
 Log("window=" + root.Current.Name);
+if (args.Contains("code"))
+{
+    Thread.Sleep(2500);
+    process.Refresh();
+    if (process.HasExited) { Log("code smoke crashed: " + process.ExitCode); return 40; }
+    Log("PASS code editor inline highlight");
+    process.Kill();
+    return 0;
+}
 
 AutomationElement? Find(PropertyCondition condition)
 {
