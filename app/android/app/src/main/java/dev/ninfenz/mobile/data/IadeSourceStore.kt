@@ -41,6 +41,7 @@ class IadeSourceStore(
     private val root = File(filesDir, "iade")
     private val docs = File(root, "documents")
     private val anns = File(root, "annotations")
+    private val graphFile = File(root, "graph-edges.json")
     private val indexFile = File(root, "index.json")
 
     fun documents(): List<IadeLocalDocument> {
@@ -100,6 +101,31 @@ class IadeSourceStore(
             val text = raw.trim()
             if (text.isBlank()) null else ("b_" + document.id.take(8) + "-" + (i + 1) to text)
         }
+    }
+
+    /** Android 本地 ADE 的块边：from->to，去重后落盘。 */
+    fun graphEdges(): List<Pair<String, String>> {
+        if (!graphFile.isFile) return emptyList()
+        return runCatching {
+            val arr = json.parseToJsonElement(graphFile.readText(Charsets.UTF_8)) as kotlinx.serialization.json.JsonArray
+            arr.mapNotNull { row ->
+                val obj = row as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                val from = obj["from"]?.toString()?.trim('"') ?: return@mapNotNull null
+                val to = obj["to"]?.toString()?.trim('"') ?: return@mapNotNull null
+                from to to
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun addGraphEdge(from: String, to: String): Boolean {
+        if (from.isBlank() || to.isBlank() || from == to) return false
+        val next = (graphEdges() + (from to to)).distinct()
+        graphFile.parentFile?.mkdirs()
+        graphFile.writeText(
+            kotlinx.serialization.json.JsonArray(next.map { (a, b) -> buildJsonObject { put("from", a); put("to", b) } }).toString(),
+            Charsets.UTF_8
+        )
+        return true
     }
 
     fun annotations(documentId: String): List<IadeLocalAnnotation> {

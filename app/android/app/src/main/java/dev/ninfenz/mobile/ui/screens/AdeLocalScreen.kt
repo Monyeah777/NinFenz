@@ -46,6 +46,9 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     var taskJson by remember { mutableStateOf<String?>(null) }
     var patchJson by remember { mutableStateOf<String?>(null) }
+    var edges by remember { mutableStateOf(store.graphEdges()) }
+    var edgeFrom by remember { mutableStateOf("") }
+    var edgeTo by remember { mutableStateOf("") }
     val graphJson = doc?.let { d ->
         buildJsonObject {
             put("schema", "nf-artifact-graph/1")
@@ -60,7 +63,9 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     })
                 }
             }
-            putJsonArray("edges") { }
+            putJsonArray("edges") {
+                edges.forEach { (from, to) -> add(buildJsonObject { put("from", from); put("to", to) }) }
+            }
         }
     }
 
@@ -82,6 +87,18 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                 }
                 Text(blocks.getOrNull(blockIndex)?.first ?: "无块")
                 graphJson?.let { MonoText("graph: " + it) }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = edgeFrom, onValueChange = { edgeFrom = it }, modifier = Modifier.weight(1f), label = { Text("from block") })
+                    OutlinedTextField(value = edgeTo, onValueChange = { edgeTo = it }, modifier = Modifier.weight(1f), label = { Text("to block") })
+                }
+                Button(onClick = {
+                    if (store.addGraphEdge(edgeFrom, edgeTo)) {
+                        edges = store.graphEdges()
+                        edgeFrom = ""
+                        edgeTo = ""
+                        message = "已加图边"
+                    } else message = "图边参数非法"
+                }, modifier = Modifier.fillMaxWidth()) { Text("加图边") }
             }
             CardBox(title = "编辑 / apply / rollback") {
                 OutlinedTextField(
