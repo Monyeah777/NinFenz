@@ -57,4 +57,4 @@ WorkbenchSmoke --core（启动/预设/正式模块/claim/证据/Agent/plan2/L0�
 - Agent：通用步骤编排（工具 + JSON 参数），写工具仍受 grant 限制。
 - claims：`span` + `sentence_span` + `sentence`，引用优先句末。
 - Android：≥1200dp 三车道；ADE 本地 apply/rollback。
-- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS；Android 2037 tests；发布目录 minimal PASS。
+- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 minimal PASS。
