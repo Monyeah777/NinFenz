@@ -119,7 +119,9 @@ class IadeSourceStore(
 
     fun addGraphEdge(from: String, to: String): Boolean {
         if (from.isBlank() || to.isBlank() || from == to) return false
-        val next = (graphEdges() + (from to to)).distinct()
+        val current = graphEdges()
+        if (current.contains(from to to)) return false
+        val next = (current + (from to to)).distinct()
         graphFile.parentFile?.mkdirs()
         graphFile.writeText(
             kotlinx.serialization.json.JsonArray(next.map { (a, b) -> buildJsonObject { put("from", a); put("to", b) } }).toString(),

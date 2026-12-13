@@ -46,5 +46,9 @@ class IadeSourceStoreTest {
         assertTrue(store.loadDocument(doc.id)!!.text.contains("ADE 新段"))
         store.replaceText(doc.id, before)
         assertEquals(before, store.loadDocument(doc.id)!!.text)
+
+        assertTrue(store.addGraphEdge("b_1", "b_2"))
+        assertTrue(!store.addGraphEdge("b_1", "b_2"))
+        assertEquals(1, store.graphEdges().size)
     }
 }
