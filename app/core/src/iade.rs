@@ -387,8 +387,23 @@ fn pdf_text(path: &Path) -> Result<String, CoreError> {
         let dict_start = stream_at.saturating_sub(512);
         let dict = &bytes[dict_start..stream_at];
         let raw = &bytes[start..end];
+        let mut data = raw.to_vec();
+        if dict.windows(13).any(|w| w == b"ASCII85Decode") {
+            let Some(decoded) = pdf_ascii85(&data) else {
+                pos = end + end_needle.len();
+                continue;
+            };
+            data = decoded;
+        }
+        if dict.windows(13).any(|w| w == b"ASCIIHexDecode") {
+            let Some(decoded) = pdf_hex_text(&String::from_utf8_lossy(&data)) else {
+                pos = end + end_needle.len();
+                continue;
+            };
+            data = decoded.into_bytes();
+        }
         let decoded = if dict.windows(11).any(|w| w == b"FlateDecode") {
-            let mut decoder = ZlibDecoder::new(raw);
+            let mut decoder = ZlibDecoder::new(data.as_slice());
             let mut out = Vec::new();
             if decoder.read_to_end(&mut out).is_err() {
                 pos = end + end_needle.len();
@@ -396,7 +411,7 @@ fn pdf_text(path: &Path) -> Result<String, CoreError> {
             }
             out
         } else {
-            raw.to_vec()
+            data
         };
         if let Ok(stream_text) = String::from_utf8(decoded) {
             let literal = regex::Regex::new(r"(?s)\((?:\\.|[^\\)])*\)").expect("regex");
@@ -415,6 +430,59 @@ fn pdf_text(path: &Path) -> Result<String, CoreError> {
         return Err(CoreError::new("NF-IADE-004").with_message("PDF 未提取到文本（可能是扫描件或字体编码）"));
     }
     Ok(text)
+}
+
+fn pdf_ascii85(raw: &[u8]) -> Option<Vec<u8>> {
+    let mut clean: Vec<u8> = raw.iter().copied()
+        .filter(|b| !b.is_ascii_whitespace())
+        .collect();
+    if clean.starts_with(b"<~") { clean.drain(0..2); }
+    if clean.ends_with(b"~>") { clean.truncate(clean.len() - 2); }
+    let mut out = Vec::new();
+    let mut group: Vec<u8> = Vec::new();
+    for b in clean {
+        if b == b'z' && group.is_empty() {
+            out.extend_from_slice(&[0, 0, 0, 0]);
+            continue;
+        }
+        if !(b'!'..=b'u').contains(&b) { return None; }
+        group.push(b - b'!');
+        if group.len() == 5 {
+            let mut value: u32 = 0;
+            for digit in &group { value = value * 85 + *digit as u32; }
+            out.extend_from_slice(&value.to_be_bytes());
+            group.clear();
+        }
+    }
+    if !group.is_empty() {
+        if group.len() == 1 { return None; }
+        let original = group.len();
+        while group.len() < 5 { group.push(84); }
+        let mut value: u32 = 0;
+        for digit in &group { value = value * 85 + *digit as u32; }
+        out.extend_from_slice(&value.to_be_bytes()[..original - 1]);
+    }
+    Some(out)
+}
+
+fn pdf_hex_text(raw: &str) -> Option<String> {
+    let clean: String = raw.chars().filter(|c| !c.is_whitespace()).collect();
+    if clean.is_empty() || clean.len() % 2 != 0 { return None; }
+    let mut bytes = Vec::with_capacity(clean.len() / 2);
+    let cs: Vec<char> = clean.chars().collect();
+    let mut i = 0;
+    while i + 1 < cs.len() {
+        let hi = cs[i].to_digit(16)?;
+        let lo = cs[i + 1].to_digit(16)?;
+        bytes.push((hi * 16 + lo) as u8);
+        i += 2;
+    }
+    if bytes.starts_with(&[0xFE, 0xFF]) {
+        let units: Vec<u16> = bytes[2..].chunks_exact(2)
+            .map(|p| ((p[0] as u16) << 8) | p[1] as u16).collect();
+        return String::from_utf16(&units).ok();
+    }
+    String::from_utf8(bytes.clone()).ok().or_else(|| Some(bytes.iter().map(|b| *b as char).collect()))
 }
 
 fn read_import_text(path: &Path, ext: &str) -> Result<String, CoreError> {
