@@ -74,6 +74,29 @@ if (WaitFor(() => ById("WorkspaceTitle"), "WorkspaceTitle") is null) { process.K
 Log("initial=" + Title());
 if (args.Contains("minimal")) { process.Kill(); Log("PASS minimal: " + exe); return 0; }
 
+if (args.Contains("agent"))
+{
+    var goalBox = ById("AgentGoalBox") ?? throw new InvalidOperationException("AgentGoalBox missing");
+    ((ValuePattern)goalBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("check needle");
+    var argsBox = ById("AgentArgsBox") ?? throw new InvalidOperationException("AgentArgsBox missing");
+    var payload = "{\"documents\":[{\"id\":\"d1\",\"title\":\"t\",\"text\":\"hello needle\"}],\"query\":\"needle\",\"limit\":5}";
+    ((ValuePattern)argsBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(payload);
+    Invoke(ById("AgentAddStepButton"), "加一步");
+    Thread.Sleep(400);
+    Invoke(ById("AgentPlanButton"), "生成计划");
+    Thread.Sleep(800);
+    var agentPlanStatus = ById("AgentStatus")?.Current.Name ?? "<none>";
+    Log("agentPlan=" + agentPlanStatus);
+    Invoke(ById("AgentRunButton"), "执行");
+    Thread.Sleep(800);
+    var agentRunStatus = ById("AgentStatus")?.Current.Name ?? "<none>";
+    Log("agentRun=" + agentRunStatus);
+    process.Kill();
+    if (!agentPlanStatus.Contains("计划已校验") || !agentRunStatus.Contains("执行 pass")) return 30;
+    Log("PASS agent composer");
+    return 0;
+}
+
 if (args.Contains("p2"))
 {
     Invoke(ById("PagingSampleButton"), "分页样本");

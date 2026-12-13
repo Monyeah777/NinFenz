@@ -334,17 +334,19 @@
                         </ComboBox>
                         <TextBox x:Name="AgentArgsBox" PlaceholderText="工具参数 JSON（可空）" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button Content="加一步" Click="OnAgentAddStep" Style="{StaticResource WbTopButton}" />
-                            <Button Content="清空步骤" Click="OnAgentClearSteps" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentAddStepButton" Content="加一步" Click="OnAgentAddStep" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentClearButton" Content="清空步骤" Click="OnAgentClearSteps" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <ListView x:Name="AgentStepList" Height="100" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
-                            <Button x:Name="AgentReportButton" Content="Agent 生成报告" Click="OnAgentReport" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentExportButton" Content="Agent 导出结果" Click="OnAgentExport" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentReportButton" Content="生成报告" Click="OnAgentReport" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="AgentExportButton" Content="导出结果" Click="OnAgentExport" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="CcosTaskButton" Content="CCOS 派单" Click="OnCcosTask" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="CcosImportButton" Content="导入 CCOS 结果" Click="OnCcosImport" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="CcosImportButton" Content="导入 CCOS" Click="OnCcosImport" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <TextBlock x:Name="AgentStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                         <ListView x:Name="AgentPlanList" Height="120" />
