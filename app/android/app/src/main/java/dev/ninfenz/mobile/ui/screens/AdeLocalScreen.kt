@@ -67,6 +67,7 @@ private fun BlockGraphCanvas(
     edges: List<Pair<String, String>>,
     selectedIndex: Int,
     selectedIds: Set<String>,
+    lastEdge: Pair<String, String>?,
     onSelect: (Int) -> Unit,
     onLongPress: (Int) -> Unit,
     onConnect: (Int, Int) -> Unit
@@ -135,7 +136,7 @@ private fun BlockGraphCanvas(
         for ((from, to) in edges) {
             val a = index[from] ?: continue
             val b = index[to] ?: continue
-            drawLine(Color(0xFF6B7280), points[a], points[b], strokeWidth = 2f)
+            drawLine(if (lastEdge == (from to to)) Color(0xFF16A34A) else Color(0xFF6B7280), points[a], points[b], strokeWidth = if (lastEdge == (from to to)) 4f else 2f)
         }
         if (dragFrom >= 0 && dragPoint != null) {
             drawLine(Color(0xFF16A34A), points[dragFrom], dragPoint!!, strokeWidth = 3f)
@@ -174,6 +175,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
     var batchReplace by remember { mutableStateOf("") }
     var diffText by remember { mutableStateOf<String?>(null) }
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
+    var lastEdge by remember { mutableStateOf<Pair<String, String>?>(null) }
     val graphJson = doc?.let { d ->
         buildJsonObject {
             put("schema", "nf-artifact-graph/1")
@@ -216,6 +218,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     edges = edges,
                     selectedIndex = blockIndex,
                     selectedIds = selectedIds,
+                    lastEdge = lastEdge,
                     onSelect = { picked ->
                         blockIndex = picked
                         text = blocks[picked].second
@@ -225,7 +228,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                             id == edgeFrom -> { edgeFrom = ""; edgeTo = ""; message = "已取消起点" }
                             edgeTo.isBlank() -> {
                                 edgeTo = id
-                                if (store.addGraphEdge(edgeFrom, id)) { edges = store.graphEdges(); message = "已加图边" }
+                                if (store.addGraphEdge(edgeFrom, id)) { edges = store.graphEdges(); lastEdge = edgeFrom to id; message = "已加图边" }
                                 edgeFrom = ""; edgeTo = ""
                             }
                             else -> { edgeFrom = id; edgeTo = ""; message = "已改起点" }
@@ -239,6 +242,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     onConnect = { from, to ->
                         if (from != to && store.addGraphEdge(blocks[from].first, blocks[to].first)) {
                             edges = store.graphEdges()
+                            lastEdge = blocks[from].first to blocks[to].first
                             message = "已拖拽连边"
                         }
                     }
