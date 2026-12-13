@@ -375,11 +375,11 @@
                             <Button x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
                             <Button x:Name="AgentStepButton" Content="执行一步" Click="OnAgentStep" IsEnabled="False" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentCancelButton" Content="取消" Click="OnAgentCancel" IsEnabled="False" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentResumeButton" Content="继续" Click="OnAgentResume" IsEnabled="False" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentLoadButton" Content="恢复上次" Click="OnAgentLoadRun" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentReportButton" Content="生成报告" Click="OnAgentReport" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="AgentResumeButton" Content="继续" Click="OnAgentResume" IsEnabled="False" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentLoadButton" Content="恢复上次" Click="OnAgentLoadRun" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentExportButton" Content="导出结果" Click="OnAgentExport" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="CcosTaskButton" Content="CCOS 派单" Click="OnCcosTask" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="CcosImportButton" Content="导入 CCOS" Click="OnCcosImport" Style="{StaticResource WbTopButton}" />

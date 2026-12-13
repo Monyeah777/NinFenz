@@ -630,7 +630,7 @@ public sealed partial class WorkbenchPage : Page
                 BlockText.Focus(FocusState.Programmatic);
                 BlockText.SelectionStart = at;
                 BlockText.SelectionLength = _lastSearch.Length;
-                SetStatus($"命中已定位：{_lastSearch} @ {at}");
+                SetStatus($"命中 {HitsList.SelectedIndex + 1}/{_hits.Count} · {_lastSearch} @ {at}");
             }
         }
     }
