@@ -1165,6 +1165,35 @@ public sealed partial class WorkbenchPage : Page
         AdeStatus.Text = "已挂 " + type + " artifact：" + target;
     }
 
+    private void OnCcosTask(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { AgentStatus.Text = AppServices.Error ?? "core 未加载"; return; }
+        var doc = SelectedDocId;
+        if (doc is null) { AgentStatus.Text = "先选择文档"; return; }
+        var outDir = Path.Combine(HomePaths.DataHome(), "ccos", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        Directory.CreateDirectory(outDir);
+        var block = SelectedBlockId;
+        var response = AppServices.IadeWorkspace!.CreateCcosTask(doc, outDir, block is null ? null : new[] { block });
+        AgentStatus.Text = response.Ok
+            ? "CCOS 任务：" + (response.Result?["path"]?.GetValue<string>() ?? outDir)
+            : "CCOS 派单失败：" + response.Error?.Code + " " + response.Error?.Message;
+    }
+
+    private async void OnCcosImport(object sender, RoutedEventArgs e)
+    {
+        var picker = new Windows.Storage.Pickers.FileOpenPicker();
+        picker.FileTypeFilter.Add(".json");
+        if (App.MainWindow is not null)
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        var file = await picker.PickSingleFileAsync();
+        if (file is null) return;
+        var response = AppServices.IadeWorkspace!.ImportCcosResult(file.Path);
+        AgentStatus.Text = response.Ok
+            ? "CCOS 结果已导入：" + (response.Result?["imported"]?.GetValue<int>() ?? 0) + " 条"
+            : "CCOS 导入失败：" + response.Error?.Code + " " + response.Error?.Message;
+        if (response.Ok) OnDocSelected(this, null!);
+    }
+
     private void OnAdeNodeSelected(object sender, SelectionChangedEventArgs e)
     {
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) return;

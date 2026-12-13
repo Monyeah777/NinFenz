@@ -38,5 +38,13 @@ class IadeSourceStoreTest {
         val review = store.reviewJson(doc.id)!!
         assertTrue(review.contains("nf-iade-ccos-result/1"))
         assertTrue(review.contains("check"))
+
+        val before = doc.text
+        val applied = store.replaceText(doc.id, before + "\n\nADE 新段")
+        assertTrue(applied != null)
+        assertEquals(doc.id, applied!!.id)
+        assertTrue(store.loadDocument(doc.id)!!.text.contains("ADE 新段"))
+        store.replaceText(doc.id, before)
+        assertEquals(before, store.loadDocument(doc.id)!!.text)
     }
 }
