@@ -1269,6 +1269,29 @@ public sealed partial class WorkbenchPage : Page
         }
     }
 
+    private static string DiffLines(string before, string after)
+    {
+        var a = before.Replace("" + (char)13 + (char)10, "" + (char)10).Split((char)10);
+        var b = after.Replace("" + (char)13 + (char)10, "" + (char)10).Split((char)10);
+        var n = a.Length;
+        var m = b.Length;
+        var dp = new int[n + 1, m + 1];
+        for (var i = n - 1; i >= 0; i--)
+            for (var j = m - 1; j >= 0; j--)
+                dp[i, j] = a[i] == b[j] ? dp[i + 1, j + 1] + 1 : Math.Max(dp[i + 1, j], dp[i, j + 1]);
+        var sb = new System.Text.StringBuilder();
+        int x = 0, y = 0;
+        while (x < n && y < m)
+        {
+            if (a[x] == b[y]) { sb.AppendLine("  " + a[x]); x++; y++; }
+            else if (dp[x + 1, y] >= dp[x, y + 1]) { sb.AppendLine("- " + a[x]); x++; }
+            else { sb.AppendLine("+ " + b[y]); y++; }
+        }
+        while (x < n) sb.AppendLine("- " + a[x++]);
+        while (y < m) sb.AppendLine("+ " + b[y++]);
+        return sb.ToString();
+    }
+
     private void OnAdeTask(object sender, RoutedEventArgs e)
     {
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
@@ -1328,7 +1351,7 @@ public sealed partial class WorkbenchPage : Page
             _adeRollbackKind = "artifact";
             _adeRollbackArtifactPath = path;
             _adeRollbackText = beforeArtifact;
-            AdeDiffText.Text = "- " + beforeArtifact + Environment.NewLine + "+ " + BlockText.Text;
+            AdeDiffText.Text = DiffLines(beforeArtifact, BlockText.Text);
             AdeStatus.Text = "artifact patch 已应用：" + path + " · 可回滚";
             return;
         }
@@ -1343,7 +1366,7 @@ public sealed partial class WorkbenchPage : Page
             _adeRollbackKind = "claim";
             _adeRollbackClaimId = node.Ref;
             _adeRollbackText = oldText;
-            AdeDiffText.Text = "- " + oldText + Environment.NewLine + "+ " + BlockText.Text;
+            AdeDiffText.Text = DiffLines(oldText, BlockText.Text);
             AdeStatus.Text = "claim patch 已应用：" + node.Ref + " · 可回滚";
             OnDocSelected(this, null!);
             return;
