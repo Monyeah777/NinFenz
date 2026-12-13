@@ -7,7 +7,7 @@ use std::io::Read;
 
 /// 可选真实 PDF 交付：IADE_REAL_PDF=/path/to/file.pdf cargo test --test iade_real_pdf_delivery -- --nocapture
 #[test]
-#[ignore = "requires IADE_REAL_PDF；当前真实 PDF 文本抽取仍有 CMap/Type0 空白"]
+#[ignore = "requires IADE_REAL_PDF；真实 PDF 质量随字体/扫描件变化"]
 fn real_pdf_claims_assemble_and_docx() {
     let Ok(path) = std::env::var("IADE_REAL_PDF") else { return; };
     let home = tmpdir("iade_real_pdf");
