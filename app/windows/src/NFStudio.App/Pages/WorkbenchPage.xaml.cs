@@ -2186,7 +2186,8 @@ public sealed partial class WorkbenchPage : Page
         {
             PlanStatus.Text = $"plan {planSchema} · 未返回 spec/plan";
         }
-        AssembleStatus.Text = $"装配 {workbench.Markdown.Length} 字符；未导出";
+        AssembleStatus.Text = $"装配 {workbench.Markdown.Length} 字符；未导出" +
+            (workbench.LastUncited.Count > 0 ? $" · 未定位 claim {workbench.LastUncited.Count} 条" : "");
     }
 
     private void OnRunCheckpoint(object sender, RoutedEventArgs e)

@@ -18,6 +18,7 @@ public sealed class ProductionWorkbench
     public JsonObject? LastPlan { get; private set; }
     public JsonObject? LastSpec { get; private set; }
     public JsonObject? LastMeta { get; private set; }
+    public List<string> LastUncited { get; private set; } = new();
     public string? Error { get; private set; }
     public string? Message { get; private set; }
     public bool Busy { get; private set; }
@@ -63,6 +64,8 @@ public sealed class ProductionWorkbench
                 return false;
             }
             Markdown = ProductionService.MarkdownOf(response);
+            LastUncited = (response.Result?["uncited_claims"] as JsonArray)?.OfType<JsonValue>()
+                .Select(v => v.GetValue<string>()).Where(v => !string.IsNullOrWhiteSpace(v)).ToList() ?? new();
             LastPlan = response.Result?["plan"] as JsonObject;
             LastSpec = response.Result?["spec"] as JsonObject;
             LastMeta = response.Result?["meta"] as JsonObject;
