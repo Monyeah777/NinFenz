@@ -263,6 +263,7 @@
                                 <TextBlock x:Name="CodeLineNumbers" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="{ThemeResource WbSecondary}" TextAlignment="Right" Padding="2,6,8,0" VerticalAlignment="Top" />
                                 <TextBox x:Name="BlockText" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" TextChanged="OnBlockTextChanged" />
                             </Grid>
+                            <RichTextBlock x:Name="CodePreview" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="12" MaxHeight="220" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbPrimaryButton}" />
                                 <Button Content="添加标注" Click="OnAnnotate" Style="{StaticResource WbTopButton}" />
