@@ -34,6 +34,8 @@ public sealed partial class WorkbenchPage : Page
     private string? _adeTaskGraphDigest;
     private bool _codeMode;
     private readonly List<JsonObject> _agentSteps = new();
+    private int _agentCursor;
+    private bool _agentCancelled;
     private readonly Stack<AdeRollback> _adeHistory = new();
     private Window? _floatWindow;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
@@ -1034,7 +1036,11 @@ public sealed partial class WorkbenchPage : Page
             foreach (var step in _agentSteps)
                 AgentPlanList.Items.Add((step["id"]?.GetValue<string>() ?? "?") + " · " + (step["tool"]?.GetValue<string>() ?? "?") + " · " + (step["risk"]?.GetValue<string>() ?? "?"));
             AgentRunButton.IsEnabled = true;
+            AgentStepButton.IsEnabled = true;
+            AgentCancelButton.IsEnabled = true;
             AgentRetryButton.IsEnabled = true;
+            _agentCursor = 0;
+            _agentCancelled = false;
             AgentStatus.Text = $"计划已校验：{_agentSteps.Count} 步；写工具需要当前 grant。";
             return;
         }
@@ -1084,7 +1090,11 @@ public sealed partial class WorkbenchPage : Page
         AgentPlanList.Items.Clear();
         AgentPlanList.Items.Add("s001 · fulltext-search · R0 · read");
         AgentRunButton.IsEnabled = true;
+        AgentStepButton.IsEnabled = true;
+        AgentCancelButton.IsEnabled = true;
         AgentRetryButton.IsEnabled = true;
+        _agentCursor = 0;
+        _agentCancelled = false;
         AgentStatus.Text = "计划已校验；可执行只读工具。";
     }
 
@@ -1220,8 +1230,40 @@ public sealed partial class WorkbenchPage : Page
         AgentStatus.Text = "步骤已清空。";
     }
 
+    private void OnAgentStep(object sender, RoutedEventArgs e)
+    {
+        if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
+        if (_agentCancelled) { AgentStatus.Text = "已取消；请重新生成计划"; return; }
+        if (_agentPlan["steps"] is not JsonArray steps || _agentCursor >= steps.Count)
+        {
+            AgentStatus.Text = "所有步骤已执行";
+            AgentStepButton.IsEnabled = false;
+            return;
+        }
+        var step = steps[_agentCursor] as JsonObject;
+        if (step is null) { AgentStatus.Text = "步骤格式错误"; return; }
+        var one = _agentPlan.DeepClone().AsObject();
+        one["steps"] = new JsonArray { step.DeepClone() };
+        if (one["budget"] is JsonObject budget) budget["max_steps"] = 1;
+        var response = AppServices.Agent!.ExecutePlanObject(one, AgentPolicyStore.ToGrant(_policy));
+        var verdict = response.Ok ? (response.Result?["verdict"]?.GetValue<string>() ?? "?") : "error";
+        AgentStatus.Text = $"步骤 {_agentCursor + 1}/{steps.Count} · {step["tool"]?.GetValue<string>()} · {verdict}";
+        _agentCursor++;
+        if (_agentCursor >= steps.Count) AgentStepButton.IsEnabled = false;
+    }
+
+    private void OnAgentCancel(object sender, RoutedEventArgs e)
+    {
+        _agentCancelled = true;
+        AgentStepButton.IsEnabled = false;
+        AgentRunButton.IsEnabled = false;
+        AgentCancelButton.IsEnabled = false;
+        AgentStatus.Text = "Agent 已取消；已完成的步骤保留";
+    }
+
     private void OnAgentExecute(object sender, RoutedEventArgs e)
     {
+        _agentCancelled = false;
         if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
         var response = AppServices.Agent!.ExecutePlanObject(_agentPlan, AgentPolicyStore.ToGrant(_policy));
         if (!response.Ok)

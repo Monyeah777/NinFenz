@@ -358,6 +358,8 @@
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
+                            <Button x:Name="AgentStepButton" Content="执行一步" Click="OnAgentStep" IsEnabled="False" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="AgentCancelButton" Content="取消" Click="OnAgentCancel" IsEnabled="False" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentReportButton" Content="生成报告" Click="OnAgentReport" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
