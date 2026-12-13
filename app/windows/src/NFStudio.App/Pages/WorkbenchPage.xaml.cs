@@ -844,6 +844,7 @@ public sealed partial class WorkbenchPage : Page
     private void OnEvidenceToggled(object sender, RoutedEventArgs e)
     {
         var on = EvidenceToggle.IsOn;
+        if (!on) ClaimPreview.Visibility = Visibility.Collapsed; else RenderClaimPreview();
         RefreshFormalModule();
         SetStatus(on ? "证据层：开（W4 接入 claim 回指）" : "证据层：关");
     }
@@ -869,6 +870,34 @@ public sealed partial class WorkbenchPage : Page
     {
         if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) return;
         AnnotationBox.Text = _claims[ClaimList.SelectedIndex]["text"]?.GetValue<string>() ?? "";
+        RenderClaimPreview();
+    }
+
+    private void RenderClaimPreview()
+    {
+        ClaimPreview.Blocks.Clear();
+        if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count)
+        {
+            ClaimPreview.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var claim = _claims[ClaimList.SelectedIndex];
+        var anchor = claim["sentence_span"] as JsonArray ?? claim["span"] as JsonArray;
+        var text = BlockText.Text;
+        if (anchor is null || anchor.Count != 2) { ClaimPreview.Visibility = Visibility.Collapsed; return; }
+        var start = Math.Clamp(anchor[0]?.GetValue<int>() ?? 0, 0, text.Length);
+        var end = Math.Clamp(anchor[1]?.GetValue<int>() ?? start, start, text.Length);
+        var p = new Microsoft.UI.Xaml.Documents.Paragraph();
+        p.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = text[..start] });
+        p.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run
+        {
+            Text = text[start..end],
+            FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+            Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE8, 0xB3, 0x39))
+        });
+        p.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = text[end..] });
+        ClaimPreview.Blocks.Add(p);
+        ClaimPreview.Visibility = Visibility.Visible;
     }
 
     private void OnClaimAccept(object sender, RoutedEventArgs e) => ReviewClaim("supported");
@@ -1084,6 +1113,36 @@ public sealed partial class WorkbenchPage : Page
         AgentStatus.Text = outDir is null
             ? "Agent 生成报告（Safe 只读，未导出）"
             : "Agent 生成报告并导出：" + outDir;
+    }
+
+    private void OnAgentAutoPlan(object sender, RoutedEventArgs e)
+    {
+        var goal = AgentGoalBox.Text.Trim();
+        if (goal.Length == 0) { AgentStatus.Text = "先写目标"; return; }
+        var text = string.Join(Environment.NewLine + Environment.NewLine, _blocks.Select(b => b["text"]?.GetValue<string>() ?? "").Where(t => !string.IsNullOrWhiteSpace(t)));
+        if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
+        OnAgentClearSteps(this, new RoutedEventArgs());
+        var docs = new JsonArray { new JsonObject { ["id"] = SelectedDocId ?? "workbench", ["title"] = DocTitleText.Text, ["text"] = text } };
+        _agentSteps.Add(new JsonObject
+        {
+            ["id"] = "s001", ["tool"] = "fulltext-search",
+            ["args"] = new JsonObject { ["documents"] = docs, ["query"] = goal, ["limit"] = 5 },
+            ["effect"] = "read", ["risk"] = "R0", ["reversible"] = true, ["status"] = "pending"
+        });
+        if (goal.Contains("质量") || goal.Contains("检查") || goal.Contains("review", StringComparison.OrdinalIgnoreCase))
+        {
+            _agentSteps.Add(new JsonObject
+            {
+                ["id"] = "s002", ["tool"] = "quality-lite",
+                ["args"] = new JsonObject { ["text"] = text },
+                ["effect"] = "read", ["risk"] = "R0", ["reversible"] = true, ["status"] = "pending"
+            });
+        }
+        AgentStepList.Items.Clear();
+        foreach (var step in _agentSteps)
+            AgentStepList.Items.Add(step["id"]?.GetValue<string>() + " · " + step["tool"]?.GetValue<string>());
+        OnAgentPlan(this, new RoutedEventArgs());
+        AgentStatus.Text = $"自动编排：{_agentSteps.Count} 步；" + AgentStatus.Text;
     }
 
     private void OnAgentAddStep(object sender, RoutedEventArgs e)

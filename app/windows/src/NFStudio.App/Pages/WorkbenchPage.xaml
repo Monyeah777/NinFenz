@@ -264,6 +264,7 @@
                                 <TextBox x:Name="BlockText" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" TextChanged="OnBlockTextChanged" />
                             </Grid>
                             <RichTextBlock x:Name="CodePreview" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="12" MaxHeight="220" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
+                            <RichTextBlock x:Name="ClaimPreview" Visibility="Collapsed" FontSize="13" MaxHeight="160" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbPrimaryButton}" />
                                 <Button Content="添加标注" Click="OnAnnotate" Style="{StaticResource WbTopButton}" />
@@ -341,6 +342,7 @@
                         </ComboBox>
                         <TextBox x:Name="AgentArgsBox" PlaceholderText="工具参数 JSON（可空）" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="AgentAutoButton" Content="自动编排" Click="OnAgentAutoPlan" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentAddStepButton" Content="加一步" Click="OnAgentAddStep" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentClearButton" Content="清空步骤" Click="OnAgentClearSteps" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentRemoveStepButton" Content="移除一步" Click="OnAgentRemoveStep" Style="{StaticResource WbTopButton}" />
