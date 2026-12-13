@@ -54,8 +54,8 @@ WorkbenchSmoke --core（启动/预设/正式模块/claim/证据/Agent/plan2/L0�
 
 - 四卡形态：对象带/卡片/括号带/层叠块均有载入/编辑/拖给 agent/状态，可独立交互。
 - 布局：全局/项目/任务作用域；四卡舒适/紧凑密度并持久化；
-- ADE：底栏固定操作、多步任务计划/顺序应用、多级回滚栈、task/patch trace 落盘；code 语言标签、行号、RichEditBox 编辑器内高亮、行号随编辑滚动、JSON/括号检查、格式化、通用编辑 + apply/rollback；patch 行级 diff；diff/检查抽成 `WorkbenchCodeOps` 并有测试。
+- ADE：顶栏常驻任务/应用/回滚、多步任务计划/顺序应用、多级回滚栈、task/patch trace 落盘；code 语言标签、行号、RichEditBox 编辑器内高亮、行号随编辑滚动、JSON/括号检查、格式化、通用编辑 + apply/rollback；patch 行级 diff；diff/检查抽成 `WorkbenchCodeOps` 并有测试。
 - Agent：通用步骤编排、自动编排、单步执行/取消/继续、计划落盘/恢复、步骤移除/重试；写工具受 grant 限制；CCOS 派单/导入接右车道。
 - claims：`span` + `sentence_span` + `sentence`，引用优先句末；搜索命中高亮、标题/正文过滤、标题排序、命中定位正文；claim 可填多个证据 block。
 - Android：≥1200dp 三车道；ADE 本地 apply/rollback、批量替换 patch、行级 diff，block graph/task/patch JSON，图边添加/去重/撤销/落盘，图节点/边画布，两点连边/拖拽连边，多选节点批量 patch；`replaceText`/图边单测覆盖；病理预算 5s 吸收 CI 抖动。
-- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 `workbench-publish30` minimal PASS；core full + schema 581 + Android 2037 + App.Core code ops 全通过。
+- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 `workbench-publish31` minimal PASS；core full + schema 581 + Android 2037 + App.Core code ops 全通过。
