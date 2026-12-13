@@ -162,7 +162,7 @@
                         <StackPanel Spacing="8">
                             <TextBlock Text="搜索" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBox x:Name="SearchBox" Width="150" PlaceholderText="搜索块" />
+                                <TextBox x:Name="SearchBox" Width="150" PlaceholderText="搜索块" KeyDown="OnSearchKeyDown" />
                                 <ComboBox x:Name="SearchHistoryBox" Width="100" PlaceholderText="历史" SelectionChanged="OnSearchHistory" />
                                 <Button x:Name="ClearHistoryButton" Content="清空" Click="OnClearSearchHistory" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="DeleteHistoryButton" Content="删一条" Click="OnDeleteSearchHistory" Style="{StaticResource WbTopButton}" />

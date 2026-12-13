@@ -524,6 +524,13 @@ public sealed partial class WorkbenchPage : Page
         SetStatus($"修复：重建 {rebuilt} 个块缓存，缺失对象 {missing}，孤儿标注 {orphans}");
     }
 
+    private void OnSearchKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != Windows.System.VirtualKey.Enter) return;
+        e.Handled = true;
+        OnSearch(this, new RoutedEventArgs());
+    }
+
     private void OnSearch(object sender, RoutedEventArgs e)
     {
         var query = SearchBox.Text.Trim();
