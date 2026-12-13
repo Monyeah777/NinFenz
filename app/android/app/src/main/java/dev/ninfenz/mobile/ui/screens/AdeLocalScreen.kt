@@ -229,6 +229,12 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     OutlinedTextField(value = edgeFrom, onValueChange = { edgeFrom = it }, modifier = Modifier.weight(1f), label = { Text("from block") })
                     OutlinedTextField(value = edgeTo, onValueChange = { edgeTo = it }, modifier = Modifier.weight(1f), label = { Text("to block") })
                 }
+                OutlinedButton(onClick = {
+                    if (store.removeLastGraphEdge()) {
+                        edges = store.graphEdges()
+                        message = "已撤销上一条边"
+                    } else message = "没有可撤销的边"
+                }, modifier = Modifier.fillMaxWidth()) { Text("撤销上一条边") }
                 Button(onClick = {
                     if (store.addGraphEdge(edgeFrom, edgeTo)) {
                         edges = store.graphEdges()

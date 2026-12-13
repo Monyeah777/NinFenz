@@ -50,5 +50,7 @@ class IadeSourceStoreTest {
         assertTrue(store.addGraphEdge("b_1", "b_2"))
         assertTrue(!store.addGraphEdge("b_1", "b_2"))
         assertEquals(1, store.graphEdges().size)
+        assertTrue(store.removeLastGraphEdge())
+        assertEquals(0, store.graphEdges().size)
     }
 }

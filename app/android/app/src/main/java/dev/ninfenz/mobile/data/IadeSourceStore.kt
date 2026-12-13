@@ -130,6 +130,18 @@ class IadeSourceStore(
         return true
     }
 
+    fun removeLastGraphEdge(): Boolean {
+        val current = graphEdges()
+        if (current.isEmpty()) return false
+        val next = current.dropLast(1)
+        graphFile.parentFile?.mkdirs()
+        graphFile.writeText(
+            kotlinx.serialization.json.JsonArray(next.map { (a, b) -> buildJsonObject { put("from", a); put("to", b) } }).toString(),
+            Charsets.UTF_8
+        )
+        return true
+    }
+
     fun annotations(documentId: String): List<IadeLocalAnnotation> {
         val file = File(anns, "$documentId.json")
         if (!file.isFile) return emptyList()
