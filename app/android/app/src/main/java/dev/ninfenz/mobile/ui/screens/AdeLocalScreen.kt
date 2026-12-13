@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui.screens
 
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,9 +66,35 @@ private fun BlockGraphCanvas(
     nodes: List<Pair<String, String>>,
     edges: List<Pair<String, String>>,
     selectedIndex: Int,
-    onSelect: (Int) -> Unit
+    onSelect: (Int) -> Unit,
+    onConnect: (Int, Int) -> Unit
 ) {
+    var dragFrom by remember { mutableStateOf(-1) }
+    var dragTo by remember { mutableStateOf(-1) }
+    fun nearest(offset: Offset, width: Float, height: Float): Int {
+        if (nodes.isEmpty()) return -1
+        val cols = 3.coerceAtMost(nodes.size)
+        val rows = (nodes.size + cols - 1) / cols
+        val cellW = width / cols
+        val cellH = height / rows.coerceAtLeast(1)
+        var best = -1
+        var bestDist = Float.MAX_VALUE
+        for (i in nodes.indices) {
+            val p = Offset(cellW * (i % cols) + cellW / 2, cellH * (i / cols) + cellH / 2)
+            val d = (p.x - offset.x) * (p.x - offset.x) + (p.y - offset.y) * (p.y - offset.y)
+            if (d < bestDist) { bestDist = d; best = i }
+        }
+        return best
+    }
     Canvas(modifier = Modifier.fillMaxWidth().height(220.dp).pointerInput(nodes) {
+        detectDragGestures(
+            onDragStart = { offset -> dragFrom = nearest(offset, size.width.toFloat(), size.height.toFloat()) },
+            onDragEnd = {
+                if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo) onConnect(dragFrom, dragTo)
+                dragFrom = -1
+                dragTo = -1
+            }
+        ) { change, _ -> dragTo = nearest(change.position, size.width.toFloat(), size.height.toFloat()) }
         detectTapGestures { offset ->
             if (nodes.isEmpty()) return@detectTapGestures
             val cols = 3.coerceAtMost(nodes.size)
@@ -163,21 +190,32 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     OutlinedButton(onClick = { blockIndex = (blockIndex + 1) % blocks.size.coerceAtLeast(1); message = null }, modifier = Modifier.weight(1f)) { Text("下块") }
                 }
                 Text(blocks.getOrNull(blockIndex)?.first ?: "无块")
-                if (blocks.isNotEmpty()) BlockGraphCanvas(blocks, edges, blockIndex) { picked ->
-                    blockIndex = picked
-                    text = blocks[picked].second
-                    val id = blocks[picked].first
-                    when {
-                        edgeFrom.isBlank() -> { edgeFrom = id; message = "已选起点，再点一个节点连边" }
-                        id == edgeFrom -> { edgeFrom = ""; edgeTo = ""; message = "已取消起点" }
-                        edgeTo.isBlank() -> {
-                            edgeTo = id
-                            if (store.addGraphEdge(edgeFrom, id)) { edges = store.graphEdges(); message = "已加图边" }
-                            edgeFrom = ""; edgeTo = ""
+                if (blocks.isNotEmpty()) BlockGraphCanvas(
+                    nodes = blocks,
+                    edges = edges,
+                    selectedIndex = blockIndex,
+                    onSelect = { picked ->
+                        blockIndex = picked
+                        text = blocks[picked].second
+                        val id = blocks[picked].first
+                        when {
+                            edgeFrom.isBlank() -> { edgeFrom = id; message = "已选起点，再点一个节点连边" }
+                            id == edgeFrom -> { edgeFrom = ""; edgeTo = ""; message = "已取消起点" }
+                            edgeTo.isBlank() -> {
+                                edgeTo = id
+                                if (store.addGraphEdge(edgeFrom, id)) { edges = store.graphEdges(); message = "已加图边" }
+                                edgeFrom = ""; edgeTo = ""
+                            }
+                            else -> { edgeFrom = id; edgeTo = ""; message = "已改起点" }
                         }
-                        else -> { edgeFrom = id; edgeTo = ""; message = "已改起点" }
+                    },
+                    onConnect = { from, to ->
+                        if (from != to && store.addGraphEdge(blocks[from].first, blocks[to].first)) {
+                            edges = store.graphEdges()
+                            message = "已拖拽连边"
+                        }
                     }
-                }
+                )
                 graphJson?.let { MonoText("graph: " + it) }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = edgeFrom, onValueChange = { edgeFrom = it }, modifier = Modifier.weight(1f), label = { Text("from block") })
