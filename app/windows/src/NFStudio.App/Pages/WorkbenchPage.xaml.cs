@@ -33,11 +33,7 @@ public sealed partial class WorkbenchPage : Page
     private string? _adeTaskGraphDigest;
     private bool _codeMode;
     private readonly List<JsonObject> _agentSteps = new();
-    private string? _adeRollbackText;
-    private string? _adeRollbackBlock;
-    private string? _adeRollbackKind;
-    private string? _adeRollbackClaimId;
-    private string? _adeRollbackArtifactPath;
+    private readonly Stack<AdeRollback> _adeHistory = new();
     private Window? _floatWindow;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
     private double _floatDockWidth;
@@ -51,6 +47,7 @@ public sealed partial class WorkbenchPage : Page
     private string? _lastRunDir;
 
     private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
+    private sealed record AdeRollback(string Kind, string Before, string? BlockId, string? ClaimId, string? ArtifactPath, string Diff);
 
     private const string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"简报体\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
 
@@ -838,10 +835,15 @@ public sealed partial class WorkbenchPage : Page
         var doc = SelectedDocId;
         var block = SelectedBlockId;
         if (doc is null || block is null) { SetStatus("先选择文档和块"); return; }
-        var text = string.IsNullOrWhiteSpace(AnnotationBox.Text) ? BlockText.Text.Trim() : AnnotationBox.Text.Trim();
+        var selected = BlockText.SelectionLength > 0 ? BlockText.SelectedText.Trim() : "";
+        var text = !string.IsNullOrWhiteSpace(selected)
+            ? selected
+            : string.IsNullOrWhiteSpace(AnnotationBox.Text) ? BlockText.Text.Trim() : AnnotationBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(text)) { SetStatus("claim 文本为空"); return; }
         var response = AppServices.IadeWorkspace!.ClaimCreate(doc, block, text, new[] { block });
-        SetStatus(response.Ok ? "claim 已创建" : (response.Error?.Code + ": " + response.Error?.Message));
+        SetStatus(response.Ok
+            ? (selected.Length > 0 ? $"claim 已创建（选中 {selected.Length} 字）" : "claim 已创建")
+            : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
 
@@ -1334,11 +1336,10 @@ public sealed partial class WorkbenchPage : Page
             }
             var beforeArtifact = File.ReadAllText(path);
             File.WriteAllText(path, BlockText.Text);
-            _adeRollbackKind = "artifact";
-            _adeRollbackArtifactPath = path;
-            _adeRollbackText = beforeArtifact;
-            AdeDiffText.Text = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeArtifact, BlockText.Text);
-            AdeStatus.Text = "artifact patch 已应用：" + path + " · 可回滚";
+            var artifactDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeArtifact, BlockText.Text);
+            _adeHistory.Push(new AdeRollback("artifact", beforeArtifact, null, null, path, artifactDiff));
+            AdeDiffText.Text = artifactDiff;
+            AdeStatus.Text = $"artifact patch 已应用：{path} · 可回滚（{_adeHistory.Count}）";
             return;
         }
         if (node.Type == "claim")
@@ -1349,11 +1350,10 @@ public sealed partial class WorkbenchPage : Page
             if (oldText is null) { AdeStatus.Text = "找不到 claim"; return; }
             var claimResponse = AppServices.IadeWorkspace!.ClaimUpdate(node.Ref, text: BlockText.Text);
             if (!claimResponse.Ok) { AdeStatus.Text = "claim apply 失败：" + claimResponse.Error?.Code + " " + claimResponse.Error?.Message; return; }
-            _adeRollbackKind = "claim";
-            _adeRollbackClaimId = node.Ref;
-            _adeRollbackText = oldText;
-            AdeDiffText.Text = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(oldText, BlockText.Text);
-            AdeStatus.Text = "claim patch 已应用：" + node.Ref + " · 可回滚";
+            var claimDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(oldText, BlockText.Text);
+            _adeHistory.Push(new AdeRollback("claim", oldText, null, node.Ref, null, claimDiff));
+            AdeDiffText.Text = claimDiff;
+            AdeStatus.Text = $"claim patch 已应用：{node.Ref} · 可回滚（{_adeHistory.Count}）";
             OnDocSelected(this, null!);
             return;
         }
@@ -1383,39 +1383,40 @@ public sealed partial class WorkbenchPage : Page
         patch["digest"] = digest;
         var response = AppServices.IadeWorkspace!.UpdateBlock(doc, node.Ref, afterText);
         if (!response.Ok) { AdeStatus.Text = "apply 失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
-        _adeRollbackText = beforeText;
-        _adeRollbackBlock = node.Ref;
-        _adeRollbackKind = "block";
-        AdeDiffText.Text = "- " + beforeText + Environment.NewLine + "+ " + afterText;
-        AdeStatus.Text = "patch 已应用：" + node.Ref + " · 可回滚";
+        var blockDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeText, afterText);
+        _adeHistory.Push(new AdeRollback("block", beforeText, node.Ref, null, null, blockDiff));
+        AdeDiffText.Text = blockDiff;
+        AdeStatus.Text = $"patch 已应用：{node.Ref} · 可回滚（{_adeHistory.Count}）";
         OnDocSelected(this, null!);
     }
 
     private void OnAdeRollback(object sender, RoutedEventArgs e)
     {
-        if (_adeRollbackText is null) { AdeStatus.Text = "没有可回滚的 patch"; return; }
-        if (_adeRollbackKind == "artifact" && _adeRollbackArtifactPath is not null)
+        if (_adeHistory.Count == 0) { AdeStatus.Text = "没有可回滚的 patch"; return; }
+        var item = _adeHistory.Pop();
+        if (item.Kind == "artifact" && item.ArtifactPath is not null)
         {
-            File.WriteAllText(_adeRollbackArtifactPath, _adeRollbackText);
-            AdeStatus.Text = "已回滚 artifact：" + _adeRollbackArtifactPath;
-            _adeRollbackKind = null;
-            _adeRollbackArtifactPath = null;
-            _adeRollbackText = null;
-            AdeDiffText.Text = "已回滚";
+            File.WriteAllText(item.ArtifactPath, item.Before);
+            AdeStatus.Text = $"已回滚 artifact：{item.ArtifactPath} · 剩余 {_adeHistory.Count}";
+            AdeDiffText.Text = item.Diff;
             return;
         }
-        if (_adeRollbackKind == "claim" && _adeRollbackClaimId is not null)
+        if (item.Kind == "claim" && item.ClaimId is not null)
         {
-            var claimResponse = AppServices.IadeWorkspace!.ClaimUpdate(_adeRollbackClaimId, text: _adeRollbackText);
-            AdeStatus.Text = claimResponse.Ok ? "已回滚 " + _adeRollbackClaimId : "回滚失败：" + claimResponse.Error?.Code;
-            if (claimResponse.Ok) { _adeRollbackKind = null; _adeRollbackClaimId = null; _adeRollbackText = null; AdeDiffText.Text = "已回滚"; OnDocSelected(this, null!); }
+            var claimResponse = AppServices.IadeWorkspace!.ClaimUpdate(item.ClaimId, text: item.Before);
+            AdeStatus.Text = claimResponse.Ok
+                ? $"已回滚 {item.ClaimId} · 剩余 {_adeHistory.Count}"
+                : "回滚失败：" + claimResponse.Error?.Code;
+            if (claimResponse.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
             return;
         }
         var doc = SelectedDocId;
-        if (doc is null || _adeRollbackBlock is null) { AdeStatus.Text = "没有可回滚的 patch"; return; }
-        var response = AppServices.IadeWorkspace!.UpdateBlock(doc, _adeRollbackBlock, _adeRollbackText);
-        AdeStatus.Text = response.Ok ? "已回滚 " + _adeRollbackBlock : "回滚失败：" + response.Error?.Code;
-        if (response.Ok) { _adeRollbackBlock = null; _adeRollbackText = null; _adeRollbackKind = null; AdeDiffText.Text = "已回滚"; OnDocSelected(this, null!); }
+        if (doc is null || item.BlockId is null) { AdeStatus.Text = "没有可回滚的 patch"; return; }
+        var response = AppServices.IadeWorkspace!.UpdateBlock(doc, item.BlockId, item.Before);
+        AdeStatus.Text = response.Ok
+            ? $"已回滚 {item.BlockId} · 剩余 {_adeHistory.Count}"
+            : "回滚失败：" + response.Error?.Code;
+        if (response.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
     }
 
     private void OnAssemble(object sender, RoutedEventArgs e) => RunAssemble(false);
