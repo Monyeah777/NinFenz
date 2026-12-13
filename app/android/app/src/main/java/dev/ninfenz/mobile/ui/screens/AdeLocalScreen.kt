@@ -66,7 +66,9 @@ private fun BlockGraphCanvas(
     nodes: List<Pair<String, String>>,
     edges: List<Pair<String, String>>,
     selectedIndex: Int,
+    selectedIds: Set<String>,
     onSelect: (Int) -> Unit,
+    onLongPress: (Int) -> Unit,
     onConnect: (Int, Int) -> Unit
 ) {
     var dragFrom by remember { mutableStateOf(-1) }
@@ -100,7 +102,12 @@ private fun BlockGraphCanvas(
             dragPoint = change.position
             dragTo = nearest(change.position, size.width.toFloat(), size.height.toFloat())
         }
-        detectTapGestures { offset ->
+        detectTapGestures(
+            onLongPress = { offset ->
+                val i = nearest(offset, size.width.toFloat(), size.height.toFloat())
+                if (i >= 0) onLongPress(i)
+            }
+        ) { offset ->
             if (nodes.isEmpty()) return@detectTapGestures
             val cols = 3.coerceAtMost(nodes.size)
             val rows = (nodes.size + cols - 1) / cols
@@ -135,7 +142,12 @@ private fun BlockGraphCanvas(
         }
         val paint = Paint().apply { color = android.graphics.Color.WHITE; textSize = 24f; textAlign = Paint.Align.CENTER }
         nodes.forEachIndexed { i, node ->
-            drawCircle(if (i == selectedIndex) Color(0xFF16A34A) else Color(0xFF2563EB), radius = 22f, center = points[i])
+            val color = when {
+                node.first in selectedIds -> Color(0xFF9333EA)
+                i == selectedIndex -> Color(0xFF16A34A)
+                else -> Color(0xFF2563EB)
+            }
+            drawCircle(color, radius = 22f, center = points[i])
             drawCircle(Color(0xFF93C5FD), radius = 22f, center = points[i], style = Stroke(width = 2f))
             drawContext.canvas.nativeCanvas.drawText((i + 1).toString(), points[i].x, points[i].y + 8f, paint)
         }
@@ -161,6 +173,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
     var batchFind by remember { mutableStateOf("") }
     var batchReplace by remember { mutableStateOf("") }
     var diffText by remember { mutableStateOf<String?>(null) }
+    var selectedIds by remember { mutableStateOf(setOf<String>()) }
     val graphJson = doc?.let { d ->
         buildJsonObject {
             put("schema", "nf-artifact-graph/1")
@@ -202,6 +215,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     nodes = blocks,
                     edges = edges,
                     selectedIndex = blockIndex,
+                    selectedIds = selectedIds,
                     onSelect = { picked ->
                         blockIndex = picked
                         text = blocks[picked].second
@@ -216,6 +230,11 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                             }
                             else -> { edgeFrom = id; edgeTo = ""; message = "已改起点" }
                         }
+                    },
+                    onLongPress = { picked ->
+                        val id = blocks[picked].first
+                        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+                        message = "多选 ${selectedIds.size} 个块"
                     },
                     onConnect = { from, to ->
                         if (from != to && store.addGraphEdge(blocks[from].first, blocks[to].first)) {
