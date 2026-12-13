@@ -14,6 +14,7 @@ use crate::ops::{opt_bool, opt_str, req_str, usage};
 use crate::schema::validate;
 use serde_json::{json, Map, Value};
 use flate2::read::ZlibDecoder;
+use std::collections::HashMap;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -342,28 +343,159 @@ fn epub_text(path: &Path) -> Result<String, CoreError> {
 "))
 }
 
-fn pdf_unescape(raw: &str) -> String {
-    let mut out = String::new();
+fn pdf_latin1(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| *b as char).collect()
+}
+
+fn pdf_unescape_bytes(raw: &str) -> Vec<u8> {
+    let mut out = Vec::new();
     let mut chars = raw.chars();
     while let Some(c) = chars.next() {
         if c as u32 != 92 {
-            out.push(c);
+            if c as u32 <= 255 {
+                out.push(c as u8);
+            } else {
+                let mut buf = [0u8; 4];
+                out.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
+            }
             continue;
         }
         match chars.next() {
-            Some('n') => out.push('\n'),
-            Some('r') => out.push('\r'),
-            Some('t') => out.push('\t'),
-            Some('b') => out.push('\u{0008}'),
-            Some('f') => out.push('\u{000C}'),
-            Some('(') => out.push('('),
-            Some(')') => out.push(')'),
-            Some(x) if x as u32 == 92 => out.push(char::from_u32(92).unwrap()),
-            Some(other) => out.push(other),
+            Some('n') => out.push(b'\n'),
+            Some('r') => out.push(b'\r'),
+            Some('t') => out.push(b'\t'),
+            Some('b') => out.push(8),
+            Some('f') => out.push(12),
+            Some('(') => out.push(b'('),
+            Some(')') => out.push(b')'),
+            Some(x) if x as u32 == 92 => out.push(b'\\'),
+            Some(x) if ('0'..='7').contains(&x) => {
+                let mut value = x.to_digit(8).unwrap_or(0) as u8;
+                for _ in 0..2 {
+                    match chars.clone().next() {
+                        Some(next) if ('0'..='7').contains(&next) => {
+                            chars.next();
+                            value = value.wrapping_mul(8).wrapping_add(next.to_digit(8).unwrap_or(0) as u8);
+                        }
+                        _ => break,
+                    }
+                }
+                out.push(value);
+            }
+            Some('\n') => {}
+            Some('\r') => {
+                if chars.clone().next() == Some('\n') { chars.next(); }
+            }
+            Some(other) => {
+                if other as u32 <= 255 { out.push(other as u8); }
+            }
             None => {}
         }
     }
     out
+}
+
+fn pdf_hex_bytes(raw: &str) -> Option<Vec<u8>> {
+    let clean: String = raw.chars().filter(|c| !c.is_whitespace()).collect();
+    let mut bytes = Vec::with_capacity(clean.len() / 2 + 1);
+    let cs: Vec<char> = clean.chars().collect();
+    let mut i = 0;
+    while i < cs.len() {
+        let hi = cs[i].to_digit(16)?;
+        let lo = if i + 1 < cs.len() { cs[i + 1].to_digit(16)? } else { 0 };
+        bytes.push((hi * 16 + lo) as u8);
+        i += 2;
+    }
+    Some(bytes)
+}
+
+fn pdf_hex_code(raw: &str) -> Option<Vec<u8>> {
+    pdf_hex_bytes(raw)
+}
+
+fn pdf_cmap_unicode(raw: &str) -> Option<String> {
+    let mut bytes = pdf_hex_bytes(raw)?;
+    if bytes.starts_with(&[0xFE, 0xFF]) { bytes.drain(0..2); }
+    if bytes.len() < 2 { return None; }
+    let units: Vec<u16> = bytes.chunks_exact(2)
+        .map(|p| ((p[0] as u16) << 8) | p[1] as u16).collect();
+    String::from_utf16(&units).ok()
+}
+
+fn pdf_code_u32(bytes: &[u8]) -> Option<u32> {
+    if bytes.is_empty() || bytes.len() > 4 { return None; }
+    Some(bytes.iter().fold(0u32, |acc, b| (acc << 8) | *b as u32))
+}
+
+fn pdf_parse_cmap(text: &str, map: &mut HashMap<Vec<u8>, String>) {
+    if let Ok(block_re) = regex::Regex::new(r"(?s)beginbfchar(.*?)endbfchar") {
+        if let Ok(pair_re) = regex::Regex::new(r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>") {
+            for block in block_re.captures_iter(text) {
+                for pair in pair_re.captures_iter(&block[1]) {
+                    let Some(src) = pdf_hex_code(&pair[1]) else { continue; };
+                    let Some(dst) = pdf_cmap_unicode(&pair[2]) else { continue; };
+                    if !src.is_empty() && !dst.is_empty() { map.insert(src, dst); }
+                }
+            }
+        }
+    }
+    if let Ok(block_re) = regex::Regex::new(r"(?s)beginbfrange(.*?)endbfrange") {
+        if let Ok(range_re) = regex::Regex::new(r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>") {
+            for block in block_re.captures_iter(text) {
+                for range in range_re.captures_iter(&block[1]) {
+                    let (Some(lo), Some(hi), Some(dst)) = (
+                        pdf_hex_code(&range[1]), pdf_hex_code(&range[2]), pdf_cmap_unicode(&range[3])
+                    ) else { continue; };
+                    let Some(lo_n) = pdf_code_u32(&lo) else { continue; };
+                    let Some(hi_n) = pdf_code_u32(&hi) else { continue; };
+                    if lo_n > hi_n || hi_n - lo_n > 65535 { continue; }
+                    let Some(base) = dst.chars().next().map(|c| c as u32) else { continue; };
+                    let width = lo.len();
+                    for offset in 0..=(hi_n - lo_n) {
+                        let mut code = Vec::with_capacity(width);
+                        let value = lo_n + offset;
+                        for shift in (0..width).rev() {
+                            code.push(((value >> (shift * 8)) & 0xFF) as u8);
+                        }
+                        if let Some(ch) = char::from_u32(base + offset) {
+                            map.insert(code, ch.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn pdf_decode_bytes(bytes: &[u8], cmap: &HashMap<Vec<u8>, String>) -> String {
+    if !cmap.is_empty() {
+        let mut out = String::new();
+        let mut i = 0;
+        while i < bytes.len() {
+            if i + 1 < bytes.len() {
+                if let Some(text) = cmap.get(&bytes[i..i + 2]) {
+                    out.push_str(text);
+                    i += 2;
+                    continue;
+                }
+            }
+            if let Some(text) = cmap.get(&bytes[i..i + 1]) {
+                out.push_str(text);
+                i += 1;
+                continue;
+            }
+            let ch = bytes[i] as char;
+            if !ch.is_control() || ch == ' ' { out.push(ch); }
+            i += 1;
+        }
+        return out;
+    }
+    if bytes.starts_with(&[0xFE, 0xFF]) && bytes.len() >= 2 {
+        let units: Vec<u16> = bytes[2..].chunks_exact(2)
+            .map(|p| ((p[0] as u16) << 8) | p[1] as u16).collect();
+        if let Ok(text) = String::from_utf16(&units) { return text; }
+    }
+    String::from_utf8(bytes.to_vec()).unwrap_or_else(|_| pdf_latin1(bytes))
 }
 
 fn pdf_text(path: &Path) -> Result<String, CoreError> {
@@ -374,7 +506,7 @@ fn pdf_text(path: &Path) -> Result<String, CoreError> {
     let needle = b"stream";
     let end_needle = b"endstream";
     let mut pos = 0usize;
-    let mut texts = Vec::new();
+    let mut streams: Vec<Vec<u8>> = Vec::new();
     while let Some(found) = bytes[pos..].windows(needle.len()).position(|w| w == needle) {
         let stream_at = pos + found;
         let mut start = stream_at + needle.len();
@@ -413,18 +545,42 @@ fn pdf_text(path: &Path) -> Result<String, CoreError> {
         } else {
             data
         };
-        if let Ok(stream_text) = String::from_utf8(decoded) {
-            let literal = regex::Regex::new(r"(?s)\((?:\\.|[^\\)])*\)").expect("regex");
-            for cap in literal.captures_iter(&stream_text) {
-                let inner = &cap[0][1..cap[0].len() - 1];
-                let unescaped = pdf_unescape(inner);
-                if !unescaped.trim().is_empty() {
-                    texts.push(unescaped);
-                }
-            }
-        }
+        streams.push(decoded);
         pos = end + end_needle.len();
     }
+
+    let mut cmap: HashMap<Vec<u8>, String> = HashMap::new();
+    for decoded in &streams {
+        let text = pdf_latin1(decoded);
+        if text.contains("begincmap") {
+            pdf_parse_cmap(&text, &mut cmap);
+        }
+    }
+
+    let mut texts = Vec::new();
+    for decoded in &streams {
+        let stream_text = pdf_latin1(decoded);
+        if stream_text.contains("begincmap") { continue; }
+        if !stream_text.contains("BT") && !stream_text.contains("Tj") && !stream_text.contains("TJ") { continue; }
+        let tokens = regex::Regex::new(r"(?s)\((?:\\.|[^\\)])*\)|<([0-9A-Fa-f\s]+)>").expect("regex");
+        for cap in tokens.captures_iter(&stream_text) {
+            let bytes = if let Some(hex) = cap.get(1) {
+                let Some(decoded) = pdf_hex_code(hex.as_str()) else { continue; };
+                decoded
+            } else {
+                let inner = &cap[0][1..cap[0].len() - 1];
+                pdf_unescape_bytes(inner)
+            };
+            let text = if cap.get(1).is_some() {
+                if cmap.is_empty() { pdf_hex_text(&cap[1]).unwrap_or_default() }
+                else { pdf_decode_bytes(&bytes, &cmap) }
+            } else {
+                pdf_decode_bytes(&bytes, &cmap)
+            };
+            if !text.trim().is_empty() { texts.push(text); }
+        }
+    }
+
     let mut text = String::new();
     for item in &texts {
         text.push_str(item);
@@ -432,9 +588,7 @@ fn pdf_text(path: &Path) -> Result<String, CoreError> {
         let ends_sentence = trimmed.ends_with('.') || trimmed.ends_with('。')
             || trimmed.ends_with('!') || trimmed.ends_with('？') || trimmed.ends_with('?');
         if ends_sentence && trimmed.chars().count() >= 24 {
-            text.push_str("
-
-");
+            text.push_str("\n\n");
         } else {
             text.push(' ');
         }
@@ -444,7 +598,6 @@ fn pdf_text(path: &Path) -> Result<String, CoreError> {
     }
     Ok(text)
 }
-
 fn pdf_ascii85(raw: &[u8]) -> Option<Vec<u8>> {
     let mut clean: Vec<u8> = raw.iter().copied()
         .filter(|b| !b.is_ascii_whitespace())
