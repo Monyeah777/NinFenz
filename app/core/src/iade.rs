@@ -425,7 +425,20 @@ fn pdf_text(path: &Path) -> Result<String, CoreError> {
         }
         pos = end + end_needle.len();
     }
-    let text = texts.join(" ");
+    let mut text = String::new();
+    for item in &texts {
+        text.push_str(item);
+        let trimmed = item.trim_end();
+        let ends_sentence = trimmed.ends_with('.') || trimmed.ends_with('。')
+            || trimmed.ends_with('!') || trimmed.ends_with('？') || trimmed.ends_with('?');
+        if ends_sentence && trimmed.chars().count() >= 24 {
+            text.push_str("
+
+");
+        } else {
+            text.push(' ');
+        }
+    }
     if text.trim().is_empty() {
         return Err(CoreError::new("NF-IADE-004").with_message("PDF 未提取到文本（可能是扫描件或字体编码）"));
     }
