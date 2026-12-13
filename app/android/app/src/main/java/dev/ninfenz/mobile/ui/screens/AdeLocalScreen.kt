@@ -1,0 +1,93 @@
+package dev.ninfenz.mobile.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.ninfenz.mobile.data.IadeLocalDocument
+import dev.ninfenz.mobile.data.IadeSourceStore
+import dev.ninfenz.mobile.ui.components.CardBox
+import dev.ninfenz.mobile.ui.components.EmptyState
+import dev.ninfenz.mobile.ui.components.NfScaffold
+import java.io.File
+
+/** Android 本地 ADE：选块 → 编辑 → apply/rollback（文档级快照，不联网）。 */
+@Composable
+fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
+    val store = remember { IadeSourceStore(filesDir) }
+    var docs by remember { mutableStateOf(store.documents()) }
+    var docIndex by rememberSaveable { mutableIntStateOf(0) }
+    var blockIndex by rememberSaveable { mutableIntStateOf(0) }
+    val doc: IadeLocalDocument? = docs.getOrNull(docIndex)
+    val blocks = doc?.let { store.blocks(it) }.orEmpty()
+    var text by remember(doc?.id, blockIndex) { mutableStateOf(blocks.getOrNull(blockIndex)?.second ?: "") }
+    var previousText by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    NfScaffold(title = "ADE · 本地对象", onBack = onBack) {
+        Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (docs.isEmpty()) {
+                EmptyState("先在资料页导入文档")
+                return@NfScaffold
+            }
+            CardBox(title = "对象") {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { docIndex = (docIndex - 1 + docs.size) % docs.size; blockIndex = 0; message = null }, modifier = Modifier.weight(1f)) { Text("上一文档") }
+                    OutlinedButton(onClick = { docIndex = (docIndex + 1) % docs.size; blockIndex = 0; message = null }, modifier = Modifier.weight(1f)) { Text("下一文档") }
+                }
+                Text(doc?.name ?: "")
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { blockIndex = (blockIndex - 1 + blocks.size.coerceAtLeast(1)) % blocks.size.coerceAtLeast(1); message = null }, modifier = Modifier.weight(1f)) { Text("上块") }
+                    OutlinedButton(onClick = { blockIndex = (blockIndex + 1) % blocks.size.coerceAtLeast(1); message = null }, modifier = Modifier.weight(1f)) { Text("下块") }
+                }
+                Text(blocks.getOrNull(blockIndex)?.first ?: "无块")
+            }
+            CardBox(title = "编辑 / apply / rollback") {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    modifier = Modifier.fillMaxWidth().height(220.dp),
+                    label = { Text("块正文") }
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        val d = doc ?: return@Button
+                        val b = blocks.getOrNull(blockIndex) ?: return@Button
+                        previousText = d.text
+                        val next = d.text.replaceFirst(b.second, text)
+                        if (store.replaceText(d.id, next) != null) {
+                            docs = store.documents()
+                            message = "已 apply：" + b.first
+                        } else message = "apply 失败"
+                    }, modifier = Modifier.weight(1f)) { Text("应用") }
+                    OutlinedButton(onClick = {
+                        val d = doc ?: return@OutlinedButton
+                        val prev = previousText ?: return@OutlinedButton
+                        if (store.replaceText(d.id, prev) != null) {
+                            docs = store.documents()
+                            message = "已回滚"
+                            previousText = null
+                        } else message = "回滚失败"
+                    }, modifier = Modifier.weight(1f)) { Text("回滚") }
+                }
+                message?.let { Text(it) }
+            }
+        }
+    }
+}

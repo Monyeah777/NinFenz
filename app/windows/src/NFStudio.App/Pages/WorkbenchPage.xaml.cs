@@ -31,6 +31,8 @@ public sealed partial class WorkbenchPage : Page
     private JsonObject? _adeTask;
     private string? _adeGraphDigest;
     private string? _adeTaskGraphDigest;
+    private bool _codeMode;
+    private readonly List<JsonObject> _agentSteps = new();
     private string? _adeRollbackText;
     private string? _adeRollbackBlock;
     private string? _adeRollbackKind;
@@ -728,8 +730,10 @@ public sealed partial class WorkbenchPage : Page
             var moduleId = module["id"]?.GetValue<string>() ?? "mod-brief";
             var moduleTitle = module["title"]?.GetValue<string>() ?? "简报体";
             FormalModuleTitle.Text = moduleTitle;
+            FormalCardTitle.Text = FormalBracketTitle.Text = FormalStackTitle.Text = moduleTitle;
             FormalModuleMeta.Text = $"formal · {moduleId} · {nodeCount} 节点 · {annotationCount} 标注 · {claimCount} claim";
             FormalCardMeta.Text = FormalBracketMeta.Text = FormalStackMeta.Text = FormalModuleMeta.Text;
+            FormalCardStatus.Text = claimCount > 0 ? "verified · " + claimCount : "candidate";
             FillAdeNodes(response);
         }
         catch (Exception ex)
@@ -925,6 +929,32 @@ public sealed partial class WorkbenchPage : Page
         if (text.Length == 0) text = BlockText.Text;
         var profile = AgentPolicyStore.Resolve(_policy).EffectiveProfile;
         var mode = profile == AgentProfile.Safe ? "suggest" : "co_pilot";
+        if (_agentSteps.Count > 0)
+        {
+            var steps = new JsonArray();
+            foreach (var step in _agentSteps) steps.Add(step.DeepClone());
+            var custom = new JsonObject
+            {
+                ["schema"] = "nf-agent-plan/1",
+                ["id"] = "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"),
+                ["goal"] = goal,
+                ["mode"] = mode,
+                ["context"] = new JsonObject { ["selection"] = SelectedDocId ?? "" },
+                ["steps"] = steps,
+                ["budget"] = new JsonObject { ["max_steps"] = Math.Max(1, _agentSteps.Count), ["max_tokens"] = 4000, ["max_seconds"] = 120 },
+                ["permissions"] = new JsonObject { ["profile"] = mode, ["scopes"] = new JsonArray { "draft", "project" } },
+                ["status"] = "planned"
+            };
+            var customCheck = AppServices.Agent!.CheckPlanObject(custom);
+            if (!customCheck.Ok) { AgentStatus.Text = "计划校验失败：" + customCheck.Error?.Code + " " + customCheck.Error?.Message; return; }
+            _agentPlan = custom;
+            AgentPlanList.Items.Clear();
+            foreach (var step in _agentSteps)
+                AgentPlanList.Items.Add((step["id"]?.GetValue<string>() ?? "?") + " · " + (step["tool"]?.GetValue<string>() ?? "?") + " · " + (step["risk"]?.GetValue<string>() ?? "?"));
+            AgentRunButton.IsEnabled = true;
+            AgentStatus.Text = $"计划已校验：{_agentSteps.Count} 步；写工具需要当前 grant。";
+            return;
+        }
         var plan = new JsonObject
         {
             ["schema"] = "nf-agent-plan/1",
@@ -1034,6 +1064,40 @@ public sealed partial class WorkbenchPage : Page
             : "Agent 生成报告并导出：" + outDir;
     }
 
+    private void OnAgentAddStep(object sender, RoutedEventArgs e)
+    {
+        var tool = (AgentToolBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "fulltext-search";
+        JsonObject args;
+        var raw = AgentArgsBox.Text.Trim();
+        if (raw.Length == 0) args = new JsonObject();
+        else
+        {
+            try { args = JsonNode.Parse(raw) as JsonObject ?? new JsonObject { ["value"] = raw }; }
+            catch (Exception ex) { AgentStatus.Text = "参数不是 JSON：" + ex.Message; return; }
+        }
+        var write = tool is "assemble" or "export";
+        var step = new JsonObject
+        {
+            ["id"] = "s" + (_agentSteps.Count + 1).ToString("000"),
+            ["tool"] = tool,
+            ["args"] = args,
+            ["effect"] = write ? "write" : "read",
+            ["risk"] = write ? "R1" : "R0",
+            ["reversible"] = true,
+            ["status"] = "pending"
+        };
+        _agentSteps.Add(step);
+        AgentStepList.Items.Add(step["id"]?.GetValue<string>() + " · " + tool + " · " + (write ? "write" : "read") + " · " + (write ? "R1" : "R0"));
+        AgentStatus.Text = "已加步骤 " + tool + "；点“生成计划”校验。";
+    }
+
+    private void OnAgentClearSteps(object sender, RoutedEventArgs e)
+    {
+        _agentSteps.Clear();
+        AgentStepList.Items.Clear();
+        AgentStatus.Text = "步骤已清空。";
+    }
+
     private void OnAgentExecute(object sender, RoutedEventArgs e)
     {
         if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
@@ -1116,6 +1180,7 @@ public sealed partial class WorkbenchPage : Page
                 {
                     BlockText.Text = File.ReadAllText(path);
                     BlockMetaText.Text = node.Type + ": " + path;
+                    SetCodeMode(node.Type == "code" || node.Ref.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || node.Ref.EndsWith(".py", StringComparison.OrdinalIgnoreCase) || node.Ref.EndsWith(".cs", StringComparison.OrdinalIgnoreCase), node.Ref);
                     AdeStatus.Text += " · 已载入编辑器";
                 }
             }
@@ -1123,6 +1188,55 @@ public sealed partial class WorkbenchPage : Page
             {
                 AdeStatus.Text += " · 载入失败：" + ex.Message;
             }
+        }
+        else
+        {
+            SetCodeMode(false, "");
+        }
+    }
+
+    private void SetCodeMode(bool on, string path)
+    {
+        _codeMode = on;
+        CodeLineNumbers.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        FormatCodeButton.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        CodeLanguageText.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        BlockText.FontFamily = new Microsoft.UI.Xaml.Media.FontFamily(on ? "Cascadia Mono, Consolas" : "Segoe UI");
+        BlockText.FontSize = on ? 13 : 16;
+        if (on)
+        {
+            var ext = Path.GetExtension(path).ToLowerInvariant();
+            CodeLanguageText.Text = ext switch { ".json" => "JSON", ".py" => "Python", ".cs" => "C#", ".kt" => "Kotlin", ".rs" => "Rust", ".md" => "Markdown", _ => "text" };
+        }
+        UpdateLineNumbers();
+    }
+
+    private void OnBlockTextChanged(object sender, TextChangedEventArgs e) => UpdateLineNumbers();
+
+    private void UpdateLineNumbers()
+    {
+        if (!_codeMode) return;
+        var lines = Math.Max(1, BlockText.Text.Count(c => c == (char)10) + 1);
+        var sb = new System.Text.StringBuilder();
+        for (var i = 1; i <= lines; i++) sb.AppendLine(i.ToString());
+        CodeLineNumbers.Text = sb.ToString();
+    }
+
+    private void OnFormatCode(object sender, RoutedEventArgs e)
+    {
+        if (!_codeMode) return;
+        try
+        {
+            var parsed = JsonNode.Parse(BlockText.Text);
+            if (parsed is not null)
+            {
+                BlockText.Text = parsed.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+                SetStatus("代码已格式化（JSON）");
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus("格式化失败：" + ex.Message);
         }
     }
 
@@ -1293,10 +1407,11 @@ public sealed partial class WorkbenchPage : Page
                 if (cid.Length == 0 || ctext.Length == 0) continue;
                 citationMap[cid] = ctext;
                 var inserted = false;
-                if (claim["span"] is JsonArray span && span.Count == 2)
+                var anchor = claim["sentence_span"] as JsonArray ?? claim["span"] as JsonArray;
+                if (anchor is not null && anchor.Count == 2)
                 {
-                    var start = span[0]?.GetValue<int>() ?? -1;
-                    var end = span[1]?.GetValue<int>() ?? -1;
+                    var start = anchor[0]?.GetValue<int>() ?? -1;
+                    var end = anchor[1]?.GetValue<int>() ?? -1;
                     if (start >= 0 && end >= start && end <= text.Length)
                     {
                         text = text[..end] + " [^" + cid + "]" + text[end..];

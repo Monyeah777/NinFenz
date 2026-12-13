@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Text;
 using System.Windows.Automation;
 
+Dpi.TryEnable();
+
 var log = new StringBuilder();
 void Log(string line) { Console.WriteLine(line); log.AppendLine(line); }
 
@@ -91,21 +93,35 @@ if (args.Contains("p2"))
     Log("search3=" + page3);
     var home = smokeHome;
     var blocksDir = Path.Combine(home, "iade", "blocks");
-    var blockFile = Directory.Exists(blocksDir) ? Directory.EnumerateFiles(blocksDir, "*.json").FirstOrDefault() : null;
-    if (blockFile is not null) { File.Delete(blockFile); Log("deleted=" + blockFile); }
-    var repairButton = ById("RepairButton");
-    if (repairButton is not null)
+    if (Directory.Exists(blocksDir))
     {
-        var rr = repairButton.Current.BoundingRectangle;
-        Log("repair rect=" + rr);
-        MouseClick.At((int)(rr.Left + rr.Width / 2), (int)(rr.Top + rr.Height / 2));
-        Thread.Sleep(1500);
+        foreach (var file in Directory.EnumerateFiles(blocksDir, "*.json").ToArray()) { File.Delete(file); Log("deleted=" + file); }
     }
-    var repair = ById("LeftStatus")?.Current.Name ?? "<none>";
+    var repair = "<none>";
+    for (var attempt = 0; attempt < 3 && !repair.Contains("修复"); attempt++)
+    {
+        var repairButton = ById("RepairButton");
+        if (repairButton is null) break;
+        var rr = repairButton.Current.BoundingRectangle;
+        Log("repair rect=" + rr + " attempt=" + attempt);
+        try { Invoke(repairButton, "修复"); }
+        catch { MouseClick.At((int)(rr.Left + rr.Width / 2), (int)(rr.Top + rr.Height / 2)); }
+        Thread.Sleep(1200);
+        repair = ById("LeftStatus")?.Current.Name ?? "<none>";
+    }
     Log("repair=" + repair);
-    Invoke(ById("ExportAssetButton"), "导出资产");
-    Thread.Sleep(1200);
-    var asset = ById("LeftStatus")?.Current.Name ?? "<none>";
+    var asset = "<none>";
+    for (var attempt = 0; attempt < 3 && !asset.Contains("资产已导出"); attempt++)
+    {
+        var assetButton = ById("ExportAssetButton");
+        if (assetButton is null) break;
+        var ar = assetButton.Current.BoundingRectangle;
+        Log("asset rect=" + ar + " attempt=" + attempt);
+        try { Invoke(assetButton, "导出资产"); }
+        catch { MouseClick.At((int)(ar.Left + ar.Width / 2), (int)(ar.Top + ar.Height / 2)); }
+        Thread.Sleep(1200);
+        asset = ById("LeftStatus")?.Current.Name ?? "<none>";
+    }
     Log("asset=" + asset);
     process.Kill();
     if (!page2.Contains("21-40") || !page3.Contains("41-60") || !page3.Contains("末页")) return 20;
@@ -199,4 +215,23 @@ static class MouseClick
 
 static class ClickAtHelper
 {
+}
+
+
+static class Dpi
+{
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool SetProcessDPIAware();
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    public static void TryEnable()
+    {
+        try { SetProcessDPIAware(); } catch { }
+    }
+
+    public static double Scale(IntPtr hwnd)
+    {
+        try { return GetDpiForWindow(hwnd) / 96.0; } catch { return 1.0; }
+    }
 }

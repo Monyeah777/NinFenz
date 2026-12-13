@@ -132,9 +132,9 @@
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="ThreeSourceButton" Content="三源 demo" Click="OnThreeSourceDemo" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="PagingSampleButton" Content="分页样本" Click="OnPagingSample" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="RepairButton" Content="修复" Click="OnRepair" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="RepairButton" Content="修复" Click="OnRepair" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="ExportAssetButton" Content="导出资产" Click="OnExportAssetDefault" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                     </StackPanel>
@@ -203,26 +203,60 @@
                                     </StackPanel>
                                 </Grid>
                             </Border>
-                            <Border x:Name="FormalCardBand" Visibility="Collapsed" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="12" Padding="16" MaxWidth="320" HorizontalAlignment="Left">
+                            <Border x:Name="FormalCardBand" Visibility="Collapsed" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="12" Padding="16" MaxWidth="360" HorizontalAlignment="Left" CanDrag="True" DragStarting="OnModuleDragStarting">
                                 <StackPanel Spacing="8">
-                                    <TextBlock Text="模块卡片" FontSize="12" Foreground="{ThemeResource WbSecondary}" />
-                                    <TextBlock Text="简报体" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
-                                    <TextBlock x:Name="FormalCardMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="模块卡片" FontSize="12" Foreground="{ThemeResource WbSecondary}" />
+                                        <Border Grid.Column="1" Background="{ThemeResource WbSurfaceVariant}" CornerRadius="8" Padding="6,2"><TextBlock x:Name="FormalCardStatus" Text="candidate" FontSize="11" Foreground="{ThemeResource WbSecondary}" /></Border>
+                                    </Grid>
+                                    <TextBlock x:Name="FormalCardTitle" Text="简报体" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="FormalCardMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <Button Content="载入" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
+                                        <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
+                                        <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
-                            <Border x:Name="FormalBracketBand" Visibility="Collapsed" BorderBrush="{ThemeResource WbText}" BorderThickness="2,0,0,0" Padding="12,6">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="简报体" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
-                                    <TextBlock x:Name="FormalBracketMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" />
-                                </StackPanel>
+                            <Border x:Name="FormalBracketBand" Visibility="Collapsed" BorderBrush="{ThemeResource WbText}" BorderThickness="3,0,0,0" Padding="14,8" CanDrag="True" DragStarting="OnModuleDragStarting">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="3">
+                                        <TextBlock x:Name="FormalBracketTitle" Text="简报体" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                        <TextBlock x:Name="FormalBracketMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                        <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
+                                        <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                    </StackPanel>
+                                </Grid>
                             </Border>
-                            <StackPanel x:Name="FormalStackBand" Visibility="Collapsed" Spacing="0">
-                                <Border Background="{ThemeResource WbSurfaceVariant}" Padding="10,8"><TextBlock Text="简报体 · 层叠块 1" FontSize="14" Foreground="{ThemeResource WbText}" /></Border>
-                                <Border Background="{ThemeResource WbSurfaceCard}" Padding="10,8" Margin="6,-2,0,0"><TextBlock Text="简报体 · 层叠块 2" FontSize="14" Foreground="{ThemeResource WbText}" /></Border>
-                                <TextBlock x:Name="FormalStackMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" Margin="0,4,0,0" />
+                            <StackPanel x:Name="FormalStackBand" Visibility="Collapsed" Spacing="0" CanDrag="True" DragStarting="OnModuleDragStarting">
+                                <Border Background="{ThemeResource WbSurfaceVariant}" Padding="12,8"><TextBlock x:Name="FormalStackTitle" Text="简报体" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" /></Border>
+                                <Border Background="{ThemeResource WbSurfaceCard}" Padding="12,8" Margin="6,-2,0,0">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="FormalStackMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
+                                            <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
-                            <TextBlock Text="块正文" Style="{StaticResource WbLaneHeader}" />
-                            <TextBox x:Name="BlockText" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="块正文" Style="{StaticResource WbLaneHeader}" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                    <TextBlock x:Name="CodeLanguageText" Style="{StaticResource WbMeta}" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    <Button x:Name="FormatCodeButton" Content="格式化 JSON" Click="OnFormatCode" Style="{StaticResource WbTopButton}" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <TextBlock x:Name="CodeLineNumbers" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="{ThemeResource WbSecondary}" TextAlignment="Right" Padding="2,6,8,0" VerticalAlignment="Top" />
+                                <TextBox x:Name="BlockText" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" TextChanged="OnBlockTextChanged" />
+                            </Grid>
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbPrimaryButton}" />
                                 <Button Content="添加标注" Click="OnAnnotate" Style="{StaticResource WbTopButton}" />
@@ -289,6 +323,21 @@
                             <ComboBoxItem Content="On" />
                         </ComboBox>
                         <TextBox x:Name="AgentGoalBox" PlaceholderText="给 agent 的目标（只读工具可执行）" />
+                        <ComboBox x:Name="AgentToolBox" Header="工具" SelectedIndex="0">
+                            <ComboBoxItem Content="fulltext-search" />
+                            <ComboBoxItem Content="quality-lite" />
+                            <ComboBoxItem Content="draft-create" />
+                            <ComboBoxItem Content="graph-validate" />
+                            <ComboBoxItem Content="canonical" />
+                            <ComboBoxItem Content="assemble" />
+                            <ComboBoxItem Content="export" />
+                        </ComboBox>
+                        <TextBox x:Name="AgentArgsBox" PlaceholderText="工具参数 JSON（可空）" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button Content="加一步" Click="OnAgentAddStep" Style="{StaticResource WbTopButton}" />
+                            <Button Content="清空步骤" Click="OnAgentClearSteps" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
+                        <ListView x:Name="AgentStepList" Height="100" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />

@@ -36,6 +36,7 @@ fun WorkbenchScreen(
     onBack: () -> Unit
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var rightTab by rememberSaveable { mutableIntStateOf(2) }
     val titles = listOf(
         stringResource(R.string.iade_source_title),
         stringResource(R.string.screen_assembly),
@@ -46,12 +47,12 @@ fun WorkbenchScreen(
     )
 
     @Composable
-    fun Page() {
-        when (tab) {
+    fun PageFor(index: Int) {
+        when (index) {
             0 -> IadeSourceScreen(filesDir, onBack = onBack)
             1 -> AssemblyScreen(onBack = onBack)
             2 -> AgentScreen(filesDir, onBack = onBack, manualMode = manualMode)
-            3 -> GraphScreen(library, onBack = onBack)
+            3 -> AdeLocalScreen(filesDir, onBack = onBack)
             4 -> {
                 val recent by produceState(initialValue = emptyList<JobStore.Job>()) {
                     value = withContext(Dispatchers.IO) { JobStore(filesDir).list() }
@@ -62,8 +63,34 @@ fun WorkbenchScreen(
         }
     }
 
+    @Composable
+    fun Page() = PageFor(tab)
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        if (maxWidth >= 840.dp) {
+        if (maxWidth >= 1200.dp) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(0.28f)) { PageFor(0) }
+                Box(modifier = Modifier.weight(0.44f)) { PageFor(1) }
+                Column(modifier = Modifier.weight(0.28f)) {
+                    val rightTitles = listOf(
+                        stringResource(R.string.agent_title),
+                        stringResource(R.string.workbench_ade),
+                        stringResource(R.string.nav_deliver),
+                        stringResource(R.string.workbench_sync)
+                    )
+                    TabRow(selectedTabIndex = rightTab - 2) {
+                        rightTitles.forEachIndexed { i, title ->
+                            Tab(
+                                selected = rightTab == i + 2,
+                                onClick = { rightTab = i + 2 },
+                                text = { Text(title) }
+                            )
+                        }
+                    }
+                    Box(modifier = Modifier.weight(1f)) { PageFor(rightTab) }
+                }
+            }
+        } else if (maxWidth >= 840.dp) {
             Row(modifier = Modifier.fillMaxSize()) {
                 NavigationRail(modifier = Modifier.fillMaxHeight()) {
                     titles.forEachIndexed { index, title ->

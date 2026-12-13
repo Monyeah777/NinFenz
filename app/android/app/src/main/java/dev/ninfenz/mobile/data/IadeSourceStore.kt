@@ -163,6 +163,16 @@ class IadeSourceStore(
         return true
     }
 
+    /** 本地 ADE apply/rollback：替换文档正文，保留 id，重算 textDigest。 */
+    fun replaceText(documentId: String, newText: String): IadeLocalDocument? {
+        if (newText.isBlank()) return null
+        val doc = loadDocument(documentId) ?: return null
+        val next = doc.copy(text = newText, textDigest = sha256(newText.toByteArray(Charsets.UTF_8)))
+        docs.mkdirs()
+        File(docs, "$documentId.json").writeText(json.encodeToString(IadeLocalDocument.serializer(), next), Charsets.UTF_8)
+        return next
+    }
+
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
 }

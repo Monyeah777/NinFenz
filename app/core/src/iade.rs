@@ -686,6 +686,19 @@ pub fn iade_claim_create(req: &Value) -> OpOutcome {
             let start = block_text[..byte_pos].chars().count();
             let end = start + text.chars().count();
             claim["span"] = json!([start, end]);
+            let chars: Vec<char> = block_text.chars().collect();
+            let mut sentence_start = start;
+            while sentence_start > 0 && !matches!(chars[sentence_start - 1], '。' | '！' | '？' | '.' | '!' | '?' | '\u{000A}') {
+                sentence_start -= 1;
+            }
+            let mut sentence_end = end;
+            while sentence_end < chars.len() && !matches!(chars[sentence_end], '。' | '！' | '？' | '.' | '!' | '?' | '\u{000A}') {
+                sentence_end += 1;
+            }
+            if sentence_end < chars.len() { sentence_end += 1; }
+            let sentence: String = chars[sentence_start..sentence_end].iter().collect();
+            claim["sentence"] = json!(sentence.trim());
+            claim["sentence_span"] = json!([sentence_start, sentence_end]);
         }
     }
     let issues = validate("nf-iade-claim", &claim);

@@ -659,6 +659,7 @@ fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
     }));
     assert_eq!(claim["claim"]["schema"], "nf-iade-claim/1");
     assert!(claim["claim"]["span"].is_array(), "claim 应记录 block 内字符区间");
+    assert!(claim["claim"]["sentence"].as_str().unwrap_or("").contains("Revenue was 100."));
     let claims = ok("iade-claim-list", json!({"home": home, "document_id": doc_id}));
     assert_eq!(claims["claims"].as_array().unwrap().len(), 1);
 
