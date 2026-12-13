@@ -23,6 +23,13 @@ try
     Check(loaded.Preset == WorkbenchPreset.Ade, "preset roundtrip");
     Check(loaded.DarkTheme, "theme roundtrip");
     Check(loaded.LeftWidth == 240, "width roundtrip");
+    var project = WorkbenchLayoutStore.Default(WorkbenchPreset.Simple);
+    project.LeftWidth = 300;
+    store.SaveScope("project-abc", project);
+    var projectLoaded = store.LoadScope("project-abc");
+    Check(projectLoaded.Preset == WorkbenchPreset.Simple, "project preset roundtrip");
+    Check(projectLoaded.LeftWidth == 300, "project width roundtrip");
+    Check(store.Load().Preset == WorkbenchPreset.Ade, "global unaffected by project");
 }
 finally
 {

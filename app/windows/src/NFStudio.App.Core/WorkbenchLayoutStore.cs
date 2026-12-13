@@ -31,13 +31,14 @@ public sealed class WorkbenchLayoutStore
     public const double MinRight = 300;
     public const double MaxRight = 480;
 
+    private readonly string _root;
     private readonly string _path;
 
     public WorkbenchLayoutStore(string? home = null)
     {
-        var root = home ?? HomePaths.DataHome();
-        Directory.CreateDirectory(root);
-        _path = System.IO.Path.Combine(root, "workbench-layout.json");
+        _root = home ?? HomePaths.DataHome();
+        Directory.CreateDirectory(_root);
+        _path = System.IO.Path.Combine(_root, "workbench-layout.json");
     }
 
     public string Path => _path;
@@ -66,12 +67,35 @@ public sealed class WorkbenchLayoutStore
         }
     };
 
-    public WorkbenchLayout Load()
+    public WorkbenchLayout Load() => LoadAt(_path);
+
+    public WorkbenchLayout LoadScope(string scope)
+    {
+        if (string.IsNullOrWhiteSpace(scope) || scope == "global") return Load();
+        return LoadAt(ScopePath(scope));
+    }
+
+    public void Save(WorkbenchLayout layout) => SaveAt(_path, layout);
+
+    public void SaveScope(string scope, WorkbenchLayout layout)
+    {
+        if (string.IsNullOrWhiteSpace(scope) || scope == "global") { Save(layout); return; }
+        SaveAt(ScopePath(scope), layout);
+    }
+
+    public string ScopePath(string scope)
+    {
+        var safe = new string(scope.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray());
+        if (safe.Length == 0) safe = "scope";
+        return System.IO.Path.Combine(_root, "workbench-layout-" + safe + ".json");
+    }
+
+    private static WorkbenchLayout LoadAt(string path)
     {
         try
         {
-            if (!File.Exists(_path)) return Default();
-            var json = File.ReadAllText(_path);
+            if (!File.Exists(path)) return Default();
+            var json = File.ReadAllText(path);
             var layout = JsonSerializer.Deserialize<WorkbenchLayout>(json, JsonOptions);
             if (layout is null || layout.Schema != "nf-workbench-layout/1") return Default();
             return Normalize(layout);
@@ -82,13 +106,13 @@ public sealed class WorkbenchLayoutStore
         }
     }
 
-    public void Save(WorkbenchLayout layout)
+    private static void SaveAt(string path, WorkbenchLayout layout)
     {
         var normalized = Normalize(layout);
         normalized.UpdatedAt = DateTimeOffset.UtcNow.ToString("O");
-        var tmp = _path + ".tmp";
+        var tmp = path + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(normalized, JsonOptions));
-        File.Move(tmp, _path, overwrite: true);
+        File.Move(tmp, path, overwrite: true);
     }
 
     public static WorkbenchLayout Normalize(WorkbenchLayout layout)

@@ -26,6 +26,7 @@ public sealed partial class WorkbenchPage : Page
     private AgentPolicy _policy = new();
     private JsonObject? _agentPlan;
     private bool _policyReady;
+    private bool _layoutReady;
     private readonly List<AdeNode> _adeNodes = new();
     private readonly List<JsonObject> _artifacts = new();
     private JsonObject? _adeTask;
@@ -58,9 +59,11 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        _layout = _layoutStore.Load();
+        LayoutScopeBox.SelectedIndex = 0;
+        _layout = _layoutStore.LoadScope("global");
         _policy = _policyStore.Load();
         ApplyLayout();
+        _layoutReady = true;
         ApplyPolicy();
         if (!AppServices.Ensure())
         {
@@ -112,7 +115,22 @@ public sealed partial class WorkbenchPage : Page
 
     private void SaveLayout()
     {
-        _layoutStore.Save(CurrentLayout());
+        _layoutStore.SaveScope(LayoutScopeKey(), CurrentLayout());
+    }
+
+    private string LayoutScopeKey() => LayoutScopeBox.SelectedIndex switch
+    {
+        1 => "project-" + (SelectedDocId ?? "none"),
+        2 => "task-" + (_adeTask?["id"]?.GetValue<string>() ?? "current"),
+        _ => "global"
+    };
+
+    private void OnLayoutScopeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_layoutReady) return;
+        _layout = _layoutStore.LoadScope(LayoutScopeKey());
+        ApplyLayout();
+        SetStatus("布局作用域：" + ((LayoutScopeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "全局"));
     }
 
     private void OnSimple(object sender, RoutedEventArgs e) => ApplyPreset(WorkbenchPreset.Simple);
