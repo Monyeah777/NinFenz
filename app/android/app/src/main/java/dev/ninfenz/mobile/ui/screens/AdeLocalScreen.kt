@@ -71,6 +71,7 @@ private fun BlockGraphCanvas(
 ) {
     var dragFrom by remember { mutableStateOf(-1) }
     var dragTo by remember { mutableStateOf(-1) }
+    var dragPoint by remember { mutableStateOf<Offset?>(null) }
     fun nearest(offset: Offset, width: Float, height: Float): Int {
         if (nodes.isEmpty()) return -1
         val cols = 3.coerceAtMost(nodes.size)
@@ -93,8 +94,12 @@ private fun BlockGraphCanvas(
                 if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo) onConnect(dragFrom, dragTo)
                 dragFrom = -1
                 dragTo = -1
+                dragPoint = null
             }
-        ) { change, _ -> dragTo = nearest(change.position, size.width.toFloat(), size.height.toFloat()) }
+        ) { change, _ ->
+            dragPoint = change.position
+            dragTo = nearest(change.position, size.width.toFloat(), size.height.toFloat())
+        }
         detectTapGestures { offset ->
             if (nodes.isEmpty()) return@detectTapGestures
             val cols = 3.coerceAtMost(nodes.size)
@@ -124,6 +129,9 @@ private fun BlockGraphCanvas(
             val a = index[from] ?: continue
             val b = index[to] ?: continue
             drawLine(Color(0xFF6B7280), points[a], points[b], strokeWidth = 2f)
+        }
+        if (dragFrom >= 0 && dragPoint != null) {
+            drawLine(Color(0xFF16A34A), points[dragFrom], dragPoint!!, strokeWidth = 3f)
         }
         val paint = Paint().apply { color = android.graphics.Color.WHITE; textSize = 24f; textAlign = Paint.Align.CENTER }
         nodes.forEachIndexed { i, node ->
