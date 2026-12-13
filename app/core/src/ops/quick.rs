@@ -105,27 +105,7 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
     result.as_object_mut().map(|m| m.remove("spans"));
     if let Some(claims) = req.get("claims").and_then(|v| v.as_array()) {
         let mut md = result["markdown"].as_str().unwrap_or("").to_string();
-        let mut uncited: Vec<Value> = Vec::new();
-        for claim in claims {
-            let id = claim.get("id").and_then(|v| v.as_str()).unwrap_or("");
-            let text = claim.get("sentence").and_then(|v| v.as_str())
-                .or_else(|| claim.get("text").and_then(|v| v.as_str()))
-                .unwrap_or("");
-            let needle = claim.get("text").and_then(|v| v.as_str()).unwrap_or(text);
-            if id.is_empty() || needle.trim().is_empty() { continue; }
-            let marker = format!("[^{id}]");
-            if md.contains(&marker) { continue; }
-            if let Some(at) = md.find(needle) {
-                let end = at + needle.len();
-                md.insert_str(end, &format!(" {marker}"));
-                let def = format!("
-
-[^{id}]: {}", text.trim());
-                if !md.contains(&format!("[^{id}]: ")) { md.push_str(&def); }
-            } else {
-                uncited.push(Value::String(id.to_string()));
-            }
-        }
+        let uncited = apply_claim_citations(&mut md, claims);
         result["markdown"] = Value::String(md);
         result["uncited_claims"] = Value::Array(uncited);
     }
@@ -136,6 +116,39 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
 
 /// 槽位 kind 为 text 的块类型：把块渲染成 markdown，而不是把纯文本塞进段落。
 /// 无法安全渲染的类型一律保留原 text（不丢内容优先）。
+fn apply_claim_citations(md: &mut String, claims: &[Value]) -> Vec<Value> {
+    let mut uncited: Vec<Value> = Vec::new();
+    for claim in claims {
+        let id = claim.get("id").and_then(|v| v.as_str()).unwrap_or("");
+        let text = claim.get("sentence").and_then(|v| v.as_str())
+            .or_else(|| claim.get("text").and_then(|v| v.as_str()))
+            .unwrap_or("");
+        let needle = claim.get("text").and_then(|v| v.as_str()).unwrap_or(text);
+        if id.is_empty() || needle.trim().is_empty() { continue; }
+        let marker = format!("[^{id}]");
+        if md.contains(&marker) { continue; }
+        let mut search_from = 0usize;
+        let mut inserted = false;
+        while let Some(rel) = md[search_from..].find(needle) {
+            let at = search_from + rel;
+            let end = at + needle.len();
+            if md[end..].trim_start().starts_with("[^") {
+                search_from = end;
+                continue;
+            }
+            md.insert_str(end, &format!(" {marker}"));
+            let def = format!("
+
+[^{id}]: {}", text.trim());
+            if !md.contains(&format!("[^{id}]: ")) { md.push_str(&def); }
+            inserted = true;
+            break;
+        }
+        if !inserted { uncited.push(Value::String(id.to_string())); }
+    }
+    uncited
+}
+
 fn text_slot_markdown(ty: &str, text: &str, block_id: &str) -> String {
     match ty {
         "quote" => text
@@ -283,27 +296,7 @@ pub fn workbench_assemble_v2(req: &Value) -> OpOutcome {
     if exit != 0 { return Ok((exit, result)); }
     if let Some(claims) = req.get("claims").and_then(|v| v.as_array()) {
         let mut md = result["markdown"].as_str().unwrap_or("").to_string();
-        let mut uncited: Vec<Value> = Vec::new();
-        for claim in claims {
-            let id = claim.get("id").and_then(|v| v.as_str()).unwrap_or("");
-            let text = claim.get("sentence").and_then(|v| v.as_str())
-                .or_else(|| claim.get("text").and_then(|v| v.as_str()))
-                .unwrap_or("");
-            let needle = claim.get("text").and_then(|v| v.as_str()).unwrap_or(text);
-            if id.is_empty() || needle.trim().is_empty() { continue; }
-            let marker = format!("[^{id}]");
-            if md.contains(&marker) { continue; }
-            if let Some(at) = md.find(needle) {
-                let end = at + needle.len();
-                md.insert_str(end, &format!(" {marker}"));
-                let def = format!("
-
-[^{id}]: {}", text.trim());
-                if !md.contains(&format!("[^{id}]: ")) { md.push_str(&def); }
-            } else {
-                uncited.push(Value::String(id.to_string()));
-            }
-        }
+        let uncited = apply_claim_citations(&mut md, claims);
         result["markdown"] = Value::String(md);
         result["uncited_claims"] = Value::Array(uncited);
     }

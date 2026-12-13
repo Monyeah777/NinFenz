@@ -197,6 +197,19 @@ fn workbench_v2_emits_plan2_and_assembles() {
     let cited_md = cited["markdown"].as_str().unwrap();
     assert!(cited_md.contains("正文甲 [^c1]"), "{cited_md}");
     assert!(cited_md.contains("[^c1]: 正文甲"), "{cited_md}");
+    let dup = run_ok("workbench-assemble-v2", &json!({
+        "draft": run_ok("draft-create", &json!({"title":"dup","text":"正文甲
+
+正文甲"})),
+        "claims": [
+            {"id":"c1","text":"正文甲","sentence":"正文甲"},
+            {"id":"c2","text":"正文甲","sentence":"正文甲"}
+        ]
+    }));
+    let dup_md = dup["markdown"].as_str().unwrap();
+    let p1 = dup_md.find("[^c1]").unwrap();
+    let p2 = dup_md.find("[^c2]").unwrap();
+    assert!(p1 < p2, "重复 claim 应引用不同位置：{dup_md}");
     assert_eq!(out["plan"]["steps"].as_array().unwrap().len(), 2, "{}", out["plan"]);
     assert_eq!(out["plan"]["steps"][0]["executor"], "module");
     assert_eq!(out["plan"]["steps"][1]["executor"], "gate");
