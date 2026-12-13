@@ -596,6 +596,17 @@ public sealed partial class WorkbenchPage : Page
         var block = hit["block_id"]?.GetValue<string>();
         if (doc is not null) SelectDocById(doc);
         if (block is not null) SelectBlockById(block);
+        if (_lastSearch.Length > 0)
+        {
+            var at = BlockText.Text.IndexOf(_lastSearch, StringComparison.OrdinalIgnoreCase);
+            if (at >= 0)
+            {
+                BlockText.Focus(FocusState.Programmatic);
+                BlockText.SelectionStart = at;
+                BlockText.SelectionLength = _lastSearch.Length;
+                SetStatus($"命中已定位：{_lastSearch} @ {at}");
+            }
+        }
     }
 
     private void SelectBlockById(string id)
@@ -1510,7 +1521,7 @@ public sealed partial class WorkbenchPage : Page
     private void SetCodeMode(bool on, string path)
     {
         _codeMode = on;
-        CodeLineNumbers.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        CodeLineScroll.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         FormatCodeButton.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         CheckCodeButton.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         CodeLanguageText.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
@@ -1523,6 +1534,7 @@ public sealed partial class WorkbenchPage : Page
             _syncingCode = false;
             CodeRich.Visibility = Visibility.Visible;
             BlockText.Visibility = Visibility.Collapsed;
+            DispatcherQueue.TryEnqueue(HookCodeScroll);
         }
         else
         {
@@ -1542,6 +1554,29 @@ public sealed partial class WorkbenchPage : Page
         UpdateLineNumbers();
         ApplyCodeHighlight();
         UpdateCodePreview();
+    }
+
+    private Microsoft.UI.Xaml.Controls.ScrollViewer? _codeScroll;
+
+    private void HookCodeScroll()
+    {
+        if (_codeScroll is not null) return;
+        _codeScroll = FindDescendant<Microsoft.UI.Xaml.Controls.ScrollViewer>(CodeRich);
+        if (_codeScroll is not null)
+            _codeScroll.ViewChanged += (_, _) => CodeLineScroll.ChangeView(null, _codeScroll.VerticalOffset, null, true);
+    }
+
+    private static T? FindDescendant<T>(Microsoft.UI.Xaml.DependencyObject root) where T : Microsoft.UI.Xaml.DependencyObject
+    {
+        var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is T hit) return hit;
+            var nested = FindDescendant<T>(child);
+            if (nested is not null) return nested;
+        }
+        return null;
     }
 
     private void OnCodeRichChanged(object sender, RoutedEventArgs e)

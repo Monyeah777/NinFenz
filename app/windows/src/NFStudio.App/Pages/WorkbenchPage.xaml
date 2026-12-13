@@ -273,9 +273,11 @@
                             </Grid>
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock x:Name="CodeLineNumbers" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="{ThemeResource WbSecondary}" TextAlignment="Right" Padding="2,6,8,0" VerticalAlignment="Top" />
+                                <ScrollViewer x:Name="CodeLineScroll" Visibility="Collapsed" MaxHeight="260" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                                    <TextBlock x:Name="CodeLineNumbers" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="{ThemeResource WbSecondary}" TextAlignment="Right" Padding="2,6,8,0" VerticalAlignment="Top" />
+                                </ScrollViewer>
                                 <TextBox x:Name="BlockText" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" TextChanged="OnBlockTextChanged" />
-                                <RichEditBox x:Name="CodeRich" Grid.Column="1" Visibility="Collapsed" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontFamily="Cascadia Mono, Consolas" FontSize="13" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnCodeRichChanged" />
+                                <RichEditBox x:Name="CodeRich" Grid.Column="1" Visibility="Collapsed" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" MaxHeight="260" FontFamily="Cascadia Mono, Consolas" FontSize="13" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnCodeRichChanged" />
                             </Grid>
                             <RichTextBlock x:Name="CodePreview" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="12" MaxHeight="220" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <RichTextBlock x:Name="ClaimPreview" Visibility="Collapsed" FontSize="13" MaxHeight="160" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
