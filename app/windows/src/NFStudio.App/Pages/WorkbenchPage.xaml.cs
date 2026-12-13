@@ -18,6 +18,7 @@ public sealed partial class WorkbenchPage : Page
     private const int SearchPageSize = 20;
     private string _lastSearch = "";
     private readonly List<string> _searchHistory = new();
+    private string? _lastAssetManifest;
     private static string SearchHistoryPath => Path.Combine(HomePaths.DataHome(), "search-history.json");
     private int _searchTotal;
     private int _searchOffset;
@@ -741,6 +742,7 @@ public sealed partial class WorkbenchPage : Page
         var manifest = response.Result?["path"]?.GetValue<string>()
             ?? response.Result?["manifest_path"]?.GetValue<string>()
             ?? outDir;
+        _lastAssetManifest = manifest;
         _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "asset-export");
         if (File.Exists(manifest))
         {
@@ -753,6 +755,19 @@ public sealed partial class WorkbenchPage : Page
             RefreshFormalModule();
         }
         SetStatus("资产已导出：" + manifest);
+    }
+
+    private void OnVerifyAsset(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_lastAssetManifest) || !File.Exists(_lastAssetManifest))
+        {
+            SetStatus("先导出资产，或 manifest 不存在");
+            return;
+        }
+        var response = AppServices.IadeWorkspace!.VerifyAsset(_lastAssetManifest);
+        SetStatus(response.Ok
+            ? "资产验证通过：" + (response.Result?["id"]?.GetValue<string>() ?? _lastAssetManifest)
+            : "资产验证失败：" + response.Error?.Code + " " + response.Error?.Message);
     }
 
     private void OnThreeSourceDemo(object sender, RoutedEventArgs e)

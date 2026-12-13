@@ -155,6 +155,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="RepairButton" Content="修复" Click="OnRepair" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="ExportAssetButton" Content="导出资产" Click="OnExportAssetDefault" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="VerifyAssetButton" Content="验证资产" Click="OnVerifyAsset" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="8,0">

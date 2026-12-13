@@ -156,11 +156,16 @@ if (args.Contains("p2"))
         asset = ById("LeftStatus")?.Current.Name ?? "<none>";
     }
     Log("asset=" + asset);
+    Invoke(ById("VerifyAssetButton"), "验证资产");
+    Thread.Sleep(800);
+    var verify = ById("LeftStatus")?.Current.Name ?? "<none>";
+    Log("verify=" + verify);
     process.Kill();
     if (!page2.Contains("21-40") || !page3.Contains("41-60") || !page3.Contains("末页")) return 20;
     if (!repair.Contains("修复：重建")) return 22;
     if (!asset.Contains("资产已导出")) return 21;
-    Log("PASS p2 search + repair + asset");
+    if (!verify.Contains("资产验证通过")) return 23;
+    Log("PASS p2 search + repair + asset + verify");
     return 0;
 }
 
