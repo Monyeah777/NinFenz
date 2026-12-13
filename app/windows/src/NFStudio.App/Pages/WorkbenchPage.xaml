@@ -88,6 +88,10 @@
                         <ComboBoxItem Content="项目" />
                         <ComboBoxItem Content="任务" />
                     </ComboBox>
+                    <ComboBox x:Name="CardDensityBox" Width="84" SelectedIndex="0" SelectionChanged="OnCardDensityChanged" ToolTipService.ToolTip="卡片密度">
+                        <ComboBoxItem Content="舒适" />
+                        <ComboBoxItem Content="紧凑" />
+                    </ComboBox>
                     <ComboBox x:Name="CardFormBox" Width="104" SelectedIndex="0" SelectionChanged="OnCardFormChanged" ToolTipService.ToolTip="模块卡片形态">
                         <ComboBoxItem Content="对象带" />
                         <ComboBoxItem Content="卡片" />

@@ -20,6 +20,7 @@ public sealed class WorkbenchLayout
     public bool LeftCollapsed { get; set; }
     public bool RightCollapsed { get; set; }
     public bool DarkTheme { get; set; }
+    public bool CompactCards { get; set; }
     public string UpdatedAt { get; set; } = DateTimeOffset.UtcNow.ToString("O");
 }
 

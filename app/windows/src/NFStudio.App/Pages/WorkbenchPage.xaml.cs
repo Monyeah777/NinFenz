@@ -65,6 +65,7 @@ public sealed partial class WorkbenchPage : Page
     {
         LayoutScopeBox.SelectedIndex = 0;
         _layout = _layoutStore.LoadScope("global");
+        CardDensityBox.SelectedIndex = _layout.CompactCards ? 1 : 0;
         _policy = _policyStore.Load();
         ApplyLayout();
         _layoutReady = true;
@@ -101,6 +102,8 @@ public sealed partial class WorkbenchPage : Page
         RightLane.Visibility = _layout.RightCollapsed ? Visibility.Collapsed : Visibility.Visible;
         RequestedTheme = _layout.DarkTheme ? ElementTheme.Dark : ElementTheme.Light;
         ThemeButton.Content = _layout.DarkTheme ? "深色" : "浅色";
+        CardDensityBox.SelectedIndex = _layout.CompactCards ? 1 : 0;
+        ApplyCardDensity();
         WorkspaceTitle.Text = _layout.Preset switch
         {
             WorkbenchPreset.Simple => "IADE · Simple",
@@ -226,7 +229,30 @@ public sealed partial class WorkbenchPage : Page
                 FormalModuleBand.Margin = new Thickness(0);
                 break;
         }
+        ApplyCardDensity();
         SetStatus("模块形态：" + (CardFormBox.SelectedItem as ComboBoxItem)?.Content);
+    }
+
+    private void OnCardDensityChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_layoutReady) return;
+        _layout.CompactCards = CardDensityBox.SelectedIndex == 1;
+        ApplyCardDensity();
+        SaveLayout();
+        SetStatus("卡片密度：" + ((CardDensityBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "舒适"));
+    }
+
+    private void ApplyCardDensity()
+    {
+        var compact = _layout.CompactCards;
+        FormalModuleBand.Padding = new Thickness(compact ? 8 : 12, compact ? 6 : 10, compact ? 8 : 12, compact ? 6 : 10);
+        FormalCardBand.Padding = new Thickness(compact ? 10 : 16);
+        FormalBracketBand.Padding = new Thickness(compact ? 8 : 14, compact ? 4 : 8, compact ? 8 : 14, compact ? 4 : 8);
+        FormalStackBand.Spacing = compact ? -2 : 0;
+        FormalModuleTitle.FontSize = compact ? 12 : 14;
+        FormalCardTitle.FontSize = compact ? 14 : 18;
+        FormalBracketTitle.FontSize = compact ? 13 : 16;
+        FormalStackTitle.FontSize = compact ? 12 : 15;
     }
 
     private void OnFloatCenter(object sender, RoutedEventArgs e)
