@@ -1581,6 +1581,7 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnAdeTask(object sender, RoutedEventArgs e)
     {
+        if (AdeGraphList.SelectedIndex < 0 && _adeNodes.Count > 0) AdeGraphList.SelectedIndex = 0;
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
         var node = _adeNodes[AdeGraphList.SelectedIndex];
         var taskId = "at_" + DateTime.UtcNow.Ticks.ToString("x")[..16];
@@ -1693,6 +1694,7 @@ public sealed partial class WorkbenchPage : Page
             OnDocSelected(this, null!);
             return;
         }
+        if (AdeGraphList.SelectedIndex < 0 && _adeNodes.Count > 0) AdeGraphList.SelectedIndex = 0;
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
         var node = _adeNodes[AdeGraphList.SelectedIndex];
         if (node.Type == "artifact")
