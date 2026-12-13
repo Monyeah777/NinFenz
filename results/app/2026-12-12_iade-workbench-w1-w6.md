@@ -34,7 +34,7 @@ WorkbenchSmoke --core（启动/预设/正式模块/claim/证据/Agent/plan2/L0�
 
 ## 未完成 / 不能宣称
 
-- W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2），接入 `assemble-run` 检查点与恢复/回滚；交付支持 md/docx/zip/json。
+- W3 已产出 `nf-assembly-plan/2`（workbench-assemble-v2），接入 `assemble-run` 检查点与恢复/回滚；交付支持 md/docx/zip/json；docx 把 `[^id]` 转上标并生成参考文献。
 - W4 三源合并装配；claim 记录 `span` + `sentence_span` + `sentence`，引用优先插在句末，无句 span 退回文本命中，并生成脚注表。
 - W5 已有 `agent-report-v2` 与显式 grant 写路径，并新增通用步骤编排（工具 + JSON 参数 + 计划/执行）。
 - W6 四形态已有独立布局面板，正式模块可拖入 Agent 车道；先确认，再按策略生成模块报告；三车道都支持实时浮出/停靠；三车道浮出都可操作：左可切换文档、中可编辑同步、右可生成计划/报告；ADE 支持 block/claim/artifact/code/dataset，并绑定图摘要，图变化后任务 stale 拒绝 apply；code/artifact 选中后载入通用编辑器。
@@ -58,4 +58,4 @@ WorkbenchSmoke --core（启动/预设/正式模块/claim/证据/Agent/plan2/L0�
 - Agent：通用步骤编排、自动编排、单步执行/取消/继续、计划落盘/恢复/启动自动恢复、步骤移除/重试；写工具受 grant 限制；CCOS 派单/导入接右车道。
 - claims：`span` + `sentence_span` + `sentence`，引用优先句末；搜索命中高亮、标题/正文过滤、标题排序、命中定位正文、搜索历史/清空/单条删除、回车搜索、控件分行、清空查询；claim 可填多个证据 block。
 - Android：≥1200dp 三车道；ADE 本地 apply/rollback、批量替换 patch、行级 diff，block graph/task/patch JSON，图边添加/去重/撤销/落盘，图节点/边画布，两点连边/拖拽连边，多选节点批量 patch；`replaceText`/图边单测覆盖；病理预算 5s 吸收 CI 抖动。
-- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 `workbench-publish43` minimal PASS；core full + schema 581 + Android 2037 + App.Core code ops 全通过。
+- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 `workbench-publish44` minimal PASS；core full + schema 581 + Android 2037 + App.Core code ops 全通过。
