@@ -17,6 +17,8 @@ public sealed partial class WorkbenchPage : Page
     private readonly List<JsonObject> _hits = new();
     private const int SearchPageSize = 20;
     private string _lastSearch = "";
+    private readonly List<string> _searchHistory = new();
+    private static string SearchHistoryPath => Path.Combine(HomePaths.DataHome(), "search-history.json");
     private int _searchTotal;
     private int _searchOffset;
     private readonly WorkbenchLayoutStore _layoutStore = new();
@@ -77,6 +79,7 @@ public sealed partial class WorkbenchPage : Page
             SetStatus(AppServices.Error ?? "core 未加载");
             return;
         }
+        LoadSearchHistory();
         Refresh();
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
         {
@@ -523,6 +526,7 @@ public sealed partial class WorkbenchPage : Page
         if (query.Length == 0) return;
         _lastSearch = query;
         _searchOffset = 0;
+        RememberSearch(query);
         LoadSearchPage();
     }
 
@@ -550,6 +554,48 @@ public sealed partial class WorkbenchPage : Page
             return;
         }
         HitsList.SelectedIndex = (HitsList.SelectedIndex + 1) % _hits.Count;
+    }
+
+    private void OnSearchHistory(object sender, SelectionChangedEventArgs e)
+    {
+        if (SearchHistoryBox.SelectedItem is not string query) return;
+        SearchBox.Text = query;
+        OnSearch(this, new RoutedEventArgs());
+    }
+
+    private void LoadSearchHistory()
+    {
+        try
+        {
+            if (!File.Exists(SearchHistoryPath)) return;
+            if (JsonNode.Parse(File.ReadAllText(SearchHistoryPath)) is JsonArray rows)
+                foreach (var row in rows)
+                    if (row?.GetValue<string>() is string q && q.Length > 0) _searchHistory.Add(q);
+            RefreshSearchHistory();
+        }
+        catch { }
+    }
+
+    private void RememberSearch(string query)
+    {
+        _searchHistory.RemoveAll(q => q == query);
+        _searchHistory.Insert(0, query);
+        if (_searchHistory.Count > 20) _searchHistory.RemoveRange(20, _searchHistory.Count - 20);
+        RefreshSearchHistory();
+        try
+        {
+            var dir = Path.GetDirectoryName(SearchHistoryPath)!;
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(SearchHistoryPath, new JsonArray(_searchHistory.Select(q => (JsonNode)JsonValue.Create(q)!).ToArray()).ToJsonString());
+        }
+        catch { }
+    }
+
+    private void RefreshSearchHistory()
+    {
+        if (SearchHistoryBox is null) return;
+        SearchHistoryBox.Items.Clear();
+        foreach (var query in _searchHistory) SearchHistoryBox.Items.Add(query);
     }
 
     private void OnNextSearchPage(object sender, RoutedEventArgs e)
@@ -2241,6 +2287,7 @@ public sealed partial class WorkbenchPage : Page
     private void OnRefreshAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+        LoadSearchHistory();
         Refresh();
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
         {

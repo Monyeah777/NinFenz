@@ -162,6 +162,7 @@
                             <TextBlock Text="搜索" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <TextBox x:Name="SearchBox" Width="150" PlaceholderText="搜索块" />
+                                <ComboBox x:Name="SearchHistoryBox" Width="100" PlaceholderText="历史" SelectionChanged="OnSearchHistory" />
                                 <ComboBox x:Name="SearchFilterBox" Width="78" SelectedIndex="0">
                                     <ComboBoxItem Content="全部" />
                                     <ComboBoxItem Content="标题" />
