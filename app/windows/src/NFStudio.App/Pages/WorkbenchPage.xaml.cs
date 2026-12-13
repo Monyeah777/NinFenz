@@ -33,6 +33,7 @@ public sealed partial class WorkbenchPage : Page
     private string? _adeGraphDigest;
     private string? _adeTaskGraphDigest;
     private bool _codeMode;
+    private bool _syncingCode;
     private readonly List<JsonObject> _agentSteps = new();
     private int _agentCursor;
     private bool _agentCancelled;
@@ -1462,11 +1463,100 @@ public sealed partial class WorkbenchPage : Page
         BlockText.FontSize = on ? 13 : 16;
         if (on)
         {
+            _syncingCode = true;
+            CodeRich.Document.SetText(Microsoft.UI.Text.TextSetOptions.None, BlockText.Text);
+            _syncingCode = false;
+            CodeRich.Visibility = Visibility.Visible;
+            BlockText.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            if (CodeRich.Visibility == Visibility.Visible)
+            {
+                CodeRich.Document.GetText(Microsoft.UI.Text.TextGetOptions.None, out var text);
+                BlockText.Text = text.TrimEnd((char)13);
+            }
+            CodeRich.Visibility = Visibility.Collapsed;
+            BlockText.Visibility = Visibility.Visible;
+        }
+        if (on)
+        {
             var ext = Path.GetExtension(path).ToLowerInvariant();
             CodeLanguageText.Text = ext switch { ".json" => "JSON", ".py" => "Python", ".cs" => "C#", ".kt" => "Kotlin", ".rs" => "Rust", ".md" => "Markdown", _ => "text" };
         }
         UpdateLineNumbers();
+        ApplyCodeHighlight();
         UpdateCodePreview();
+    }
+
+    private void OnCodeRichChanged(object sender, RoutedEventArgs e)
+    {
+        if (_syncingCode || !_codeMode) return;
+        CodeRich.Document.GetText(Microsoft.UI.Text.TextGetOptions.None, out var text);
+        _syncingCode = true;
+        BlockText.Text = text.TrimEnd((char)13);
+        _syncingCode = false;
+        UpdateLineNumbers();
+        ApplyCodeHighlight();
+    }
+
+    private void ApplyCodeHighlight()
+    {
+        if (!_codeMode || CodeRich.Visibility != Visibility.Visible) return;
+        CodeRich.Document.GetText(Microsoft.UI.Text.TextGetOptions.None, out var text);
+        text = text.TrimEnd((char)13);
+        var baseColor = CodeRich.Foreground is Microsoft.UI.Xaml.Media.SolidColorBrush sb ? sb.Color : Windows.UI.Color.FromArgb(255, 220, 220, 220);
+        CodeRich.Document.GetRange(0, text.Length).CharacterFormat.ForegroundColor = baseColor;
+        var keyword = new HashSet<string>(StringComparer.Ordinal) { "true", "false", "null", "if", "else", "for", "while", "return", "func", "def", "class", "import", "from", "const", "let", "var", "new", "public", "private", "static", "async", "await", "try", "catch", "throw", "in", "of", "and", "or", "not" };
+        var i = 0;
+        while (i < text.Length)
+        {
+            var c = text[i];
+            if (c == '"' || c == (char)39)
+            {
+                var j = i + 1;
+                while (j < text.Length && text[j] != c) { if (text[j] == (char)92) j++; j++; }
+                if (j < text.Length) j++;
+                ColorRange(i, j - i, "#CE9178");
+                i = j;
+            }
+            else if (c == '/' && i + 1 < text.Length && text[i + 1] == '/')
+            {
+                var j = text.IndexOf((char)10, i);
+                if (j < 0) j = text.Length;
+                ColorRange(i, j - i, "#6A9955");
+                i = j;
+            }
+            else if (c == '#')
+            {
+                var j = text.IndexOf((char)10, i);
+                if (j < 0) j = text.Length;
+                ColorRange(i, j - i, "#6A9955");
+                i = j;
+            }
+            else if (char.IsDigit(c))
+            {
+                var j = i;
+                while (j < text.Length && (char.IsDigit(text[j]) || text[j] == '.')) j++;
+                ColorRange(i, j - i, "#B5CEA8");
+                i = j;
+            }
+            else if (char.IsLetter(c) || c == '_')
+            {
+                var j = i;
+                while (j < text.Length && (char.IsLetterOrDigit(text[j]) || text[j] == '_')) j++;
+                if (keyword.Contains(text[i..j])) ColorRange(i, j - i, "#569CD6");
+                i = j;
+            }
+            else i++;
+        }
+    }
+
+    private void ColorRange(int start, int length, string hex)
+    {
+        if (length <= 0) return;
+        var color = Windows.UI.Color.FromArgb(255, Convert.ToByte(hex[1..3], 16), Convert.ToByte(hex[3..5], 16), Convert.ToByte(hex[5..7], 16));
+        CodeRich.Document.GetRange(start, start + length).CharacterFormat.ForegroundColor = color;
     }
 
     private void OnBlockTextChanged(object sender, TextChangedEventArgs e) { UpdateLineNumbers(); UpdateCodePreview(); }
@@ -1557,6 +1647,11 @@ public sealed partial class WorkbenchPage : Page
         if (!_codeMode) return;
         try
         {
+            if (CodeRich.Visibility == Visibility.Visible)
+            {
+                CodeRich.Document.GetText(Microsoft.UI.Text.TextGetOptions.None, out var richText);
+                BlockText.Text = richText.TrimEnd((char)13);
+            }
             var parsed = JsonNode.Parse(BlockText.Text);
             if (parsed is not null)
             {
