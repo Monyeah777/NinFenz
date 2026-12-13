@@ -1,16 +1,32 @@
 use super::*;
+use std::collections::BTreeMap;
 
 /// Markdown → document.xml 的 body 段落序列（确定性）。
 pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> String {
     let mut parts: Vec<String> = Vec::new();
     let mut in_code = false;
     let lines: Vec<&str> = markdown.lines().collect();
+    let mut defs: BTreeMap<String, usize> = BTreeMap::new();
+    for line in &lines {
+        let t = line.trim();
+        if let Some(rest) = t.strip_prefix("[^") {
+            if let Some((id, _)) = rest.split_once("]:") {
+                if !id.is_empty() && !defs.contains_key(id) {
+                    let next = defs.len() + 1;
+                    defs.insert(id.to_string(), next);
+                }
+            }
+        }
+    }
     let mut i = 0usize;
     while i < lines.len() {
         let raw = lines[i];
         i += 1;
         let line = raw.trim_end_matches('\r');
         let trimmed = line.trim();
+        if trimmed.starts_with("[^") && trimmed.contains("]:") {
+            continue;
+        }
         if trimmed.starts_with("~~~") {
             in_code = !in_code;
             continue;
@@ -47,7 +63,7 @@ pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> Str
         }
         if trimmed.starts_with('>') {
             parts.push(paragraph(
-                trimmed.trim_start_matches('>').trim(),
+                &cite_inline(trimmed.trim_start_matches('>').trim(), &defs),
                 Some("Quote"),
                 false,
                 num_id,
@@ -69,7 +85,7 @@ pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> Str
         if (1..=6).contains(&hashes) {
             let rest = trimmed[hashes..].trim();
             if !rest.is_empty() {
-                parts.push(paragraph(rest, Some(heading_style(hashes)), false, num_id));
+                parts.push(paragraph(&cite_inline(rest, &defs), Some(heading_style(hashes)), false, num_id));
                 continue;
             }
         }
@@ -83,10 +99,23 @@ pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> Str
             } else {
                 format!("• {rest}")
             };
-            parts.push(paragraph(&bullet_text, None, numbered, num_id));
+            parts.push(paragraph(&cite_inline(&bullet_text, &defs), None, numbered, num_id));
             continue;
         }
-        parts.push(paragraph(trimmed, None, false, num_id));
+        parts.push(paragraph(&cite_inline(trimmed, &defs), None, false, num_id));
+    }
+    if !defs.is_empty() {
+        parts.push(paragraph("参考文献", Some("Heading2"), false, num_id));
+        for line in &lines {
+            let t = line.trim();
+            if let Some(rest) = t.strip_prefix("[^") {
+                if let Some((id, text)) = rest.split_once("]:") {
+                    if let Some(n) = defs.get(id) {
+                        parts.push(paragraph(&format!("[{n}] {}", text.trim()), None, false, num_id));
+                    }
+                }
+            }
+        }
     }
     if parts.is_empty() {
         parts.push(paragraph(" ", None, false, num_id));
@@ -330,4 +359,28 @@ pub fn build_docx_with_styles(
         entries.push(("word/theme/theme1.xml".to_string(), t.as_bytes().to_vec()));
     }
     zipsec::zip_bytes(&entries)
+}
+
+
+fn cite_inline(text: &str, defs: &BTreeMap<String, usize>) -> String {
+    if defs.is_empty() { return text.to_string(); }
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("[^") {
+        let Some(rel_end) = rest[start + 2..].find(']') else { break; };
+        let end = start + 2 + rel_end;
+        let id = &rest[start + 2..end];
+        if let Some(n) = defs.get(id) {
+            out.push_str(&rest[..start]);
+            out.push('\u{E000}');
+            out.push_str(&n.to_string());
+            out.push('\u{E001}');
+            rest = &rest[end + 1..];
+        } else {
+            out.push_str(&rest[..=end]);
+            rest = &rest[end + 1..];
+        }
+    }
+    out.push_str(rest);
+    out
 }
