@@ -162,6 +162,14 @@ AutomationElement? DialogEdit(AutomationElement dlg)
     return dlg.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit));
 }
 
+void SendWaitSta(string text)
+{
+    var t = new Thread(() => SendKeys.SendWait(text));
+    t.SetApartmentState(ApartmentState.STA);
+    t.Start();
+    t.Join();
+}
+
 bool SetPath(AutomationElement dlg, string path, string label)
 {
     var hwndDlg = new IntPtr(dlg.Current.NativeWindowHandle);
@@ -177,13 +185,73 @@ bool SetPath(AutomationElement dlg, string path, string label)
     var cy = (rect.Top + rect.Bottom) / 2;
     Log(label + $": click filename box at ({cx},{cy})");
 
+    foreach (var e in dlg.FindAll(TreeScope.Descendants, Condition.TrueCondition).Cast<AutomationElement>().Take(80))
+    {
+        try { Log(label + ": UIA " + e.Current.ControlType.ProgrammaticName + " name='" + e.Current.Name + "' id='" + e.Current.AutomationId + "' class='" + e.Current.ClassName + "' focus=" + e.Current.HasKeyboardFocus); } catch { }
+    }
     Native.Topmost(hwndDlg);            // 用户可能把浏览器盖在上面；把对话框提到最前
+    var dialogFocus = Native.ForceForeground(hwndDlg);
+    var editTarget = Native.FindWindowEx(target, IntPtr.Zero, "Edit", null);
+    var setTarget = editTarget != IntPtr.Zero ? editTarget : target;
+    var setText = Native.SetWindowText(setTarget, path);
+    var uiaEdit = dlg.FindFirst(TreeScope.Descendants, new AndCondition(
+        new PropertyCondition(AutomationElement.ClassNameProperty, "Edit"),
+        new PropertyCondition(AutomationElement.AutomationIdProperty, target == Native.GetDlgItem(hwndDlg, 1152) ? "1152" : "1148")));
+    var uiaSet = false;
+    if (uiaEdit is not null)
+    {
+        try { ((ValuePattern)uiaEdit.GetCurrentPattern(ValuePattern.Pattern)).SetValue(path); uiaSet = true; }
+        catch
+        {
+            try
+            {
+                var eh = new IntPtr(uiaEdit.Current.NativeWindowHandle);
+                if (eh != IntPtr.Zero) { Native.SetFocus(eh); Native.SetWindowText(eh, path); uiaSet = true; }
+            }
+            catch { }
+        }
+    }
+    Log(label + ": dialogForceForeground=" + dialogFocus + " SetWindowText=" + setText + " uiaSet=" + uiaSet + " target=" + setTarget + " editTarget=" + editTarget);
     Thread.Sleep(400);
+    SendWaitSta("%n");
+    Thread.Sleep(300);
+    SendWaitSta("^{A}");
+    Thread.Sleep(150);
+    var paste = new Thread(() =>
+    {
+        try { Clipboard.SetText(path); } catch { }
+        SendKeys.SendWait("^{A}");
+        Thread.Sleep(100);
+        SendKeys.SendWait("^{V}");
+    });
+    paste.SetApartmentState(ApartmentState.STA);
+    paste.Start();
+    paste.Join();
+    Thread.Sleep(500);
     ClickAt(cx, cy);                    // 真实鼠标点击：激活对话框并聚焦文件名框
     Thread.Sleep(400);
-    SendKeys.SendWait("^{A}");
-    Thread.Sleep(150);
-    SendKeys.SendWait(path);
+    var edit = DialogEdit(dlg);
+    if (edit is not null)
+    {
+        try
+        {
+            ((ValuePattern)edit.GetCurrentPattern(ValuePattern.Pattern)).SetValue(path);
+            Log(label + ": set filename via UIA ValuePattern");
+        }
+        catch (Exception ex)
+        {
+            Log(label + ": UIA set failed, fallback SendKeys: " + ex.Message);
+            SendWaitSta("^{A}");
+            Thread.Sleep(150);
+            SendWaitSta(path);
+        }
+    }
+    else
+    {
+        SendWaitSta("^{A}");
+        Thread.Sleep(150);
+        SendWaitSta(path);
+    }
     Thread.Sleep(600);
     Shoot(label + "-typed");
     return true;
@@ -489,6 +557,12 @@ static class Native
 
     [DllImport("user32.dll")]
     public static extern bool ShowWindow(IntPtr hWnd, int cmd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern bool SetWindowText(IntPtr hWnd, string text);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string? cls, string? title);
 
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
