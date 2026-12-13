@@ -14,6 +14,15 @@
 | W6 | ADE 图/任务/diff/apply/rollback | DONE（功能） | block/claim/artifact/code/dataset；三车道浮出/停靠；`nf-artifact-*` schemas；code 用通用编辑器 |
 | W7 | Android 独立 UI、本地装配、同步 | DONE（独立 UI） | 自适应六页签 Workbench；Android 2037 tests；本地装配/交付/sync；非桌面式三车道 |
 
+## P2 UI 点验（2026-12-13）
+
+- 搜索分页：1-20 / 21-40 / 41-60（已到末页）PASS。
+- 修复工作区：删除块缓存后 `rebuilt_blocks=1`，状态可见 PASS。
+- 资产导出：默认目录落盘，`nf-iade-asset/1` manifest + `content.md` 校验 PASS。
+- 复跑：`pwsh -File scripts/verify_p2_iade.ps1`。
+- 明细：`results/app/2026-12-12_iade-p2-check.md`。
+- 边界：文件夹选择器自动化仍不可用，资产导出走默认目录。
+
 ## 已跑命令
 
 ```text
