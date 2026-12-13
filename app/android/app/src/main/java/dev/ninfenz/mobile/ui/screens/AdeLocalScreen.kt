@@ -46,6 +46,23 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     var taskJson by remember { mutableStateOf<String?>(null) }
     var patchJson by remember { mutableStateOf<String?>(null) }
+    val graphJson = doc?.let { d ->
+        buildJsonObject {
+            put("schema", "nf-artifact-graph/1")
+            put("id", "ag_android")
+            put("revision", 0)
+            putJsonArray("nodes") {
+                blocks.forEach { (id, text) ->
+                    add(buildJsonObject {
+                        put("id", id)
+                        put("type", "block")
+                        put("text", text.take(80))
+                    })
+                }
+            }
+            putJsonArray("edges") { }
+        }
+    }
 
     NfScaffold(title = "ADE · 本地对象", onBack = onBack) {
         Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -64,6 +81,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     OutlinedButton(onClick = { blockIndex = (blockIndex + 1) % blocks.size.coerceAtLeast(1); message = null }, modifier = Modifier.weight(1f)) { Text("下块") }
                 }
                 Text(blocks.getOrNull(blockIndex)?.first ?: "无块")
+                graphJson?.let { MonoText("graph: " + it) }
             }
             CardBox(title = "编辑 / apply / rollback") {
                 OutlinedTextField(
