@@ -47,5 +47,13 @@ if (failures.Count > 0)
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
     return 1;
 }
-Console.WriteLine("PASS: layout clamp/roundtrip + agent policy");
+var diff = WorkbenchCodeOps.DiffLines(string.Join(((char)10).ToString(), new[] { "a", "b", "c" }), string.Join(((char)10).ToString(), new[] { "a", "B", "c" }));
+if (!diff.Contains("- b") || !diff.Contains("+ B") || !diff.Contains("  a")) throw new Exception("diff lines failed");
+var jsonOk = WorkbenchCodeOps.Check("JSON", "{\"a\":1}");
+if (!jsonOk.Ok) throw new Exception("json check failed");
+var jsonBad = WorkbenchCodeOps.Check("JSON", "{bad");
+if (jsonBad.Ok) throw new Exception("json bad accepted");
+var balance = WorkbenchCodeOps.Check("Python", "f(1)");
+if (!balance.Ok) throw new Exception("balance check failed");
+Console.WriteLine("PASS: layout clamp/roundtrip + agent policy + code ops");
 return 0;
