@@ -2184,6 +2184,42 @@ public sealed partial class WorkbenchPage : Page
         }
     }
 
+    private void OnFocusSearchAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        SearchBox.Focus(FocusState.Programmatic);
+    }
+
+    private void OnNextHitAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnNextHit(this, new RoutedEventArgs());
+    }
+
+    private void OnPrevHitAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnPrevHit(this, new RoutedEventArgs());
+    }
+
+    private void OnAdeTaskAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnAdeTask(this, new RoutedEventArgs());
+    }
+
+    private void OnAdeApplyAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnAdeApply(this, new RoutedEventArgs());
+    }
+
+    private void OnAdeRollbackAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnAdeRollback(this, new RoutedEventArgs());
+    }
+
     private void OnSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;

@@ -8,6 +8,12 @@
         <KeyboardAccelerator Key="Enter" Modifiers="Control" Invoked="OnAssembleAccel" />
         <KeyboardAccelerator Key="E" Modifiers="Control" Invoked="OnExportAccel" />
         <KeyboardAccelerator Key="F5" Invoked="OnRefreshAccel" />
+        <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnFocusSearchAccel" />
+        <KeyboardAccelerator Key="F3" Invoked="OnNextHitAccel" />
+        <KeyboardAccelerator Key="F3" Modifiers="Shift" Invoked="OnPrevHitAccel" />
+        <KeyboardAccelerator Key="T" Modifiers="Control,Shift" Invoked="OnAdeTaskAccel" />
+        <KeyboardAccelerator Key="A" Modifiers="Control,Shift" Invoked="OnAdeApplyAccel" />
+        <KeyboardAccelerator Key="Z" Modifiers="Control,Shift" Invoked="OnAdeRollbackAccel" />
     </Page.KeyboardAccelerators>
     <Page.Resources>
         <ResourceDictionary>
