@@ -48,3 +48,13 @@ WorkbenchSmoke --core（启动/预设/正式模块/claim/证据/Agent/plan2/L0�
 3. 三源报告 claim 语义级引用；
 4. CCOS 外部后端/通用自主执行；
 5. Android 桌面式三车道适配。
+
+
+## 0.4 深化（2026-12-13）
+
+- 四卡形态：对象带/卡片/括号带/层叠块均有载入/编辑/拖给 agent/状态，可独立交互。
+- ADE code：语言标签、行号、JSON 格式化、通用编辑 + apply/rollback。
+- Agent：通用步骤编排（工具 + JSON 参数），写工具仍受 grant 限制。
+- claims：`span` + `sentence_span` + `sentence`，引用优先句末。
+- Android：≥1200dp 三车道；ADE 本地 apply/rollback。
+- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS；Android 2037 tests；发布目录 minimal PASS。
