@@ -2,6 +2,7 @@ package dev.ninfenz.mobile.ui.screens
 
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import dev.ninfenz.mobile.data.IadeLocalDocument
 import dev.ninfenz.mobile.data.IadeSourceStore
@@ -40,8 +42,29 @@ import kotlinx.serialization.json.putJsonObject
 
 /** Android 本地 ADE：选块 → 编辑 → apply/rollback（文档级快照，不联网）。 */
 @Composable
-private fun BlockGraphCanvas(nodes: List<Pair<String, String>>, edges: List<Pair<String, String>>) {
-    Canvas(modifier = Modifier.fillMaxWidth().height(220.dp)) {
+private fun BlockGraphCanvas(
+    nodes: List<Pair<String, String>>,
+    edges: List<Pair<String, String>>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit
+) {
+    Canvas(modifier = Modifier.fillMaxWidth().height(220.dp).pointerInput(nodes) {
+        detectTapGestures { offset ->
+            if (nodes.isEmpty()) return@detectTapGestures
+            val cols = 3.coerceAtMost(nodes.size)
+            val rows = (nodes.size + cols - 1) / cols
+            val cellW = size.width.toFloat() / cols
+            val cellH = size.height.toFloat() / rows.coerceAtLeast(1)
+            var best = -1
+            var bestDist = Float.MAX_VALUE
+            for (i in nodes.indices) {
+                val p = Offset(cellW * (i % cols) + cellW / 2, cellH * (i / cols) + cellH / 2)
+                val d = (p.x - offset.x) * (p.x - offset.x) + (p.y - offset.y) * (p.y - offset.y)
+                if (d < bestDist) { bestDist = d; best = i }
+            }
+            if (best >= 0) onSelect(best)
+        }
+    }) {
         if (nodes.isEmpty()) return@Canvas
         val cols = 3.coerceAtMost(nodes.size)
         val rows = (nodes.size + cols - 1) / cols
@@ -58,7 +81,7 @@ private fun BlockGraphCanvas(nodes: List<Pair<String, String>>, edges: List<Pair
         }
         val paint = Paint().apply { color = android.graphics.Color.WHITE; textSize = 24f; textAlign = Paint.Align.CENTER }
         nodes.forEachIndexed { i, node ->
-            drawCircle(Color(0xFF2563EB), radius = 22f, center = points[i])
+            drawCircle(if (i == selectedIndex) Color(0xFF16A34A) else Color(0xFF2563EB), radius = 22f, center = points[i])
             drawCircle(Color(0xFF93C5FD), radius = 22f, center = points[i], style = Stroke(width = 2f))
             drawContext.canvas.nativeCanvas.drawText((i + 1).toString(), points[i].x, points[i].y + 8f, paint)
         }
@@ -120,7 +143,10 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     OutlinedButton(onClick = { blockIndex = (blockIndex + 1) % blocks.size.coerceAtLeast(1); message = null }, modifier = Modifier.weight(1f)) { Text("下块") }
                 }
                 Text(blocks.getOrNull(blockIndex)?.first ?: "无块")
-                if (blocks.isNotEmpty()) BlockGraphCanvas(blocks, edges)
+                if (blocks.isNotEmpty()) BlockGraphCanvas(blocks, edges, blockIndex) { picked ->
+                    blockIndex = picked
+                    text = blocks[picked].second
+                }
                 graphJson?.let { MonoText("graph: " + it) }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = edgeFrom, onValueChange = { edgeFrom = it }, modifier = Modifier.weight(1f), label = { Text("from block") })
