@@ -166,6 +166,17 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                 if (blocks.isNotEmpty()) BlockGraphCanvas(blocks, edges, blockIndex) { picked ->
                     blockIndex = picked
                     text = blocks[picked].second
+                    val id = blocks[picked].first
+                    when {
+                        edgeFrom.isBlank() -> { edgeFrom = id; message = "已选起点，再点一个节点连边" }
+                        id == edgeFrom -> { edgeFrom = ""; edgeTo = ""; message = "已取消起点" }
+                        edgeTo.isBlank() -> {
+                            edgeTo = id
+                            if (store.addGraphEdge(edgeFrom, id)) { edges = store.graphEdges(); message = "已加图边" }
+                            edgeFrom = ""; edgeTo = ""
+                        }
+                        else -> { edgeFrom = id; edgeTo = ""; message = "已改起点" }
+                    }
                 }
                 graphJson?.let { MonoText("graph: " + it) }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
