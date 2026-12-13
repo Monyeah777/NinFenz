@@ -19,6 +19,7 @@ public sealed partial class WorkbenchPage : Page
     private string _lastSearch = "";
     private readonly List<string> _searchHistory = new();
     private string? _lastAssetManifest;
+    private static string LastAssetPath => Path.Combine(HomePaths.DataHome(), "last-asset.txt");
     private static string SearchHistoryPath => Path.Combine(HomePaths.DataHome(), "search-history.json");
     private int _searchTotal;
     private int _searchOffset;
@@ -81,6 +82,7 @@ public sealed partial class WorkbenchPage : Page
             return;
         }
         LoadSearchHistory();
+        try { if (File.Exists(LastAssetPath)) _lastAssetManifest = File.ReadAllText(LastAssetPath).Trim(); } catch { }
         Refresh();
         if (File.Exists(AgentRunPath)) OnAgentLoadRun(this, new RoutedEventArgs());
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
@@ -743,6 +745,7 @@ public sealed partial class WorkbenchPage : Page
             ?? response.Result?["manifest_path"]?.GetValue<string>()
             ?? outDir;
         _lastAssetManifest = manifest;
+        try { Directory.CreateDirectory(Path.GetDirectoryName(LastAssetPath)!); File.WriteAllText(LastAssetPath, manifest); } catch { }
         _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "asset-export");
         if (File.Exists(manifest))
         {
@@ -2326,6 +2329,7 @@ public sealed partial class WorkbenchPage : Page
     {
         args.Handled = true;
         LoadSearchHistory();
+        try { if (File.Exists(LastAssetPath)) _lastAssetManifest = File.ReadAllText(LastAssetPath).Trim(); } catch { }
         Refresh();
         if (File.Exists(AgentRunPath)) OnAgentLoadRun(this, new RoutedEventArgs());
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
