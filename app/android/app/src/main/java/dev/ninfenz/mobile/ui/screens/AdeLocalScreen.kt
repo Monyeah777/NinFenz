@@ -49,6 +49,8 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
     var edges by remember { mutableStateOf(store.graphEdges()) }
     var edgeFrom by remember { mutableStateOf("") }
     var edgeTo by remember { mutableStateOf("") }
+    var batchFind by remember { mutableStateOf("") }
+    var batchReplace by remember { mutableStateOf("") }
     val graphJson = doc?.let { d ->
         buildJsonObject {
             put("schema", "nf-artifact-graph/1")
@@ -145,6 +147,39 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                         } else message = "回滚失败"
                     }, modifier = Modifier.weight(1f)) { Text("回滚") }
                 }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = batchFind, onValueChange = { batchFind = it }, modifier = Modifier.weight(1f), label = { Text("查找") })
+                    OutlinedTextField(value = batchReplace, onValueChange = { batchReplace = it }, modifier = Modifier.weight(1f), label = { Text("替换") })
+                }
+                Button(onClick = {
+                    val d = doc ?: return@Button
+                    if (batchFind.isBlank()) { message = "查找文本为空"; return@Button }
+                    val count = Regex(Regex.escape(batchFind)).findAll(d.text).count()
+                    val next = d.text.replace(batchFind, batchReplace)
+                    previousText = d.text
+                    if (store.replaceText(d.id, next) != null) {
+                        docs = store.documents()
+                        message = "批量 patch：$count 处"
+                        taskJson = buildJsonObject {
+                            put("schema", "nf-artifact-task/1")
+                            put("id", "at_android_batch")
+                            put("node_ids", kotlinx.serialization.json.JsonArray(blocks.map { kotlinx.serialization.json.JsonPrimitive(it.first) }))
+                            put("op", "replace-all")
+                            put("status", "planned")
+                        }.toString()
+                        patchJson = buildJsonObject {
+                            put("schema", "nf-artifact-patch/1")
+                            put("task_id", "at_android_batch")
+                            put("ops", kotlinx.serialization.json.JsonArray(blocks.map { b ->
+                                buildJsonObject {
+                                    put("op", "replace-block")
+                                    put("node_id", b.first)
+                                    put("text", b.second.replace(batchFind, batchReplace))
+                                }
+                            }))
+                        }.toString()
+                    } else message = "批量 patch 失败"
+                }, modifier = Modifier.fillMaxWidth()) { Text("批量替换全部块") }
                 message?.let { Text(it) }
                 taskJson?.let { MonoText("task: " + it) }
                 patchJson?.let { MonoText("patch: " + it) }
