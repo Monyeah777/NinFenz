@@ -190,6 +190,13 @@ fn workbench_v2_emits_plan2_and_assembles() {
     let md = out["markdown"].as_str().unwrap();
     assert!(md.contains("标题"));
     assert!(md.contains("正文甲"));
+    let cited = run_ok("workbench-assemble-v2", &json!({
+        "draft": d.clone(),
+        "claims": [{"id":"c1","text":"正文甲","sentence":"正文甲"}]
+    }));
+    let cited_md = cited["markdown"].as_str().unwrap();
+    assert!(cited_md.contains("正文甲 [^c1]"), "{cited_md}");
+    assert!(cited_md.contains("[^c1]: 正文甲"), "{cited_md}");
     assert_eq!(out["plan"]["steps"].as_array().unwrap().len(), 2, "{}", out["plan"]);
     assert_eq!(out["plan"]["steps"][0]["executor"], "module");
     assert_eq!(out["plan"]["steps"][1]["executor"], "gate");

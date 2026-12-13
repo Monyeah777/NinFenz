@@ -103,6 +103,32 @@ pub fn quick_assemble(req: &Value) -> OpOutcome {
         result["placements"] = spans;
     }
     result.as_object_mut().map(|m| m.remove("spans"));
+    if let Some(claims) = req.get("claims").and_then(|v| v.as_array()) {
+        let mut md = result["markdown"].as_str().unwrap_or("").to_string();
+        let mut uncited: Vec<Value> = Vec::new();
+        for claim in claims {
+            let id = claim.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            let text = claim.get("sentence").and_then(|v| v.as_str())
+                .or_else(|| claim.get("text").and_then(|v| v.as_str()))
+                .unwrap_or("");
+            let needle = claim.get("text").and_then(|v| v.as_str()).unwrap_or(text);
+            if id.is_empty() || needle.trim().is_empty() { continue; }
+            let marker = format!("[^{id}]");
+            if md.contains(&marker) { continue; }
+            if let Some(at) = md.find(needle) {
+                let end = at + needle.len();
+                md.insert_str(end, &format!(" {marker}"));
+                let def = format!("
+
+[^{id}]: {}", text.trim());
+                if !md.contains(&format!("[^{id}]: ")) { md.push_str(&def); }
+            } else {
+                uncited.push(Value::String(id.to_string()));
+            }
+        }
+        result["markdown"] = Value::String(md);
+        result["uncited_claims"] = Value::Array(uncited);
+    }
     result["spec"] = spec;
     result["plan"] = plan;
     Ok((0, result))
@@ -255,6 +281,32 @@ pub fn workbench_assemble_v2(req: &Value) -> OpOutcome {
         "plan": plan.clone(), "spec": spec.clone(), "inputs": inputs, "with_spans": true
     }))?;
     if exit != 0 { return Ok((exit, result)); }
+    if let Some(claims) = req.get("claims").and_then(|v| v.as_array()) {
+        let mut md = result["markdown"].as_str().unwrap_or("").to_string();
+        let mut uncited: Vec<Value> = Vec::new();
+        for claim in claims {
+            let id = claim.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            let text = claim.get("sentence").and_then(|v| v.as_str())
+                .or_else(|| claim.get("text").and_then(|v| v.as_str()))
+                .unwrap_or("");
+            let needle = claim.get("text").and_then(|v| v.as_str()).unwrap_or(text);
+            if id.is_empty() || needle.trim().is_empty() { continue; }
+            let marker = format!("[^{id}]");
+            if md.contains(&marker) { continue; }
+            if let Some(at) = md.find(needle) {
+                let end = at + needle.len();
+                md.insert_str(end, &format!(" {marker}"));
+                let def = format!("
+
+[^{id}]: {}", text.trim());
+                if !md.contains(&format!("[^{id}]: ")) { md.push_str(&def); }
+            } else {
+                uncited.push(Value::String(id.to_string()));
+            }
+        }
+        result["markdown"] = Value::String(md);
+        result["uncited_claims"] = Value::Array(uncited);
+    }
     result["spec"] = spec;
     result["plan"] = plan;
     Ok((0, result))
