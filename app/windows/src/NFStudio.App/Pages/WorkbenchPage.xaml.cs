@@ -529,12 +529,26 @@ public sealed partial class WorkbenchPage : Page
     private void OnPrevHit(object sender, RoutedEventArgs e)
     {
         if (_hits.Count == 0) return;
+        if (HitsList.SelectedIndex <= 0 && _searchOffset > 0)
+        {
+            _searchOffset = Math.Max(0, _searchOffset - SearchPageSize);
+            LoadSearchPage();
+            if (_hits.Count > 0) HitsList.SelectedIndex = _hits.Count - 1;
+            return;
+        }
         HitsList.SelectedIndex = (HitsList.SelectedIndex - 1 + _hits.Count) % _hits.Count;
     }
 
     private void OnNextHit(object sender, RoutedEventArgs e)
     {
         if (_hits.Count == 0) return;
+        if (HitsList.SelectedIndex >= _hits.Count - 1 && _searchOffset + SearchPageSize < _searchTotal)
+        {
+            _searchOffset += SearchPageSize;
+            LoadSearchPage();
+            if (_hits.Count > 0) HitsList.SelectedIndex = 0;
+            return;
+        }
         HitsList.SelectedIndex = (HitsList.SelectedIndex + 1) % _hits.Count;
     }
 
