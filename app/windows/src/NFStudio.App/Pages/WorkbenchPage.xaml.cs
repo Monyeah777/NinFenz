@@ -556,6 +556,15 @@ public sealed partial class WorkbenchPage : Page
         HitsList.SelectedIndex = (HitsList.SelectedIndex + 1) % _hits.Count;
     }
 
+    private void OnDeleteSearchHistory(object sender, RoutedEventArgs e)
+    {
+        if (SearchHistoryBox.SelectedItem is not string query) { SetStatus("先选择一条搜索历史"); return; }
+        _searchHistory.Remove(query);
+        RefreshSearchHistory();
+        PersistSearchHistory();
+        SetStatus("已删除历史：" + query);
+    }
+
     private void OnClearSearchHistory(object sender, RoutedEventArgs e)
     {
         _searchHistory.Clear();
@@ -590,6 +599,11 @@ public sealed partial class WorkbenchPage : Page
         _searchHistory.Insert(0, query);
         if (_searchHistory.Count > 20) _searchHistory.RemoveRange(20, _searchHistory.Count - 20);
         RefreshSearchHistory();
+        PersistSearchHistory();
+    }
+
+    private void PersistSearchHistory()
+    {
         try
         {
             var dir = Path.GetDirectoryName(SearchHistoryPath)!;
