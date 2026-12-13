@@ -917,7 +917,7 @@ public sealed partial class WorkbenchPage : Page
             return;
         }
         var claim = _claims[ClaimList.SelectedIndex];
-        var anchor = claim["sentence_span"] as JsonArray ?? claim["span"] as JsonArray;
+        var anchor = claim["span"] as JsonArray ?? claim["sentence_span"] as JsonArray;
         var text = BlockText.Text;
         if (anchor is null || anchor.Count != 2) { ClaimPreview.Visibility = Visibility.Collapsed; return; }
         var start = Math.Clamp(anchor[0]?.GetValue<int>() ?? 0, 0, text.Length);
@@ -1038,6 +1038,7 @@ public sealed partial class WorkbenchPage : Page
             AgentRunButton.IsEnabled = true;
             AgentStepButton.IsEnabled = true;
             AgentCancelButton.IsEnabled = true;
+            AgentResumeButton.IsEnabled = false;
             AgentRetryButton.IsEnabled = true;
             _agentCursor = 0;
             _agentCancelled = false;
@@ -1092,6 +1093,7 @@ public sealed partial class WorkbenchPage : Page
         AgentRunButton.IsEnabled = true;
         AgentStepButton.IsEnabled = true;
         AgentCancelButton.IsEnabled = true;
+        AgentResumeButton.IsEnabled = false;
         AgentRetryButton.IsEnabled = true;
         _agentCursor = 0;
         _agentCancelled = false;
@@ -1258,7 +1260,19 @@ public sealed partial class WorkbenchPage : Page
         AgentStepButton.IsEnabled = false;
         AgentRunButton.IsEnabled = false;
         AgentCancelButton.IsEnabled = false;
+        AgentResumeButton.IsEnabled = _agentPlan is not null;
         AgentStatus.Text = "Agent 已取消；已完成的步骤保留";
+    }
+
+    private void OnAgentResume(object sender, RoutedEventArgs e)
+    {
+        if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
+        _agentCancelled = false;
+        AgentStepButton.IsEnabled = _agentPlan["steps"] is JsonArray steps && _agentCursor < steps.Count;
+        AgentRunButton.IsEnabled = true;
+        AgentCancelButton.IsEnabled = true;
+        AgentResumeButton.IsEnabled = false;
+        AgentStatus.Text = $"已继续；下一步 {_agentCursor + 1}";
     }
 
     private void OnAgentExecute(object sender, RoutedEventArgs e)
@@ -1684,7 +1698,7 @@ public sealed partial class WorkbenchPage : Page
                 if (cid.Length == 0 || ctext.Length == 0) continue;
                 citationMap[cid] = ctext;
                 var inserted = false;
-                var anchor = claim["sentence_span"] as JsonArray ?? claim["span"] as JsonArray;
+                var anchor = claim["span"] as JsonArray ?? claim["sentence_span"] as JsonArray;
                 if (anchor is not null && anchor.Count == 2)
                 {
                     var start = anchor[0]?.GetValue<int>() ?? -1;
