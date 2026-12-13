@@ -361,6 +361,8 @@
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Name="AdeTaskButton" Content="生成 ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="AdeApplyButton" Content="应用 patch" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Name="AdeRollbackButton" Content="回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
