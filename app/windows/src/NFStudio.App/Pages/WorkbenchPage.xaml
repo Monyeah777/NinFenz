@@ -249,6 +249,7 @@
                                 <TextBlock Text="块正文" Style="{StaticResource WbLaneHeader}" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
                                     <TextBlock x:Name="CodeLanguageText" Style="{StaticResource WbMeta}" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    <Button x:Name="CheckCodeButton" Content="检查" Click="OnCheckCode" Style="{StaticResource WbTopButton}" Visibility="Collapsed" />
                                     <Button x:Name="FormatCodeButton" Content="格式化 JSON" Click="OnFormatCode" Style="{StaticResource WbTopButton}" Visibility="Collapsed" />
                                 </StackPanel>
                             </Grid>

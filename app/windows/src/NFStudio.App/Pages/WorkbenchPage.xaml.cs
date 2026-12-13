@@ -1229,6 +1229,7 @@ public sealed partial class WorkbenchPage : Page
         _codeMode = on;
         CodeLineNumbers.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         FormatCodeButton.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        CheckCodeButton.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         CodeLanguageText.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         BlockText.FontFamily = new Microsoft.UI.Xaml.Media.FontFamily(on ? "Cascadia Mono, Consolas" : "Segoe UI");
         BlockText.FontSize = on ? 13 : 16;
@@ -1249,6 +1250,27 @@ public sealed partial class WorkbenchPage : Page
         var sb = new System.Text.StringBuilder();
         for (var i = 1; i <= lines; i++) sb.AppendLine(i.ToString());
         CodeLineNumbers.Text = sb.ToString();
+    }
+
+    private void OnCheckCode(object sender, RoutedEventArgs e)
+    {
+        if (!_codeMode) return;
+        var lang = CodeLanguageText.Text;
+        if (lang == "JSON")
+        {
+            try { JsonNode.Parse(BlockText.Text); SetStatus("代码检查：JSON 合法"); }
+            catch (Exception ex) { SetStatus("代码检查：JSON 错误 · " + ex.Message); }
+            return;
+        }
+        SetStatus("代码检查：" + lang + " 仅做非空/括号平衡提示");
+        var text = BlockText.Text;
+        var balance = 0;
+        foreach (var ch in text)
+        {
+            if (ch is '{' or '[' or '(') balance++;
+            else if (ch is '}' or ']' or ')') balance--;
+        }
+        SetStatus(balance == 0 ? $"代码检查：{lang} 括号平衡" : $"代码检查：{lang} 括号不平衡 {balance}");
     }
 
     private void OnFormatCode(object sender, RoutedEventArgs e)
