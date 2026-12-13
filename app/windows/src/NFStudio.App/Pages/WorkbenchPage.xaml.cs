@@ -2114,7 +2114,6 @@ public sealed partial class WorkbenchPage : Page
     private void RunAssemble(bool allSources)
     {
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
-        var citationMap = new Dictionary<string, string>();
         var sourceTexts = new List<string>();
         var claims = new List<JsonObject>();
         if (EvidenceToggle.IsOn)
@@ -2126,37 +2125,7 @@ public sealed partial class WorkbenchPage : Page
         void AddBlock(JsonObject block)
         {
             var text = block["text"]?.GetValue<string>() ?? "";
-            var blockId = block["id"]?.GetValue<string>() ?? "";
-            if (string.IsNullOrWhiteSpace(text)) return;
-            foreach (var claim in claims.Where(c => c["block_id"]?.GetValue<string>() == blockId))
-            {
-                var cid = claim["id"]?.GetValue<string>() ?? "";
-                var ctext = claim["text"]?.GetValue<string>() ?? "";
-                if (cid.Length == 0 || ctext.Length == 0) continue;
-                citationMap[cid] = ctext;
-                var inserted = false;
-                var anchor = claim["span"] as JsonArray ?? claim["sentence_span"] as JsonArray;
-                if (anchor is not null && anchor.Count == 2)
-                {
-                    var start = anchor[0]?.GetValue<int>() ?? -1;
-                    var end = anchor[1]?.GetValue<int>() ?? -1;
-                    if (start >= 0 && end >= start && end <= text.Length)
-                    {
-                        text = text[..end] + " [^" + cid + "]" + text[end..];
-                        inserted = true;
-                    }
-                }
-                if (!inserted && text.Contains(ctext, StringComparison.Ordinal))
-                {
-                    var at = text.IndexOf(ctext, StringComparison.Ordinal);
-                    text = text[..(at + ctext.Length)] + " [^" + cid + "]" + text[(at + ctext.Length)..];
-                }
-                else if (!inserted)
-                {
-                    text += " [^" + cid + "]";
-                }
-            }
-            sourceTexts.Add(text);
+            if (!string.IsNullOrWhiteSpace(text)) sourceTexts.Add(text);
         }
         if (allSources)
         {
@@ -2175,20 +2144,13 @@ public sealed partial class WorkbenchPage : Page
         }
         var text = string.Join(Environment.NewLine + Environment.NewLine, sourceTexts);
         if (string.IsNullOrWhiteSpace(text)) text = BlockText.Text;
-        if (citationMap.Count > 0)
-        {
-            var lines = new List<string> { "# 证据引用" };
-            foreach (var pair in citationMap)
-                lines.Add("[^" + pair.Key + "]: " + pair.Value);
-            text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, lines);
-        }
         if (string.IsNullOrWhiteSpace(text)) { AssembleStatus.Text = "没有可装配正文"; return; }
         var title = allSources ? "三源合并报告"
             : (string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Workbench 报告" : DocTitleText.Text);
         var workbench = AppServices.Workbench!;
         workbench.Title = title;
         workbench.SetText(text);
-        if (!workbench.Build())
+        if (!workbench.Build(claims))
         {
             AssembleStatus.Text = workbench.Error ?? "装配失败";
             return;

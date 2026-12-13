@@ -49,14 +49,14 @@ public sealed class ProductionWorkbench
 
     public void SetText(string text) => Text = text;
 
-    public bool Build()
+    public bool Build(IEnumerable<JsonObject>? claims = null)
     {
         Busy = true;
         Error = null;
         Message = null;
         try
         {
-            var response = _service.BuildV2(Title, Text);
+            var response = _service.BuildV2(Title, Text, claims);
             if (!response.Ok)
             {
                 Error = Describe(response);

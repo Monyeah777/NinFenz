@@ -80,7 +80,7 @@ public sealed class ProductionService
             ["level"] = level
         });
 
-    public CoreResponse BuildV2(string title, string text)
+    public CoreResponse BuildV2(string title, string text, IEnumerable<JsonObject>? claims = null)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -96,7 +96,13 @@ public sealed class ProductionService
         {
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "draft-create 未返回对象", "检查核心 ABI", 4));
         }
-        return _client.Call("workbench-assemble-v2", new JsonObject { ["draft"] = draftObject.DeepClone() });
+        var args = new JsonObject { ["draft"] = draftObject.DeepClone() };
+        if (claims is not null)
+        {
+            var rows = claims.Select(c => (JsonNode)c.DeepClone()).ToArray();
+            if (rows.Length > 0) args["claims"] = new JsonArray(rows);
+        }
+        return _client.Call("workbench-assemble-v2", args);
     }
 
     public CoreResponse AgentReport(string title, string text, JsonObject policy, JsonObject? module = null, string? outDir = null)
