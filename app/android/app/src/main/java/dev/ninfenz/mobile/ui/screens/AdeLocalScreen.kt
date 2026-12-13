@@ -41,6 +41,25 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /** Android 本地 ADE：选块 → 编辑 → apply/rollback（文档级快照，不联网）。 */
+private fun lineDiff(before: String, after: String): String {
+    val nl = (10).toChar().toString()
+    val crlf = (13).toChar().toString() + nl
+    val a = before.replace(crlf, nl).split(nl)
+    val b = after.replace(crlf, nl).split(nl)
+    val sb = StringBuilder()
+    val max = maxOf(a.size, b.size)
+    for (i in 0 until max) {
+        val x = a.getOrNull(i) ?: ""
+        val y = b.getOrNull(i) ?: ""
+        if (x == y) sb.append("  ").append(x).append(nl)
+        else {
+            if (x.isNotEmpty()) sb.append("- ").append(x).append(nl)
+            if (y.isNotEmpty()) sb.append("+ ").append(y).append(nl)
+        }
+    }
+    return sb.toString()
+}
+
 @Composable
 private fun BlockGraphCanvas(
     nodes: List<Pair<String, String>>,
@@ -106,6 +125,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
     var edgeTo by remember { mutableStateOf("") }
     var batchFind by remember { mutableStateOf("") }
     var batchReplace by remember { mutableStateOf("") }
+    var diffText by remember { mutableStateOf<String?>(null) }
     val graphJson = doc?.let { d ->
         buildJsonObject {
             put("schema", "nf-artifact-graph/1")
@@ -193,6 +213,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                         }.toString()
                         if (store.replaceText(d.id, next) != null) {
                             docs = store.documents()
+                            diffText = lineDiff(d.text, next)
                             message = "已 apply：" + b.first
                         } else message = "apply 失败"
                     }, modifier = Modifier.weight(1f)) { Text("应用") }
@@ -201,6 +222,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                         val prev = previousText ?: return@OutlinedButton
                         if (store.replaceText(d.id, prev) != null) {
                             docs = store.documents()
+                            diffText = lineDiff(store.loadDocument(d.id)?.text ?: prev, prev)
                             message = "已回滚"
                             previousText = null
                         } else message = "回滚失败"
@@ -240,6 +262,7 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     } else message = "批量 patch 失败"
                 }, modifier = Modifier.fillMaxWidth()) { Text("批量替换全部块") }
                 message?.let { Text(it) }
+                diffText?.let { MonoText("diff: " + it) }
                 taskJson?.let { MonoText("task: " + it) }
                 patchJson?.let { MonoText("patch: " + it) }
             }
