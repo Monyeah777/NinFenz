@@ -2249,6 +2249,23 @@ public sealed partial class WorkbenchPage : Page
         }
     }
 
+    private async void OnShortcuts(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = "工作台快捷键",
+            Content = string.Join(Environment.NewLine, new[]
+            {
+                "Ctrl+S 保存块", "Ctrl+Enter 装配", "Ctrl+E 导出", "Ctrl+F 搜索",
+                "F3 下一个命中 / Shift+F3 上一个", "F5 刷新",
+                "Ctrl+Shift+T ADE 任务", "Ctrl+Shift+A ADE 应用", "Ctrl+Shift+Z ADE 回滚"
+            }),
+            CloseButtonText = "关闭",
+            XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
+        };
+        await dialog.ShowAsync();
+    }
+
     private void OnCommand(object sender, RoutedEventArgs e)
     {
         SetStatus("命令面板在 W1 仅保留入口；W2 接入对象命令。");
