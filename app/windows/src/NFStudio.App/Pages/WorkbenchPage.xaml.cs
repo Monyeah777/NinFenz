@@ -720,6 +720,7 @@ public sealed partial class WorkbenchPage : Page
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         _blocks.Clear();
         BlockList.Items.Clear();
+        ClaimEvidenceList.Items.Clear();
         if (response.Result?["blocks"] is JsonArray blocks)
         {
             foreach (var node in blocks.OfType<JsonObject>())
@@ -727,6 +728,7 @@ public sealed partial class WorkbenchPage : Page
                 _blocks.Add(node);
                 var text = node["text"]?.GetValue<string>() ?? "";
                 BlockList.Items.Add("[" + (node["kind"]?.GetValue<string>() ?? "?") + "] " + (text.Length > 120 ? text[..120] + "…" : text));
+                ClaimEvidenceList.Items.Add((node["id"]?.GetValue<string>() ?? "?") + " · " + (text.Length > 60 ? text[..60] + "…" : text));
             }
         }
         _claims.Clear();
@@ -892,8 +894,12 @@ public sealed partial class WorkbenchPage : Page
             ? selected
             : string.IsNullOrWhiteSpace(AnnotationBox.Text) ? BlockText.Text.Trim() : AnnotationBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(text)) { SetStatus("claim 文本为空"); return; }
+        var chosen = ClaimEvidenceList.SelectedItems.OfType<string>()
+            .Select(item => item.Split(" · ")[0])
+            .Where(id => id.Length > 0)
+            .ToArray();
         var refs = ClaimEvidenceBox.Text.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var evidence = refs.Length > 0 ? refs : new[] { block };
+        var evidence = chosen.Length > 0 ? chosen : refs.Length > 0 ? refs : new[] { block };
         var response = AppServices.IadeWorkspace!.ClaimCreate(doc, block, text, evidence);
         SetStatus(response.Ok
             ? (selected.Length > 0 ? $"claim 已创建（选中 {selected.Length} 字）" : "claim 已创建")

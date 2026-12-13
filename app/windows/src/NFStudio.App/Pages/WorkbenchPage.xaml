@@ -279,6 +279,7 @@
                             <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
                             <TextBox x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" />
                             <TextBox x:Name="ClaimEvidenceBox" PlaceholderText="claim 证据 block id（逗号分隔，可空）" />
+                            <ListView x:Name="ClaimEvidenceList" Height="80" SelectionMode="Multiple" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Name="AddClaimButton" Content="添加 claim" Click="OnClaimCreate" Style="{StaticResource WbTopButton}" />
                                 <Button Content="接受 claim" Click="OnClaimAccept" Style="{StaticResource WbTopButton}" />
