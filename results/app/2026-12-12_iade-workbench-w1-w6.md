@@ -53,8 +53,8 @@ WorkbenchSmoke --core（启动/预设/正式模块/claim/证据/Agent/plan2/L0�
 ## 0.4 深化（2026-12-13）
 
 - 四卡形态：对象带/卡片/括号带/层叠块均有载入/编辑/拖给 agent/状态，可独立交互。
-- ADE code：语言标签、行号、JSON 格式化、通用编辑 + apply/rollback。
+- ADE code：语言标签、行号、JSON 格式化、通用编辑 + apply/rollback；patch 应用后显示行级 diff。
 - Agent：通用步骤编排（工具 + JSON 参数），写工具仍受 grant 限制；CCOS 派单/导入结果接右车道。
 - claims：`span` + `sentence_span` + `sentence`，引用优先句末。
 - Android：≥1200dp 三车道；ADE 本地 apply/rollback，`replaceText` 单测覆盖 apply/rollback。
-- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 minimal PASS。
+- 验证：`pwsh -File scripts/verify_workbench_full.ps1` PASS（core + Agent 编排 + P2 + minimal）；Android 2037 tests；发布目录 `workbench-publish9` minimal PASS。
