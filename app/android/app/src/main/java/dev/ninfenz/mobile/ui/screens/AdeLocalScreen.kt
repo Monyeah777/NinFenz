@@ -25,7 +25,12 @@ import dev.ninfenz.mobile.data.IadeSourceStore
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.EmptyState
 import dev.ninfenz.mobile.ui.components.NfScaffold
+import dev.ninfenz.mobile.ui.components.MonoText
 import java.io.File
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 /** Android 本地 ADE：选块 → 编辑 → apply/rollback（文档级快照，不联网）。 */
 @Composable
@@ -39,6 +44,8 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
     var text by remember(doc?.id, blockIndex) { mutableStateOf(blocks.getOrNull(blockIndex)?.second ?: "") }
     var previousText by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var taskJson by remember { mutableStateOf<String?>(null) }
+    var patchJson by remember { mutableStateOf<String?>(null) }
 
     NfScaffold(title = "ADE · 本地对象", onBack = onBack) {
         Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -71,6 +78,23 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                         val b = blocks.getOrNull(blockIndex) ?: return@Button
                         previousText = d.text
                         val next = d.text.replaceFirst(b.second, text)
+                        taskJson = buildJsonObject {
+                            put("schema", "nf-artifact-task/1")
+                            put("id", "at_android")
+                            put("graph_id", "ag_android")
+                            put("revision", 0)
+                            put("goal", "编辑本地块")
+                            put("mode", "co_pilot")
+                            put("granularity", "block")
+                            putJsonArray("selection") { add(buildJsonObject { put("node_id", b.first); put("type", "block") }) }
+                            putJsonArray("plan") { add(buildJsonObject { put("id", "s01"); put("op", "patch"); put("node_ids", kotlinx.serialization.json.JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive(b.first)))) }) }
+                            put("status", "planned")
+                        }.toString()
+                        patchJson = buildJsonObject {
+                            put("schema", "nf-artifact-patch/1")
+                            put("task_id", "at_android")
+                            putJsonArray("ops") { add(buildJsonObject { put("op", "replace-block"); put("node_id", b.first); put("text", text) }) }
+                        }.toString()
                         if (store.replaceText(d.id, next) != null) {
                             docs = store.documents()
                             message = "已 apply：" + b.first
@@ -87,6 +111,8 @@ fun AdeLocalScreen(filesDir: File, onBack: () -> Unit) {
                     }, modifier = Modifier.weight(1f)) { Text("回滚") }
                 }
                 message?.let { Text(it) }
+                taskJson?.let { MonoText("task: " + it) }
+                patchJson?.let { MonoText("patch: " + it) }
             }
         }
     }
