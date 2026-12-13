@@ -53,6 +53,10 @@ pub(crate) fn runs_xml_with(text: &str, force_bold: bool, force_italic: bool) ->
         let rest = &text[i..];
         if rest.starts_with('\u{E000}') {
             if let Some(end) = rest.find('\u{E001}') {
+                if !plain.is_empty() {
+                    out.push_str(&run(&plain, force_bold, force_italic, false));
+                    plain.clear();
+                }
                 let num = &rest['\u{E000}'.len_utf8()..end];
                 out.push_str(&format!(
                     "<w:r><w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr><w:t>[{num}]</w:t></w:r>"
