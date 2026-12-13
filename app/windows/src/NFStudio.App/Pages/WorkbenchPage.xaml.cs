@@ -2325,6 +2325,15 @@ public sealed partial class WorkbenchPage : Page
         OnAdeRollback(this, new RoutedEventArgs());
     }
 
+    private void OnEscapeAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        _floatWindow?.Close();
+        _floatLeftWindow?.Close();
+        _floatCenterWindow?.Close();
+        SetStatus("已关闭浮出面板");
+    }
+
     private void OnSaveAccel(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
@@ -2365,7 +2374,7 @@ public sealed partial class WorkbenchPage : Page
             Content = string.Join(Environment.NewLine, new[]
             {
                 "Ctrl+S 保存块", "Ctrl+Enter 装配", "Ctrl+E 导出", "Ctrl+F 搜索",
-                "F3 下一个命中 / Shift+F3 上一个", "F5 刷新",
+                "F3 下一个命中 / Shift+F3 上一个", "F5 刷新", "Esc 关闭浮出面板",
                 "Ctrl+Shift+T ADE 任务", "Ctrl+Shift+A ADE 应用", "Ctrl+Shift+Z ADE 回滚"
             }),
             CloseButtonText = "关闭",

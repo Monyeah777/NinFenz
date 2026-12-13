@@ -14,6 +14,7 @@
         <KeyboardAccelerator Key="T" Modifiers="Control,Shift" Invoked="OnAdeTaskAccel" />
         <KeyboardAccelerator Key="A" Modifiers="Control,Shift" Invoked="OnAdeApplyAccel" />
         <KeyboardAccelerator Key="Z" Modifiers="Control,Shift" Invoked="OnAdeRollbackAccel" />
+        <KeyboardAccelerator Key="Escape" Invoked="OnEscapeAccel" />
     </Page.KeyboardAccelerators>
     <Page.Resources>
         <ResourceDictionary>
