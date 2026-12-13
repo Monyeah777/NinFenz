@@ -162,6 +162,8 @@
                                     <ComboBoxItem Content="标题" />
                                 </ComboBox>
                                 <Button x:Name="SearchButton" Content="搜索" Click="OnSearch" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="PrevHitButton" Content="上一个" Click="OnPrevHit" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="NextHitButton" Content="下一个" Click="OnNextHit" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="NextSearchButton" Content="下一页" Click="OnNextSearchPage" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <ListView x:Name="HitsList" Height="120" SelectionChanged="OnHitSelected" />

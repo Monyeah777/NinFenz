@@ -526,6 +526,18 @@ public sealed partial class WorkbenchPage : Page
         LoadSearchPage();
     }
 
+    private void OnPrevHit(object sender, RoutedEventArgs e)
+    {
+        if (_hits.Count == 0) return;
+        HitsList.SelectedIndex = (HitsList.SelectedIndex - 1 + _hits.Count) % _hits.Count;
+    }
+
+    private void OnNextHit(object sender, RoutedEventArgs e)
+    {
+        if (_hits.Count == 0) return;
+        HitsList.SelectedIndex = (HitsList.SelectedIndex + 1) % _hits.Count;
+    }
+
     private void OnNextSearchPage(object sender, RoutedEventArgs e)
     {
         if (_lastSearch.Length == 0 || _searchOffset + SearchPageSize >= _searchTotal) return;
