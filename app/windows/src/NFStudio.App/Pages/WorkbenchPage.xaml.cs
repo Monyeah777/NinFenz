@@ -81,6 +81,7 @@ public sealed partial class WorkbenchPage : Page
         }
         LoadSearchHistory();
         Refresh();
+        if (File.Exists(AgentRunPath)) OnAgentLoadRun(this, new RoutedEventArgs());
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
         {
             BlockText.Text = "{\"a\": 1, \"b\": [true, null, 3.5], \"s\": \"hi\"}";
@@ -2311,6 +2312,7 @@ public sealed partial class WorkbenchPage : Page
         args.Handled = true;
         LoadSearchHistory();
         Refresh();
+        if (File.Exists(AgentRunPath)) OnAgentLoadRun(this, new RoutedEventArgs());
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
         {
             BlockText.Text = "{\"a\": 1, \"b\": [true, null, 3.5], \"s\": \"hi\"}";
