@@ -1280,6 +1280,15 @@ public sealed partial class WorkbenchPage : Page
         }
     }
 
+    private static string SaveAdeTrace(string kind, string id, JsonObject payload)
+    {
+        var dir = Path.Combine(HomePaths.DataHome(), "ade", kind);
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, id + ".json");
+        File.WriteAllText(path, payload.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        return path;
+    }
+
     private void OnAdeTask(object sender, RoutedEventArgs e)
     {
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
@@ -1310,7 +1319,8 @@ public sealed partial class WorkbenchPage : Page
         };
         _adeTask = task;
         _adeTaskGraphDigest = _adeGraphDigest;
-        AdeStatus.Text = "ADE 任务 " + taskId + " · " + node.Type + " · 待应用";
+        var taskPath = SaveAdeTrace("tasks", taskId, task);
+        AdeStatus.Text = "ADE 任务 " + taskId + " · " + node.Type + " · 待应用 · " + taskPath;
     }
 
     private void OnAdeApply(object sender, RoutedEventArgs e)
@@ -1381,12 +1391,13 @@ public sealed partial class WorkbenchPage : Page
         };
         var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(patch.ToJsonString()))).ToLowerInvariant();
         patch["digest"] = digest;
+        var patchPath = SaveAdeTrace("patches", patch["id"]!.GetValue<string>(), patch);
         var response = AppServices.IadeWorkspace!.UpdateBlock(doc, node.Ref, afterText);
         if (!response.Ok) { AdeStatus.Text = "apply 失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
         var blockDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeText, afterText);
         _adeHistory.Push(new AdeRollback("block", beforeText, node.Ref, null, null, blockDiff));
         AdeDiffText.Text = blockDiff;
-        AdeStatus.Text = $"patch 已应用：{node.Ref} · 可回滚（{_adeHistory.Count}）";
+        AdeStatus.Text = $"patch 已应用：{node.Ref} · 可回滚（{_adeHistory.Count}） · {patchPath}";
         OnDocSelected(this, null!);
     }
 
