@@ -14,6 +14,11 @@ public sealed partial class WorkbenchPage : Page
     private readonly List<JsonObject> _blocks = new();
     private readonly List<JsonObject> _annotations = new();
     private readonly List<JsonObject> _claims = new();
+    private readonly List<JsonObject> _hits = new();
+    private const int SearchPageSize = 20;
+    private string _lastSearch = "";
+    private int _searchTotal;
+    private int _searchOffset;
     private readonly WorkbenchLayoutStore _layoutStore = new();
     private JsonObject _module = new();
     private readonly AgentPolicyStore _policyStore = new();
@@ -445,6 +450,118 @@ public sealed partial class WorkbenchPage : Page
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => Refresh();
+
+    private void OnRepair(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
+        var response = AppServices.IadeWorkspace!.Repair();
+        if (!response.Ok) { SetStatus("修复失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
+        var rebuilt = response.Result?["rebuilt_blocks"]?.GetValue<int>() ?? 0;
+        var missing = response.Result?["missing_objects"] is JsonArray missingArr ? missingArr.Count : 0;
+        var orphans = response.Result?["orphan_annotations"] is JsonArray arr ? arr.Count : 0;
+        Refresh();
+        SetStatus($"修复：重建 {rebuilt} 个块缓存，缺失对象 {missing}，孤儿标注 {orphans}");
+    }
+
+    private void OnSearch(object sender, RoutedEventArgs e)
+    {
+        var query = SearchBox.Text.Trim();
+        if (query.Length == 0) return;
+        _lastSearch = query;
+        _searchOffset = 0;
+        LoadSearchPage();
+    }
+
+    private void OnNextSearchPage(object sender, RoutedEventArgs e)
+    {
+        if (_lastSearch.Length == 0 || _searchOffset + SearchPageSize >= _searchTotal) return;
+        _searchOffset += SearchPageSize;
+        LoadSearchPage();
+    }
+
+    private void LoadSearchPage()
+    {
+        if (!AppServices.Ensure()) return;
+        var response = AppServices.IadeWorkspace!.Search(_lastSearch, SearchPageSize, _searchOffset);
+        HitsList.Items.Clear();
+        _hits.Clear();
+        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        var n = 0;
+        if (response.Result?["hits"] is JsonArray hits)
+        {
+            foreach (var node in hits.OfType<JsonObject>())
+            {
+                n++;
+                _hits.Add(node);
+                HitsList.Items.Add((node["name"]?.GetValue<string>() ?? "?") + " · " + (node["text"]?.GetValue<string>() ?? ""));
+            }
+        }
+        _searchTotal = response.Result?["total"]?.GetValue<int>() ?? n;
+        if (_searchTotal == 0) SetStatus("命中 0 个块");
+        else if (_searchOffset + n < _searchTotal) SetStatus($"显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（可下一页）");
+        else SetStatus($"显示 {_searchOffset + 1}-{_searchOffset + n}/{_searchTotal} 个命中（已到末页）");
+    }
+
+    private void OnHitSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (HitsList.SelectedIndex < 0 || HitsList.SelectedIndex >= _hits.Count) return;
+        var hit = _hits[HitsList.SelectedIndex];
+        var doc = hit["document_id"]?.GetValue<string>();
+        var block = hit["block_id"]?.GetValue<string>();
+        if (doc is not null) SelectDocById(doc);
+        if (block is not null) SelectBlockById(block);
+    }
+
+    private void SelectBlockById(string id)
+    {
+        var index = _blocks.FindIndex(b => b["id"]?.GetValue<string>() == id);
+        if (index >= 0) BlockList.SelectedIndex = index;
+    }
+
+    private void OnPagingSample(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("# 分页样本");
+        sb.AppendLine();
+        for (var i = 1; i <= 60; i++)
+        {
+            sb.AppendLine($"NEEDLE paragraph {i}: 这是第 {i} 段用于验证搜索分页的正文。");
+            sb.AppendLine();
+        }
+        var response = AppServices.IadeWorkspace!.ImportText("iade-paging-sample.md", sb.ToString());
+        if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
+        Refresh();
+        SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
+        SetStatus("已导入分页样本：60 段 NEEDLE；可搜索并翻页。");
+    }
+
+    private void OnExportAssetDefault(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
+        var doc = SelectedDocId;
+        if (doc is null) { SetStatus("先选择文档"); return; }
+        var outDir = Path.Combine(HomePaths.DataHome(), "assets", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        Directory.CreateDirectory(outDir);
+        var block = SelectedBlockId;
+        var response = AppServices.IadeWorkspace!.CreateAsset(doc, outDir, block is null ? null : new[] { block });
+        if (!response.Ok) { SetStatus("资产导出失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
+        var manifest = response.Result?["path"]?.GetValue<string>()
+            ?? response.Result?["manifest_path"]?.GetValue<string>()
+            ?? outDir;
+        _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == "asset-export");
+        if (File.Exists(manifest))
+        {
+            var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(manifest))).ToLowerInvariant();
+            _artifacts.Add(new JsonObject
+            {
+                ["id"] = "asset-export", ["type"] = "artifact", ["label"] = "asset manifest",
+                ["digest"] = digest, ["ref"] = manifest
+            });
+            RefreshFormalModule();
+        }
+        SetStatus("资产已导出：" + manifest);
+    }
 
     private void OnThreeSourceDemo(object sender, RoutedEventArgs e)
     {

@@ -12,6 +12,12 @@
 - W5：四级权限档 Safe/Balanced/Power/Custom、免责声明、审计档、只读 agent 计划/执行；新增 `agent-report-v2`：按策略装配报告；`agent-plan-execute` 在显式 grant 下允许 `assemble`/`export` 两个写工具；WinUI 新增“Agent 导出结果”使用该路径。core 新增 `nf-agent-policy/1` 与 `agent-policy-resolve`，危险档无免责回退 Safe。
 - W6：ADE 图列表、`nf-artifact-task/1` 任务、`nf-artifact-patch/1` 块替换、apply/rollback（block + claim + artifact/code/dataset 节点）；对象带/卡片/括号带/层叠块四形态独立布局面板（同一数据轻量呈现）。
 
+## P2 UI 点验
+
+- 2026-12-13：core full / App.Core smoke / Android 2037 回归通过；搜索分页 1-20/21-40/41-60（末页）、修复 `rebuilt_blocks=1`、默认目录资产导出 manifest 校验全部 PASS。
+- 复跑：`pwsh -File scripts/verify_p2_iade.ps1`。
+- 明细：`results/app/2026-12-12_iade-p2-check.md`。
+
 ## 验证
 
 ```text

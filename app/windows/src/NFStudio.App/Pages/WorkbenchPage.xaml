@@ -122,15 +122,31 @@
                             <Button Content="收起" Click="OnCollapseLeft" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                     </Grid>
-                    <StackPanel Grid.Row="1" Padding="8,4" Orientation="Horizontal" Spacing="4">
-                        <Button Content="导入" Click="OnImport" Style="{StaticResource WbTopButton}" />
-                        <Button Content="文件夹" Click="OnImportFolder" Style="{StaticResource WbTopButton}" />
-                        <Button x:Name="SampleButton" Content="示例" Click="OnSample" Style="{StaticResource WbTopButton}" />
-                        <Button x:Name="ThreeSourceButton" Content="三源 demo" Click="OnThreeSourceDemo" Style="{StaticResource WbTopButton}" />
-                        <Button Content="刷新" Click="OnRefresh" Style="{StaticResource WbTopButton}" />
+                    <StackPanel Grid.Row="1" Padding="8,4" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button Content="导入" Click="OnImport" Style="{StaticResource WbTopButton}" />
+                            <Button Content="文件夹" Click="OnImportFolder" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="SampleButton" Content="示例" Click="OnSample" Style="{StaticResource WbTopButton}" />
+                            <Button Content="刷新" Click="OnRefresh" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="ThreeSourceButton" Content="三源 demo" Click="OnThreeSourceDemo" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="PagingSampleButton" Content="分页样本" Click="OnPagingSample" Style="{StaticResource WbTopButton}" />
+                            <Button x:Name="RepairButton" Content="修复" Click="OnRepair" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="ExportAssetButton" Content="导出资产" Click="OnExportAssetDefault" Style="{StaticResource WbTopButton}" />
+                        </StackPanel>
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="8,0">
                         <StackPanel Spacing="8">
+                            <TextBlock Text="搜索" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBox x:Name="SearchBox" Width="150" PlaceholderText="搜索块" />
+                                <Button x:Name="SearchButton" Content="搜索" Click="OnSearch" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="NextSearchButton" Content="下一页" Click="OnNextSearchPage" Style="{StaticResource WbTopButton}" />
+                            </StackPanel>
+                            <ListView x:Name="HitsList" Height="120" SelectionChanged="OnHitSelected" />
                             <TextBlock Text="文档" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
                             <ListView x:Name="DocList" SelectionChanged="OnDocSelected" Height="220" />
                             <TextBlock Text="语义块" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />

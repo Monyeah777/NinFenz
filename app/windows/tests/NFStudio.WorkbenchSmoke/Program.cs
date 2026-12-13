@@ -72,6 +72,49 @@ if (WaitFor(() => ById("WorkspaceTitle"), "WorkspaceTitle") is null) { process.K
 Log("initial=" + Title());
 if (args.Contains("minimal")) { process.Kill(); Log("PASS minimal: " + exe); return 0; }
 
+if (args.Contains("p2"))
+{
+    Invoke(ById("PagingSampleButton"), "分页样本");
+    Thread.Sleep(1000);
+    var box = ById("SearchBox") ?? throw new InvalidOperationException("SearchBox missing");
+    ((ValuePattern)box.GetCurrentPattern(ValuePattern.Pattern)).SetValue("NEEDLE");
+    Invoke(ById("SearchButton"), "搜索");
+    Thread.Sleep(800);
+    Log("search1=" + (ById("LeftStatus")?.Current.Name ?? "<none>"));
+    Invoke(ById("NextSearchButton"), "下一页");
+    Thread.Sleep(800);
+    var page2 = ById("LeftStatus")?.Current.Name ?? "<none>";
+    Log("search2=" + page2);
+    Invoke(ById("NextSearchButton"), "下一页2");
+    Thread.Sleep(800);
+    var page3 = ById("LeftStatus")?.Current.Name ?? "<none>";
+    Log("search3=" + page3);
+    var home = smokeHome;
+    var blocksDir = Path.Combine(home, "iade", "blocks");
+    var blockFile = Directory.Exists(blocksDir) ? Directory.EnumerateFiles(blocksDir, "*.json").FirstOrDefault() : null;
+    if (blockFile is not null) { File.Delete(blockFile); Log("deleted=" + blockFile); }
+    var repairButton = ById("RepairButton");
+    if (repairButton is not null)
+    {
+        var rr = repairButton.Current.BoundingRectangle;
+        Log("repair rect=" + rr);
+        MouseClick.At((int)(rr.Left + rr.Width / 2), (int)(rr.Top + rr.Height / 2));
+        Thread.Sleep(1500);
+    }
+    var repair = ById("LeftStatus")?.Current.Name ?? "<none>";
+    Log("repair=" + repair);
+    Invoke(ById("ExportAssetButton"), "导出资产");
+    Thread.Sleep(1200);
+    var asset = ById("LeftStatus")?.Current.Name ?? "<none>";
+    Log("asset=" + asset);
+    process.Kill();
+    if (!page2.Contains("21-40") || !page3.Contains("41-60") || !page3.Contains("末页")) return 20;
+    if (!repair.Contains("修复：重建")) return 22;
+    if (!asset.Contains("资产已导出")) return 21;
+    Log("PASS p2 search + repair + asset");
+    return 0;
+}
+
 Invoke(ById("SampleButton"), "示例");
 Thread.Sleep(1200);
 var formalMeta = ById("FormalModuleMeta");
@@ -136,3 +179,24 @@ File.WriteAllText(logPath, log.ToString(), new UTF8Encoding(false));
 process.Kill();
 Log("PASS");
 return 0;
+
+static class MouseClick
+{
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool SetCursorPos(int x, int y);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern void mouse_event(uint flags, uint dx, uint dy, uint data, IntPtr extra);
+
+    public static void At(int x, int y)
+    {
+        SetCursorPos(x, y);
+        Thread.Sleep(50);
+        mouse_event(0x0002, 0, 0, 0, IntPtr.Zero);
+        Thread.Sleep(50);
+        mouse_event(0x0004, 0, 0, 0, IntPtr.Zero);
+    }
+}
+
+static class ClickAtHelper
+{
+}
