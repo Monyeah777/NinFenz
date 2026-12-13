@@ -19,15 +19,11 @@ fn docx_delivery_preserves_markdown_citations() {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
     let mut xml = String::new();
     archive.by_name("word/document.xml").unwrap().read_to_string(&mut xml).unwrap();
-    eprintln!("document.xml={xml}");
-    assert!(
-        xml.contains("vertAlign") && xml.contains("参考文献") && xml.contains("[1]"),
-        "docx 未保留引用标记/参考文献：{xml}"
-    );
-    assert!(
-        xml.contains("营收增长") && xml.contains("Q3 财报"),
-        "docx 缺少正文/来源：{xml}"
-    );
+    let mut notes = String::new();
+    archive.by_name("word/footnotes.xml").unwrap().read_to_string(&mut notes).unwrap();
+    assert!(xml.contains("footnoteReference"), "docx 缺 footnoteReference：{xml}");
+    assert!(xml.contains("营收增长"), "docx 缺正文：{xml}");
+    assert!(notes.contains("Q3 财报"), "footnotes 缺来源：{notes}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -46,6 +42,9 @@ fn docx_delivery_from_v2_claim_citations() {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
     let mut xml = String::new();
     archive.by_name("word/document.xml").unwrap().read_to_string(&mut xml).unwrap();
-    assert!(xml.contains("vertAlign") && xml.contains("参考文献"), "{xml}");
+    let mut notes = String::new();
+    archive.by_name("word/footnotes.xml").unwrap().read_to_string(&mut notes).unwrap();
+    assert!(xml.contains("footnoteReference"), "{xml}");
+    assert!(notes.contains("营收增长"), "{notes}");
     let _ = std::fs::remove_dir_all(&dir);
 }

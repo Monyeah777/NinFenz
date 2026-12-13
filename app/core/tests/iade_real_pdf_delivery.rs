@@ -35,7 +35,10 @@ fn real_pdf_claims_assemble_and_docx() {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
     let mut xml = String::new();
     archive.by_name("word/document.xml").unwrap().read_to_string(&mut xml).unwrap();
-    assert!(xml.contains("vertAlign") && xml.contains("参考文献"), "{xml}");
+    let mut notes = String::new();
+    archive.by_name("word/footnotes.xml").unwrap().read_to_string(&mut notes).unwrap();
+    assert!(xml.contains("footnoteReference"), "{xml}");
+    assert!(!notes.trim().is_empty(), "footnotes 为空");
     let _ = std::fs::remove_dir_all(&home);
     let _ = std::fs::remove_dir_all(&dir);
 }

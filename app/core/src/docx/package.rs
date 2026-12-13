@@ -2,7 +2,7 @@ use super::*;
 use std::collections::BTreeMap;
 
 /// Markdown → document.xml 的 body 段落序列（确定性）。
-pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> String {
+pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> (String, Vec<(usize, String)>) {
     let mut parts: Vec<String> = Vec::new();
     let mut in_code = false;
     let lines: Vec<&str> = markdown.lines().collect();
@@ -104,23 +104,19 @@ pub(crate) fn document_body(markdown: &str, numbered: bool, num_id: &str) -> Str
         }
         parts.push(paragraph(&cite_inline(trimmed, &defs), None, false, num_id));
     }
-    if !defs.is_empty() {
-        parts.push(paragraph("参考文献", Some("Heading2"), false, num_id));
-        for line in &lines {
-            let t = line.trim();
-            if let Some(rest) = t.strip_prefix("[^") {
-                if let Some((id, text)) = rest.split_once("]:") {
-                    if let Some(n) = defs.get(id) {
-                        parts.push(paragraph(&format!("[{n}] {}", text.trim()), None, false, num_id));
-                    }
-                }
-            }
-        }
-    }
     if parts.is_empty() {
         parts.push(paragraph(" ", None, false, num_id));
     }
-    parts.join("")
+    let mut notes: Vec<(usize, String)> = defs.iter().filter_map(|(id, n)| {
+        lines.iter().find_map(|line| {
+            let t = line.trim();
+            let rest = t.strip_prefix("[^")?;
+            let (found, text) = rest.split_once("]:")?;
+            (found == id).then(|| (*n, text.trim().to_string()))
+        })
+    }).collect();
+    notes.sort_by_key(|(n, _)| *n);
+    (parts.join(""), notes)
 }
 
 pub(crate) const STYLES: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -178,12 +174,30 @@ pub(crate) fn core_props(title: &str) -> String {
 
 pub(crate) const DEFAULT_SECT_PR: &str = r#"<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>"#;
 
-pub(crate) fn document_xml(markdown: &str, sect_pr: &str, numbered: bool, num_id: &str) -> String {
-    format!(
+pub(crate) fn document_xml(markdown: &str, sect_pr: &str, numbered: bool, num_id: &str) -> (String, String) {
+    let (body, notes) = document_body(markdown, numbered, num_id);
+    let document = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>{}{}</w:body></w:document>\n",
-        document_body(markdown, numbered, num_id),
-        sect_pr
-    )
+        body, sect_pr
+    );
+    (document, footnotes_xml(&notes))
+}
+
+fn footnotes_xml(notes: &[(usize, String)]) -> String {
+    if notes.is_empty() { return String::new(); }
+    let mut body = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:footnotes xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\
+         <w:footnote w:type=\"separator\" w:id=\"-1\"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>\
+         <w:footnote w:type=\"continuationSeparator\" w:id=\"0\"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>"
+    );
+    for (n, text) in notes {
+        body.push_str(&format!(
+            "<w:footnote w:id=\"{n}\"><w:p><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p></w:footnote>",
+            esc(text)
+        ));
+    }
+    body.push_str("</w:footnotes>\n");
+    body
 }
 
 /// 生成 .docx 字节（确定性；同 input 同 bytes）。
@@ -277,6 +291,8 @@ pub fn build_docx_with_styles(
                 .map(|m| m.as_str().to_string())
         })
         .unwrap_or_else(|| "1".to_string());
+    let (document_xml, footnotes_xml) = document_xml(markdown, sect_xml, numbering.is_some(), &num_id);
+    let has_footnotes = !footnotes_xml.is_empty();
     let mut content_types = CONTENT_TYPES.to_string();
     let mut document_rels = DOCUMENT_RELS.to_string();
     if numbering.is_some() {
@@ -309,6 +325,16 @@ pub fn build_docx_with_styles(
             "<Relationship Id=\"rId101\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/></Relationships>",
         );
     }
+    if has_footnotes {
+        content_types = content_types.replace(
+            "</Types>",
+            "<Override PartName=\"/word/footnotes.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml\"/></Types>",
+        );
+        document_rels = document_rels.replace(
+            "</Relationships>",
+            "<Relationship Id=\"rId102\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" Target=\"footnotes.xml\"/></Relationships>",
+        );
+    }
     if theme.is_some() {
         content_types = content_types.replace(
             "</Types>",
@@ -339,7 +365,7 @@ pub fn build_docx_with_styles(
         ),
         (
             "word/document.xml".to_string(),
-            document_xml(markdown, sect_xml, numbering.is_some(), &num_id).into_bytes(),
+            document_xml.into_bytes(),
         ),
         (
             "word/styles.xml".to_string(),
@@ -354,6 +380,9 @@ pub fn build_docx_with_styles(
     }
     if let Some(f) = footer {
         entries.push(("word/footer1.xml".to_string(), f.as_bytes().to_vec()));
+    }
+    if has_footnotes {
+        entries.push(("word/footnotes.xml".to_string(), footnotes_xml.into_bytes()));
     }
     if let Some(t) = theme {
         entries.push(("word/theme/theme1.xml".to_string(), t.as_bytes().to_vec()));
