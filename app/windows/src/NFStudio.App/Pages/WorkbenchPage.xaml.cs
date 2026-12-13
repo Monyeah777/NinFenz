@@ -37,6 +37,7 @@ public sealed partial class WorkbenchPage : Page
     private readonly List<JsonObject> _agentSteps = new();
     private int _agentCursor;
     private bool _agentCancelled;
+    private static string AgentRunPath => Path.Combine(HomePaths.DataHome(), "agent-runs", "last.json");
     private readonly Stack<AdeRollback> _adeHistory = new();
     private readonly List<AdeTaskStep> _adeTaskSteps = new();
     private Window? _floatWindow;
@@ -1097,6 +1098,7 @@ public sealed partial class WorkbenchPage : Page
             AgentRetryButton.IsEnabled = true;
             _agentCursor = 0;
             _agentCancelled = false;
+            SaveAgentRun();
             AgentStatus.Text = $"计划已校验：{_agentSteps.Count} 步；写工具需要当前 grant。";
             return;
         }
@@ -1152,6 +1154,7 @@ public sealed partial class WorkbenchPage : Page
         AgentRetryButton.IsEnabled = true;
         _agentCursor = 0;
         _agentCancelled = false;
+        SaveAgentRun();
         AgentStatus.Text = "计划已校验；可执行只读工具。";
     }
 
@@ -1306,6 +1309,7 @@ public sealed partial class WorkbenchPage : Page
         var verdict = response.Ok ? (response.Result?["verdict"]?.GetValue<string>() ?? "?") : "error";
         AgentStatus.Text = $"步骤 {_agentCursor + 1}/{steps.Count} · {step["tool"]?.GetValue<string>()} · {verdict}";
         _agentCursor++;
+        SaveAgentRun();
         if (_agentCursor >= steps.Count) AgentStepButton.IsEnabled = false;
     }
 
@@ -1316,7 +1320,50 @@ public sealed partial class WorkbenchPage : Page
         AgentRunButton.IsEnabled = false;
         AgentCancelButton.IsEnabled = false;
         AgentResumeButton.IsEnabled = _agentPlan is not null;
+        SaveAgentRun();
         AgentStatus.Text = "Agent 已取消；已完成的步骤保留";
+    }
+
+    private void OnAgentLoadRun(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!File.Exists(AgentRunPath)) { AgentStatus.Text = "没有已保存的 Agent 运行"; return; }
+            var node = JsonNode.Parse(File.ReadAllText(AgentRunPath)) as JsonObject;
+            if (node?["plan"] is not JsonObject plan) { AgentStatus.Text = "Agent 运行文件损坏"; return; }
+            _agentPlan = plan;
+            _agentCursor = node["cursor"]?.GetValue<int>() ?? 0;
+            _agentCancelled = node["cancelled"]?.GetValue<bool>() ?? false;
+            AgentPlanList.Items.Clear();
+            if (plan["steps"] is JsonArray steps)
+                foreach (var step in steps.OfType<JsonObject>())
+                    AgentPlanList.Items.Add((step["id"]?.GetValue<string>() ?? "?") + " · " + (step["tool"]?.GetValue<string>() ?? "?"));
+            AgentRunButton.IsEnabled = true;
+            AgentStepButton.IsEnabled = !_agentCancelled && _agentCursor < (plan["steps"] as JsonArray)?.Count;
+            AgentCancelButton.IsEnabled = !_agentCancelled;
+            AgentResumeButton.IsEnabled = _agentCancelled;
+            AgentStatus.Text = $"已恢复：游标 {_agentCursor} · {(_agentCancelled ? "已取消" : "可继续")}";
+        }
+        catch (Exception ex) { AgentStatus.Text = "恢复失败：" + ex.Message; }
+    }
+
+    private void SaveAgentRun()
+    {
+        if (_agentPlan is null) return;
+        try
+        {
+            var dir = Path.GetDirectoryName(AgentRunPath)!;
+            Directory.CreateDirectory(dir);
+            var payload = new JsonObject
+            {
+                ["plan"] = _agentPlan.DeepClone(),
+                ["cursor"] = _agentCursor,
+                ["cancelled"] = _agentCancelled,
+                ["saved_at"] = DateTimeOffset.UtcNow.ToString("O")
+            };
+            File.WriteAllText(AgentRunPath, payload.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { }
     }
 
     private void OnAgentResume(object sender, RoutedEventArgs e)
@@ -1327,6 +1374,7 @@ public sealed partial class WorkbenchPage : Page
         AgentRunButton.IsEnabled = true;
         AgentCancelButton.IsEnabled = true;
         AgentResumeButton.IsEnabled = false;
+        SaveAgentRun();
         AgentStatus.Text = $"已继续；下一步 {_agentCursor + 1}";
     }
 
@@ -1342,6 +1390,8 @@ public sealed partial class WorkbenchPage : Page
         }
         var verdict = response.Result?["verdict"]?.GetValue<string>() ?? "?";
         var events = response.Result?["events"] as JsonArray;
+        _agentCursor = (_agentPlan["steps"] as JsonArray)?.Count ?? _agentCursor;
+        SaveAgentRun();
         AgentStatus.Text = $"执行 {verdict}，事件 {events?.Count ?? 0}；可重试。";
         AgentPlanList.Items.Clear();
         if (events is not null)
