@@ -37,6 +37,7 @@ public sealed partial class WorkbenchPage : Page
     private int _agentCursor;
     private bool _agentCancelled;
     private readonly Stack<AdeRollback> _adeHistory = new();
+    private readonly List<AdeTaskStep> _adeTaskSteps = new();
     private Window? _floatWindow;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatTimer;
     private double _floatDockWidth;
@@ -51,6 +52,7 @@ public sealed partial class WorkbenchPage : Page
 
     private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
     private sealed record AdeRollback(string Kind, string Before, string? BlockId, string? ClaimId, string? ArtifactPath, string Diff);
+    private sealed record AdeTaskStep(string NodeId, string Type, string Ref, string Text, string? DocId);
 
     private const string SampleModuleJson = "{\"schema\":\"nf-module/1\",\"id\":\"mod-brief\",\"version\":\"1.0.0\",\"title\":\"简报体\",\"kind\":\"section\",\"accepts\":{\"pipelines\":[\"*\"],\"assets\":[\"report\"]},\"emits\":{\"blocks\":[\"section\",\"paragraph\"]},\"template\":\"# {{SLT-01}} {{SLT-02}}\"}";
 
@@ -1565,9 +1567,31 @@ public sealed partial class WorkbenchPage : Page
             ["status"] = "planned"
         };
         _adeTask = task;
+        _adeTaskSteps.Clear();
+        AdeTaskList.Items.Clear();
         _adeTaskGraphDigest = _adeGraphDigest;
         var taskPath = SaveAdeTrace("tasks", taskId, task);
         AdeStatus.Text = "ADE 任务 " + taskId + " · " + node.Type + " · 待应用 · " + taskPath;
+    }
+
+    private void OnAdeAddTaskStep(object sender, RoutedEventArgs e)
+    {
+        if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        var node = _adeNodes[AdeGraphList.SelectedIndex];
+        var step = new AdeTaskStep(node.NodeId, node.Type, node.Ref, BlockText.Text, SelectedDocId);
+        _adeTaskSteps.Add(step);
+        AdeTaskList.Items.Add($"{_adeTaskSteps.Count}. {node.Type} · {node.Ref}");
+        if (_adeTask["plan"] is JsonArray plan)
+        {
+            plan.Add(new JsonObject
+            {
+                ["id"] = "s" + (_adeTaskSteps.Count + 1).ToString("00"),
+                ["op"] = "patch", ["node_ids"] = new JsonArray { node.NodeId },
+                ["effect"] = "write", ["risk"] = "R1", ["reversible"] = true
+            });
+        }
+        AdeStatus.Text = $"已加入任务步骤 {_adeTaskSteps.Count}；应用任务将按顺序执行";
     }
 
     private void OnAdeApply(object sender, RoutedEventArgs e)
@@ -1578,6 +1602,54 @@ public sealed partial class WorkbenchPage : Page
             AdeStatus.Text = "ADE 任务已 stale（图 revision 变化）；请重新生成任务";
             _adeTask = null;
             _adeTaskGraphDigest = null;
+            return;
+        }
+        if (_adeTaskSteps.Count > 0)
+        {
+            var diffs = new System.Text.StringBuilder();
+            var applied = 0;
+            foreach (var step in _adeTaskSteps)
+            {
+                if (step.Type == "artifact")
+                {
+                    var path = Path.GetFullPath(step.Ref);
+                    var root = Path.GetFullPath(HomePaths.DataHome());
+                    if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(path)) continue;
+                    var before = File.ReadAllText(path);
+                    File.WriteAllText(path, step.Text);
+                    var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(before, step.Text);
+                    _adeHistory.Push(new AdeRollback("artifact", before, null, null, path, diff));
+                    diffs.AppendLine(diff);
+                    applied++;
+                }
+                else if (step.Type == "claim")
+                {
+                    var claims = AppServices.IadeWorkspace!.ClaimList().Result?["claims"] as JsonArray;
+                    var target = claims?.OfType<JsonObject>().FirstOrDefault(c => c["id"]?.GetValue<string>() == step.Ref);
+                    var old = target?["text"]?.GetValue<string>();
+                    if (old is null) continue;
+                    if (!AppServices.IadeWorkspace!.ClaimUpdate(step.Ref, text: step.Text).Ok) continue;
+                    var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(old, step.Text);
+                    _adeHistory.Push(new AdeRollback("claim", old, null, step.Ref, null, diff));
+                    diffs.AppendLine(diff);
+                    applied++;
+                }
+                else if (step.Type == "block" && step.DocId is not null)
+                {
+                    var current = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == step.Ref)?["text"]?.GetValue<string>();
+                    if (current is null) continue;
+                    if (!AppServices.IadeWorkspace!.UpdateBlock(step.DocId, step.Ref, step.Text).Ok) continue;
+                    var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(current, step.Text);
+                    _adeHistory.Push(new AdeRollback("block", current, step.Ref, null, null, diff));
+                    diffs.AppendLine(diff);
+                    applied++;
+                }
+            }
+            AdeDiffText.Text = diffs.ToString();
+            AdeStatus.Text = $"多步任务已应用 {applied}/{_adeTaskSteps.Count} · 回滚栈 {_adeHistory.Count}";
+            _adeTaskSteps.Clear();
+            AdeTaskList.Items.Clear();
+            OnDocSelected(this, null!);
             return;
         }
         if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }

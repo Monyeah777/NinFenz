@@ -384,9 +384,11 @@
                                 <Button x:Name="AdeApplyButton" Content="应用 patch" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button x:Name="AdeAddStepButton" Content="加任务步骤" Click="OnAdeAddTaskStep" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="AdeRollbackButton" Content="回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
+                            <ListView x:Name="AdeTaskList" Height="70" />
                             <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                             <TextBlock x:Name="AdeDiffText" Style="{StaticResource WbMeta}" TextWrapping="Wrap" MaxHeight="120" />
                             <TextBlock Text="证据" Style="{StaticResource WbLaneHeader}" />
