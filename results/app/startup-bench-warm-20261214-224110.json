@@ -1,0 +1,48 @@
+{
+    "schema":  "nf-startup-bench/1",
+    "at":  "2026-12-14T22:41:13.5702695+08:00",
+    "exe":  "D:\\NinFenz\\app\\windows\\src\\NFStudio.App\\bin\\x64\\Release\\net8.0-windows10.0.19041.0\\NFStudio.App.exe",
+    "summary":  {
+                    "mode":  "warm",
+                    "runs":  3,
+                    "ok":  3,
+                    "t1_p50":  201,
+                    "t1_p95":  203,
+                    "t2_p50":  245,
+                    "t2_p95":  246,
+                    "t4_p50":  370,
+                    "t4_p95":  372
+                },
+    "rows":  [
+                 {
+                     "run":  0,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  201,
+                     "t2_ms":  246,
+                     "core_ms":  118,
+                     "t4_ms":  370,
+                     "stages":  "warmup_done,window_mode_applied,activation_routed,core_ready,ready,window_create_end,first_frame,window_registered,app_ctor_end,on_launched_begin,first_page_navigated,window_xaml_init,warmup_begin,window_ctor_begin,orchestrator_begin,window_activated,window_chrome_applied,activation_kind,single_instance_primary,window_restore_placement,app_ctor_begin,activation_delivered,window_create_begin,window_ctor_end"
+                 },
+                 {
+                     "run":  1,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  193,
+                     "t2_ms":  235,
+                     "core_ms":  115,
+                     "t4_ms":  357,
+                     "stages":  "warmup_done,window_mode_applied,activation_routed,core_ready,ready,window_create_end,first_frame,window_registered,app_ctor_end,on_launched_begin,first_page_navigated,window_xaml_init,warmup_begin,window_ctor_begin,orchestrator_begin,window_activated,window_chrome_applied,activation_kind,single_instance_primary,window_restore_placement,app_ctor_begin,activation_delivered,window_create_begin,window_ctor_end"
+                 },
+                 {
+                     "run":  2,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  203,
+                     "t2_ms":  245,
+                     "core_ms":  120,
+                     "t4_ms":  372,
+                     "stages":  "warmup_done,window_mode_applied,activation_routed,core_ready,ready,window_create_end,first_frame,window_registered,app_ctor_end,on_launched_begin,first_page_navigated,window_xaml_init,warmup_begin,window_ctor_begin,orchestrator_begin,window_activated,window_chrome_applied,activation_kind,single_instance_primary,window_restore_placement,app_ctor_begin,activation_delivered,window_create_begin,window_ctor_end"
+                 }
+             ]
+}

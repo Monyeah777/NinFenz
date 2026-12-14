@@ -63,26 +63,42 @@ public static class StartupDiag
         catch { return null; }
     }
 
-    /// <summary>启动标记：10 分钟内本轮之前已有 ≥2 次启动 → 建议进入 Recovery（连续 3 次）。</summary>
+    private sealed class BootMark { public string boot { get; set; } = ""; public string at { get; set; } = ""; public bool completed { get; set; } }
+
+    /// <summary>启动标记：只统计「未完成启动」（上次没走到 ready）在 10 分钟内的次数；≥2 → 本次算 Recovery。</summary>
     public static bool BeginBoot()
     {
         try
         {
             Directory.CreateDirectory(Path.Combine(_root, "state"));
-            var path = Path.Combine(_root, "state", "startup-boots.json");
+            var path = Path.Combine(_root, "state", "boot-marks.json");
             var now = DateTimeOffset.UtcNow;
-            var stamps = new List<string>();
+            var marks = new List<BootMark>();
             if (File.Exists(path))
             {
-                try { stamps = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(path)) ?? new(); } catch { stamps = new(); }
+                try { marks = JsonSerializer.Deserialize<List<BootMark>>(File.ReadAllText(path)) ?? new(); } catch { marks = new(); }
             }
-            var recent = stamps.Select(s => DateTimeOffset.TryParse(s, out var t) ? t : DateTimeOffset.MinValue)
-                .Where(t => now - t <= TimeSpan.FromMinutes(10)).ToList();
+            var recent = marks.Where(m => !m.completed && DateTimeOffset.TryParse(m.at, out var t) && now - t <= TimeSpan.FromMinutes(10)).ToList();
             var recovery = recent.Count >= 2;
-            recent.Add(now);
-            File.WriteAllText(path, JsonSerializer.Serialize(recent.Select(t => t.ToString("O")).ToList()));
+            marks = marks.Where(m => DateTimeOffset.TryParse(m.at, out var t) && now - t <= TimeSpan.FromDays(1)).ToList();
+            marks.Add(new BootMark { boot = BootId, at = now.ToString("O"), completed = false });
+            File.WriteAllText(path, JsonSerializer.Serialize(marks));
             return recovery;
         }
         catch { return false; }
+    }
+
+    /// <summary>走到 ready 才算完成启动（崩溃/核心失败会使它保持 incomplete → 计入下次 Recovery 判定）。</summary>
+    public static void CompleteBoot()
+    {
+        try
+        {
+            var path = Path.Combine(_root, "state", "boot-marks.json");
+            if (!File.Exists(path)) return;
+            var marks = JsonSerializer.Deserialize<List<BootMark>>(File.ReadAllText(path)) ?? new();
+            foreach (var m in marks) if (m.boot == BootId) m.completed = true;
+            File.WriteAllText(path, JsonSerializer.Serialize(marks));
+        }
+        catch { }
     }
 }

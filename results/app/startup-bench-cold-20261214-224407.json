@@ -1,0 +1,38 @@
+﻿{
+    "schema":  "nf-startup-bench/1",
+    "at":  "2026-12-14T22:44:08.9686856+08:00",
+    "exe":  "D:\\NinFenz\\app\\windows\\src\\NFStudio.App\\bin\\x64\\Release\\net8.0-windows10.0.19041.0\\NFStudio.App.exe",
+    "summary":  {
+                    "mode":  "cold",
+                    "runs":  2,
+                    "ok":  2,
+                    "t1_p50":  181,
+                    "t1_p95":  189,
+                    "t2_p50":  230,
+                    "t2_p95":  232,
+                    "t4_p50":  350,
+                    "t4_p95":  351
+                },
+    "rows":  [
+                 {
+                     "run":  0,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  181,
+                     "t2_ms":  230,
+                     "core_ms":  111,
+                     "t4_ms":  350,
+                     "stages":  "core_services_ready,window_ctor_end,core_ready,warmup_done,on_launched_begin,orchestrator_begin,app_ctor_end,window_registered,window_restore_placement,first_frame,core_load_end,window_chrome_applied,activation_delivered,ready,window_mode_applied,window_create_end,first_page_navigated,single_instance_primary,activation_routed,window_ctor_begin,app_ctor_begin,warmup_begin,core_ensure_begin,core_abi_checked,window_activated,window_create_begin,activation_kind,window_xaml_init"
+                 },
+                 {
+                     "run":  1,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  189,
+                     "t2_ms":  232,
+                     "core_ms":  109,
+                     "t4_ms":  351,
+                     "stages":  "core_services_ready,window_ctor_end,core_ready,warmup_done,on_launched_begin,orchestrator_begin,app_ctor_end,window_registered,window_restore_placement,first_frame,core_load_end,window_chrome_applied,activation_delivered,ready,window_mode_applied,window_create_end,first_page_navigated,single_instance_primary,activation_routed,window_ctor_begin,app_ctor_begin,warmup_begin,core_ensure_begin,core_abi_checked,window_activated,window_create_begin,activation_kind,window_xaml_init"
+                 }
+             ]
+}

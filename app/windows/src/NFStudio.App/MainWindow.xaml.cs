@@ -13,7 +13,29 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        StartupDiag.Mark("window_ctor_begin");
         InitializeComponent();
+        StartupDiag.Mark("window_xaml_init", new() { ["ms"] = sw.ElapsedMilliseconds });
+        ModeBox.SelectedIndex = 2;
+        ModeBox.SelectionChanged += OnModeChanged;
+        ApplyMode("Expert");
+        StartupDiag.Mark("window_mode_applied", new() { ["ms"] = sw.ElapsedMilliseconds });
+        // 验收/审计面是可选面：设置里打开才出现在导航里（默认关闭，门禁仍在后台静默跑）。
+        _onSettingsChanged = () => ApplyMode(_mode);
+        AppSettings.Changed += _onSettingsChanged;
+        Closed += (_, _) => AppSettings.Changed -= _onSettingsChanged;
+        VersionText.Text = BuildInfo.Display;
+        // 首屏 ImportPage 延迟到 RootGrid.Loaded（T2 之后）再导航：构造只做窗壳。
+        RootGrid.Loaded += OnRootGridLoaded;
+        StartupDiag.Mark("window_ctor_end", new() { ["ms"] = sw.ElapsedMilliseconds });
+    }
+
+    private bool _startupStarted;
+    private bool _autoRetryUsed;
+
+    private void ApplyChrome()
+    {
         try
         {
             if (Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported())
@@ -26,25 +48,19 @@ public sealed partial class MainWindow : Window
             SetTitleBar(AppTitleBar);
         }
         catch { }
-        ModeBox.SelectedIndex = 2;
-        ModeBox.SelectionChanged += OnModeChanged;
-        ApplyMode("Expert");
-        // 验收/审计面是可选面：设置里打开才出现在导航里（默认关闭，门禁仍在后台静默跑）。
-        _onSettingsChanged = () => ApplyMode(_mode);
-        AppSettings.Changed += _onSettingsChanged;
-        Closed += (_, _) => AppSettings.Changed -= _onSettingsChanged;
-        VersionText.Text = BuildInfo.Display;
-        ContentFrame.Navigate(typeof(ImportPage));
-        RootGrid.Loaded += OnRootGridLoaded;
-        StartupDiag.Mark("window_ctor_end");
     }
-
-    private bool _startupStarted;
 
     private async void OnRootGridLoaded(object sender, RoutedEventArgs e)
     {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         StartupDiag.Mark("first_frame");
-        await BeginStartupAsync();
+        // 先把 core 的异步加载发起（BeginStartupAsync 在首个 await 前只做轻量状态），再并行做 chrome 与首屏导航。
+        var startupTask = BeginStartupAsync();
+        ApplyChrome();
+        StartupDiag.Mark("window_chrome_applied", new() { ["ms"] = sw.ElapsedMilliseconds });
+        ContentFrame.Navigate(typeof(ImportPage));
+        StartupDiag.Mark("first_page_navigated", new() { ["ms"] = sw.ElapsedMilliseconds });
+        await startupTask;
     }
 
     /// <summary>v1 启动链：首帧后才做重活（core 加载/ABI/服务），失败用明示横幅进入 Degraded。</summary>
@@ -53,46 +69,115 @@ public sealed partial class MainWindow : Window
         if (_startupStarted) return;
         _startupStarted = true;
         StartupDiag.Mark("orchestrator_begin");
-        bool recovery = false;
-        try { recovery = StartupDiag.BeginBoot(); } catch { }
-        if (recovery)
+        try
         {
-            StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning;
-            StartupBanner.Title = "恢复模式";
-            StartupBanner.Message = "10 分钟内多次启动崩溃：已进入恢复模式（可选预热跳过）。";
-            StartupBanner.IsOpen = true;
-            StartupDiag.Mark("recovery_mode");
+            // 并行：boot 标记（读盘）与 core Ensure 同时开始；不等 boot 完成才加载 core。
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var timeout = Task.Delay(15000);
+            var ensureTask = Task.Run(() => AppServices.Ensure());
+            bool recovery = false;
+            try { recovery = await Task.Run(() => StartupDiag.BeginBoot()); } catch { }
+            if (recovery)
+            {
+                StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning;
+                StartupBanner.Title = "恢复模式";
+                StartupBanner.Message = "10 分钟内有多次未完成的启动：已进入恢复模式（跳过可选预热）。";
+                StartupBanner.IsOpen = true;
+                StartupDiag.Mark("recovery_mode");
+            }
+            var first = await Task.WhenAny(ensureTask, timeout);
+            if (first != ensureTask)
+            {
+                StartupDiag.Mark("core_timeout", new() { ["ms"] = sw.ElapsedMilliseconds });
+                ShowCoreFailure("核心加载超时（15s）", "仍在后台等待；可点「重试」。");
+                _ = ensureTask.ContinueWith(t =>
+                {
+                    if (t.Status != TaskStatus.RanToCompletion || !t.Result) return;
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        StartupDiag.Mark("core_ready_late", new() { ["ms"] = sw.ElapsedMilliseconds });
+                        ModeText.Text = _mode + " 模式；核心 ABI " + AppServices.Workbench!.AbiVersion;
+                        StartupBanner.IsOpen = false;
+                        StartupDiag.CompleteBoot();
+                        StartupDiag.Mark("ready");
+                    });
+                }, TaskScheduler.Default);
+                return;
+            }
+            var ok = ensureTask.Result;
+            StartupDiag.Mark(ok ? "core_ready" : "core_failed", new() { ["ms"] = sw.ElapsedMilliseconds });
+            if (!ok)
+            {
+                ShowCoreFailure("核心不可用（Degraded）", AppServices.Error ?? "nf_app_core.dll 加载失败");
+                return;
+            }
+            StartupBanner.ActionButton = null;
+            StartupBanner.IsOpen = recovery;
+            ModeText.Text = _mode + " 模式；核心 ABI " + AppServices.Workbench!.AbiVersion;
+            // Recovery 真实降级：跳过可选预热；正常路径做一次工作区统计预热。
+            if (recovery) StartupDiag.Mark("warmup_skipped");
+            else
+            {
+                StartupDiag.Mark("warmup_begin");
+                try { await Task.Run(() => AppServices.IadeWorkspace!.Stats()); } catch { }
+                StartupDiag.Mark("warmup_done");
+            }
+            if (!string.IsNullOrWhiteSpace(App.StartupNotice))
+            {
+                StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational;
+                StartupBanner.Title = "数据根提示";
+                StartupBanner.Message = App.StartupNotice!;
+                StartupBanner.IsOpen = true;
+            }
+            StartupDiag.Mark("ready");
+            StartupDiag.CompleteBoot();
+            (Application.Current as App)?.FlushPendingActivation();
         }
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        var ok = await Task.Run(() => AppServices.Ensure());
-        StartupDiag.Mark(ok ? "core_ready" : "core_failed", new() { ["ms"] = sw.ElapsedMilliseconds });
-        if (!ok)
+        catch (Exception ex)
         {
-            StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Error;
-            StartupBanner.Title = "核心不可用（Degraded）";
-            StartupBanner.Message = AppServices.Error ?? "nf_app_core.dll 加载失败";
-            StartupBanner.IsOpen = true;
-            ModeText.Text = _mode + " 模式；核心不可用（Degraded）";
-            return;
+            StartupDiag.WriteCrash(ex, "startup_async");
+            StartupDiag.Mark("startup_async_failed", new() { ["error"] = ex.GetType().Name });
+            ShowCoreFailure("启动失败：" + ex.GetType().Name, ex.Message);
         }
-        ModeText.Text = _mode + " 模式；核心 ABI " + AppServices.Workbench!.AbiVersion;
-        // Recovery 真实降级：跳过可选预热；正常路径做一次工作区统计预热。
-        if (recovery) StartupDiag.Mark("warmup_skipped");
-        else
+    }
+
+    /// <summary>核心失败的 Degraded 展示 + 「重试」动作（重试重新走 BeginStartupAsync）。</summary>
+    private void ShowCoreFailure(string title, string message)
+    {
+        StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Error;
+        StartupBanner.Title = title;
+        StartupBanner.Message = message;
+        StartupBanner.IsOpen = true;
+        ModeText.Text = _mode + " 模式；核心不可用（Degraded）";
+        if (StartupBanner.ActionButton is null)
         {
-            StartupDiag.Mark("warmup_begin");
-            try { await Task.Run(() => AppServices.IadeWorkspace!.Stats()); } catch { }
-            StartupDiag.Mark("warmup_done");
+            var retry = new Button { Content = "重试" };
+            retry.Click += async (_, _) =>
+            {
+                StartupBanner.ActionButton = null;
+                StartupBanner.IsOpen = false;
+                StartupDiag.Mark("startup_retry");
+                _startupStarted = false;
+                await BeginStartupAsync();
+            };
+            StartupBanner.ActionButton = retry;
         }
-        if (!string.IsNullOrWhiteSpace(App.StartupNotice))
+        // 故障注入（测试专用）：核心失败后自动走与「重试」按钮相同的方法，验证 retry 路径。
+        if (Environment.GetEnvironmentVariable("NFSTUDIO_FAULT_RETRY_ON_FAIL") == "1" && !_autoRetryUsed && _startupStarted)
         {
-            StartupBanner.Severity = Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational;
-            StartupBanner.Title = "数据根提示";
-            StartupBanner.Message = App.StartupNotice!;
-            StartupBanner.IsOpen = true;
+            _autoRetryUsed = true;
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+            timer.Tick += async (_, _) =>
+            {
+                timer.Stop();
+                StartupBanner.ActionButton = null;
+                StartupBanner.IsOpen = false;
+                StartupDiag.Mark("startup_retry");
+                _startupStarted = false;
+                await BeginStartupAsync();
+            };
+            timer.Start();
         }
-        StartupDiag.Mark("ready");
-        (Application.Current as App)?.FlushPendingActivation();
     }
 
     /// <summary>激活路由的落点：File 激活交给 IADE 工作区导入；其余 kind 目前仅记录（correlation 已写 startup 日志）。</summary>

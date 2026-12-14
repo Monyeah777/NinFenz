@@ -38,32 +38,65 @@ public sealed class CoreClient : IDisposable
     private readonly CallFn _call;
     private readonly FreeFn _free;
     private readonly AbiFn _abiVersion;
+    private int _disposed;
 
-    private CoreClient(IntPtr library, CallFn call, FreeFn free, AbiFn abiVersion)
+    public string LibraryPath { get; }
+
+    private CoreClient(string libraryPath, IntPtr library, CallFn call, FreeFn free, AbiFn abiVersion)
     {
+        LibraryPath = libraryPath;
         _library = library;
         _call = call;
         _free = free;
         _abiVersion = abiVersion;
     }
 
+    /// <summary>加载并绑定三个导出。全路径校验 → TryLoad → 导出存在性校验；任一步失败都先 Free 库句柄。</summary>
     public static CoreClient Load(string libraryPath)
     {
-        var handle = NativeLibrary.Load(libraryPath);
-        var call = Marshal.GetDelegateForFunctionPointer<CallFn>(NativeLibrary.GetExport(handle, "nf_app_core_call"));
-        var free = Marshal.GetDelegateForFunctionPointer<FreeFn>(NativeLibrary.GetExport(handle, "nf_app_core_free"));
-        var abi = Marshal.GetDelegateForFunctionPointer<AbiFn>(NativeLibrary.GetExport(handle, "nf_app_core_abi_version"));
-        return new CoreClient(handle, call, free, abi);
+        if (string.IsNullOrWhiteSpace(libraryPath))
+            throw new ArgumentException("核心 DLL 路径为空", nameof(libraryPath));
+        var full = Path.GetFullPath(libraryPath);
+        if (!File.Exists(full))
+            throw new FileNotFoundException("核心 DLL 不存在：" + full, full);
+        if (!NativeLibrary.TryLoad(full, out var handle) || handle == IntPtr.Zero)
+            throw new BadImageFormatException("核心 DLL 无法加载（位数/依赖不匹配？）：" + full);
+        try
+        {
+            var call = Bind<CallFn>(handle, "nf_app_core_call");
+            var free = Bind<FreeFn>(handle, "nf_app_core_free");
+            var abi = Bind<AbiFn>(handle, "nf_app_core_abi_version");
+            return new CoreClient(full, handle, call, free, abi);
+        }
+        catch
+        {
+            NativeLibrary.Free(handle);
+            throw;
+        }
+    }
+
+    private static T Bind<T>(IntPtr handle, string exportName) where T : Delegate
+    {
+        if (!NativeLibrary.TryGetExport(handle, exportName, out var fn) || fn == IntPtr.Zero)
+            throw new EntryPointNotFoundException("核心 DLL 缺少导出：" + exportName);
+        return Marshal.GetDelegateForFunctionPointer<T>(fn);
     }
 
     public string AbiVersion()
     {
+        ThrowIfDisposed();
         var ptr = _abiVersion();
         return ptr == IntPtr.Zero ? "" : Marshal.PtrToStringUTF8(ptr) ?? "";
     }
 
+    private void ThrowIfDisposed()
+    {
+        if (Volatile.Read(ref _disposed) != 0) throw new ObjectDisposedException(nameof(CoreClient));
+    }
+
     public CoreResponse Call(string op, JsonObject payload)
     {
+        ThrowIfDisposed();
         var request = new JsonObject { ["op"] = op, ["in"] = payload.DeepClone() }.ToJsonString();
         var bytes = Encoding.UTF8.GetBytes(request);
         var requestPtr = Marshal.AllocHGlobal(bytes.Length + 1);
@@ -92,5 +125,12 @@ public sealed class CoreClient : IDisposable
         }
     }
 
-    public void Dispose() => NativeLibrary.Free(_library);
+    /// <summary>幂等释放；已释放后再调用会得到 ObjectDisposedException 而不是访问已卸载的导出。</summary>
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        NativeLibrary.Free(_library);
+    }
+
+    ~CoreClient() => Dispose();
 }

@@ -1,10 +1,14 @@
 using NFStudio.App.Core;
 using NFStudio.CoreClient;
+using System.Diagnostics;
 
 namespace NFStudio.App;
 
 public static class AppServices
 {
+    private static readonly object Gate = new();
+    private static int _faultFailOnceUsed;
+
     public static ProductionWorkbench? Workbench { get; private set; }
     public static ProductionService? Production { get; private set; }
     public static ProjectEditor? ProjectEditor { get; private set; }
@@ -19,52 +23,95 @@ public static class AppServices
     public static ProjectValidator? Validator { get; private set; }
     public static AiProviderConfig AiConfig { get; } = new();
     public static string? Error { get; private set; }
+    /// <summary>哪一步失败：missing / abi_mismatch / exception / null on success。</summary>
+    public static string? ErrorStage { get; private set; }
 
+    /// <summary>线程安全 gate：首次初始化只发生一次；并发调用排队等同一初始化完成；失败释放锁可重试。</summary>
     public static bool Ensure()
     {
         if (Workbench is not null) return true;
-        var path = Environment.GetEnvironmentVariable("NF_CORE_DLL")
-            ?? Path.Combine(AppContext.BaseDirectory, "nf_app_core.dll");
+        lock (Gate)
+        {
+            if (Workbench is not null) return true;
+            // 故障注入（测试专用）：慢核心用来验 BeginStartupAsync 的 15s 超时。
+            if (int.TryParse(Environment.GetEnvironmentVariable("NFSTUDIO_FAULT_SLOW_CORE_MS"), out var slowMs) && slowMs > 0)
+                Thread.Sleep(slowMs);
+            if (Environment.GetEnvironmentVariable("NFSTUDIO_FAULT_FAIL_ONCE") == "1" && Interlocked.Exchange(ref _faultFailOnceUsed, 1) == 0)
+            {
+                Error = "fault injected: NFSTUDIO_FAULT_FAIL_ONCE";
+                ErrorStage = "fault_injected";
+                return false;
+            }
+            return EnsureCore();
+        }
+    }
+
+    /// <summary>事务式全图初始化：局部构造全部成功后才一次性发布；失败释放 client、绝不留半套服务。</summary>
+    private static bool EnsureCore()
+    {
+        var total = Stopwatch.StartNew();
+        StartupDiag.Mark("core_ensure_begin");
+        var raw = Environment.GetEnvironmentVariable("NF_CORE_DLL");
+        var path = (string.IsNullOrWhiteSpace(raw) ? Path.Combine(AppContext.BaseDirectory, "nf_app_core.dll") : raw).Trim().Trim('"');
         if (!File.Exists(path))
         {
-            Error = "找不到 nf_app_core.dll；设置 NF_CORE_DLL 或放到程序目录。";
+            Error = "找不到 nf_app_core.dll；请设置 NF_CORE_DLL 或放到程序目录。" + (string.IsNullOrWhiteSpace(raw) ? "" : "（尝试路径：" + path + "）");
+            ErrorStage = "missing";
+            StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "missing", ["ms"] = total.ElapsedMilliseconds });
             return false;
         }
+
+        CoreClient.CoreClient? client = null;
         try
         {
+            var load = Stopwatch.StartNew();
             // 外部 OCR 适配器：发布目录带 ocr/nf-ocr.exe 时自动接线（Windows 自带 OCR）；不覆盖用户显式设置。
             if (Environment.GetEnvironmentVariable("NF_APP_OCR_CMD") is null)
             {
                 var ocr = Path.Combine(AppContext.BaseDirectory, "ocr", "nf-ocr.exe");
                 if (File.Exists(ocr)) Environment.SetEnvironmentVariable("NF_APP_OCR_CMD", ocr);
             }
-            var client = CoreClient.CoreClient.Load(path);
+            client = CoreClient.CoreClient.Load(path);
+            StartupDiag.Mark("core_load_end", new() { ["ms"] = load.ElapsedMilliseconds });
             var abi = client.AbiVersion();
+            StartupDiag.Mark("core_abi_checked", new() { ["abi"] = abi });
             if (!string.Equals(abi, "nf-app-core/1", StringComparison.Ordinal))
             {
                 client.Dispose();
+                client = null;
                 Error = "核心 ABI 不匹配：" + abi + "（期望 nf-app-core/1）；请用与端壳同批构建的 nf_app_core.dll。";
+                ErrorStage = "abi_mismatch";
+                StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "abi_mismatch", ["abi"] = abi });
                 return false;
             }
-            Production = new ProductionService(client);
-            Workbench = new ProductionWorkbench(Production);
-            ProjectEditor = new ProjectEditor(client);
-            PackInstaller = new PackInstaller(client);
+            // 局部构造：任何一步抛异常都不会把半套服务留在静态面上。
+            var production = new ProductionService(client);
+            var workbench = new ProductionWorkbench(production);
+            var editor = new ProjectEditor(client);
+            var installer = new PackInstaller(client);
             var home = HomePaths.DataHome();
-            Iade = new IadeReceiptService(home);
-            IadeWorkspace = new IadeWorkspaceService(client, home);
-            Ccos = new CcosService(client);
-            Agent = new AgentService(client);
-            Incremental = new IncrementalService(client);
-            Migration = new MigrationService(client);
-            Delivery = new DeliveryService(new ProductionService(client));
-            Validator = new ProjectValidator(client);
-            Error = null;
+            var iade = new IadeReceiptService(home);
+            var iadeWorkspace = new IadeWorkspaceService(client, home);
+            var ccos = new CcosService(client);
+            var agent = new AgentService(client);
+            var incremental = new IncrementalService(client);
+            var migration = new MigrationService(client);
+            var delivery = new DeliveryService(new ProductionService(client));
+            var validator = new ProjectValidator(client);
+            // 一次性发布（读者要么看到全部为 null，要么看到完整服务图）。
+            Production = production; Workbench = workbench; ProjectEditor = editor; PackInstaller = installer;
+            Iade = iade; IadeWorkspace = iadeWorkspace; Ccos = ccos; Agent = agent;
+            Incremental = incremental; Migration = migration; Delivery = delivery; Validator = validator;
+            Error = null; ErrorStage = null;
+            StartupDiag.Mark("core_services_ready", new() { ["ms"] = total.ElapsedMilliseconds });
             return true;
         }
         catch (Exception ex)
         {
+            try { client?.Dispose(); } catch { }
             Error = "加载核心失败：" + ex.Message;
+            ErrorStage = "exception:" + ex.GetType().Name;
+            StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "exception", ["error"] = ex.GetType().Name, ["ms"] = total.ElapsedMilliseconds });
             return false;
         }
     }

@@ -97,16 +97,26 @@ IADE = NF Studio 内的 **IDE + ADE 统一工作台**：编辑、证据、装配
 
 ## 3. 启动链与数据目录
 
-### 3.1 进程启动顺序（按代码执行序）
+### 3.1 进程启动顺序（按代码执行序 · 全链顶尖化）
 
-1. **App 构造（v1 启动链）**：解析数据根（`HomePaths.Resolve`，纯解析）→ 建 layout → 一次性旧根迁移 `%USERPROFILE%\NFStudio → %LOCALAPPDATA%\NFStudio`（复制不删、marker 幂等）→ `StartupDiag.Init`（`logs/startup-<date>.ndjson`，本地不联网）→ `TrySingleInstance`（`AppInstance.FindOrRegisterForKey("NFStudio.App.Main."+rootHash)`；第二实例 `RedirectActivationToAsync` 后 exit 0；`--new-instance` 可 exempt）→ `InitializeComponent()` → `UnhandledException` 写 `crashes/crash-*.json`（保留 20 份）+ `workbench-crash.log`。
-2. **OnLaunched**：`new MainWindow()` → `Windows.Add` → `Activate()` → 记 `window_activated`。
-3. **MainWindow 构造（轻）**：`InitializeComponent()` → `ModeBox=Expert` → `ApplyMode("Expert")`（只切可见性，**不再调 `AppServices.Ensure()`**）→ 订阅 `AppSettings.Changed`（Closed 时退订）→ `VersionText` → 首屏 `ImportPage` → `RootGrid.Loaded` 挂 `OnRootGridLoaded` → 记 `window_ctor_end`。
-4. **首帧后**：`RootGrid.Loaded` 记 `first_frame` → `BeginStartupAsync()`（`_startupStarted` 防重入）→ `StartupDiag.BeginBoot()`（10 分钟 ≥2 次先前启动 → Recovery 横幅）→ `Task.Run(() => AppServices.Ensure())` → 记 `core_ready/core_failed`（带 ms）→ 成功写 ModeText ABI / 迁移提示 InfoBar；失败显示「核心不可用（Degraded）」InfoBar（`StartupBanner`）且壳仍可交互。
-5. **AppServices.Ensure()（后台）**：`NF_CORE_DLL` 或 `BaseDirectory/nf_app_core.dll`；不存在 → 错误信息；成功 → 一次性构造服务图（`AppServices.cs`）。ABI 校验 `nf-app-core/1` 不匹配 fail-closed。
-6. **CoreClient.Load**：`NativeLibrary.Load` + 导出绑定。
+> 每个阶段都有 `StartupDiag` 里程碑（`logs/startup-<yyyyMMdd>.ndjson`，5MB 轮转）。耗时字段 `ms` 来自各阶段自己的 Stopwatch。
 
-**启动里程碑**（`StartupDiag`）：`app_ctor_begin/app_ctor_end, on_launched, window_created, window_activated, window_ctor_end, first_frame, orchestrator_begin, recovery_mode?, core_ready|core_failed, ready` → `logs/startup-<yyyyMMdd>.ndjson`（5MB 轮转），每行含 boot id/at/stage/extra。
+1. **入口 + App 构造**：`HomePaths.Resolve()`（纯解析：`--data-root` → `NFSTUDIO_HOME` → portable → `%LOCALAPPDATA%\NFStudio` → 程序旁）→ 建根 + `EnsureLayout`（state/data/cache/logs/crashes/backups/tmp/diagnostics + layout.json）→ 一次性旧根迁移（复制不删，`state/legacy-migrated.txt`）→ `StartupDiag.Init` → `Mark app_ctor_begin` → `TrySingleInstance`（`AppInstance.FindOrRegisterForKey("NFStudio.App.Main."+rootHash)`；第二实例 `RedirectActivationToAsync` 后 exit 0；已注册 `Activated` 回调 → UI 队列 → `HandleRedirectedActivation`）→ `AcquireLock`（`.instance.lock` pid/boot/heartbeat，30s Timer；活进程持有时 exit 2）→ `RunMaintenance`（tmp>7d、backups>30d、startup logs>30d、crashes 只留 20）→ `InitializeComponent()` → 注册 `UnhandledException`（结构化 `crashes/crash-*.json` 保留 20 + 旧 workbench-crash.log）→ `Mark app_ctor_end`。可选：`NFSTUDIO_REGISTER_PROTOCOL` 调 `ActivationRegistrationManager.RegisterForProtocolActivation`。
+2. **OnLaunched = Activation Router**：`on_launched_begin` → `AppInstance.GetCurrent().GetActivatedEventArgs()` → `FromArgs` 归一化 `ActivationRequest(Kind, Args, CorrelationId)`（Launch/File/Protocol/StartupTask/Unknown；File→IFileActivatedEventArgs.Files，Protocol→Uri）→ `activation_kind` → `RouteActivation`：有 primary 则 `Activate()` + `DeliverActivation`；否则 `window_create_begin` → `new MainWindow()`（带 Stopwatch 分阶段）→ RegisterWindow（WindowRegistry: AppWindow.Id→Window, role）→ `ApplyPlacement`（DisplayArea.WorkArea 夹取 + `WindowPlacement.Clamp`，最小 960×640）→ `HookPlacement`（AppWindow.Changed 500ms debounce → state/window.json）→ `Activate()` → `window_activated{ms}` → `DeliverActivation`（File→IadeWorkspace.ImportFile）。`RouteActivation` 外层 try/catch → `WriteCrash(on_launched)` → fallback 最小窗口（标题「NF Studio — 启动失败」）。`NFSTUDIO_FAULT_ONLAUNCHED=1` 可直接注入验证。
+3. **MainWindow 构造（轻 · 只做窗壳）**：`window_ctor_begin` → `InitializeComponent()` → `window_xaml_init{ms≈26}` → ModeBox=Expert → `ApplyMode("Expert")`（只切可见性，不调 Ensure）→ `window_mode_applied` → 订阅 `AppSettings.Changed`（Closed 退订）→ `VersionText` → `RootGrid.Loaded += OnRootGridLoaded` → `window_ctor_end{ms≈105}`。**不再在构造里做**：Mica、自定义标题栏、ImportPage 导航。
+4. **首帧 → 首帧后并行**：`RootGrid.Loaded` → `first_frame` → `BeginStartupAsync()`（`_startupStarted` 防重入；其同步段先发出 `Task.Run(Ensure)` 与 boot 标记并行）→ `ApplyChrome()`（MicaController.IsSupported→MicaBackdrop；ExtendsContentIntoTitleBar + SetTitleBar）→ `window_chrome_applied` → `ContentFrame.Navigate(ImportPage)` → `first_page_navigated{ms}` → await startupTask。
+5. **BeginStartupAsync（首帧后 · 加固）**：`orchestrator_begin` → 并行 `Task.Run(AppServices.Ensure)` + `Task.Run(StartupDiag.BeginBoot)`：
+
+   - `BeginBoot` 只统计 incomplete 的 boot（`state/boot-marks.json`：`{boot,at,completed}`；10 分钟内 ≥2 条 incomplete → Recovery 横幅）；`CompleteBoot()` 仅在 `ready` 时置 completed=true（正常多次启动不再误报 Recovery）。
+   - `Task.WhenAny(ensureTask, Task.Delay(15000))` 超时 → `core_timeout` → Degraded 横幅 + 「重试」ActionButton；`ContinueWith` 到达成功 → `core_ready_late` → 写 ABI/关横幅/CompleteBoot/ready。
+   - 成功 → `core_ready{ms}` → 清 error banner → 写 ModeText ABI；Recovery 时 `warmup_skipped`，否则 `warmup_begin → IadeWorkspace.Stats() → warmup_done`；`StartupNotice` 迁移提示 InfoBar；`ready` → `CompleteBoot` → `FlushPendingActivation`。
+   - 失败 → `core_failed{ms}` → `ShowCoreFailure`：Error InfoBar + 重试按钮（同 `_startupStarted=false → BeginStartupAsync` 路径）；壳可交互。异常 → `WriteCrash(startup_async)` + `startup_async_failed`。故障注入：`NFSTUDIO_FAULT_FAIL_ONCE=1`、`NFSTUDIO_FAULT_RETRY_ON_FAIL=1`、`NFSTUDIO_FAULT_SLOW_CORE_MS=16500`。
+6. **AppServices.Ensure（线程安全 gate + 事务式）**：`lock(Gate)` double-check（并发只初始化一次，失败释放可重试）→ `NF_CORE_DLL` 或 `BaseDirectory/nf_app_core.dll`（trim/去引号；缺失 → ErrorStage=missing）→ `core_ensure_begin` → `CoreClient.Load` → `core_load_end{ms}` → `AbiVersion()` → `core_abi_checked{abi}` → 不匹配：`client.Dispose()` + ErrorStage=abi_mismatch + fail-closed → 所有 12 个服务在局部变量构造，**全部成功后一次性发布**（不留半套）；异常：dispose client + ErrorStage=exception → `core_services_ready{ms}`。
+7. **CoreClient.Load**：路径空→ArgumentException；`Path.GetFullPath` + File.Exists → FileNotFoundException；`NativeLibrary.TryLoad` → BadImageFormatException；`TryGetExport` 逐导出（缺→EntryPointNotFoundException），任一步失败先 `NativeLibrary.Free` 再抛；`LibraryPath` 记全路径；`_disposed` Interlocked 幂等 Dispose + 终结器；AbiVersion/Call 先 ThrowIfDisposed。
+
+**实测基线（NDJSON 里程碑，2026-12-14，冷=新数据根/热=复用数据根）**：cold T1 p50/p95 181/189ms、T2 230/232ms、T4 350/351ms（3 次里取）；warm 多次 ok（如 201/203、245/246、370/372）。SLO：T1≤250、T2 p50≤400/p95≤800、T4≤2s 均达成；T2 前 UI 线程单次阻塞≤50ms 未测（需 ETW；WPR 在本机 0xc5585011 权限不足）。
+**故障注入实测**：缺失 core → alive + `core_failed{ms:3}`；fail-once+retry → `core_failed → startup_retry → core_ready{ms:2} → ready`；slow 16.5s → `core_timeout{ms:15010} → core_ready_late{ms:16520} → ready`；`NFSTUDIO_FAULT_ONLAUNCHED=1` → 标题「NF Studio — 启动失败」+ `on_launched_failed` + crash json。
+**单实例实测**：第二进程 exit 0，主实例日志 `activation_received → activation_routed`（同 corr）。**Placement 实测**：`x/y=-99999` 启动 → window.json 变 `0,0` + `clamped_x=0`。**未实测**：File/Protocol 需可写 HKCU 的 AppLifecycle 注册（沙箱 UnauthorizedAccess）；WPR/WPA 帧分析。
 
 ### 3.2 数据目录解析（`HomePaths` v1 契约）
 
