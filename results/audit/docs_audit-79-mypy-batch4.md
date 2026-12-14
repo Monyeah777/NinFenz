@@ -9,8 +9,10 @@ subjects:
   - desktop/src/core/lsp.py:fc8e7c988159ba52f8325256f862f8958970878fa63c1df90b8386196e0c6598
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
   - desktop/src/core/asset_contract.py:5dfadad424924c5f33d5a240a1d18f5302baee2a7f0afb232e28f31237b08ed6
-  - protocol/code_metrics_baseline.json:4e3442a6047b329f97cb8744c52dc1b4071b286dc30466aecdec8972782667ff
+  - protocol/code_metrics_baseline.json:7a92668b39c7a7cc09a5ca0273c2a59283aa9e6150884b1813b5a8d9d855906b
 ---
+> 重审（2026-12-14）：U-017 收尾 R5c：dead-code 豁免登记与引擎重建后重绑
+
 > 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录
 
 > 重审（2026-12-14）：U-017 收尾 R5：子代理修复与 ruff/导入修复落定后重绑

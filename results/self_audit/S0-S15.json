@@ -79,7 +79,7 @@
       "status": "covered"
     },
     {
-      "detail": "判据模块 715 · 抽查项 32；覆盖率/全仓变异未测（QD-10）",
+      "detail": "判据模块 719 · 抽查项 32；覆盖率/全仓变异未测（QD-10）",
       "evidence": [
         "protocol/check12_weights.json",
         "desktop/tests"
@@ -104,7 +104,7 @@
       "status": "covered"
     },
     {
-      "detail": "workflow 钉版/权限 0 项告警；BLOCKED 工具：dotnet,cosign,gitleaks",
+      "detail": "workflow 钉版/权限 0 项告警；BLOCKED 工具：cosign,gitleaks",
       "evidence": [
         ".github/workflows",
         "results/cq/toolchain.json"

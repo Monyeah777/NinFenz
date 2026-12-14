@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:4c6ba28ac2a2b96e770be1c53bc00c4cd89947e062f1eeac91f2c6e4417a008d
+  - scripts/nf.py:a6070ae5e0a8326d65cd22a928d1f330bde3e741055ca0134d005f7786cfc0bb
 
 ---
+> 重审（2026-12-14）：U-021：抽出 bench 命令到 nf_commands
+
 > 重审（2026-12-14）：2026-12-14 收口重绑
 
 > 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要

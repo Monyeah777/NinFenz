@@ -1,6 +1,5 @@
 {
   "blocked": [
-    "dotnet",
     "cosign",
     "gitleaks"
   ],
@@ -108,13 +107,13 @@
       "why": "Rust 引擎"
     },
     {
-      "blocked_reason": "命令不可用：The command could not be loaded, possibly because:",
+      "blocked_reason": "",
       "cmd": "dotnet --version",
       "id": "dotnet",
       "present": true,
       "required": false,
-      "status": "blocked",
-      "version": "The command could not be loaded, possibly because:",
+      "status": "ok",
+      "version": "9.0.321",
       "why": ".NET 引擎"
     },
     {

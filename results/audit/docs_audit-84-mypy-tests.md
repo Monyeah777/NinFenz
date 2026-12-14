@@ -24,7 +24,7 @@ subjects:
   - desktop/tests/test_gap_review.py:abd7d8b73356ac7da02c62ce6f0c2c51a20cd26755253e0817d93751eab845a0
   - desktop/tests/test_explain_coverage.py:015b68d9207bfe43ff9669a3ea488b070bce3cd10efc96de7ee0aa12796264d6
   - desktop/tests/test_doc_reachability.py:873c6b1b3fbdcfdac92135df1ea7c600c38bbebc07eac0a927459446990d5e91
-  - desktop/tests/test_dead_code.py:af7cf3066a9ec8825bb0bc49b833406adba8cc1a1415a86cf41d61a205d7b83a
+  - desktop/tests/test_dead_code.py:daa36b350361e432db1b128171585fc81711427245987ab3080aa58b1eee21d9
   - desktop/tests/test_daemon_parity.py:f9cd71ded4eafa37c0080c632bfd304f2fb76feb6a0109de6c73337b4ff44343
   - desktop/tests/test_concept_graph_gate.py:2a44468a58648d05497f14e25b782d2e2e55143900b1b19e9ecb18a8e3335c57
   - desktop/tests/test_commit_msg.py:b4dda2ec6229fdad0e94a9473f07dfb4d7766e1f35f9495ee3e126be6b4c5fcc
@@ -34,6 +34,8 @@ subjects:
   - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
   - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
 ---
+> 重审（2026-12-14）：U-017 收尾 R5c：dead-code 豁免登记与引擎重建后重绑
+
 > 重审（2026-12-14）：2026-12-14 收口重绑
 
 > 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要

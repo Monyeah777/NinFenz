@@ -4,23 +4,11 @@
 
 | 文件 | 函数 | CC | 行 |
 |---|---|---|---|
-| `desktop\src\core\meta_cockpit\constrained_loop.py` | `run` | 99 | 117 |
-| `desktop\src\core\legal.py` | `validate` | 86 | 99 |
-| `desktop\src\core\product.py` | `validate` | 84 | 61 |
-| `desktop\src\core\pack_combo.py` | `combine` | 83 | 447 |
-| `desktop\src\core\ops.py` | `validate_ops` | 79 | 65 |
-| `desktop\src\core\domain_pack.py` | `manifest_verify` | 75 | 1982 |
-| `desktop\src\core\knowledge.py` | `scan` | 73 | 128 |
-| `desktop\src\core\meta_cockpit\runtime_executor.py` | `main` | 66 | 369 |
-| `desktop\src\core\integrations.py` | `check` | 65 | 87 |
-| `desktop\src\core\locales.py` | `check` | 62 | 181 |
-| `desktop\src\core\assurance.py` | `validate_claims` | 61 | 59 |
-| `desktop\src\core\eval_validity.py` | `validate` | 61 | 87 |
-| `desktop\src\core\meta_cockpit\atom_catalog.py` | `invariants` | 61 | 187 |
-| `desktop\src\core\pipelinerun.py` | `graph` | 59 | 85 |
-| `desktop\src\core\cq6_scorecard.py` | `_score_dimension` | 58 | 62 |
-| `desktop\src\core\i18n_checks.py` | `validate` | 58 | 113 |
-| `desktop\src\core\keywords.py` | `check` | 55 | 74 |
-| `desktop\src\core\domain_metrics.py` | `synthesize` | 54 | 382 |
-| `desktop\src\core\library.py` | `verify` | 51 | 67 |
-| `desktop\src\core\self_scan.py` | `probes` | 50 | 72 |
+| `desktop\src\core\_mcp\_runtime\_part2.py` | `_list_resources` | 32 | 140 |
+| `desktop\src\core\_world_model\_part3.py` | `validate_state` | 27 | 36 |
+| `desktop\src\core\_mcp\_runtime\_part2.py` | `_read` | 24 | 66 |
+| `desktop\src\core\_mcp\_runtime\_part1.py` | `handle` | 23 | 81 |
+| `desktop\src\core\research\smt_constraints.py` | `assign_sections` | 23 | 23 |
+| `desktop\src\core\research\constraints.py` | `assign` | 22 | 22 |
+| `desktop\src\core\research\experiment_health.py` | `health` | 21 | 33 |
+| `desktop\src\core\research\app_state.py` | `reduce` | 20 | 45 |
