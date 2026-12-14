@@ -1,8 +1,8 @@
 {
   "approved_at": "2026-12-14",
   "approved_by": "Monyeah777",
-  "note": "U-084 receipts 后重算",
+  "note": "U-084 最终重算 2",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
-  "subject_digest": "f3e14d32ecacc9a66641527d3930381e5644aa9309e8986c82d62697dea091f9"
+  "subject_digest": "59bb69df63b4c56347e6b87ab7cbcf72cf788f6157b32ee961ebbc3455f88be0"
 }
