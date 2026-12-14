@@ -16,7 +16,7 @@ subjects:
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
   - desktop/tests/test_cli_error_framing.py:f615941cbf7b94b2f0610ce8497e054b72561db3ffefebebb0c90253295bfcf6
   - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
-  - scripts/nf.py:024b86087eed376c7095a670d44cfb2b81a66cdb264c1ce0ff5cdef21fd02be0
+  - scripts/nf.py:efd1de5539c30624ab3ca03bd64f5e3a4525a64ba1a33ad3418ea0a0233bc490
   - tui/_surface.py:3a782661c2a96cb6da8d9889930d7a8840bb9f50eeb2c5f3ffcc5ef3ac679161
   - protocol/check12_weights.json:626c3ae4a9457bd2b3e4a38b4dac80e8a40d90f1709ed832959f38fef4b17c3a
   - protocol/coupling_baseline.json:06072c1b6b7c55e27de31d76b1c2fd52638f8b1df92f788c58c3645ab380029e
@@ -25,6 +25,8 @@ subjects:
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2026-12-14）：U-052：抽出 st_validate 命令到 nf_commands
+
 > 重审（2026-12-14）：U-051：抽出 handover 命令到 nf_commands
 
 > 重审（2026-12-14）：U-050：抽出 postmortem 命令到 nf_commands

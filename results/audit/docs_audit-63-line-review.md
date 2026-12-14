@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:024b86087eed376c7095a670d44cfb2b81a66cdb264c1ce0ff5cdef21fd02be0
+  - scripts/nf.py:efd1de5539c30624ab3ca03bd64f5e3a4525a64ba1a33ad3418ea0a0233bc490
 ---
+> 重审（2026-12-14）：U-052：抽出 st_validate 命令到 nf_commands
+
 > 重审（2026-12-14）：U-051：抽出 handover 命令到 nf_commands
 
 > 重审（2026-12-14）：U-050：抽出 postmortem 命令到 nf_commands
