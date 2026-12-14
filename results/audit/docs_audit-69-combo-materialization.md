@@ -7,10 +7,12 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:7db2c2e05aa36d6dbbadff75637cc1d62dbacb2830dd1f45433e19886d6b98ff
+  - scripts/nf.py:572bc44ee17cae0ba4082e4810309f922cd3c435e4f6223a2924401e9cf5a549
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
 
 ---
+> 重审（2026-12-14）：U-033：抽出 keywords 命令到 nf_commands（改用 root 而非 cwd）
+
 > 重审（2026-12-14）：U-032：抽出 locales 命令到 nf_commands
 
 > 重审（2026-12-14）：U-030：抽出 serve 命令到 nf_commands

@@ -10,11 +10,13 @@ subjects:
   - protocol/decision_layer.json:9330d4057f07647d67f15daa6f37c84913834b7eed65f4e360bf5c7c413e5e06
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
-  - scripts/nf.py:7db2c2e05aa36d6dbbadff75637cc1d62dbacb2830dd1f45433e19886d6b98ff
+  - scripts/nf.py:572bc44ee17cae0ba4082e4810309f922cd3c435e4f6223a2924401e9cf5a549
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
 
 ---
+> 重审（2026-12-14）：U-033：抽出 keywords 命令到 nf_commands（改用 root 而非 cwd）
+
 > 重审（2026-12-14）：U-032：抽出 locales 命令到 nf_commands
 
 > 重审（2026-12-14）：U-030：抽出 serve 命令到 nf_commands

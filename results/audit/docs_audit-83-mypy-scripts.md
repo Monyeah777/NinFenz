@@ -12,10 +12,12 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:7db2c2e05aa36d6dbbadff75637cc1d62dbacb2830dd1f45433e19886d6b98ff
+  - scripts/nf.py:572bc44ee17cae0ba4082e4810309f922cd3c435e4f6223a2924401e9cf5a549
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - protocol/code_metrics_baseline.json:d413e4af2785c93bdcb61b2864ddb99417cebbc6cb402be5b96ea9023c394495
 ---
+> 重审（2026-12-14）：U-033：抽出 keywords 命令到 nf_commands（改用 root 而非 cwd）
+
 > 重审（2026-12-14）：U-032：抽出 locales 命令到 nf_commands
 
 > 重审（2026-12-14）：U-017 收尾 R6：Rust 快线 check_label 同步后重绑
