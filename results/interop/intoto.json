@@ -4,7 +4,7 @@
     "algorithm": "RFC6962-style sha256 domain-separated",
     "count": 66,
     "note": "派生自 protocol/RECEIPTS.json；inclusion proof 留在原回执单根内。",
-    "root": "3bce97827454f84735e669675d38e93bb85b1ddd1ff3b7609e0412f566cf36c9",
+    "root": "f58f253321910b2d768420b6caf1ba3fa55b16c2f8500334a5955760144b1783",
     "scope": "protocol"
   },
   "predicateType": "https://ninfenz.dev/attestation/protocol-receipts/v1",
@@ -125,7 +125,7 @@
     },
     {
       "digest": {
-        "sha256": "456f79c96dc11666f8c361cf6629f7d38846e431f9d646a87953e6f4ced5dc6c"
+        "sha256": "507c5170bdb7170e2bb2feef0927311c0371122e55a5cbf378866c73fc055a98"
       },
       "name": "protocol/asset_contracts.json"
     },
@@ -137,13 +137,13 @@
     },
     {
       "digest": {
-        "sha256": "1dbd72bb1ec1e8c2105ad9cab3fcfa178699c5210f07633735e9c85c65946c8e"
+        "sha256": "c472c745c72c66c9ff3e7bec3ed71b0ce99a9bc201388290e8a6bdeafc2c5498"
       },
       "name": "protocol/role_coordinates.json"
     },
     {
       "digest": {
-        "sha256": "7a92668b39c7a7cc09a5ca0273c2a59283aa9e6150884b1813b5a8d9d855906b"
+        "sha256": "93c819048786cd4fab642db6044dd71230713b737b17844c1df08dd434ae1e55"
       },
       "name": "protocol/code_metrics_baseline.json"
     },
@@ -233,13 +233,13 @@
     },
     {
       "digest": {
-        "sha256": "4bba9c8aca0b13d3e964670c84d149c3f07e31aa645dd8f1ae1426febf4815ea"
+        "sha256": "aedf5b200cda968317fc8fd556d3e9d6def4a2fb8ebddbc413a834faf7c28f5d"
       },
       "name": "protocol/LAYERS.json"
     },
     {
       "digest": {
-        "sha256": "2be864b8ce13279771037c4cf09feb3e22e67daa365db2c3d71a18af16324c36"
+        "sha256": "168a81bc3943d2b4ea354f1b9887f5591aac7eaad7278efe601f637d7b502188"
       },
       "name": "protocol/locales.json"
     },
