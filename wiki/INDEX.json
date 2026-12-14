@@ -722,91 +722,91 @@
       "type": "domain"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M00",
       "source": "desktop/src/core/registry.json",
       "summary": "数据槽总线（通用 / 来源 核心）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M06",
       "source": "desktop/src/core/registry.json",
       "summary": "流程状态机（事件 / 来源 共享）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M08",
       "source": "desktop/src/core/registry.json",
       "summary": "环境状态（世界 / 来源 共享）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M12",
       "source": "desktop/src/core/registry.json",
       "summary": "模板检索库（事件 / 来源 共享）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M13",
       "source": "desktop/src/core/registry.json",
       "summary": "实体交互（事件 / 来源 共享）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M20",
       "source": "desktop/src/core/registry.json",
       "summary": "知识条目库（事件 / 来源 共享）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M23",
       "source": "desktop/src/core/registry.json",
       "summary": "可见性边界（通用 / 来源 核心）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M24",
       "source": "desktop/src/core/registry.json",
       "summary": "规则组合（通用 / 来源 共享）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M50",
       "source": "desktop/src/core/registry.json",
       "summary": "调度器（通用 / 来源 核心）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M80",
       "source": "desktop/src/core/registry.json",
       "summary": "输出质检门（通用 / 来源 核心）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:M90",
       "source": "desktop/src/core/registry.json",
       "summary": "结构装配（技术文档 / 来源 核心（P90 实证样例））",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:事件:M22",
       "source": "desktop/src/core/registry.json",
       "summary": "事件编排（事件 / 来源 核心）",
       "type": "module"
     },
     {
-      "digest": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca",
+      "digest": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0",
       "id": "wiki:module:通用:M10",
       "source": "desktop/src/core/registry.json",
       "summary": "节拍推进（通用 / 来源 核心）",

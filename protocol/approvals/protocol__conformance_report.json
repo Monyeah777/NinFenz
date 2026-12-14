@@ -1,8 +1,8 @@
 {
-  "approved_at": "2026-12-13",
+  "approved_at": "2026-12-14",
   "approved_by": "Monyeah777",
-  "note": "conformance 2026-12-13 refresh + protocol receipts recompute (root c7f149c478e907c8)",
+  "note": "去小说化后重算",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
-  "subject_digest": "53449b1469a6a53bd11a31fd5c36793056e7b1e911d7738764b10c79274f0eb5"
+  "subject_digest": "1636207f09afc1ab744fb8767a1fc1abd0872cc3fbd38782bdd1f577f2ba63d1"
 }
