@@ -5439,20 +5439,31 @@ def _cmd_diff(args):
 
 
 def _cmd_explain(args):
+
     """nf explain：41 波C C5 —— check 修复指引（缺什么/补什么/示例）。"""
-    key = args.check.strip().lower()
-    if key in ("all", ""):
-        print("== nf explain all（check 修复指引全量）==")
-        for k in sorted(CHECK_GUIDE):
-            print("  check%s：%s" % (k, CHECK_GUIDE[k]))
-        return 0
-    if key.startswith("check"):
-        key = key[5:]
-    guide = CHECK_GUIDE.get(key)
-    if not guide:
-        print("  ✗ 未知 check：%s（可用 all 看全量）" % args.check, file=sys.stderr); return 2
-    print("== nf explain check%s ==" % key)
-    print("  %s" % guide); return 0
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
+    try:
+
+        from nf_commands.explain import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/explain.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, CHECK_GUIDE)
+
+
+
+
+
 
 def _cmd_related(args):
 

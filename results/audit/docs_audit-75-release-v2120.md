@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:ca0b5e9506100eddf2e3e2d65512760fab72f4440dd87b6882c591fa357eb30c
+  - scripts/nf.py:4c7ec39a5002881e0380874820376a534803deda0b10f1ad15a4a485cbe0ca4e
 
 ---
+> 重审（2026-12-14）：U-082：抽出 explain 命令到 nf_commands
+
 > 重审（2026-12-14）：U-081：抽出 diff 命令到 nf_commands
 
 > 重审（2026-12-14）：U-080：抽出 lsp 命令到 nf_commands
