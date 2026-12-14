@@ -11,12 +11,14 @@ subjects:
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
   - desktop/src/core/storage.py:cdd9a1ba35cf6dc5f3101c28b3fa781011d718ed2873c88df34d9c08effd0ff9
   - desktop/src/core/gap_review.py:486e3ca052e3639ddf0178302daf3515072348afa3c2fc4fb983b25c8ffa9952
-  - scripts/nf.py:0856c27afb2106c54880b09d512c663cf5b360dfd38f71a01e33be3fd6ba9e50
+  - scripts/nf.py:a7928efcae50481f228404c44394f74f1bd12ec888b804b0466c98e1cd2e6a31
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - scripts/ai_domain_closure.py:583cb8ef79afe689df27a1b73885b314dda31e667c8f4f585c907828571356ad
 
 ---
+> 重审（2026-12-14）：U-068：抽出 release 命令到 nf_commands
+
 > 重审（2026-12-14）：U-067：抽出 market 命令到 nf_commands
 
 > 重审（2026-12-14）：U-066：抽出 import 命令到 nf_commands
