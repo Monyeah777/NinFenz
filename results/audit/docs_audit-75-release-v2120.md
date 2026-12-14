@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:20ed521ea3f9ebc0f1ae7c692b67edba7165b691cb0971acec1e8589fdf32f9d
+  - scripts/nf.py:7e4aea39d9303ae252d93d6764416dd6f2213798fd23e0a9a7385782d4464d6f
 
 ---
+> 重审（2026-12-14）：U-060：抽出 score 命令到 nf_commands
+
 > 重审（2026-12-14）：U-059：抽出 worldmodel 命令到 nf_commands
 
 > 重审（2026-12-14）：U-058：抽出 toolface 命令到 nf_commands
