@@ -14,11 +14,13 @@ subjects:
   - desktop/src/core/receipts.py:0c0a2a7f7127c42c3782e9fb2f3f3e83e2d8a2492ae555468f75a0bb6c97deb2
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
-  - scripts/nf.py:b998286b84c41594fe3c464d0bb92a26760c8d92e76d85038d6a42e72eeae826
+  - scripts/nf.py:09462697adeaa1fd8ef5f4d53f20f49d54fabd05199f42ae966686c6d7d20ed5
   - scripts/pull_decision_model.py:477a77f3a2d8b0ce6c9e5985a7fd12c4678f7a33fa496d23abb28ab884dc3df1
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
 
 ---
+> 重审（2026-12-14）：U-088：抽出 cog 命令到 nf_commands
+
 > 重审（2026-12-14）：U-087：抽出 evidence 命令族到 nf_commands
 
 > 重审（2026-12-14）：U-086：抽出 revocations 命令族到 nf_commands

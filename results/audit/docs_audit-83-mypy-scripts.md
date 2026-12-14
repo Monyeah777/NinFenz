@@ -12,10 +12,12 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:b998286b84c41594fe3c464d0bb92a26760c8d92e76d85038d6a42e72eeae826
+  - scripts/nf.py:09462697adeaa1fd8ef5f4d53f20f49d54fabd05199f42ae966686c6d7d20ed5
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - protocol/code_metrics_baseline.json:41dc9aa89b08b0e08c358cb93d8949cdf5630fb065d985bc5ff8f609fcccce9e
 ---
+> 重审（2026-12-14）：U-088：抽出 cog 命令到 nf_commands
+
 > 重审（2026-12-14）：U-087：抽出 evidence 命令族到 nf_commands
 
 > 重审（2026-12-14）：U-086：抽出 revocations 命令族到 nf_commands
