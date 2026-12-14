@@ -12,10 +12,14 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:fafadb5d1bc414f2ccea74d8fc38f291f4774fd26e89aecaf940e416e767eaed
+  - scripts/nf.py:ba9d208f8c2b151fa0a0fdf2d675834edb4c011d2de767cadeca302b7a21f42e
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
-  - protocol/code_metrics_baseline.json:98a65034958ceb81b42d239e2dcbef47df46eced26f870746bec34fa8b8fd280
+  - protocol/code_metrics_baseline.json:93c819048786cd4fab642db6044dd71230713b737b17844c1df08dd434ae1e55
 ---
+> 重审（2026-12-14）：U-040：抽出 who_refers 命令到 nf_commands
+
+> 重审（2026-12-14）：U-017 收尾 R8：Rust wiring 测试与 verify 静默耗时修复后重绑
+
 > 重审（2026-12-14）：U-039：抽出 model 命令到 nf_commands
 
 > 重审（2026-12-14）：U-038：code_metrics 重冻 + receipts

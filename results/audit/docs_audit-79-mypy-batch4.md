@@ -9,8 +9,10 @@ subjects:
   - desktop/src/core/lsp.py:fc8e7c988159ba52f8325256f862f8958970878fa63c1df90b8386196e0c6598
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
   - desktop/src/core/asset_contract.py:5dfadad424924c5f33d5a240a1d18f5302baee2a7f0afb232e28f31237b08ed6
-  - protocol/code_metrics_baseline.json:98a65034958ceb81b42d239e2dcbef47df46eced26f870746bec34fa8b8fd280
+  - protocol/code_metrics_baseline.json:93c819048786cd4fab642db6044dd71230713b737b17844c1df08dd434ae1e55
 ---
+> 重审（2026-12-14）：U-017 收尾 R8：Rust wiring 测试与 verify 静默耗时修复后重绑
+
 > 重审（2026-12-14）：U-038：code_metrics 重冻 + receipts
 
 > 重审（2026-12-14）：U-038：events 抽出 + code_metrics 重冻
