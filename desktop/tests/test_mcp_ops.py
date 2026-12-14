@@ -78,9 +78,10 @@ class TestOpsSurface(unittest.TestCase):
         self.assertTrue(body["ok"])
         self.assertEqual(body["ran"], 1)
         self.assertEqual(body["checks"][0]["check"], 1)
-        # 未迁入的 check 必须如实报在场（12 = desktop unittest，仍在 verify.sh 里）
-        self.assertFalse(body["complete"])
-        self.assertIn(12, body["pending"])
+        # 2026-12-14：check12 已迁入门禁引擎（verify 全量 57 条），pending 归零、complete 为真；
+        # 判据仍是「未迁入的 check 必须如实出现在 pending」——现无未迁入项，故断言为空。
+        self.assertTrue(body["complete"])
+        self.assertEqual([], body["pending"])
 
     def test_verify_unknown_check(self):
         got = _call(_runtime(), "nf_verify", {"only": "999"})

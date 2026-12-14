@@ -39,10 +39,10 @@ class RealRepoTest(unittest.TestCase):
     def test_community_facets_and_find(self):
         mods = pi.entries(str(ROOT), "community-modules")
         self.assertGreaterEqual(len(mods), 29)
-        self.assertTrue(any(r["id"] == "M55" for r in mods))
+        self.assertTrue(any(r["id"] == "M25" for r in mods))
         pipes = pi.entries(str(ROOT), "community-pipelines")
         self.assertGreaterEqual(len(pipes), 4)
-        hits = pi.find(str(ROOT), "P04")
+        hits = pi.find(str(ROOT), "P06")
         self.assertTrue(any(h["category"] == "community-pipelines" for h in hits), hits)
         self.assertGreaterEqual(len(pi.package_dirs(str(ROOT))), 4)
 

@@ -18,7 +18,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
-from core import json_schema  # noqa: E402
 from core.trust import bundle as tb  # noqa: E402
 from core.trust import canonical as tc  # noqa: E402
 from core.trust import verify as tv  # noqa: E402

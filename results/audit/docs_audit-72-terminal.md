@@ -7,7 +7,7 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
-  - scripts/nf.py:c2722fd5595ca3c19b324c8fe1d68b2b95cc67999af5e04ab4b38e03832bd6e2
+  - scripts/nf.py:7fbdab012a5da93f699c729588606c2d90d6146234543b3d6a67989252ec8ec4
   - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
   - scripts/nf:406c221f9f16fb6e318e230b0b0120e3a6d3c9231d57f66285e0e4615e18ca91
   - scripts/nf.cmd:d1e7ea3a9e99c0822102884cddafe1cdf3893d9b75d19abebe7a8d2a8abeec5a
@@ -19,6 +19,8 @@ subjects:
   - protocol/CONFORMANCE.md:617127a215fac4263deb4f0ce17b3e560ac64d2ce0184837ef83132b676aabba
 
 ---
+> 重审（2026-12-14）：U-084：抽出 label 命令族到 nf_commands
+
 > 重审（2026-12-14）：U-083：抽出 help 命令到 nf_commands
 
 > 重审（2026-12-14）：U-082：抽出 explain 命令到 nf_commands

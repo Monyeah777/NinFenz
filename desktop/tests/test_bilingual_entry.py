@@ -25,6 +25,8 @@ ENTRIES = ("README.md", "README.en.md")
 _MD_REF = re.compile(r"[A-Za-z0-9_\-\./]+\.md")
 
 
+@unittest.skipUnless((ROOT / "community" / "legacy-sample-a").is_dir(),
+                     "内部社区样本 community/legacy-sample-a 不在公开仓")
 class BilingualEntryTest(unittest.TestCase):
     def _read(self, rel: str) -> str:
         return (ROOT / rel).read_text(encoding="utf-8")

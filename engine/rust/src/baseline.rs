@@ -25,6 +25,13 @@ pub fn constants(root: &Path) -> (Option<i64>, Option<i64>) {
     )
 }
 
+/// 真源 `CHECK_LABEL`（如 `check1-44/45/…/57`；取不到时回退空串，按仅版本+PASS 判）。
+fn expected_label(root: &Path) -> String {
+    let text = std::fs::read_to_string(root.join("desktop/src/core/quality_baseline.py"))
+        .unwrap_or_default();
+    crate::stats::py_str_const(&text, "CHECK_LABEL").unwrap_or_default()
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct BaselineStats {
     pub verify_version: String,
@@ -45,6 +52,7 @@ pub fn scan(root: &Path) -> (Vec<String>, Option<BaselineStats>) {
     }
     let expected_checks = expected(root, "EXPECTED_CHECKS");
     let expected_pass = expected(root, "EXPECTED_PASS");
+    let expected_label = expected_label(root);
 
     let verify_text = std::fs::read_to_string(root.join("verify.sh")).unwrap_or_default();
     let ver = verify_version(&verify_text);
@@ -63,7 +71,13 @@ pub fn scan(root: &Path) -> (Vec<String>, Option<BaselineStats>) {
     }
 
     // 三处声明：README 要求三串**同时**在场；CHANGELOG / VERSION-MATRIX 数 PASS= 出现次数
-    issues.extend(declaration_issues(root, &ver, expected_checks, expected_pass));
+    issues.extend(declaration_issues(
+        root,
+        &ver,
+        expected_checks,
+        &expected_label,
+        expected_pass,
+    ));
 
     (
         issues,
@@ -103,12 +117,13 @@ fn declaration_issues(
     root: &Path,
     ver: &str,
     expected_checks: i64,
+    expected_label: &str,
     expected_pass: i64,
 ) -> Vec<String> {
     let mut issues: Vec<String> = Vec::new();
     let pass_tok = format!("PASS={}", expected_pass);
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap_or_default();
-    let readme_ok = readme_declares(&readme, ver, expected_checks, &pass_tok);
+    let readme_ok = readme_declares(&readme, ver, expected_label, &pass_tok);
     let changelog = std::fs::read_to_string(root.join("CHANGELOG.md")).unwrap_or_default();
     let head = changelog
         .split("\n## [2.8.0]")
@@ -134,8 +149,8 @@ fn declaration_issues(
     for (name, what, n) in checks {
         if n < 1 {
             issues.push(format!(
-                "{} 缺 {} 声明（预期含 v2.x/check1-{}/PASS={}）",
-                name, what, expected_checks, expected_pass
+                "{} 缺 {} 声明（预期含 v2.x/{}/PASS={}）",
+                name, what, expected_label, expected_pass
             ));
         }
     }
@@ -143,10 +158,10 @@ fn declaration_issues(
 }
 
 /// README 三串同时在场才算声明齐全。
-fn readme_declares(readme: &str, ver: &str, expected_checks: i64, pass_tok: &str) -> bool {
+fn readme_declares(readme: &str, ver: &str, expected_label: &str, pass_tok: &str) -> bool {
     !ver.is_empty()
         && readme.contains(ver)
-        && readme.contains(&format!("check1-{}", expected_checks))
+        && (expected_label.is_empty() || readme.contains(expected_label))
         && readme.contains(pass_tok)
 }
 

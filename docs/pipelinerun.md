@@ -1,9 +1,9 @@
 # 管线抽象执行（dry-run → GraphSpec）
 > ⛔ 操作指令：阅读即执行——本文含可直接执行的命令与判定，勿当资料阅读。
-> 最后更新：2026-11-13
-> **复核（2026-11-13）**：判决分层（hard / advisory）与边界**复核不变**；补可核现状（`nf pipeline dryrun --all` 实读）：
-> 管线 **114** · 执行模块 **282** · 官方核心基座 **13** · **hard 0 条** · advisory **1142 条**
-> （同层依赖序 **2** / 跨包或外部事件 **1134** / 跨包或外部依赖 **6**）· CLI 两个子命令（`new` / `dryrun`）。见「§现状对照」。
+> 最后更新：2026-12-14
+> **复核（2026-12-14）**：判决分层（hard / advisory）与边界**复核不变**；补可核现状（`nf pipeline dryrun --all` 实读）：
+> 管线 **110** · 执行模块 **229** · 官方核心基座 **13** · **hard 0 条** · advisory **1100 条**
+> （跨包或外部事件 **1100**）· CLI 两个子命令（`new` / `dryrun`）。见「§现状对照」。
 
 ## 是什么
 
@@ -20,19 +20,19 @@
 ## 怎么用
 
 ```bash
-python scripts/nf.py pipeline dryrun --pipeline community/legacy-sample-a/pipelines/P03_叙事样本流管线.md
+python scripts/nf.py pipeline dryrun --pipeline community/组合包-检索栈/pipelines/P109_组合包-检索栈装配流管线.md
 python scripts/nf.py pipeline dryrun --all          # 全仓扫（hard 数即门禁口径）
 ```
 
-## 现状对照（2026-11-13 · 以 `nf pipeline dryrun --all` 实读为准）
+## 现状对照（2026-12-14 · 以 `nf pipeline dryrun --all` 实读为准）
 
 | 面 | 现值 | 复核方式 |
 |---|---|---|
-| 管线 | **114** | `dryrun --all` 头行 |
-| 执行模块 | **282** | 同上 |
+| 管线 | **110** | `dryrun --all` 头行 |
+| 执行模块 | **229** | 同上 |
 | 官方核心基座 | **13**（恒执行） | 同上 |
 | hard 缺陷 | **0** | 同上尾行 |
-| advisory | **1142**（同层序 2 / 跨包事件 1134 / 跨包依赖 6） | 同上分列 |
+| advisory | **1100**（跨包事件 1100） | 同上分列 |
 | CLI 子命令 | **2**：`new`（脚手架派生）/ `dryrun`（抽象执行） | `nf pipeline --help` |
 
 > 本表只作「当时 → 现行」导航；数字以 `nf pipeline dryrun --all` 实读为准。

@@ -62,9 +62,9 @@ def sig_issues(text: str) -> list:
         issues.append("未写 7 个字段")
     b = baseline()
     n = len(b.get("modules") or [])
-    if n != 248:
+    if n != 223:
         issues.append(f"模块/已签数已变（{n}）")
-    for label in ("**248**", "**248**（全签）"):
+    for label in ("**223**", "**223**（全签）"):
         if label not in text:
             issues.append(f"现状缺要素：{label}")
     if "漂移" not in text or "FAIL" not in text:
@@ -101,14 +101,14 @@ class ModuleSignatureDocTest(unittest.TestCase):
 
     def test_impl_live(self):
         self.assertEqual(FIELDS, tuple(ms._BOUNDARY_KEYS))
-        self.assertEqual(248, len(baseline()["modules"]))
+        self.assertEqual(223, len(baseline()["modules"]))
 
     def test_contract_catches_mutations(self):
         """变异自证：字段缺项 / 覆盖数回退 / 缺 WARN 分档 / 缺契约 id / 缺命令。"""
         no_f = self.text.replace("io_types", "typez")
         self.assertTrue(any("io_types" in i for i in sig_issues(no_f)))
-        old_n = self.text.replace("**248**（全签）", "**200**（全签）")
-        self.assertTrue(any("248" in i for i in sig_issues(old_n)))
+        old_n = self.text.replace("**223**（全签）", "**200**（全签）")
+        self.assertTrue(any("223" in i for i in sig_issues(old_n)))
         no_w = self.text.replace("WARN", "告警")
         self.assertTrue(any("WARN" in i for i in sig_issues(no_w)))
         no_c = self.text.replace("module-signature", "modules")

@@ -140,6 +140,11 @@ fn pattern_status_rules_issues(d: &str, fm: &Json, issues: &mut Vec<String>) {
 
 /// 真源 `render_index`：投影表（`check_projection` 与它逐字比对）。
 pub fn render_index(root: &Path) -> String {
+    use std::collections::{BTreeMap, BTreeSet};
+    let mut ids_all: Vec<String> = Vec::new();
+    let mut rules_total: usize = 0;
+    let mut status_counts: BTreeMap<String, i64> = BTreeMap::new();
+    let mut per_pkg: BTreeSet<usize> = BTreeSet::new();
     let mut out: Vec<String> = vec![
         BEGIN.to_string(),
         String::new(),
@@ -157,20 +162,46 @@ pub fn render_index(root: &Path) -> String {
             }
         };
         let scope: Vec<String> = as_list(get(fm, "scope")).into_iter().take(2).collect();
+        let pid = cell("id", e.dir.clone());
+        let n_rules = as_list(get(fm, "rules")).len();
+        ids_all.push(pid.clone());
+        rules_total += n_rules;
+        per_pkg.insert(n_rules);
+        *status_counts.entry(cell("status", String::new())).or_insert(0) += 1;
         out.push(format!(
             "| {} | {} | {} | {} | {} |",
-            cell("id", e.dir.clone()),
+            pid,
             cell("name", String::new()),
             cell("status", String::new()),
             scope.join("、"),
-            as_list(get(fm, "rules")).len()
+            n_rules
         ));
     }
     out.push(String::new());
-    out.push(
-        "> 真源 = 各包 `PATTERN.md` 的 frontmatter；本表为投影（`nf patterns reindex` 重建）。"
-            .to_string(),
-    );
+    out.push("> 真源 = 各包 `PATTERN.md` 的 frontmatter；本表为投影（`nf patterns reindex` 重建）。".to_string());
+    out.push(String::new());
+    let shape = per_pkg.iter().map(|n| n.to_string()).collect::<Vec<_>>().join("、");
+    let status_line = status_counts.iter().map(|(k, v)| format!("{} {}", k, v)).collect::<Vec<_>>().join(" · ");
+    let id_line = ids_all.iter().map(|i| format!("`{}`", i)).collect::<Vec<_>>().join("、");
+    out.push("## 现状对照（生成 · 计数由本表实时算出）".into());
+    out.push(String::new());
+    out.push("| 面 | 现值 | 说明 |".into());
+    out.push("|---|---|---|".into());
+    out.push(format!("| 实践包 | **{}** | 生成区表格行数 |", ids_all.len()));
+    out.push(format!("| 规则总数 | **{}** | 各包 rules 长度求和（每包 {} 条） |", rules_total, shape));
+    out.push(format!("| 状态分布 | {} | 各包 frontmatter 的 status |", status_line));
+    out.push(String::new());
+    out.push(format!("**包 id**（生成）：{}", id_line));
+    out.push(String::new());
+    out.push("## 复现与引用口径（生成）".into());
+    out.push(String::new());
+    out.push("```bash".into());
+    out.push("python scripts/nf.py patterns ls         # 列全部实践包（真源 = 各 PATTERN.md）".into());
+    out.push("python scripts/nf.py patterns verify     # 格式 + 可证性机检".into());
+    out.push("python scripts/nf.py patterns reindex    # 重建本页（幂等：无变化即输出「无变化」）".into());
+    out.push("```".into());
+    out.push(String::new());
+    out.push("- **本页整体是生成物**：手改会被下一次 reindex 覆盖；要改内容请改 patterns/<id>/PATTERN.md。".into());
     out.push(String::new());
     out.push(END.to_string());
     out.join("\n")

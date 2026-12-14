@@ -25,6 +25,7 @@ DOC = ROOT / "docs" / "endpoint.md"
 DATA = ROOT / "protocol" / "endpoint_contract.json"
 NF = ROOT / "scripts" / "nf.py"
 EXPORT = ROOT / "desktop" / "src" / "core" / "interop_export.py"
+EXPORT_PARTS = ROOT / "desktop" / "src" / "core" / "_interop"
 SECTIONS = ("## 是什么", "## 怎么用", "## 判据（可证", "## 幂等声明",
             "## 现状对照", "## 复现与引用口径", "## 边界")
 
@@ -41,6 +42,14 @@ def load_text(path: Path = DOC) -> str:
 
 def contract() -> dict:
     return json.loads(DATA.read_text(encoding="utf-8"))
+
+
+def export_text() -> str:
+    """派生面实现（2026-12 拆分后正文在 _interop/*.py，入口仅 re-export）。"""
+    parts = [EXPORT.read_text(encoding="utf-8")]
+    if EXPORT_PARTS.is_dir():
+        parts += [p.read_text(encoding="utf-8") for p in sorted(EXPORT_PARTS.glob("*.py"))]
+    return "".join(parts)
 
 
 def endpoint_issues(text: str) -> list:
@@ -92,7 +101,7 @@ def endpoint_issues(text: str) -> list:
     for flag in ("endpoint", "--json"):
         if flag not in nf:
             issues.append(f"CLI 缺要素：{flag}")
-    if "x-nf-idempotency" not in EXPORT.read_text(encoding="utf-8"):
+    if "x-nf-idempotency" not in export_text():
         issues.append("派生面缺 x-nf-idempotency")
     if "x-nf-idempotency" not in text:
         issues.append("正文缺 x-nf-idempotency")

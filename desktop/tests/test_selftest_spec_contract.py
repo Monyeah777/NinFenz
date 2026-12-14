@@ -3,7 +3,8 @@
 
 为什么必须有：这是「协议可执行性自测」的规范档（指令类），写着 4 条规则 / 单测 3 例 / 1 集夹具。
 但 44 drill 扩展后：规则 **6 条**（+cross_pipeline_id、fabricated_asset_key）、单测 **18 例**、
-演练集 **8 集**。规范口径（内部演练≠外部转正、GWT 三段式、诚实标注、防过拟合）不变，但规则表
+演练集 **5 集**（去小说化后 p02/p03/p04 已移出）。规范口径（内部演练≠外部转正、GWT 三段式、
+诚实标注、防过拟合）不变，但规则表
 与验收实况必须更新，否则按本文实现捕获器会漏两类失范。本轮补状态横幅、规则表两行、现状对照、
 复现口径，并把规则集/夹具/单测事实立成机检断言。
 
@@ -11,7 +12,7 @@
 test_execution_drill.py / test_drill_doc_contract.py / test_p06_drill_contract.py /
 test_doc_hygiene.py（指令档标识与 last-updated）。
 契约：⛔ 标识 + last-updated、六节 + 现状对照 + 复现口径、规则表 6 条与 RULE_LAW 一致、
-P03 夹具 8 例（guard 4）、单测 18 例、夹具 8 集、44 覆盖真源在场、FIELD-001 挂账、
+P06 夹具 8 例（guard 4）、单测 18 例、夹具 5 集、44 覆盖真源在场、FIELD-001 挂账、
 历史快照值（PASS 39 / 3 例）保留。
 """
 import json
@@ -26,7 +27,7 @@ if str(ROOT / "desktop" / "src") not in sys.path:
 from core import execution_drill as drill  # noqa: E402
 
 DOC = ROOT / "docs" / "42_M1_协议可执行性自测规范.md"
-P03 = ROOT / "desktop" / "tests" / "fixtures" / "execution" / "p03_drill_cases.json"
+CASES = ROOT / "desktop" / "tests" / "fixtures" / "execution" / "p06_drill_cases.json"
 FIXTURES = ROOT / "desktop" / "tests" / "fixtures" / "execution"
 DRILL_TEST = ROOT / "desktop" / "tests" / "test_execution_drill.py"
 COVER_DOC = ROOT / "docs" / "44_M1_执行演练扩展.md"
@@ -47,8 +48,8 @@ def load_text(path: Path = DOC) -> str:
     return text
 
 
-def p03_guard_count() -> int:
-    cases = json.loads(P03.read_text(encoding="utf-8")).get("cases") or []
+def cases_guard_count() -> int:
+    cases = json.loads(CASES.read_text(encoding="utf-8")).get("cases") or []
     return sum(1 for c in cases if c.get("guard"))
 
 
@@ -82,21 +83,21 @@ def spec_issues(text: str) -> list:
             issues.append(f"RULE_LAW 缺规则：{rule}")
     if "6 条" not in text:
         issues.append("未写现行规则 6 条")
-    cases = json.loads(P03.read_text(encoding="utf-8")).get("cases") or []
-    if len(cases) != 8 or p03_guard_count() != 4:
-        issues.append(f"P03 夹具形态已变（{len(cases)} 例 / guard {p03_guard_count()}）")
+    cases = json.loads(CASES.read_text(encoding="utf-8")).get("cases") or []
+    if len(cases) != 8 or cases_guard_count() != 4:
+        issues.append(f"P06 夹具形态已变（{len(cases)} 例 / guard {cases_guard_count()}）")
     if "8 例" not in text or "guard 4/4" not in text:
-        issues.append("未写 P03 8 例 / guard 4/4 现状")
+        issues.append("未写 P06 8 例 / guard 4/4 现状")
     n_cases = _test_count()
     if n_cases != 18:
         issues.append(f"test_execution_drill 例数已变（{n_cases}）：现状对照需复核")
     if "18 例" not in text:
         issues.append("未写单测现行 18 例")
     n_fixtures = len(list(FIXTURES.glob("*_drill_cases.json")))
-    if n_fixtures != 8:
+    if n_fixtures != 5:
         issues.append(f"演练夹具份数已变（{n_fixtures}）")
-    if "8 集" not in text:
-        issues.append("未写演练集现行 8 集")
+    if "5 集" not in text:
+        issues.append("未写演练集现行 5 集")
     if not COVER_DOC.is_file():
         issues.append("缺覆盖真源：docs/44_M1_执行演练扩展.md")
     else:
@@ -126,10 +127,10 @@ class SelfTestSpecContractTest(unittest.TestCase):
 
     def test_rules_and_cases_live(self):
         self.assertEqual(6, len(getattr(drill, "RULE_LAW", {})))
-        self.assertEqual(8, len(json.loads(P03.read_text(encoding="utf-8"))["cases"]))
-        self.assertEqual(4, p03_guard_count())
+        self.assertEqual(8, len(json.loads(CASES.read_text(encoding="utf-8"))["cases"]))
+        self.assertEqual(4, cases_guard_count())
         self.assertEqual(18, _test_count())
-        self.assertEqual(8, len(list(FIXTURES.glob("*_drill_cases.json"))))
+        self.assertEqual(5, len(list(FIXTURES.glob("*_drill_cases.json"))))
 
     def test_contract_catches_mutations(self):
         """变异自证：去标识 / 规则回退 / 例数漂移 / 缺挂账 / 缺覆盖真源 / 缺现状对照。"""

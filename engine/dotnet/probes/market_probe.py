@@ -113,7 +113,7 @@ def main() -> int:
         compare(f"合成谱·related {target} --json", ["related", target, "--json", "--registry", fixture])
 
     # ④ 包视图（依赖闭包 + 挂载冲突）：真语料若干包 ×（文本 / JSON）
-    for pkg in ("community/校园西幻轻混组合包", "community/校园情感领域包", "community/AI农业域包",
+    for pkg in ("community/legacy-combo", "community/legacy-sample-a", "community/AI农业域包",
                 "community/不存在的包XYZ"):
         compare(f"真语料·market {pkg}", ["market", pkg])
         compare(f"真语料·market {pkg} --json", ["market", pkg, "--json"])

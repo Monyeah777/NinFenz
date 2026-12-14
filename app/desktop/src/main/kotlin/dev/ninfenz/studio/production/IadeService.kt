@@ -248,6 +248,10 @@ class IadeService(
 
     fun deleteAnnotation(id: String): Boolean = repo.deleteAnnotation(id)
 
+    fun tombstones(): List<Pair<String, String>> = repo.tombstones()
+
+    fun addTombstone(kind: String, id: String) = repo.addTombstone(kind, id)
+
     fun rebuildDocument(document: IadeDocument): CoreResponse {
         val current = blocks(document)
         if (current.isEmpty()) return CoreResponse.failure("NF-E-003", "没有块可重建", "先导入", 2)

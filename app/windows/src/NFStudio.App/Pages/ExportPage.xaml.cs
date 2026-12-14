@@ -27,7 +27,7 @@ public sealed partial class ExportPage : Page
         StatusText.Text = AppServices.Workbench!.Build() ? AppServices.Workbench.Message : AppServices.Workbench.Error;
     }
 
-    private ExportHistory History => new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio"));
+    private ExportHistory History => new(NFStudio.App.Core.HomePaths.DataHome());
 
     private void RefreshHistory()
     {
@@ -47,20 +47,27 @@ public sealed partial class ExportPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        var results = new NFStudio.App.Core.ExportVerifier().Verify(OutDirBox.Text.Trim(), new[] { "md", "docx", "zip", "json" });
-        StatusText.Text = string.Join("\n", results.Select(r => r.File + ": " + (r.Exists ? r.Sha256[..12] : "缺失")));
+        var results = new NFStudio.App.Core.ExportVerifier().Verify(OutDirBox.Text.Trim(), new[] { "md", "docx", "zip", "json", "html", "epub", "pdf" });
+        StatusText.Text = string.Join("\n", results.Select(r => Path.GetFileName(r.Path) + ": " + (r.Exists ? r.Sha256[..12] : "缺失")));
     }
 
     private void OnExportAll(object sender, RoutedEventArgs e)
     {
         if (!AppServices.Ensure()) return;
         var outDir = OutDirBox.Text.Trim();
+        if (outDir.Length == 0) { StatusText.Text = "先填输出目录。"; return; }
+        try { Directory.CreateDirectory(outDir); }
+        catch (Exception ex) { StatusText.Text = "输出目录不可用：" + ex.Message; return; }
         var ok = 0;
-        foreach (var format in new[] { "md", "docx", "zip", "json" })
-            if (AppServices.Workbench!.Export(outDir, format)) ok++;
-        StatusText.Text = "已导出 " + ok + "/4 种格式到 " + outDir;
-        foreach (var format in new[] { "md", "docx", "zip", "json" })
-            History.Record(new ExportRecord(outDir, format, "ok", "batch", DateTime.Now.ToString("O")));
+        var lines = new List<string>();
+        foreach (var format in new[] { "md", "docx", "zip", "json", "html", "epub", "pdf" })
+        {
+            var success = AppServices.Workbench!.Export(outDir, format);
+            var message = success ? (AppServices.Workbench.Message ?? "ok") : (AppServices.Workbench.Error ?? "导出失败");
+            if (success) ok++; else lines.Add(format + ": " + message);
+            History.Record(new ExportRecord(outDir, format, success ? "ok" : "failed", message, DateTime.Now.ToString("O")));
+        }
+        StatusText.Text = "已导出 " + ok + "/7 种格式到 " + outDir + (lines.Count == 0 ? "" : "\n" + string.Join("\n", lines));
         RefreshHistory();
     }
 
@@ -68,9 +75,14 @@ public sealed partial class ExportPage : Page
     {
         if (!AppServices.Ensure()) return;
         var format = (FormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "md";
-        var ok = AppServices.Workbench!.Export(OutDirBox.Text.Trim(), format);
-        StatusText.Text = ok ? AppServices.Workbench.Message : AppServices.Workbench.Error;
-        History.Record(new ExportRecord(OutDirBox.Text.Trim(), format, ok ? "ok" : "failed", ok ? AppServices.Workbench.Message : AppServices.Workbench.Error, DateTime.Now.ToString("O")));
+        var outDir = OutDirBox.Text.Trim();
+        if (outDir.Length == 0) { StatusText.Text = "先填输出目录。"; return; }
+        try { Directory.CreateDirectory(outDir); }
+        catch (Exception ex) { StatusText.Text = "输出目录不可用：" + ex.Message; return; }
+        var ok = AppServices.Workbench!.Export(outDir, format);
+        var detail = ok ? (AppServices.Workbench.Message ?? "ok") : (AppServices.Workbench.Error ?? "导出失败");
+        StatusText.Text = detail;
+        History.Record(new ExportRecord(outDir, format, ok ? "ok" : "failed", detail, DateTime.Now.ToString("O")));
         RefreshHistory();
     }
 }

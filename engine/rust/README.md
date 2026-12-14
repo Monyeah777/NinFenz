@@ -310,17 +310,10 @@ python desktop/tests/test_rust_fastlane.py                           # 同行独
 
 ### 剩余面的边界理由（**逐条实证**，非断言）
 
-`nf verify-report` 有 28 条判据。下面这 6 条不做，**每条都有实测证据**——
-写在这里是为了让「为什么不移植」也可被复核，而不是一句"边界外"了事。
-
-| 判据 | 挡住它的东西 | 实证 |
-|---|---|---|
-| `purity` | **Python AST** | `purity_scan.py` `import ast`，R1-R7 与 L1-L4 阶梯都建立在语法树与调用图之上 |
-| `code_metrics` | **Python AST** | `code_metrics.py` `import ast`，规模/复杂度按 `ast.walk` 统计 |
-| `asset_contract` | **Python AST**（且是**控制流分析**） | `asset_contract.py` 有 `_scan_block` / `_none_deref` / `_always_exits` / `_guard` / `_derefs` 等十余处 `ast.*`——不是"顺带用一下 AST"，而是整条判据就是一套数据流检查 |
-| `perf_budget` | **本地日历日期** | `_dt.date.today()`，且源码注释明写「本地日历日期是**有意语义**（UTC 会在跨零点给出错误「今天」）」——所以**不能**用 UTC 顶替 |
-| `instruction_evidence` | **本地日历日期** | 同上，`_age_days(stamp, _dt.date.today())` |
-| `conformance_report` | 需要**全量 27 契约的实时重算** | `verify_committed` 的判据是「在盘报告 == 实时重算」，而实时重算会跑**全套契约**（含 `purity` 等）——本线 27/27，缺的正是 `purity-clean` |
+`nf verify-report` 有 31 条判据。本线**自算 26 条**；余 5 条由 `--results` 喂入：
+`redos` / `instruction_evidence` / `perf_budget` / `asset_contract`（已裁定退出原生面，见
+`docs/asset_contract.md`）/ `role_coordinates`。逐条理由以 `src/verify_report.rs` 头注与各真源实现为准；
+自算集与快线实际自算面由 `tools/check_native_sync.py` 守护（少列一条即 FAIL）。
 
 **为什么"本地日历日期"是硬边界**：本机工具链是 `x86_64-pc-windows-gnu`，取本地时区要经
 `windows-sys` / `iana-time-zone` 一类 raw-dylib crate，而它们的 `dlltool` 垫片在本机是坏的
@@ -331,13 +324,12 @@ python desktop/tests/test_rust_fastlane.py                           # 同行独
 它是纯读 JSON 夹具 + 纯断言/正则（`execution_drill` 139 行 + `round_drill` 43 行 + 本体 109 行，合计 291 行，
 无 AST、无子进程、无日期）。现已移植。**这条误判说明"边界理由"本身也必须被核**，不能靠印象传承。
 
-### `nf score` 剩余 2 个信号源的理由（同样逐条实证）
+### `nf score` 剩余 1 个信号源的理由（逐条实证）
 
-`score` 6 个信号源里本线自算 4 个；余下 2 个：
+`score` 6 个信号源里本线自算 5 个；余下 1 个：
 
 | 信号源 | 挡住它的东西 | 实证 |
 |---|---|---|
-| `purity_clean` | **Python AST** | `purity_scan.py` 530 行里 **22 处 `ast.`**，R1-R7 全靠语法树 |
 | `depth_clean` | **体量**（**不是**边界） | `quality_depth_scan.py` 聚合 **13 个子扫描器**；本线已移植 5 个（`asset_density` / `asset_ledger_projection` / `conformance_scan` / `instruction_step_audit` / `payload_registry`），余 8 个合计 **5,513 行**：`domain_pack` 1928 · `output_forms` 1293 · `pack_combo` 1154 · `world_model` 622 · `concept_graph` 345 · `world_slots` 74 · `tool_face` 59 · `payload_consumer` 38 |
 
 **这 8 个全都 `ast` / `datetime` / `subprocess` 命中为 0**，且经反向依赖普查确认**没有一个落在已移植面的判据链上**（`tools/audit_unported_consumers.py`）——即它们**不是**边界类、也**不是缺口**，
@@ -521,8 +513,8 @@ mod output_forms_gen;
 （`pyfloat::round_to`：用定精度格式化再解析回，而非 `(x*10^n).round()/10^n`——后者是
 half-away-from-zero 且引入二次误差）。
 
-6 个信号源里本线已自主算出 4 个（`doc_hygiene` / `asset_density` / `schema_lint` / `conformance_scan`）；其余 2 个
-（`conformance_scan` / `purity_scan` / `quality_depth_scan`）由 `--signals`
+6 个信号源里本线已自主算出 5 个（`doc_hygiene` / `asset_density` / `schema_lint` / `conformance_scan` / `purity`）；其余 1 个
+（`quality_depth_scan`）由 `--signals`
 以**计数**喂入，**缺键 = 扫描器不可用**——与真源 `_count` 的哨兵语义一致
 （**不可用 ≠ 零问题**：真源按 0 分计并记 issue，本线同）。随着扫描器逐个移植，
 `--signals` 的输入面会缩小，直至 `nf score` 完全自主。
@@ -683,7 +675,7 @@ double 上（如精确值 `153838026194641.125`）。CPython 取**正确舍入�
 - **执行层/交互层不提供**：`daemon` / `shell` / `terminal` / `lsp` / `serve` 一概不做；
 - **覆盖到什么程度**（2026-10-04 现值）：`receipts` / `stats` / `layers --verify` 三面完整；
   `conformance` = 封缄内核 + **27/27 契约**（唯缺 `purity-clean`，需 Python AST）；
-  `score` 内核完整、**5/6 信号源自算**（余 `purity_clean`·AST 与 `depth_clean`·13 子扫描器）；
+  `score` 内核完整、**5/6 信号源自算**（余 `depth_clean`·13 子扫描器）；
   `verify_report` 内核完整、**22/28 判据自算**（余 6 条：AST 3 条 · 本地日历日期 2 条 · 全量契约重算 1 条）；
   `receipts` 的 library scope **已做**（`verify_report` 的 `receipts` 判据）。
 - **写面一律不实现**：`receipts --write`、`stats --write`、`layers --write`（刷新生成区）、以及 `conformance --write`。

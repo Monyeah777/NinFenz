@@ -11,7 +11,7 @@ public sealed class PackStore
 
     public PackStore(string? root = null)
     {
-        _root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio", "packs");
+        _root = root ?? Path.Combine(HomePaths.DataHome(), "packs");
     }
 
     public string Root => _root;

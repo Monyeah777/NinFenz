@@ -31,15 +31,15 @@ NF 的运行循环是：**读 → 判 → 配 → 装 → 执 → 验**。每次
 
 ```bash
 python scripts/nf.py market --list
-python scripts/nf.py market community/西幻生存领域包
-python scripts/nf.py market community/校园情感领域包
+python scripts/nf.py market community/legacy-sample-a
+python scripts/nf.py market community/legacy-sample-a
 ```
 
 ## 3. 装配
 
 - 管线决定层序，模块按挂载层填入，资产经五接口取用：`asset_get`、`asset_query`、`asset_match`、`asset_roll`、`asset_register`。
 - 社区新建模块号两条合法通道（01 §6 R2 / 02 §8.3）：① **M91–M99 机制段**（跨类机制/组合包，全局唯一、不加前缀；余量仅剩 M99，新增包优先走②）；② **类内段 `<独占类别>:Mxx`**（域包自带新增模块，每类 00–99 独立空间；类别须在本包 `protocol.yaml` 的 `categories` 在册）。两条通道都**不得占用官方核心 13 件编号与既有包已登记编号**——模块 id 是全局寻址面。
-- 重号字段必须带类别限定，如 `通用:M10`、`生存:M10`、`事件:M22`、`情感:M22`。**裸号索引不变量**（02 §8.3）：运行时以文件名裸号建索引，类内段编号若与既有裸号同名会静默改写他包引用——故自有裸号被他包/官方占用时，管线内必须写全限定 `<类别>:Mxx`（回归判据 `desktop/tests/test_module_namespace.py`，机检 check14 ⑤）。
+- 重号字段必须带类别限定，如 `通用:M10`、`样本类（已退役）`、`事件:M22`、`样本类（已退役）`。**裸号索引不变量**（02 §8.3）：运行时以文件名裸号建索引，类内段编号若与既有裸号同名会静默改写他包引用——故自有裸号被他包/官方占用时，管线内必须写全限定 `<类别>:Mxx`（回归判据 `desktop/tests/test_module_namespace.py`，机检 check14 ⑤）。
 - 事件、状态、引用必须闭合；依赖不闭合要留空并标注。
 
 ## 4. 执行与输出

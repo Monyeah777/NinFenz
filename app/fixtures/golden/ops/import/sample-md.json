@@ -31,8 +31,8 @@
       "source": {
         "kind": "file",
         "name": "sample.md",
-        "sha256": "bdda935f5fa201d57cadd66d596d27b5687ee45155cbe57080735203aa058160",
-        "size": 346
+        "sha256": "b66de165f6e3aaa7042e1f88fefec6585272635586ec4c7b3dc3f56e9e6c2bb2",
+        "size": 349
       },
       "structure": {
         "code_blocks": [
@@ -45,7 +45,7 @@
           {
             "level": 1,
             "line": 1,
-            "text": "西幻生存开篇（示例导入）"
+            "text": "旧样本生存开篇（示例导入）"
           },
           {
             "level": 2,
@@ -75,13 +75,13 @@
         "mappings": [],
         "unmapped": []
       },
-      "text": "# 西幻生存开篇（示例导入）\n\n## 场景\n\n雨夜的边境小镇，主角必须在一个时辰内找到落脚点。\n\n## 结构\n\n1. 开头：环境压力\n2. 中段：选择与代价\n3. 结尾：留下钩子\n\n## 示例\n\n```markdown\n> 引用：灯灭之前，别回头。\n```\n\n| 项 | 值 |\n|---|---|\n| 语气 | 冷静 |\n| 节奏 | 中速 |\n",
-      "text_digest": "bdda935f5fa201d57cadd66d596d27b5687ee45155cbe57080735203aa058160",
+      "text": "# 旧样本生存开篇（示例导入）\n\n## 场景\n\n雨夜的边境小镇，主角必须在一个时辰内找到落脚点。\n\n## 结构\n\n1. 开头：环境压力\n2. 中段：选择与代价\n3. 结尾：留下钩子\n\n## 示例\n\n```markdown\n> 引用：灯灭之前，别回头。\n```\n\n| 项 | 值 |\n|---|---|\n| 语气 | 冷静 |\n| 节奏 | 中速 |\n",
+      "text_digest": "b66de165f6e3aaa7042e1f88fefec6585272635586ec4c7b3dc3f56e9e6c2bb2",
       "warnings": []
     }
   },
   "expected_exit": 0,
-  "expected_sha256": "009436e1fa05cbd5663c52e36b458ed09f6d87d69173d0b04f76b471f167da2a",
+  "expected_sha256": "ff5f457584a29212bca66e17e1650a68221d7e73a4dafaaf2d395cf7011e19f4",
   "note": "expected 由 app/core release 的 nf-app-core 生成（不是手写）；expected_sha256 钉核心 stdout 原始字节",
   "op": "import",
   "request": {

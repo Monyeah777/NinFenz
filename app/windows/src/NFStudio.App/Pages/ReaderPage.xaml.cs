@@ -60,6 +60,94 @@ public sealed partial class ReaderPage : Page
         FocusButton.Content = ChromePanel.Visibility == Visibility.Visible ? "Focus" : "Exit focus";
     }
 
+    private Microsoft.UI.Xaml.Printing.PrintDocument? _printDoc;
+    private Windows.Graphics.Printing.IPrintDocumentSource? _printSource;
+    private readonly List<UIElement> _printPages = new();
+    private Windows.Graphics.Printing.PrintManager? _printManager;
+    private Windows.Foundation.TypedEventHandler<Windows.Graphics.Printing.PrintManager, Windows.Graphics.Printing.PrintTaskRequestedEventArgs>? _printTaskRequested;
+
+    /// <summary>系统打印：分页后交给 Windows 打印栈（可选 Microsoft Print to PDF，从而在 Windows 上获得 PDF）。</summary>
+    private async void OnPrint(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!AppServices.Ensure()) { PrintNote.Text = AppServices.Error ?? "core 未加载"; PrintNote.Visibility = Visibility.Visible; return; }
+            var hwnd = WindowInterop.HwndFor(this);
+            if (hwnd == IntPtr.Zero) { PrintNote.Text = "取不到窗口句柄，无法打开打印"; PrintNote.Visibility = Visibility.Visible; return; }
+            var chunks = NFStudio.App.Core.PrintPaginator.Paginate(_fullText);
+            _printPages.Clear();
+            foreach (var chunk in chunks)
+            {
+                var panel = new StackPanel { Width = 720, Padding = new Thickness(24) };
+                panel.Children.Add(new TextBlock
+                {
+                    Text = chunk,
+                    TextWrapping = TextWrapping.Wrap,
+                    FontSize = 12,
+                    FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe UI")
+                });
+                _printPages.Add(panel);
+            }
+            PrintTrace($"paginate pages={_printPages.Count}");
+            _printDoc = new Microsoft.UI.Xaml.Printing.PrintDocument();
+            _printSource = _printDoc.DocumentSource;
+            _printDoc.Paginate += (_, _) => { PrintTrace("paginate-event"); _printDoc.SetPreviewPageCount(_printPages.Count, Microsoft.UI.Xaml.Printing.PreviewPageCountType.Final); };
+            _printDoc.GetPreviewPage += (_, args) =>
+            {
+                PrintTrace("preview page=" + args.PageNumber);
+                if (args.PageNumber >= 1 && args.PageNumber <= _printPages.Count)
+                    _printDoc.SetPreviewPage(args.PageNumber, _printPages[args.PageNumber - 1]);
+            };
+            _printDoc.AddPages += (_, _) =>
+            {
+                foreach (var page in _printPages) _printDoc.AddPage(page);
+                _printDoc.AddPagesComplete();
+            };
+            _printManager = Windows.Graphics.Printing.PrintManagerInterop.GetForWindow(hwnd);
+            _printTaskRequested = (_, args) =>
+            {
+                var title = string.IsNullOrWhiteSpace(DocTitleLabel()) ? "NF Studio" : DocTitleLabel();
+                var task = args.Request.CreatePrintTask(title, source => source.SetSource(_printSource));
+            };
+            _printManager.PrintTaskRequested += _printTaskRequested;
+            await Windows.Graphics.Printing.PrintManagerInterop.ShowPrintUIForWindowAsync(hwnd);
+            PrintNote.Text = "打印对话框已关闭";
+            PrintNote.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            PrintNote.Text = "打印失败：" + ex.Message;
+            PrintNote.Visibility = Visibility.Visible;
+        }
+        finally
+        {
+            if (_printManager is not null && _printTaskRequested is not null)
+                _printManager.PrintTaskRequested -= _printTaskRequested;
+            _printManager = null;
+            _printTaskRequested = null;
+        }
+    }
+
+    /// <summary>打印管线轨迹：给 UIA 冒烟留可核对的证据（写 NFSTUDIO_HOME）。</summary>
+    private static void PrintTrace(string message)
+    {
+        try
+        {
+            System.IO.File.AppendAllText(
+                System.IO.Path.Combine(NFStudio.App.Core.HomePaths.DataHome(), "print-trace.log"),
+                DateTimeOffset.Now.ToString("O") + " " + message + Environment.NewLine);
+        }
+        catch
+        {
+        }
+    }
+
+    private string DocTitleLabel()
+    {
+        if (!AppServices.Ensure()) return "";
+        return AppServices.Workbench?.Title ?? "";
+    }
+
     private void OnPrintPreview(object sender, RoutedEventArgs e)
     {
         var layout = new NFStudio.App.Core.PrintLayout(210, 20, BodyText.ActualWidth);

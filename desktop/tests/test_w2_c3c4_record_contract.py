@@ -23,7 +23,7 @@ DOC = HITS[0] if HITS else ROOT / "docs" / "missing-w2.md"
 SECTIONS = ("## C3 语义矛盾扫描", "## C4 图书馆 See-Also", "## 门禁与回归",
             "## 现状对照", "## 复现与引用口径")
 HISTORICAL = ("44 模块", "PASS=39", "396 OK", "check26")
-CURRENT = ("248", "官方 13 + 社区 235", "仍在册", "复现与引用口径")
+CURRENT = ("223", "官方 13 + 社区 210", "仍在册", "复现与引用口径")
 REPAIRS = (
     ("04_模块库/通用类/M50_调度器.md", "intent_received"),
     ("04_模块库/技术文档类/M90_结构装配.md", "doc_delta_committed"),
@@ -76,12 +76,12 @@ def w2_issues(text: str) -> list:
             issues.append(f"现状对照缺要素：{marker}")
     official, community = module_counts()
     total = official + community
-    if (official, community) != (13, 235):
+    if (official, community) != (13, 210):
         issues.append(f"模块面已变（官方 {official} + 社区 {community}）：现状对照需复核")
     if str(total) not in text:
         issues.append(f"未写当前扫描面（{total} 模块）")
-    if "官方 13 + 社区 235" not in text:
-        issues.append("现状对照未写明 官方 13 + 社区 235")
+    if "官方 13 + 社区 210" not in text:
+        issues.append("现状对照未写明 官方 13 + 社区 210")
     for rel, event in REPAIRS:
         if not (ROOT / rel).is_file():
             issues.append(f"修复载体缺件：{rel}")
@@ -127,18 +127,18 @@ class W2RecordContractTest(unittest.TestCase):
 
     def test_scan_surface_is_live(self):
         official, community = module_counts()
-        self.assertEqual((13, 235), (official, community))
+        self.assertEqual((13, 210), (official, community))
         self.assertIn(str(official + community), self.text)
 
     def test_contract_catches_mutations(self):
         """变异自证：去快照横幅 / 数值回退 / 修复回退叙述 / 缺现状对照段 / 缺复现命令。"""
         no_banner = self.text.replace("> **状态：历史实测快照**", "> **状态：现行**", 1)
         self.assertTrue(any("历史实测快照" in i for i in w2_issues(no_banner)))
-        old_number = self.text.replace("248", "44")
-        self.assertTrue(any("扫描面" in i or "248" in i for i in w2_issues(old_number)))
+        old_number = self.text.replace("223", "44")
+        self.assertTrue(any("扫描面" in i or "223" in i for i in w2_issues(old_number)))
         reverted = self.text.replace("仍在册", "已回退")
         self.assertTrue(any("仍在册" in i for i in w2_issues(reverted)))
-        no_sec = self.text.replace("## 现状对照（2026-11-13 · 以实跑为准）", "## 备注")
+        no_sec = self.text.replace("## 现状对照（2026-12-14 · 以实跑为准）", "## 备注")
         self.assertTrue(any("缺段" in i for i in w2_issues(no_sec)))
         no_cmd = self.text.replace("python scripts/nf.py module ls", "看模块清单")
         self.assertTrue(any("module ls" in i for i in w2_issues(no_cmd)))

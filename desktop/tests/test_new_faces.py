@@ -255,7 +255,7 @@ class TestMcpLibraryFace(unittest.TestCase):
 
     def test_read_uri_case_insensitive_and_unknown(self):
         ok = self.srv.handle({"jsonrpc": "2.0", "id": 4, "method": "resources/read",
-                              "params": {"uri": "nf://repo/library/nf-worldcampus-monyeah777-1"}})
+                              "params": {"uri": "nf://repo/library/nf-techdoc-monyeah777-1"}})
         self.assertIn("结果", "结果")  # 只断言有 result 且不抛
         self.assertIn("contents", ok["result"])
         bad = self.srv.handle({"jsonrpc": "2.0", "id": 5, "method": "resources/read",

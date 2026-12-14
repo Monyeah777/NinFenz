@@ -36,6 +36,8 @@ class AssembleBuildTest(unittest.TestCase):
         plan = ap.plan(requirement)
         return plan, ab.build(str(ROOT), requirement, plan)
 
+    @unittest.skipUnless((ROOT / "community" / "legacy-sample-a").is_dir(),
+                         "内部社区样本 community/legacy-sample-a 不在公开仓")
     def test_preset_build_covers_skeleton_and_passes_check(self):
         requirement = "帮我组装一个叙事样本世界的完整版"
         plan, (text, stats) = self._build(requirement)

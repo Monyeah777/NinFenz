@@ -117,15 +117,25 @@ class CoreBridgeJna : CoreBridge {
             var resource = CoreBridgeJna::class.java.getResourceAsStream("/native/$name")
             if (resource == null) resource = CoreBridgeJna::class.java.getResourceAsStream("/$name")
             if (resource != null) {
-                try {
-                    val dir = Files.createTempDirectory("nf-studio-core").toFile()
-                    val target = File(dir, name)
-                    resource.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
-                    target.deleteOnExit()
-                    return target
-                } catch (t: Throwable) {
-                    System.err.println("解包 $name 失败: " + (t.message ?: t.javaClass.simpleName))
+                val bytes = resource.use { it.readBytes() }
+                val candidates = buildList {
+                    runCatching { add(Files.createTempDirectory("nf-studio-core").toFile()) }
+                    add(File(File(System.getProperty("user.home"), ".nf-studio"), "native"))
+                    add(File(File(System.getProperty("user.dir"), ".nf-studio-native"), "native"))
                 }
+                val errors = mutableListOf<String>()
+                for (dir in candidates) {
+                    try {
+                        dir.mkdirs()
+                        val target = File(dir, name)
+                        target.writeBytes(bytes)
+                        target.deleteOnExit()
+                        return target
+                    } catch (t: Throwable) {
+                        errors.add(t.javaClass.simpleName + ": " + (t.message ?: "?"))
+                    }
+                }
+                System.err.println("解包 $name 失败: " + errors.joinToString("; "))
             }
             val cwd = File(System.getProperty("user.dir"))
             val triples = listOf("", "aarch64-apple-darwin/", "x86_64-apple-darwin/")

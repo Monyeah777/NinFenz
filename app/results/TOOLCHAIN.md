@@ -17,7 +17,7 @@
 
 | 组件 | 版本 | 落地 |
 |---|---|---|
-| JDK | Microsooft OpenJDK **21.0.8** | `C:\Users\<user>\AppData\Local\Programs\Microsoft\jdk-21.0.8.9-hotspot` |
+| JDK | Microsooft OpenJDK **21.0.8** | `%LOCALAPPDATA%\Programs\Microsoft\jdk-21.0.8.9-hotspot` |
 | Gradle | **8.11.1**（sha256 `f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6`） | `D:\tmp\app-toolchain\gradle\gradle-8.11.1`（`GRADLE_USER_HOME=D:\tmp\app-toolchain\gradle-home`，1.3 GB 热缓存） |
 | Android SDK | platforms;android-36 (rev 2) / build-tools;36.0.0 / platform-tools 37.0.1 / **NDK r27 (27.0.12077973)** | `D:\tmp\app-toolchain\android-sdk`（2.7 GB） |
 | AGP | **8.10.1** | Gradle 插件 |

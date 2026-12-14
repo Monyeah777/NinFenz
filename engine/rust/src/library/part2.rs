@@ -121,8 +121,8 @@ pub(crate) fn render_alias(root: &Path) -> String {
         ),
         "> 本表由 `nf library reindex` 全量重建（真源 = 条目 frontmatter）；手工改将被覆盖。".to_string(),
         String::new(),
-        "| 小写键 | 真实编号 | 状态 | GitHub raw 链接 | Gitee raw 链接 |".to_string(),
-        "|---|---|---|---|---|".to_string(),
+        "| 小写键 | 真实编号 | 状态 | GitHub raw 链接 | Gitee raw 链接 | 标题 |".to_string(),
+        "|---|---|---|---|---|---|".to_string(),
     ];
     for e in &rows {
         let st = {
@@ -133,15 +133,19 @@ pub(crate) fn render_alias(root: &Path) -> String {
                 s
             }
         };
+        let raw_title = py_str(get(&e.fm, "title"));
+        let title = raw_title.replace('|', "\\|").trim().to_string();
+        let title = if title.is_empty() { e.id.clone() } else { title };
         out.push(format!(
-            "| {} | {} | {} | {}library/{}.md | {}library/{}.md |",
+            "| {} | {} | {} | {}library/{}.md | {}library/{}.md | {} |",
             e.id.to_lowercase(),
             e.id,
             st,
             MIRRORS[0].1,
             e.id,
             MIRRORS[1].1,
-            e.id
+            e.id,
+            title
         ));
     }
     out.join("\n") + "\n"

@@ -67,7 +67,7 @@ public static class ProtocolYaml
 
         if (ids.Count == 0)
         {
-            // flow 写法：module_id_range: [M40, 情感:M22]
+            // flow 写法：module_id_range: [M40, 样本类（已退役）]
             var flow = FlowRangeRe.Match(text);
             if (flow.Success)
             {

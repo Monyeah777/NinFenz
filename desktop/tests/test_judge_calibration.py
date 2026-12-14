@@ -75,14 +75,14 @@ class JudgeCalibrationTest(unittest.TestCase):
         try:
             proc = subprocess.run(
                 [sys.executable, "scripts/judge_calibrate.py", "--labeled", path, "--json"],
-                cwd=ROOT, capture_output=True, text=True, check=False)
+                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             out = json.loads(proc.stdout)
             self.assertEqual(out["schema"], "nf-judge-calibration/1")
             self.assertIn("refusals", out["not_reliable"])
             gate = subprocess.run(
                 [sys.executable, "scripts/judge_calibrate.py", "--labeled", path, "--gate"],
-                cwd=ROOT, capture_output=True, text=True, check=False)
+                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False)
             self.assertEqual(gate.returncode, 1, gate.stderr)
         finally:
             Path(path).unlink(missing_ok=True)
@@ -95,7 +95,7 @@ class JudgeCalibrationTest(unittest.TestCase):
         try:
             proc = subprocess.run(
                 [sys.executable, "scripts/judge_calibrate.py", "--labeled", path],
-                cwd=ROOT, capture_output=True, text=True, check=False)
+                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False)
             self.assertEqual(proc.returncode, 2)
             self.assertIn("不是 JSON", proc.stderr)
         finally:

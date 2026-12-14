@@ -157,6 +157,9 @@ class IadeRepository(home: File) : AutoCloseable {
     }
 
     fun addAnnotation(annotation: IadeAnnotation) {
+        db.prepareStatement("DELETE FROM iade_tombstones WHERE kind='annotation' AND id=?").use { ps ->
+            ps.setString(1, annotation.id); ps.executeUpdate()
+        }
         db.prepareStatement("INSERT OR REPLACE INTO annotations(id,document_id,block_id,kind,text,status,created_at) VALUES(?,?,?,?,?,?,?)").use { ps ->
             ps.setString(1, annotation.id); ps.setString(2, annotation.documentId); ps.setString(3, annotation.blockId)
             ps.setString(4, annotation.kind); ps.setString(5, annotation.text); ps.setString(6, "candidate")
@@ -253,10 +256,13 @@ class IadeRepository(home: File) : AutoCloseable {
             }
         }
 
-    fun deleteAnnotation(id: String): Boolean =
-        db.prepareStatement("DELETE FROM annotations WHERE id=?").use { ps ->
+    fun deleteAnnotation(id: String): Boolean {
+        val deleted = db.prepareStatement("DELETE FROM annotations WHERE id=?").use { ps ->
             ps.setString(1, id); ps.executeUpdate() > 0
         }
+        if (deleted) addTombstone("annotation", id)
+        return deleted
+    }
 
     fun setLicense(id: String, status: String, tier: String, license: String? = null) {
         if (license == null) {

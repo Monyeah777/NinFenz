@@ -11,7 +11,7 @@ declared 30/30 / MCP 25 单测 / drill 7 主线 / 资产键 55 档」，且标�
 test_mcp_runtime.py（68 例）/ test_round_drill.py / test_payload_proposal_contract.py
 （A1 载荷）/ test_doc_hygiene.py / test_doc_examples.py。
 契约：定位 + 版本口径、收口表 10 行、五维段、挂账三项（含仍待标注）、现状对照、复现口径、
-现行数字（PASS=75 / check1-42 / 443·438 / 68 例 / 8 集 / 台账 103）与实读一致。
+现行数字（PASS=75 / check1-42 / 433·428 / 68 例 / 8 集 / 台账 103）与实读一致。
 """
 import json
 import sys
@@ -81,7 +81,7 @@ def master_issues(text: str) -> list:
     if "仍待" not in text:
         issues.append("缺「仍待」如实标注")
     facts = current_facts()
-    for marker in ("check1-42", "PASS=75", "443", "438", "68 例", "8 集", "台账 103"):
+    for marker in ("check1-42", "PASS=75", "433", "428", "68 例", "5 集", "台账 103"):
         if marker not in text:
             issues.append(f"现状对照缺要素：{marker}")
     if str(facts["declared"]) not in text:
@@ -116,10 +116,10 @@ class MasterClosureContractTest(unittest.TestCase):
 
     def test_facts_live(self):
         facts = current_facts()
-        self.assertEqual(443, facts["events"])
-        self.assertEqual(438, facts["declared"])
+        self.assertEqual(433, facts["events"])
+        self.assertEqual(428, facts["declared"])
         self.assertEqual(68, facts["mcp_tests"])
-        self.assertEqual(8, facts["sets"])
+        self.assertEqual(5, facts["sets"])
         self.assertEqual(3, facts["ledger"])
 
     def test_contract_catches_mutations(self):

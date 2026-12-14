@@ -80,7 +80,7 @@ public sealed class ProductionService
             ["level"] = level
         });
 
-    public CoreResponse BuildV2(string title, string text, IEnumerable<JsonObject>? claims = null)
+    public CoreResponse BuildV2(string title, string text, IEnumerable<JsonObject>? claims = null, JsonObject? inputs = null)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -97,6 +97,7 @@ public sealed class ProductionService
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "draft-create 未返回对象", "检查核心 ABI", 4));
         }
         var args = new JsonObject { ["draft"] = draftObject.DeepClone() };
+        if (inputs is not null && inputs.Count > 0) args["inputs"] = inputs.DeepClone();
         if (claims is not null)
         {
             var rows = claims.Select(c => (JsonNode)c.DeepClone()).ToArray();
@@ -132,9 +133,9 @@ public sealed class ProductionService
 
     public CoreResponse Export(string title, string markdown, string outDir, string format = "md")
     {
-        if (format is not ("md" or "docx" or "zip" or "json"))
+        if (format is not ("md" or "docx" or "zip" or "json" or "html" or "epub" or "pdf"))
         {
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", $"不支持的导出格式: {format}", "用 md/docx/zip/json", 2));
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", $"不支持的导出格式: {format}", "用 md/docx/zip/json/html/epub/pdf", 2));
         }
         return _client.Call("export", new JsonObject
         {

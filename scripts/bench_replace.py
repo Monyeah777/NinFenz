@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
-        except (AttributeError, ValueError):
+        except (AttributeError, ValueError):  # 不支持的流没有 reconfigure ⇒ 保持原编码
             pass
     ap = argparse.ArgumentParser(description="量替换重算的核心耗时（下界，不含 App UI/设备）")
     ap.add_argument("--runs", type=int, default=20)
@@ -119,4 +119,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows 管道默认按 locale（GBK）编码：入口自钉 UTF-8 stdio，
+    # 否则中文/结论行进管道后，按 UTF-8 读的消费方（CI/测试）会解码失败。
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

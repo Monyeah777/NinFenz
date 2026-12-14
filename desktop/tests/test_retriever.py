@@ -85,23 +85,26 @@ class TestSearch(unittest.TestCase):
 
     # ---- E5：community 盘点源（真实仓库） ----
     def test_community_module_kind(self):
-        hits = search(self.store, "community_module", "M55")
-        self.assertTrue(hits, "community_module 应命中叙事 M55")
-        self.assertTrue(any(h.ref == "关联类:M55" for h in hits),
+        # 2026-12-14：叙事/旧样本包已随去小说化移出；锚点改为现行在册域包。
+        hits = search(self.store, "community_module", "AI人力资源与招聘类:M01")
+        self.assertTrue(hits, "community_module 应命中现行域包模块")
+        self.assertTrue(any(h.ref == "AI人力资源与招聘类:M01" for h in hits),
                         f"refs={[h.ref for h in hits]}")
-        hit = next(h for h in hits if h.ref == "关联类:M55")
+        hit = next(h for h in hits if h.ref == "AI人力资源与招聘类:M01")
         self.assertEqual(hit.kind, "community_module")
-        self.assertEqual(hit.tags[0], "legacy-sample-a", f"tags={hit.tags}")
+        self.assertEqual(hit.tags[0], "AI人力资源与招聘域包", f"tags={hit.tags}")
 
     def test_community_pipeline_kind(self):
-        hits = search(self.store, "community_pipeline", "P04")
+        from core.community_inventory import catalog
+        ref = next(i.ref for i in catalog(self.store) if i.kind == "community_pipeline")
+        hits = search(self.store, "community_pipeline", ref)
         self.assertTrue(hits)
-        self.assertTrue(any(h.ref == "P04" for h in hits),
+        self.assertTrue(any(h.ref == ref for h in hits),
                         f"refs={[h.ref for h in hits]}")
 
     def test_community_default_all_excludes_community(self):
         # kind=None 全量不并入社区项（与 E4 四类语义隔离）
-        hits = search(self.store, None, "M55")
+        hits = search(self.store, None, "AI人力资源与招聘类:M01")
         kinds = {h.kind for h in hits}
         self.assertNotIn("community_module", kinds,
                          "kind=None 不应混入 community_module")
@@ -110,11 +113,12 @@ class TestSearch(unittest.TestCase):
         # 先装一件 community 模块 → 盘点 ref installed 标记在 Hit tags 中
         from core.community_inventory import catalog, install_module
         items = [i for i in catalog(self.store)
-                 if i.kind == "community_module" and i.ref == "关联类:M55"]
+                 if i.kind == "community_module"
+                 and i.ref == "AI系统类:M25"]
         self.assertTrue(items)
         self.assertTrue(install_module(self.store, items[0]))
-        hits = search(self.store, "community_module", "M55")
-        hit = next(h for h in hits if h.ref == "关联类:M55")
+        hits = search(self.store, "community_module", "AI系统类:M25")
+        hit = next(h for h in hits if h.ref == "AI系统类:M25")
         self.assertIn("✓已装", hit.tags, f"tags={hit.tags}")
 
 
@@ -196,10 +200,10 @@ class TestReferencedBy(unittest.TestCase):
             self.assertEqual(refs, [])
 
     def test_real_registry_smoke(self):
-        # I5 真相源回归：轻混组合包引用叙事样本 M55 / 旧样本生存 M17
-        refs = referenced_by("M55")
-        self.assertTrue(refs, "真实 registry 中 M55 应被引用")
-        self.assertIn("legacy-combo", [r["referrer"] for r in refs])
+        # I5 真相源回归：现行组合包引用域包模块（2026-12-14：旧叙事样本已移出）。
+        refs = referenced_by("向量库与检索管线:M01")
+        self.assertTrue(refs, "真实 registry 中 向量库与检索管线:M01 应被引用")
+        self.assertIn("组合包-检索栈", [r["referrer"] for r in refs])
         # 交叉引用面自洽（不写死期望）：按类别感知口径复算，要求与声明侧一致；
         # 新增组合包 references 自然纳入，不再出现「过期硬编码期望」。
         import json
@@ -226,8 +230,8 @@ class TestReferencedBy(unittest.TestCase):
             got = {r["referrer"] for r in referenced_by(mid)}
             self.assertEqual(got, expect, "module_id=%s 被引用集合与声明不一致" % mid)
         # 防跨类别误命中（本波真实缺陷回归）：类别限定查询不得命中其它类别的同号声明。
-        cross = {r["referrer"] for r in referenced_by("AI保险:M01")}
-        self.assertTrue(cross, "AI保险:M01 应存在真实引用方")
+        cross = {r["referrer"] for r in referenced_by("向量库与检索管线:M01")}
+        self.assertTrue(cross, "向量库与检索管线:M01 应存在真实引用方")
         self.assertNotIn("组合包-数据管线", cross)
 
 

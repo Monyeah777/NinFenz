@@ -106,6 +106,8 @@ def asset_issues(text: str) -> list:
     return issues
 
 
+@unittest.skipUnless(CHARA.is_file() and WORLD.is_file(),
+                     "依赖本地内部档案 E1_ccv3_sample_lightmix_P04_*.json（公开仓不随附）")
 class ExternalValidationAssetsTest(unittest.TestCase):
     def setUp(self):
         self.text = load_text()

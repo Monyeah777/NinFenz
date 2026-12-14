@@ -47,7 +47,9 @@ class ParallelEqualsSerialTest(unittest.TestCase):
         want = [{"check": int(v.name.replace("check", "")), "status": v.status,
                  "verdicts": [s for s, _ in v.verdicts],
                  "messages": [m for _, m in v.verdicts]} for v in serial]
-        self.assertEqual(want, checks, "并行合并结果必须与串行逐字段相同")
+        # 并行结果多带运行期观测量 `seconds`；耗时不属于判定内容，比较其余字段（含顺序）。
+        got = [{k: v for k, v in row.items() if k != "seconds"} for row in checks]
+        self.assertEqual(want, got, "并行合并结果必须与串行逐字段相同")
 
     def test_merge_is_sorted_by_check_number(self):
         """合并口径 = 按 check 号排序（与串行 `run_checks` 的顺序一致，输出才可重放）。"""

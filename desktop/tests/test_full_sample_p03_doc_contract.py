@@ -78,6 +78,8 @@ def sample_issues(text: str) -> list:
     return issues
 
 
+@unittest.skipUnless(DOC.is_file(),
+                     "依赖本地内部档案 docs/完整版样本_叙事样本流P03.md（公开仓不随附）")
 class FrozenSampleDocTest(unittest.TestCase):
     def setUp(self):
         self.text = load_text()

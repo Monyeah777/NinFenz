@@ -68,10 +68,10 @@ def assertion_issues(text: str) -> list:
         issues.append("节顺序不对")
     data = load_data()
     rows = data.get("assertions") or []
-    if len(rows) != 24:
+    if len(rows) != 79:
         issues.append(f"断言条数已变（{len(rows)}）：现状对照需复核")
-    if "24 条" not in text:
-        issues.append("未写现行条数（24 条）")
+    if "79 条" not in text:
+        issues.append("未写现行条数（79 条）")
     kinds = sorted({r.get("kind") for r in rows})
     if kinds != sorted(KINDS):
         issues.append(f"kind 集合与封闭集不一致：{kinds}")
@@ -106,7 +106,7 @@ def assertion_issues(text: str) -> list:
         if str(row.get("severity")) not in core_assertions.SEVERITIES:
             issues.append(f"断言 {row.get('id')} severity 越词表")
     if "全 fail" not in text and "全为 fail" not in text:
-        issues.append("未写 severity 现状（现行 24 条全 fail）")
+        issues.append("未写 severity 现状（现行 79 条全 fail）")
     n_cases = case_count()
     if n_cases != 21:
         issues.append(f"test_assertions 例数已变（{n_cases}）")
@@ -138,7 +138,7 @@ class AssertionsDocContractTest(unittest.TestCase):
     def test_data_and_runner_live(self):
         data = load_data()
         self.assertEqual("nf-assertions/1", data.get("schema"))
-        self.assertEqual(24, len(data["assertions"]))
+        self.assertEqual(79, len(data["assertions"]))
         self.assertEqual(4, len({r["kind"] for r in data["assertions"]}))
         self.assertEqual(tuple(core_assertions.SEVERITIES), ("fail", "warn"))
         self.assertEqual(21, case_count())
@@ -147,8 +147,8 @@ class AssertionsDocContractTest(unittest.TestCase):
         """变异自证：去复核位 / 条数回退 / 缺 kind / 缺 capability / 假称 severity / 缺命令。"""
         no_date = self.text.replace("复核（2026-11-13）", "说明")
         self.assertTrue(any("复核（2026-11-13）" in i for i in assertion_issues(no_date)))
-        old_n = self.text.replace("24 条", "10 条")
-        self.assertTrue(any("24" in i for i in assertion_issues(old_n)))
+        old_n = self.text.replace("79 条", "10 条")
+        self.assertTrue(any("79" in i for i in assertion_issues(old_n)))
         no_kind = self.text.replace("json_value", "json_ok")
         self.assertTrue(any("json_value" in i for i in assertion_issues(no_kind)))
         no_cap = self.text.replace("capability_vocabulary", "cap_vocab")

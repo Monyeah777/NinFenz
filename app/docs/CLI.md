@@ -50,7 +50,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `fulltext-search` | `documents[]`（`{id,title?,text?}`）, `query?`, `limit?` | `nf-search/1`（AND 语义；中文按二元组；title 权重 2；snippet 首命中前后各 30 字） | documents 非数组/元素非对象/缺 id → 2（NF-E-003） |
 | `agent-plan-check` | `plan`（`nf-agent-plan/1`） | `nf-agent-plan-check/1`（verdict + summary{steps,risky,irreversible,scopes} + issues；step 重复/工具空白/预算不足/scope 重复/R3 不可逆 都记为 issue） | 计划不合 schema → 3（NF-E-002） |
 | `agent-trace-check` | `plan`（`nf-agent-plan/1`）, `trace`（`nf-agent-trace/1` 或 `nf-agent-trace/2`） | `nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue；v2 只以 `tool_result` 计步骤覆盖，`step_start` 不算完成） | plan_digest 与计划摘要不一致 → 3（NF-E-002）；trace 不合 schema → 3（NF-E-002） |
-| `agent-plan-execute` | `plan`（`nf-agent-plan/1`）, `max_steps?`, `start_at_ms?` | `nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50） | 计划不合 schema → 3（NF-E-002） |
+| `agent-plan-execute` | `plan`（`nf-agent-plan/1`）, `max_steps?`, `start_at_ms?`, `grant?`（`nf-capability-grant/1`，写工具授权） | `nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50） | 计划不合 schema → 3（NF-E-002） |
 | `series-plan` | `title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`） | `nf-series/1`（jobs 全 queued；只产计划不执行） | 空/超 1000 条/values 非字符串 → 2（NF-E-003） |
 | `export-preset` | `draft`: nf-draft/1, `preset?`: longform/report/course, `out_dir` | `{schema:nf-export-preset/1, preset, files[](format/status/files/sha256), platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform；每个成功格式带逐文件 sha256） | 未知预设/空装配 → 2；草稿非法 → 3；单格式失败逐项记 failed 不中断 |
 | `quick-assemble` | `draft`: nf-draft/1, `inputs?`: {slot: str}（覆盖按块直填；未知槽位 → 2） | `{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎） | 草稿/投影/装配失败 → 1/2/3 |
@@ -66,7 +66,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `license-verify` | `code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0） | `nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`） | **恒 0**：valid=false 不是协议错误（无授权 ≠ 产物校验失败） |
 | `assemble` | `plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`, `lock?` + `available?`（带锁则先过锁） | `{markdown: str, meta: nf-assemble-result/1}`（`out_dir` 时写 `result.md` + `result.meta.json`） | 必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1)；锁不符 → NF-PCK-008 (1) |
 | `validate` | `markdown`, `spec`, `plan`, `level`: L0/L1/L2 | `nf-validate-report/1` | fail → 1；L2 不可用 → NF-VAL-005 (4) |
-| `export` | `markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**skill**（pdf=平台打印）, `out_dir`, `manifest?: bool` | `nf-export-manifest/1` | 越界 → NF-EXP-002 (3)；重名 → NF-EXP-003 (1)；pdf → NF-EXP-004 (4，平台打印) |
+| `export` | `markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**html**/**epub**/**pdf**/**skill**, `out_dir`, `manifest?: bool` | `nf-export-manifest/1` | 越界 → NF-EXP-002 (3)；重名 → NF-EXP-003 (1)；pdf → NF-EXP-004 (4，平台打印) |
 | `assemble-run` | `plan`: nf-assembly-plan/2, `mode`: dry_run/step/until/all, `until`?, `run_dir`（dry_run 可省） | `nf-run/1`（run.json：status/steps/next/gate，过 `nf-run-state` schema） | 计划非 /2 / 形状不合规 → NF-ASM-008 (1)；粒度未实现 → NF-ASM-013 (3)；非 dry_run 缺 run_dir → NF-E-003 (2) |
 | `assemble-resume` | `run_dir`, `plan`?, `confirm_gate`?, `recompute`? | `nf-run/1` | gate 未确认 → NF-ASM-009 (1)；计划变更下游过期 → NF-ASM-011 (1)；run.json 不合 schema → NF-E-002 (3) |
 | `assemble-rollback` | `run_dir`, `to`? | `nf-run/1`（回滚后状态） | 目标步不存在 → NF-E-003 (2) |
@@ -90,7 +90,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `ccos-import-result` | `task`, `result` | `{status, review:{state}, issues}` | digest 不符 → NF-CCOS-002 (1)；缺人审 → NF-CCOS-004 (warn) |
 | `project-validate` | `project` | `nf-validate-report/1` | 引用失配/状态非法 → 1 |
 | `iade-import-text` | `home`, `name`, `text`, `id?`, `created_at?` | `{document, blocks, source}` | 空正文/重复 id → NF-IADE-001/006 |
-| `iade-import-file` | `home`, `path`, `name?`, `created_at?` | 同 `iade-import-text`；支持 md/txt/json/yaml/csv/html/docx/epub/pdf（PDF 基础文本抽取，无 OCR） | 不支持格式/PDF 无文本 → NF-IADE-004 (3) |
+| `iade-import-file` | `home`, `path`, `name?`, `created_at?` | 同 `iade-import-text`；支持 md/txt/json/yaml/csv/html/docx/epub/pdf（文本抽取；无文本且配置 `NF_APP_OCR_CMD` 时交外部 OCR）与 png/jpg/jpeg（必须 `NF_APP_OCR_CMD`：可执行文件路径直 exec，或 shell 命令行，路径作为最后参数） | 不支持格式/无文本且未配 OCR → NF-IADE-004 (3) |
 | `iade-import-folder` | `home`, `dir`, `recursive?`, `created_at?` | `{imported, skipped, errors}`（默认仅顶层，递归需显式） | 目录不存在 → NF-IADE-005 (2) |
 | `iade-list` | `home` | `{sources, documents, annotations}` | 工作区损坏 → NF-IADE-002 (3) |
 | `iade-open` | `home`, `document_id` | `{document, source, blocks, annotations}` | 文档不存在 → NF-IADE-003 (3) |
@@ -102,7 +102,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `iade-delete-document` | `home`, `document_id`, `created_at?` | `{deleted, annotations}` | 文档不存在 → NF-IADE-003 (3)；同时清 blocks/标注/未引用对象 |
 | `iade-repair` | `home`, `created_at?` | `{documents, rebuilt_blocks, missing_objects, orphan_annotations}` | 只重建块缓存/报告缺失；不删除标注 |
 | `iade-stats` | `home`, `created_at?` | `{documents, blocks, annotations, candidates, accepted, rejected, assets, receipts}` | 只读统计 |
-| `iade-search` | `home`, `query`, `limit?`(≤1000), `offset?` | `{query, hits, total, limit, offset}` | 工作区损坏 → NF-IADE-002 (3) |
+| `iade-search` | `home`, `query`, `limit?`(≤1000), `offset?`, `field?`(all/title/text), `sort?`(default/title) | `{query, hits, total, limit, offset}` | 工作区损坏 → NF-IADE-002 (3) |
 | `iade-backup` | `home`, `out_path`, `created_at?` | `{archive, tree, files, bytes}`（manifest=nf-backup/1） | IO/工作区缺失 → NF-IADE-005 (2) |
 | `iade-restore` | `home`, `archive`, `confirm` | `{restored, tree, files}` | 非 confirm/摘要不符/路径非法 → NF-IADE-001/002 |
 | `iade-sync-export` | `home`, `out_path`, `created_at?` | `{path, documents, bytes, digest}`（nf-iade-sync/1） | IO/工作区 → NF-IADE-005/002 |

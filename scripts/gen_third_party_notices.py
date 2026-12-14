@@ -28,7 +28,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MAX_PYPI_RESPONSE_BYTES = 8 * 1024 * 1024
+MAX_PYPI_RESPONSE_BYTES = 64 * 1024 * 1024  # 大包（coverage 等）的 PyPI '/pypi/<pkg>/json' 可 >8MB；64MB 仍 fail-closed 防异常页
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 OUT = ROOT / "THIRD-PARTY-NOTICES.md"

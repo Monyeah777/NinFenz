@@ -20,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 ROOT = Path(__file__).resolve().parents[2]
 
+from core import quality_baseline as qb  # noqa: E402 - 承重常量在 desktop/src
+
 
 def _json(rel):
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
@@ -53,8 +55,8 @@ class TestSiteFactsBindToRepoTruth(unittest.TestCase):
             self.assertTrue(str(f["anchor"]).startswith("https://"), f.get("id"))
 
     def test_quality_fact_matches_repo_stats(self):
-        want = "verify v%s · check1-%s · PASS=%s" % (
-            self.stats["verify_version"], self.stats["verify_checks"], self.stats["baseline_pass"])
+        want = "verify v%s · %s · PASS=%s" % (
+            self.stats["verify_version"], qb.CHECK_LABEL, self.stats["baseline_pass"])
         self.assertIn(want, self._fact("quality")["claim_zh"],
                       "质量事实与 protocol/repo_stats.json 不一致（真源：%s）" % want)
 
@@ -101,10 +103,16 @@ class TestSiteFactsBindToRepoTruth(unittest.TestCase):
         self.assertIn("fail-closed", claim)
 
     def test_limits_fact_is_truthful(self):
-        """边界事实：必须仍是「无托管服务 / 无付费层 / 核心纯标准库」。"""
+        """边界事实：无托管服务 / 核心纯标准库；付费面若存在，须写明是一次性买断（非订阅）且免费层完整。"""
         limits = self.facts.get("limits") or {}
         self.assertIs(False, limits.get("hosted_service"))
-        self.assertIs(False, limits.get("paid_tier"))
+        paid = limits.get("paid_tier")
+        self.assertIsNot(True, paid, "paid_tier 不得只写真值 True：付费形态必须写明（False 或说明文本）")
+        if paid is not False:
+            claim = str(paid)
+            self.assertIn("not a subscription", claim, "付费面声明须写明不是订阅")
+            self.assertIn("one-time", claim, "付费面声明须写明一次性买断")
+            self.assertIn("free tier remains complete", claim, "付费面不得牺牲免费层完整性")
         self.assertIn("纯标准库", str(limits.get("third_party_deps")))
         self.assertTrue(str(limits.get("gates_scope") or "").strip())
 
@@ -245,11 +253,30 @@ def page_pair_diffs(zh_text, en_text):
     return diffs
 
 
-def fact_anchor_gaps(facts_doc, zh_text, en_text):
-    """facts.json 每条事实声明的落地锚必须真的在页上（中英两页都查）。"""
+def _site_anchor_exists(anchor: str, root: Path = ROOT) -> bool:
+    """站点页锚（无 `#` 片段）→ 该页必须在 site/ 树里真的存在。"""
+    path = anchor.split("ninfenz.dev", 1)[-1].strip("/")
+    rel = Path("site", path, "index.html") if path else Path("site", "index.html")
+    return (root / rel).is_file()
+
+
+def fact_anchor_gaps(facts_doc, zh_text, en_text, root: Path = ROOT):
+    """facts.json 每条事实声明的落地锚必须真的在页上。
+
+    `#片段` 锚 → 中英两个主页都要有对应 id；独立页锚（如 `https://ninfenz.dev/pro/`）→
+    对应 `site/<路径>/index.html` 必须在场（2026-12-14 补：Pro 事实的锚是独立页）。
+    """
     gaps = []
     for fact in facts_doc.get("facts") or []:
-        frag = str(fact.get("anchor") or "").rsplit("#", 1)[-1]
+        anchor = str(fact.get("anchor") or "")
+        if not anchor:
+            gaps.append("%s 缺 anchor" % fact.get("id"))
+            continue
+        if "#" not in anchor:
+            if not _site_anchor_exists(anchor, root):
+                gaps.append("%s 的锚页 %s 不在 site/ 树" % (fact.get("id"), anchor))
+            continue
+        frag = anchor.rsplit("#", 1)[-1]
         if not frag:
             gaps.append("%s 缺 anchor" % fact.get("id"))
             continue

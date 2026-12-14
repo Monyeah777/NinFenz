@@ -151,8 +151,8 @@ def verify(pub: bytes, msg: bytes, sig: bytes) -> bool:
         return False
     try:
         a = _decodepoint(pub)
-        r = _decodepoint(sig[:32])
-    except ValueError:
+        _r = _decodepoint(sig[:32])
+    except ValueError:  # 公钥/签名不可解码 ⇒ 验签失败（返回 False），不是静默通过
         return False
     s = _decodeint(sig[32:])
     if s >= L:
@@ -219,7 +219,7 @@ def save_seed(path: str, seed: bytes) -> None:
         fh.write(seed.hex() + "\n")
     try:
         os.chmod(path, 0o600)
-    except OSError:
+    except OSError:  # 非 POSIX/受限文件系统不支持 chmod ⇒ 不影响密钥生成
         pass
 
 
@@ -246,7 +246,7 @@ def self_test() -> int:
     tampered = code[:-4] + ("AAAA" if not code.endswith("AAAA") else "BBBB")
     try:
         parse_code(tampered, pub)
-    except ValueError:
+    except ValueError:  # 篡改码必须被 parse_code 拒绝；这里只断言它抛了 ValueError
         pass
     else:
         raise AssertionError("篡改码未被拒绝（请检查 verify 实现与自测向量）")
@@ -344,4 +344,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows 管道默认按 locale（GBK）编码：入口自钉 UTF-8 stdio，
+    # 否则中文/结论行进管道后，按 UTF-8 读的消费方（CI/测试）会解码失败。
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     sys.exit(main())

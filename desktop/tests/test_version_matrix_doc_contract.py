@@ -107,8 +107,8 @@ class VersionMatrixDocTest(unittest.TestCase):
         changelog = CHANGELOG.read_text(encoding="utf-8")
         self.assertIn("## [0.92] - 2026-09-14", changelog)
         stats = json.loads(STATS.read_text(encoding="utf-8"))
-        self.assertEqual(42, int(stats["baseline_checks"]))
-        self.assertEqual(76, int(stats["baseline_pass"]))
+        self.assertEqual(57, int(stats["baseline_checks"]))
+        self.assertEqual(107, int(stats["baseline_pass"]))
 
     def test_contract_catches_mutations(self):
         """变异自证：回退待定 / 行数回退 / 缺基线键 / 缺判据数 / 缺命令。"""

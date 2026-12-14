@@ -17,8 +17,8 @@ tags:
   - 技术文档
   - 自包含
   - 装配样本
-attestation: 79b7adda54863275c0437c148b93b5507802282b3e7cceda207631bf0fa9d2b2
-attested_at: 2026-12-13
+attestation: 2f0c132b7a1de881f864917456deb8e592822cabbd4c0efa80ee51ec71f40545
+attested_at: 2026-12-14
 ---
 
 > 📚 NF 云端图书馆条目 **NF-TECHDOC-Monyeah777-1** · 入库 2026-09-15 · 投稿人：Monyeah777 · 类型：装配样本（内容自包含）

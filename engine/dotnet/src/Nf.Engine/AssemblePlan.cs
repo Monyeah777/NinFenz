@@ -20,9 +20,9 @@ public static class AssemblePlan
     /// <summary>需求关键词 → 官方预设（包 id / 管线 id）。</summary>
     public static readonly (string[] Keys, string Pkg, string Pipeline)[] DomainMap =
     {
-        (new[] { "西幻", "生存", "生存流" }, "西幻生存领域包", "P03"),
-        (new[] { "校园", "情感", "恋爱", "毕业" }, "校园情感领域包", "P02"),
-        (new[] { "轻混", "组合", "混搭" }, "校园西幻轻混组合包", "P04"),
+        (new[] { "旧样本", "生存", "生存流" }, "legacy-sample-a", "P03"),
+        (new[] { "叙事", "情感", "恋爱", "毕业" }, "legacy-sample-a", "P02"),
+        (new[] { "轻混", "组合", "混搭" }, "legacy-combo", "P04"),
         (new[] { "通用核心", "核心基础" }, "通用核心基础包", "P05"),
         (new[] { "技术文档", "techdoc", "文档工厂" }, "技术文档域包", "P06"),
     };
@@ -135,7 +135,7 @@ public static class AssemblePlan
             return new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["status"] = "clarify", ["requirement"] = req,
-                ["questions"] = new List<object?> { "请描述你要的世界：题材方向（如 西幻生存/校园情感/自定义）？" },
+                ["questions"] = new List<object?> { "请描述你要的世界：题材方向（如 旧样本生存/叙事样本/自定义）？" },
             };
         }
         var plan = Plan(root, req);
@@ -152,7 +152,7 @@ public static class AssemblePlan
             ["status"] = "clarify", ["requirement"] = req,
             ["questions"] = new List<object?>
             {
-                "① 题材方向：官方预设（西幻生存/校园情感/技术文档/轻混/通用核心）还是你的自定义题材？",
+                "① 题材方向：官方预设（旧样本生存/叙事样本/技术文档/轻混/通用核心）还是你的自定义题材？",
                 "② 玩法主轴：生存/关系/成长/任务/探索……哪个是推进核心？",
                 "③ 世界尺度：单个完整版世界，还是要跨预设组合？",
             },

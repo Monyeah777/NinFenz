@@ -19,7 +19,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 | `nf-edit/1` | 编辑日志（JSONL 一行一条） | 块级编辑归属（actor/target/basis/patch/approval）；prev 串链，重放逐条校验 |
 | `nf-run/1` | `<run_dir>/run.json` | 执行器状态机快照（status/steps/next/gate/stale；无时间戳，写盘与读取两侧自检） |
 | `nf-patch/1` | `*.nfpatch.json` | 语义补丁（blockId 的 replace/insert/delete/move/set-slot） |
-| `nf-protocol-pack/1` | `protocol/nf-protocol-pack.json` | 协议包（条款/字段/规则/示例/兼容/迁移） |
+| `nf-protocol-pack/1` | `app/schema/nf-protocol-pack.schema.json`（schema） | 协议包（条款/字段/规则/示例/兼容/迁移） |
 | `nf-pipeline-graph/1` | `*.nfg.json` | 作者管线图（节点/边/权重/参数/绑定） |
 | `nf-md-spec/1` | `*.nfspec.json` | Markdown 规范（章节/槽位/约束/示例/验收/预算） |
 | `nf-assembly-plan/1` | `*.nfplan.json` | 编译产物（步骤/模块/资产/权重/槽位/输出/回退） |

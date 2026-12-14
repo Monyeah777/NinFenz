@@ -29,12 +29,21 @@ class IadeBundleExporter(private val service: IadeService) {
                         putJsonArray("annotations") {
                             for (annotation in service.annotations(doc.id)) {
                                 add(buildJsonObject {
+                                    put("id", annotation.id)
                                     put("block_id", annotation.blockId)
                                     put("kind", annotation.kind)
                                     put("text", annotation.text)
                                 })
                             }
                         }
+                    })
+                }
+            }
+            putJsonArray("tombstones") {
+                for ((kind, id) in service.tombstones()) {
+                    add(buildJsonObject {
+                        put("kind", kind)
+                        put("id", id)
                     })
                 }
             }

@@ -49,7 +49,7 @@
 - MIT：保留版权声明与许可文本（`LICENSES/MIT.txt`）。
 - Apache-2.0：保留 NOTICE（若有）与许可文本；标注修改（本仓未修改上游源码，Local Modifications: None）。
 - 本仓当前 `THIRD-PARTY-NOTICES.md` 的范围是 **Python 门禁工具链**，**不含 Rust crates**（实读：无 cargo/rust 条目）→ 发布 APK/MSIX/dmg 前必须补一份 APP 侧 NOTICE（含 Rust + Python + 端壳）。
-- 建议形态：发布物内置 `licenses/`（或应用内可访问的第三方声明页）+ 仓库内 `app/THIRD-PARTY-NOTICES.md`（**待生成**；生成后为生成物，勿手改）；生成工具建议 `cargo-about`/`cargo-license`（本机未安装 → OPEN-LEGAL-01）。
+- 建议形态：发布物内置 `licenses/`（或应用内可访问的第三方声明页）+ 仓库内 APP 侧 NOTICE（**待生成**；生成后为生成物，勿手改）；生成工具建议 `cargo-about`/`cargo-license`（本机未安装 → OPEN-LEGAL-01）。
 
 ### 2.3 口径纪律
 
@@ -105,7 +105,7 @@
 
 | id | 内容 | owner | 下一步 |
 |---|---|---|---|
-| OPEN-LEGAL-01 | APP 侧第三方 NOTICE 未生成（现 `THIRD-PARTY-NOTICES.md` 不含 Rust crates / 端壳依赖） | lead | 用 cargo-about/cargo-license（或等价脚本）生成 `app/THIRD-PARTY-NOTICES.md` 并随发布物分发 |
+| OPEN-LEGAL-01 | APP 侧第三方 NOTICE 未生成（现 `THIRD-PARTY-NOTICES.md` 不含 Rust crates / 端壳依赖） | lead | 用 cargo-about/cargo-license（或等价脚本）生成 APP 侧 NOTICE 并随发布物分发 |
 | OPEN-LEGAL-02 | 社区包导入的许可/归属展示未实现 | kotlin-ui | 端壳导入流程展示许可文本与归属；导入前校验包内 license 声明 |
 | OPEN-LEGAL-03 | 出口/制裁定性未做（需人工/律师） | lead | 按 `docs/legal/EXPORT.md` 触发条件执行；结论回填本件 §5 |
 | OPEN-LEGAL-04 | 正式隐私政策/EULA 未出具 | lead | 发布前由发布方法务审核出具，引用 `PRIVACY.md` 数据地图 |

@@ -14,7 +14,7 @@
     "result": {
       "hashes": {
         "count": 8,
-        "tree": "4cb1502595c81614d6f924fac7f6acbad1b794412bf5a270cf2d111a5789a95e"
+        "tree": "5733df140694e9244a752c7aabf542391d0e0db8c03d20076103e9057f5aaf49"
       },
       "items": [
         {
@@ -44,8 +44,8 @@
         {
           "kind": "docs",
           "path": "docs/sample.md",
-          "sha256": "bdda935f5fa201d57cadd66d596d27b5687ee45155cbe57080735203aa058160",
-          "size": 346
+          "sha256": "b66de165f6e3aaa7042e1f88fefec6585272635586ec4c7b3dc3f56e9e6c2bb2",
+          "size": 349
         },
         {
           "kind": "pipeline",
@@ -56,8 +56,8 @@
         {
           "kind": "protocol",
           "path": "protocol/nf-protocol-pack.json",
-          "sha256": "c5a51872718454769ea5d9a61a3734fffe15ae988a46e33c348545589810a86f",
-          "size": 1458
+          "sha256": "b0fa50a8334ee6c915b9a413ccfb98884253a3c1d78066dc61d368a275644926",
+          "size": 1461
         },
         {
           "kind": "md-spec",
@@ -69,7 +69,7 @@
     }
   },
   "expected_exit": 0,
-  "expected_sha256": "ac288ba263d66aa529d4d35448a318a3023658baf123070669302a009d31da07",
+  "expected_sha256": "3f7321929cc2e00bf56a9f14f2c973c791122aa0617ba325245bbe463769022c",
   "note": "expected 由 app/core release 的 nf-app-core 生成（不是手写）；expected_sha256 钉核心 stdout 原始字节",
   "op": "pack-hash",
   "request": {

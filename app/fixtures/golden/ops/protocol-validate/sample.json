@@ -21,7 +21,7 @@
         "warn": 0
       },
       "target": {
-        "digest": "c5a51872718454769ea5d9a61a3734fffe15ae988a46e33c348545589810a86f",
+        "digest": "b0fa50a8334ee6c915b9a413ccfb98884253a3c1d78066dc61d368a275644926",
         "kind": "protocol-pack",
         "ref": "demo-protocol"
       },
@@ -29,7 +29,7 @@
     }
   },
   "expected_exit": 0,
-  "expected_sha256": "80e477df9490ade49a52ded669bb3522b48fb6b700f5b25ce4fde2acfda2122a",
+  "expected_sha256": "84e05812a935a7191fea19ea5c2b1bcb8c31d5b81214ae5bacf36f844939e7ad",
   "note": "expected 由 app/core release 的 nf-app-core 生成（不是手写）；expected_sha256 钉核心 stdout 原始字节",
   "op": "protocol-validate",
   "request": {
@@ -80,7 +80,7 @@
           "body": "灯灭之前，别回头。",
           "id": "EX-01",
           "keywords": [
-            "西幻",
+            "旧样本",
             "生存"
           ],
           "title": "雨夜开篇"

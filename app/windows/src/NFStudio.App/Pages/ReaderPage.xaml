@@ -10,7 +10,8 @@
             <Button Content="Clear" Click="OnClear" />
             <Button x:Name="NightButton" Content="Night" Click="OnNight" />
             <Button x:Name="FocusButton" Content="Focus" Click="OnFocus" />
-            <Button x:Name="PrintButton" Content="Print preview" Click="OnPrintPreview" />
+            <Button x:Name="PrintButton" Content="Print…" Click="OnPrint" />
+            <Button x:Name="PrintPreviewButton" Content="Preview" Click="OnPrintPreview" />
         </StackPanel>
         <StackPanel x:Name="ChromePanel">
             <StackPanel Orientation="Horizontal" Spacing="8">

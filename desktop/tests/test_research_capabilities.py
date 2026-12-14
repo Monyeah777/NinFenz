@@ -455,7 +455,8 @@ class SelftestEntryTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         proc = subprocess.run(
             [sys.executable, str(root / "scripts" / "research_selftest.py"), "--check"],
-            cwd=root, capture_output=True, text=True)
+            cwd=root, capture_output=True, text=True, encoding="utf-8",
+            errors="replace")
         self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
 
 

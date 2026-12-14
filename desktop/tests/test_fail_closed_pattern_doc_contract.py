@@ -76,8 +76,10 @@ def pattern_issues(text: str) -> list:
                     "## 复现与引用口径"):
         if section not in text:
             issues.append(f"缺段落：{section}")
-    if "exit 0" not in text:
-        issues.append("缺「exit 0」的实测行为说明")
+    if "exit 1" not in text:
+        issues.append("缺「exit 1」的实测行为说明")
+    if "fail-closed" not in text:
+        issues.append("缺 anchor fail-closed 口径")
     if "真实性" not in text or "未验" not in text:
         issues.append("缺「真实性未验」口径")
     if "该验而验不了" not in text:
@@ -100,9 +102,10 @@ class FailClosedPatternTest(unittest.TestCase):
 
     def test_example_output_matches_live(self):
         proc = verify_run()
-        self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
-        self.assertIn("真实性", proc.stdout)
-        self.assertIn("未验", proc.stdout)
+        self.assertEqual(1, proc.returncode, proc.stdout + proc.stderr)
+        self.assertIn("fail-closed", proc.stdout)
+        self.assertIn("anchor", proc.stdout)
+        self.assertIn("未通过", proc.stdout)
 
     def test_check33_live(self):
         self.assertIn("check33()", VERIFY.read_text(encoding="utf-8"))
@@ -111,8 +114,8 @@ class FailClosedPatternTest(unittest.TestCase):
         """变异自证：删校正说明 / 删 exit 0 / 删精确含义 / 删 check33 点名。"""
         no_fix = self.text.replace("2026-11-14 实测校正", "怎么写")
         self.assertTrue(any("实测校正" in i for i in pattern_issues(no_fix)))
-        no_exit = self.text.replace("exit 0", "exit 1")
-        self.assertTrue(any("exit 0" in i for i in pattern_issues(no_exit)))
+        no_exit = self.text.replace("exit 1", "exit 0")
+        self.assertTrue(any("exit 1" in i for i in pattern_issues(no_exit)))
         no_meaning = self.text.replace("该验而验不了", "验不了")
         self.assertTrue(any("精确含义" in i for i in pattern_issues(no_meaning)))
         no_check = self.text.replace("check33", "check3")

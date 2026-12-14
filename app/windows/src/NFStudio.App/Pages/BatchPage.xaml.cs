@@ -30,8 +30,7 @@ public sealed partial class BatchPage : Page
         if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
         var picker = new Windows.Storage.Pickers.FolderPicker();
         picker.FileTypeFilter.Add("*");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var folder = await picker.PickSingleFolderAsync();
         if (folder is null) return;
         var outDir = Path.Combine(folder.Path, "nf-batch-out");

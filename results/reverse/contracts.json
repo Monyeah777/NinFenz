@@ -284,7 +284,8 @@
         "protocol/legal.json",
         "protocol/ai_governance.json",
         "protocol/accessibility.json",
-        "protocol/i18n.json",
+      "protocol/i18n.json",
+      "protocol/vendors.json",
         "protocol/raid.json",
         "protocol/product.json",
         "results/cq/scan.json"

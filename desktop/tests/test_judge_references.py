@@ -6,8 +6,12 @@
 钉住」确有其事，但覆盖窄到挡不住它要挡的回归）。
 
 口径（**只认可解析的两种形式**，不认散文里偶然出现的 `test_` 词）：`test_<名>.py` 与
-`test_<文件>.<成员>`（成员允许以 `*` 结尾表示一族，按前缀判定）。当前实盘：代码面 5 处、
-文档面 56 处，全部解析到位。
+`test_<文件>.<成员>`（成员允许以 `*` 结尾表示一族，按前缀判定）。当前实盘：代码面与
+文档面的指认全部解析到位。
+
+解析面（2026-12-14 对齐实况）：判据文件不只在 `desktop/tests/`——app 面判据在
+`app/tests/`（production_cards 与 results/app 历史记录真实指认），另有原型自带单测
+`app/prototypes/**/test_*.py`。只扫 desktop/tests 会把**在场**判据误判成「不在场」。
 """
 import re
 import sys
@@ -18,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 TESTS = ROOT / "desktop" / "tests"
+#: 判据树：desktop 判据 + app 面判据（+ 原型自带单测，见 `_test_sources`）。
+TEST_DIRS = (TESTS, ROOT / "app" / "tests")
 #: 已知的外部/历史指认 → 理由（当前为空；有例外必须逐条写明）。
 KNOWN_EXTERNAL: dict = {}
 
@@ -28,9 +34,20 @@ _MEMBER_REF = re.compile(r"\b(test_[a-z0-9_]+)\.(test_[a-z0-9_]+|Test[A-Za-z0-9_
 _PLACEHOLDER = re.compile(r"^test_(x|y|z|a|b|c|foo|bar|baz)$")
 
 
+def _test_sources():
+    for d in TEST_DIRS:
+        if d.is_dir():
+            yield from sorted(d.glob("test_*.py"))
+    proto = ROOT / "app" / "prototypes"
+    if proto.is_dir():
+        yield from sorted(proto.rglob("test_*.py"))
+
+
 def _test_texts() -> dict:
-    return {p.stem: p.read_text(encoding="utf-8", errors="replace")
-            for p in TESTS.glob("*.py")}
+    texts: dict = {}
+    for p in _test_sources():
+        texts[p.stem] = texts.get(p.stem, "") + p.read_text(encoding="utf-8", errors="replace")
+    return texts
 
 
 def resolve(rel: str, member: str, texts: dict) -> str:

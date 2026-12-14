@@ -8,7 +8,7 @@
 | 端 | 构建/测试 | 发布状态 |
 |---|---|---|
 | Android | JVM 2037 tests / 0 failed；connected 3/3；QUICK→导出冒烟 | `0.4.0-preview.2` APK/AAB **未签名** |
-| Windows | Compose reference 60 tests；原生 WinUI 骨架未构建验证 | MSI `0.4.0` **未签名**；原生 MSIX 未产 |
+| Windows | Compose reference 60 tests；原生 WinUI：VS MSBuild 构建 + 框架依赖目录启动 + 托管冒烟全通过（2026-12-13） | Compose MSI `0.4.0` **未签名**；原生绿色目录**未签名**、未在干净目标机验证 |
 | macOS | Compose reference 60 tests；原生 SwiftUI 骨架未构建验证 | 原生 macOS 未产；旧 Compose 参考包 `1.0.0` **未签名/未公证** |
 | CLI | core/pytest 1589 passed | 开发者面 |
 
@@ -21,7 +21,7 @@
 | 快速装配 quick-assemble | yes | yes | partial | yes |
 | 手工 Graph/DSL 作者 | yes | partial（v1 图/DSL） | partial | yes |
 | 导出 md/docx/zip/json | yes | yes | partial | yes |
-| 导出 pdf/epub/html/skill | yes（端上） | no（PDF 走打印） | no | partial |
+| 导出 pdf/epub/html/skill | yes（端上） | no（核心不产 PDF、打印未实现；epub/html 只在 build-run 路径） | no | partial |
 | 项目新建/状态/评审写回 | yes | yes（nf-project/1） | partial | yes |
 | Pack 安装/校验/列表 | yes | yes | partial | yes |
 | 批量/系列 | partial（批量） | yes（批量 + series-plan） | partial | no |
@@ -40,10 +40,10 @@
 
 - Android 同步 UI 未接；三端往返未真机验证。
 - macOS 只有 CI 构建，未真机运行/签名/公证。
-- Windows/Android 均未签名；Android 未跑完整 34 Detail 真机 UI。
+- Windows/Android 均未签名；Android 未跑完整 34 Detail 真机 UI；Windows 原生未做干净目标机（仅装 Windows App Runtime 1.7）验证。
 - 逐模块 `platforms` 仍为 `unknown`；本表不替代逐格验收。
 
 ## 5. 2026-12-09 原生骨架
 
-- 原生 Win/mac 工程骨架与版本/矩阵已落地；本机仅 CoreClient 构建通过，WinUI 空壳缺 VS/MSIX 目标，Swift 未执行。
+- 2026-12-09 原生骨架落地；2026-12-12/13 Windows 原生补到「可构建 + 可启动 + IADE 两页与工作台可点验 + 绿色目录发布」；macOS 仍未在本机执行。
 - 证据：`results/app/NATIVE_SCAFFOLD-2026-12-09.md`。

@@ -50,24 +50,24 @@ def run_issues(text: str) -> list:
     if "复核" not in text:
         issues.append("缺「复核」说明")
     s = stats()
-    if s["pipelines"] != 114:
+    if s["pipelines"] != 110:
         issues.append(f"管线数已变（{s['pipelines']}）")
-    if s["modules"] != 282:
+    if s["modules"] != 229:
         issues.append(f"执行模块数已变（{s['modules']}）")
     if s["core_base"] != 13:
         issues.append(f"官方核心基座数已变（{s['core_base']}）")
     if s["hard"] != 0:
         issues.append(f"出现 hard 缺陷（{s['hard']}）")
-    if s["notes"] != 1142:
+    if s["notes"] != 1100:
         issues.append(f"advisory 数已变（{s['notes']}）")
     buckets = s["advisory_buckets"]
-    if buckets.get("同层依赖序") != 2 or buckets.get("跨包/外部事件") != 1134:
+    if buckets.get("跨包/外部事件") != 1100:
         issues.append(f"advisory 分解已变：{buckets}")
-    for label in ("**114**", "**282**", "**13**", "**0**", "**1142**"):
+    for label in ("**110**", "**229**", "**13**", "**0**", "**1100**"):
         if label not in text:
             issues.append(f"现状缺要素：{label}")
-    if "同层序 2" not in text or "跨包事件 1134" not in text:
-        issues.append("缺 advisory 三类分解")
+    if "跨包事件 1100" not in text:
+        issues.append("缺 advisory 分解")
     for sub in ("new", "dryrun"):
         if sub not in text:
             issues.append(f"缺 CLI 子命令：{sub}")
@@ -102,20 +102,20 @@ class PipelineRunDocTest(unittest.TestCase):
 
     def test_sweep_live(self):
         s = stats()
-        self.assertEqual(114, s["pipelines"])
-        self.assertEqual(282, s["modules"])
+        self.assertEqual(110, s["pipelines"])
+        self.assertEqual(229, s["modules"])
         self.assertEqual(13, s["core_base"])
         self.assertEqual(0, s["hard"])
-        self.assertEqual(1142, s["notes"])
+        self.assertEqual(1100, s["notes"])
 
     def test_contract_catches_mutations(self):
         """变异自证：管线数回退 / 模块数回退 / advisory 回退 / 缺子命令 / 缺命令。"""
-        old = self.text.replace("**114**", "**100**")
-        self.assertTrue(any("114" in i for i in run_issues(old)))
-        old_m = self.text.replace("**282**", "**260**")
-        self.assertTrue(any("282" in i for i in run_issues(old_m)))
-        old_a = self.text.replace("**1142**", "**1100**")
-        self.assertTrue(any("1142" in i for i in run_issues(old_a)))
+        old = self.text.replace("**110**", "**100**")
+        self.assertTrue(any("110" in i for i in run_issues(old)))
+        old_m = self.text.replace("**229**", "**260**")
+        self.assertTrue(any("229" in i for i in run_issues(old_m)))
+        old_a = self.text.replace("**1100**", "**1000**")
+        self.assertTrue(any("1100" in i for i in run_issues(old_a)))
         no_sub = self.text.replace("**2**：", "**1**：")
         self.assertTrue(any("两个子命令" in i for i in run_issues(no_sub)))
         no_cmd = self.text.replace("python scripts/nf.py pipeline new <id>", "派生管线")

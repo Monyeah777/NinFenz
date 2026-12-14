@@ -12,9 +12,10 @@ ROOT = str(Path(__file__).resolve().parents[2])
 
 class TestPipelineDryRun(unittest.TestCase):
     def test_graph_shape(self):
-        g = pr.graph("community/legacy-combo/pipelines/P04_轻混装配流管线.md", ROOT)
+        g = pr.graph("community/长文本与小说创作域包/pipelines/"
+                     "P82_长文本与小说创作装配流管线.md", ROOT)
         self.assertEqual(g["schema"], "nf-graphspec/1")
-        self.assertEqual(g["pipeline"]["id"], "P04")
+        self.assertEqual(g["pipeline"]["id"], "P82")
         self.assertGreaterEqual(len(g["steps"]), 9)
         self.assertGreaterEqual(g["stats"]["core_base"], 10)
         self.assertIn("issues", g)
@@ -30,11 +31,13 @@ class TestPipelineDryRun(unittest.TestCase):
             pr.graph("no/such/pipeline.md", ROOT)
 
     def test_layer_override(self):
-        p = "community/legacy-combo/pipelines/P04_轻混装配流管线.md"
-        g = pr.graph(p, ROOT, overrides={"P40": ["M91"]})
+        p = ("community/长文本与小说创作域包/pipelines/"
+             "P82_长文本与小说创作装配流管线.md")
+        g = pr.graph(p, ROOT, overrides={"P40": ["M02"]})
         ids = [m["id"] for s in g["steps"] for m in s["modules"]]
-        self.assertIn("M91", ids)
-        self.assertLessEqual(len([i for i in ids if i == "M92"]), 1)
+        self.assertIn("长文本与小说创作:M02", ids)
+        self.assertNotIn("长文本与小说创作:M01", ids,
+                         "override 应替换该层 default（M01）")
 
 
 if __name__ == "__main__":

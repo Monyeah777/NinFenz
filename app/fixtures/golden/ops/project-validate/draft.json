@@ -21,7 +21,7 @@
         "warn": 0
       },
       "target": {
-        "digest": "133a59bbabdb14a9e58f6e972d0e569ad77741a04368c035780c972eae97eb39",
+        "digest": "8d36f073a11784481376699cfd454e5c2c4c345d4d8fa245489ae3b394fda87c",
         "kind": "project",
         "ref": "golden-project"
       },
@@ -29,7 +29,7 @@
     }
   },
   "expected_exit": 0,
-  "expected_sha256": "360b0be9df5ce03dfb886181f60423ae0511b6b7831f2a51262534bee2414f9f",
+  "expected_sha256": "7daf482478cae13aa8308aadd0913d2d6ea097775f840c3a73c86e3d531860c9",
   "note": "expected 由 app/core release 的 nf-app-core 生成（不是手写）；expected_sha256 钉核心 stdout 原始字节",
   "op": "project-validate",
   "request": {
@@ -39,7 +39,7 @@
       "refs": {
         "base_pack": {
           "id": "demo-pack",
-          "tree": "4cb1502595c81614d6f924fac7f6acbad1b794412bf5a270cf2d111a5789a95e",
+          "tree": "5733df140694e9244a752c7aabf542391d0e0db8c03d20076103e9057f5aaf49",
           "version": "1.0.0"
         },
         "graph": {

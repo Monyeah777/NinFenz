@@ -16,7 +16,7 @@
 
 1. 功能真源 = `app/fixtures/v4/extensions.json`；生成物 = `app/fixtures/app/features.json`，由 `app/scripts/app_features.py` 生成。
 2. `features.json` 锁 38 模块 × MVP/V1/V2；每格保留 status/text/accept/probes/tests/missing/author；新增 `platforms/routes/ops/mapping_status` 供三端矩阵填实。
-3. `docs/APP_FEATURES.md`、`docs/PARITY.md` 与验收表从注册表生成；手改生成物视为漂移。
+3. `app/docs/APP_FEATURES.md`、`app/docs/PARITY.md` 与验收表从注册表生成；手改生成物视为漂移。
 4. `app/tests/test_app_features.py` 校验：38/114、真源一致、done 有探针、code 有测试、author 有理由、bounded 有缺口、无 todo/failed。
 5. `FEATURE_CAPABILITY_MAP.md` 降级为“0.2.0 UI 可达面 + 硬技术覆盖基线”，不再作为功能进度真源；`V2_COMPLIANCE` 的 114 表改为指向 v4。
 

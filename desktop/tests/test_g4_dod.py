@@ -22,7 +22,6 @@ from core import ai_evidence as ae  # noqa: E402
 from core import aibom_export as ax  # noqa: E402
 from core import aigc_labeling as al  # noqa: E402
 from core import policy_engine as pe  # noqa: E402
-from core import quality_baseline as qb  # noqa: E402
 
 REG = ROOT / "results" / "g4_dod.json"
 DOC = ROOT / "results" / "G4_DOD.md"

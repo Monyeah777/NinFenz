@@ -21,7 +21,7 @@ LEGACY_UNCOVERED = frozenset({
     "--context-dir", "--decision", "--experiment",
     "--job-id", "--journal",
     "--label-object", "--prev", "--responses", "--save-path", "--script-file",
-    "--session-path", "--sidecar", "--state-path", "--template",
+    "--session-path", "--state-path", "--template",
 })
 
 

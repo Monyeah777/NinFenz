@@ -150,7 +150,7 @@ internal static partial class Program
         if (impact.GetValueOrDefault("error") is string error)
         {
             Console.WriteLine($"  [拒绝] {error}（修复指引：目标须是 registry 在册的 module / protocol id"
-                              + "（如 M00 / 通用:M10 / 校园情感领域包）；`nf market --list` 与 `nf module ls` 可枚举）");
+                              + "（如 M00 / 通用:M10 / legacy-sample-a）；`nf market --list` 与 `nf module ls` 可枚举）");
             return 1;
         }
 

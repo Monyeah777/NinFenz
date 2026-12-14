@@ -44,8 +44,8 @@ DIRECTIVE_MD = """# M44：社团竞争系统
 - NPC_TEMPLATES
 """
 
-NF_MD = """# 模块 样本类（已退役） · 三冲动驱动
-> 类别：情感｜来源：叙事｜挂载点：P40 行为决策（active）｜依赖：M00、M40｜发布：npc_action
+NF_MD = """# 模块 关联类:M22 · 三冲动驱动
+> 类别：关联类｜来源：叙事｜挂载点：P40 行为决策（active）｜依赖：M00、M40｜发布：npc_action
 ## 1. 职责
 三冲动（性冲动/恶作剧/逃离）驱动角色行为决策。
 ## 2. 核心逻辑
@@ -75,8 +75,8 @@ Pipeline:
       name: 行为决策
       description: 角色行为决策
       optional: false
-      default_modules: [样本类（已退役）, M40]
-      allowed_modules: [样本类（已退役）, M40, M41]
+      default_modules: [关联类:M22, M40]
+      allowed_modules: [关联类:M22, M40, M41]
     - id: P80
       name: 输出呈现
       description: 渲染输出
@@ -98,16 +98,17 @@ def make_pipeline() -> Pipeline:
             {"id": "P00", "name": "数据基座", "optional": False,
              "default_modules": ["M00"], "allowed_modules": ["M00", "M20"]},
             {"id": "P40", "name": "行为决策", "optional": False,
-             "default_modules": ["样本类（已退役）", "M40"], "allowed_modules": ["样本类（已退役）", "M40"]},
+             "default_modules": ["关联类:M22", "M40"], "allowed_modules": ["关联类:M22", "M40"]},
             {"id": "P80", "name": "输出呈现", "optional": False,
              "default_modules": ["M80"], "allowed_modules": ["M80"]},
         ],
     })
 
 
-def make_mod(fid: str = "样本类（已退役）", layer: str = "P40",
+def make_mod(fid: str = "关联类:M22:M22", layer: str = "P40",
              enabled: bool = True, assets=None) -> Module:
-    cat, num = fid.split(":", 1)
+    cat, _, num = fid.partition(":")
+    num = num or "M22"
     return Module(id=num, name="测试模块", category=cat, layer=layer,
                   inputs=[], outputs=["x:int"], logic="pass",
                   assets=assets or [], enabled=enabled)
@@ -159,7 +160,7 @@ class TestValidator(unittest.TestCase):
     def test_ok_module(self):
         m = Module(id="M44", name="x", layer="P30", outputs=["y"],
                    logic="code")
-        errs = validate_module(m, installed_ids=["情感:M40", "样本类（已退役）"])
+        errs = validate_module(m, installed_ids=["关联类:M40", "关联类:M22"])
         self.assertEqual(errs, [])
 
     def test_missing_fields(self):
@@ -182,7 +183,7 @@ class TestValidator(unittest.TestCase):
 
     def test_allowed_set_check(self):
         p = make_pipeline()
-        # M44 不在 P30/P40 允许集（P40 allowed 只有 样本类（已退役）/M40）
+        # M44 不在 P30/P40 允许集（P40 allowed 只有 关联类:M22/M40）
         m = Module(id="M44", name="x", category="关联类", layer="P40",
                    outputs=["y"], logic="c")
         errs = validate_module(m, pipeline=p)
@@ -195,7 +196,7 @@ class TestValidator(unittest.TestCase):
     def test_check_assembly_empty_and_core(self):
         p = make_pipeline()
         self.assertTrue(check_assembly([], p))
-        issues = check_assembly([make_mod("样本类（已退役）")], p)
+        issues = check_assembly([make_mod("关联类:M22")], p)
         self.assertTrue(any("M00" in i for i in issues))
         self.assertTrue(any("M80" in i for i in issues))
 
@@ -209,7 +210,7 @@ class TestPipelineLoader(unittest.TestCase):
         self.assertEqual(p.layer_ids, ["P00", "P40", "P80"])
         p40 = p.layer("P40")
         self.assertEqual(p40.name, "行为决策")
-        self.assertIn("样本类（已退役）", p40.default_modules)
+        self.assertIn("关联类:M22", p40.default_modules)
         self.assertEqual(p.structure_type, "linear")
 
     def test_parse_invalid_returns_none(self):
@@ -231,27 +232,27 @@ class TestGenerator(unittest.TestCase):
     def test_order_modules_pipeline_order(self):
         p = make_pipeline()
         m80 = make_mod("通用类:M80", "P80")
-        m22 = make_mod("样本类（已退役）", "P40")
+        m22 = make_mod("关联类:M22", "P40")
         m00 = make_mod("通用类:M00", "P00")
         ordered, warns = order_modules([m80, m22, m00], p)
         self.assertEqual([m.layer for m in ordered], ["P00", "P40", "P80"])
 
     def test_order_missing_default_layer_warns(self):
         p = make_pipeline()
-        ordered, warns = order_modules([make_mod("样本类（已退役）", "P40")], p)
+        ordered, warns = order_modules([make_mod("关联类:M22", "P40")], p)
         self.assertTrue(any("P00" in w and "M00" in w for w in warns))
         self.assertTrue(any("P80" in w and "M80" in w for w in warns))
 
     def test_order_optional_layer_no_warn(self):
         p = make_pipeline()
         p.layers.append(PipelineLayer(id="P90", name="可选层", optional=True))
-        _, warns = order_modules([make_mod("样本类（已退役）", "P40")], p)
+        _, warns = order_modules([make_mod("关联类:M22", "P40")], p)
         self.assertFalse(any("P90" in w for w in warns))
 
     def test_disabled_module_skipped(self):
         p = make_pipeline()
         ordered, warns = order_modules(
-            [make_mod("样本类（已退役）", "P40", enabled=False)], p)
+            [make_mod("关联类:M22", "P40", enabled=False)], p)
         self.assertEqual(ordered, [])
         self.assertTrue(any("停用" in w for w in warns))
 
@@ -265,7 +266,7 @@ class TestGenerator(unittest.TestCase):
     def test_generate_document_structure(self):
         p = make_pipeline()
         m00 = make_mod("通用类:M00", "P00")
-        m22 = make_mod("样本类（已退役）", "P40", assets=["GANG", "MISSING_KEY"])
+        m22 = make_mod("关联类:M22", "P40", assets=["GANG", "MISSING_KEY"])
         ap = AssetPack(name="样本包", entries={
             "GANG": "青龙帮、白虎帮、朱雀帮"})
         md, warns = generate_document(p, [m22, m00], ap, "测试文档")
@@ -273,7 +274,7 @@ class TestGenerator(unittest.TestCase):
         self.assertIn("## 目录", md)
         self.assertIn("## 层 P00", md)
         self.assertIn("## 层 P40", md)
-        self.assertIn("样本类（已退役）", md)
+        self.assertIn("关联类:M22", md)
         # 标题提升（模块自带 # → ###）
         self.assertNotIn("\n# 模块", md)
         # 资产附录：内联 + 缺失提示
@@ -284,12 +285,12 @@ class TestGenerator(unittest.TestCase):
 
     def test_generate_no_asset_no_appendix(self):
         p = make_pipeline()
-        md, _ = generate_document(p, [make_mod("样本类（已退役）", "P40")], None)
+        md, _ = generate_document(p, [make_mod("关联类:M22", "P40")], None)
         self.assertNotIn("资产引用附录", md)
 
     def test_generate_heading_lift(self):
         p = make_pipeline()
-        m = make_mod("样本类（已退役）", "P40")
+        m = make_mod("关联类:M22", "P40")
         m.source_md = "# 我的大标题\n## 我的小标题\n正文"
         md, _ = generate_document(p, [m], None, "t")
         self.assertIn("### 我的大标题", md)
@@ -302,7 +303,7 @@ class TestGenerator(unittest.TestCase):
         self.assertTrue(fn.endswith(".md"))
 
     def test_collect_asset_keys_dedup(self):
-        a = make_mod("样本类（已退役）", "P40", assets=["GANG", "GANG", "NPC"])
+        a = make_mod("关联类:M22", "P40", assets=["GANG", "GANG", "NPC"])
         b = make_mod("通用类:M80", "P80", assets=["NPC"])
         self.assertEqual(collect_asset_keys([a, b]), ["GANG", "NPC"])
 
@@ -331,38 +332,38 @@ class TestStorage(unittest.TestCase):
 
     def test_module_crud(self):
         self.assertEqual(self.store.stats()["modules"], 0)
-        m = make_mod("样本类（已退役）", "P40")
-        m.source_md = "# 模块 样本类（已退役） · 三冲动驱动\n正文"
+        m = make_mod("关联类:M22", "P40")
+        m.source_md = "# 模块 关联类:M22 · 三冲动驱动\n正文"
         self.store.save_module(m)
         self.assertEqual(self.store.stats()["modules"], 1)
-        got = self.store.get_module("样本类（已退役）")
+        got = self.store.get_module("关联类:M22")
         self.assertIsNotNone(got)
         self.assertEqual(got.name, "测试模块")
         self.assertIn("正文", got.source_md)
         # 更新
-        m2 = make_mod("样本类（已退役）", "P40")
+        m2 = make_mod("关联类:M22", "P40")
         m2.name = "改名"
         m2.source_md = "新正文"
         self.store.save_module(m2)
-        self.assertEqual(self.store.get_module("样本类（已退役）").name, "改名")
+        self.assertEqual(self.store.get_module("关联类:M22").name, "改名")
         # 删除
-        self.assertTrue(self.store.remove_module("样本类（已退役）"))
-        self.assertIsNone(self.store.get_module("样本类（已退役）"))
+        self.assertTrue(self.store.remove_module("关联类:M22"))
+        self.assertIsNone(self.store.get_module("关联类:M22"))
 
     def test_duplicate_id_different_category(self):
-        a = make_mod("样本类（已退役）", "P40")
+        a = make_mod("关联类:M22", "P40")
         b = make_mod("事件:M22", "P30")
         self.store.save_module(a)
         self.store.save_module(b)
         self.assertEqual(len(self.store.list_modules()), 2)
-        self.assertIsNotNone(self.store.get_module("样本类（已退役）"))
+        self.assertIsNotNone(self.store.get_module("关联类:M22"))
         self.assertIsNotNone(self.store.get_module("事件:M22"))
 
     def test_toggle_module(self):
-        self.store.save_module(make_mod("样本类（已退役）", "P40"))
-        m = self.store.toggle_module("样本类（已退役）")
+        self.store.save_module(make_mod("关联类:M22", "P40"))
+        m = self.store.toggle_module("关联类:M22")
         self.assertFalse(m.enabled)
-        self.assertFalse(self.store.get_module("样本类（已退役）").enabled)
+        self.assertFalse(self.store.get_module("关联类:M22").enabled)
 
     def test_asset_pack_crud(self):
         ap = AssetPack(name="样本包", entries={"GANG": "帮派"})
@@ -375,7 +376,7 @@ class TestStorage(unittest.TestCase):
     def test_preset_and_config(self):
         self.store.set_config("pipeline", "P03")
         self.assertEqual(self.store.get_config("pipeline"), "P03")
-        p = Preset(name="我的预设", pipeline="P01", modules=["样本类（已退役）"])
+        p = Preset(name="我的预设", pipeline="P01", modules=["关联类:M22"])
         self.store.save_preset(p)
         self.assertEqual(len(self.store.list_presets()), 1)
         self.assertTrue(self.store.remove_preset("我的预设"))
@@ -391,16 +392,16 @@ class TestPresetManager(unittest.TestCase):
     def setUp(self):
         self._td = tempfile.TemporaryDirectory()
         self.store = Store(Path(self._td.name) / "h")
-        for fid in ("样本类（已退役）", "通用类:M80"):
+        for fid in ("关联类:M22", "通用类:M80"):
             self.store.save_module(make_mod(fid))
 
     def tearDown(self):
         self._td.cleanup()
 
     def test_snapshot_and_apply(self):
-        mods = [make_mod("样本类（已退役）", "P40"), make_mod("通用类:M80", "P80")]
+        mods = [make_mod("关联类:M22", "P40"), make_mod("通用类:M80", "P80")]
         p = snapshot_preset("预设A", "P01", mods, "样本包")
-        self.assertEqual(p.modules, ["样本类（已退役）", "通用类:M80"])
+        self.assertEqual(p.modules, ["关联类:M22", "通用类:M80"])
         out = apply_preset(self.store, p)
         self.assertEqual(out["pipeline"], "P01")
         self.assertEqual(len(out["modules"]), 2)
@@ -408,19 +409,19 @@ class TestPresetManager(unittest.TestCase):
 
     def test_apply_missing_module_warns(self):
         p = Preset(name="x", pipeline="P01",
-                   modules=["样本类（已退役）", "不存在:X99"])
+                   modules=["关联类:M22", "不存在:X99"])
         out = apply_preset(self.store, p)
         self.assertEqual(len(out["modules"]), 1)
         self.assertTrue(any("X99" in w for w in out["warnings"]))
 
     def test_export_import_roundtrip(self):
         p = snapshot_preset("导出测试", "P02",
-                            [make_mod("样本类（已退役）", "P40")], "样本包")
+                            [make_mod("关联类:M22", "P40")], "样本包")
         text = export_preset_json(p)
         p2 = import_preset_json(text)
         self.assertEqual(p2.name, "导出测试")
         self.assertEqual(p2.pipeline, "P02")
-        self.assertEqual(p2.modules, ["样本类（已退役）"])
+        self.assertEqual(p2.modules, ["关联类:M22"])
 
     def test_import_invalid(self):
         self.assertIsNone(import_preset_json("not json"))

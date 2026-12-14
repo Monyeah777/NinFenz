@@ -24,28 +24,39 @@ def modules_of(text: str) -> set:
     return set(MOD_DECL.findall(text))
 
 
+def _mod_name(key: str) -> str:
+    """路径键 → 模块名：`cli/mod.rs` 这类目录模块取父目录名，其余取 basename。"""
+    p = Path(key)
+    return p.parent.name if p.stem == "mod" and p.parent.name else p.stem
+
+
 def references_to(name: str, texts: dict, exclude: str) -> int:
     """→ 除 exclude 外其他文件对 name 的引用次数（name:: 与 ::name 两种形态都算）。"""
     pat = re.compile(r"(?:\b" + re.escape(name) + r"\s*::)|(?:::\s*" + re.escape(name) + r"\b)")
-    return sum(len(pat.findall(t)) for stem, t in texts.items() if stem != exclude)
+    return sum(len(pat.findall(t)) for key, t in texts.items() if _mod_name(key) != exclude)
 
 
 def wiring(files: dict) -> dict:
-    """纯函数：{stem: 源码} → {undeclared, orphans, declared}（便于变异自证）。"""
+    """纯函数：{相对路径/ stem: 源码} → {undeclared, orphans, declared}（便于变异自证）。"""
     declared = set()
     for t in files.values():
         declared |= modules_of(t)
-    undeclared = sorted(s for s in files if s not in declared and s not in ("main", "lib"))
-    # 注意：只排除**模块自身所在文件**，不排除「声明它的文件」——后者通常正是调用方（main.rs），
-    # 早期写成排除声明方，导致 main.rs 里的调用被吃掉、所有面模块被误判为墓碑（变异自证当场抓到）。
+    stems = {_mod_name(k) for k in files}
+    undeclared = sorted(s for s in stems if s not in declared and s not in ("main", "lib", "mod"))
+    # 注：按 basename 对账——Rust 子包（foo/part1.rs）的 `mod part1;` 声明在父模块文件里。
+    # `#[cfg(test)]` 挂载的夹具生成器（*_gen / tests_extra）：只在测试构建编译，
+    # 生产面本就不引用，不属于「墓碑」（声明处见 contract 模块的 cfg(test) 子模块）。
+    def _test_only(name: str) -> bool:
+        return name.endswith("_gen") or name == "tests_extra"
     orphans = sorted(n for n in declared
-                     if n not in files or references_to(n, files, n) == 0)
+                     if not _test_only(n)
+                     and (n not in stems or references_to(n, files, n) == 0))
     return {"undeclared": undeclared, "orphans": orphans, "declared": len(declared)}
 
 
 def real_files() -> dict:
-    return {p.stem: p.read_text(encoding="utf-8",
- errors="replace") for p in sorted(SRC.glob("*.rs"))}
+    return {p.relative_to(SRC).with_suffix("").as_posix(): p.read_text(encoding="utf-8",
+ errors="replace") for p in sorted(SRC.rglob("*.rs"))}
 
 
 class RustModuleWiringTest(unittest.TestCase):

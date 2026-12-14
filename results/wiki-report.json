@@ -12,7 +12,7 @@
       "size": 18008
     },
     "wiki/INDEX.json": {
-      "digest": "d92fcbb9dc2a72db7062713b30e3f340603ae638c769bb0317f16c51a9332ba3",
+      "digest": "d1e45b13c272fa259cc711acbfe1d49a1c9eb0447f9451ea7fd9395369d77aa4",
       "size": 40851
     },
     "wiki/llms.txt": {
@@ -24,7 +24,7 @@
       "size": 765
     },
     "wiki/pages.json": {
-      "digest": "c22017a5e92d4d01ad793cfbc66bf91fda83e5258f7fe35862c841b4b6d75ea7",
+      "digest": "98d821eea0806a6635dad7f20511199f14687a2647a0c3067b3520c0630cbd07",
       "size": 133684
     }
   },

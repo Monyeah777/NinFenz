@@ -90,7 +90,7 @@ compose.desktop {
             packageVersion = if (osName.contains("mac")) "1.0.0" else productVersion
             description = "NF Studio - local authoring control plane"
             vendor = "NinFenz"
-            modules("java.desktop", "java.logging", "java.naming", "jdk.unsupported")
+            modules("java.desktop", "java.logging", "java.naming", "java.sql", "jdk.httpserver", "jdk.crypto.ec", "jdk.zipfs", "jdk.compiler", "java.compiler", "jdk.unsupported")
             // 文件关联（Windows 安装包注册 .nfg 双击打开；OS 级验证见 README OPEN）
             fileAssociation(
                 extension = "nfg",

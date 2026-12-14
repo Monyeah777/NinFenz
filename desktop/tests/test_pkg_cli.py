@@ -35,7 +35,7 @@ class PkgCliTest(unittest.TestCase):
         self.assertIn("P01", {r["id"] for r in doc["rows"]})
 
     def test_find_community_pipeline(self):
-        code, out = _run("find", "P04", "--json")
+        code, out = _run("find", "P06", "--json")
         self.assertEqual(0, code, out[:200])
         doc = json.loads(out)
         self.assertEqual("pkg-find", doc["kind"])

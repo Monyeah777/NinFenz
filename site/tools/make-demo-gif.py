@@ -145,7 +145,7 @@ def main():
         ("", FG),
         ("✔ 只读体检通过", OK),
         ("E2E DESKTOP HEADLESS PASSED", OK),
-        ("verify v2.30 · check1-42 · PASS=76", FG),
+        ("verify v2.35 · check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107", FG),
         ("", FG),
         ("菜单与动作都是 nf CLI 真命令的受控调用方", DIM),
     ], font_path=font_path)

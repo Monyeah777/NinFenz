@@ -22,7 +22,7 @@ SINKS = re.compile(r"\.write_text\(|\.write_bytes\(|open\([^)]*['\"]w|json\.dump
 SKIP_STEMS = {"atomic_write", "disk_cache"}
 #: 已复核：有写 sink 但**只写用户态/临时路径**，不算在仓产物
 REVIEWED_NO_ATOMIC = {
-    "attest": "只写临时工作目录里的 ssh 签名载荷（非仓产物）",
+    "crosscheck": "只写 tempfile 工作目录里的截断/坏件样本（出作用域即销毁，非仓产物）",
     "storage": "只写 NF_HOME 用户库（Store 自有语义；本波未纳入）",
     "watch": "只写 NF_HOME 监听状态",
     "http_api": "只写进程私有临时目录（请求体/对象落盘后即销毁，非仓产物）",
@@ -32,6 +32,8 @@ REVIEWED_NO_ATOMIC = {
 REVIEWED_NO_ATOMIC_SCRIPTS = {
     "scripts/nf_client.py": "只写 NF_FASTPATH_MARKER 指定的用户态标记（热路径刻意零 core 依赖）",
     "scripts/ccos_chain.py": "只写进程私有临时目录里的演示证据包（出作用域即销毁，非仓产物）",
+    "scripts/device_acceptance.py": "只写 TEMP 下的验收草稿（设备侧真源在 /sdcard；非仓产物）",
+    "scripts/issue_license.py": "只写本机私钥（0600，拒覆盖）与 --out 指定的用户态授权码 CSV（非仓产物）",
 }
 
 

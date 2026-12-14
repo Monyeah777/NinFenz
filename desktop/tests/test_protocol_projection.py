@@ -1,7 +1,10 @@
 """协议投影生成器测试（v2.1.0 B3-A：protocol.yaml → registry protocols[] 条目）。
 
-锚点：project_all 产物 == registry.json protocols[] 现有 4 条目（逐字段）；
+锚点：project_all 产物 == registry.json protocols[] 全量条目（逐字段）；
 生成器与 check14 ⑦ 元素级断言同构——产物天然过门禁（集成自证见 test 尾部）。
+
+2026-12-14：去小说化后 legacy-combo / legacy-sample-a 已不在册；锚点改为现行在册的
+「组合包-检索栈」/「向量库与检索管线域包」，判据结构不变。
 """
 import json
 import os
@@ -50,9 +53,9 @@ class ProjectionAnchorTest(unittest.TestCase):
                 self.assertEqual(gen["mount_layers"], reg["mount_layers"])
 
     def test_lightmix_references_projected(self):
-        """轻混组合包 references 入产物（含 asset_readonly/source_schema_version）。"""
-        gen = self.entries["legacy-combo"]
-        reg = self.prots["legacy-combo"]
+        """组合包 references 入产物（含 asset_readonly/source_schema_version）。"""
+        gen = self.entries["组合包-检索栈"]
+        reg = self.prots["组合包-检索栈"]
         # 条数从声明件推导（原硬编码 2：2026-09-23 补 references 后即误报；
         # 组合引擎要求「事件闭包可证」→ 引用条数会随真实依赖增长，判据只认双源一致）
         self.assertGreaterEqual(len(gen["references"]), 2)
@@ -75,10 +78,10 @@ class ProjectionLayerTest(unittest.TestCase):
 
     def test_generated_layer_shape_matches_registry(self):
         """层内含 name（protocol 无 name 时取长键第二段），default/available 透传。"""
-        pkg_dir = os.path.join(COMMUNITY, "legacy-sample-a")
+        pkg_dir = os.path.join(COMMUNITY, "向量库与检索管线域包")
         entry = project_entry(pkg_dir)
-        reg = self.prots["legacy-sample-a"]
-        for key in ("P20", "P40", "P50", "P60"):
+        reg = self.prots["向量库与检索管线域包"]
+        for key in ("P40", "P60"):
             with self.subTest(layer=key):
                 self.assertIn(key, entry["mount_layers"])
                 self.assertEqual(entry["mount_layers"][key]["name"],

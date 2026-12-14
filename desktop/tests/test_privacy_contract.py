@@ -204,7 +204,7 @@ class PrivacyContractTest(unittest.TestCase):
 
     def test_retention_constraints(self):
         for c in self.doc["data_classes"]:
-            mode = c["retention"]["mode"]
+            mode = c["retention"]["mode"]  # noqa: F841
             if c["id"] == "DC-05":
                 self.assertIn(".nf-logs/", " ".join(c["locations"]))
         proc = subprocess.run(["git", "check-ignore", "-q", ".nf-logs/probe.log"],
@@ -218,7 +218,8 @@ class PrivacyContractTest(unittest.TestCase):
 
     def test_privacy_scan_fixture_and_redaction(self):
         text = ("联系人邮箱 a.b@example.com，手机 13800138000；"
-                "token sk-" "abcdefghijklmnopqrst 与 -----BEGIN RSA PRIVATE KEY-----")
+                "token sk-" "abcdefghijklmnopqrst 与 -----BEGIN RSA PRIVATE "
+                "KEY-----")
         self.assertEqual(["email", "cn-mobile"], ps.scan_text(text))
         self.assertTrue(sg.scan_text(text), "凭据检测必须命中")
         cleaned = ps.redact(text)

@@ -121,7 +121,7 @@
 |---|---|---|---|
 | OPEN-SUPPLY-001 | `.cargo/config.toml` 使用 rsproxy 第三方镜像（替换 crates-io） | lead | 决定是否入库/删除；CI 用官方源或自建 mirror + checksum；文档不得暗示官方源可用 |
 | OPEN-SUPPLY-002 | 无依赖漏洞审计（cargo audit / dependabot 覆盖） | lead | 接入 `cargo audit`（或 CI 步骤），把结果进 `app/results/` |
-| OPEN-SUPPLY-003 | 无自动化许可证检查与 APP NOTICE 生成 | lead | 接入 `cargo-deny` 或等价脚本；生成 `app/THIRD-PARTY-NOTICES.md`（见 `LEGAL.md` OPEN-LEGAL-01） |
+| OPEN-SUPPLY-003 | 无自动化许可证检查与 APP NOTICE 生成 | lead | 接入 `cargo-deny` 或等价脚本；生成 APP NOTICE（见 `LEGAL.md` OPEN-LEGAL-01） |
 | OPEN-SUPPLY-004 | 未做构建可复现性验证（同输入两次产物摘要比对） | rust-core | 核心稳定后做两次构建摘要比对并登记 |
 | OPEN-TOOLCHAIN | 端壳依赖未解析（无 Gradle/SDK） | kotlin-ui | 端壳可构建后导出依赖清单 + 许可核验，回填 §4 |
 

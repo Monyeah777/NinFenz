@@ -140,11 +140,17 @@ public sealed class IadeWorkspaceService
     public CoreResponse ReviewAnnotation(string id, string decision)
         => Call("iade-review-annotation", new JsonObject { ["id"] = id, ["decision"] = decision });
 
+    public CoreResponse Annotations(string documentId)
+        => Call("iade-annotations", new JsonObject { ["document_id"] = documentId });
+
     public CoreResponse UpdateAnnotation(string id, string text, string kind = "evidence")
         => Call("iade-update-annotation", new JsonObject { ["id"] = id, ["text"] = text, ["kind"] = kind });
 
     public CoreResponse DeleteDocument(string documentId)
         => Call("iade-delete-document", new JsonObject { ["document_id"] = documentId });
+
+    public CoreResponse RenameDocument(string documentId, string name)
+        => Call("iade-rename-document", new JsonObject { ["document_id"] = documentId, ["name"] = name });
 
     public CoreResponse DeleteAnnotation(string id)
         => Call("iade-delete-annotation", new JsonObject { ["id"] = id });
@@ -176,9 +182,9 @@ public sealed class IadeWorkspaceService
         return Call("iade-claim-update", args);
     }
 
-    public CoreResponse WorkbenchGraph(IEnumerable<JsonObject>? modules = null, bool includeEvidence = false, IEnumerable<JsonObject>? artifacts = null)
+    public CoreResponse WorkbenchGraph(IEnumerable<JsonObject>? modules = null, bool includeEvidence = false, IEnumerable<JsonObject>? artifacts = null, string granularity = "all")
     {
-        var args = new JsonObject { ["include_evidence"] = includeEvidence };
+        var args = new JsonObject { ["include_evidence"] = includeEvidence, ["granularity"] = granularity };
         if (modules is not null)
         {
             var arr = new JsonArray();

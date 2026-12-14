@@ -28,7 +28,7 @@ PROV = ROOT / "05_资产库" / "provenance.json"
 COMMUNITY = ROOT / "community"
 SECTIONS = ("## 一、现状盘点", "## 二、密度判定", "## 三、建议", "## 四、结论",
             "## 现状对照", "## 复现与引用口径")
-ZERO_PKGS = ("技术文档域包", "legacy-combo", "通用核心基础包")
+ZERO_PKGS = ("技术文档域包", "通用核心基础包")
 
 
 def load_text(path: Path = DOC) -> str:
@@ -70,17 +70,17 @@ def report_issues(text: str) -> list:
         if old not in text:
             issues.append(f"历史值被改写：{old}")
     pkgs, with_assets, files, ledger, campus, western, zero = asset_stats()
-    if (pkgs, with_assets, files, ledger, campus, western) != (111, 108, 465, 3, 30, 24):
+    if (pkgs, with_assets, files, ledger, campus, western) != (107, 105, 410, 3, 0, 0):
         issues.append(f"资产面已变（包 {pkgs}/有资产 {with_assets}/文件 {files}/台账 {ledger}"
                       f"/叙事 {campus}/旧样本 {western}）：现状对照需复核")
     if zero != sorted(ZERO_PKGS):
         issues.append(f"0-资产包集合已变：{zero}")
-    markers = ("111 包", "108 有资产", "465", "台账 103", "托管 308",
-               "孤儿头 0", "30 / 24")
+    markers = ("107 包", "105 有资产", "410", "台账 103", "托管 308",
+               "孤儿头 0", "0 / 0")
     for marker in markers:
         if marker not in text:
             issues.append(f"现状对照缺要素：{marker}")
-    if "3 个 0-资产包" not in text:
+    if "2 个 0-资产包" not in text:
         issues.append("未写 3 个 0-资产包")
     for keep in ("无孤儿", "按需等待消费方"):
         if keep not in text:
@@ -103,7 +103,7 @@ class AssetReportContractTest(unittest.TestCase):
 
     def test_asset_stats_are_live(self):
         pkgs, with_assets, files, ledger, campus, western, zero = asset_stats()
-        expect = (111, 108, 465, 3, 30, 24)
+        expect = (107, 105, 410, 3, 0, 0)
         self.assertEqual(expect, (pkgs, with_assets, files, ledger, campus, western))
         self.assertEqual(sorted(ZERO_PKGS), zero)
 
@@ -111,10 +111,10 @@ class AssetReportContractTest(unittest.TestCase):
         """变异自证：去快照横幅 / 旧基数回退 / 基数漂移 / 缺结论口径 / 缺现状对照 / 缺复现命令。"""
         no_banner = self.text.replace("> **状态：历史评估快照", "> **状态：现行", 1)
         self.assertTrue(any("历史评估快照" in i for i in report_issues(no_banner)))
-        old = self.text.replace("30 / 24", "29 / 23")
-        self.assertTrue(any("30 / 24" in i or "历史值" in i for i in report_issues(old)))
-        wrong = self.text.replace("111 包", "5 包")
-        self.assertTrue(any("111 包" in i for i in report_issues(wrong)))
+        old = self.text.replace("0 / 0", "30 / 24")
+        self.assertTrue(any("0 / 0" in i for i in report_issues(old)))
+        wrong = self.text.replace("107 包", "5 包")
+        self.assertTrue(any("107 包" in i for i in report_issues(wrong)))
         no_keep = self.text.replace("按需等待消费方", "待补资产")
         self.assertTrue(any("按需等待消费方" in i for i in report_issues(no_keep)))
         no_sec = self.text.replace("## 现状对照（2026-11-13 · 以实跑为准）", "## 表格")

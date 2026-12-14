@@ -1,7 +1,7 @@
 //! 基线相对回归评分（`score`）—— 与真源 `desktop/src/core/regression_score.py` 对账。
 //!
-//! 真源 `evaluate` 要跑 6 个扫描器。本线已移植其中 2 个（`doc_hygiene` / `asset_density`），
-//! 其余 4 个（`schema_lint` / `conformance_scan` / `purity_scan` / `quality_depth_scan`）由
+//! 真源 `evaluate` 要跑 6 个扫描器。本线已自主算出其中 5 个（`doc_hygiene` / `asset_density` /
+//! `schema_lint` / `conformance_scan` / `purity`），其余 1 个（`quality_depth_scan`）由
 //! `--signals` 以**计数**形式喂入——`None` 表示"扫描器不可用"，与真源 `_count` 的哨兵语义一致
 //! （**不可用 ≠ 零问题**：真源按 0 分计并记 issue，本线同）。
 //!

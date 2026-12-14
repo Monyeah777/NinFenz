@@ -10,7 +10,7 @@
 
 范围：只判本文与 site/tools 配置/`.assetsignore` 事实自洽（不发网络请求）。
 同族判据：test_deploy_cloudflare_doc_contract.py（同族站点手册）/ site-check --offline 实跑。
-契约：复核位、7 类通道、urlList 4 条逐条、enginesCovered 4 家、密钥文件名、离线 42 项、
+契约：复核位、7 类通道、urlList 4 条逐条、enginesCovered 4 家、密钥文件名、离线 43 项、
 `.assetsignore` 排除两篇 DEPLOY、联网命令标注「需网络」、不声称已收录、复现三命令。
 """
 import json
@@ -46,7 +46,7 @@ def doc_issues(text: str) -> list:
     issues = []
     if not text.startswith("# 搜索引擎提交"):
         issues.append("缺标题「# 搜索引擎提交：站点地图 · IndexNow · 各站控制台」")
-    if "复核（2026-11-14）" not in text:
+    if "复核（2026-12-14）" not in text:
         issues.append("缺复核位")
     cfg = json.loads(IDX.read_text(encoding='utf-8'))
     if cfg.get("host") != "ninfenz.dev":
@@ -67,8 +67,8 @@ def doc_issues(text: str) -> list:
     for ch in CHANNELS:
         if ch not in text:
             issues.append(f"缺提交通道：{ch}")
-    if "42 项" not in text:
-        issues.append("未写离线 42 项判据")
+    if "43 项" not in text:
+        issues.append("未写离线 43 项判据")
     ignored = ASSETS_IGNORE.read_text(encoding='utf-8')
     for name in ("DEPLOY-search-submit.md", "DEPLOY-cloudflare-workers.md"):
         if name not in ignored:
@@ -93,10 +93,10 @@ class SearchSubmitDocTest(unittest.TestCase):
     def test_doc_matches_contract(self):
         self.assertEqual([], doc_issues(self.text), "提交手册不满足契约")
 
-    def test_offline_check_reports_42(self):
+    def test_offline_check_reports_43(self):
         proc = offline_check()
         self.assertEqual(0, proc.returncode, proc.stdout[-500:])
-        self.assertIn("42 项", proc.stdout)
+        self.assertIn("43 项", proc.stdout)
 
     def test_contract_catches_mutations(self):
         """变异自证：缺通道 / 缺 URL / 缺 42 项 / 缺「不声称已收录」。"""
@@ -104,8 +104,8 @@ class SearchSubmitDocTest(unittest.TestCase):
         self.assertTrue(any("Yandex" in i for i in doc_issues(no_ch)))
         no_url = self.text.replace("https://ninfenz.dev/en/use/", "https://ninfenz.dev/other/")
         self.assertTrue(any("URL" in i for i in doc_issues(no_url)))
-        no_n = self.text.replace("42 项", "几十项")
-        self.assertTrue(any("42 项" in i for i in doc_issues(no_n)))
+        no_n = self.text.replace("43 项", "几十项")
+        self.assertTrue(any("43 项" in i for i in doc_issues(no_n)))
         no_claim = self.text.replace("不声称", "声称")
         self.assertTrue(any("已收录" in i for i in doc_issues(no_claim)))
         with self.assertRaises(ValueError):

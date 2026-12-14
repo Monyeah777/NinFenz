@@ -51,6 +51,92 @@ var allowed = AgentPolicyStore.Resolve(power);
 Check(allowed.EffectiveProfile == AgentProfile.Power, "power allowed");
 Check(allowed.Granted.Contains("*"), "power wildcard");
 
+// 导出校验：核心 export 写 result.<fmt>，不是 export-<fmt>.<fmt>（2026-12-13 修）
+var exportDir = Path.Combine(AppContext.BaseDirectory, "export-verify-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(exportDir);
+try
+{
+    File.WriteAllText(Path.Combine(exportDir, "result.md"), "# hi");
+    var verified = new ExportVerifier().Verify(exportDir, new[] { "md", "docx" });
+    Check(verified.Count == 2, "verifier count");
+    Check(verified[0].Exists && verified[0].Path.EndsWith("result.md", StringComparison.Ordinal), "verifier finds result.md");
+    Check(!verified[1].Exists, "verifier missing docx");
+}
+finally { try { Directory.Delete(exportDir, true); } catch { } }
+
+// 数据根：默认根都收敛到 HomePaths.DataHome()（2026-12-13 修）
+var home = HomePaths.DataHome();
+Check(new ProjectStore().Root.StartsWith(home, StringComparison.OrdinalIgnoreCase), "project root under home");
+Check(new PackStore().Root.StartsWith(home, StringComparison.OrdinalIgnoreCase), "pack root under home");
+Check(new RecipeStore().Root.StartsWith(home, StringComparison.OrdinalIgnoreCase), "recipe root under home");
+var previousHome = Environment.GetEnvironmentVariable("NFSTUDIO_HOME");
+var overrideHome = Path.Combine(AppContext.BaseDirectory, "nf-home-" + Guid.NewGuid().ToString("N"));
+try
+{
+    Environment.SetEnvironmentVariable("NFSTUDIO_HOME", overrideHome);
+    Check(HomePaths.DataHome() == overrideHome, "NFSTUDIO_HOME honored");
+}
+finally { Environment.SetEnvironmentVariable("NFSTUDIO_HOME", previousHome); }
+
+// SetMarkdown：大纲/校验改装配结果，不再写草稿（2026-12-13 修）
+var workbench = new ProductionWorkbench(null!);
+workbench.SetMarkdown("# 已装配");
+Check(workbench.Markdown == "# 已装配", "set markdown");
+
+// 工作台会话：跨进程恢复字段 + 回滚栈上限 + 坏文件回退（2026-12-13 新增）
+var sessionDir = Path.Combine(AppContext.BaseDirectory, "session-" + Guid.NewGuid().ToString("N"));
+try
+{
+    var store = new WorkbenchSessionStore(sessionDir);
+    var session = new WorkbenchSession
+    {
+        DocumentId = "d_01",
+        LastRunDir = "runs/x",
+        Rollback = { new AdeRollbackEntry("block", "before", "b_01", null, null, "- a") }
+    };
+    store.Save(session);
+    var loaded = store.Load();
+    Check(loaded.DocumentId == "d_01", "session document roundtrip");
+    Check(loaded.LastRunDir == "runs/x", "session run dir roundtrip");
+    Check(loaded.Rollback.Count == 1 && loaded.Rollback[0].Before == "before", "session rollback roundtrip");
+    var many = new WorkbenchSession();
+    for (var i = 0; i < 30; i++)
+        many.Rollback.Add(new AdeRollbackEntry("block", "b" + i, "b_" + i, null, null, ""));
+    store.Save(many);
+    Check(store.Load().Rollback.Count == WorkbenchSessionStore.MaxRollback, "session rollback capped");
+    File.WriteAllText(store.Path, "{bad");
+    var corrupt = store.Load();
+Check(corrupt.Rollback.Count == 0 && corrupt.DocumentId is null, "session corrupt falls back");
+}
+finally { try { Directory.Delete(sessionDir, true); } catch { } }
+
+// 打印分页：字符/行双上限、不丢行、不产生空页（2026-12-14 能力补齐）
+var printLines = string.Join("\n", Enumerable.Range(1, 120).Select(i => "line " + i));
+var pages = PrintPaginator.Paginate(printLines, maxChars: 400, maxLines: 10);
+Check(pages.Count >= 12, "print paginator page count");
+Check(pages.All(p => p.Length <= 400), "print paginator chars limit");
+Check(pages.All(p => p.Split('\n').Length <= 10), "print paginator lines limit");
+Check(string.Join("\n", pages) == printLines, "print paginator keeps all lines");
+Check(PrintPaginator.Paginate("").Count == 0, "print paginator empty");
+
+// 资产库：扫描 iade/assets，坏 manifest 跳过，正文可读（2026-12-14 资产回库）
+var assetHome = Path.Combine(AppContext.BaseDirectory, "assets-" + Guid.NewGuid().ToString("N"));
+try
+{
+    var assetDir = Path.Combine(assetHome, "iade", "assets", "as_test");
+    Directory.CreateDirectory(assetDir);
+    File.WriteAllText(Path.Combine(assetDir, "manifest.json"),
+        "{\"schema\":\"nf-iade-asset/1\",\"id\":\"as_test\",\"name\":\"a.md\",\"digest\":\"" + new string('a', 64) + "\"}");
+    File.WriteAllText(Path.Combine(assetDir, "content.md"), "资产正文");
+    var badDir = Path.Combine(assetHome, "iade", "assets", "as_bad");
+    Directory.CreateDirectory(badDir);
+    File.WriteAllText(Path.Combine(badDir, "manifest.json"), "{bad");
+    var assets = AssetLibrary.List(assetHome);
+    Check(assets.Count == 1 && assets[0].Id == "as_test", "asset library lists valid only");
+    Check(AssetLibrary.ReadContent(assets[0]) == "资产正文", "asset library content");
+}
+finally { try { Directory.Delete(assetHome, true); } catch { } }
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
@@ -64,5 +150,11 @@ var jsonBad = WorkbenchCodeOps.Check("JSON", "{bad");
 if (jsonBad.Ok) throw new Exception("json bad accepted");
 var balance = WorkbenchCodeOps.Check("Python", "f(1)");
 if (!balance.Ok) throw new Exception("balance check failed");
-Console.WriteLine("PASS: layout clamp/roundtrip + agent policy + code ops");
+var pclamp = WindowPlacement.Clamp(new WindowBounds(-99999, -99999, 5000, 5000), 0, 0, 1920, 1040);
+if (pclamp.X != 0 || pclamp.Y != 0 || pclamp.Width != 1920 || pclamp.Height != 1040) throw new Exception("placement clamp failed");
+var pdef = WindowPlacement.Default(0, 0, 1920, 1040);
+if (pdef.Width > 1920 || pdef.Height > 1040 || pdef.X < 0 || pdef.Y < 0) throw new Exception("placement default failed");
+var ptiny = WindowPlacement.Clamp(new WindowBounds(10, 10, 100, 100), 0, 0, 800, 600);
+if (ptiny.Width != 800 || ptiny.Height != 600) throw new Exception("placement tiny work area clamp failed");
+Console.WriteLine("PASS: layout clamp/roundtrip + agent policy + code ops + export verify + data roots + setmarkdown + session store + print paginator + asset library");
 return 0;

@@ -148,7 +148,7 @@ fn proto_module_ids(text: &str) -> Vec<String> {
 ///
 /// ⚠️ **必须排序**：真源走 `csc.iter_files`（已排序），而 `_module_contracts` 的
 /// 「同一键**首次胜**」语义**依赖枚举序**——不排序时 `M01` 这类裸号会解析到**别的包**的模块。
-/// 实测（2026-10-04）：`校园情感领域包 + 西幻生存领域包` 的 `modules` 因此从 23 条裸号
+/// 实测（2026-10-04）：`legacy-sample-a + legacy-sample-a` 的 `modules` 因此从 23 条裸号
 /// 变成 23 条跨包全限定号，整张证书对不上。
 pub(crate) fn face_paths(root: &Path, pattern: &str) -> Vec<String> {
     let mut v = crate::glob::expand(root, pattern);
@@ -232,7 +232,7 @@ fn module_contract_record(rel: &str, parsed: &Json) -> Option<(String, String, J
         // ⚠️ 三个键的语义**不同**（真源是 `out[id] = rec` + 两次 `setdefault`）：
         //   · `id` 键 = **赋值（覆盖）**；`stem` / 末段 = **首次胜**。
         // 把 id 键也写成"首次胜"会**挡住后来者的赋值**：实测（2026-10-04）
-        // `community/西幻生存领域包/modules/M01_职业成长.md` 的 `id` 恰是裸号 `M01`，而 AI 包
+        // `community/legacy-sample-a/modules/M01_职业成长.md` 的 `id` 恰是裸号 `M01`，而 AI 包
         // 那份记录（`id: AI人力资源与招聘:M01`）已先把**末段键** `M01` setdefault 掉了
         // ⇒ 真源里裸记录**覆盖**它（`M01 → M01`），本线却保留了 AI 记录
         // ⇒ `profiles` 里 111 个包的 `module_recs` 连带错位，组合证书整张对不上。

@@ -6,7 +6,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class BoardPage : Page
 {
-    private readonly string _root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio");
+    private readonly string _root = HomePaths.DataHome();
     private JobStore? _store;
     private BoardJobService? _jobs;
     private BatchController? _controller;
@@ -51,22 +51,26 @@ public sealed partial class BoardPage : Page
 
     private void OnPause(object sender, RoutedEventArgs e) => _controller?.Pause();
     private void OnResume(object sender, RoutedEventArgs e) => _controller?.Resume();
-    private void OnRetry(object sender, RoutedEventArgs e)
+    private async void OnRetry(object sender, RoutedEventArgs e)
     {
+        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
         var jobs = _store?.List();
         if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = "先选一个 job"; return; }
         _controller = new BatchController();
-        var retry = EnsureJobs().Retry(jobs[JobList.SelectedIndex], _controller);
+        var target = jobs[JobList.SelectedIndex];
+        var retry = await Task.Run(() => EnsureJobs().Retry(target, _controller));
         StatusText.Text = "重试 " + retry.Status;
         Refresh();
     }
 
-    private void OnReplay(object sender, RoutedEventArgs e)
+    private async void OnReplay(object sender, RoutedEventArgs e)
     {
+        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
         var jobs = _store?.List();
         if (jobs is null || JobList.SelectedIndex < 0 || JobList.SelectedIndex >= jobs.Count) { StatusText.Text = "先选一个 job"; return; }
         _controller = new BatchController();
-        var replay = EnsureJobs().Replay(jobs[JobList.SelectedIndex], _controller);
+        var target = jobs[JobList.SelectedIndex];
+        var replay = await Task.Run(() => EnsureJobs().Replay(target, _controller));
         StatusText.Text = "回放 " + replay.Status;
         Refresh();
     }

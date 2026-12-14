@@ -103,14 +103,9 @@ fn export_failure(format: &str, code: &str, path: &str, message: &str) -> Value 
 pub fn export(req: &Value) -> OpOutcome {
     let format = req_str(req, "format")?;
     let out_dir = req_str(req, "out_dir")?;
-    if format == "pdf" {
-        return Err(CoreError::new("NF-EXP-004")
-            .with_message("PDF 导出未内置：用平台打印另存为 PDF（Android PrintManager / 桌面 javax.print），核心不产 PDF（OPEN）")
-            .with_exit(4));
-    }
-    if !matches!(format, "md" | "zip" | "json" | "docx" | "skill") {
+    if !matches!(format, "md" | "zip" | "json" | "docx" | "html" | "epub" | "pdf" | "skill") {
         return Err(CoreError::new("NF-E-002")
-            .with_message(format!("未知导出格式 {format}（只支持 md/zip/json）"))
+            .with_message(format!("未知导出格式 {format}（只支持 md/zip/json/docx/html/epub/pdf/skill）"))
             .with_exit(3));
     }
     let markdown = opt_str(req, "markdown")?;
@@ -269,6 +264,63 @@ pub fn export(req: &Value) -> OpOutcome {
             crate::fsutil::write_bytes(&dir.join("result.docx"), &bytes)?;
             files.push(json!({
                 "name": "result.docx",
+                "sha256": crate::canonical::sha256_hex(&bytes),
+                "bytes": bytes.len() as u64,
+            }));
+        }
+        "pdf" => {
+            let content = markdown
+                .map(|s| s.to_string())
+                .or_else(|| {
+                    result
+                        .as_ref()
+                        .and_then(|r| r.get("markdown"))
+                        .and_then(|v| v.as_str())
+                        .map(|s| s.to_string())
+                })
+                .unwrap_or_default();
+            if content.trim().is_empty() {
+                return Err(usage("pdf 导出需要非空 markdown"));
+            }
+            let title = opt_str(req, "title")?.unwrap_or("NF Export");
+            let bytes = crate::pdf::render_pdf(&content, title)?;
+            crate::fsutil::write_bytes(&dir.join("result.pdf"), &bytes)?;
+            files.push(json!({
+                "name": "result.pdf",
+                "sha256": crate::canonical::sha256_hex(&bytes),
+                "bytes": bytes.len() as u64,
+            }));
+        }
+        "html" | "epub" => {
+            let content = markdown
+                .map(|s| s.to_string())
+                .or_else(|| {
+                    result
+                        .as_ref()
+                        .and_then(|r| r.get("markdown"))
+                        .and_then(|v| v.as_str())
+                        .map(|s| s.to_string())
+                })
+                .unwrap_or_default();
+            if content.trim().is_empty() {
+                return Err(usage(format!("{format} 导出需要非空 markdown")));
+            }
+            let title = opt_str(req, "title")?.unwrap_or("NF Export");
+            // 固定 created_at：EPUB 的 unique-identifier 由 SDIR digest 派生，必须确定性。
+            let created_at = opt_str(req, "created_at")?.unwrap_or("1980-01-01T00:00:00Z");
+            let sdir = match crate::sdir::import_op(&json!({
+                "markdown": content,
+                "title": title,
+                "created_at": created_at,
+            }))? {
+                (0, sdir) => sdir,
+                (code, value) => return Ok((code, value)),
+            };
+            let bytes = crate::build::render_one(&sdir, format, "default")?;
+            let name = format!("result.{format}");
+            crate::fsutil::write_bytes(&dir.join(&name), &bytes)?;
+            files.push(json!({
+                "name": name,
                 "sha256": crate::canonical::sha256_hex(&bytes),
                 "bytes": bytes.len() as u64,
             }));

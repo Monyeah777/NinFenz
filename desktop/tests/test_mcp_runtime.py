@@ -293,7 +293,8 @@ class TestMcpRuntime(unittest.TestCase):
         # 资产：包内社区键也可经 asset_read 取正文
         resp = self.srv.handle(_req(42, "tools/call", {
             "name": "asset_read",
-            "arguments": {"key": "EMOTION_WHEEL", "package": "legacy-sample-a"}}))
+            # 2026-12-14：叙事/旧样本包已移出；取现行在册域包的资产键。
+            "arguments": {"key": "CONCEPT_GRAPH", "package": "三维与世界模型域包"}}))
         payload = json.loads(resp["result"]["content"][0]["text"])
         self.assertGreater(len(payload["matches"][0]["text"]), 100)
 
@@ -345,11 +346,12 @@ class TestMcpRuntime(unittest.TestCase):
     def test_tools_call_module_read_content_only_module(self):
         """44 深化：社区模块（L0 retro-fit 后带机读块）也可按 id 读取正文。"""
         resp = self.srv.handle(_req(32, "tools/call", {
-            "name": "module_read", "arguments": {"module_id": "M40"}}))
+            # 2026-12-14：M40 属已移出的旧样本包；取现行域包模块。
+            "name": "module_read", "arguments": {"module_id": "AI系统:M25"}}))
         payload = json.loads(resp["result"]["content"][0]["text"])
         self.assertTrue(payload["found"])
         self.assertTrue(payload["has_machine_contract"])
-        self.assertIn("关系深度", payload["text"])
+        self.assertIn("前置闭包", payload["text"])
 
     def test_tools_call_pipeline_read_content(self):
         """44 内容通道：pipeline_read 按 id 返回管线正文。"""

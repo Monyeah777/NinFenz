@@ -26,6 +26,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "desktop" / "src"))
+
+from core import atomic_write  # noqa: E402
+
 DISPATCH = "app/core/src/ops/mod.rs"
 CLI_DOC = "app/docs/CLI.md"
 OUT_REL = "app/nf-tools.json"
@@ -206,7 +210,7 @@ def render(payload: dict) -> str:
 def write(root: Path) -> int:
     payload = build(root)
     out = _rel(root, OUT_REL)
-    out.write_text(render(payload), encoding="utf-8", newline="\n")
+    atomic_write.write_text(out, render(payload))
     print("== nf-tools --write ==")
     print("  产物：%s（op %d · 文档覆盖 %d · 未文档 %d）"
           % (OUT_REL, payload["count"], payload["documented_count"],

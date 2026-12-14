@@ -662,10 +662,48 @@ fn read_import_text(path: &Path, ext: &str) -> Result<String, CoreError> {
         }
         "docx" => docx_text(path),
         "epub" => epub_text(path),
-        "pdf" => pdf_text(path),
+        "pdf" => match pdf_text(path) {
+            Ok(text) => Ok(text),
+            Err(err) => ocr_text(path, "pdf").map_err(|_| err),
+        },
+        "png" | "jpg" | "jpeg" => ocr_text(path, ext),
         _ => Err(CoreError::new("NF-IADE-004")
-            .with_message(format!("不支持 .{ext}；当前支持 md/txt/json/yaml/csv/html/docx/epub"))),
+            .with_message(format!("不支持 .{ext}；当前支持 md/txt/json/yaml/csv/html/docx/epub/pdf 与 png/jpg（需 NF_APP_OCR_CMD）"))),
     }
+}
+
+/// 外部 OCR 适配器（引擎由作者选型，核心只提供 fail-closed 的调用面）：
+/// 命令接收文件路径作为最后一个参数，stdout 输出纯文本；未配置时明确失败，不伪造 OCR。
+fn ocr_text(path: &Path, ext: &str) -> Result<String, CoreError> {
+    let cmd = std::env::var("NF_APP_OCR_CMD").unwrap_or_default();
+    if cmd.trim().is_empty() {
+        return Err(CoreError::new("NF-IADE-004").with_message(format!(
+            ".{ext} 需要 OCR 引擎：设置 NF_APP_OCR_CMD（命令接收文件路径，stdout 输出文本）；核心不内置 OCR"
+        )));
+    }
+    // 若 NF_APP_OCR_CMD 本身是可执行文件路径（无参），直接 exec（路径含空格也安全）；
+    // 否则按 shell 命令行处理，把文件路径作为最后一个参数追加。
+    let direct = Path::new(cmd.trim()).is_file();
+    let output = if direct {
+        std::process::Command::new(cmd.trim()).arg(path).output()
+    } else {
+        let quoted = path.to_string_lossy().replace('"', "\\\"");
+        let line = format!("{} \"{}\"", cmd, quoted);
+        if cfg!(windows) {
+            std::process::Command::new("cmd").arg("/C").arg(&line).output()
+        } else {
+            std::process::Command::new("sh").arg("-c").arg(&line).output()
+        }
+    }
+    .map_err(|e| CoreError::new("NF-IADE-005").with_message(format!("OCR 命令启动失败：{e}")))?;
+    if !output.status.success() {
+        return Err(CoreError::new("NF-IADE-004").with_message("OCR 命令非零退出"));
+    }
+    let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if text.is_empty() {
+        return Err(CoreError::new("NF-IADE-004").with_message("OCR 命令无输出"));
+    }
+    Ok(text)
 }
 
 pub fn iade_import_text(req: &Value) -> OpOutcome {
@@ -750,6 +788,29 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
         format!("n_{prefix}-{}", &digest[..16])
     }
 
+    /// 从块文本识别「模块」标题：Markdown 标题（# …）或【模块A】括号带。
+    fn module_title(text: &str) -> Option<String> {
+        let line = text.lines().map(str::trim).find(|l| !l.is_empty())?;
+        if let Some(rest) = line.strip_prefix('#') {
+            let t = rest.trim_start_matches('#').trim();
+            if !t.is_empty() { return Some(t.to_string()); }
+        }
+        if let Some(open) = line.find('【') {
+            if let Some(close) = line[open..].find('】') {
+                let t = line[open + '【'.len_utf8()..open + close].trim();
+                if !t.is_empty() { return Some(t.to_string()); }
+            }
+        }
+        None
+    }
+
+    // 全息统一视图：workspace 根节点（所有对象同属一张图）。
+    let workspace_node = node_id("wsp", "workspace");
+    nodes.push(json!({
+        "id": workspace_node, "type": "workspace", "label": "IADE 工作区",
+        "digest": sha256_hex(format!("workspace\0{}", home.display()).as_bytes()), "ref": ""
+    }));
+
     let empty = Vec::new();
     let documents = ws["documents"].as_array().unwrap_or(&empty);
     for doc in documents {
@@ -763,7 +824,9 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
             "digest": doc["text_digest"].as_str().unwrap_or(""),
             "ref": doc_id
         }));
+        edges.push(json!({"from": workspace_node, "to": doc_node, "kind": "contains"}));
         if let Ok(blocks) = load_blocks(&home, doc) {
+            let mut current_module: Option<String> = None;
             for block in &blocks {
                 let block_id = block["id"].as_str().unwrap_or("");
                 if block_id.is_empty() { continue; }
@@ -776,10 +839,23 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
                     "id": block_node,
                     "type": "block",
                     "label": if label.is_empty() { block_id } else { label.as_str() },
-                    "digest": digest,
+                    "digest": digest.clone(),
                     "ref": block_id
                 }));
                 edges.push(json!({"from": doc_node, "to": block_node, "kind": "contains"}));
+                // 自动识别文档内模块：标题块（# … / 【模块A】）成为 module 节点，后续块归它 contains。
+                if let Some(title) = module_title(text) {
+                    let module_node = node_id("mod", &format!("{doc_id}/{block_id}"));
+                    nodes.push(json!({
+                        "id": module_node, "type": "module", "label": title,
+                        "digest": digest, "ref": block_id, "source": "document"
+                    }));
+                    edges.push(json!({"from": doc_node, "to": module_node, "kind": "contains"}));
+                    edges.push(json!({"from": module_node, "to": block_node, "kind": "contains"}));
+                    current_module = Some(module_node);
+                } else if let Some(module_node) = &current_module {
+                    edges.push(json!({"from": module_node, "to": block_node, "kind": "contains"}));
+                }
             }
         }
     }
@@ -866,6 +942,39 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
         }
     }
 
+    // 资产回库节点：<home>/iade/assets/<id>/manifest.json 自动进统一视图，并回连来源文档。
+    let mut asset_count = 0usize;
+    if let Ok(dir) = fs::read_dir(home.join("iade").join("assets")) {
+        let mut manifests: Vec<Value> = Vec::new();
+        for entry in dir.flatten() {
+            if let Ok(raw) = fs::read(entry.path().join("manifest.json")) {
+                if let Ok(m) = serde_json::from_slice::<Value>(&raw) { manifests.push(m); }
+            }
+        }
+        manifests.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+        for m in &manifests {
+            let aid = m["id"].as_str().unwrap_or("");
+            if aid.is_empty() { continue; }
+            let asset_node = node_id("asset", aid);
+            nodes.push(json!({
+                "id": asset_node, "type": "asset",
+                "label": m["title"].as_str().unwrap_or(aid),
+                "digest": m["digest"].as_str().unwrap_or(""), "ref": aid
+            }));
+            asset_count += 1;
+            if let Some(sources) = m["source_ids"].as_array() {
+                for s in sources {
+                    if let Some(sid) = s.as_str() {
+                        let dnode = node_id("art", sid);
+                        if nodes.iter().any(|n| n["id"] == dnode) {
+                            edges.push(json!({"from": asset_node, "to": dnode, "kind": "derived_from"}));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     let mut graph = json!({
         "schema": "nf-artifact-graph/1",
         "id": "ag_workbench",
@@ -875,16 +984,42 @@ pub fn iade_workbench_graph(req: &Value) -> OpOutcome {
     });
     let bytes = serde_json::to_vec(&graph).unwrap_or_default();
     graph["digest"] = Value::String(sha256_hex(&bytes));
+
+    // 粒度：同一张图按「工作区 / 产物 / 模块 / 块 / 证据 / 资产」收窄（digest 仍锚全图）。
+    let gran = req.get("granularity").and_then(|v| v.as_str()).unwrap_or("all");
+    if gran != "all" {
+        let level = |t: &str| -> &str {
+            match t {
+                "workspace" => "workspace", "artifact" | "code" | "dataset" | "table" => "artifact",
+                "module" => "module", "block" => "block", "annotation" | "claim" => "evidence",
+                "asset" => "asset", _ => "other",
+            }
+        };
+        let kept: Vec<String> = graph["nodes"].as_array().map(|a| a.iter()
+            .filter(|n| level(n["type"].as_str().unwrap_or("")) == gran)
+            .filter_map(|n| n["id"].as_str().map(str::to_owned)).collect()).unwrap_or_default();
+        let keep_nodes: Vec<Value> = graph["nodes"].as_array().map(|a| a.iter()
+            .filter(|n| n["id"].as_str().map(|id| kept.iter().any(|k| k == id)).unwrap_or(false))
+            .cloned().collect()).unwrap_or_default();
+        let keep_edges: Vec<Value> = graph["edges"].as_array().map(|a| a.iter()
+            .filter(|e| e["from"].as_str().map(|x| kept.iter().any(|k| k == x)).unwrap_or(false)
+                && e["to"].as_str().map(|x| kept.iter().any(|k| k == x)).unwrap_or(false))
+            .cloned().collect()).unwrap_or_default();
+        graph["nodes"] = Value::Array(keep_nodes);
+        graph["edges"] = Value::Array(keep_edges);
+    }
+
     Ok((0, json!({
         "graph": graph,
+        "granularity": gran,
         "stats": {
             "documents": documents.len(),
+            "assets": asset_count,
             "nodes": graph["nodes"].as_array().map(|a| a.len()).unwrap_or(0),
             "edges": graph["edges"].as_array().map(|a| a.len()).unwrap_or(0)
         }
     })))
 }
-
 pub fn iade_claim_create(req: &Value) -> OpOutcome {
     let home = home_of(req)?;
     let doc_id = req_str(req, "document_id")?;
@@ -902,7 +1037,7 @@ pub fn iade_claim_create(req: &Value) -> OpOutcome {
     let evidence_refs = req.get("evidence_refs").cloned().unwrap_or_else(|| json!([block_id]));
     if !evidence_refs.is_array() { return Err(usage("evidence_refs 必须是数组")); }
     let confidence = req.get("confidence").and_then(|v| v.as_f64()).unwrap_or(0.5);
-    let id = format!("c_{}", &sha256_hex(format!("{doc_id} {block_id} {text} {at}").as_bytes())[..16]);
+    let id = format!("c_{}", &sha256_hex(format!("{doc_id}\0{block_id}\0{text}\0{at}").as_bytes())[..16]);
     let mut claim = json!({
         "schema": "nf-iade-claim/1",
         "id": id,
@@ -1160,6 +1295,24 @@ pub fn iade_update_block(req: &Value) -> OpOutcome {
     ws["updated_at"] = Value::String(at);
     save_workspace(&home, &ws)?;
     Ok((0, json!({"document_id": doc_id, "blocks": blocks})))
+}
+
+/// 文档改名：只改 workspace.documents[].name（图上的 artifact 标签随之变化）。
+pub fn iade_rename_document(req: &Value) -> OpOutcome {
+    let home = home_of(req)?;
+    let doc_id = req_str(req, "document_id")?;
+    let name = req_str(req, "name")?.trim().to_string();
+    if name.is_empty() { return Err(usage("name 不能为空")); }
+    let at = now(req);
+    let mut ws = load_workspace(&home, &at)?;
+    let doc = array_mut(&mut ws, "documents")
+        .iter_mut()
+        .find(|d| d["id"].as_str() == Some(doc_id))
+        .ok_or_else(|| CoreError::new("NF-IADE-003").with_message("文档不存在"))?;
+    doc["name"] = Value::String(name.clone());
+    ws["updated_at"] = Value::String(at);
+    save_workspace(&home, &ws)?;
+    Ok((0, json!({"document_id": doc_id, "name": name})))
 }
 
 pub fn iade_search(req: &Value) -> OpOutcome {
@@ -1607,6 +1760,25 @@ fn receipt_keypair(home: &Path) -> Result<ed25519_compact::KeyPair, CoreError> {
     Ok(kp)
 }
 
+/// 只读派生本机公钥：验签路径不得生成/落盘密钥（nf-tools 把 verify 标为 side_effect=none）。
+fn receipt_public_key(home: &Path) -> Result<ed25519_compact::PublicKey, CoreError> {
+    let private = home.join("iade").join("keys").join("ed25519-private.pk8");
+    if !private.is_file() {
+        return Err(CoreError::new("NF-IADE-007")
+            .with_message("本机没有回执密钥：先在本机创建回执再验签；验签不生成密钥"));
+    }
+    let bytes = fs::read(&private).map_err(io_err)?;
+    if bytes.len() < 32 {
+        return Err(CoreError::new("NF-IADE-005").with_message("私钥文件过短"));
+    }
+    let mut seed = [0u8; 32];
+    seed.copy_from_slice(&bytes[bytes.len() - 32..]);
+    if seed.iter().all(|b| *b == 0) {
+        return Err(CoreError::new("NF-IADE-005").with_message("私钥种子不能全零"));
+    }
+    Ok(ed25519_compact::KeyPair::from_seed(ed25519_compact::Seed::new(seed)).pk)
+}
+
 fn receipt_signing_text(receipt: &Value) -> String {
     ["schema", "id", "subject_digest", "operation", "actor", "created_at", "payload_digest"]
         .iter()
@@ -1671,8 +1843,8 @@ pub fn iade_receipt_verify(req: &Value) -> OpOutcome {
     let signature = b64_decode(receipt.get("signature").and_then(|v| v.as_str()).unwrap_or(""))?;
     let sig = ed25519_compact::Signature::from_slice(&signature)
         .map_err(|_| CoreError::new("NF-IADE-007").with_message("签名长度非法"))?;
-    let kp = receipt_keypair(&home)?;
-    kp.pk
+    let public = receipt_public_key(&home)?;
+    public
         .verify(receipt_signing_text(&receipt).as_bytes(), &sig)
         .map_err(|_| CoreError::new("NF-IADE-007").with_message("签名不匹配"))?;
     Ok((0, json!({"verified": true, "id": receipt["id"]})))
@@ -1884,6 +2056,9 @@ fn verify_asset_manifest(manifest_path: &str) -> Result<Value, CoreError> {
     if let Some(files) = manifest["files"].as_array() {
         for f in files {
             let path = f["path"].as_str().unwrap_or("");
+            crate::fsutil::validate_rel_path(path).map_err(|_| {
+                CoreError::new("NF-IADE-008").with_message(format!("asset 文件路径不安全：{path}"))
+            })?;
             let digest = f["digest"].as_str().unwrap_or("");
             let bytes = fs::read(parent.join(path)).map_err(io_err)?;
             if sha256_hex(&bytes) != digest {
@@ -2327,4 +2502,39 @@ pub fn iade_stats(req: &Value) -> OpOutcome {
         "assets": assets,
         "receipts": receipts
     })))
+}
+
+#[cfg(test)]
+mod pdf_tests {
+    use super::*;
+
+    #[test]
+    fn cmap_maps_cid_to_unicode() {
+        let cmap_text = r#"
+/CIDInit /ProcSet findresource begin
+begincmap
+1 begincodespacerange
+<0000><FFFF>
+endcodespacerange
+2 beginbfrange
+<20bc><20bc><4e2d>
+<25ca><25ca><533b>
+endbfrange
+1 beginbfchar
+<0003><0020>
+endbfchar
+endcmap
+"#;
+        let mut map = HashMap::new();
+        pdf_parse_cmap(cmap_text, &mut map);
+        assert_eq!(pdf_decode_bytes(&[0x20, 0xbc], &map), "中");
+        assert_eq!(pdf_decode_bytes(&[0x25, 0xca], &map), "医");
+        assert_eq!(pdf_decode_bytes(&[0x00, 0x03], &map), " ");
+    }
+
+    #[test]
+    fn ascii85_decodes_pdf_filter() {
+        let decoded = pdf_ascii85(b"87cURD]i,\"Ebo80~>").expect("ascii85");
+        assert_eq!(decoded, b"Hello World!");
+    }
 }

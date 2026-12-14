@@ -1,12 +1,12 @@
 """全链管道化单测（v2.1.0 B2：retrieve→compose→gate→export 单命令）。
 
 运行：cd desktop && python -m unittest tests.test_pipeline -v
-隔离：临时 Store（NF_TEST_HOME / tmp）；装载官方核心 + 组合包 M91/M92 + P04
-管线（真实仓库素材，同 e2e 前置）；不 mock 中间层——验证从模块选择到导出文件的
-完整端到端路径（pipeline.pipe 单入口）。
+隔离：临时 Store（NF_TEST_HOME / tmp）；装载官方核心 + 社区域包模块（技术文档域包
+M97/M98 + P06；叙事拒绝用长文本与小说创作域包 M01/M02 + P82）——真实仓库素材，
+不 mock 中间层，验证从模块选择到导出文件的完整端到端路径（pipeline.pipe 单入口）。
 
 覆盖：
-  全链 ok：P04+M91/M92 → gate PASS → export ccv3 文件在场
+  全链 ok：P06+M97/M98 → gate PASS → export ccv3 文件在场
   缺模块 warn：selected 含已删 full_id → 跳过 + warnings 记录，不崩
   门 fail 阻断：空装配 → ok False + export None
   force 导出：fail_on_gate=False 门 fail 仍导出但 ok False（不变量不破）
@@ -30,30 +30,44 @@ from core.pipeline_loader import load_pipeline_file  # noqa: E402
 from core.storage import Store  # noqa: E402
 
 
-def _mk_env():
-    """临时 store + 装载官方核心 + M91/M92 + P04 管线。返回 (store, p04, selected)。"""
+def _load_store(modules_glob: str) -> Store:
+    """临时 store：官方核心 13 件 + 指定域包的模块。"""
     store = Store(home=tempfile.mkdtemp(prefix="nf_pipe_"))
-    # 官方核心 13 件
     for f in sorted(glob.glob(str(ROOT / "04_模块库" / "*" / "*.md"))):
         try:
             m = parse_module(Path(f).read_text(encoding="utf-8"))
             store.save_module(m)
         except Exception:
             continue
-    # 组合包 M91/M92
-    for f in sorted(glob.glob(str(ROOT / "community" / "legacy-combo"
-                                  / "modules" / "*.md"))):
+    for f in sorted(glob.glob(modules_glob)):
         try:
             m = parse_module(Path(f).read_text(encoding="utf-8"))
             store.save_module(m)
         except Exception:
             continue
-    p04 = load_pipeline_file(ROOT / "community" / "legacy-combo"
-                             / "pipelines" / "P04_轻混装配流管线.md")
-    # e2e 同款装配集：核心锚点（M00 数据基座/M80 输出呈现）+ 组合包 M91/M92
+    return store
+
+
+def _mk_env():
+    """临时 store + 技术文档域包（M97/M98）+ P06 管线。返回 (store, p06, selected)。"""
+    store = _load_store(str(ROOT / "community" / "技术文档域包" / "modules" / "*.md"))
+    p06 = load_pipeline_file(ROOT / "community" / "技术文档域包"
+                             / "pipelines" / "P06_技术文档题材装配流管线.md")
+    # e2e 同款装配集：核心锚点（M00 数据基座/M80 输出呈现）+ 域包驻留 M97/M98
     # ——质检门要求 P00/P80 有模块（缺锚点装配 gate fail 属正确守护）。
-    selected = ["通用类:M00", "轻混类:M91", "轻混类:M92", "通用类:M80"]
-    return store, p04, selected
+    selected = ["通用类:M00", "技术文档类:M97", "技术文档类:M98", "通用类:M80"]
+    return store, p06, selected
+
+
+def _mk_narrative_env():
+    """叙事装配环境（长文本与小说创作域包 + P82），用于 skill 拒出判据。"""
+    store = _load_store(str(ROOT / "community" / "长文本与小说创作域包"
+                           / "modules" / "*.md"))
+    p82 = load_pipeline_file(ROOT / "community" / "长文本与小说创作域包"
+                             / "pipelines" / "P82_长文本与小说创作装配流管线.md")
+    selected = ["通用类:M00", "长文本与小说创作:M01", "长文本与小说创作:M02",
+                "通用类:M80"]
+    return store, p82, selected
 
 
 class TestPipe(unittest.TestCase):
@@ -76,9 +90,12 @@ class TestPipe(unittest.TestCase):
 
     def test_skill_rejects_narrative_ir(self):
         # 产物×适配矩阵：skill 仅接受 techdoc（P90 等），narrative 拒出——
-        # pipe 用 P04(narrative) 导 skill 应 warnings 拒出、无文件，但不崩。
+        # pipe 用 P82(narrative) 导 skill 应 warnings 拒出、无文件，但不崩。
+        from core.pipeline import PipeOptions, pipe
+        store, p82, selected = _mk_narrative_env()
         dest = tempfile.mkdtemp(prefix="nf_pipe_out_")
-        r = self._pipe(fmt="skill", dest_dir=dest)
+        r = pipe(store, p82, selected,
+                 opts=PipeOptions(fmt="skill", dest_dir=dest))
         self.assertTrue(r.ok, "gate ok 与导出拒出无关（门过但适配器拒出）")
         self.assertIsNotNone(r.export)
         self.assertEqual(r.export.files, [],

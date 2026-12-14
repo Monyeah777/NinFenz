@@ -17,12 +17,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app" / "cli"))
+sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 try:
     from nf_app.agent_policy import DAILY_TOOLS, pro_tools  # noqa: E402
 except ImportError as exc:  # pragma: no cover - 环境缺失时给修复指引
     print(f"修复：把 app/cli 加入 PYTHONPATH（{exc}）", file=sys.stderr)
     raise SystemExit(4)
+
+from core import atomic_write  # noqa: E402
 
 OUT = ROOT / "app" / "agent-tools.json"
 KOTLIN_OUT = (
@@ -141,9 +144,9 @@ def main() -> int:
     want_kotlin = render_kotlin(payload)
     summary = f"daily={payload['counts']['daily']} pro={payload['counts']['pro']}"
     if args.write:
-        OUT.write_text(want_json, encoding="utf-8", newline="\n")
+        atomic_write.write_text(OUT, want_json)
         KOTLIN_OUT.parent.mkdir(parents=True, exist_ok=True)
-        KOTLIN_OUT.write_text(want_kotlin, encoding="utf-8", newline="\n")
+        atomic_write.write_text(KOTLIN_OUT, want_kotlin)
         print(f"== agent-tools --write == {OUT} + {KOTLIN_OUT}（{summary}）")
         return 0
     if args.check:
@@ -164,4 +167,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows 管道默认按 locale（GBK）编码：入口自钉 UTF-8 stdio，
+    # 否则中文/结论行进管道后，按 UTF-8 读的消费方（CI/测试）会解码失败。
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

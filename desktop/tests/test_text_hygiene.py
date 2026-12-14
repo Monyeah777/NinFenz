@@ -235,7 +235,10 @@ def managed_markdown_paths(root: str = ROOT):
     .worktrees 未跟踪快照；与 core 侧「扫描面单点定义」的纪律相悖。改用单点面后 370 件 / 0.8s。
     """
     base = Path(root)
-    for path in rf.walk_repo_paths(str(root)):
+    paths = rf.tracked_paths(str(root))
+    if not paths:  # 合成/非 git 树：退回单点文件面（同 tracked_paths docstring）
+        paths = list(rf.walk_repo_paths(str(root)))
+    for path in paths:
         rel = Path(path).relative_to(base).as_posix()
         if rel.endswith(".md") and rel.split("/", 1)[0] != "community":
             yield Path(path)

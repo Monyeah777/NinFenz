@@ -2,7 +2,7 @@
 """docs/44_M2 契约：AI 通道内容规范必须「口径不变 + 三个基数活绑定 + 默认实时面 + 复现口径」。
 
 为什么必须有：这是 AI 通道的取用规范——它写的「44 模块 / 8 管线 / 4 内容工具」是 2026-09-09 快照，
-现行已是 **248 模块 / 114 管线 / 12 只读工具**，且默认服务面是实时仓库（无需快照）。基数写错会让
+现行已是 **223 模块 / 110 管线 / 12 只读工具**，且默认服务面是实时仓库（无需快照）。基数写错会让
 读者按旧面判断「取不到/可寻址范围」，或误以为必须先生成快照。本轮补状态横幅、三面更新、现状对照、
 复现口径，并把模块数/管线数/工具数/默认面立成机检断言。
 
@@ -10,7 +10,7 @@
 test_mcp_runtime.py（工具/prompt 面）/ test_doc_hygiene.py（指令档标识）/
 test_doc_examples.py（命令块）/ test_m1_drill_coverage_contract.py（drill 规则现状）。
 契约：⛔ 标识 + last-updated、表面与 URI + 覆盖解析 + 取用纪律 + 关系 + 现状对照 + 复现口径、
-模块 248 / 管线 114 / 工具 12 / prompt 1 与实况一致、默认实时面声明、drill R1–R8 与 6 条规则、
+模块 223 / 管线 110 / 工具 12 / prompt 1 与实况一致、默认实时面声明、drill R1–R8 与 6 条规则、
 历史值不回退（44/8/4 保留于快照列）。
 """
 import glob
@@ -70,14 +70,14 @@ def spec_issues(text: str) -> list:
         issues.append("节顺序不对")
     n_mod = module_total()
     n_pipe = pipeline_total()
-    if n_mod != 248:
+    if n_mod != 223:
         issues.append(f"模块面已变（{n_mod}）：覆盖段需复核")
-    if n_pipe != 114:
+    if n_pipe != 110:
         issues.append(f"管线面已变（{n_pipe}）：覆盖段需复核")
-    if str(n_mod) not in text or "248 件" not in text:
-        issues.append("未写现行模块数（248 件）")
-    if "114 条" not in text:
-        issues.append("未写现行管线数（114 条）")
+    if str(n_mod) not in text or "223 件" not in text:
+        issues.append("未写现行模块数（223 件）")
+    if "110 条" not in text:
+        issues.append("未写现行管线数（110 条）")
     if len(getattr(mcp, "TOOL_DEFS", [])) != 12:
         issues.append(f"内容工具数已变（{len(mcp.TOOL_DEFS)}）")
     if "12 只读工具" not in text and "12 只读工具" not in text.replace(" ", ""):
@@ -116,8 +116,8 @@ class AIChannelSpecContractTest(unittest.TestCase):
         self.assertEqual([], spec_issues(self.text), "AI 通道规范不满足契约")
 
     def test_surfaces_live(self):
-        self.assertEqual(248, module_total())
-        self.assertEqual(114, pipeline_total())
+        self.assertEqual(223, module_total())
+        self.assertEqual(110, pipeline_total())
         self.assertEqual(12, len(mcp.TOOL_DEFS))
         self.assertEqual(1, len(mcp.PROMPT_DEFS))
         self.assertEqual(6, len(drill.RULE_LAW))
@@ -126,8 +126,8 @@ class AIChannelSpecContractTest(unittest.TestCase):
         """变异自证：去标识 / 基数回退 / 工具缺失 / 实时面 / 规则回退 / 缺复现命令。"""
         no_marker = self.text.replace("⛔ 操作指令", "操作指令")
         self.assertTrue(any("⛔" in i for i in spec_issues(no_marker)))
-        old = self.text.replace("248 件", "44 件")
-        self.assertTrue(any("248" in i for i in spec_issues(old)))
+        old = self.text.replace("223 件", "44 件")
+        self.assertTrue(any("223" in i for i in spec_issues(old)))
         no_tool = self.text.replace("knowledge_order_read", "某工具")
         self.assertTrue(any("knowledge_order_read" in i for i in spec_issues(no_tool)))
         no_live = self.text.replace("无需快照", "需快照")

@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app" / "cli"))
+sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 try:
     from nf_app.agent_plan import check  # noqa: E402
@@ -26,6 +27,8 @@ try:
 except ImportError as exc:  # pragma: no cover - 环境缺失时给修复指引
     print(f"修复：把 app/cli 加入 PYTHONPATH（{exc}）", file=sys.stderr)
     raise SystemExit(4)
+
+from core import atomic_write  # noqa: E402
 
 TASKS = ROOT / "app" / "fixtures" / "agent" / "benchmark_tasks.json"
 OUT_JSON = ROOT / "results" / "app" / "AGENT_BENCHMARK.json"
@@ -168,8 +171,8 @@ def main() -> int:
     report = run()
     if args.write or not args.check:
         OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-        OUT_JSON.write_text(render_json(report), encoding="utf-8", newline="\n")
-        OUT_MD.write_text(render_md(report), encoding="utf-8", newline="\n")
+        atomic_write.write_text(OUT_JSON, render_json(report))
+        atomic_write.write_text(OUT_MD, render_md(report))
     print(
         f"== agent-bench == tasks={report['counts']['tasks']} "
         f"success={report['metrics']['success_rate']:.2%} "
@@ -182,4 +185,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows 管道默认按 locale（GBK）编码：入口自钉 UTF-8 stdio，
+    # 否则中文/结论行进管道后，按 UTF-8 读的消费方（CI/测试）会解码失败。
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

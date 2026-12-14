@@ -1,14 +1,14 @@
 # I/O 类型面（io_types）
 > ⛔ 操作指令：阅读即执行——本文含可直接执行的命令与判定，勿当资料阅读。
-> 最后更新：2026-11-13
+> 最后更新：2026-12-14
 
 ## 是什么
 
 `machine_contract` 的可选键（01 §7 **V1 字段级新增**，非 bump）：`outputs` = token→kind、
 `inputs` = 依赖模块→期望 kind。词表 `string|integer|number|boolean|array|object|event|state|untyped`。
 
-> **复核（2026-11-13）**：词表 9 值 / 判定原则 / 取值来源 / 边界**复核不变**；补可核现状：
-> 机读契约模块 **248** · L0 未承载 **0** · 已标注 **308/1141 字段（27.0%）** · 可证不匹配 **0**；
+> **复核（2026-12-14）**：词表 9 值 / 判定原则 / 取值来源 / 边界**复核不变**；按「去小说化」后的在盘实况重算：
+> 机读契约模块 **223** · L0 未承载 **0** · 已标注 **247/995 字段（24.8%）** · 可证不匹配 **0**；
 > `module types --write` 幂等（本轮实跑「已补标 0 件」）。见「§现状对照」。
 
 ## 判定原则（只判可证）
@@ -29,14 +29,14 @@ python scripts/nf.py module types            # 覆盖率 + 可证不匹配
 python scripts/nf.py module types --write    # 按上述规则补标（幂等）
 ```
 
-## 现状对照（2026-11-13 · 以 `coverage()` 实读为准）
+## 现状对照（2026-12-14 · 以 `coverage()` 实读为准）
 
 | 面 | 现值 | 复核方式 |
 |---|---|---|
 | 词表 | **9 值**（`io_types.KINDS`） | `python -c "…print(io_types.KINDS)"` |
-| 机读契约模块 | **248** | `coverage()['modules_with_contract']` |
+| 机读契约模块 | **223** | `coverage()['modules_with_contract']` |
 | L0 未承载 | **0** | `coverage()['l0_modules']` |
-| 已标注字段 | **308** / 1141（**27.0%**） | `coverage()['typed_fields'] / total` |
+| 已标注字段 | **247** / 995（**24.8%**） | `coverage()['typed_fields'] / total` |
 | 可证不匹配 | **0** | `nf module types` 尾行「✓ 无可证类型不匹配」 |
 | `--write` 幂等 | 是（本轮补标 0 件） | 连跑两次第二次必为 0 |
 

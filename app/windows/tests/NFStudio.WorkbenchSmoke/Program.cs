@@ -14,7 +14,12 @@ for (var i = 0; i < 8 && !File.Exists(Path.Combine(repo, "AGENTS.md")); i++)
     repo = Path.GetFullPath(Path.Combine(repo, ".."));
 
 var exe = Environment.GetEnvironmentVariable("NF_WORKBENCH_EXE")
-    ?? Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "Debug", "net8.0-windows10.0.19041.0", "NFStudio.App.exe");
+    ?? new[]
+    {
+        Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "x64", "Debug", "net8.0-windows10.0.19041.0", "NFStudio.App.exe"),
+        Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "x64", "Release", "net8.0-windows10.0.19041.0", "NFStudio.App.exe"),
+        Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "Debug", "net8.0-windows10.0.19041.0", "NFStudio.App.exe")
+    }.FirstOrDefault(File.Exists) ?? "";
 var dll = Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
 if (!File.Exists(exe)) { Log("missing exe: " + exe); return 1; }
 if (!File.Exists(dll)) { Log("missing core dll: " + dll); return 1; }
@@ -83,6 +88,56 @@ Invoke(ByName("工作台"), "工作台");
 if (WaitFor(() => ById("WorkspaceTitle"), "WorkspaceTitle") is null) { process.Kill(); return 3; }
 Log("initial=" + Title());
 if (args.Contains("minimal")) { process.Kill(); Log("PASS minimal: " + exe); return 0; }
+
+if (args.Contains("print"))
+{
+    Invoke(ByName("Reader"), "nav Reader");
+    Thread.Sleep(800);
+    var printButton = ById("PrintButton");
+    if (printButton is null) { process.Kill(); Log("missing print button"); return 40; }
+    Invoke(printButton, "Print…");
+    AutomationElement? dialog = null;
+    var deadline = Environment.TickCount + 15000;
+    while (Environment.TickCount < deadline && dialog is null)
+    {
+        Thread.Sleep(500);
+        foreach (AutomationElement window in AutomationElement.RootElement.FindAll(TreeScope.Children, Condition.TrueCondition))
+        {
+            var name = window.Current.Name ?? "";
+            if (name.Contains("打印") || name.Contains("Print", StringComparison.OrdinalIgnoreCase))
+            {
+                dialog = window;
+                break;
+            }
+        }
+    }
+    if (dialog is null) { process.Kill(); Log("no print dialog"); return 41; }
+    Log("printDialog=" + dialog.Current.Name);
+    Thread.Sleep(1500);
+    var tracePath = Path.Combine(smokeHome, "print-trace.log");
+    if (!File.Exists(tracePath)) { process.Kill(); Log("no print trace"); return 42; }
+    var trace = File.ReadAllText(tracePath).Replace(Environment.NewLine, "; ");
+    Log("printTrace=" + trace);
+    if (!trace.Contains("paginate pages=") || !trace.Contains("paginate-event")) { process.Kill(); return 43; }
+    var shown = 0;
+    foreach (AutomationElement control in dialog.FindAll(TreeScope.Descendants, Condition.TrueCondition))
+    {
+        var controlName = control.Current.Name ?? "";
+        if (string.IsNullOrWhiteSpace(controlName)) continue;
+        Log("ctl=" + control.Current.ControlType.ProgrammaticName + "|" + controlName);
+        if (++shown >= 25) break;
+    }
+    AutomationElement? cancel = dialog.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "取消"))
+        ?? dialog.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Cancel"));
+    if (cancel is not null)
+    {
+        try { ((InvokePattern)cancel.GetCurrentPattern(InvokePattern.Pattern)).Invoke(); } catch { }
+    }
+    Thread.Sleep(1000);
+    process.Kill();
+    Log("PASS print dialog opens");
+    return 0;
+}
 
 if (args.Contains("agent"))
 {
@@ -210,6 +265,17 @@ var planStatus = ById("PlanStatus")?.Current.Name ?? "<none>";
 Log("assemble=" + assembleStatus);
 Log("plan=" + planStatus);
 if (!assembleStatus.Contains("装配") || !planStatus.Contains("L0")) { process.Kill(); return 6; }
+
+// L1 门：装配后跑一次 L1（2026-12-14 能力补齐），要求状态栏回显 L1。
+var l1Button = ById("ValidateL1Button");
+if (l1Button is not null)
+{
+    Invoke(l1Button, "L1 校验");
+    Thread.Sleep(800);
+    var l1Status = ById("AssembleStatus")?.Current.Name ?? "<none>";
+    Log("l1=" + l1Status);
+    if (!l1Status.Contains("L1")) { process.Kill(); return 31; }
+}
 if (args.Contains("core")) { process.Kill(); Log("PASS core: W1-W5"); return 0; }
 
 foreach (var preset in new[] { "Simple", "ADE", "Studio" })

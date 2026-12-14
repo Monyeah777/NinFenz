@@ -21,7 +21,7 @@
         "warn": 0
       },
       "target": {
-        "digest": "998077ce27e234de63b4c7b98eb28f7ecad4b7db1e51c7a00cba77c3e09cbc0b",
+        "digest": "4d973767f1d2a50c7ffe3dfe0f8fbed817d1fc18de3ad6ec90ace4ad1976caf8",
         "kind": "pack",
         "ref": "demo-pack"
       },
@@ -29,7 +29,7 @@
     }
   },
   "expected_exit": 0,
-  "expected_sha256": "eda30c268e5da5910832d053962476acf13c65703f21c5b302dd4b6bdd16e86b",
+  "expected_sha256": "5c011aa5a3d8c28e730c03f81f6e19d8c397df5179189e3ef9cc9cffe5181269",
   "note": "expected 由 app/core release 的 nf-app-core 生成（不是手写）；expected_sha256 钉核心 stdout 原始字节",
   "op": "pack-verify",
   "request": {

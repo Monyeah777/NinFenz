@@ -24,7 +24,7 @@ NF 的门禁是一份 bash 脚本，check 条数与声明基线**取自仓库真
 | 项 | 值 |
 |---|---|
 | 卡片总数 | 57（= verify.sh 的 check 函数数，实测） |
-| 门禁脚本 | 3828 行（verify.sh 实测） |
+| 门禁脚本 | 3771 行（verify.sh 实测） |
 | 声明基线 | check1-57 · PASS=107（源自 quality_baseline.EXPECTED_*） |
 | 段位分布 | 段A 官方核心 6 · 段B 社区包 5 · 段C 代码层 29 · 段D 供应链 17 |
 | 断言种类 | 真实单测 6 条 · 结构断言 51 条 |
@@ -39,11 +39,11 @@ NF 的门禁是一份 bash 脚本，check 条数与声明基线**取自仓库真
 | 4 | 段A | == [4/6·A] 可见性边界（06 §4 管线 ↔ M23 可见性域）== | 结构断言 |
 | 5 | 段A | == [5/6·A] 质检门（M80 gate_action 流水线 ↔ 06 §5）== | 结构断言 |
 | 6 | 段A | == [6/6·A] 入口导航（README → 07 → 协议链/官方目录）== | 结构断言 |
-| 7 | 段B | == [7/4·B] 社区两包结构完整（07 §7 项2，T6 在册数一致性）== | 结构断言 |
+| 7 | 段B | == [7/4·B] 遗留样本结构（protocol/legacy_acl.json 驱动）== | 结构断言 |
 | 8 | 段B | == [8/4·B] 社区资产行数溯源（07 §7 项3）== | 结构断言 |
-| 9 | 段B | == [9/4·B] 模块-资产引用可寻址 + 社区 README 重号限定（07 §7 项4/5）== | 结构断言 |
-| 10 | 段B | == [10/4·B] EXT 闭合 + 社区红线落地（07 §7 项2/8）== | 结构断言 |
-| 11 | 段B | == [11/5·B] 资产-模块三方对账（08 方案 T5 A5；02 §8.1 ↔ modules/ ↔ assets/README）== | 结构断言 |
+| 9 | 段B | == [9/4·B] 遗留样本资产键可寻址（台账驱动）== | 结构断言 |
+| 10 | 段B | == [10/4·B] 遗留样本外部溯源段（台账驱动）== | 结构断言 |
+| 11 | 段B | == [11/5·B] 资产-模块-注册表三方对账（全 community，无题材硬编码）== | 结构断言 |
 | 12 | 段C | == [12/代码层] 桌面核心单元测试 + 全量 py_compile 语法抽查（v0.6.0 治理补漏）== | 真实单测（unittest） |
 | 13 | 段C | == [13/段C] 协议版本一致性 + 迁移完整性（09 方案 T2.3）== | 结构断言 |
 | 14 | 段C | == [14/段C] 社区协议登记门禁（v0.7.0 check14：01 §6.1 Schema + 02 §8.3 登记三要件 + registry protocols[] 投影）== | 结构断言 |
@@ -514,6 +514,156 @@ NF 的门禁是一份 bash 脚本，check 条数与声明基线**取自仓库真
 | 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
 | 记录 | 运行日志 nf_check42.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
 
+### V43 · [43/段D] Wiki 完整性门禁（G1：覆盖/ID/关系/陈旧/三入口 + 生成物逐字节）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [43/段D] Wiki 完整性门禁（覆盖/ID/关系/陈旧/三入口） |
+| 判据 | 语义校验（core 模块：wiki_compiler；`check()` 校验页面覆盖、ID、关系、陈旧与三入口，`render()` 生成物逐字节等于真源重算） |
+| 复跑命令 | `python scripts/nf.py wiki check` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check43.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V44 · [44/段D] Spec 编译门禁（G1：intent→spec→task 确定性 + schema + 拒绝未知）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [44/段D] Spec 编译门禁（确定性 + schema + 拒绝未知 kind） |
+| 判据 | 语义校验（core 模块：spec_compiler；同 intent 两次编译逐字节一致 + bundle schema 校验 + 未知 kind 必须拒绝） |
+| 复跑命令 | `python scripts/nf.py spec compile --intent spec/intents/sample-document.json --json` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check44.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V45 · [45/段D] Trust 证据面门禁（G1：bundle 守恒 + 单 claim + splice + prev 链 + 等级判定，对冻结向量复算）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [45/段D] Trust 证据面门禁（bundle 守恒 / 单 claim / splice / prev 链 / 等级判定） |
+| 判据 | 语义校验（core 模块：trust.gate；对冻结向量复算证据面组合判据，0 漂移才算绿） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core.trust import gate;print(gate.scan('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check45.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V46 · [46/段D] Trust 证据链门禁（G2：DSSE + issuer registry + 链头签名 + 锚 组合判定）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [46/段D] Trust 证据链门禁（DSSE / issuer registry / 链头签名 / 锚绑定组合一致） |
+| 判据 | 语义校验（core 模块：trust.gate_g2；证据链签名、生命周期、锚绑定与等级判定组合一致） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core.trust import gate_g2;print(gate_g2.scan('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check46.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V47 · [47/段D] Trust 见证面门禁（G4：T3 组合判定 + parity 证据在位 + T4 不得声称）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [47/段D] Trust 见证面门禁（T3 可达成 / T4 不声称 / parity 证据在位） |
+| 判据 | 语义校验（core 模块：trust.gate_g4；T3 组合判定、parity 证据与 T4 能力声称逐项核对） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core.trust import gate_g4;print(gate_g4.scan('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check47.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V48 · [48/段D] Trust DoD 收口门禁（交付件在位 + claim 无未完成/无证据状态 + PARTIAL 仅限 ENV）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [48/段D] Trust DoD 收口门禁（交付件 / claim 口径 / 自审计 stop 一致） |
+| 判据 | 语义校验（core 模块：trust.gate_dod；交付件在位，claim 不得停留在未完成/无证据，PARTIAL 仅限 ENV） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core.trust import gate_dod;print(gate_dod.scan('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check48.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V49 · [49/段D] 生产/治理双平面 import 边界门禁（G0：三平面互斥 + 闭包零跨界 + 动态白名单）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [49/段D] 生产/治理双平面可复算边界门禁（三平面 import 闭包零跨界） |
+| 判据 | 结构断言（`scripts/check_independence.py`；生产/治理/fixture 三平面互斥，闭包零跨界，动态白名单外无例外） |
+| 复跑命令 | `python scripts/check_independence.py --json` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check49.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V50 · [50/段D] 生产指标门禁（G2：首次成功/返工/成本/复用 口径可复算 + 缺数据不冒充）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [50/段D] 生产指标门禁（measured 可复算 / no-data 有 owner） |
+| 判据 | 语义校验（core 模块：production_metrics；首次成功/返工/成本/复用口径可复算，缺数据标 no-data 而非冒充） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core import production_metrics as p;print(p.check('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check50.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V51 · [51/段D] 治理报告/审计包门禁（G3：可复算 + 诚实等级 + OPEN 有 owner）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [51/段D] 治理报告/审计包门禁（committed == live + OPEN 有 owner） |
+| 判据 | 语义校验（core 模块：governance_report；报告/审计包与实时重算一致，等级诚实，OPEN 项带 owner） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core import governance_report as g;print(g.check('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check51.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V52 · [52/段D] G4 AI 信任面门禁（AI 证据链/模型卡评测绑定/AIBOM/策略默认拒绝/AIGC 标识）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [52/段D] G4 AI 信任面门禁（AI 证据链 / 模型卡评测绑定 / AIBOM / 策略默认拒绝 / AIGC 标识） |
+| 判据 | 语义校验（core 模块：ai_evidence / aibom_export / aigc_labeling / policy_engine；缺 T4 适配器时策略必须默认拒绝） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core import ai_evidence,aibom_export,aigc_labeling,policy_engine;print(ai_evidence.check('.')+aibom_export.check('.')+aigc_labeling.check('.')+policy_engine.check_registry('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check52.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V53 · [53/段D] 文档 claims 一致性门禁（G5：数字/标签/禁用措辞 vs 门禁实测）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [53/段D] 文档 claims 一致性门禁（数字/标签/禁用措辞 vs 门禁实测） |
+| 判据 | 语义校验（core 模块：docs_claims；文档声明数字/标签与 `quality_baseline` 实测一致，无认证措辞，报告 committed == live） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core import docs_claims as d;print(d.check('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check53.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V54 · [54/段D] CQ6 综合审查门禁（G5：八维评分卡/红线/棘轮/整改/复审签署状态）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [54/段D] CQ6 综合审查门禁（证据重算 + 权重 100 + 无棘轮回退 + 整改有 owner） |
+| 判据 | 语义校验（core 模块：cq6_scorecard；八维评分卡可复算，P0=0，AI 不代签，未签保持 pending-human） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core import cq6_scorecard as c;print(c.check('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check54.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V55 · [55/段D] 自扫描全维度门禁（G5：S0–S15 聚合 + gap/open 诚实登记）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [55/段D] 自扫描全维度门禁（S0–S15 聚合 + gap/open 诚实登记） |
+| 判据 | 语义校验（core 模块：self_scan；S0–S15 齐全，summary 一致；gap/open 必须有 owner+next，covered 必须有证据） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core import self_scan as s;print(s.check('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check55.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V56 · [56/段D] 跨实现/断网/删除矩阵门禁（G5：parity 诚实 + core-only 断网可用 + 删除可检出）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [56/段D] 跨实现/断网/删除矩阵门禁（parity 诚实 / 断网可用 / 删除可检出） |
+| 判据 | 语义校验（core 模块：crosscheck；报告可复算，parity 如实标 open，断网探针通过，删除用例全部检出） |
+| 复跑命令 | `python -c "import sys;sys.path.insert(0,'desktop/src');from core import crosscheck as c;print(c.check('.'))"` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check56.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
+### V57 · [57/段D] 关键词/扩展口门禁（G5：标签在册 + OPEN 不静默关闭 + 禁用词需 [HONESTY]）
+
+| 字段 | 内容 |
+|---|---|
+| 结论 | [57/段D] 关键词/扩展口门禁（标签在册、无孤儿标签、禁用词带 [HONESTY]） |
+| 判据 | 结构断言（core 模块：keywords；标签必须在册、无孤儿标签，扩展口不得静默关闭，禁用词须带 [HONESTY]/否定语境） |
+| 复跑命令 | `python scripts/nf.py keywords check` |
+| 谁验 | 任何有 Python 3 与 bash 的人；不需要读代码 |
+| 记录 | 运行日志 nf_check57.log（本次运行的临时目录内；有 FAIL 时脚本会打印保留路径） |
+
 ---
 
 > 本册可重建：仓库根执行 `python scripts/build_verification_cards.py --write`（生成器**随仓库分发**，真源 = `verify.sh`），产物逐字节一致；`--check` 为只读校验（生成区 ≠ 实时重算即 exit 1）。
@@ -522,3 +672,4 @@ NF 的门禁是一份 bash 脚本，check 条数与声明基线**取自仓库真
 > 2026-10-03：check40（数字资产契约三面）按同一模板补齐，基线行同步为 check1-40 · PASS=70。
 > 2026-10-05：语言面注册（check34：硬编码双语对 → 注册面）· 发布编排（check38 release_gate）· 接入面目录（check38 integrations）三项**并入既有 check**（序号不变），基线行同步为 check1-40 · **PASS=72**。
 > 2026-10-17：check41（构建隔离）/ check42（不可伪造 provenance）按同一模板补齐，**新增段D（供应链面）**；基线行同步为 check1-42 · **PASS=76**。
+> 2026-12-14：check43–57 卡片按同一模板补齐；基线行同步为 check1-57 · **PASS=107**。

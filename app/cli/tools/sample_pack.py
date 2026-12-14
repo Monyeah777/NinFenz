@@ -10,7 +10,7 @@ from fixtures_common import write_canonical
 from nf_app.canonical import canonical_text, digest
 from nf_app.pack import compute_items, tree_digest
 
-SAMPLE_MD = """# 西幻生存开篇（示例导入）
+SAMPLE_MD = """# 旧样本生存开篇（示例导入）
 
 ## 场景
 
@@ -110,7 +110,7 @@ def sample_protocol() -> dict:
             },
         ],
         "examples": [
-            {"id": "EX-01", "title": "雨夜开篇", "keywords": ["西幻", "生存"], "body": "灯灭之前，别回头。"}
+            {"id": "EX-01", "title": "雨夜开篇", "keywords": ["旧样本", "生存"], "body": "灯灭之前，别回头。"}
         ],
         "compat": {"protocol_min": 1, "protocol_max": 1, "app_min": "0.1.0"},
         "migrations": [],

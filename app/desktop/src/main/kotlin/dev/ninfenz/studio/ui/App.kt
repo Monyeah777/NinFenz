@@ -48,8 +48,8 @@ enum class StudioScreen(val title: String) {
 }
 
 @Composable
-fun NfStudioApp() {
-    var screen by remember { mutableStateOf(StudioScreen.PROJECTS) }
+fun NfStudioApp(initialScreen: StudioScreen = StudioScreen.PROJECTS) {
+    var screen by remember { mutableStateOf(initialScreen) }
     Row(modifier = Modifier.fillMaxSize()) {
         NavigationRail {
             for (item in StudioScreen.values()) {

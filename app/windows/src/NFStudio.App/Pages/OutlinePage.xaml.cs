@@ -28,8 +28,10 @@ public sealed partial class OutlinePage : Page
     private void Apply(Func<string, string> action)
     {
         if (!AppServices.Ensure()) return;
-        AppServices.Workbench!.SetText(action(AppServices.Workbench.Markdown));
+        var workbench = AppServices.Workbench!;
+        workbench.SetMarkdown(action(workbench.Markdown));
         Refresh();
+        StatusText.Text = "大纲已更新；再次装配会按草稿重算。";
     }
 
     private void OnReorder(object sender, DragItemsCompletedEventArgs e)

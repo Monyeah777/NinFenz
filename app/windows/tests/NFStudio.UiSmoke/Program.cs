@@ -2,10 +2,16 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Automation;
 
-var exe = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "NFStudio.App", "bin", "x64", "Release", "net8.0-windows10.0.19041.0", "NFStudio.App.exe"));
+var repo = Path.GetFullPath(AppContext.BaseDirectory);
+for (var i = 0; i < 8 && !File.Exists(Path.Combine(repo, "AGENTS.md")); i++)
+    repo = Path.GetFullPath(Path.Combine(repo, ".."));
+var configuration = Environment.GetEnvironmentVariable("NF_UI_CONFIG") ?? "Release";
+var exe = Environment.GetEnvironmentVariable("NF_UI_EXE")
+    ?? Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "x64", configuration, "net8.0-windows10.0.19041.0", "NFStudio.App.exe");
 if (!File.Exists(exe)) { Console.WriteLine("missing exe: " + exe); return 1; }
 var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
-psi.Environment["NF_CORE_DLL"] = @"D:\NinFenz\app\core\target\release\nf_app_core.dll";
+psi.Environment["NF_CORE_DLL"] = Environment.GetEnvironmentVariable("NF_CORE_DLL")
+    ?? Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
 using var process = Process.Start(psi) ?? throw new InvalidOperationException("start failed");
 IntPtr hwnd = IntPtr.Zero;
 for (var i = 0; i < 30 && hwnd == IntPtr.Zero; i++)
@@ -18,71 +24,91 @@ Console.WriteLine($"hwnd={hwnd}");
 if (hwnd == IntPtr.Zero) { process.Kill(); return 2; }
 var root = AutomationElement.FromHandle(hwnd);
 Console.WriteLine("window=" + root.Current.Name);
-Console.WriteLine("modeBox=" + (ById("ModeBox") is not null));
+
 AutomationElement? ById(string id) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
 AutomationElement? ByName(string name) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
-void Invoke(AutomationElement? element, string label)
+void Invoke(AutomationElement element, string label)
 {
-    if (element is null) throw new InvalidOperationException(label + " missing");
     try { element.SetFocus(); } catch { }
     ((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
-    Thread.Sleep(800);
+    Thread.Sleep(700);
 }
 string Status(string id) => ById(id)?.Current.Name ?? "";
-Console.WriteLine("newWindowButton=" + (ByName("New Window") is not null));
-Invoke(ByName("Search"), "nav Search");
-Console.WriteLine("searchPage=" + (ById("QueryBox") is not null));
-Invoke(ByName("Commands"), "nav Commands");
-Console.WriteLine("commandsStatus=" + Status("StatusText"));
-Invoke(ByName("Packs"), "nav Packs");
-Console.WriteLine("packsStatus=" + Status("StatusText"));
-Invoke(ByName("Library"), "nav Library");
-Console.WriteLine("libraryStatus=" + Status("StatusText"));
-Invoke(ByName("Import"), "nav Import");
-Invoke(ById("SampleButton"), "SampleButton");
-Console.WriteLine("sampleStatus=" + Status("StatusText"));
-Invoke(ByName("Editor"), "nav Editor");
-var findBox = ById("FindBox");
-var replaceBox = ById("ReplaceBox");
-if (findBox is not null && replaceBox is not null)
+var failures = new List<string>();
+void Check(bool ok, string label)
 {
-    ((ValuePattern)findBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("正文");
-    ((ValuePattern)replaceBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("内容");
-    var replaceAll = ById("ReplaceAllButton") ?? ByName("Replace all");
-    if (replaceAll is not null) Invoke(replaceAll, "Replace all");
-    else Console.WriteLine("replaceAll=clipped");
+    if (!ok) failures.Add(label);
+    Console.WriteLine(label + "=" + (ok ? "ok" : "FAIL"));
 }
-Invoke(ById("BuildButton"), "BuildButton");
-Console.WriteLine("buildStatus=" + Status("StatusText"));
-var outDir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "ui-export-" + Guid.NewGuid().ToString("N"));
-Directory.CreateDirectory(outDir);
-Invoke(ByName("Reader"), "nav Reader");
-Console.WriteLine("readerHasBody=" + ((ById("BodyText")?.Current.Name ?? "").Length > 0));
-Invoke(ByName("Outline"), "nav Outline");
-Console.WriteLine("outlineStatus=" + ((ById("StatusText")?.Current.Name ?? "")));
-Console.WriteLine("exportSkipped=UIAccessDenied");
-Invoke(ByName("Validate"), "nav Validate");
-Console.WriteLine("validationPage=" + (ById("PathBox") is not null));
-Invoke(ByName("CCOS"), "nav CCOS");
-Console.WriteLine("ccosPage=" + (ByName("Build CCOS task") is not null));
-Invoke(ByName("AI"), "nav AI");
-Console.WriteLine("aiPage=" + (ById("InstructionBox") is not null));
-Invoke(ByName("IADE"), "nav IADE");
-Console.WriteLine("iadePage=" + (ByName("Create IADE receipt") is not null));
-Invoke(ByName("Perf"), "nav Perf");
-Invoke(ByName("Style"), "nav Style");
-Console.WriteLine("stylePage=" + (ById("FontSlider") is not null));
-Console.WriteLine("perfPage=" + (ById("StatusText") is not null));
-Invoke(ByName("Board"), "nav Board");
-Console.WriteLine("boardSummary=" + ((ById("SummaryText")?.Current.Name ?? "")));
-Invoke(ByName("Share"), "nav Share");
-Console.WriteLine("sharePage=" + (ById("CopyButton") is not null));
-Invoke(ByName("Backup"), "nav Backup");
-Console.WriteLine("backupPage=" + (ById("StatusText") is not null));
-Invoke(ByName("Settings"), "nav Settings");
-Console.WriteLine("settingsVersion=" + Status("VersionText"));
+
+Check(ById("ModeBox") is not null, "shell:modeBox");
+Check(ByName("New Window") is not null, "shell:newWindow");
+
+// Expert 模式下应可见的导航（Validate 由审计面开关控制，默认必须不可见）。
+foreach (var nav in new[] { "Search", "Commands", "Library", "Import", "Editor", "Reader", "Outline", "Blocks", "Export", "Batch", "Recipes", "Packs", "工作台", "IADE", "Merge", "Incremental", "AI", "Translate", "Agent", "CCOS", "Board", "Perf", "Style", "Share", "Backup", "Settings" })
+    Check(ByName(nav) is not null, "nav:" + nav);
+Check(ByName("Validate") is null, "nav:Validate hidden by default");
+
+// 先造数据：示例导入 → 装配，供 Reader/Outline 有正文。
+var importNav = ByName("Import");
+if (importNav is not null)
+{
+    Invoke(importNav, "nav Import");
+    var sample = ById("SampleButton");
+    if (sample is not null) Invoke(sample, "SampleButton");
+    Check(Status("StatusText").Contains("已导入"), "import:sample");
+}
+var editorNav = ByName("Editor");
+if (editorNav is not null)
+{
+    Invoke(editorNav, "nav Editor");
+    var build = ById("BuildButton");
+    if (build is not null) Invoke(build, "BuildButton");
+    Check(Status("StatusText").Contains("装配"), "editor:build");
+}
+
+void Page(string nav, string? id, string? name, string label)
+{
+    var entry = ByName(nav);
+    if (entry is null) { Check(false, "page:" + nav + " nav-missing"); return; }
+    Invoke(entry, "nav " + nav);
+    var present = id is not null ? ById(id) is not null : ByName(name!) is not null;
+    Check(present, label);
+}
+
+Page("Search", "QueryBox", null, "page:search");
+Page("Commands", "StatusText", null, "page:commands");
+Page("Library", "StatusText", null, "page:library");
+Page("Reader", "BodyText", null, "page:reader");
+Page("Reader", "BodyText", null, "page:reader-body");
+Page("Outline", "StatusText", null, "page:outline");
+Page("Blocks", "SummaryText", null, "page:blocks");
+Page("Export", "ExportButton", null, "page:export");
+Page("Batch", "ManifestBox", null, "page:batch");
+Page("Recipes", "RecipeList", null, "page:recipes");
+Page("Packs", "PackList", null, "page:packs");
+Page("工作台", "WorkspaceTitle", null, "page:workbench");
+Page("IADE", null, "Import IADE file", "page:iade");
+Page("Merge", "LeftBox", null, "page:merge");
+Page("Incremental", "OldBox", null, "page:incremental");
+Page("AI", "InstructionBox", null, "page:ai");
+Page("Translate", "SourceBox", null, "page:translate");
+Page("Agent", "PathBox", null, "page:agent");
+Page("CCOS", null, "Build CCOS task", "page:ccos");
+Page("Board", "SummaryText", null, "page:board");
+Page("Perf", "StatusText", null, "page:perf");
+Page("Style", "FontSlider", null, "page:style");
+Page("Share", "CopyButton", null, "page:share");
+Page("Backup", "StatusText", null, "page:backup");
+Page("Settings", "VersionText", null, "page:settings");
+
 process.CloseMainWindow();
 Thread.Sleep(500);
 if (!process.HasExited) process.Kill();
-Console.WriteLine("ui-smoke: ok");
+if (failures.Count > 0)
+{
+    Console.WriteLine("ui-smoke: FAIL " + string.Join(", ", failures));
+    return 3;
+}
+Console.WriteLine("ui-smoke: ok (" + 26 + " nav, 26 pages)");
 return 0;

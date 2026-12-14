@@ -29,7 +29,7 @@ public sealed partial class StylePage : Page
     private void OnSave(object sender, RoutedEventArgs e)
     {
         if (_profile is null) { StatusText.Text = "先提取档案"; return; }
-        new NFStudio.App.Core.StyleProfileService().Save(_profile, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio"));
+        new NFStudio.App.Core.StyleProfileService().Save(_profile, NFStudio.App.Core.HomePaths.DataHome());
         StatusText.Text = "已保存风格档案";
     }
 

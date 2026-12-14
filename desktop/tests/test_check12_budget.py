@@ -35,7 +35,9 @@ WEIGHTS_REL = "protocol/check12_weights.json"
 #: 合并/优化测试模块（或缓存重算）再谈容量。
 #: 2026-11-15（NF-Final G5 WP-52）：新增 `test_keywords_contract`（+1.4 s，含 `nf keywords check`
 #: 子进程烟测——命令面成本不可省），2185→2195；仍为容量调整，非判据放宽。
-BUDGET_S = 2195.0
+#: 2026-12-14（目标轮 U-017）：新增 test_nf_commands_contract（+4.3 s 实测），预算 2195→2200；
+#: 仍为容量调整，不放松模块集合/逐测试覆盖/单模块上限判据。
+BUDGET_S = 2200.0
 #: 单模块上限（秒）：超过说明该模块该被拆（或该被优化），不是"正常重"。
 MODULE_CAP_S = 300.0
 

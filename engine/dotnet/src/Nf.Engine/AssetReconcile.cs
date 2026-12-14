@@ -41,9 +41,9 @@ public static class AssetReconcile
         var ghosts = 0;
         var orphans = 0;
         var unregistered = 0;
-        ReconcilePackage(root, regXy, "community/校园情感领域包", "校园", RemnantXy, core,
+        ReconcilePackage(root, regXy, "community/legacy-sample-a", "叙事", RemnantXy, core,
                          lines, ref ghosts, ref orphans, ref unregistered);
-        ReconcilePackage(root, regXh, "community/西幻生存领域包", "西幻", RemnantXh, core,
+        ReconcilePackage(root, regXh, "community/legacy-sample-a", "旧样本", RemnantXh, core,
                          lines, ref ghosts, ref orphans, ref unregistered);
 
         lines.Add($"对账汇总: 幽灵编号={ghosts}  孤儿模块={orphans}  未登记模块={unregistered}");

@@ -177,7 +177,7 @@ var moved = outline.MoveSection(outlineMd, 0, 1);
 if (moved.IndexOf("# A") < moved.IndexOf("## B")) return 56;
 var deliveryRoot = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "delivery-smoke-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(deliveryRoot);
-var delivery = new DeliveryService(new ProductionService(client)).Create("T", "# hi", deliveryRoot, new[] { "md", "json" });
+var delivery = new DeliveryService(new ProductionService(client)).Create("T", "# hi", deliveryRoot, new[] { "md", "json", "html", "epub", "pdf" });
 if (!delivery.Ok || !File.Exists(delivery.PackagePath) || !File.Exists(delivery.ManifestPath)) return 52;
 var migration = new MigrationService(client);
 var plan = migration.Plan("nf-draft/1", "nf-doc/1");
@@ -247,6 +247,18 @@ var agent = new AgentService(client).ExecutePlan(Path.Combine(Directory.GetCurre
     File.WriteAllText(Path.Combine(batchIn, "b.md"), "# B\n\n正文 B。\n");
     var batch = new BatchService(service).Run(Directory.EnumerateFiles(batchIn, "*.md"), Path.Combine(dir, "batch-out"));
     if (batch.Count != 2 || batch.Any(r => !r.Ok)) { Console.WriteLine("batch failed"); return 16; }
+    var annoHome = Path.Combine(dir, "iade-anno");
+    var iadeWs = new IadeWorkspaceService(client, annoHome);
+    var importedDoc = iadeWs.ImportText("anno.md", "# A\n\n正文\n");
+    if (!importedDoc.Ok) return 81;
+    var annoDocId = importedDoc.Result?["document"]?["id"]?.GetValue<string>();
+    var annoBlockId = (importedDoc.Result?["blocks"] as JsonArray)?[0]?["id"]?.GetValue<string>();
+    if (annoDocId is null || annoBlockId is null) return 82;
+    var annotated = iadeWs.Annotate(annoDocId, annoBlockId, "old note");
+    var annoId = annotated.Result?["annotation"]?["id"]?.GetValue<string>();
+    if (!annotated.Ok || annoId is null) return 83;
+    var updatedAnno = iadeWs.UpdateAnnotation(annoId, "new note");
+    if (!updatedAnno.Ok || updatedAnno.Result?["annotation"]?["text"]?.GetValue<string>() != "new note") return 84;
     Console.WriteLine("studio-p0-smoke: import→assemble→export ok");
 }
 

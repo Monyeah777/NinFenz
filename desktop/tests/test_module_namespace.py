@@ -169,7 +169,19 @@ class Check14NamespaceGate(unittest.TestCase):
         self.assertIn("⑤类内编号类别未在册", out)
 
     def test_intra_class_duplicate_is_caught(self):
-        rc, out = self._case(new_ids=["样本类（已退役）"], new_cats=["情感"])
+        # 类内号唯一性是**跨包同类别**判据：两个包在同一类别下用同一个编号才触发。
+        # （2026-12-14：旧写法借 legacy-sample-a 的旧编号造重复，去小说化后该包已不在；
+        # 改为两个合成包，判据与断言不变。）
+        pkgs = [
+            ("community/测试域包甲", "测试域包甲", "测试域包甲", "P07",
+             ["测试类:M01"], ["测试类"]),
+            ("community/测试域包乙", "测试域包乙", "测试域包乙", "P08",
+             ["测试类:M01"], ["测试类"]),
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            _write_tree(tmp, pkgs)
+            rc, out = _run(tmp)
         self.assertEqual(rc, 1, out)
         self.assertIn("⑤类内号重号", out)
 

@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 167
+    "pro": 203
   },
   "daily": [
     {
@@ -437,6 +437,38 @@
         "export"
       ],
       "title": "agent-plan-execute"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "agent-policy-resolve",
+      "ops": [
+        "agent-policy-resolve"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "agent-policy-resolve"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "agent-report-v2",
+      "ops": [
+        "agent-report-v2"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "agent-report-v2"
     },
     {
       "default": "allow",
@@ -1455,6 +1487,518 @@
         "export"
       ],
       "title": "graph-validate"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-annotate",
+      "ops": [
+        "iade-annotate"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-annotate"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-annotations",
+      "ops": [
+        "iade-annotations"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-annotations"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-asset-create",
+      "ops": [
+        "iade-asset-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-asset-create"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-asset-verify",
+      "ops": [
+        "iade-asset-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-asset-verify"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-backup",
+      "ops": [
+        "iade-backup"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-backup"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-catalog-export",
+      "ops": [
+        "iade-catalog-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-catalog-export"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-catalog-verify",
+      "ops": [
+        "iade-catalog-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-catalog-verify"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-ccos-import-result",
+      "ops": [
+        "iade-ccos-import-result"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-ccos-import-result"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-ccos-task",
+      "ops": [
+        "iade-ccos-task"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-ccos-task"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-claim-create",
+      "ops": [
+        "iade-claim-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-claim-create"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-claim-list",
+      "ops": [
+        "iade-claim-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-claim-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-claim-update",
+      "ops": [
+        "iade-claim-update"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-claim-update"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-delete-annotation",
+      "ops": [
+        "iade-delete-annotation"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-delete-annotation"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-delete-document",
+      "ops": [
+        "iade-delete-document"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-delete-document"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-export-annotations",
+      "ops": [
+        "iade-export-annotations"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-export-annotations"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-import-file",
+      "ops": [
+        "iade-import-file"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-import-file"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-import-folder",
+      "ops": [
+        "iade-import-folder"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-import-folder"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-import-text",
+      "ops": [
+        "iade-import-text"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-import-text"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-list",
+      "ops": [
+        "iade-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-open",
+      "ops": [
+        "iade-open"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-open"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-receipt-create",
+      "ops": [
+        "iade-receipt-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-receipt-create"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-receipt-verify",
+      "ops": [
+        "iade-receipt-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-receipt-verify"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-repair",
+      "ops": [
+        "iade-repair"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-repair"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-restore",
+      "ops": [
+        "iade-restore"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-restore"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-review-annotation",
+      "ops": [
+        "iade-review-annotation"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-review-annotation"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-search",
+      "ops": [
+        "iade-search"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-search"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-stats",
+      "ops": [
+        "iade-stats"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-stats"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-sync-export",
+      "ops": [
+        "iade-sync-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-sync-export"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-sync-import",
+      "ops": [
+        "iade-sync-import"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-sync-import"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-update-annotation",
+      "ops": [
+        "iade-update-annotation"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-update-annotation"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "iade-update-block",
+      "ops": [
+        "iade-update-block"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-update-block"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "iade-workbench-graph",
+      "ops": [
+        "iade-workbench-graph"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-workbench-graph"
     },
     {
       "default": "ask",
@@ -2960,6 +3504,38 @@
         "export"
       ],
       "title": "variant-build"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "workbench-assemble-v2",
+      "ops": [
+        "workbench-assemble-v2"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workbench-assemble-v2"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "workbench-graph",
+      "ops": [
+        "workbench-graph"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workbench-graph"
     },
     {
       "default": "allow",

@@ -5,7 +5,7 @@
     "fix_commits_400": 48,
     "window_end": "31ce09a61744aee81e87a5622c623ffe60919993",
     "revert_commits_600": 1,
-    "skip_files": 29,
+    "skip_files": 43,
     "known_pitfall_sections": 4
   },
   "categories": [

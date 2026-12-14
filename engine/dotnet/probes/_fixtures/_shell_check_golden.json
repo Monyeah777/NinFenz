@@ -14,7 +14,7 @@
    "counts_line": "COUNTS=2/0/0",
    "log": [
     "  [PASS] 根级 6 件；03 官方三管线（P00/P01/P90）；04 核心 13 件逐件在场；05=README+用户自定义",
-    "  [PASS] 校园 9 模块+29 资产+P02+README（与 02 §8.1 在册 9 一致）；西幻 14 模块+23 资产+P03+README（与 02 §8.2 在册 14 一致）结构完整"
+    "  [PASS] 叙事 9 模块+29 资产+P02+README（与 02 §8.1 在册 9 一致）；旧样本 14 模块+23 资产+P03+README（与 02 §8.2 在册 14 一致）结构完整"
    ]
   },
   "synthetic_empty": {
@@ -49,9 +49,9 @@
     "  [FAIL] 04 缺核心模块: 04_模块库/通用类/M80_输出质检门.md",
     "  [FAIL] 05_资产库缺总 README",
     "  [FAIL] 05 缺 用户自定义 扩增槽目录",
-    "  [WARN] 校园情感领域包不在场（跳过其结构校验）",
-    "  [WARN] 西幻生存领域包不在场（跳过其结构校验）",
-    "  [PASS] 校园 9 模块+29 资产+P02+README（与 02 §8.1 在册 9 一致）；西幻 14 模块+23 资产+P03+README（与 02 §8.2 在册 14 一致）结构完整"
+    "  [WARN] legacy-sample-a不在场（跳过其结构校验）",
+    "  [WARN] legacy-sample-a不在场（跳过其结构校验）",
+    "  [PASS] 叙事 9 模块+29 资产+P02+README（与 02 §8.1 在册 9 一致）；旧样本 14 模块+23 资产+P03+README（与 02 §8.2 在册 14 一致）结构完整"
    ]
   },
   "synthetic_mismatch": {
@@ -85,20 +85,20 @@
     "  [FAIL] 04 缺核心模块: 04_模块库/通用类/M80_输出质检门.md",
     "  [FAIL] 05_资产库缺总 README",
     "  [FAIL] 05 缺 用户自定义 扩增槽目录",
-    "  [FAIL] 校园包 assets 应 29 件，实为 1",
-    "  [FAIL] 西幻包 modules 实存 1 件，02 §8.2 在册 3 件——不一致",
-    "  [FAIL] 西幻包 assets 应 23 件，实为 0",
-    "  [FAIL] 西幻包缺顶层 README",
-    "  [FAIL] 西幻包缺 pipelines/P03_西幻生存流管线.md"
+    "  [FAIL] 样本包 assets 应 29 件，实为 1",
+    "  [FAIL] 样本包 modules 实存 1 件，02 §8.2 在册 3 件——不一致",
+    "  [FAIL] 样本包 assets 应 23 件，实为 0",
+    "  [FAIL] 样本包缺顶层 README",
+    "  [FAIL] 样本包缺 pipelines/P03_叙事样本流管线.md"
    ],
    "files_b64": {
     "02_联动注册表.md": "IyMgOC4g56S+5Yy66aKG5Z+f5YyF55m76K6w6KGoCgojIyMgOC4xIOagoeWbreaDheaEn+mihuWfn+WMhe+8iGNvbW11bml0eS/moKHlm63mg4XmhJ/poobln5/ljIUv77yJCj4g5qih5Z2X77yIMu+8ie+8muWPmeS6iyAyIOS7tuOAggoKIyMjIDguMiDopb/lubvnlJ/lrZjpoobln5/ljIXvvIhjb21tdW5pdHkv6KW/5bm755Sf5a2Y6aKG5Z+f5YyFL++8iQo+IOaooeWdl++8iDPvvInvvJrnlJ/lrZggMyDku7bjgIIKCiMjIyA4LjMg56ys5LiJ5pa55Y2P6K6u55m76K6wCg==",
-    "community/校园情感领域包/modules/M01_甲.md": "IyDmqKHlnZcgTTAxCg==",
-    "community/校园情感领域包/modules/M02_乙.md": "IyDmqKHlnZcgTTAyCg==",
-    "community/校园情感领域包/assets/A1.md": "6LWE5Lqn5LiACg==",
-    "community/校园情感领域包/README.md": "IyDmoKHlm63mg4XmhJ/poobln5/ljIUK",
-    "community/校园情感领域包/pipelines/P02_校园情感流管线.md": "IyBQMDIK",
-    "community/西幻生存领域包/modules/M01_丙.md": "IyDmqKHlnZcgTTAxCg=="
+    "community/legacy-sample-a/modules/M01_甲.md": "IyDmqKHlnZcgTTAxCg==",
+    "community/legacy-sample-a/modules/M02_乙.md": "IyDmqKHlnZcgTTAyCg==",
+    "community/legacy-sample-a/assets/A1.md": "6LWE5Lqn5LiACg==",
+    "community/legacy-sample-a/README.md": "IyDmoKHlm63mg4XmhJ/poobln5/ljIUK",
+    "community/legacy-sample-a/pipelines/P02_叙事样本流管线.md": "IyBQMDIK",
+    "community/legacy-sample-a/modules/M01_丙.md": "IyDmqKHlnZcgTTAxCg=="
    }
   }
  }

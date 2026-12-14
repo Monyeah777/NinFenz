@@ -28,7 +28,7 @@
 //! 4. **Unicode 数字的回合号**：Python `int("٣")` 得 3；本线 `parse::<i64>()` 只吃 ASCII 数字，
 //!    解析失败按 0 计。真语料为 ASCII。
 //! 5. **真实语料命中裁定（2026-10-20 加，真源 `real_corpus`）**：真源把唯一真实战例
-//!    `docs/完整版样本_西幻生存流P03.md` 逐非空行回放 `execution_drill`，并要求逐条 TP/FP 裁定
+//!    `docs/完整版样本_叙事样本流P03.md` 逐非空行回放 `execution_drill`，并要求逐条 TP/FP 裁定
 //!    （`real_corpus.adjudications`）；本线**只移植 `scan`**（写面/度量面不移植，见本模块头），
 //!    故 `real_corpus` 的命中裁定门与 `metrics` 只在真源侧执行。两侧在真语料上的 `scan`
 //!    （issues/stats）仍逐字一致；语料裁定漂移时只有真源报 FAIL——这是**有意的不对称**，

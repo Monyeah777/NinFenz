@@ -15,6 +15,11 @@ from core import trace_drill as td  # noqa: E402
 
 NF = os.path.join(ROOT, "scripts", "nf.py")
 SAMPLE = os.path.join(ROOT, "docs", "完整版样本_叙事样本流P03.md")
+#: 2026-12-14：完整版样本属本地内部档案，去小说化后已移出公开仓（不在树）。
+#: 依赖它的 CLI 闭环两条按「缺件 ⇒ skip 并写明理由」处置（不伪造档案、不删判据）。
+SAMPLE_AVAILABLE = os.path.isfile(SAMPLE)
+SAMPLE_SKIP = ("缺 docs/完整版样本_叙事样本流P03.md（本地内部档案，不在本仓；"
+               "去小说化后移出）")
 REQ = "帮我组装一个旧样本生存世界的完整版"
 
 
@@ -84,6 +89,7 @@ class TraceDrillTest(unittest.TestCase):
 class TraceDrillCliTest(unittest.TestCase):
     """闭环判据：`--trace` 写出的遥测件必须有**可达**的读回入口（此前只被自身单测引用）。"""
 
+    @unittest.skipUnless(SAMPLE_AVAILABLE, SAMPLE_SKIP)
     def test_round_trip_has_no_drift(self):
         with tempfile.TemporaryDirectory() as tmp:
             trace = str(Path(tmp, "trace.json"))
@@ -93,6 +99,7 @@ class TraceDrillCliTest(unittest.TestCase):
             self.assertEqual(0, r.returncode, r.stdout + r.stderr)
             self.assertIn("无漂移", r.stdout)
 
+    @unittest.skipUnless(SAMPLE_AVAILABLE, SAMPLE_SKIP)
     def test_scope_none_is_fail_closed_not_a_silent_pass(self):
         """trace 未含回合级判定 ⇒ rc=2「未执行」，不得读成「验收通过」。"""
         with tempfile.TemporaryDirectory() as tmp:

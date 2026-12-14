@@ -3,6 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Loaded="OnLoaded">
+    <!-- 页内状态（ADE 回滚栈 / 搜索游标 / 浮窗 / run 目录）要跨导航存活；数据列表在 OnNavigatedTo 刷新。 -->
+    <Page.NavigationCacheMode>Required</Page.NavigationCacheMode>
     <Page.KeyboardAccelerators>
         <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="OnSaveAccel" />
         <KeyboardAccelerator Key="Enter" Modifiers="Control" Invoked="OnAssembleAccel" />
@@ -157,6 +159,7 @@
                             <Button x:Name="RepairButton" Content="修复" Click="OnRepair" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="ExportAssetButton" Content="导出资产" Click="OnExportAssetDefault" Style="{StaticResource WbTopButton}" />
                             <Button x:Name="VerifyAssetButton" Content="验证资产" Click="OnVerifyAsset" Style="{StaticResource WbTopButton}" />
+                <Button Content="资料/证据页（IADE 16 面）" Click="OnOpenIade" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="8,0">
@@ -213,7 +216,7 @@
                     </Grid>
                     <ScrollViewer Grid.Row="1" Padding="24,12">
                         <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Center">
-                            <TextBlock x:Name="DocTitleText" Text="未选择文档" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="DocTitleText" Text="未选择文档" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" Tapped="OnDocTitleTapped" />
                             <Border x:Name="ModuleBand" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -323,6 +326,8 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Name="AssembleButton" Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
                                 <Button x:Name="AssembleAllButton" Content="三源合并装配" Click="OnAssembleAll" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="ValidateL1Button" Content="L1 校验" Click="OnValidateL1" Style="{StaticResource WbTopButton}" />
+                                <Button x:Name="AssetToSlotButton" Content="资产入槽" Click="OnAssetToSlot" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="RunCheckpointButton" Content="运行检查点" Click="OnRunCheckpoint" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="ResumeCheckpointButton" Content="恢复检查点" Click="OnResumeCheckpoint" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="RollbackCheckpointButton" Content="回滚检查点" Click="OnRollbackCheckpoint" Style="{StaticResource WbTopButton}" />
@@ -331,6 +336,9 @@
                                     <ComboBoxItem Content="docx" />
                                     <ComboBoxItem Content="zip" />
                                     <ComboBoxItem Content="json" />
+                                    <ComboBoxItem Content="html" />
+                                    <ComboBoxItem Content="epub" />
+                                    <ComboBoxItem Content="pdf" />
                                 </ComboBox>
                                 <Button x:Name="ExportButton" Content="导出" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
                                 <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" />
@@ -413,7 +421,25 @@
                             <ListView x:Name="PlanList" Height="160" />
                             <TextBlock x:Name="PlanStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                             <TextBlock Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
+                            <ComboBox x:Name="GranularityBox" Width="150" SelectedIndex="0" SelectionChanged="OnGranularityChanged" ToolTipService.ToolTip="统一视图粒度">
+                                <ComboBoxItem Content="全部" />
+                                <ComboBoxItem Content="workspace" />
+                                <ComboBoxItem Content="artifact" />
+                                <ComboBoxItem Content="module" />
+                                <ComboBoxItem Content="block" />
+                                <ComboBoxItem Content="evidence" />
+                                <ComboBoxItem Content="annotation" />
+                                <ComboBoxItem Content="claim" />
+                                <ComboBoxItem Content="asset" />
+                                <ComboBoxItem Content="code" />
+                                <ComboBoxItem Content="dataset" />
+                            </ComboBox>
                             <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Content="进入节点" Click="OnAdeEnter" Style="{StaticResource WbTopButton}" />
+                                <Button Content="返回全图" Click="OnAdeBack" Style="{StaticResource WbTopButton}" />
+                                <Button Content="回滚模块运行" Click="OnRollbackModuleRun" Style="{StaticResource WbTopButton}" />
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Name="AdeAddStepButton" Content="加任务步骤" Click="OnAdeAddTaskStep" Style="{StaticResource WbTopButton}" />
                                 <Button x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />

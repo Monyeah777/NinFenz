@@ -74,7 +74,7 @@
             "side_effect": "none"
           }
         },
-        "description": "List NF pipelines as path/title metadata from 03_管线库 and community/*/pipelines. Use it to discover a pipeline ID before pipeline_read; do not use it to fetch pipeline text (use pipeline_read instead), module metadata (registry_search), or protocol packages (spec_list). The optional query is a case-sensitive substring of the repository-relative path or H1 title, not file content; wildcard characters are literal. Omit it to list every pipeline (examples: P04, 技术文档, 校园). Returns metadata only, never pipeline bodies, sorted by repository path; no matches yields an empty list, and each call rescans the repository. Local-only; no auth or rate limits.",
+        "description": "List NF pipelines as path/title metadata from 03_管线库 and community/*/pipelines. Use it to discover a pipeline ID before pipeline_read; do not use it to fetch pipeline text (use pipeline_read instead), module metadata (registry_search), or protocol packages (spec_list). The optional query is a case-sensitive substring of the repository-relative path or H1 title, not file content; wildcard characters are literal. Omit it to list every pipeline (examples: P04, 技术文档, 叙事). Returns metadata only, never pipeline bodies, sorted by repository path; no matches yields an empty list, and each call rescans the repository. Local-only; no auth or rate limits.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {
@@ -893,7 +893,7 @@
             "side_effect": "none"
           }
         },
-        "description": "List asset files and the uppercase keys they declare, from community/*/assets and 05_资产库/用户自定义. Use it to discover a key before asset_read; do not use it to fetch asset text (asset_read) or to list modules/patterns (module_read / pattern_list). Optional package is an exact directory name, not a glob, path, or regex, and restricts the scan to community/<package>/assets (for example 校园情感领域包); README.md files are skipped. A package with no matching files returns an empty list, not an error.\n\nKeys are sorted and uncapped; each call rescans the local asset files.",
+        "description": "List asset files and the uppercase keys they declare, from community/*/assets and 05_资产库/用户自定义. Use it to discover a key before asset_read; do not use it to fetch asset text (asset_read) or to list modules/patterns (module_read / pattern_list). Optional package is an exact directory name, not a glob, path, or regex, and restricts the scan to community/<package>/assets (for example legacy-sample-a); README.md files are skipped. A package with no matching files returns an empty list, not an error.\n\nKeys are sorted and uncapped; each call rescans the local asset files.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {

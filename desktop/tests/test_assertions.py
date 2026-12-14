@@ -144,7 +144,7 @@ class TestCapabilityFace(unittest.TestCase):
 
     def test_aggregate_only_checks_are_reported_not_hidden(self):
         # 32/36 目前只被聚合器压着（拆聚合门之前，这是诚实状态而不是静默通过）
-        self.assertEqual(A.capability_report(str(ROOT))[1]["aggregate_only"], [32, 36])
+        self.assertEqual(A.capability_report(str(ROOT))[1]["aggregate_only"], [32, 36, 49])
 
     def _write_decl(self, tmp, doc):
         _mk(tmp, A.DECL_REL, json.dumps(doc, ensure_ascii=False))

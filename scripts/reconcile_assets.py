@@ -122,4 +122,9 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows 管道默认按 locale（GBK）编码：入口自钉 UTF-8 stdio，
+    # 否则中文/结论行进管道后，按 UTF-8 读的消费方（CI/测试）会解码失败。
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

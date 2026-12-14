@@ -32,24 +32,26 @@ class TestIndexFacts(unittest.TestCase):
     def test_official_and_community_ids_both_present(self):
         self.assertIsNotNone(self.idx.resolve("M00"))
         self.assertIsNotNone(self.idx.resolve("通用:M10"))
-        self.assertIsNotNone(self.idx.resolve("样本类（已退役）"))
-        self.assertIsNotNone(self.idx.resolve("样本类（已退役）"))
+        self.assertIsNotNone(self.idx.resolve("AI保险:M01"))
 
     def test_layers_events_pipelines_assets(self):
         # P40 只属层位；P00 同属层位与官方 P00 管线（既有同名先例）→ 判为歧义，见下一测。
         self.assertIsNotNone(self.idx.resolve("P40"))
         self.assertIsNotNone(self.idx.resolve("narrative_event"))
         self.assertIsNotNone(self.idx.resolve("P01"))
-        self.assertIsNotNone(self.idx.resolve("ATTR_TEMPLATES"))
+        self.assertIsNotNone(self.idx.resolve("QUANT_METRICS"))
 
     def test_bare_number_ambiguity_is_fail_closed(self):
-        # 通用:M10 与 样本类（已退役） 共用裸号 M10——解析必须失败关闭，候选面给全。
-        self.assertIsNone(self.idx.resolve("M10"))
-        names = {s["name"] for s in self.idx.resolve_all("M10")}
-        self.assertEqual(names, {"通用:M10", "样本类（已退役）"})
+        # 多个域包共用裸号 M01（如 D05a/A01a，文件名与编号不对应）——解析必须
+        # 失败关闭，候选面给全。
+        self.assertIsNone(self.idx.resolve("M01"))
+        names = {s["name"] for s in self.idx.resolve_all("M01")}
+        self.assertIn("AI保险:M01", names)
+        self.assertIn("大语言模型:M01", names)
+        self.assertGreaterEqual(len(names), 2)
 
     def test_unique_symbol_definitions_are_repo_paths(self):
-        for token in ("M00", "ATTR_TEMPLATES", "P01"):
+        for token in ("M00", "QUANT_METRICS", "P01"):
             sym = self.idx.resolve(token)
             self.assertTrue((Path(ROOT) / sym["path"]).is_file(), sym["path"])
 
@@ -58,10 +60,10 @@ class TestIndexFacts(unittest.TestCase):
         self.assertIn("P01", {s["name"] for s in self.idx.complete("P0")})
 
     def test_module_meta_reads_heading_first(self):
-        p = Path(ROOT) / "community/legacy-sample-a/modules/M22_三冲动驱动.md"
+        p = Path(ROOT) / "community/AI保险域包/modules/D05a_AI保险口径登记.md"
         mid, name = nl.module_meta(p)
-        self.assertEqual(mid, "样本类（已退役）")
-        self.assertEqual(name, "三冲动驱动")
+        self.assertEqual(mid, "AI保险:M01")
+        self.assertEqual(name, "AI保险口径登记")
 
     def test_signature_changes_with_content(self):
         sig = nl.signature(ROOT)
@@ -99,7 +101,7 @@ class TestStructuredReferences(unittest.TestCase):
         self.assertTrue(any(r["kind"] == "module" for r in down), "层应给出挂载模块引用")
 
     def test_pipeline_reference_points_at_adopting_package(self):
-        refs = self.idx.references("P02")
+        refs = self.idx.references("P82")
         pkgs = [r for r in refs if r["kind"] == "package"]
         self.assertTrue(pkgs, "管线应给出采用它的域包位置")
         self.assertTrue((Path(ROOT) / pkgs[0]["path"]).is_file())

@@ -2,7 +2,7 @@
 > ⛔ 操作指令：阅读即执行——本文含可直接执行的命令与判定，勿当资料阅读。
 > 最后更新：2026-11-13
 
-> **复核（2026-11-13）**：五维口径与「离线确定性、不调模型、分数只是相对可比量」不变；补四处现状：① 五维**权重显式**（structure 0.30 / traceability 0.30 / closure 0.20 / prose 0.10 / selfcheck 0.10）；② 用例套件现 **2 例**（`p02-campus-emotion` / `p03-western-cross`）；③ `bench run` 五旗标（`--case` / `--artifact` / `--model` / `--out` / `--json`）；④ **别与端壳混**：2026-09-09 退役的是 GUI 端壳基准脚本（已删，退役清单见 `docs/L3_FROZEN.md`），`nf bench` 是**机制面执行结果跑分台**，仍在册。见「§现状对照」。
+> **复核（2026-11-13）**：五维口径与「离线确定性、不调模型、分数只是相对可比量」不变；补四处现状：① 五维**权重显式**（structure 0.30 / traceability 0.30 / closure 0.20 / prose 0.10 / selfcheck 0.10）；② 用例套件现 **2 例**（`p06-techdoc` / `p07-ai-system`）；③ `bench run` 五旗标（`--case` / `--artifact` / `--model` / `--out` / `--json`）；④ **别与端壳混**：2026-09-09 退役的是 GUI 端壳基准脚本（已删，退役清单见 `docs/L3_FROZEN.md`），`nf bench` 是**机制面执行结果跑分台**，仍在册。见「§现状对照」。
 
 ## 是什么
 
@@ -24,7 +24,7 @@
 ## 怎么用
 
 ```bash
-python scripts/nf.py bench run --case desktop/tests/fixtures/benchmark/suite/p03-western-cross \
+python scripts/nf.py bench run --case desktop/tests/fixtures/benchmark/suite/p07-ai-system \
     --artifact <产物.md> --model <模型名> --out runs/model-a.json
 python scripts/nf.py bench compare runs/*.json
 python scripts/nf.py bench report runs/*.json
@@ -49,7 +49,7 @@ python scripts/nf.py bench report runs/*.json
 | 面 | 当时（本文快照） | 现行（读到本行时请重跑确认） |
 |---|---|---|
 | 五维 | structure / traceability / closure / prose / selfcheck | **不变**（权重 0.30/0.30/0.20/0.10/0.10，真源 `core/bench.WEIGHTS`） |
-| 用例套件 | 1 例（p03-western-cross） | **2 例**（+`p02-campus-emotion`） |
+| 用例套件 | 1 例（p07-ai-system） | **2 例**（+`p06-techdoc`） |
 | 用例判据 | `expected` = 总分下限 + 骨架下限 | **不变**（`min_total` / `min_segments`） |
 | CLI 面 | run / compare / report | **不变**；run 五旗标见上表 |
 | 常驻判据 | 未计 | `test_governance_faces` 的 bench 用例（用例数下限 + 确定性复评 + 低分判 fail + 多跑比对） |
@@ -60,7 +60,7 @@ python scripts/nf.py bench report runs/*.json
 ## 复现与引用口径
 
 ```bash
-python scripts/nf.py bench run --case desktop/tests/fixtures/benchmark/suite/p03-western-cross --json
+python scripts/nf.py bench run --case desktop/tests/fixtures/benchmark/suite/p07-ai-system --json
 python scripts/nf.py bench compare runs/*.json
 python scripts/nf.py bench report runs/*.json
 ```

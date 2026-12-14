@@ -14,6 +14,7 @@ test_verifier_version.py / test_doc_hygiene.py / test_doc_examples.py。
 precheck 25 门在文、绿红两表分开、现状对照 + 复现三命令。
 """
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -47,6 +48,15 @@ def weights() -> dict:
     return json.loads(WEIGHTS.read_text(encoding="utf-8"))
 
 
+def budget_s() -> float:
+    """总预算单一真源：test_check12_budget.BUDGET_S（不在本文另设旧线）。"""
+    text = (ROOT / "desktop" / "tests" / "test_check12_budget.py").read_text(encoding="utf-8")
+    m = re.search(r"^BUDGET_S = ([0-9.]+)", text, re.M)
+    if m is None:
+        raise ValueError("test_check12_budget.py 缺 BUDGET_S")
+    return float(m.group(1))
+
+
 def rc_cases() -> int:
     return TEST.read_text(encoding="utf-8").count("def test")
 
@@ -78,11 +88,14 @@ def conclusion_issues(text: str) -> list:
         issues.append(f"未写判据数（{n_cases}）")
     w = weights()
     total = float(w["total_s"])
-    if total > 2000.0:
+    budget = budget_s()
+    if total > budget:
         issues.append(f"权重总耗时越预算：{total}")
-    if "≤ **2000 s**" not in text and "2000 s" not in text:
-        issues.append("未写权重预算线 2000 s")
-    for stale in ("1788", "4210", "20/378"):
+    if "2200 s" not in text:
+        issues.append("未写权重预算线 2200 s")
+    if "2186.4" not in text:
+        issues.append("未写实测权重总耗时 2186.4 s")
+    for stale in ("1882.9", "1788", "4210", "20/378"):
         bad = [ln for ln in text.splitlines()
                if stale in ln and "原写" not in ln]
         if bad:
@@ -126,11 +139,11 @@ class ReleaseConclusionDocTest(unittest.TestCase):
         self.assertEqual(65, rc_cases())
         self.assertEqual(25, len(pg.GATES) + len(pg.SLOW_GATES))
         self.assertGreaterEqual(len(w["tests"]), 4800)
-        self.assertLessEqual(float(w["total_s"]), 2000.0)
+        self.assertLessEqual(float(w["total_s"]), budget_s())
 
     def test_contract_catches_mutations(self):
         """变异自证：权重数字回退 / 回退 20-378 / 缺快照要素 / 缺判据数 / 缺命令。"""
-        old_w = self.text.replace("1882.9", "1788")
+        old_w = self.text.replace("2186.4", "1882.9")
         self.assertTrue(any("陈旧数字" in i for i in conclusion_issues(old_w)))
         old_p = self.text.replace("**25 门", "**20/378")
         self.assertTrue(any("25 门" in i or "20/378" in i

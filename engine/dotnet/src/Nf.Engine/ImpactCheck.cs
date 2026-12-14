@@ -9,7 +9,7 @@ namespace Nf.Engine;
 /// </summary>
 public static class ImpactCheck
 {
-    /// <summary>模块 id 裸号归一：<c>情感类:M55</c> / <c>情感:M55</c> / <c>M55</c> → <c>M55</c>。</summary>
+    /// <summary>模块 id 裸号归一：<c>关联类:M55</c> / <c>情感:M55</c> / <c>M55</c> → <c>M55</c>。</summary>
     public static string Norm(object? mid)
     {
         var text = PyText(mid);

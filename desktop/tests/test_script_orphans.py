@@ -21,7 +21,8 @@ ORPHANS = frozenset({
 def _texts(exclude: set) -> list:
     """全仓**可执行面**文本（测试 / 脚本 / 打包 / shell），排除指定文件名。"""
     # 文档点名不算「有入口」，否则孤儿判据会被文档稀释。
-    pats = ("desktop/tests/*.py", "scripts/*.py", "packaging/**/*.mjs", "*.sh")
+    pats = ("desktop/tests/*.py", "app/tests/*.py", "scripts/*.py",
+            "packaging/**/*.mjs", "*.sh")
     out = []
     for pat in pats:
         for p in ROOT.glob(pat):

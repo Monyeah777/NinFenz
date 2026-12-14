@@ -16,11 +16,11 @@ public sealed partial class CcosPage : Page
         if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".json");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var result = await picker.PickSingleFileAsync();
         if (result is null) return;
         var taskPath = Path.Combine(Path.GetDirectoryName(result.Path)!, "..", "tasks", TaskBox.Text.Trim() + ".json");
+        _taskPath = Path.GetFullPath(taskPath);
         _resultPath = result.Path;
         var response = AppServices.Ccos!.ImportResult(taskPath, result.Path);
         StatusText.Text = response.Ok ? "结果校验通过（未执行 agent）" : (response.Error?.Code + ": " + response.Error?.Message);

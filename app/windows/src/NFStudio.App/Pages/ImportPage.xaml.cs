@@ -5,6 +5,13 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class ImportPage : Page
 {
+    // `import` op 对 html/docx/pdf/epub 是 fail-closed（app/core/src/ops/import_ops/sniff.rs:12）；
+    // 这些格式只能走 IADE 页的 iade-import-file。picker 不再给它们，拖放也先拦。
+    private static readonly string[] IadeOnlyExtensions = { ".pdf", ".docx", ".epub", ".html", ".htm", ".png", ".jpg", ".jpeg" };
+
+    private static bool IsIadeOnly(string path) =>
+        IadeOnlyExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
+
     public ImportPage()
     {
         InitializeComponent();
@@ -22,6 +29,11 @@ public sealed partial class ImportPage : Page
         var file = items.OfType<Windows.Storage.StorageFile>().FirstOrDefault();
         if (file is null) return;
         PathBox.Text = file.Path;
+        if (IsIadeOnly(file.Path))
+        {
+            StatusText.Text = "该格式不在导入页：请到 IADE 页导入 .pdf/.docx/.epub/.html（图片需 NF_APP_OCR_CMD）。";
+            return;
+        }
         if (AppServices.Ensure())
         {
             var ok = AppServices.Workbench!.Import(file.Path);
@@ -33,14 +45,13 @@ public sealed partial class ImportPage : Page
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".md");
+        picker.FileTypeFilter.Add(".markdown");
         picker.FileTypeFilter.Add(".txt");
         picker.FileTypeFilter.Add(".json");
-        picker.FileTypeFilter.Add(".pdf");
-        picker.FileTypeFilter.Add(".docx");
-        if (App.MainWindow is not null)
-        {
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
-        }
+        picker.FileTypeFilter.Add(".yaml");
+        picker.FileTypeFilter.Add(".yml");
+        picker.FileTypeFilter.Add(".csv");
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         PathBox.Text = file.Path;
@@ -58,12 +69,19 @@ public sealed partial class ImportPage : Page
 
     private void OnImport(object sender, RoutedEventArgs e)
     {
+        var path = PathBox.Text.Trim();
+        if (path.Length == 0) { StatusText.Text = "先选择文件。"; return; }
+        if (IsIadeOnly(path))
+        {
+            StatusText.Text = "该格式不在导入页：请到 IADE 页导入 .pdf/.docx/.epub/.html（图片需 NF_APP_OCR_CMD）。";
+            return;
+        }
         if (!AppServices.Ensure())
         {
             StatusText.Text = AppServices.Error;
             return;
         }
-        var ok = AppServices.Workbench!.Import(PathBox.Text.Trim());
+        var ok = AppServices.Workbench!.Import(path);
         StatusText.Text = ok ? AppServices.Workbench.Message : AppServices.Workbench.Error;
     }
 }

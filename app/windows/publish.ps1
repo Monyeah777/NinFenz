@@ -1,22 +1,24 @@
-# 原生 Windows 发布：自包含绿色目录（0.4.0-preview 的未打包形态）
+# Native Windows publish: framework-dependent green directory (0.4.0-preview).
 #
-# 为什么不是单文件：WinUI 3（Windows App SDK）不支持把 exe 打成单文件自解包，
-# 依赖的原生 DLL 必须留在目录里。所以发布物 = 一个可整目录拷走的文件夹。
+# Why not single-file: WinUI 3 / Windows App SDK cannot self-extract into one exe;
+# native DLLs must stay next to the app.
 #
-# 为什么用 VS 的 MSBuild 而不是 `dotnet publish`：`dotnet publish -r win-x64` 会触发
-# MrtCore 的 PRI 生成，它依赖 VS 才装的 Microsoft.Build.AppxPackage.dll；dotnet SDK
-# 里没有这个任务，会报 MSB4062。VS MSBuild 的 -t:Publish 能过。
+# Why VS MSBuild instead of `dotnet publish`: `dotnet publish -r win-x64` triggers
+# MrtCore PRI generation, which needs Microsoft.Build.AppxPackage.dll from VS and
+# fails with MSB4062 in the plain dotnet SDK. VS MSBuild -t:Publish works.
 #
-# 用法：
-#   pwsh -File app/windows/publish.ps1                 # 输出 app/windows/dist/win-x64
-#   pwsh -File app/windows/publish.ps1 -OutDir D:/out  # 指定输出
+# Usage:
+#   powershell -File app/windows/publish.ps1                 # output app/windows/dist/win-x64
+#   powershell -File app/windows/publish.ps1 -OutDir D:/out  # custom output
 #
-# 前置：app/core/target/release/nf_app_core.dll 已构建（cd app/core; cargo build --release --offline）
+# Prerequisite: app/core/target/release/nf_app_core.dll is built
+#   (cd app/core; cargo build --release --offline)
 
 param(
     [string]$OutDir = "",
-    # 自包含：WinUI 3 未打包形态目前启动即崩（0xC000027B / Microsoft.UI.Xaml.dll），
-    # 保留开关但默认关；默认发框架依赖形态（目标机需已装 Windows App Runtime 1.7）。
+    # Self-contained is kept as a switch but OFF by default: WinUI 3 unpackaged
+    # self-contained currently crashes on startup (0xC000027B / Microsoft.UI.Xaml.dll).
+    # Default output is framework-dependent; target needs Windows App Runtime 1.7.
     [switch]$SelfContained
 )
 
@@ -27,7 +29,7 @@ $coreDll = Join-Path $repo "app/core/target/release/nf_app_core.dll"
 if (-not $OutDir) { $OutDir = Join-Path $repo "app/windows/dist/win-x64" }
 
 if (-not (Test-Path $coreDll)) {
-    throw "缺少 $coreDll；先 cd app/core 跑 cargo build --release --offline"
+    throw "missing $coreDll; run: cd app/core && cargo build --release --offline"
 }
 
 $msbuild = $null
@@ -43,13 +45,14 @@ if (-not $msbuild) {
     $fallback = "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe"
     if (Test-Path $fallback) { $msbuild = $fallback }
 }
-if (-not $msbuild) { throw "找不到 MSBuild.exe（需要 Visual Studio 的 MSBuild，不是 dotnet build）" }
+if (-not $msbuild) { throw "MSBuild.exe not found (need Visual Studio MSBuild, not dotnet build)" }
 
 if (Test-Path $OutDir) { Remove-Item $OutDir -Recurse -Force }
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 
-$selfContainedArg = if ($SelfContained) { "true" } else { "false" }
-& $msbuild $proj -t:Publish `
+$selfContainedArg = "false"
+if ($SelfContained) { $selfContainedArg = "true" }
+& $msbuild $proj -t:Publish -restore `
     -p:Configuration=Release `
     -p:Platform=x64 `
     -p:RuntimeIdentifier=win-x64 `
@@ -59,12 +62,12 @@ $selfContainedArg = if ($SelfContained) { "true" } else { "false" }
     -p:DebugType=none `
     -p:PublishDir="$OutDir/" `
     -nologo -v:minimal
-if ($LASTEXITCODE -ne 0) { throw "MSBuild Publish 失败（exit $LASTEXITCODE）" }
+if ($LASTEXITCODE -ne 0) { throw "MSBuild Publish failed (exit $LASTEXITCODE)" }
 
-# Publish 目标不会跑 AfterBuild 里的 CopyCoreNative，这里补一次
+# The Publish target does not run AfterBuild CopyCoreNative; copy it here.
 Copy-Item $coreDll (Join-Path $OutDir "nf_app_core.dll") -Force
 
-# 编译后的 XAML（.xbf）只在 bin 里有，publish 不会带；缺了就是启动即崩（stowed exception）
+# Compiled XAML (.xbf) lives only in bin; without it the app crashes on startup (stowed exception).
 $binDir = Join-Path $repo "app/windows/src/NFStudio.App/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64"
 Get-ChildItem $binDir -Filter *.xbf -File | Copy-Item -Destination $OutDir -Force
 $binPages = Join-Path $binDir "Pages"
@@ -73,8 +76,22 @@ if (Test-Path $binPages) {
     Get-ChildItem $binPages -Filter *.xbf -File | Copy-Item -Destination (Join-Path $OutDir "Pages") -Force
 }
 
+# Optional local OCR adapter (Windows.Media.Ocr); skipped if dotnet or the project is missing.
+$ocrProj = Join-Path $repo "app/windows/tools/NFStudio.Ocr/NFStudio.Ocr.csproj"
+if (Test-Path $ocrProj) {
+    dotnet build $ocrProj -c Release -nologo -v:minimal | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        $ocrOut = Join-Path $repo "app/windows/tools/NFStudio.Ocr/bin/Release/net8.0-windows10.0.19041.0/win-x64"
+        $ocrDest = Join-Path $OutDir "ocr"
+        New-Item -ItemType Directory -Path $ocrDest -Force | Out-Null
+        Copy-Item (Join-Path $ocrOut "*") $ocrDest -Recurse -Force
+    } else {
+        Write-Host "WARN: nf-ocr build failed; OCR adapter not bundled"
+    }
+}
+
 $files = Get-ChildItem $OutDir -Recurse -File
 $size = ($files | Measure-Object -Property Length -Sum).Sum
-Write-Host ("发布目录：{0}" -f $OutDir)
-Write-Host ("文件 {0} 个，合计 {1:N1} MB" -f $files.Count, ($size / 1MB))
-Write-Host ("入口：{0}" -f (Join-Path $OutDir "NFStudio.App.exe"))
+Write-Host ("output: {0}" -f $OutDir)
+Write-Host ("files: {0}, total {1:N1} MB" -f $files.Count, ($size / 1MB))
+Write-Host ("entry: {0}" -f (Join-Path $OutDir "NFStudio.App.exe"))

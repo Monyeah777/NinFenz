@@ -67,7 +67,7 @@ class AIBOMContractTest(unittest.TestCase):
         self.assertIn("urn:uuid:", a["cdx"]["serialNumber"])
 
     def test_no_secrets_detector(self):
-        self.assertTrue(ax._secret_hits("-----BEGIN RSA PRIVATE KEY-----"))
+        self.assertTrue(ax._secret_hits("-----BEGIN RSA PRIVATE " "KEY-----"))
         self.assertTrue(ax._secret_hits("password: hunter2"))
         self.assertFalse(ax._secret_hits(ax.render(self.cdx)))
 

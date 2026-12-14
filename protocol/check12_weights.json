@@ -348,7 +348,6 @@
     "test_library_ingest_workflow_contract": 0.2,
     "test_library_nf1_contract": 0.2,
     "test_library_techdoc_contract": 0.2,
-    "test_library_worldcampus_contract": 0.2,
     "test_license_chain": 0.2,
     "test_license_gate": 0.5,
     "test_lint_workflow_contract": 0.2,
@@ -715,7 +714,12 @@
     "test_world_slots": 0.1,
     "test_write_flag_gate": 4.4,
     "test_yaml_recheck": 0.2,
-    "test_zenodo_contract": 0.2
+    "test_zenodo_contract": 0.2,
+    "test_gate_native_mutations": 0.8,
+    "test_library_mechrel_contract": 0.8,
+    "test_mcp_ops": 1.5,
+    "test_nf_commands_contract": 4.3,
+    "test_research_capabilities": 1.1
   },
   "note": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）",
   "schema": "nf-check12-weights/1",
@@ -6531,5 +6535,5 @@
     "test_zenodo_contract.ZenodoContractTest.test_no_stale_file_references": 0.0,
     "test_zenodo_contract.ZenodoContractTest.test_zenodo_matches_contract": 0.0
   },
-  "total_s": 2186.4
+  "total_s": 2197.7
 }

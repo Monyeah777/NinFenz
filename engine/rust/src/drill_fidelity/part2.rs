@@ -12,7 +12,7 @@ pub(crate) fn clauses(output: &str) -> Vec<String> {
 
 /// 真源「_check_fabricated_id」：本管线真实编号放行；其它管线真实编号判跨管线串号；其余判编造。
 ///
-/// **后缀归一**（2026-10-20 修）：装配真实集写 `通用:M10` / `生存:M10`（重号须类别前缀限定），
+/// **后缀归一**（2026-10-20 修）：装配真实集写 `通用:M10` / `样本类（已退役）`（重号须类别前缀限定），
 /// 执行正文里常写裸 `M10`——旧实现拿整串精确比较 ⇒ 同一模块被判「编造」。
 /// 现与 `round_drill.scan`（R-R3）和 `assemble_plan`（决策句编号校验）**同口径**：尾段命中即放行。
 pub(crate) fn check_fabricated_id(output: &str, real_ids: &[String], other_ids: &[String]) -> &'static str {

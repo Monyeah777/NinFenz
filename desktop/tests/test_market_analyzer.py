@@ -1,7 +1,12 @@
 """市场协议分析库测试（v2.1.0-B4：依赖闭包 + 挂载冲突，verify check15 ②③ 同构）。
 
-锚点：真实 4 包下 dependencies/conflicts 零 issue（check15 PASS 语义一致）；
-构造环/冲突案例触发 issue（RED→GREEN 反证）。
+锚点：真实现行组合包（`组合包-检索栈`）的 dependencies/conflicts 零 issue
+（check15 PASS 语义一致）；构造环/冲突案例触发 issue（RED→GREEN 反证）。
+
+2026-12-14：去小说化后 `legacy-combo` / `legacy-sample-a` 已不在册（registry 107 包、
+community 无此目录），锚点改为现行在册的「组合包-检索栈 → 向量库与检索管线域包」；
+判据结构（闭包含源包 / 源包无 references 时闭包为空 / 同源多引用只算一条 / 同层 default
+交集即冲突）一字未动。
 """
 import json
 import sys
@@ -46,15 +51,15 @@ class DependenciesTest(unittest.TestCase):
         cls.data = _data()
 
     def test_lightmix_closure_reaches_sources(self):
-        """轻混包 references=[叙事,旧样本] → 依赖闭包 seen 含两源包、零 issue。"""
-        seen, issues = dependencies("legacy-combo", self.prots, self.data)
-        self.assertIn("legacy-sample-a", seen)
-        self.assertIn("legacy-sample-a", seen)
+        """组合包 references 指向域包 → 依赖闭包 seen 含源包、零 issue。"""
+        seen, issues = dependencies("组合包-检索栈", self.prots, self.data)
+        self.assertIn("向量库与检索管线域包", seen)
+        self.assertIn("大语言模型域包", seen)
         self.assertEqual(issues, [])
 
     def test_plain_package_no_references_empty_closure(self):
-        """样本包 references=[] → 依赖闭包空、零 issue。"""
-        seen, issues = dependencies("legacy-sample-a", self.prots, self.data)
+        """域包 references=[] → 依赖闭包空、零 issue。"""
+        seen, issues = dependencies("向量库与检索管线域包", self.prots, self.data)
         self.assertEqual(seen, set())
         self.assertEqual(issues, [])
 
@@ -64,12 +69,14 @@ class DependenciesTest(unittest.TestCase):
         prots = dict(self.prots)
         prots["多引用测试包"] = {
             "id": "多引用测试包", "references": [
-                {"source_package": "legacy-sample-a", "module_id": "M43"},
-                {"source_package": "legacy-sample-a", "module_id": "样本类（已退役）"},
-                {"source_package": "legacy-sample-a", "module_id": "M40"}]}
+                {"source_package": "向量库与检索管线域包",
+                 "module_id": "向量库与检索管线:M01"},
+                {"source_package": "向量库与检索管线域包",
+                 "module_id": "向量库与检索管线:M02"},
+                {"source_package": "向量库与检索管线域包", "module_id": "M40"}]}
         seen, issues = dependencies("多引用测试包", prots, self.data)
         self.assertEqual(issues, [])
-        self.assertEqual(seen, {"legacy-sample-a"})
+        self.assertEqual(seen, {"向量库与检索管线域包"})
 
     def test_cycle_detected(self):
         """构造源包含 references → 检出「嵌套 references」（verify 判据：不支持多层组合）。
@@ -108,22 +115,22 @@ class ConflictsTest(unittest.TestCase):
         cls.data = _data()
 
     def test_lightmix_no_conflict_with_sources(self):
-        """轻混包各层 default ∩ 叙事/旧样本同层 default 为空（真实数据零冲突）。"""
-        issues = conflicts("legacy-combo", self.prots, self.data)
+        """组合包各层 default ∩ 源域包同层 default 为空（真实数据零冲突）。"""
+        issues = conflicts("组合包-检索栈", self.prots, self.data)
         self.assertEqual(issues, [])
 
     def test_conflict_detected_when_intersection(self):
         """构造同层 default 交集 → conflicts 命中。"""
         prots = dict(self.prots)
         prots["冲突组合"] = {"id": "冲突组合",
-                            "references": [{"source_package": "legacy-sample-a"}]}
+                            "references": [{"source_package": "向量库与检索管线域包"}]}
         data = dict(self.data)
         data["冲突组合"] = {"package": {
-            "mount_layers": {"P40 行为决策": {"default": ["样本类（已退役）", "M40"],
+            "mount_layers": {"P40 行为决策": {"default": ["向量库与检索管线:M01"],
                                             "available": []}},
-            "references": [{"source_package": "legacy-sample-a"}]}}
+            "references": [{"source_package": "向量库与检索管线域包"}]}}
         issues = conflicts("冲突组合", prots, data)
-        # 样本包 P40 default 含 样本类（已退役） → 交集非空
+        # 源域包 P40 default 含 向量库与检索管线:M01 → 交集非空
         self.assertTrue(any("P40" in i and "冲突" in i for i in issues), issues)
 
 

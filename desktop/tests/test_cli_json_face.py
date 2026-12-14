@@ -216,7 +216,7 @@ def _fixtures() -> dict:
         fh.write("旧样本生存题材，需要多语输出。\n")
     for i in (1, 2):                      # 两份 run 记录：bench compare 才有可比面
         cli_harness.run_cli_proc([sys.executable, NF, "bench", "run", "--case",
-                                  "desktop/tests/fixtures/benchmark/suite/p03-western-cross",
+                                  "desktop/tests/fixtures/benchmark/suite/p06-techdoc",
                                   "--model", "gate-%d" % i,
                                   "--out", os.path.join(tmp, "run%d.json" % i)],
                                  cwd=str(ROOT), env=env)
@@ -243,7 +243,9 @@ CANON = {
     "bench compare": ["bench", "compare", "@runs_glob"],
     "bench report": ["bench", "report", "@runs_glob"],
     "bench run": ["bench", "run", "--case",
-                  "desktop/tests/fixtures/benchmark/suite/p03-western-cross"],
+                  "desktop/tests/fixtures/benchmark/suite/p06-techdoc"],
+    "agent run": ["agent", "run", "--intent", "spec/intents/sample-document.json",
+                  "--adapter", "mock"],
     "combine plan": ["combine", "plan", "--packs", "大语言模型域包,视觉模型域包"],
     # 复核纠正之二（2026-10-01）：`combine materialize` 此前被我按「写面」挂进 SKIP——**也不对**：
     # 它只在带 `--write` 时落盘，不带旗标是**只读**派生（实测 rc=0、跑完 `git status` 无新件）。

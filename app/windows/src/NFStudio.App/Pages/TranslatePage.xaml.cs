@@ -24,7 +24,7 @@ public sealed partial class TranslatePage : Page
         if (!AppServices.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线模式不翻译。"; return; }
         var target = (TargetBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "English";
         SourceBox.Text = AppServices.Workbench!.Text;
-        var memory = new NFStudio.App.Core.TranslationMemory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio"));
+        var memory = new NFStudio.App.Core.TranslationMemory(NFStudio.App.Core.HomePaths.DataHome());
         var hit = memory.Lookup(SourceBox.Text, target);
         if (hit is not null) { ResultBox.Text = hit; StatusText.Text = "命中翻译记忆"; return; }
         using var provider = new OpenAiCompatibleProvider(AppServices.AiConfig);
@@ -44,7 +44,7 @@ public sealed partial class TranslatePage : Page
         if (index < 0 || index >= sections.Count) { OnTranslate(sender, e); return; }
         var target = (TargetBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "English";
         SourceBox.Text = sections[index];
-        var memory = new NFStudio.App.Core.TranslationMemory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio"));
+        var memory = new NFStudio.App.Core.TranslationMemory(NFStudio.App.Core.HomePaths.DataHome());
         var hit = memory.Lookup(SourceBox.Text, target);
         if (hit is not null) { ResultBox.Text = hit; StatusText.Text = "命中翻译记忆"; return; }
         using var provider = new OpenAiCompatibleProvider(AppServices.AiConfig);
@@ -75,7 +75,7 @@ public sealed partial class TranslatePage : Page
 
     private void OnMemory(object sender, RoutedEventArgs e)
     {
-        var memory = new NFStudio.App.Core.TranslationMemory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio"));
+        var memory = new NFStudio.App.Core.TranslationMemory(NFStudio.App.Core.HomePaths.DataHome());
         StatusText.Text = "翻译记忆 " + memory.Count + " 条";
     }
 }

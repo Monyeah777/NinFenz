@@ -15,7 +15,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NF = str(ROOT / "scripts" / "nf.py")
-CASE = "desktop/tests/fixtures/benchmark/suite/p02-campus-emotion"
+#: 2026-12-14：p02-campus-emotion 已随去小说化移除；取在场的技术文档流基准集
+#: （本判据只验「文档原样的通配写法真能跑」，不绑定具体题面）。
+CASE = "desktop/tests/fixtures/benchmark/suite/p06-techdoc"
 
 
 def _run(*argv):

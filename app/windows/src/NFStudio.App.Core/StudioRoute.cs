@@ -45,12 +45,15 @@ public static class StudioRoutes
     public static readonly StudioRoute Settings = new("system.settings", "Settings", StudioGroup.System, "C10");
     public static readonly StudioRoute Pro = new("system.pro", "Pro", StudioGroup.System, "C10");
     public static readonly StudioRoute Print = new("system.print", "Print", StudioGroup.System, "C7");
+    public static readonly StudioRoute Security = new("system.security", "Security", StudioGroup.System, "D6");
+    public static readonly StudioRoute Migration = new("system.migration", "Migration", StudioGroup.System, "D4");
+    public static readonly StudioRoute Portable = new("sync.portable", "Portable", StudioGroup.Sync, "C9");
 
     public static readonly IReadOnlyList<StudioRoute> All = new[]
     {
         Home, Search, Import, NewProject, Quick, Editor, Reader, Project, Flow,
         Delivery, Plan, Export, Review, Validation, DecisionLog,
         PackCenter, PackBuilder, PackUpdate, Batch, Series, Ccos, Agent, Tui,
-        Sync, Backup, Settings, Pro, Print
+        Sync, Backup, Settings, Pro, Print, Security, Migration, Portable
     };
 }

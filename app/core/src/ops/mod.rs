@@ -233,6 +233,7 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "iade-delete-annotation" => crate::iade::iade_delete_annotation(req),
         "iade-update-block" => crate::iade::iade_update_block(req),
         "iade-delete-document" => crate::iade::iade_delete_document(req),
+        "iade-rename-document" => crate::iade::iade_rename_document(req),
         "iade-repair" => crate::iade::iade_repair(req),
         "iade-stats" => crate::iade::iade_stats(req),
         "iade-search" => crate::iade::iade_search(req),

@@ -92,8 +92,8 @@ def nfal_issues(text: str) -> list:
         issues.append(f"仍有散文 condition（{c['prose']}）")
     if c["expr"] != c["total"]:
         issues.append(f"迁移未完成：expr {c['expr']} / total {c['total']}")
-    if "**110/110**" not in text:
-        issues.append("未写迁移 110/110")
+    if "**107/107**" not in text:
+        issues.append("未写迁移 107/107")
     if "散文 0 条" not in text:
         issues.append("未写「散文 0 条」")
     if "**44 例**" not in text:
@@ -125,10 +125,10 @@ class NfalDocTest(unittest.TestCase):
 
     def test_pipeline_migration_live(self):
         c = conditions()
-        self.assertEqual(110, c["total"])
-        self.assertEqual(110, c["expr"])
+        self.assertEqual(107, c["total"])
+        self.assertEqual(107, c["expr"])
         self.assertEqual(0, c["prose"])
-        self.assertEqual(114, c["files"])
+        self.assertEqual(110, c["files"])
 
     def test_contract_catches_mutations(self):
         """变异自证：缺子命令 / 缺函数 / 缺码 / 迁移口径回退 / 缺命令。"""
@@ -138,8 +138,8 @@ class NfalDocTest(unittest.TestCase):
         self.assertTrue(any("startsWith" in i for i in nfal_issues(no_fn)))
         no_code = self.text.replace("E0304", "E0303")
         self.assertTrue(any("E0304" in i for i in nfal_issues(no_code)))
-        bad_mig = self.text.replace("**110/110**", "**90/110**")
-        self.assertTrue(any("110/110" in i for i in nfal_issues(bad_mig)))
+        bad_mig = self.text.replace("**107/107**", "**90/107**")
+        self.assertTrue(any("107/107" in i for i in nfal_issues(bad_mig)))
         no_cmd = self.text.replace("python scripts/nf.py nfal parse", "解析")
         self.assertTrue(any("nfal parse" in i for i in nfal_issues(no_cmd)))
         with self.assertRaises(ValueError):

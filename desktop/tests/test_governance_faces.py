@@ -18,6 +18,18 @@ def _p(*parts):
     return Path(ROOT, *parts)
 
 
+#: 跑分台端到端用的内部档案（benchmark suite p03 / 叙事样本 P03）：公开仓未随发布。
+#: 缺件时只跳过依赖它的两条端到端用例，`cases` 在场性判据照跑（不冒充已验）。
+_BENCH_INTERNAL = (_p("desktop", "tests", "fixtures", "benchmark", "suite",
+                       "p03-western-cross", "case.json"),
+                    _p("docs", "完整版样本_叙事样本流P03.md"))
+_BENCH_INTERNAL_READY = all(p.is_file() for p in _BENCH_INTERNAL)
+_BENCH_SKIP = unittest.skipUnless(
+    _BENCH_INTERNAL_READY,
+    "内部档案未随公开仓发布（benchmark suite p03 / docs/完整版样本_叙事样本流P03.md）："
+    "跑分台端到端跳过（不冒充已验）")
+
+
 class TestDeclarationRealRepo(unittest.TestCase):
     def test_parse_and_scan_clean(self):
         decl = cd.parse(str(ROOT))
@@ -200,6 +212,7 @@ class TestBench(unittest.TestCase):
     def test_cases_present(self):
         self.assertGreaterEqual(len(bench.cases(str(ROOT))), 2)
 
+    @_BENCH_SKIP
     def test_deterministic_and_degraded_scores_lower(self):
         """跑分台自身有效性：同产物同分；**被破坏的产物必须更低分**。"""
         good = bench.evaluate(str(ROOT), self.CASE, self.GOOD)
@@ -217,6 +230,7 @@ class TestBench(unittest.TestCase):
         self.assertTrue(any("编造" in i or "缺段" in i for i in bad["detail"]["issues"]),
                         bad["detail"]["issues"])
 
+    @_BENCH_SKIP
     def test_compare_and_report(self):
         case2 = "desktop/tests/fixtures/benchmark/suite/p02-campus-emotion/case.json"
         runs = [bench.evaluate(str(ROOT), self.CASE, self.GOOD, model="a"),

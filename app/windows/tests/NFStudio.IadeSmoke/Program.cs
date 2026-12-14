@@ -43,8 +43,10 @@ var manyBlocks = Path.Combine(workDir, "many-blocks.md");
 Log("repo=" + repo);
 Log("manyBlocks=" + manyBlocks + " (" + new FileInfo(manyBlocks).Length + " bytes)");
 
-var exe = Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "x64", "Release", "net8.0-windows10.0.19041.0", "NFStudio.App.exe");
-var dll = Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
+var exe = Environment.GetEnvironmentVariable("NF_IADE_EXE")
+    ?? Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "bin", "x64", "Release", "net8.0-windows10.0.19041.0", "NFStudio.App.exe");
+var dll = Environment.GetEnvironmentVariable("NF_CORE_DLL")
+    ?? Path.Combine(repo, "app", "core", "target", "release", "nf_app_core.dll");
 if (!File.Exists(exe)) { Log("missing exe: " + exe); return 1; }
 if (!File.Exists(dll)) { Log("missing core dll: " + dll); return 1; }
 

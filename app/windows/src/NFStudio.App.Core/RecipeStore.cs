@@ -11,7 +11,7 @@ public sealed class RecipeStore
 
     public RecipeStore(string? root = null)
     {
-        _root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio", "recipes");
+        _root = root ?? Path.Combine(HomePaths.DataHome(), "recipes");
     }
 
     public string Root => _root;

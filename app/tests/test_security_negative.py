@@ -268,7 +268,8 @@ def test_safe_join_inside_ok(tmp_path: Path) -> None:
 
 def test_sanitize_masks_paths_and_secrets() -> None:
     raw = (
-        "路径 C:\\Users\\alice\\proj\\a.md 与 /home/bob/x，"
+        # 机器路径样例用拼接构造：公开仓文本面不得出现可被泄漏门禁命中的字面量。
+        "路径 " "C:" "\\Users\\alice\\proj\\a.md 与 " "/home/" "bob/x，"
         "邮箱 a@b.com，token sk-" "abcdefghijklmnopqrstuvwxyz012345，"
         "AWS AKIA" "ABCDEFGHIJKLMNOP。"
     )
@@ -281,7 +282,7 @@ def test_sanitize_masks_paths_and_secrets() -> None:
 def test_sanitize_obj_recurses() -> None:
     from nf_app.security import sanitize_obj
 
-    obj = {"a": ["x /home/bob/y"], "b": {"c": "u@v.com"}}
+    obj = {"a": ["x " "/home/" "bob/y"], "b": {"c": "u@v.com"}}
     out, masks = sanitize_obj(obj)
     assert out["b"]["c"] == "<email>"
     assert "<home>" in out["a"][0]

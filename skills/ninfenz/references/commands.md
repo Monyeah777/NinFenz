@@ -11,11 +11,11 @@
 python scripts/nf.py demo
 
 python scripts/nf.py run \
-  --pipeline community/校园西幻轻混组合包/pipelines/P04_轻混装配流管线.md \
+  --pipeline community/legacy-combo/pipelines/P04_轻混装配流管线.md \
   --modules "通用类:M00,轻混类:M91" \
   --seed --fmt ccv3 --dest out/
 
-python scripts/nf.py assemble "帮我组装一个西幻生存世界的完整版"
+python scripts/nf.py assemble "帮我组装一个旧样本生存世界的完整版"
 python scripts/nf.py assemble "需求" --check 成品.md --save docs/meta/档案.md --trace trace.json --rounds
 
 python scripts/nf.py preset ls                    # 本机预设：管线 + 模块 + 资产包 的一次组装（落点 NF_HOME）
@@ -26,7 +26,7 @@ python scripts/nf.py preset apply <预设名>         # 解析成装配清单（
 
 ```bash
 python scripts/nf.py market --list
-python scripts/nf.py market community/西幻生存领域包
+python scripts/nf.py market community/legacy-sample-a
 python scripts/nf.py market --list --tier community --json
 python scripts/nf.py spec --help
 python scripts/nf.py register --help

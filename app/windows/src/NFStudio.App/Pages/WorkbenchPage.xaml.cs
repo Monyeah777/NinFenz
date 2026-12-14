@@ -24,6 +24,7 @@ public sealed partial class WorkbenchPage : Page
     private int _searchTotal;
     private int _searchOffset;
     private readonly WorkbenchLayoutStore _layoutStore = new();
+    private readonly WorkbenchSessionStore _sessionStore = new();
     private JsonObject _module = new();
     private readonly AgentPolicyStore _policyStore = new();
     private WorkbenchLayout _layout = WorkbenchLayoutStore.Default();
@@ -32,6 +33,11 @@ public sealed partial class WorkbenchPage : Page
     private bool _policyReady;
     private bool _layoutReady;
     private readonly List<AdeNode> _adeNodes = new();
+    private readonly List<AdeNode> _adeView = new();
+    private readonly Dictionary<string, List<string>> _adeChildren = new();
+    private string? _adeScope;
+    private JsonObject _assembleInputs = new();
+    private readonly Dictionary<string, string> _assetProvenance = new();
     private readonly List<JsonObject> _artifacts = new();
     private JsonObject? _adeTask;
     private string? _adeGraphDigest;
@@ -55,8 +61,9 @@ public sealed partial class WorkbenchPage : Page
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _floatCenterTimer;
     private bool _floatCenterHidden;
     private string? _lastRunDir;
+    private bool _initialized;
 
-    private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest);
+    private sealed record AdeNode(string NodeId, string Type, string Label, string Ref, string Digest, int Depth);
     private sealed record AdeRollback(string Kind, string Before, string? BlockId, string? ClaimId, string? ArtifactPath, string Diff);
     private sealed record AdeTaskStep(string NodeId, string Type, string Ref, string Text, string? DocId);
 
@@ -69,6 +76,12 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        if (_initialized)
+        {
+            Refresh();
+            return;
+        }
+        _initialized = true;
         LayoutScopeBox.SelectedIndex = 0;
         _layout = _layoutStore.LoadScope("global");
         CardDensityBox.SelectedIndex = _layout.CompactCards ? 1 : 0;
@@ -84,12 +97,65 @@ public sealed partial class WorkbenchPage : Page
         LoadSearchHistory();
         try { if (File.Exists(LastAssetPath)) _lastAssetManifest = File.ReadAllText(LastAssetPath).Trim(); } catch { }
         Refresh();
+        RestoreSession();
         if (File.Exists(AgentRunPath)) OnAgentLoadRun(this, new RoutedEventArgs());
         if (Environment.GetEnvironmentVariable("NF_WORKBENCH_CODE_SMOKE") == "1")
         {
             BlockText.Text = "{\"a\": 1, \"b\": [true, null, 3.5], \"s\": \"hi\"}";
             SetCodeMode(true, "smoke.json");
         }
+    }
+
+    /// <summary>缓存页再次进入时只刷新数据列表；页内状态（ADE 回滚栈/游标/浮窗）保留。</summary>
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        if (!_initialized) return; // 首次进入由 OnLoaded 全量初始化
+        if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
+        Refresh();
+        try { if (File.Exists(LastAssetPath)) _lastAssetManifest = File.ReadAllText(LastAssetPath).Trim(); } catch { }
+    }
+
+    /// <summary>离开工作台时落会话（选中文档/回滚栈/检查点目录），供下次进程恢复。</summary>
+    protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+        if (_initialized) SaveSession();
+    }
+
+    /// <summary>保存跨进程会话：选中文档、检查点目录、回滚栈（最多 20 层）。</summary>
+    private void SaveSession()
+    {
+        try
+        {
+            var session = new WorkbenchSession
+            {
+                DocumentId = SelectedDocId,
+                LastRunDir = _lastRunDir,
+                Rollback = _adeHistory
+                    .Select(r => new AdeRollbackEntry(r.Kind, r.Before, r.BlockId, r.ClaimId, r.ArtifactPath, r.Diff))
+                    .ToList()
+            };
+            _sessionStore.Save(session);
+        }
+        catch
+        {
+            // 会话落盘失败不阻塞编辑；下次进入回退到空会话。
+        }
+    }
+
+    private void RestoreSession()
+    {
+        var session = _sessionStore.Load();
+        _lastRunDir = session.LastRunDir;
+        foreach (var entry in Enumerable.Reverse(session.Rollback))
+        {
+            _adeHistory.Push(new AdeRollback(entry.Kind, entry.Before, entry.BlockId, entry.ClaimId, entry.ArtifactPath, entry.Diff));
+        }
+        if (_adeHistory.Count > 0)
+            AdeStatus.Text = $"已恢复回滚栈 {_adeHistory.Count} 层（跨进程）";
+        if (!string.IsNullOrWhiteSpace(session.DocumentId))
+            SelectDocById(session.DocumentId);
     }
 
     private string? SelectedDocId =>
@@ -411,10 +477,15 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnModuleDragStarting(UIElement sender, DragStartingEventArgs e)
     {
-        e.Data.SetText("mod-brief");
-        e.Data.Properties["module_id"] = "mod-brief";
-        e.Data.Properties["module_title"] = "简报体";
+        var node = (AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count) ? _adeView[AdeGraphList.SelectedIndex] : null;
+        var moduleId = node is { Type: "module" } && node.Ref.Length > 0 ? node.Ref : (_module["id"]?.GetValue<string>() ?? "mod-brief");
+        var moduleTitle = node is { Type: "module" } ? node.Label : (_module["title"]?.GetValue<string>() ?? "简报体");
+        e.Data.SetText(moduleId);
+        e.Data.Properties["module_id"] = moduleId;
+        e.Data.Properties["module_title"] = moduleTitle;
     }
+
+    private void OnOpenIade(object sender, RoutedEventArgs e) => Frame?.Navigate(typeof(IadePage));
 
     private void OnAgentDragOver(object sender, DragEventArgs e)
     {
@@ -441,8 +512,89 @@ public sealed partial class WorkbenchPage : Page
             XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-        OnAgentReport(this, new RoutedEventArgs());
-        SetStatus("已把 " + module + " 放入 Agent 车道并按当前策略生成报告。");
+        // W5：模块 → Agent 计划 → 按当前策略执行；执行前抓模块快照供「回滚模块运行」。
+        var before = new JsonArray();
+        foreach (var b in _blocks)
+            before.Add(new JsonObject { ["id"] = b["id"]?.GetValue<string>() ?? "", ["text"] = b["text"]?.GetValue<string>() ?? "" });
+        OnAgentPlan(this, new RoutedEventArgs());
+        if (_agentPlan is null) { SetStatus("模块 " + module + "：计划未生成"); return; }
+        OnAgentExecute(this, new RoutedEventArgs());
+        try
+        {
+            var dir = Path.Combine(HomePaths.DataHome(), "iade", "module-runs");
+            Directory.CreateDirectory(dir);
+            var safe = new string(module.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.').ToArray());
+            if (safe.Length == 0) safe = "module";
+            var snapshot = new JsonObject
+            {
+                ["module"] = module, ["document_id"] = SelectedDocId,
+                ["at"] = DateTimeOffset.UtcNow.ToString("O"),
+                ["plan"] = _agentPlan.DeepClone(), ["blocks_before"] = before
+            };
+            File.WriteAllText(Path.Combine(dir, safe + ".json"),
+                snapshot.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { }
+        SetStatus("已把 " + module + " 放入 Agent 车道：计划已生成并按当前策略执行，可回滚模块运行。");
+    }
+
+    private async void OnDocTitleTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (SelectedDocId is null) { SetStatus("先选文档"); return; }
+        var box = new TextBox { Text = DocTitleText.Text, PlaceholderText = "文档名" };
+        var dialog = new ContentDialog
+        {
+            Title = "重命名文档", Content = box,
+            PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        var name = box.Text.Trim();
+        if (name.Length == 0) { SetStatus("文档名不能为空"); return; }
+        var response = AppServices.IadeWorkspace!.RenameDocument(SelectedDocId, name);
+        SetStatus(response.Ok ? "文档已改名：" + name : ("改名失败：" + response.Error?.Code + " " + response.Error?.Message));
+        if (response.Ok) Refresh();
+    }
+
+    private void OnAdeEnter(object sender, RoutedEventArgs e)
+    {
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        var node = _adeView[AdeGraphList.SelectedIndex];
+        if (!_adeChildren.ContainsKey(node.NodeId)) { AdeStatus.Text = node.Type + " 节点没有子层级"; return; }
+        _adeScope = node.NodeId;
+        ApplyAdeFilter(announce: true);
+        AdeStatus.Text = "已进入 " + node.Type + " · " + node.Label + "（" + _adeView.Count + " 个后代节点）";
+    }
+
+    private void OnAdeBack(object sender, RoutedEventArgs e)
+    {
+        _adeScope = null;
+        ApplyAdeFilter(announce: true);
+    }
+
+    private void OnRollbackModuleRun(object sender, RoutedEventArgs e)
+    {
+        if (SelectedDocId is null) { AdeStatus.Text = "先选文档"; return; }
+        var dir = Path.Combine(HomePaths.DataHome(), "iade", "module-runs");
+        if (!Directory.Exists(dir)) { AdeStatus.Text = "没有模块运行记录"; return; }
+        var file = Directory.EnumerateFiles(dir, "*.json").OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+        if (file is null) { AdeStatus.Text = "没有模块运行记录"; return; }
+        try
+        {
+            var doc = JsonNode.Parse(File.ReadAllText(file)) as JsonObject;
+            if (doc?["blocks_before"] is not JsonArray rows) { AdeStatus.Text = "运行记录缺快照"; return; }
+            var n = 0;
+            foreach (var row in rows.OfType<JsonObject>())
+            {
+                var bid = row["id"]?.GetValue<string>() ?? "";
+                var text = row["text"]?.GetValue<string>() ?? "";
+                if (bid.Length == 0) continue;
+                var r = AppServices.IadeWorkspace!.UpdateBlock(SelectedDocId, bid, text);
+                if (r.Ok) n++;
+            }
+            OnDocSelected(this, null!);
+            AdeStatus.Text = "已回滚模块运行快照：" + n + " 块";
+        }
+        catch (Exception ex) { AdeStatus.Text = "回滚失败：" + ex.Message; }
     }
 
     private void OnLeftSplitter(object sender, ManipulationDeltaRoutedEventArgs e)
@@ -469,8 +621,7 @@ public sealed partial class WorkbenchPage : Page
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         foreach (var ext in new[] { ".md", ".markdown", ".txt", ".json", ".yaml", ".yml", ".csv", ".html", ".htm", ".docx", ".epub", ".pdf" })
             picker.FileTypeFilter.Add(ext);
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.ImportFile(file.Path);
@@ -485,8 +636,7 @@ public sealed partial class WorkbenchPage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FolderPicker();
         picker.FileTypeFilter.Add("*");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var folder = await picker.PickSingleFolderAsync();
         if (folder is null) return;
         var response = AppServices.IadeWorkspace!.ImportFolder(folder.Path, recursive: false);
@@ -936,6 +1086,7 @@ public sealed partial class WorkbenchPage : Page
         if (BlockList.Items.Count > 0) BlockList.SelectedIndex = 0;
         RefreshFormalModule();
         SetStatus($"已打开：{_blocks.Count} 块 / {_annotations.Count} 标注");
+        SaveSession();
     }
 
     private void RefreshFormalModule()
@@ -1011,8 +1162,7 @@ public sealed partial class WorkbenchPage : Page
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".json");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         try
@@ -1033,9 +1183,47 @@ public sealed partial class WorkbenchPage : Page
         }
     }
 
-    private void OnEditFormalModule(object sender, RoutedEventArgs e)
+    private async void OnEditFormalModule(object sender, RoutedEventArgs e)
     {
-        SetStatus("正式模块 简报体：W3 接入 plan/2 后编辑槽位/资产；当前不伪造保存。");
+        if (_module.Count == 0) RefreshFormalModule();
+        var box = new TextBox
+        {
+            AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 260,
+            Text = _module.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true })
+        };
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new TextBlock
+        {
+            Text = "编辑正式模块（nf-module/1）。保存到 <home>/iade/modules/<id>.json；标题/槽位模板即改即生效。",
+            TextWrapping = TextWrapping.Wrap
+        });
+        panel.Children.Add(box);
+        var dialog = new ContentDialog
+        {
+            Title = "编辑正式模块", Content = panel,
+            PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        try
+        {
+            if (JsonNode.Parse(box.Text) is not JsonObject parsed ||
+                parsed["schema"]?.GetValue<string>() != "nf-module/1")
+            { SetStatus("模块必须是 nf-module/1 JSON"); return; }
+            var mid = parsed["id"]?.GetValue<string>() ?? "";
+            if (mid.Length == 0 || !mid.All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.'))
+            { SetStatus("模块 id 为空或含非法字符"); return; }
+            var dir = Path.Combine(HomePaths.DataHome(), "iade", "modules");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, mid + ".json");
+            File.WriteAllText(path, parsed.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            _module = parsed;
+            RefreshFormalModule();
+            SetStatus("已保存正式模块：" + path);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("模块保存失败：" + ex.Message);
+        }
     }
 
     private void OnDragFormalToAgent(object sender, RoutedEventArgs e)
@@ -1043,10 +1231,32 @@ public sealed partial class WorkbenchPage : Page
         RightStatus.Text = "已选择正式模块 简报体；W5 接入计划/执行，当前不伪造运行。";
     }
 
-    private void OnEditModule(object sender, RoutedEventArgs e)
+    private async void OnEditModule(object sender, RoutedEventArgs e)
     {
+        var doc = SelectedDocId;
+        AdeNode? node = (AdeGraphList.SelectedIndex >= 0 && AdeGraphList.SelectedIndex < _adeView.Count)
+            ? _adeView[AdeGraphList.SelectedIndex] : null;
+        if (doc is not null && node is { Type: "module" } && node.Ref.Length > 0 &&
+            _blocks.Any(b => b["id"]?.GetValue<string>() == node.Ref))
+        {
+            var block = _blocks.First(b => b["id"]?.GetValue<string>() == node.Ref);
+            var box = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, Text = block["text"]?.GetValue<string>() ?? "" };
+            var panel = new StackPanel { Spacing = 8 };
+            panel.Children.Add(new TextBlock { Text = "编辑文档结构模块的标题块（【模块A】/ # 标题 会重新识别为模块）；保存即写回块。", TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(box);
+            var dialog = new ContentDialog
+            {
+                Title = "编辑文档结构模块", Content = panel,
+                PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            var response = AppServices.IadeWorkspace!.UpdateBlock(doc, node.Ref, box.Text);
+            SetStatus(response.Ok ? "模块标题块已保存" : ("模块保存失败：" + response.Error?.Code + " " + response.Error?.Message));
+            if (response.Ok) OnDocSelected(this, null!);
+            return;
+        }
         BlockText.Focus(FocusState.Programmatic);
-        SetStatus("文档结构模块：先编辑块；正式 nf-module 卡片在 W2 接入。");
+        SetStatus("文档结构模块：先在 ADE 图选择一个 module 节点再编辑标题/块。");
     }
 
     private void OnDragToAgent(object sender, RoutedEventArgs e)
@@ -1544,9 +1754,16 @@ public sealed partial class WorkbenchPage : Page
     private void FillAdeNodes(NFStudio.CoreClient.CoreResponse response)
     {
         _adeNodes.Clear();
+        _adeChildren.Clear();
+        _adeScope = null;
         AdeGraphList.Items.Clear();
         _adeGraphDigest = response.Result?["graph"]?["digest"]?.GetValue<string>();
         if (response.Result?["graph"]?["nodes"] is not JsonArray nodes) return;
+        var types = new Dictionary<string, string>();
+        var labels = new Dictionary<string, string>();
+        var parentOf = new Dictionary<string, string>();
+        var docOf = new Dictionary<string, string>();
+        var raw = new List<(string Id, string Type, string Label, string Ref, string Digest)>();
         foreach (var node in nodes.OfType<JsonObject>())
         {
             var id = node["id"]?.GetValue<string>() ?? "";
@@ -1555,11 +1772,92 @@ public sealed partial class WorkbenchPage : Page
             var @ref = node["ref"]?.GetValue<string>() ?? "";
             var digest = node["digest"]?.GetValue<string>() ?? "";
             if (id.Length == 0) continue;
-            _adeNodes.Add(new AdeNode(id, type, label, @ref, digest));
-            AdeGraphList.Items.Add(type + " · " + label);
+            raw.Add((id, type, label, @ref, digest));
+            types[id] = type;
+            labels[id] = label;
         }
-        var firstBlock = _adeNodes.FindIndex(n => n.Type == "block");
+        if (response.Result?["graph"]?["edges"] is JsonArray edges)
+        {
+            foreach (var edge in edges.OfType<JsonObject>())
+            {
+                var from = edge["from"]?.GetValue<string>() ?? "";
+                var to = edge["to"]?.GetValue<string>() ?? "";
+                var kind = edge["kind"]?.GetValue<string>() ?? "";
+                if (from.Length == 0 || to.Length == 0) continue;
+                if (kind == "contains") { docOf[to] = from; if (!_adeChildren.TryGetValue(from, out var kids)) _adeChildren[from] = kids = new(); if (!kids.Contains(to)) kids.Add(to); }
+                else if (kind is "annotates" or "derived_from") parentOf[from] = to;
+            }
+        }
+        string RootOf(string id, HashSet<string> seen)
+        {
+            if (!seen.Add(id)) return id;
+            if (types.TryGetValue(id, out var type) && type is "document" or "module" or "artifact" or "code" or "dataset") return id;
+            if (parentOf.TryGetValue(id, out var target)) return RootOf(target, seen);
+            if (docOf.TryGetValue(id, out var doc)) return doc;
+            return id;
+        }
+        int DepthOf(string id, HashSet<string> seen)
+        {
+            if (!seen.Add(id)) return 0;
+            if (types.TryGetValue(id, out var type) && type is "document" or "module" or "artifact" or "code" or "dataset") return 0;
+            if (parentOf.TryGetValue(id, out var target)) return DepthOf(target, seen) + 1;
+            if (docOf.ContainsKey(id)) return 1;
+            return 0;
+        }
+        foreach (var item in raw)
+        {
+            var depth = DepthOf(item.Id, new HashSet<string>());
+            _adeNodes.Add(new AdeNode(item.Id, item.Type, item.Label, item.Ref, item.Digest, depth));
+        }
+        _adeNodes.Sort((a, b) =>
+        {
+            var rootA = RootOf(a.NodeId, new HashSet<string>());
+            var rootB = RootOf(b.NodeId, new HashSet<string>());
+            var cmp = string.CompareOrdinal(rootA, rootB);
+            if (cmp != 0) return cmp;
+            cmp = a.Depth.CompareTo(b.Depth);
+            if (cmp != 0) return cmp;
+            cmp = string.CompareOrdinal(a.Type, b.Type);
+            return cmp != 0 ? cmp : string.CompareOrdinal(labels.GetValueOrDefault(a.NodeId, ""), labels.GetValueOrDefault(b.NodeId, ""));
+        });
+        ApplyAdeFilter();
+    }
+
+    private void OnGranularityChanged(object sender, SelectionChangedEventArgs e) => ApplyAdeFilter(announce: true);
+
+    /// <summary>统一视图的粒度过滤：同一份图按对象类型收窄；计数写在状态栏。</summary>
+    private void ApplyAdeFilter(bool announce = false)
+    {
+        // XAML 解析期 GranularityBox.SelectedIndex 会先于 AdeGraphList 触发一次。
+        if (AdeGraphList is null || GranularityBox is null) return;
+        _adeView.Clear();
+        AdeGraphList.Items.Clear();
+        var filter = (GranularityBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "全部";
+        HashSet<string>? allowed = null;
+        if (_adeScope is not null)
+        {
+            allowed = new HashSet<string> { _adeScope };
+            var queue = new Queue<string>(new[] { _adeScope });
+            while (queue.Count > 0)
+            {
+                if (!_adeChildren.TryGetValue(queue.Dequeue(), out var kids)) continue;
+                foreach (var kid in kids) if (allowed.Add(kid)) queue.Enqueue(kid);
+            }
+        }
+        foreach (var node in _adeNodes)
+        {
+            if (allowed is not null && !allowed.Contains(node.NodeId)) continue;
+            var match = filter == "全部" ? true
+                : filter == "evidence" ? node.Type is "annotation" or "claim"
+                : string.Equals(node.Type, filter, StringComparison.OrdinalIgnoreCase);
+            if (!match) continue;
+            _adeView.Add(node);
+            AdeGraphList.Items.Add(new string(' ', Math.Min(node.Depth, 6) * 2) + node.Type + " · " + node.Label);
+        }
+        var firstBlock = _adeView.FindIndex(n => n.Type == "block");
         if (firstBlock >= 0) AdeGraphList.SelectedIndex = firstBlock;
+        else if (_adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
+        if (announce) AdeStatus.Text = $"对象 {_adeView.Count}/{_adeNodes.Count}（粒度：{filter}）";
     }
 
     private async void OnAttachArtifact(object sender, RoutedEventArgs e)
@@ -1567,27 +1865,33 @@ public sealed partial class WorkbenchPage : Page
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         foreach (var ext in new[] { ".txt", ".md", ".json", ".csv", ".yaml", ".yml", ".py", ".js", ".ts", ".cs", ".rs", ".html" })
             picker.FileTypeFilter.Add(ext);
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
-        var dir = Path.Combine(HomePaths.DataHome(), "artifacts");
-        Directory.CreateDirectory(dir);
-        var target = Path.Combine(dir, Path.GetFileName(file.Path));
-        File.Copy(file.Path, target, overwrite: true);
-        var extArtifact = Path.GetExtension(target).ToLowerInvariant();
-        var type = extArtifact is ".py" or ".js" or ".ts" or ".cs" or ".rs" ? "code"
-            : extArtifact is ".csv" or ".json" ? "dataset" : "artifact";
-        var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(target))).ToLowerInvariant();
-        var id = "file-" + digest[..12];
-        _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == id);
-        _artifacts.Add(new JsonObject
+        try
         {
-            ["id"] = id, ["type"] = type, ["label"] = Path.GetFileName(target),
-            ["digest"] = digest, ["ref"] = target
-        });
-        RefreshFormalModule();
-        AdeStatus.Text = "已挂 " + type + " artifact：" + target;
+            var dir = Path.Combine(HomePaths.DataHome(), "artifacts");
+            Directory.CreateDirectory(dir);
+            var target = Path.Combine(dir, Path.GetFileName(file.Path));
+            File.Copy(file.Path, target, overwrite: true);
+            var extArtifact = Path.GetExtension(target).ToLowerInvariant();
+            var type = extArtifact is ".py" or ".js" or ".ts" or ".cs" or ".rs" ? "code"
+                : extArtifact is ".csv" or ".json" ? "dataset" : "artifact";
+            var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(target))).ToLowerInvariant();
+            var id = "file-" + digest[..12];
+            _artifacts.RemoveAll(a => a["id"]?.GetValue<string>() == id);
+            _artifacts.Add(new JsonObject
+            {
+                ["id"] = id, ["type"] = type, ["label"] = Path.GetFileName(target),
+                ["digest"] = digest, ["ref"] = target
+            });
+            RefreshFormalModule();
+            AdeStatus.Text = "已挂 " + type + " artifact：" + target;
+        }
+        catch (Exception ex)
+        {
+            AdeStatus.Text = "挂 artifact 失败：" + ex.Message;
+        }
     }
 
     private void OnCcosTask(object sender, RoutedEventArgs e)
@@ -1608,8 +1912,7 @@ public sealed partial class WorkbenchPage : Page
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".json");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.ImportCcosResult(file.Path);
@@ -1621,8 +1924,8 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnAdeNodeSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) return;
-        var node = _adeNodes[AdeGraphList.SelectedIndex];
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) return;
+        var node = _adeView[AdeGraphList.SelectedIndex];
         AdeStatus.Text = node.Type + " · " + node.Ref + " · " + node.Digest[..Math.Min(12, node.Digest.Length)];
         if (node.Type is "artifact" or "code" or "dataset" or "table")
         {
@@ -1897,9 +2200,9 @@ public sealed partial class WorkbenchPage : Page
 
     private void OnAdeTask(object sender, RoutedEventArgs e)
     {
-        if (AdeGraphList.SelectedIndex < 0 && _adeNodes.Count > 0) AdeGraphList.SelectedIndex = 0;
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
-        var node = _adeNodes[AdeGraphList.SelectedIndex];
+        if (AdeGraphList.SelectedIndex < 0 && _adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        var node = _adeView[AdeGraphList.SelectedIndex];
         var taskId = "at_" + DateTime.UtcNow.Ticks.ToString("x")[..16];
         var task = new JsonObject
         {
@@ -1935,8 +2238,8 @@ public sealed partial class WorkbenchPage : Page
     private void OnAdeAddTaskStep(object sender, RoutedEventArgs e)
     {
         if (_adeTask is null) { AdeStatus.Text = "先生成 ADE 任务"; return; }
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
-        var node = _adeNodes[AdeGraphList.SelectedIndex];
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        var node = _adeView[AdeGraphList.SelectedIndex];
         var step = new AdeTaskStep(node.NodeId, node.Type, node.Ref, BlockText.Text, SelectedDocId);
         _adeTaskSteps.Add(step);
         AdeTaskList.Items.Add($"{_adeTaskSteps.Count}. {node.Type} · {node.Ref}");
@@ -1968,7 +2271,7 @@ public sealed partial class WorkbenchPage : Page
             var applied = 0;
             foreach (var step in _adeTaskSteps)
             {
-                if (step.Type == "artifact")
+                if (step.Type is "artifact" or "code" or "dataset")
                 {
                     var path = Path.GetFullPath(step.Ref);
                     var root = Path.GetFullPath(HomePaths.DataHome());
@@ -2010,16 +2313,16 @@ public sealed partial class WorkbenchPage : Page
             OnDocSelected(this, null!);
             return;
         }
-        if (AdeGraphList.SelectedIndex < 0 && _adeNodes.Count > 0) AdeGraphList.SelectedIndex = 0;
-        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeNodes.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
-        var node = _adeNodes[AdeGraphList.SelectedIndex];
-        if (node.Type == "artifact")
+        if (AdeGraphList.SelectedIndex < 0 && _adeView.Count > 0) AdeGraphList.SelectedIndex = 0;
+        if (AdeGraphList.SelectedIndex < 0 || AdeGraphList.SelectedIndex >= _adeView.Count) { AdeStatus.Text = "先选 ADE 节点"; return; }
+        var node = _adeView[AdeGraphList.SelectedIndex];
+        if (node.Type is "artifact" or "code" or "dataset")
         {
             var path = Path.GetFullPath(node.Ref);
             var root = Path.GetFullPath(HomePaths.DataHome());
             if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
             {
-                AdeStatus.Text = "artifact 路径不在 NFStudio 数据目录或文件不存在";
+                AdeStatus.Text = node.Type + " 路径不在 NFStudio 数据目录或文件不存在";
                 return;
             }
             var beforeArtifact = File.ReadAllText(path);
@@ -2027,7 +2330,8 @@ public sealed partial class WorkbenchPage : Page
             var artifactDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeArtifact, BlockText.Text);
             _adeHistory.Push(new AdeRollback("artifact", beforeArtifact, null, null, path, artifactDiff));
             AdeDiffText.Text = artifactDiff;
-            AdeStatus.Text = $"artifact patch 已应用：{path} · 可回滚（{_adeHistory.Count}）";
+            AdeStatus.Text = $"{node.Type} patch 已应用：{path} · 可回滚（{_adeHistory.Count}）";
+            SaveSession();
             return;
         }
         if (node.Type == "claim")
@@ -2045,7 +2349,24 @@ public sealed partial class WorkbenchPage : Page
             OnDocSelected(this, null!);
             return;
         }
-        if (node.Type != "block") { AdeStatus.Text = "当前 W6 只对 block/claim 应用 patch"; return; }
+        if (node.Type == "annotation")
+        {
+            var annotationDoc = SelectedDocId;
+            if (annotationDoc is null) { AdeStatus.Text = "先选文档"; return; }
+            var annotations = AppServices.IadeWorkspace!.Annotations(annotationDoc).Result?["annotations"] as JsonArray;
+            var target = annotations?.OfType<JsonObject>().FirstOrDefault(a => a["id"]?.GetValue<string>() == node.Ref);
+            var oldText = target?["text"]?.GetValue<string>() ?? "";
+            var kind = target?["kind"]?.GetValue<string>() ?? "evidence";
+            var annotationResponse = AppServices.IadeWorkspace!.UpdateAnnotation(node.Ref, BlockText.Text, kind);
+            if (!annotationResponse.Ok) { AdeStatus.Text = "annotation apply 失败：" + annotationResponse.Error?.Code + " " + annotationResponse.Error?.Message; return; }
+            var annotationDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(oldText, BlockText.Text);
+            _adeHistory.Push(new AdeRollback("annotation", oldText, kind, node.Ref, null, annotationDiff));
+            AdeDiffText.Text = annotationDiff;
+            AdeStatus.Text = $"annotation patch 已应用：{node.Ref} · 可回滚（{_adeHistory.Count}）";
+            OnDocSelected(this, null!);
+            return;
+        }
+        if (node.Type != "block") { AdeStatus.Text = "当前只对 block/claim/annotation/artifact/code/dataset 应用 patch"; return; }
         var doc = SelectedDocId;
         if (doc is null) { AdeStatus.Text = "先选文档"; return; }
         var beforeText = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == node.Ref)?["text"]?.GetValue<string>();
@@ -2088,6 +2409,7 @@ public sealed partial class WorkbenchPage : Page
             File.WriteAllText(item.ArtifactPath, item.Before);
             AdeStatus.Text = $"已回滚 artifact：{item.ArtifactPath} · 剩余 {_adeHistory.Count}";
             AdeDiffText.Text = item.Diff;
+            SaveSession();
             return;
         }
         if (item.Kind == "claim" && item.ClaimId is not null)
@@ -2097,6 +2419,15 @@ public sealed partial class WorkbenchPage : Page
                 ? $"已回滚 {item.ClaimId} · 剩余 {_adeHistory.Count}"
                 : "回滚失败：" + claimResponse.Error?.Code;
             if (claimResponse.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
+            return;
+        }
+        if (item.Kind == "annotation" && item.ClaimId is not null)
+        {
+            var annotationResponse = AppServices.IadeWorkspace!.UpdateAnnotation(item.ClaimId, item.Before, item.BlockId ?? "evidence");
+            AdeStatus.Text = annotationResponse.Ok
+                ? $"已回滚 {item.ClaimId} · 剩余 {_adeHistory.Count}"
+                : "回滚失败：" + annotationResponse.Error?.Code;
+            if (annotationResponse.Ok) { AdeDiffText.Text = item.Diff; OnDocSelected(this, null!); }
             return;
         }
         var doc = SelectedDocId;
@@ -2150,7 +2481,7 @@ public sealed partial class WorkbenchPage : Page
         var workbench = AppServices.Workbench!;
         workbench.Title = title;
         workbench.SetText(text);
-        if (!workbench.Build(claims))
+        if (!workbench.Build(claims, _assembleInputs))
         {
             AssembleStatus.Text = workbench.Error ?? "装配失败";
             return;
@@ -2188,6 +2519,85 @@ public sealed partial class WorkbenchPage : Page
         }
         AssembleStatus.Text = $"装配 {workbench.Markdown.Length} 字符；未导出" +
             (workbench.LastUncited.Count > 0 ? $" · 未定位 claim {workbench.LastUncited.Count} 条" : "");
+        // 资产回库 provenance：随本次装配的 plan/结果摘要与 sidecar 一起落盘（不再只在状态栏）。
+        if (_assembleInputs.Count > 0)
+        {
+            var prov = new JsonObject();
+            var labels = new List<string>();
+            foreach (var kv in _assembleInputs)
+            {
+                if (!_assetProvenance.TryGetValue(kv.Key, out var who)) continue;
+                prov[kv.Key] = who;
+                labels.Add(kv.Key + " ← " + who);
+            }
+            if (prov.Count > 0 && workbench.LastPlan is not null)
+            {
+                workbench.LastPlan["asset_provenance"] = prov.DeepClone();
+                try
+                {
+                    File.WriteAllText(Path.Combine(HomePaths.DataHome(), "workbench-provenance.json"),
+                        prov.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                }
+                catch { }
+                AssembleStatus.Text += " · provenance " + string.Join("; ", labels);
+            }
+        }
+    }
+
+    /// <summary>资产回库到装配链：选一个已签名资产，把正文填进指定槽位，下次装配使用。</summary>
+    private async void OnAssetToSlot(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { AssembleStatus.Text = AppServices.Error ?? "core 未加载"; return; }
+        var assets = NFStudio.App.Core.AssetLibrary.List(HomePaths.DataHome());
+        if (assets.Count == 0) { AssembleStatus.Text = "资产库为空：先到 IADE 页导出资产"; return; }
+        var list = new ListView { Height = 200 };
+        foreach (var entry in assets)
+            list.Items.Add(entry.Name + " · " + entry.Id + " · " + entry.Digest[..Math.Min(8, entry.Digest.Length)]);
+        list.SelectedIndex = 0;
+        var slotBox = new TextBox { Header = "槽位 id", PlaceholderText = "SLT-01" };
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new TextBlock { Text = "把签名资产正文填入装配槽位（下次装配生效）；资产会先经核心验签。", TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(list);
+        panel.Children.Add(slotBox);
+        var dialog = new ContentDialog
+        {
+            Title = "资产入槽",
+            Content = panel,
+            PrimaryButtonText = "入槽",
+            CloseButtonText = "取消",
+            XamlRoot = XamlRoot
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        var index = list.SelectedIndex;
+        if (index < 0 || index >= assets.Count) return;
+        var slot = slotBox.Text.Trim();
+        if (slot.Length == 0) { AssembleStatus.Text = "先填槽位 id"; return; }
+        var chosen = assets[index];
+        var verified = AppServices.IadeWorkspace!.VerifyAsset(chosen.ManifestPath);
+        if (!verified.Ok) { AssembleStatus.Text = "资产校验失败：" + verified.Error?.Code + " " + verified.Error?.Message; return; }
+        var content = NFStudio.App.Core.AssetLibrary.ReadContent(chosen);
+        if (string.IsNullOrWhiteSpace(content)) { AssembleStatus.Text = "资产正文为空"; return; }
+        _assembleInputs[slot] = content;
+        _assetProvenance[slot] = chosen.Id + " · sha256:" + chosen.Digest[..Math.Min(12, chosen.Digest.Length)];
+        AssembleStatus.Text = $"资产 {chosen.Id} 已入槽 {slot}（{content.Length} 字符）；点装配生效";
+    }
+
+    private void OnValidateL1(object sender, RoutedEventArgs e)
+    {
+        if (!AppServices.Ensure()) { AssembleStatus.Text = AppServices.Error ?? "core 未加载"; return; }
+        var plan = AppServices.Workbench?.LastPlan;
+        var spec = AppServices.Workbench?.LastSpec;
+        if (plan is null || spec is null) { AssembleStatus.Text = "先装配生成 plan/spec，再跑 L1"; return; }
+        var response = AppServices.Production!.Validate(AppServices.Workbench!.Markdown, spec, plan, "L1");
+        if (response.Ok)
+        {
+            var count = response.Result?["summary"]?["error"]?.GetValue<int>() ?? 0;
+            AssembleStatus.Text = "L1 校验通过（error " + count + "）";
+        }
+        else
+        {
+            AssembleStatus.Text = "L1 失败：" + (response.Error?.Code ?? "N/A") + " " + (response.Error?.Message ?? "见 result.issues");
+        }
     }
 
     private void OnRunCheckpoint(object sender, RoutedEventArgs e)
@@ -2200,6 +2610,7 @@ public sealed partial class WorkbenchPage : Page
         var response = AppServices.Production!.RunAssemble(plan, runDir);
         if (!response.Ok) { AssembleStatus.Text = "检查点失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
         _lastRunDir = runDir;
+        SaveSession();
         var status = response.Result?["status"]?.GetValue<string>() ?? "?";
         var next = response.Result?["next"]?.GetValue<string>() ?? "";
         AssembleStatus.Text = $"检查点 {status} · {runDir}" + (string.IsNullOrEmpty(next) ? "" : " · next " + next);

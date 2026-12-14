@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | feat | 新功能 / 新资产 / 新文档 | `feat(desktop): ROADMAP 落盘 + v0.6.0 治理缺口补漏` |
 | fix | 缺陷修复 | `fix(core): registry 版本比对 NaN 崩溃` |
-| docs | 文档 / 协议改动 | `docs(protocol): 02 §8 登记 P03 西幻包` |
+| docs | 文档 / 协议改动 | `docs(protocol): 02 §8 登记 P03 样本包` |
 | refactor | 重构不改行为 | `refactor(core): storage 导入路径收口` |
 | test | 测试增补 | `test(core): verify.sh 增 check12 代码层门禁` |
 | chore | 杂项 / CI | `chore(ci): ci-verify 增覆盖率门槛` |

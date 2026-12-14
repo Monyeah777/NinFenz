@@ -1,14 +1,11 @@
 {
   "schema": "nf-reverse-coupling/1",
-  "note": "NF-Final §4A R3 耦合/重复实现机读件：模块图（300 模块/540 边/0 环/9 条 SDP 违规，均已进耦合基线）、fan-in/fan-out 热点、重复实现候选逐项裁定（compat-duplicate/distinct-spec/distinct-role/shared-primitive/duplicate-suspected/documented-exception）、动作与证据。判据 desktop/tests/test_reverse_coupling.py 会实时重算图并与本件比对（图变了即红，须重跑 R3）。人读：results/reverse/COUPLING.md。",
-  "graph": {"modules": 300, "edges": 540, "cycles": 0,
-            "sdp_violations": [["conformance_scan", "disk_cache"],
-                               ["conformance_scan", "import_graph"],
+  "note": "NF-Final §4A R3 耦合/重复实现机读件：模块图（330 模块/588 边/0 环/6 条 SDP 违规，均已进耦合基线）、fan-in/fan-out 热点、重复实现候选逐项裁定（compat-duplicate/distinct-spec/distinct-role/shared-primitive/duplicate-suspected/documented-exception）、动作与证据。判据 desktop/tests/test_reverse_coupling.py 会实时重算图并与本件比对（图变了即红，须重跑 R3）。人读：results/reverse/COUPLING.md。",
+  "graph": {"modules": 330, "edges": 588, "cycles": 0,
+            "sdp_violations": [["conformance_scan", "import_graph"],
                                ["gate_faces", "effect_rows"],
-                               ["import_graph", "disk_cache"],
                                ["mcp_runtime", "knowledge"], ["mcp_runtime", "repo_index"],
-                               ["pack_combo", "domain_pack"], ["prose_lint", "mcp_runtime"],
-                               ["purity_scan", "layer_model"]],
+                               ["pack_combo", "domain_pack"], ["prose_lint", "mcp_runtime"]],
             "baseline": "results/coupling.json（耦合基线：环/SDP 增量登记，只许收敛）"},
   "hotspots": {
     "top_fan_in": [["json_doc", 89], ["atomic_write", 57], ["conformance_scan", 38],

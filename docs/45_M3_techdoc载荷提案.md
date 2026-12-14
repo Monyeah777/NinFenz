@@ -3,7 +3,7 @@
 > ⛔ 操作指令：以下提案已于 2026-09-09 经作者确认并写入 registry（declared 30/30）；改字段须走 schema/registry 纪律。
 > 最后更新：2026-11-13
 
-> **状态：提案已确认并落库（不变）；registry/模块面现状已复核**——5 条 techdoc 事件仍为 `payload_status: declared` 且字段与提案一致；事件登记面已从「declared 30/30」扩到 **事件 443 条 / declared 438 条**（2026-11-13 实读）。**开放项现状**：`intent_received` 字段名已定（`intent_id/mode/text` 落库）；`sections` / `changes` 的**结构粒度**与模块 `io_types` 的 `untyped` 收窄**仍在待办**（M90 的 `DocState`/`doc_delta` 现仍 `untyped`）。见文末「现状对照」。
+> **状态：提案已确认并落库（不变）；registry/模块面现状已复核**——5 条 techdoc 事件仍为 `payload_status: declared` 且字段与提案一致；事件登记面已从「declared 30/30」扩到 **事件 433 条 / declared 428 条**（2026-12-14 实读）。**开放项现状**：`intent_received` 字段名已定（`intent_id/mode/text` 落库）；`sections` / `changes` 的**结构粒度**与模块 `io_types` 的 `untyped` 收窄**仍在待办**（M90 的 `DocState`/`doc_delta` 现仍 `untyped`）。见文末「现状对照」。
 
 ## 现状（已收口）
 
@@ -29,7 +29,7 @@
 | 面 | 当时（本文快照） | 现行（读到本行时请重跑确认） |
 |---|---|---|
 | 5 条事件 payload | 提案 → 作者确认 → declared | **仍 declared**（`protocol/event_registry.json` 在册；字段与提案一致） |
-| 事件登记规模 | declared **30/30** | **事件 443 / declared 438**（2026-11-13 实读，非本文件维护） |
+| 事件登记规模 | declared **30/30** | **事件 433 / declared 428**（2026-12-14 实读，非本文件维护） |
 | `intent_received` 开放项 | 「字段名待作者定」 | **已定并落库**：`intent_id / mode / text` |
 | `sections` / `changes` 结构粒度 | 待 M90/M97 补全 | **仍待办**（payload 字段在册，条目内部结构未收窄） |
 | 模块 `io_types` 收窄 | 建议补显式 payload | **仍 `untyped`**：M90 `DocState` / `doc_delta` = untyped（`nf module types` 可复核） |

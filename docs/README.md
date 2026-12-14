@@ -19,7 +19,7 @@
 ## 引擎与工具
 
 - [MCP 接入](mcp.md) · [终端](terminal.md) · [分层投影](layers.md) · [Wiki](wiki.md) · [上下文打包](context-packer.md)
-- [规范编译](spec.md) · [结构化装配](assembly-runtime.md) · [互操作](interop.md) · [第三方互操作](interop-thirdparty.md)
+- [规范编译](spec-compiler.md) · [结构化装配](assembly-runtime.md) · [互操作](interop.md) · [第三方互操作](interop-thirdparty.md)
 - [关键词与扩展口](keywords.md) · [回执](receipts.md) · [证明/attest](attest.md)
 - [CLI 命令分片](../scripts/nf_commands/README.md)：绞杀者迁移纪律与已迁命令清单
 - 状态前置示例：[mechanism relation](examples/state-front/mechrel_front.md) · [NF-1](examples/state-front/nf1_front.md) · [技术文档](examples/state-front/techdoc_front.md)
@@ -28,7 +28,7 @@
 
 - [发布流程](release.md) · [导出与管制](EXPORT.md) · [审批链](approval.md)
 - [一致性报告](conformance.md) · [资产契约](asset_contract.md) · [断言](assertions.md)
-- [安全](../SECURITY.md) · [隐私](privacy/README.md) · [法律](legal/README.md)
+- [安全](../SECURITY.md) · [隐私](privacy/DATA_MAP.md) · [法律](legal/CONTRACTS.md)
 
 ## 质量与历史
 

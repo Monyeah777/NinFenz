@@ -11,10 +11,10 @@ public static partial class SelfTest
     private static void ImpactCases(List<Check> checks)
     {
         // ① 裸号归一：三种写法同号；多段限定只剥第一段前的前缀
-        var normOk = ImpactCheck.Norm("情感类:M55") == "M55" && ImpactCheck.Norm("情感:M55") == "M55"
+        var normOk = ImpactCheck.Norm("关联类:M55") == "M55" && ImpactCheck.Norm("情感:M55") == "M55"
                      && ImpactCheck.Norm("M55") == "M55" && ImpactCheck.Norm("a:b:c") == "b:c";
         checks.Add(new Check("影响面·裸号归一（长/短前缀与裸号同号；多段只剥一段）", normOk,
-            $"情感类:M55→{ImpactCheck.Norm("情感类:M55")} · M55→{ImpactCheck.Norm("M55")} · a:b:c→{ImpactCheck.Norm("a:b:c")}"));
+            $"关联类:M55→{ImpactCheck.Norm("关联类:M55")} · M55→{ImpactCheck.Norm("M55")} · a:b:c→{ImpactCheck.Norm("a:b:c")}"));
 
         // ② registry 引用图闭合（check21 判据本体）：裸号重复 ③ / 源包悬空 ①② / 源包无此号 ②
         var reg = PythonJson.ToGraph(System.Text.Json.JsonDocument.Parse("""

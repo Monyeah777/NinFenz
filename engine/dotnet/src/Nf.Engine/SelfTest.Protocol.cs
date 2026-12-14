@@ -364,7 +364,7 @@ public static partial class SelfTest
     }
 
     /// <summary>
-    /// 需求 → 装配计划（`nf assemble` · `core/assemble_plan.py`）四钉：**预设命中**（西幻生存 → 包 / 管线 /
+    /// 需求 → 装配计划（`nf assemble` · `core/assemble_plan.py`）四钉：**预设命中**（旧样本生存 → 包 / 管线 /
     /// 取件非空 / 允许集 ⊇ 官方核心）· **自定义流**（未命中且含自定义线索 → `custom` · 可借用包 = 全库包名 ·
     /// 允许集 = 官方 + 全部社区模块）· **澄清漏斗**（空需求 / 无线索需求 → 三点问句；含线索 → ready）·
     /// **成品验收**（合成 md：八段齐 + 编号在允许集 + 决策句带引用 → 通过；缺段 / 越界编号 / 无引用决策句逐条判出）。
@@ -373,13 +373,13 @@ public static partial class SelfTest
     /// </summary>
     private static void AssembleCases(List<Check> checks, string work, string repoRoot)
     {
-        var preset = AssemblePlan.Plan(repoRoot, "西幻生存");
+        var preset = AssemblePlan.Plan(repoRoot, "旧样本生存");
         var core = AssemblePlan.OfficialCoreIds(repoRoot);
         var allowed = (preset.GetValueOrDefault("allowed_module_ids") as List<object?> ?? new List<object?>())
             .Select(x => x as string ?? "").ToHashSet(StringComparer.Ordinal);
-        checks.Add(new Check("装配面·预设命中（西幻生存 → 包/管线 · 取件非空 · 允许集 ⊇ 官方核心）",
+        checks.Add(new Check("装配面·预设命中（旧样本生存 → 包/管线 · 取件非空 · 允许集 ⊇ 官方核心）",
             preset.GetValueOrDefault("matched") is true
-            && preset.GetValueOrDefault("package") as string == "西幻生存领域包"
+            && preset.GetValueOrDefault("package") as string == "legacy-sample-a"
             && preset.GetValueOrDefault("pipeline") as string == "P03"
             && (preset.GetValueOrDefault("fetch_modules") as List<object?> ?? new List<object?>()).Count > 0
             && core.Count > 0 && core.All(allowed.Contains)

@@ -582,10 +582,10 @@ public static partial class SelfTest
             $"缺件={missing.Count} · 缺段={noPkg.Count} · 未在册={notRegistered.Count} 条问题"));
         try { Directory.Delete(tmp, recursive: true); } catch (IOException) { /* 清理失败不影响判定（best-effort 显式忽略） */ }
 
-        // ① 分级：官方 13 件比**完整 id**（事件:M22 官方 vs 情感:M22 社区同号段）；M91-M99 按裸号判实验（best-effort 显式忽略）
+        // ① 分级：官方 13 件比**完整 id**（事件:M22 官方 vs 样本类（已退役） 社区同号段）；M91-M99 按裸号判实验（best-effort 显式忽略）
         var grades = new (string Id, string Want)[]
         {
-            ("M50", "official"), ("事件:M22", "official"), ("情感:M22", "community"),
+            ("M50", "official"), ("事件:M22", "official"), ("样本类（已退役）", "community"),
             ("通用:M10", "official"), ("M91", "experimental"), ("甲:M91", "experimental"),
             ("甲:M01", "community"),
         };

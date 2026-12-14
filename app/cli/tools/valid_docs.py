@@ -112,7 +112,7 @@ def valid_docs() -> dict[str, list[dict]]:
                 "fix": "补主题句",
             }
         ],
-        "examples": [{"id": "EX-01", "title": "示例", "keywords": ["西幻"], "body": "示例正文"}],
+        "examples": [{"id": "EX-01", "title": "示例", "keywords": ["旧样本"], "body": "示例正文"}],
         "compat": {"protocol_min": 1, "protocol_max": 1, "app_min": "1.0.0"},
         "migrations": [{"from": 1, "to": 2, "steps": ["声明式迁移：人工确认后再执行"]}],
     }

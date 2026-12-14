@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "15916d1170cc3ea2942f7c301bbce489633c77a19b1a309c8c2c74d6d1dc9ba8",
+  "source_sha256": "ca6824e7663246dc8ab0d3f310c2a30d70ddaeac4f6c0f4154ab25da9dcf59fd",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1165,6 +1165,8 @@
     }
   ],
   "engine_only": [
+    "agent-policy-resolve",
+    "agent-report-v2",
     "ai-run-verify",
     "assemble-rollback",
     "audit-append",
@@ -1193,6 +1195,38 @@
     "extension-list",
     "fragment-validate",
     "graph-typecheck",
+    "iade-annotate",
+    "iade-annotations",
+    "iade-asset-create",
+    "iade-asset-verify",
+    "iade-backup",
+    "iade-catalog-export",
+    "iade-catalog-verify",
+    "iade-ccos-import-result",
+    "iade-ccos-task",
+    "iade-claim-create",
+    "iade-claim-list",
+    "iade-claim-update",
+    "iade-delete-annotation",
+    "iade-delete-document",
+    "iade-export-annotations",
+    "iade-import-file",
+    "iade-import-folder",
+    "iade-import-text",
+    "iade-list",
+    "iade-open",
+    "iade-receipt-create",
+    "iade-receipt-verify",
+    "iade-repair",
+    "iade-restore",
+    "iade-review-annotation",
+    "iade-search",
+    "iade-stats",
+    "iade-sync-export",
+    "iade-sync-import",
+    "iade-update-annotation",
+    "iade-update-block",
+    "iade-workbench-graph",
     "import-sniff",
     "layout-import",
     "macro-validate",
@@ -1228,7 +1262,9 @@
     "trust-root-add",
     "trust-root-revoke",
     "trust-root-rotate",
-    "trust-root-verify"
+    "trust-root-verify",
+    "workbench-assemble-v2",
+    "workbench-graph"
   ],
   "desktop_only": [],
   "cli_only": [
@@ -1238,11 +1274,11 @@
     "sync-status"
   ],
   "summary": {
-    "total_ops": 131,
+    "total_ops": 167,
     "app_facing": 67,
-    "engine_only": 64,
+    "engine_only": 100,
     "desktop_static": 18,
     "cli_static": 34,
-    "unknown_documented": 16
+    "unknown_documented": 24
   }
 }

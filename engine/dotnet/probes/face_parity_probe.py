@@ -27,12 +27,12 @@ import _paths  # 默认路径唯一出处（探针可移植）
 # (名称, 参数) —— 两侧共用同一套参数（Python 侧 = nf.py，.NET 侧 = nf-dotnet --root）
 FACES = [
     # 第一百零八片新增：需求 → 装配计划（assemble）——预设命中 / 自定义流 / 澄清漏斗 / --answer / --check
-    ("assemble-preset", ["assemble", "西幻生存"]),
-    ("assemble-preset2", ["assemble", "校园情感"]),
+    ("assemble-preset", ["assemble", "旧样本生存"]),
+    ("assemble-preset2", ["assemble", "叙事样本"]),
     ("assemble-custom", ["assemble", "自定义权谋宫廷"]),
     ("assemble-clarify", ["assemble", "帮我做个游戏"]),
     ("assemble-answer", ["assemble", "权谋", "--answer", "题材：宫廷"]),
-    ("assemble-check", ["assemble", "西幻生存", "--check", "library/NF-1.md"]),
+    ("assemble-check", ["assemble", "旧样本生存", "--check", "library/NF-1.md"]),
     # 第一百零三片新增：缺口逐行审查（review）——`--scope` 在真源里是空转（算而不用），故也对齐其无效果
     ("review", ["review"]),
     ("review-limit5", ["review", "--limit", "5"]),
@@ -44,8 +44,8 @@ FACES = [
     ("spec", ["spec"]),
     ("spec-ls", ["spec", "ls"]),
     # 第一百片新增：决策层（decide）——真源同命令同参数；问题件由探针写进临时目录，两侧读同一份
-    ("decide", ["decide", "--state-text", "雨天走廊 与 校园情感 场景", "--questions", "{tmp}/decide-questions.json"]),
-    ("decide-json", ["decide", "--state-text", "雨天走廊 与 校园情感 场景", "--questions", "{tmp}/decide-questions.json", "--json"]),
+    ("decide", ["decide", "--state-text", "雨天走廊 与 叙事样本 场景", "--questions", "{tmp}/decide-questions.json"]),
+    ("decide-json", ["decide", "--state-text", "雨天走廊 与 叙事样本 场景", "--questions", "{tmp}/decide-questions.json", "--json"]),
     ("decide-dry-run", ["decide", "--dry-run", "--questions", "{tmp}/decide-questions.json"]),
     ("decide-dry-run-json", ["decide", "--dry-run", "--questions", "{tmp}/decide-questions.json", "--json"]),
     ("decide-abstained", ["decide", "--state-text", "x", "--questions", "{tmp}/decide-questions.json", "--adapter", "ghost"]),
@@ -209,8 +209,8 @@ FACES = [
                              "community/量化金融域包/assets/QUANT_GRAPH.md"],
      "scripts/ai_domain_closure.py", 1),
     # 包视图（第六十六片）：依赖闭包 + 挂载冲突 + 登记三要件
-    ("market-package", ["market", "community/校园西幻轻混组合包"]),
-    ("market-package-json", ["market", "community/校园西幻轻混组合包", "--json"]),
+    ("market-package", ["market", "community/legacy-combo"]),
+    ("market-package-json", ["market", "community/legacy-combo", "--json"]),
     ("market-package-unregistered", ["market", "community/不存在的包XYZ"]),
     # 资产台账（第六十七片）：verify / inventory / ls（扫描根缺省 = 仓根，两侧同）
     ("asset-verify", ["asset", "verify"]),
@@ -266,7 +266,7 @@ def run(argv, root, env=None):
 FACE_FIXTURES = {
     "decide-questions.json": json.dumps({
         "pipeline": {"type": "choice",
-                     "options": ["P02 校园情感流", "P03 西幻生存流"]},
+                     "options": ["P02 叙事样本流", "P03 叙事样本流"]},
         "multilingual": {"type": "noul", "true_hints": ["中文", "多语"]},
         "risk": {"type": "score", "levels": ["低", "中", "高"]},
     }, ensure_ascii=False, indent=2) + "\n",

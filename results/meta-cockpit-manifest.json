@@ -1,8 +1,8 @@
 {
   "schema": "nf-meta-runtime-manifest/1",
   "version": "1.0",
-  "machine_digest": "15efcf45ac7b8a9916b5839bb46a99bc99dce34c4b43217fed90945f7bdff45e",
-  "runtime_digest": "15efcf45ac7b8a9916b5839bb46a99bc99dce34c4b43217fed90945f7bdff45e",
+  "machine_digest": "23333cff476bebbdeb434466dde6c3bf8d55c26623ec3919dc89b8d7d0452e9f",
+  "runtime_digest": "23333cff476bebbdeb434466dde6c3bf8d55c26623ec3919dc89b8d7d0452e9f",
   "task_profile_digest": "0ddb101eb028a0f631a40d8efbc687cd3951528f6fc3f95ff4c4fbd98ed989c1",
   "atom_contracts_digest": "f6a79934733595db4ac7dcec4db6f17ebd9f39f8d557eca5f8aea79aca8428e1",
   "file_digests": {
@@ -21,9 +21,9 @@
     "calibration_ledger.py": "757bf3665acec8d9a246c1dff5a38b50ee2e8860762ccb1bc1ba5d2792155cae",
     "calibration_store.py": "99fe17e57d7a552088f638e33c77a5c08628da70a8d2a84712c172bde8e81266",
     "candidate_health.py": "826d6bc524f1edbe60e69a955599a8146640d353ee779a6b567e26ede8204fc4",
-    "chain_horizontal.py": "dd7838cc911f0bb44597e83e4df08feff6005b06e43e27b23b3bdd611f566fc8",
+    "chain_horizontal.py": "067dca758bba62314505cef5fb13e9d7146df1c7758fc00e9e39bef59b3e2994",
     "chain_knowledge.py": "21ae4ea511f1b8bc2dd7149990913ebb47cc6ba480ad6c691d26f36e7a075e20",
-    "chain_vertical.py": "3aa64ec9959d910ef260c431b83473e5798fae45f2e711d56a65596bdd69c970",
+    "chain_vertical.py": "e2faacf929ad39fca69d6a08b7e97dc1acc2ad615d3872b51fc8e77283a4c985",
     "cockpit_ab.py": "5ed7f74f03a8f410079a735f1a5380419a7ec4a980fbfaa7b3eeb51db297f121",
     "cockpit_ab.schema.json": "61d5bb6b0ee7a69ecf117d1f35c828cb2c902e08856bbb63aabb652cdda49437",
     "cockpit_ab_ballots.schema.json": "04f4861010f3766f1507c4e4c0a1db612de3621543ef64ae3ee5b81566a777ab",
@@ -42,7 +42,7 @@
     "cognition_pipeline.schema.json": "ea9b2728281fb2279ce9af4a77cfede699defd3464877c9ed90071306c5a2341",
     "cognitive_cockpit.py": "22069f152f06b27f9613a2d85c8253c9375f6c31e5c20f60b4e6dc146f14a208",
     "coherence.py": "653c9118fc348810131c77ff6359b33ebb53f69b325b89668d05fd480557f37d",
-    "comparison_fixture.py": "1c7099c9042106fb5d871a7fbde719b828560d6c6c8c6b180abc3674665a678b",
+    "comparison_fixture.py": "38aa2fd3d8c12098dc7684088ec9a5b1a8e9906458b0bd486accbbd559579955",
     "constrained_candidates.schema.json": "d3ad153d8ce60e221b214317824b7bf58d0c4c73db6f9e085be39e34529576ef",
     "constrained_choice.py": "d552f1792275557343a99d359ad80c92b1c1b74a9c5fa3f91de9a9434e6954a0",
     "constrained_choice.schema.json": "839c14654ece10639f833ad3246eea670893c535c432986262da995e0f82be34",
@@ -74,7 +74,7 @@
     "method_causal.json": "1c0f2181c48fd74bc98dd3fe7002e8a1e968f6fd2e96a092bfa27a3c918932fc",
     "method_cluster.json": "e55aced8bdcccceb3c8609db18b0e9b8562b65ae227d72052d5683a5b7d955e4",
     "method_counterexample.json": "72621ce72b5bcd0093e0d5edfc717b038810600c7ac2cc282b029b6d99f09dd6",
-    "method_decompose.json": "021d4ab0e368930cea071314607462d1595ea0905c1551be944e8a130d72da85",
+    "method_decompose.json": "9775f9051b52a09e60b551ada0b13f9af678552052316dde06444b4ace49bfd0",
     "method_evidence_standard.json": "c81015803efa82f1816c0ef6d8ac725f136c03941ed4bfd1b705966f4bf69ade",
     "method_frame.json": "08bf1ab5fe7cb064969337057edc5656bb6f4fe833a687ce0f480b90e9edc32d",
     "method_frame_audit.json": "91b5d8029021ab1834433b4c45b4c2c225ab01b7ba8c82149fec0cda1c133235",
@@ -87,8 +87,8 @@
     "method_system.json": "9ff05563c8f93c2b9684629eed661bd07e4a782ab2dc2e074679ab41255047cf",
     "nf_ab_cli.py": "0198df8ed3028ab8b991df3116548ab00fa8b01883ba224da40307372be9214f",
     "nf_cockpit_cli.py": "a890043e42f58d4ebd85ef85c07c49e5587cece59a2f9b76bd25fdcdf6722a2a",
-    "nf_metacognition.py": "eaa319a6f929312b3c36cb4053a0a99d44ebcb520888fdfd138502b8cb2815a0",
-    "nf_source_registry.json": "597f9dcf6eb5e4a224671c7af75f15ab5a740f98df30905b6c16416bb6407c3f",
+    "nf_metacognition.py": "51153e1da313072e890ad7380248431a39af5c6864a126b613ff0ea3945e6ba1",
+    "nf_source_registry.json": "2b194fb3d5a11e32beaa7d8a592edfc3349a282bd512bfc487a6d7971c1d25f0",
     "plan_compiler.py": "92b5cc4ed94e37653a833f1b3b3cecc745cf42a96d84e4579ac14216e29392b8",
     "repo_context.py": "04578eb5a6799b89d0744aa8ad4abb7f5ed7888f8a7b1569278fe664147f3493",
     "runtime_executor.py": "3eaa5abe59eff3f27bd2b75f00009b8b448deb6e85d50b6a85d5f09917e3d3fb",
@@ -125,5 +125,5 @@
   },
   "human_review": "PENDING",
   "no_scoring": true,
-  "digest": "3ae2d9561eea3246a3505bdcd20f7a4c7d21817645dd9e8f0489ee13dc618d62"
+  "digest": "0080cf3c52b03e65be30a71af5d530db5d9616315f0f4905689b2cece3d5fd34"
 }

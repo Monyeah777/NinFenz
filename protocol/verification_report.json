@@ -22,7 +22,7 @@
           "hits": 0
         },
         "import_residue": [],
-        "imports": 39,
+        "imports": 100,
         "layers": {
           "asset_levels": 5,
           "crosscut": 6,
@@ -371,7 +371,7 @@
         "files": 432,
         "max_fn_cc": 132,
         "max_fn_lines": 443,
-        "max_lines": 9994
+        "max_lines": 6605
       },
       "status": "pass",
       "warns": 0
@@ -524,8 +524,8 @@
       "sample": [],
       "source": "role_model.scan",
       "stats": {
-        "files": 8773,
-        "kernel": 2586,
+        "files": 8835,
+        "kernel": 2587,
         "kernel_no_self": 397,
         "rules": 9,
         "uncovered": 0,
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "158a8defafa801f69490af71a030b08f9b600922648f07bf2962dd919b6c65fb",
+  "root_digest": "a7ac681e747e3e3cef0276034b49afccbb63f2d73814cb9c2894f0c9bc8507f2",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

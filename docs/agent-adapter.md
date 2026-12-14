@@ -1,7 +1,7 @@
 # Agent Adapter（`nf agent`，WP-20）
 
 > ⛔ 操作指令：本件是 WP-20 Agent Adapter 协议的人读说明；实现 `desktop/src/core/agent_adapter.py`，判据 `desktop/tests/test_agent_adapter_contract.py`，报告 `results/adapter/adapter-report.json`。Adapter 只接有界任务，不得自由生成整篇。
-> 状态：v1（G2 · 2026-11-14）· 依据：PR-03/PR-05、§13A L4（2 adapter parity、超时、输出合规、编造引用=0）
+> 状态：v1（G2 · 2026-11-14）· 依据：PR-03/PR-05、§13A L4（2 adapter parity、超时、输出校验、编造引用=0）
 
 ## 用法
 

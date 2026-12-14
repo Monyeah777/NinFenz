@@ -63,7 +63,7 @@ def seed_modules(repo: Path, store: Store) -> dict:
                 # 类别以所在目录为准（仓库文件名可能不含分类）
                 if m.category in ("通用类",) and cat.name != "通用类":
                     m.category = cat.name
-                # 文件名有时含完整前缀（情感:M22_三冲动驱动.md）
+                # 文件名有时含完整前缀（样本类（已退役）_三冲动驱动.md）
                 stem = md.stem
                 if ":" in stem:
                     prefix, rest = stem.split(":", 1)

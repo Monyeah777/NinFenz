@@ -576,14 +576,25 @@ fn export_skill_pack_contains_scaffold() {
 }
 
 #[test]
-fn export_pdf_is_explicit_open_exit4() {
+fn export_pdf_writes_deterministic_text_pdf() {
     let out = tmpdir("exp_pdf");
-    run_err(
-        "export",
-        &json!({"markdown": "# t\n", "format": "pdf", "out_dir": pstr(&out)}),
-        4,
-        "NF-EXP-004",
-    );
+    let req = json!({"markdown": "# 标题\n\n正文\n", "format": "pdf", "out_dir": pstr(&out), "title": "标题"});
+    let r = run_ok("export", &req);
+    assert_eq!(r["format"], "pdf");
+    assert_eq!(r["files"][0]["name"], "result.pdf");
+    let bytes = std::fs::read(out.join("result.pdf")).unwrap();
+    assert!(bytes.starts_with(b"%PDF-1.4"));
+    assert!(bytes.ends_with(b"%%EOF\n"));
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(text.contains("/Type /Page"));
+    assert!(text.contains("/STSong-Light"));
+    assert!(text.contains("/UniGB-UCS2-H"));
+    assert!(text.contains("/Title <68079898>"));
+    let out2 = tmpdir("exp_pdf2");
+    let mut req2 = req.clone();
+    req2["out_dir"] = json!(pstr(&out2));
+    run_ok("export", &req2);
+    assert_eq!(bytes, std::fs::read(out2.join("result.pdf")).unwrap());
 }
 
 #[test]
@@ -629,5 +640,46 @@ fn export_manifest_derives_digests_from_plan_and_spec() {
     assert_ne!(
         r["source"]["spec_digest"].as_str().unwrap(),
         nf_app_core::canonical::sha256_hex(b"")
+    );
+}
+
+#[test]
+fn export_html_and_epub_from_markdown() {
+    let out = tmpdir("exp_html");
+    let r = run_ok(
+        "export",
+        &json!({"markdown": "# 标题\n\n正文段落\n", "format": "html", "out_dir": pstr(&out), "title": "示例"}),
+    );
+    assert_eq!(r["format"], "html");
+    assert_eq!(r["files"][0]["name"], "result.html");
+    let html = std::fs::read_to_string(out.join("result.html")).unwrap();
+    assert!(html.contains("<h1"));
+    assert!(html.contains("正文段落"));
+    assert_eq!(nf_app_core::schema::validate("nf-export-manifest", &r).len(), 0);
+
+    let out_epub = tmpdir("exp_epub");
+    let req = json!({"markdown": "# 标题\n\n正文段落\n", "format": "epub", "out_dir": pstr(&out_epub), "title": "示例"});
+    let r2 = run_ok("export", &req);
+    assert_eq!(r2["files"][0]["name"], "result.epub");
+    let entries = zipsec::read_zip(&out_epub.join("result.epub")).unwrap();
+    let names: Vec<&str> = entries.iter().map(|e| e.name.as_str()).collect();
+    assert_eq!(names.first().copied(), Some("mimetype"));
+    assert!(names.contains(&"OEBPS/content.opf"));
+    assert!(names.contains(&"OEBPS/chapter.xhtml"));
+    let chapter = entries
+        .iter()
+        .find(|e| e.name == "OEBPS/chapter.xhtml")
+        .map(|e| String::from_utf8_lossy(&e.data).to_string())
+        .unwrap();
+    assert!(chapter.contains("正文段落"));
+
+    // 确定性：同输入两遍逐字节一致（created_at 固定，EPUB id 由 SDIR digest 派生）。
+    let out_epub2 = tmpdir("exp_epub2");
+    let mut req2 = req.clone();
+    req2["out_dir"] = json!(pstr(&out_epub2));
+    run_ok("export", &req2);
+    assert_eq!(
+        std::fs::read(out_epub.join("result.epub")).unwrap(),
+        std::fs::read(out_epub2.join("result.epub")).unwrap()
     );
 }

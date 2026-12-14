@@ -95,14 +95,14 @@ def decision_issues(text: str) -> list:
         if c.get("pulled") is True and "已拉取" not in text:
             issues.append(f"{cid} 已拉取但正文未写")
     cn = counts()
-    if cn["backlog"] != 101:
+    if cn["backlog"] != 65:
         issues.append(f"未定型字段数已变（{cn['backlog']}）")
-    if cn["advisory"] != 1142:
+    if cn["advisory"] != 1100:
         issues.append(f"advisory 条数已变（{cn['advisory']}）")
-    if "101" not in text or "1142" not in text:
-        issues.append("正文缺现行计数（101 / 1142）")
-    if "1244" not in text:
-        issues.append("正文缺工单候选 1244")
+    if "65" not in text or "1100" not in text:
+        issues.append("正文缺现行计数（65 / 1100）")
+    if "1166" not in text:
+        issues.append("正文缺工单候选 1166")
     if "check33" not in VERIFY.read_text(encoding="utf-8"):
         issues.append("verify.sh 缺 check33")
     if "check33" not in text:
@@ -142,14 +142,14 @@ class DecisionLayerDocTest(unittest.TestCase):
         self.assertEqual(3, len(data["adapters"]))
         self.assertEqual(3, len(data["candidates"]))
         cn = counts()
-        self.assertEqual(101, cn["backlog"])
-        self.assertEqual(1142, cn["advisory"])
+        self.assertEqual(65, cn["backlog"])
+        self.assertEqual(1100, cn["advisory"])
         self.assertEqual(20, decide_cases())
 
     def test_contract_catches_mutations(self):
         """变异自证：计数回退 / 缺 openai-json / 缺候选 / 缺 check33 / 缺命令。"""
-        old = self.text.replace("1142", "102")
-        self.assertTrue(any("1142" in i for i in decision_issues(old)))
+        old = self.text.replace("1100", "1142")
+        self.assertTrue(any("1100" in i for i in decision_issues(old)))
         no_ad = self.text.replace("openai-json", "openai")
         self.assertTrue(any("openai-json" in i for i in decision_issues(no_ad)))
         no_c = self.text.replace("open-jev-9b", "jev")

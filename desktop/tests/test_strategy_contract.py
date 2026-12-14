@@ -68,6 +68,9 @@ def dangling(text: str, root: Path = ROOT) -> list:
             continue
         if any(ch in tok for ch in _PLACEHOLDER) or tok.startswith("http"):
             continue
+        # 首段必须是仓库顶层真件，才是「路径」；否则是概念名（如 IADE 契约 `plan/2`）
+        if not (root / tok.split("/", 1)[0]).exists():
+            continue
         if not (root / tok.rstrip("/")).exists():
             bad.append(tok)
     for match in _LINK.finditer(text):

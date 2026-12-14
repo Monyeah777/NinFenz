@@ -270,6 +270,24 @@ pub(crate) fn render_markdown(doc: &Json) -> String {
         ],
     ));
     lines.push(String::new());
+    let mut declared: Vec<Vec<String>> = Vec::new();
+    for t in arr_items(get(doc, "tiers")) {
+        for row in arr_items(get(t, "source").and_then(|s| get(s, "declared_not_scanned"))) {
+            declared.push(vec![
+                format!("`{}`", plain_str_opt(get(row, "path"))),
+                plain_str_opt(get(row, "reason")),
+                plain_str_opt(get(row, "evidence")),
+            ]);
+        }
+    }
+    if !declared.is_empty() {
+        lines.push("### 声明但不扫描的实现面".into());
+        lines.push(String::new());
+        lines.push("> 同属引擎阶，但为守住 `layers --verify` 热路径不纳入 `source.globs`；路径在场性由 `test_layers_declared_not_scanned` 守护。".into());
+        lines.push(String::new());
+        lines.extend(table(&declared, &["路径", "为何不扫", "证据"]));
+        lines.push(String::new());
+    }
     lines.push("### 资产阶五子级（同一格内异质，分开看代价）".into());
     lines.push(String::new());
     let mut rows2: Vec<Vec<String>> = Vec::new();

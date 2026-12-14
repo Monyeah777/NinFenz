@@ -32,4 +32,4 @@
 
 ## 不承诺
 
-- 不承诺社区规模、响应 SLA 或认证；单维护者事实与残余风险在 `SUPPORT.md` 与 `docs/legal/LEGAL.md` 明示。
+- 不承诺社区规模、响应 SLA 或认证；单维护者事实与残余风险在 `SUPPORT.md` 与 `LEGAL.md` 明示。

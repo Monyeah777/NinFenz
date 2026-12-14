@@ -1,6 +1,6 @@
 {
   "schema": "nf-export-manifest/1",
-  "format": "html",
+  "format": "htmlx",
   "files": [
     {
       "name": "result.md",

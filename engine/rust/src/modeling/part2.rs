@@ -75,6 +75,21 @@ fn normative_item_issues(
 
 /// 说明件展开：`docs/**` → `docs/**/*`（在 g 后追加，不是替换）。
 fn informative_hits(root: &Path, doc: &Json) -> BTreeSet<String> {
+    // 真源 `_tracked`：说明件计数只认 git 跟踪面（未跟踪的工作区产物不算，避免假红）。
+    let tracked: Option<BTreeSet<String>> = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["ls-files", "-z"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .split('\0')
+                .filter(|s| !s.is_empty())
+                .map(|s| s.to_string())
+                .collect()
+        });
     let mut info_hits: BTreeSet<String> = BTreeSet::new();
     for g in arr_items(get(doc, "informative"))
         .iter()
@@ -86,7 +101,9 @@ fn informative_hits(root: &Path, doc: &Json) -> BTreeSet<String> {
             g.clone()
         };
         for h in crate::glob::expand(root, &pat) {
-            info_hits.insert(h);
+            if tracked.as_ref().map(|t| t.contains(h.as_str())).unwrap_or(true) {
+                info_hits.insert(h);
+            }
         }
     }
     info_hits

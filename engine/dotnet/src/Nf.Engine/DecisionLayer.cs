@@ -391,13 +391,13 @@ public static class DecisionLayer
 
         var req = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["state"] = "雨天走廊 与 校园情感 场景；候选：P02 校园情感流 / P03 西幻生存流",
+            ["state"] = "雨天走廊 与 叙事样本 场景；候选：P02 叙事样本流 / P03 叙事样本流",
             ["questions"] = new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["pipeline"] = new Dictionary<string, object?>(StringComparer.Ordinal)
                 {
                     ["type"] = "choice",
-                    ["options"] = new List<object?> { "P02 校园情感流", "P03 西幻生存流" },
+                    ["options"] = new List<object?> { "P02 叙事样本流", "P03 叙事样本流" },
                 },
                 ["multilingual"] = new Dictionary<string, object?>(StringComparer.Ordinal)
                 {

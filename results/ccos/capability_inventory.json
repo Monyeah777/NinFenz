@@ -1,5 +1,5 @@
 {
-  "digest": "3aa049c03ef1c96d23950426237b2f3155506b526092f24ad9a32acbf37ebde4",
+  "digest": "3a0767b81344012383c8c18d7ffeac584871492e5bba609464c1e525118dd930",
   "entries": [
     {
       "doc": "其余 ABI 调用的判定向量：cc_label（IR 校验）→ 期望结论（跨语言可复核）。",
@@ -18,6 +18,24 @@
         "--write"
       ],
       "path": "scripts/adr_check.py",
+      "subcommands": []
+    },
+    {
+      "doc": "Agent 60 任务确定性基准（v2 §8）。",
+      "flags": [
+        "--check",
+        "--write"
+      ],
+      "path": "scripts/agent_bench.py",
+      "subcommands": []
+    },
+    {
+      "doc": "生成跨端 Agent 工具注册表（单源：app/cli/nf_app/agent_policy.py）。",
+      "flags": [
+        "--check",
+        "--write"
+      ],
+      "path": "scripts/agent_tools.py",
       "subcommands": []
     },
     {
@@ -65,6 +83,15 @@
         "--write"
       ],
       "path": "scripts/atom_invariants.py",
+      "subcommands": []
+    },
+    {
+      "doc": "量「替换重算」的核心耗时（C3 验收里 `≤1s` 的那一段）。",
+      "flags": [
+        "--json",
+        "--runs"
+      ],
+      "path": "scripts/bench_replace.py",
       "subcommands": []
     },
     {
@@ -141,6 +168,17 @@
       "subcommands": []
     },
     {
+      "doc": "生产/治理双平面 import 边界门禁（方案 §5.5 IN-01/IN-02/IN-04）。",
+      "flags": [
+        "--check",
+        "--json",
+        "--repo",
+        "--write"
+      ],
+      "path": "scripts/check_independence.py",
+      "subcommands": []
+    },
+    {
       "doc": "互操作导出面的**外部权威校验**（非门禁 · 可选联网 · 只读）。",
       "flags": [
         "--fetch",
@@ -149,6 +187,18 @@
         "--write"
       ],
       "path": "scripts/check_interop_schemas.py",
+      "subcommands": []
+    },
+    {
+      "doc": "**check 读面推导**（阶段 E 的影响闭包；不改门禁判据）。",
+      "flags": [
+        "--affected",
+        "--check",
+        "--command",
+        "--explain",
+        "--write"
+      ],
+      "path": "scripts/check_reads.py",
       "subcommands": []
     },
     {
@@ -215,6 +265,17 @@
       "subcommands": []
     },
     {
+      "doc": "全仓 CQ0/CQ1 扫描（NF-Final WP-0H）：工具矩阵 + 全量自动扫描 + 基线/热点。",
+      "flags": [
+        "--check",
+        "--json",
+        "--repo",
+        "--run"
+      ],
+      "path": "scripts/cq_scan.py",
+      "subcommands": []
+    },
+    {
       "doc": "跨语言契约对拍器（W-10 / P-C0 走通件；P-C1 起真契约向量）。",
       "flags": [
         "--coverage",
@@ -235,6 +296,31 @@
         "--self-test"
       ],
       "path": "scripts/data_quality.py",
+      "subcommands": []
+    },
+    {
+      "doc": "真机交付链自动验收：把「装配 → L1 → 导出全部」用 adb 驱动到可复跑。",
+      "flags": [
+        "--adb",
+        "--project",
+        "--serial",
+        "--slots",
+        "--title"
+      ],
+      "path": "scripts/device_acceptance.py",
+      "subcommands": []
+    },
+    {
+      "doc": "真机交付链走 HTTP API：debug 变体临时开网络，PC 侧只发 JSON 不点界面。",
+      "flags": [
+        "--adb",
+        "--formats",
+        "--port",
+        "--project",
+        "--serial",
+        "--slots"
+      ],
+      "path": "scripts/device_api.py",
       "subcommands": []
     },
     {
@@ -414,6 +500,29 @@
       "subcommands": []
     },
     {
+      "doc": "NF Pro 离线授权码签发（内部工具，纯标准库）。",
+      "flags": [
+        "--batch",
+        "--code",
+        "--count",
+        "--edition",
+        "--gen-key",
+        "--issue",
+        "--issued-at",
+        "--key",
+        "--major",
+        "--order-prefix",
+        "--out",
+        "--pubkey",
+        "--self-test",
+        "--show-pubkey",
+        "--start",
+        "--verify"
+      ],
+      "path": "scripts/issue_license.py",
+      "subcommands": []
+    },
+    {
       "doc": "canonical JSON 面（P-C1）：--rule nf（仓库口径）/ --rule jcs（RFC 8785 JCS）。",
       "flags": [
         "--file",
@@ -457,6 +566,24 @@
       "subcommands": []
     },
     {
+      "doc": "遗留样本台账判据（protocol/legacy_acl.json 驱动；check7 / check9 / check10 的执行体）。",
+      "flags": [
+        "--mode",
+        "--root"
+      ],
+      "path": "scripts/legacy_acl_check.py",
+      "subcommands": []
+    },
+    {
+      "doc": "法务/许可/出口 + 开源治理审计（NF-Final WP-0C）。",
+      "flags": [
+        "--json",
+        "--repo"
+      ],
+      "path": "scripts/legal_audit.py",
+      "subcommands": []
+    },
+    {
       "doc": "生成/校验 CCOS Tool Manifest（nf-tool-manifest/1）：从真实 nf 命令面派生。",
       "flags": [
         "--check",
@@ -479,6 +606,7 @@
         "--apply",
         "--artifact",
         "--as",
+        "--assembly",
         "--assets",
         "--at",
         "--b",
@@ -486,6 +614,7 @@
         "--baseline",
         "--batch",
         "--bins",
+        "--budget",
         "--build",
         "--bundle",
         "--by",
@@ -513,6 +642,7 @@
         "--decider",
         "--decision",
         "--deep",
+        "--deliver",
         "--delta",
         "--delta-json",
         "--depth",
@@ -547,6 +677,7 @@
         "--idle",
         "--ingress-policy",
         "--inputs",
+        "--intent",
         "--intent-from-text",
         "--ir",
         "--issuer",
@@ -585,6 +716,7 @@
         "--obligation",
         "--only",
         "--op",
+        "--ops",
         "--otlp",
         "--out",
         "--out-prefix",
@@ -619,6 +751,7 @@
         "--refresh",
         "--register",
         "--registry",
+        "--report",
         "--require-fresh-revocations",
         "--require-trust",
         "--revocations",
@@ -691,6 +824,7 @@
       "path": "scripts/nf.py",
       "subcommands": [
         "add",
+        "agent",
         "apply",
         "approve",
         "assemble",
@@ -719,6 +853,7 @@
         "compare",
         "completion",
         "conformance",
+        "context",
         "contract",
         "control",
         "create",
@@ -745,6 +880,7 @@
         "extract",
         "for",
         "frequency",
+        "get",
         "grant",
         "handover",
         "help",
@@ -754,6 +890,7 @@
         "inventory",
         "ir",
         "job",
+        "keywords",
         "knowledge",
         "kt-build",
         "kt-lookup",
@@ -846,6 +983,7 @@
         "verify",
         "visible",
         "who-refers",
+        "wiki",
         "workloop",
         "worldmodel",
         "write"
@@ -855,6 +993,16 @@
       "doc": "NF 守护快路客户端（**纯 stdlib**，`python -S` 可跑）——Windows 默认路径的毫秒级入口。",
       "flags": [],
       "path": "scripts/nf_client.py",
+      "subcommands": []
+    },
+    {
+      "doc": "`nf-tools.json` 单一工具清单：把 op 面从「三处各自描述」收敛成一份可复算的清单。",
+      "flags": [
+        "--check",
+        "--json",
+        "--write"
+      ],
+      "path": "scripts/nf_tools.py",
       "subcommands": []
     },
     {
@@ -887,6 +1035,17 @@
         "--json"
       ],
       "path": "scripts/nfal_rules.py",
+      "subcommands": []
+    },
+    {
+      "doc": "运维演练门禁（NF-Final WP-0D）：IR 桌面演练 + 恢复演练 + 披露演练 + 供应商退出就绪。",
+      "flags": [
+        "--check",
+        "--json",
+        "--repo",
+        "--run"
+      ],
+      "path": "scripts/ops_drill.py",
       "subcommands": []
     },
     {
@@ -977,6 +1136,15 @@
       "subcommands": []
     },
     {
+      "doc": "生成 38 张五级证据卡（results/app/production/<module>.md）。",
+      "flags": [
+        "--check",
+        "--write"
+      ],
+      "path": "scripts/production_cards.py",
+      "subcommands": []
+    },
+    {
       "doc": "决策层候选模型的**拉取与启动脚手架**（非门禁 · 默认只打印，不擅自下载）。",
       "flags": [
         "--candidate",
@@ -999,6 +1167,16 @@
         "--write"
       ],
       "path": "scripts/rebuild_selfcontained_sample.py",
+      "subcommands": []
+    },
+    {
+      "doc": "资产-模块-注册表三方对账（无题材硬编码；check11 执行体）。",
+      "flags": [
+        "--json",
+        "--quiet",
+        "--root"
+      ],
+      "path": "scripts/reconcile_assets.py",
       "subcommands": []
     },
     {
@@ -1351,8 +1529,8 @@
       "subcommands": []
     }
   ],
-  "flags": 582,
+  "flags": 661,
   "note": "静态接口面（docs/flags/subcommands），不含缺省行为语义",
   "schema": "nf-capability-inventory/1",
-  "scripts": 83
+  "scripts": 101
 }

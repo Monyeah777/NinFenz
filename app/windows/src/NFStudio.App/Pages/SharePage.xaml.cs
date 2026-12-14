@@ -17,11 +17,18 @@ public sealed partial class SharePage : Page
         if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
         var markdown = AppServices.Workbench!.Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再保存。"; return; }
-        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio", "share");
-        Directory.CreateDirectory(dir);
-        var path = Path.Combine(dir, "share-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".md");
-        File.WriteAllText(path, markdown);
-        StatusText.Text = "已保存 " + path;
+        try
+        {
+            var dir = Path.Combine(NFStudio.App.Core.HomePaths.DataHome(), "share");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, "share-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".md");
+            File.WriteAllText(path, markdown);
+            StatusText.Text = "已保存 " + path;
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "保存失败：" + ex.Message;
+        }
     }
 
     private void OnSaveCard(object sender, RoutedEventArgs e)
@@ -30,13 +37,20 @@ public sealed partial class SharePage : Page
         var markdown = AppServices.Workbench!.Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再生成卡片。"; return; }
         var theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Light";
-        var svg = new NFStudio.App.Core.ShareCardService().Render(markdown, new NFStudio.App.Core.ShareCardOptions(theme, RedactBox.IsChecked == true, WatermarkBox.Text.Trim()));
-        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio", "share");
-        Directory.CreateDirectory(dir);
-        var path = Path.Combine(dir, "card-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".svg");
-        File.WriteAllText(path, svg);
-        _cards.Add(path);
-        StatusText.Text = "已生成卡片 " + path;
+        try
+        {
+            var svg = new NFStudio.App.Core.ShareCardService().Render(markdown, new NFStudio.App.Core.ShareCardOptions(theme, RedactBox.IsChecked == true, WatermarkBox.Text.Trim()));
+            var dir = Path.Combine(NFStudio.App.Core.HomePaths.DataHome(), "share");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, "card-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".svg");
+            File.WriteAllText(path, svg);
+            _cards.Add(path);
+            StatusText.Text = "已生成卡片 " + path;
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "生成卡片失败：" + ex.Message;
+        }
     }
 
     private void OnUndoCard(object sender, RoutedEventArgs e)

@@ -32,7 +32,20 @@ public static class AppServices
         }
         try
         {
+            // 外部 OCR 适配器：发布目录带 ocr/nf-ocr.exe 时自动接线（Windows 自带 OCR）；不覆盖用户显式设置。
+            if (Environment.GetEnvironmentVariable("NF_APP_OCR_CMD") is null)
+            {
+                var ocr = Path.Combine(AppContext.BaseDirectory, "ocr", "nf-ocr.exe");
+                if (File.Exists(ocr)) Environment.SetEnvironmentVariable("NF_APP_OCR_CMD", ocr);
+            }
             var client = CoreClient.CoreClient.Load(path);
+            var abi = client.AbiVersion();
+            if (!string.Equals(abi, "nf-app-core/1", StringComparison.Ordinal))
+            {
+                client.Dispose();
+                Error = "核心 ABI 不匹配：" + abi + "（期望 nf-app-core/1）；请用与端壳同批构建的 nf_app_core.dll。";
+                return false;
+            }
             Production = new ProductionService(client);
             Workbench = new ProductionWorkbench(Production);
             ProjectEditor = new ProjectEditor(client);

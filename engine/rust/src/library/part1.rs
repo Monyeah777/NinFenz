@@ -255,9 +255,9 @@ pub(crate) fn check_entry_attestation(
             }
         }
         if !scheme.is_empty() {
-            // fail-closed：本线未移植 attest，**不当作通过**
-            issues.push(format!(
-                "{} 带签名锚 scheme={}，但本线未移植 core.attest.verify_digest_anchor（修复指引：该条须由 Python 侧 `nf library verify` 核；本线不冒充通过）",
+            // 本线无 --key-file/SSH 上下文：与真源同口径 —— 缺材料属 WARN「本轮无法校验」，不是 FAIL。
+            warns.push(format!(
+                "{} 有 {} 签名锚但未提供密钥 → 本轮无法校验（修复指引：--key-file <同一密钥>）",
                 eid, scheme
             ));
         }

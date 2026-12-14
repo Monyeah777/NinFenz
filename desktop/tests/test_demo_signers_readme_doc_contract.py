@@ -46,7 +46,7 @@ def readme_issues(text: str) -> list:
     issues = []
     if not text.startswith("# 演示签名者（demo signers）"):
         issues.append("缺标题「# 演示签名者（demo signers）」")
-    if "复核（2026-11-14）" not in text:
+    if "复核（2026-12-14）" not in text:
         issues.append("缺复核位")
     lines = [ln for ln in ALLOW.read_text(encoding="utf-8").splitlines() if ln.strip()]
     if len(lines) != 1:
@@ -60,8 +60,10 @@ def readme_issues(text: str) -> list:
                            "（期望「身份 ssh-ed25519 公钥 身份」四列、前后身份同名）")
     if "1 条" not in text:
         issues.append("现状未写允许清单 1 条")
-    if "未挂签名锚" not in text:
-        issues.append("未说明 NF-1 当前未挂签名锚")
+    if "hmac 锚" not in text:
+        issues.append("未说明 NF-1 当前挂 hmac 锚")
+    if "fail-closed" not in text:
+        issues.append("未说明缺密钥时 anchor 面 fail-closed")
     if "真实性未验" not in text and "真实性**未验**" not in text:
         issues.append("未写「真实性未验」口径")
     for section in ("## 现状对照", "## 复现与引用口径"):
@@ -94,14 +96,15 @@ class DemoSignersReadmeTest(unittest.TestCase):
 
     def test_reader_verify_runs_and_reports_truth_scope(self):
         proc = reader_verify()
-        self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
-        self.assertIn("真实性", proc.stdout)
-        self.assertIn("未验", proc.stdout)
+        self.assertEqual(1, proc.returncode, proc.stdout + proc.stderr)
+        self.assertIn("fail-closed", proc.stdout)
+        self.assertIn("anchor", proc.stdout)
+        self.assertIn("未通过", proc.stdout)
 
     def test_contract_catches_mutations(self):
         """变异自证：缺锚状态 / 缺未验口径 / 出现过强断言 / 缺复现命令。"""
-        no_anchor = self.text.replace("未挂签名锚", "已挂签名锚")
-        self.assertTrue(any("未挂签名锚" in i for i in readme_issues(no_anchor)))
+        no_anchor = self.text.replace("hmac 锚", "无锚")
+        self.assertTrue(any("hmac 锚" in i for i in readme_issues(no_anchor)))
         no_scope = self.text.replace("真实性未验", "真实性已验")
         no_scope = no_scope.replace("真实性**未验**", "真实性**已验**")
         self.assertTrue(any("真实性未验" in i for i in readme_issues(no_scope)))

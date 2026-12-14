@@ -11,7 +11,7 @@ public sealed class ProjectStore
 
     public ProjectStore(string? root = null)
     {
-        _root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "NFStudio", "projects");
+        _root = root ?? Path.Combine(HomePaths.DataHome(), "projects");
     }
 
     public string Root => _root;

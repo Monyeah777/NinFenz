@@ -2,7 +2,7 @@
 """docs/45_M3 契约：已确认事实 + registry 现状活绑定 + 开放项如实 + 复现口径。
 
 为什么必须有：这是「proposed → 已确认」的载荷提案档——它写「declared 30/30」，但事件登记面已扩到
-443 条（declared 438）；同时开放项（sections/changes 结构粒度、模块 io_types 收窄）**仍未完成**。
+433 条（declared 428）；同时开放项（sections/changes 结构粒度、模块 io_types 收窄）**仍未完成**。
 不标现状，读者会以为登记面只有 30 条，或误以为 untyped 已收窄。本轮补状态横幅、现状对照、
 复现口径，并把 5 事件 declared 事实、registry 规模、M90 untyped 现状立成机检断言。
 
@@ -77,12 +77,12 @@ def proposal_issues(text: str) -> list:
         if name not in text:
             issues.append(f"正文缺事件：{name}")
     declared = sum(1 for e in ev.values() if e.get("payload_status") == "declared")
-    if len(ev) != 443:
+    if len(ev) != 433:
         issues.append(f"registry 事件数已变（{len(ev)}）：现状对照需复核")
-    if declared != 438:
+    if declared != 428:
         issues.append(f"declared 数已变（{declared}）：现状对照需复核")
-    if "443" not in text or "438" not in text:
-        issues.append("未写现行事件/declared 规模（443/438）")
+    if "433" not in text or "428" not in text:
+        issues.append("未写现行事件/declared 规模（433/428）")
     if "30/30" not in text:
         issues.append("历史「declared 30/30」快照被改写")
     m90 = M90.read_text(encoding="utf-8")
@@ -116,9 +116,9 @@ class PayloadProposalContractTest(unittest.TestCase):
         ev = registry()
         for name in EVENTS:
             self.assertEqual("declared", (ev.get(name) or {}).get("payload_status"))
-        self.assertEqual(443, len(ev))
+        self.assertEqual(433, len(ev))
         declared = sum(1 for e in ev.values() if e.get("payload_status") == "declared")
-        self.assertEqual(438, declared)
+        self.assertEqual(428, declared)
 
     def test_contract_catches_mutations(self):
         """变异自证：去标识 / 事件缺失 / 规模回退 / 假称已收窄 / 缺现状对照 / 缺复现命令。"""
@@ -126,8 +126,8 @@ class PayloadProposalContractTest(unittest.TestCase):
         self.assertTrue(any("⛔" in i for i in proposal_issues(no_marker)))
         no_ev = self.text.replace("term_synced", "某事件")
         self.assertTrue(any("term_synced" in i for i in proposal_issues(no_ev)))
-        old_scale = self.text.replace("443", "30").replace("438", "30")
-        self.assertTrue(any("443" in i or "438" in i for i in proposal_issues(old_scale)))
+        old_scale = self.text.replace("433", "30").replace("428", "30")
+        self.assertTrue(any("433" in i or "428" in i for i in proposal_issues(old_scale)))
         narrowed = self.text.replace("untyped", "typed")
         self.assertTrue(any("untyped" in i for i in proposal_issues(narrowed)))
         no_sec = self.text.replace("## 现状对照（2026-11-13 · 以实跑为准）", "## 表格")

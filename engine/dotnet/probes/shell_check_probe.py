@@ -59,10 +59,10 @@ EMPTY_FILES: dict = {}
 #: 合成树③（跨源不一致为主）：02 登记 2 / 3 件，实存 2 / 1 件；资产 1 / 0 件
 _REG_TWO = """## 8. 社区领域包登记表
 
-### 8.1 校园情感领域包（community/校园情感领域包/）
+### 8.1 legacy-sample-a（community/legacy-sample-a/）
 > 模块（2）：叙事 2 件。
 
-### 8.2 西幻生存领域包（community/西幻生存领域包/）
+### 8.2 legacy-sample-a（community/legacy-sample-a/）
 > 模块（3）：生存 3 件。
 
 ### 8.3 第三方协议登记
@@ -70,12 +70,12 @@ _REG_TWO = """## 8. 社区领域包登记表
 
 MISMATCH_FILES = {
     "02_联动注册表.md": _REG_TWO.encode("utf-8"),
-    "community/校园情感领域包/modules/M01_甲.md": "# 模块 M01\n".encode("utf-8"),
-    "community/校园情感领域包/modules/M02_乙.md": "# 模块 M02\n".encode("utf-8"),
-    "community/校园情感领域包/assets/A1.md": "资产一\n".encode("utf-8"),
-    "community/校园情感领域包/README.md": "# 校园情感领域包\n".encode("utf-8"),
-    "community/校园情感领域包/pipelines/P02_校园情感流管线.md": "# P02\n".encode("utf-8"),
-    "community/西幻生存领域包/modules/M01_丙.md": "# 模块 M01\n".encode("utf-8"),
+    "community/legacy-sample-a/modules/M01_甲.md": "# 模块 M01\n".encode("utf-8"),
+    "community/legacy-sample-a/modules/M02_乙.md": "# 模块 M02\n".encode("utf-8"),
+    "community/legacy-sample-a/assets/A1.md": "资产一\n".encode("utf-8"),
+    "community/legacy-sample-a/README.md": "# legacy-sample-a\n".encode("utf-8"),
+    "community/legacy-sample-a/pipelines/P02_叙事样本流管线.md": "# P02\n".encode("utf-8"),
+    "community/legacy-sample-a/modules/M01_丙.md": "# 模块 M01\n".encode("utf-8"),
 }
 
 

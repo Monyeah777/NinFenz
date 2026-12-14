@@ -38,6 +38,8 @@ import dev.ninfenz.mobile.data.QuickBrief
 import dev.ninfenz.mobile.data.QuickCards
 import dev.ninfenz.mobile.data.QuickPhase
 import dev.ninfenz.mobile.data.QuickState
+import dev.ninfenz.mobile.share.InboxStore
+import dev.ninfenz.mobile.share.recentTextMaterials
 import dev.ninfenz.mobile.ui.components.CardBox
 import dev.ninfenz.mobile.ui.components.MarkdownPreview
 import dev.ninfenz.mobile.ui.components.NfScaffold
@@ -93,6 +95,12 @@ fun QuickScreen(
     val clipDir = remember { runCatching { context.filesDir }.getOrNull() }
     val clipStore = remember(clipDir) { clipDir?.let { ClipboardHistoryStore(it) } }
     var clipHistory by remember(clipDir) { mutableStateOf(clipStore?.load().orEmpty()) }
+    // 收件箱（分享素材）：只读 load()；Paparazzi 无真实 filesDir 时按空收件箱处理（不崩）。
+    val inboxDir = remember { runCatching { context.filesDir }.getOrNull() }
+    var inboxMaterials by remember(inboxDir) {
+        mutableStateOf(inboxDir?.let { recentTextMaterials(InboxStore(it).load()) }.orEmpty())
+    }
+    var inboxOpen by rememberSaveable { mutableStateOf(false) }
     var clipSkipped by remember { mutableStateOf(false) }
     val inputFocus = remember { FocusRequester() }
     NfScaffold(
@@ -189,6 +197,44 @@ fun QuickScreen(
                     ) { Text(stringResource(R.string.quick_paste)) }
                     if (clipSkipped) {
                         Text(stringResource(R.string.quick_clip_secret_skipped), style = NfType.meta)
+                    }
+                    // 生成中不展示取素材入口：Running 态保留既有布局（既有用例按可见区断言）。
+                    if (state is QuickState.Idle) {
+                        TextButton(
+                            onClick = {
+                                if (inboxOpen) {
+                                    inboxOpen = false
+                                } else {
+                                    val latest = inboxDir
+                                        ?.let { recentTextMaterials(InboxStore(it).load()) }
+                                        .orEmpty()
+                                    inboxMaterials = latest
+                                    inboxOpen = latest.isNotEmpty()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .testTag("quick_inbox_toggle")
+                        ) { Text(stringResource(R.string.quick_inbox_take)) }
+                        if (inboxMaterials.isEmpty()) {
+                            Text(
+                                stringResource(R.string.quick_inbox_empty),
+                                style = NfType.meta,
+                                modifier = Modifier.testTag("quick_inbox_empty")
+                            )
+                        } else if (inboxOpen) {
+                            inboxMaterials.forEachIndexed { index, material ->
+                                TextButton(
+                                    onClick = { text = material.text },
+                                    modifier = Modifier.fillMaxWidth().testTag("quick_inbox_$index")
+                                ) {
+                                    Text(
+                                        material.text.replace('\n', ' ').take(40),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
                     }
                     if (clipHistory.isNotEmpty()) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

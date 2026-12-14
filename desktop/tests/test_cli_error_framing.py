@@ -637,7 +637,7 @@ class CwdIndependenceTest(unittest.TestCase):
                      # （`bench --case` 用 `os.path.abspath`、`st-validate` 把原串直接递给
                      # 校验器去 open），从 `desktop/` 里跑仓内路径必判失败。
                      ("bench", "run", "--case",
-                      "desktop/tests/fixtures/benchmark/suite/p03-western-cross"),
+                      "desktop/tests/fixtures/benchmark/suite/p06-techdoc"),
                      ("st-validate", "desktop/tests/fixtures/external/chara.json")):
             p = self._run_from(cwd, argv)
             self.assertEqual(0, p.returncode, "%s：%s" % (argv, p.stdout + p.stderr))

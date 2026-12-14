@@ -42,6 +42,7 @@ import dev.ninfenz.studio.production.IadeCatalogService
 import dev.ninfenz.studio.production.IadeCcosLocalExecutor
 import dev.ninfenz.studio.production.IadeCcosResultService
 import dev.ninfenz.studio.production.IadeCcosTaskService
+import dev.ninfenz.studio.production.IadeImportSession
 import dev.ninfenz.studio.production.IadeCheckService
 import dev.ninfenz.studio.production.IadeSearchHit
 import dev.ninfenz.studio.production.IadeBackupService
@@ -56,6 +57,24 @@ import dev.ninfenz.studio.ui.Section
 import java.io.File
 import kotlinx.coroutines.launch
 
+private fun studioHome(): File {
+    val candidates = listOf(
+        File(System.getProperty("user.home"), "NFStudio"),
+        File(System.getProperty("user.dir"), ".nf-studio-data"),
+    )
+    for (dir in candidates) {
+        try {
+            dir.mkdirs()
+            val probe = File.createTempFile("nf-studio-probe", ".tmp", dir)
+            probe.delete()
+            return dir
+        } catch (_: Throwable) {
+            // try next
+        }
+    }
+    return File(System.getProperty("user.dir"), ".nf-studio-data").apply { mkdirs() }
+}
+
 @Composable
 fun IadeScreen() {
     var epoch by remember { mutableStateOf(0) }
@@ -66,7 +85,7 @@ fun IadeScreen() {
 
 @Composable
 private fun IadeScreenBody(onRestored: () -> Unit) {
-    val home = remember { File(System.getProperty("user.home"), "NFStudio") }
+    val home = remember { studioHome() }
     val service = remember { IadeService(home) }
     val assets = remember { IadeAssetService(home, service) }
     val catalog = remember { IadeCatalogService(home) }
@@ -104,18 +123,23 @@ private fun IadeScreenBody(onRestored: () -> Unit) {
     var searchQuery by remember { mutableStateOf("") }
     var searchHits by remember { mutableStateOf<List<IadeSearchHit>>(emptyList()) }
     var selectedBlockIds by remember { mutableStateOf<List<String>>(emptyList()) }
+    val importSession = remember { IadeImportSession() }
+    var iadeStage by remember { mutableStateOf(IadeImportSession.Stage.EMPTY) }
 
     LaunchedEffect(selectedBlock?.id) {
         blockEdit = selectedBlock?.text ?: ""
     }
 
     fun open(source: IadeSource) {
+        importSession.open(source)
         selectedSource = source
         val doc = service.document(source.id)
         document = doc
         blocks = doc?.let(service::blocks) ?: emptyList()
         selectedBlock = blocks.firstOrNull()
         annotations = service.annotations(source.id)
+        if (doc != null) importSession.preview()
+        iadeStage = importSession.stage
     }
 
     Column(
@@ -183,6 +207,11 @@ private fun IadeScreenBody(onRestored: () -> Unit) {
                 sources = service.sources()
                 message = "已刷新供给库"
             }) { Text("刷新") }
+            OutlinedButton(enabled = !busy, onClick = {
+                importSession.reset()
+                iadeStage = importSession.stage
+                message = "导入会话已重置；已保存资料未删除"
+            }) { Text("重置会话") }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

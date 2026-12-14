@@ -31,7 +31,7 @@ public sealed class ExportHistory
     public ExportRecord? Latest => List().FirstOrDefault();
 }
 
-public sealed record ExportVerify(string File, bool Exists, string Sha256);
+public sealed record ExportVerify(string Format, string Path, bool Exists, string Sha256);
 
 public sealed class ExportVerifier
 {
@@ -40,8 +40,9 @@ public sealed class ExportVerifier
         var result = new List<ExportVerify>();
         foreach (var format in formats)
         {
-            var file = Path.Combine(outDir, "export-" + format + "." + format);
-            result.Add(new ExportVerify(format, File.Exists(file), File.Exists(file) ? Sha(file) : ""));
+            // 核心 export 写的是 result.<format>（app/core/src/ops/export.rs），不是 export-<fmt>.<fmt>。
+            var file = Path.Combine(outDir, "result." + format);
+            result.Add(new ExportVerify(format, file, File.Exists(file), File.Exists(file) ? Sha(file) : ""));
         }
         return result;
     }

@@ -14,7 +14,7 @@
 | 单 claim 验证 O(log n) | ✅ | `test_trust_bundle.py`（只读一条 claim + proof 长度 ≤ log n） |
 | 删除/重排矩阵 | ✅ | `test_trust_bundle.py` / `test_trust_process.py` 篡改矩阵 |
 | check45-48 接线 | ✅ | `verify.sh` check45/46/47/48；四个 gate 变异判据均必红 |
-| 静态全量门禁 | ✅ | `bash verify.sh --checks-only` PASS=83 WARN=2 FAIL=0（46 条 check） |
+| 静态全量门禁 | ✅ | `bash verify.sh --checks-only` 当时实测 PASS=83 WARN=2 FAIL=0（46 条 check） |
 | T3 见证组合 | ✅ | WITNESS_SPEC + `test_trust_t3.py`（真 TSA 端到端 achieved=T3；T4 不声称） |
 | .NET parity | ✅ | 本机已装 .NET SDK 8.0；C# 独立实现六族 29 条向量 mismatches=0（claim #21 SUPPORTED，ENV-01 解除） |
 | T4 公共锚 | ✅ 验证面 | `nf-public-anchor/1`（inclusion+SET+目标绑定）+ CLI fetch；实际提交公共日志条目属外部操作 |

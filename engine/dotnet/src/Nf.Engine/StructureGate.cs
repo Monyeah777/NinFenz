@@ -145,7 +145,7 @@ public static class StructureGate
         }
 
         string campusSummary;
-        var campusDir = Path.Combine(root, "community", "校园情感领域包");
+        var campusDir = Path.Combine(root, "community", "legacy-sample-a");
         if (Directory.Exists(campusDir))
         {
             var cmod = CountMarkdown(Path.Combine(campusDir, "modules"), excludeReadme: false);
@@ -153,45 +153,45 @@ public static class StructureGate
             if (regxy.Length == 0)
             {
                 fail++;
-                log.Add("  [FAIL] 02 §8.1 未取到校园包在册模块数（登记行缺失）");
+                log.Add("  [FAIL] 02 §8.1 未取到样本包在册模块数（登记行缺失）");
                 err = true;
             }
             if (!long.TryParse(regxy, out var campusRegistered) || cmod != campusRegistered)
             {
                 fail++;
-                log.Add($"  [FAIL] 校园包 modules 实存 {cmod} 件，02 §8.1 在册 {regxy} 件——不一致");
+                log.Add($"  [FAIL] 样本包 modules 实存 {cmod} 件，02 §8.1 在册 {regxy} 件——不一致");
                 err = true;
             }
             if (cass != 29)
             {
                 fail++;
-                log.Add($"  [FAIL] 校园包 assets 应 29 件，实为 {cass}");
+                log.Add($"  [FAIL] 样本包 assets 应 29 件，实为 {cass}");
                 err = true;
             }
             if (!File.Exists(Path.Combine(campusDir, "README.md")))
             {
                 fail++;
-                log.Add("  [FAIL] 校园包缺顶层 README");
+                log.Add("  [FAIL] 样本包缺顶层 README");
                 err = true;
             }
-            if (!File.Exists(Path.Combine(campusDir, "pipelines", "P02_校园情感流管线.md")))
+            if (!File.Exists(Path.Combine(campusDir, "pipelines", "P02_叙事样本流管线.md")))
             {
                 fail++;
-                log.Add("  [FAIL] 校园包缺 pipelines/P02_校园情感流管线.md");
+                log.Add("  [FAIL] 样本包缺 pipelines/P02_叙事样本流管线.md");
                 err = true;
             }
-            campusSummary = $"校园 {cmod} 模块+29 资产+P02+README"
+            campusSummary = $"叙事 {cmod} 模块+29 资产+P02+README"
                             + $"（与 02 §8.1 在册 {(regxy.Length > 0 ? regxy : "9")} 一致）";
         }
         else
         {
             warn++;
-            log.Add("  [WARN] 校园情感领域包不在场（跳过其结构校验）");
-            campusSummary = "校园 9 模块+29 资产+P02+README（与 02 §8.1 在册 9 一致）";
+            log.Add("  [WARN] legacy-sample-a不在场（跳过其结构校验）");
+            campusSummary = "叙事 9 模块+29 资产+P02+README（与 02 §8.1 在册 9 一致）";
         }
 
         string westSummary;
-        var westDir = Path.Combine(root, "community", "西幻生存领域包");
+        var westDir = Path.Combine(root, "community", "legacy-sample-a");
         if (Directory.Exists(westDir))
         {
             var xmod = CountMarkdown(Path.Combine(westDir, "modules"), excludeReadme: false);
@@ -199,41 +199,41 @@ public static class StructureGate
             if (regxh.Length == 0)
             {
                 fail++;
-                log.Add("  [FAIL] 02 §8.2 未取到西幻包在册模块数（登记行缺失）");
+                log.Add("  [FAIL] 02 §8.2 未取到样本包在册模块数（登记行缺失）");
                 err = true;
             }
             if (!long.TryParse(regxh, out var westRegistered) || xmod != westRegistered)
             {
                 fail++;
-                log.Add($"  [FAIL] 西幻包 modules 实存 {xmod} 件，02 §8.2 在册 {regxh} 件——不一致");
+                log.Add($"  [FAIL] 样本包 modules 实存 {xmod} 件，02 §8.2 在册 {regxh} 件——不一致");
                 err = true;
             }
             if (xass != 23)
             {
                 fail++;
-                log.Add($"  [FAIL] 西幻包 assets 应 23 件，实为 {xass}");
+                log.Add($"  [FAIL] 样本包 assets 应 23 件，实为 {xass}");
                 err = true;
             }
             if (!File.Exists(Path.Combine(westDir, "README.md")))
             {
                 fail++;
-                log.Add("  [FAIL] 西幻包缺顶层 README");
+                log.Add("  [FAIL] 样本包缺顶层 README");
                 err = true;
             }
-            if (!File.Exists(Path.Combine(westDir, "pipelines", "P03_西幻生存流管线.md")))
+            if (!File.Exists(Path.Combine(westDir, "pipelines", "P03_叙事样本流管线.md")))
             {
                 fail++;
-                log.Add("  [FAIL] 西幻包缺 pipelines/P03_西幻生存流管线.md");
+                log.Add("  [FAIL] 样本包缺 pipelines/P03_叙事样本流管线.md");
                 err = true;
             }
-            westSummary = $"西幻 {xmod} 模块+23 资产+P03+README"
+            westSummary = $"旧样本 {xmod} 模块+23 资产+P03+README"
                           + $"（与 02 §8.2 在册 {(regxh.Length > 0 ? regxh : "14")} 一致）";
         }
         else
         {
             warn++;
-            log.Add("  [WARN] 西幻生存领域包不在场（跳过其结构校验）");
-            westSummary = "西幻 14 模块+23 资产+P03+README（与 02 §8.2 在册 14 一致）";
+            log.Add("  [WARN] legacy-sample-a不在场（跳过其结构校验）");
+            westSummary = "旧样本 14 模块+23 资产+P03+README（与 02 §8.2 在册 14 一致）";
         }
 
         // 照抄真源：包不在场时 err 未置位 → 这行**照样**打 PASS（真源缺陷，已登记）

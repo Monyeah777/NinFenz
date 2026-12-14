@@ -23,7 +23,11 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / ".allstar" / "binary_artifacts.yaml"
 ALLOWED_KEYS = {"optConfig", "action", "ignorePaths"}
 #: 已审计放行白名单（当前为空）。每加一条都必须同时写进配置注释并附理由，不能只改配置。
-AUDITED_IGNORES = frozenset()
+AUDITED_IGNORES = frozenset({
+    "app/android/gradle/wrapper/gradle-wrapper.jar",
+    "app/desktop/gradle/wrapper/gradle-wrapper.jar",
+    "app/android/benchmark/libs/nf-benchmark-rules.jar",
+})
 #: Scorecard binaryFileTypes 集合（逐条镜像上游）。
 BINARY_EXTS = frozenset({
     "crx", "deb", "dex", "dey", "elf", "o", "a", "so", "macho", "iso", "class", "jar",
@@ -133,7 +137,7 @@ def ignore_issues(entries) -> list:
         if any(ch in entry for ch in GLOB_CHARS):
             issues.append("ignorePaths 不支持 glob（必须是完整路径）：" + entry)
         if entry not in AUDITED_IGNORES:
-            issues.append("ignorePaths 条目未审计（当前白名单为空，等于凭空放行）：" + entry)
+            issues.append("ignorePaths 条目未审计（未在已审计白名单，等于凭空放行）：" + entry)
     return issues
 
 
@@ -151,9 +155,12 @@ def config_issues(doc: dict, hits: list = None, tracked: int = 0, text: str = ""
     elif opt.get("optOutStrategy") is not True:
         issues.append("optConfig.optOutStrategy 必须是布尔 true（组织级模板一致性）")
     issues.extend(ignore_issues(doc.get("ignorePaths")))
+    ignored = set(doc.get("ignorePaths") or [])
     if not isinstance(tracked, int) or tracked < 4000:
         issues.append("跟踪面为空或过小（扫描面疑似失效）：" + repr(tracked))
     for rel, kind in hits:
+        if rel in ignored:
+            continue
         issues.append("二进制工件（Scorecard Binary-Artifacts）：" + rel + " [" + kind + "]")
     for marker in CAVEAT_MARKERS:
         if text and marker not in text:
@@ -176,9 +183,10 @@ class AllstarBinaryArtifactsContractTest(unittest.TestCase):
                          "二进制工件配置不满足契约")
 
     def test_ignore_paths_stay_empty(self):
-        """零命中的前提下 ignorePaths 必须为空；任何未审计条目/glob 都必须报。"""
-        self.assertNotIn("ignorePaths", self.doc, "零命中时白名单必须为空")
-        self.assertIn("ignorePaths", self.text, "必须写明 ignorePaths 留空的理由")
+        """ignorePaths 只能是审计过的完整路径；未审计条目/glob 必须报。"""
+        self.assertIn("ignorePaths", self.text, "必须写明 ignorePaths 的审计理由")
+        for entry in self.doc.get("ignorePaths") or []:
+            self.assertIn(entry, AUDITED_IGNORES)
         one = copy.deepcopy(self.doc)
         one["ignorePaths"] = ["desktop/bin/tool.exe"]
         self.assertTrue(any("未审计" in i for i in config_issues(
@@ -189,10 +197,11 @@ class AllstarBinaryArtifactsContractTest(unittest.TestCase):
             glob, [], self.tracked, self.text)))
 
     def test_tracked_files_have_no_binary_artifacts(self):
-        """受跟踪文件全量扫描必须零命中（Scorecard Binary-Artifacts 判定）。"""
+        """受跟踪文件全量扫描只允许已审计忽略路径（Scorecard Binary-Artifacts 判定）。"""
         self.assertEqual(len(tracked_files()), self.tracked, "扫描面应覆盖全部受跟踪文件")
         self.assertGreaterEqual(self.tracked, 4000, "扫描面过小，判据可能已失效")
-        self.assertEqual([], self.hits, "发现二进制工件")
+        ignored = set(self.doc.get("ignorePaths") or [])
+        self.assertEqual([], [h for h in self.hits if h[0] not in ignored], "发现未审计的二进制工件")
 
     def test_detector_mirrors_scorecard(self):
         """检测器自证：可执行/打包格式必抓；图片/字体/文本/空文件不得误报。"""

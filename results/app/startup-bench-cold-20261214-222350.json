@@ -1,0 +1,28 @@
+{
+    "schema":  "nf-startup-bench/1",
+    "at":  "2026-12-14T22:23:51.2430520+08:00",
+    "exe":  "D:\\NinFenz\\app\\windows\\src\\NFStudio.App\\bin\\x64\\Release\\net8.0-windows10.0.19041.0\\NFStudio.App.exe",
+    "summary":  {
+                    "mode":  "cold",
+                    "runs":  1,
+                    "ok":  1,
+                    "t1_p50":  223,
+                    "t1_p95":  223,
+                    "t2_p50":  260,
+                    "t2_p95":  260,
+                    "t4_p50":  317,
+                    "t4_p95":  317
+                },
+    "rows":  [
+                 {
+                     "run":  0,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  223,
+                     "t2_ms":  260,
+                     "core_ms":  44,
+                     "t4_ms":  317,
+                     "stages":  "on_launched,app_ctor_begin,warmup_begin,window_activated,app_ctor_end,ready,orchestrator_begin,core_ready,warmup_done,single_instance_primary,window_created,first_frame,window_ctor_end"
+                 }
+             ]
+}

@@ -10,7 +10,6 @@
 5. 确定性：同输入逐字节一致；
 6. CLI：nf wiki context --role ... --json 可用；坏角色 exit 2。
 """
-import copy
 import json
 import subprocess
 import sys

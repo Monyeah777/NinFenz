@@ -20,8 +20,8 @@ public sealed partial class ValidationPage : Page
     private void OnFix(object sender, RoutedEventArgs e)
     {
         if (!AppServices.Ensure()) return;
-        AppServices.Workbench!.SetText(new NFStudio.App.Core.TextValidationService().Fix(AppServices.Workbench.Markdown));
-        StatusText.Text = "已修复连续空格/多余空行";
+        AppServices.Workbench!.SetMarkdown(new NFStudio.App.Core.TextValidationService().Fix(AppServices.Workbench.Markdown));
+        StatusText.Text = "已修复装配结果里的连续空格/多余空行；再次装配会按草稿重算。";
     }
 
     private async void OnAiReview(object sender, RoutedEventArgs e)

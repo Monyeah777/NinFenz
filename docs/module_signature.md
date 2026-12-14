@@ -1,8 +1,8 @@
 # 模块边界冻结（module signature）
 > ⛔ 操作指令：阅读即执行——本文含可直接执行的命令与判定，勿当资料阅读。
-> 最后更新：2026-11-13
-> **复核（2026-11-13）**：边界字段集 / 冻结语义 / WARN 与 FAIL 分档**复核不变**；补可核现状：
-> 模块 **248** · 已签 **248**（全签、无漂移）· 边界字段 **7**（`inputs`/`outputs`/`events`/`interfaces`/`layer`/`category`/`io_types`，
+> 最后更新：2026-12-14
+> **复核（2026-12-14）**：边界字段集 / 冻结语义 / WARN 与 FAIL 分档**复核不变**；补可核现状：
+> 模块 **223** · 已签 **223**（全签、无漂移）· 边界字段 **7**（`inputs`/`outputs`/`events`/`interfaces`/`layer`/`category`/`io_types`，
 > 真源 `module_signature._BOUNDARY_KEYS`）· 一致性报告契约 `module-signature` 覆盖本面；
 > 本文按 `doc_hygiene` 分类为 **how-to**。见「§现状对照」。
 
@@ -19,12 +19,12 @@ python scripts/nf.py module signature            # 校验（漂移即 FAIL）
 python scripts/nf.py module signature --write    # 评审后显式重签
 ```
 
-## 现状对照（2026-11-13 · 以实读为准）
+## 现状对照（2026-12-14 · 以实读为准）
 
 | 面 | 现值 | 复核方式 |
 |---|---|---|
-| 模块 | **248** | `nf module signature` 头行 |
-| 已签 | **248**（全签） | 同上 |
+| 模块 | **223** | `nf module signature` 头行 |
+| 已签 | **223**（全签） | 同上 |
 | 边界字段 | **7**：inputs / outputs / events / interfaces / layer / category / io_types | `module_signature._BOUNDARY_KEYS` |
 | 漂移 | **0**（漂移即 FAIL） | `nf module signature` 尾行 |
 | 一致性报告 | 契约 `module-signature` 覆盖本面 | `nf conformance` |

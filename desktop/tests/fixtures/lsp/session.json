@@ -668,46 +668,6 @@
             "sortText": "0_M00"
           },
           {
-            "label": "M01",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M01 · 职业成长 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M01"
-          },
-          {
-            "label": "M02",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M02 · 种族天赋 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M02"
-          },
-          {
-            "label": "M03",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M03 · 技能融合 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M03"
-          },
-          {
-            "label": "M04",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M04 · 战斗系统 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M04"
-          },
-          {
             "label": "M06",
             "kind": 9,
             "detail": "官方核心 · P30(active)",
@@ -718,16 +678,6 @@
             "sortText": "0_M06"
           },
           {
-            "label": "M07",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M07 · 地图区域 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M07"
-          },
-          {
             "label": "M08",
             "kind": 9,
             "detail": "官方核心 · P10(available)",
@@ -736,26 +686,6 @@
               "value": "模块 M08 · 环境状态 · 归属：官方核心 · 挂载：P10(available)"
             },
             "sortText": "0_M08"
-          },
-          {
-            "label": "M09",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M09 · 经济贸易 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M09"
-          },
-          {
-            "label": "M11",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M11 · 文字魔法 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M11"
           },
           {
             "label": "M12",
@@ -776,66 +706,6 @@
               "value": "模块 M13 · 实体交互 · 归属：官方核心 · 挂载：P30(active)"
             },
             "sortText": "0_M13"
-          },
-          {
-            "label": "M14",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M14 · 阵营声望 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M14"
-          },
-          {
-            "label": "M15",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M15 · 帮派势力 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M15"
-          },
-          {
-            "label": "M16",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M16 · 建筑据点 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M16"
-          },
-          {
-            "label": "M17",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M17 · 生产制造 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M17"
-          },
-          {
-            "label": "M18",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M18 · 混沌事件 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M18"
-          },
-          {
-            "label": "M19",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M19 · 遗传后代 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M19"
           },
           {
             "label": "M20",
@@ -868,36 +738,6 @@
             "sortText": "0_M24"
           },
           {
-            "label": "M40",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M40 · 关系深度 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M40"
-          },
-          {
-            "label": "M41",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M41 · 恋爱进阶 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M41"
-          },
-          {
-            "label": "M43",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M43 · 情敌系统 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M43"
-          },
-          {
             "label": "M50",
             "kind": 9,
             "detail": "官方核心 · 未登记",
@@ -906,56 +746,6 @@
               "value": "模块 M50 · 调度器 · 归属：官方核心 · 挂载：未登记"
             },
             "sortText": "0_M50"
-          },
-          {
-            "label": "M55",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M55 · 匿名情书 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M55"
-          },
-          {
-            "label": "M57",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M57 · 朋友圈动态 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M57"
-          },
-          {
-            "label": "M58",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M58 · 电话通讯 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M58"
-          },
-          {
-            "label": "M59",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M59 · 群聊系统 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M59"
-          },
-          {
-            "label": "M65",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M65 · 幽灵遗憾 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_M65"
           },
           {
             "label": "M80",
@@ -976,26 +766,6 @@
               "value": "模块 M90 · 结构装配 · 归属：官方核心 · 挂载：P90(active)"
             },
             "sortText": "0_M90"
-          },
-          {
-            "label": "M91",
-            "kind": 9,
-            "detail": "社区包 legacy-combo",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M91 · 异界身份桥 · 归属：legacy-combo"
-            },
-            "sortText": "0_M91"
-          },
-          {
-            "label": "M92",
-            "kind": 9,
-            "detail": "社区包 legacy-combo",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 M92 · 轻混装配执行 · 归属：legacy-combo"
-            },
-            "sortText": "0_M92"
           },
           {
             "label": "M93",
@@ -1848,16 +1618,6 @@
             "sortText": "0_强化学习与决策:M02"
           },
           {
-            "label": "样本类（已退役）",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 样本类（已退役） · 三冲动驱动 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_样本类（已退役）"
-          },
-          {
             "label": "推理优化与加速:M01",
             "kind": 9,
             "detail": "社区包 推理优化与加速域包",
@@ -2338,16 +2098,6 @@
             "sortText": "0_物流与供应链:M02"
           },
           {
-            "label": "样本类（已退役）",
-            "kind": 9,
-            "detail": "社区包 legacy-sample-a",
-            "documentation": {
-              "kind": "markdown",
-              "value": "模块 样本类（已退役） · 死亡重生 · 归属：legacy-sample-a"
-            },
-            "sortText": "0_样本类（已退役）"
-          },
-          {
             "label": "监督微调:M01",
             "kind": 9,
             "detail": "社区包 监督微调域包",
@@ -2396,6 +2146,256 @@
               "value": "模块 知识问答与检索增强:M01 · RAG 口径登记 · 归属：知识问答与检索增强域包"
             },
             "sortText": "0_知识问答与检索增强:M01"
+          },
+          {
+            "label": "知识问答与检索增强:M02",
+            "kind": 9,
+            "detail": "社区包 知识问答与检索增强域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 知识问答与检索增强:M02 · RAG 面收口与形态派生 · 归属：知识问答与检索增强域包"
+            },
+            "sortText": "0_知识问答与检索增强:M02"
+          },
+          {
+            "label": "科研与实验:M01",
+            "kind": 9,
+            "detail": "社区包 科研与实验域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 科研与实验:M01 · 科研与实验口径登记 · 归属：科研与实验域包"
+            },
+            "sortText": "0_科研与实验:M01"
+          },
+          {
+            "label": "科研与实验:M02",
+            "kind": 9,
+            "detail": "社区包 科研与实验域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 科研与实验:M02 · 科研与实验收口与形态派生 · 归属：科研与实验域包"
+            },
+            "sortText": "0_科研与实验:M02"
+          },
+          {
+            "label": "端侧与边缘小模型:M01",
+            "kind": 9,
+            "detail": "社区包 端侧与边缘小模型域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 端侧与边缘小模型:M01 · 端侧口径登记 · 归属：端侧与边缘小模型域包"
+            },
+            "sortText": "0_端侧与边缘小模型:M01"
+          },
+          {
+            "label": "端侧与边缘小模型:M02",
+            "kind": 9,
+            "detail": "社区包 端侧与边缘小模型域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 端侧与边缘小模型:M02 · 端侧面收口与形态派生 · 归属：端侧与边缘小模型域包"
+            },
+            "sortText": "0_端侧与边缘小模型:M02"
+          },
+          {
+            "label": "红队越狱与安全测试:M01",
+            "kind": 9,
+            "detail": "社区包 红队越狱与安全测试域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 红队越狱与安全测试:M01 · 红队越狱与安全测试口径登记 · 归属：红队越狱与安全测试域包"
+            },
+            "sortText": "0_红队越狱与安全测试:M01"
+          },
+          {
+            "label": "红队越狱与安全测试:M02",
+            "kind": 9,
+            "detail": "社区包 红队越狱与安全测试域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 红队越狱与安全测试:M02 · 红队越狱与安全测试收口与形态派生 · 归属：红队越狱与安全测试域包"
+            },
+            "sortText": "0_红队越狱与安全测试:M02"
+          },
+          {
+            "label": "编辑校对与出版:M01",
+            "kind": 9,
+            "detail": "社区包 编辑校对与出版域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 编辑校对与出版:M01 · 编辑校对与出版口径登记 · 归属：编辑校对与出版域包"
+            },
+            "sortText": "0_编辑校对与出版:M01"
+          },
+          {
+            "label": "编辑校对与出版:M02",
+            "kind": 9,
+            "detail": "社区包 编辑校对与出版域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 编辑校对与出版:M02 · 编辑校对与出版收口与形态派生 · 归属：编辑校对与出版域包"
+            },
+            "sortText": "0_编辑校对与出版:M02"
+          },
+          {
+            "label": "视觉模型:M01",
+            "kind": 9,
+            "detail": "社区包 视觉模型域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 视觉模型:M01 · 视觉任务口径登记 · 归属：视觉模型域包"
+            },
+            "sortText": "0_视觉模型:M01"
+          },
+          {
+            "label": "视觉模型:M02",
+            "kind": 9,
+            "detail": "社区包 视觉模型域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 视觉模型:M02 · 视觉面收口与形态派生 · 归属：视觉模型域包"
+            },
+            "sortText": "0_视觉模型:M02"
+          },
+          {
+            "label": "视频生成与剪辑:M01",
+            "kind": 9,
+            "detail": "社区包 视频生成与剪辑域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 视频生成与剪辑:M01 · 视频生成与剪辑口径登记 · 归属：视频生成与剪辑域包"
+            },
+            "sortText": "0_视频生成与剪辑:M01"
+          },
+          {
+            "label": "视频生成与剪辑:M02",
+            "kind": 9,
+            "detail": "社区包 视频生成与剪辑域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 视频生成与剪辑:M02 · 视频生成与剪辑收口与形态派生 · 归属：视频生成与剪辑域包"
+            },
+            "sortText": "0_视频生成与剪辑:M02"
+          },
+          {
+            "label": "视频生成与理解:M01",
+            "kind": 9,
+            "detail": "社区包 视频生成与理解域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 视频生成与理解:M01 · 视频口径登记 · 归属：视频生成与理解域包"
+            },
+            "sortText": "0_视频生成与理解:M01"
+          },
+          {
+            "label": "视频生成与理解:M02",
+            "kind": 9,
+            "detail": "社区包 视频生成与理解域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 视频生成与理解:M02 · 视频面收口与形态派生 · 归属：视频生成与理解域包"
+            },
+            "sortText": "0_视频生成与理解:M02"
+          },
+          {
+            "label": "视频生成与自动剪辑:M01",
+            "kind": 9,
+            "detail": "社区包 视频生成与自动剪辑域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 视频生成与自动剪辑:M01 · 视频生成与自动剪辑口径登记 · 归属：视频生成与自动剪辑域包"
+            },
+            "sortText": "0_视频生成与自动剪辑:M01"
+          },
+          {
+            "label": "视频生成与自动剪辑:M02",
+            "kind": 9,
+            "detail": "社区包 视频生成与自动剪辑域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 视频生成与自动剪辑:M02 · 视频生成与自动剪辑收口与形态派生 · 归属：视频生成与自动剪辑域包"
+            },
+            "sortText": "0_视频生成与自动剪辑:M02"
+          },
+          {
+            "label": "角色扮演与角色卡:M01",
+            "kind": 9,
+            "detail": "社区包 角色扮演与角色卡域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 角色扮演与角色卡:M01 · 角色扮演与角色卡口径登记 · 归属：角色扮演与角色卡域包"
+            },
+            "sortText": "0_角色扮演与角色卡:M01"
+          },
+          {
+            "label": "角色扮演与角色卡:M02",
+            "kind": 9,
+            "detail": "社区包 角色扮演与角色卡域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 角色扮演与角色卡:M02 · 角色扮演与角色卡收口与形态派生 · 归属：角色扮演与角色卡域包"
+            },
+            "sortText": "0_角色扮演与角色卡:M02"
+          },
+          {
+            "label": "记忆体与个性化:M01",
+            "kind": 9,
+            "detail": "社区包 记忆体与个性化域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 记忆体与个性化:M01 · 记忆体与个性化口径登记 · 归属：记忆体与个性化域包"
+            },
+            "sortText": "0_记忆体与个性化:M01"
+          },
+          {
+            "label": "记忆体与个性化:M02",
+            "kind": 9,
+            "detail": "社区包 记忆体与个性化域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 记忆体与个性化:M02 · 记忆体与个性化收口与形态派生 · 归属：记忆体与个性化域包"
+            },
+            "sortText": "0_记忆体与个性化:M02"
+          },
+          {
+            "label": "评测与基准:M01",
+            "kind": 9,
+            "detail": "社区包 评测与基准域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 评测与基准:M01 · 评测与基准口径登记 · 归属：评测与基准域包"
+            },
+            "sortText": "0_评测与基准:M01"
+          },
+          {
+            "label": "评测与基准:M02",
+            "kind": 9,
+            "detail": "社区包 评测与基准域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 评测与基准:M02 · 评测与基准收口与形态派生 · 归属：评测与基准域包"
+            },
+            "sortText": "0_评测与基准:M02"
+          },
+          {
+            "label": "评测基准与排行榜:M01",
+            "kind": 9,
+            "detail": "社区包 评测基准与排行榜域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 评测基准与排行榜:M01 · 评测基准与排行榜口径登记 · 归属：评测基准与排行榜域包"
+            },
+            "sortText": "0_评测基准与排行榜:M01"
+          },
+          {
+            "label": "评测基准与排行榜:M02",
+            "kind": 9,
+            "detail": "社区包 评测基准与排行榜域包",
+            "documentation": {
+              "kind": "markdown",
+              "value": "模块 评测基准与排行榜:M02 · 评测基准与排行榜收口与形态派生 · 归属：评测基准与排行榜域包"
+            },
+            "sortText": "0_评测基准与排行榜:M02"
           }
         ]
       }
@@ -2662,5 +2662,5 @@
     }
   ],
   "exit_code": 0,
-  "digest": "1ee875df942efbf2888bdd4aa6b8cfeb47a9d5cb1e0be32a38a72ef88314b7a4"
+  "digest": "75736ae554ded825afd8690a70babbeca82aca5dc3f94127faf1ad0f01088479"
 }

@@ -7,12 +7,12 @@
 
 | 指标 | 值 |
 |---|---|
-| 模块数 | 300 |
-| 依赖边 | 540 |
+| 模块数 | 330 |
+| 依赖边 | 588 |
 | 环 | 0 |
-| SDP 违规（被依赖方依赖依赖方） | 9（已进 `results/coupling.json` 基线，只许收敛） |
+| SDP 违规（被依赖方依赖依赖方） | 6（已进 `protocol/coupling_baseline.json` 基线，只许收敛） |
 
-SDP 违规清单：`conformance_scan→disk_cache/import_graph`、`gate_faces→effect_rows`、`import_graph→disk_cache`、`mcp_runtime→knowledge/repo_index`、`pack_combo→domain_pack`、`prose_lint→mcp_runtime`、`purity_scan→layer_model`。基线登记不等于「可接受」，逐条理由归 R6（C-02）。
+SDP 违规清单：`conformance_scan→import_graph`、`gate_faces→effect_rows`、`mcp_runtime→knowledge/repo_index`、`pack_combo→domain_pack`、`prose_lint→mcp_runtime`。基线登记不等于「可接受」，逐条理由归 R6（C-02）。
 
 ## 2. 耦合热点
 

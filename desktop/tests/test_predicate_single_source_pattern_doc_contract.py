@@ -13,6 +13,7 @@ evidence（repo_face + test_repo_face + check12/check23）可解析、
 为什么/怎么用/反例/现状对照/复现口径五段、消费方 ≥3 走导入、
 谓词函数在文、历史留痕与「不钉」口径。
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -45,9 +46,11 @@ def entry() -> dict:
 
 
 def consumers() -> list:
+    """走导入的消费方（允许 `from core import a, repo_face` 这类合并导入）。"""
+    imp = re.compile(r"^\s*from core import [^\n]*\brepo_face\b", re.M)
     out = []
     for p in CORE.glob("*.py"):
-        if "from core import repo_face" in p.read_text(encoding="utf-8", errors="replace"):
+        if imp.search(p.read_text(encoding="utf-8", errors="replace")):
             out.append(p.name)
     return sorted(out)
 

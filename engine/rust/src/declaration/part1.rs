@@ -195,14 +195,15 @@ pub(crate) fn live_versions(root: &Path) -> Vec<(String, String)> {
     let vm = vre.captures(&verify).map(|c| c[1].to_string());
     let qb_text = std::fs::read_to_string(root.join("desktop/src/core/quality_baseline.py"))
         .unwrap_or_default();
-    let checks = crate::stats::py_int_const(&qb_text, "EXPECTED_CHECKS").unwrap_or(0);
+    let label = crate::stats::py_str_const(&qb_text, "CHECK_LABEL")
+        .unwrap_or_else(|| format!("check1-{}", crate::stats::py_int_const(&qb_text, "EXPECTED_CHECKS").unwrap_or(0)));
     let pass = crate::stats::py_int_const(&qb_text, "EXPECTED_PASS").unwrap_or(0);
     out.push((
         "基线".to_string(),
         format!(
-            "{} · check1-{} · PASS={}",
+            "{} · {} · PASS={}",
             vm.unwrap_or_else(|| "?".to_string()),
-            checks,
+            label,
             pass
         ),
     ));

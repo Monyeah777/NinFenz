@@ -1,7 +1,7 @@
 # Output / Validation（WP-22）
 
 > ⛔ 操作指令：本件是 WP-22 产物校验的人读说明；实现 `desktop/src/core/output_validation.py`，判据 `desktop/tests/test_output_validation_contract.py`，样例报告 `results/output/output-report.json`。失败必须拒收，不静默放行。
-> 状态：v1（G2 · 2026-11-14）· 依据：PR-07、§13A L6（形态合规/可 diff/失败拒收）
+> 状态：v1（G2 · 2026-11-14）· 依据：PR-07、§13A L6（形态校验/可 diff/失败拒收）
 
 ## 用法
 

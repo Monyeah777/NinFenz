@@ -1,0 +1,48 @@
+{
+    "schema":  "nf-startup-bench/1",
+    "at":  "2026-12-14T22:30:46.0202942+08:00",
+    "exe":  "D:\\NinFenz\\app\\windows\\src\\NFStudio.App\\bin\\x64\\Release\\net8.0-windows10.0.19041.0\\NFStudio.App.exe",
+    "summary":  {
+                    "mode":  "cold",
+                    "runs":  3,
+                    "ok":  3,
+                    "t1_p50":  182,
+                    "t1_p95":  199,
+                    "t2_p50":  225,
+                    "t2_p95":  236,
+                    "t4_p50":  279,
+                    "t4_p95":  284
+                },
+    "rows":  [
+                 {
+                     "run":  0,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  199,
+                     "t2_ms":  236,
+                     "core_ms":  39,
+                     "t4_ms":  284,
+                     "stages":  "activation_routed,core_ready,ready,window_create_end,first_frame,window_activated,app_ctor_end,on_launched_begin,warmup_begin,orchestrator_begin,warmup_done,window_registered,activation_kind,single_instance_primary,window_restore_placement,app_ctor_begin,activation_delivered,window_create_begin,window_ctor_end"
+                 },
+                 {
+                     "run":  1,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  182,
+                     "t2_ms":  217,
+                     "core_ms":  39,
+                     "t4_ms":  265,
+                     "stages":  "activation_routed,core_ready,ready,window_create_end,first_frame,window_activated,app_ctor_end,on_launched_begin,warmup_begin,orchestrator_begin,warmup_done,window_registered,activation_kind,single_instance_primary,window_restore_placement,app_ctor_begin,activation_delivered,window_create_begin,window_ctor_end"
+                 },
+                 {
+                     "run":  2,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  181,
+                     "t2_ms":  225,
+                     "core_ms":  44,
+                     "t4_ms":  279,
+                     "stages":  "activation_routed,core_ready,ready,window_create_end,first_frame,window_activated,app_ctor_end,on_launched_begin,warmup_begin,orchestrator_begin,warmup_done,window_registered,activation_kind,single_instance_primary,window_restore_placement,app_ctor_begin,activation_delivered,window_create_begin,window_ctor_end"
+                 }
+             ]
+}

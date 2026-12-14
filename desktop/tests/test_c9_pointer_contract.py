@@ -113,6 +113,8 @@ def c9_issues(text: str) -> list:
     return issues
 
 
+@unittest.skipUnless((ROOT / "community" / "legacy-sample-a").is_dir(),
+                     "内部社区样本 community/legacy-sample-a 不在公开仓")
 class C9PointerContractTest(unittest.TestCase):
     def setUp(self):
         self.text = load_text()

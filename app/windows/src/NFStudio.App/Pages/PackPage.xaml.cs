@@ -22,13 +22,19 @@ public sealed partial class PackPage : Page
         if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
         var picker = new Windows.Storage.Pickers.FolderPicker();
         picker.FileTypeFilter.Add("*");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var folder = await picker.PickSingleFolderAsync();
         if (folder is null) return;
-        var response = AppServices.PackInstaller!.Install(folder.Path, _store.Root);
-        StatusText.Text = response.Ok ? "已安装 Pack" : (response.Error?.Code + ": " + response.Error?.Message);
-        Refresh();
+        try
+        {
+            var response = AppServices.PackInstaller!.Install(folder.Path, _store.Root);
+            StatusText.Text = response.Ok ? "已安装 Pack" : (response.Error?.Code + ": " + response.Error?.Message);
+            Refresh();
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "安装失败：" + ex.Message;
+        }
     }
 
     private void Refresh()

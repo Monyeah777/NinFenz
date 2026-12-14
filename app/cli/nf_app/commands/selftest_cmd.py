@@ -137,7 +137,7 @@ def cmd_selftest(args) -> Outcome:
                     "spec": spec,
                     "inputs": {
                         "SLT-01": "灯灭之前，别回头。",
-                        "SLT-02": "面向喜欢西幻生存的读者。",
+                        "SLT-02": "面向喜欢旧样本生存的读者。",
                         "SLT-03": "雨夜的边境小镇，主角必须在一个时辰内找到落脚点。",
                     },
                     "out_dir": str(out_dir),

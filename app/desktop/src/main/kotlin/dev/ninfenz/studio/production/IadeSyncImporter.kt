@@ -21,11 +21,27 @@ class IadeSyncImporter(private val service: IadeService) {
         if (root["schema"]?.jsonPrimitive?.content != "nf-iade-sync/1") {
             return CoreResponse.failure("NF-E-003", "同步包 schema 不对", "需要 nf-iade-sync/1", 2)
         }
+        val documentTombstones = mutableSetOf<String>()
+        val annotationTombstones = mutableSetOf<String>()
+        for (row in (root["tombstones"] as? JsonArray) ?: JsonArray(emptyList())) {
+            val obj = row as? JsonObject ?: continue
+            val kind = obj["kind"]?.jsonPrimitive?.content ?: continue
+            val id = obj["id"]?.jsonPrimitive?.content ?: continue
+            if (kind == "document") {
+                documentTombstones.add(id)
+                val doc = service.document(id)
+                if (doc != null) service.deleteDocument(doc) else service.addTombstone("document", id)
+            } else if (kind == "annotation") {
+                annotationTombstones.add(id)
+                if (!service.deleteAnnotation(id)) service.addTombstone("annotation", id)
+            }
+        }
         var docs = 0
         var annotations = 0
         for (row in ((root["documents"] as? JsonArray) ?: JsonArray(emptyList())).take(200)) {
             val obj = row as? JsonObject ?: continue
             val id = obj["id"]?.jsonPrimitive?.content ?: continue
+            if (id in documentTombstones) continue
             val name = obj["name"]?.jsonPrimitive?.content ?: "Android 资料"
             val text = obj["text"]?.jsonPrimitive?.content ?: continue
             val response = service.importTextBundle(id, name, text)
@@ -34,6 +50,8 @@ class IadeSyncImporter(private val service: IadeService) {
             val existing = service.annotations(id).map { it.blockId + "\u0000" + it.text }.toSet()
             for (annotation in (obj["annotations"] as? JsonArray) ?: JsonArray(emptyList())) {
                 val a = annotation as? JsonObject ?: continue
+                val annotationId = a["id"]?.jsonPrimitive?.content
+                if (annotationId != null && annotationId in annotationTombstones) continue
                 val blockId = a["block_id"]?.jsonPrimitive?.content ?: continue
                 val body = a["text"]?.jsonPrimitive?.content ?: continue
                 if ((blockId + "\u0000" + body) in existing) continue

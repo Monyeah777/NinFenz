@@ -22,8 +22,7 @@ CERTS = ROOT / "protocol" / "combo_certificates.json"
 COMMUNITY = ROOT / "community"
 SECTIONS = ("## 是什么", "## 五条不变量", "## 广度证明", "## 组合包产物化",
             "## 证书（可机验产出）", "## 边界与不宣称")
-MADE = ("legacy-combo", "组合包-检索栈", "组合包-数据管线", "组合包-受监管行业",
-        "组合包-轻混与保险")
+MADE = ("组合包-检索栈", "组合包-数据管线", "组合包-受监管行业")
 
 
 def load_text(path: Path = DOC) -> str:
@@ -49,27 +48,26 @@ def combo_issues(text: str) -> list:
         issues.append("缺「最后更新」位")
     if "复核" not in text:
         issues.append("缺「复核」说明")
-    if "111" not in text:
-        issues.append("未写 111 个已登记包")
-    if "C(111,2) = 6105" not in text:
-        issues.append("未写 C(111,2)=6105")
-    for stale in ("107", "5671", "17 条"):
+    if "107" not in text:
+        issues.append("未写 107 个已登记包")
+    if "C(107,2) = 5671" not in text:
+        issues.append("未写 C(107,2)=5671")
+    for stale in ("111 个", "6105", "18 条"):
         bad = [ln for ln in text.splitlines()
                if stale in ln and "原写" not in ln]
         if bad:
             issues.append(f"仍残留陈旧数字：{stale}")
     cs = certs()
-    if len(cs) != 18:
+    if len(cs) != 16:
         issues.append(f"证书条数已变（{len(cs)}）")
-    if "**18 条声明证书**" not in text:
-        issues.append("未写 18 条证书")
+    if "**16 条声明证书**" not in text:
+        issues.append("未写 16 条证书")
     from collections import Counter
     dist = Counter(len(c.get("packs") or []) for c in cs)
-    want = {0: 1, 2: 7, 3: 4, 4: 5, 111: 1}
+    want = {0: 2, 2: 6, 3: 4, 4: 4}
     if dict(dist) != want:
         issues.append(f"证书包数分布已变：{sorted(dist.items())}")
-    for marker in ("0 包组件级混搭 **1**", "两包 **7**", "三包 **4**", "四包 **5**",
-                   "全装极限 **1**"):
+    for marker in ("0 包 **2**", "两包 **6**", "三包 **4**", "四包 **4**"):
         if marker not in text:
             issues.append(f"分布描述缺要素：{marker}")
     dirs = [p.name for p in COMMUNITY.iterdir() if p.is_dir()]
@@ -78,8 +76,8 @@ def combo_issues(text: str) -> list:
             issues.append(f"产物化组合包不存在：{name}")
         if name not in text:
             issues.append(f"正文缺产物化组合包：{name}")
-    if "5 个组合包" not in text:
-        issues.append("未写 5 个产物化组合包")
+    if "3 个组合包" not in text:
+        issues.append("未写 3 个产物化组合包")
     for inv in ("模块唯一可定位", "依赖闭合", "事件闭合", "层位堆叠确定", "资产可寻址"):
         if inv not in text:
             issues.append(f"不变量缺：{inv}")
@@ -106,9 +104,9 @@ class CombosDocTest(unittest.TestCase):
 
     def test_data_live(self):
         cs = certs()
-        self.assertEqual(18, len(cs))
+        self.assertEqual(16, len(cs))
         from collections import Counter
-        self.assertEqual({0: 1, 2: 7, 3: 4, 4: 5, 111: 1},
+        self.assertEqual({0: 2, 2: 6, 3: 4, 4: 4},
                          dict(Counter(len(c.get("packs") or []) for c in cs)))
         dirs = [p.name for p in COMMUNITY.iterdir() if p.is_dir()]
         for name in MADE:
@@ -116,12 +114,12 @@ class CombosDocTest(unittest.TestCase):
 
     def test_contract_catches_mutations(self):
         """变异自证：包数回退 / 广度回退 / 证书数回退 / 缺不变量 / 缺命令。"""
-        back = self.text.replace("111", "107")
-        self.assertTrue(any("111" in i or "107" in i for i in combo_issues(back)))
-        old_g = self.text.replace("C(111,2) = 6105", "C(111,2) = 5671")
-        self.assertTrue(any("6105" in i for i in combo_issues(old_g)))
-        old_c = self.text.replace("**18 条声明证书**", "**17 条声明证书**")
-        self.assertTrue(any("18 条" in i or "证书" in i for i in combo_issues(old_c)))
+        back = self.text.replace("107", "111")
+        self.assertTrue(any("107" in i or "111" in i for i in combo_issues(back)))
+        old_g = self.text.replace("C(107,2) = 5671", "C(107,2) = 6105")
+        self.assertTrue(any("5671" in i or "陈旧" in i for i in combo_issues(old_g)))
+        old_c = self.text.replace("**16 条声明证书**", "**18 条声明证书**")
+        self.assertTrue(any("16 条" in i or "证书" in i for i in combo_issues(old_c)))
         no_inv = self.text.replace("事件闭合", "事件")
         self.assertTrue(any("事件闭合" in i for i in combo_issues(no_inv)))
         no_cmd = self.text.replace("nf.py combine verify", "校验组合")

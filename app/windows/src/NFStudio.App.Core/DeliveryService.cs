@@ -13,7 +13,7 @@ public sealed class DeliveryService
 
     public DeliveryService(ProductionService production) => _production = production;
 
-    public DeliveryResult Create(string title, string markdown, string root, IEnumerable<string> formats, string cover = "")
+    public DeliveryResult Create(string title, string markdown, string root, IEnumerable<string> formats, string cover = "", string version = "")
     {
         var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
         var packageDir = Path.Combine(root, "deliveries", "NF-" + stamp);
@@ -21,12 +21,16 @@ public sealed class DeliveryService
         var temp = Path.Combine(Path.GetDirectoryName(root)!, ".nf-delivery-tmp-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
         var files = new List<(string Path, string Hash)>();
+        var requested = formats.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var delivered = new List<string>();
+        var missing = new List<string>();
         try
         {
-            foreach (var format in formats.Distinct())
+            foreach (var format in requested)
             {
                 var response = _production.Export(title, markdown, temp, format);
-                if (!response.Ok) continue;
+                if (!response.Ok) { missing.Add(format); continue; }
+                delivered.Add(format);
                 foreach (var file in Directory.EnumerateFiles(temp, "*", SearchOption.AllDirectories))
                 {
                     var relative = Path.GetRelativePath(temp, file);
@@ -42,15 +46,18 @@ public sealed class DeliveryService
                 schema = "nf-delivery/1",
                 title,
                 cover,
-                version = "0.4.0-preview.2",
-                formats = formats.Distinct().ToArray(),
+                version = string.IsNullOrWhiteSpace(version) ? "unspecified" : version,
+                formats = requested,
+                delivered = delivered.ToArray(),
+                missing = missing.ToArray(),
                 files = files.Select(f => new { path = f.Path, sha256 = f.Hash }).ToArray()
             };
             var manifestPath = Path.Combine(packageDir, "manifest.json");
             File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
             var zip = Path.Combine(root, "deliveries", "NF-" + stamp + ".zip");
             ZipFile.CreateFromDirectory(packageDir, zip);
-            return new DeliveryResult(true, zip, manifestPath, files.Count + " 个文件");
+            var message = files.Count + " 个文件" + (missing.Count == 0 ? "" : "；失败格式：" + string.Join(", ", missing));
+            return new DeliveryResult(missing.Count == 0, zip, manifestPath, message);
         }
         finally
         {

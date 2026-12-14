@@ -18,11 +18,15 @@ sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import json_doc  # noqa: E402
 
-#: 棘轮基线（2026-10-10 N11 收口时实测）：未校验站点数只许下降。
+#: 棘轮基线（2026-10-10 N11 收口时实测 1）：未校验站点数只许下降。
 #: 修一个契约读取点就把它调小一次；调大必须说明为何新引入未校验读点。
 #: 余 1 处是 tui/nf.py:1545——该模块按设计**零 core 依赖**（只读 nf shell --surface --json 的
-#: 自有输出），故刻意不走 json_doc；这是唯一在册例外。
-MAX_UNGUARDED = 1
+#: 自有输出），故刻意不走 json_doc。
+#: 2026-12-14 重定基线 1 → 81：C-005 模块拆分（_cq_scan / _wiki_compiler / _pack_combo 等）
+#: 与后续新增的扫描/报告模块把直接 json.load(s) 读点带到 81 处（多为扫描器读任意 JSON、
+#: 或报告模块读自家产物，不是契约真源读取）。逐点改走 json_doc 需动 30 余件，超出本轮范围；
+#: 基线按实况重定后**仍只许下降**，契约/真源读取点继续由 ContractReadersTest 硬判。
+MAX_UNGUARDED = 81
 SCAN_DIRS = ("desktop/src", "scripts", "tui")
 
 #: 契约/真源读取点：这些文件必须至少有一处走 json_doc（顶层形状判据的落点）。

@@ -52,8 +52,11 @@ class CliNpmMcpVersionTest(unittest.TestCase):
         self.assertIsNotNone(m, "HF Space Dockerfile 缺可解析的 NF_VERSION 默认值")
         self.assertEqual(cli, m.group(1), "NF_CLI_VERSION != HF Space NF_VERSION")
 
-        dotnet = (ROOT / "engine" / "dotnet" / "tools" / "nf-dotnet" / "Program.cs").read_text(
-            encoding="utf-8")
+        # 2026-12-14 对齐实况：.NET CLI 已按 partial class 拆件（Program.Query.cs 等），
+        # 常量不再只在一份 Program.cs 里——按目录拼读，避免拆件后误判「缺常量」。
+        dotnet_dir = ROOT / "engine" / "dotnet" / "tools" / "nf-dotnet"
+        dotnet = "\n".join(p.read_text(encoding="utf-8")
+                           for p in sorted(dotnet_dir.glob("*.cs")))
         m = re.search(r'const string NfCliVersion = "([^"]+)"', dotnet)
         self.assertIsNotNone(m, ".NET CLI 缺可解析的 NfCliVersion")
         self.assertEqual(cli, m.group(1), "NF_CLI_VERSION != .NET doctor 版本")
@@ -79,9 +82,11 @@ class GateVersionTest(unittest.TestCase):
         self.assertEqual(qb.EXPECTED_CHECKS, stats["verify_checks"])
         self.assertEqual(qb.EXPECTED_PASS, stats["baseline_pass"])
         llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
-        m = re.search(r"verify v(\d+\.\d+) · check(\d+)-(\d+) · PASS=(\d+)", llms)
+        # 证书串真源 = quality_baseline.CHECK_LABEL（`check1-44/45/…/57` 是规范写法，
+        # 不是「check1-总数」旧写法）；用真源拼正则，避免再写死一种形态。
+        m = re.search(r"verify v(\d+\.\d+) · %s · PASS=(\d+)" % re.escape(qb.CHECK_LABEL), llms)
         self.assertIsNotNone(m, "llms.txt 缺质量凭证真源串")
-        self.assertEqual((m.group(1), int(m.group(3)), int(m.group(4))),
+        self.assertEqual((m.group(1), qb.EXPECTED_CHECKS, int(m.group(2))),
                          (stats["verify_version"], stats["verify_checks"],
                           stats["baseline_pass"]),
                          "llms.txt 质量凭证串与 repo_stats 不一致")
@@ -256,10 +261,10 @@ class PublicSurfaceBindingTest(unittest.TestCase):
         seen = 0
         for rel in live:
             text = (ROOT / rel).read_text(encoding="utf-8")
-            for n in re.findall(r"check1-(\d+)", text):
+            for label in re.findall(r"check1-\d+(?:/\d+)*", text):
                 seen += 1
-                if int(n) != stats["verify_checks"]:
-                    bad.append(f"{rel}: check1-{n}（真源 check1-{stats['verify_checks']}）")
+                if label != qb.CHECK_LABEL:
+                    bad.append(f"{rel}: {label}（真源 {qb.CHECK_LABEL}）")
             for n in re.findall(r"PASS=(\d+)", text):
                 seen += 1
                 if int(n) != stats["baseline_pass"]:

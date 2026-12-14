@@ -189,8 +189,8 @@ class TestDomainIntelligence(unittest.TestCase):
         self.uri = "file:///" + ROOT.replace(BS, "/").lstrip("/") + "/tmp_test.md"
 
     def _text(self):
-        return ("# 模块 演示\n\n挂载层 P40，模块 M00 与 样本类（已退役），事件 narrative_event，\n"
-                "资产 ATTR_TEMPLATES，管线 P01，裸号 M10。\n")
+        return ("# 模块 演示\n\n挂载层 P40，模块 M00 与 通用:M10，事件 narrative_event，\n"
+                "资产 QUANT_METRICS，管线 P01，裸号 M01。\n")
 
     def _pos(self, needle, offset=1):
         text = self._text()
@@ -228,7 +228,7 @@ class TestDomainIntelligence(unittest.TestCase):
 
     def test_hover_reports_ambiguous_candidates(self):
         open_doc(self.srv, self.uri, self._text())
-        line, ch = self._pos("M10")
+        line, ch = self._pos("M01")
         out = self.srv.handle({"jsonrpc": "2.0", "id": 4, "method": lsp.M_HOVER,
                                "params": {"textDocument": {"uri": self.uri},
                                           "position": {"line": line, "character": ch}}})
@@ -236,17 +236,17 @@ class TestDomainIntelligence(unittest.TestCase):
 
     def test_definition_jumps_to_unique_symbol_file(self):
         open_doc(self.srv, self.uri, self._text())
-        line, ch = self._pos("ATTR_TEMPLATES")
+        line, ch = self._pos("QUANT_METRICS")
         out = self.srv.handle({"jsonrpc": "2.0", "id": 5, "method": lsp.M_DEFINITION,
                                "params": {"textDocument": {"uri": self.uri},
                                           "position": {"line": line, "character": ch}}})
         loc = out[0]["result"]
         self.assertIn("community/", loc["uri"])
-        self.assertIn("ATTR_TEMPLATES.md", loc["uri"])
+        self.assertIn("QUANT_METRICS.md", loc["uri"])
 
     def test_definition_fail_closed_on_ambiguous_token(self):
         open_doc(self.srv, self.uri, self._text())
-        line, ch = self._pos("M10")
+        line, ch = self._pos("M01")
         out = self.srv.handle({"jsonrpc": "2.0", "id": 6, "method": lsp.M_DEFINITION,
                                "params": {"textDocument": {"uri": self.uri},
                                           "position": {"line": line, "character": ch}}})

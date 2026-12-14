@@ -2,12 +2,15 @@
 """生成 App-facing op allowlist（Android/Desktop/CLI 三面可达性）。
 
 真源：
-- `app/nf-tools.json`（127 op，side_effect/documented）
+- `app/nf-tools.json`（当前 167 op；数量以生成物为准，不在注释里写死）
 - Android `Core.bridge.call/safeCall` 的静态调用
 - Desktop `bridge.call` 的静态调用
 - CLI `core.call_ok` 的静态调用
 
 输出：`app/fixtures/app/ops.json`。`--check` 防漂移。
+
+注意：本清单是**移动端可达面**，不含 `app/windows`；Windows 的 op 漂移由
+`app/tests/test_windows_ops_registered.py` 单独覆盖。
 
 用法：
   python app/scripts/app_ops.py --write

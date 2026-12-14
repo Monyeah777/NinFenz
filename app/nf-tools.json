@@ -7,9 +7,11 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 131,
-  "documented_count": 115,
+  "count": 168,
+  "documented_count": 143,
   "undocumented": [
+    "agent-policy-resolve",
+    "agent-report-v2",
     "ai-plan",
     "ai-run-verify",
     "build-journal",
@@ -20,17 +22,24 @@
     "contract-explain",
     "contract-solve",
     "fragment-validate",
+    "iade-claim-create",
+    "iade-claim-list",
+    "iade-claim-update",
+    "iade-rename-document",
+    "iade-workbench-graph",
     "macro-plan",
     "macro-validate",
     "source-add",
     "source-chain-build",
     "source-chain-verify",
-    "source-verify"
+    "source-verify",
+    "workbench-assemble-v2",
+    "workbench-graph"
   ],
   "side_effects": {
-    "none": 87,
-    "fs_write": 44,
-    "unknown": 0
+    "none": 99,
+    "fs_write": 68,
+    "unknown": 1
   },
   "ops": [
     {
@@ -55,12 +64,41 @@
       "request_fields": [
         "plan",
         "max_steps",
-        "start_at_ms"
+        "start_at_ms",
+        "grant"
       ],
-      "request": "`plan`（`nf-agent-plan/1`）, `max_steps?`, `start_at_ms?`",
+      "request": "`plan`（`nf-agent-plan/1`）, `max_steps?`, `start_at_ms?`, `grant?`（`nf-capability-grant/1`，写工具授权）",
       "result": "`nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50）",
       "exit": "计划不合 schema → 3（NF-E-002）",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "agent-policy-resolve",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "agent-report-v2",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -830,7 +868,7 @@
         "out_dir",
         "manifest"
       ],
-      "request": "`markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**skill**（pdf=平台打印）, `out_dir`, `manifest?: bool`",
+      "request": "`markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**html**/**epub**/**pdf**/**skill**, `out_dir`, `manifest?: bool`",
       "result": "`nf-export-manifest/1`",
       "exit": "越界 → NF-EXP-002 (3)；重名 → NF-EXP-003 (1)；pdf → NF-EXP-004 (4，平台打印)",
       "side_effect": "fs_write",
@@ -1018,6 +1056,592 @@
       "request": "`graph`: nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点）",
       "result": "`nf-validate-report/1`（L0+L1）",
       "exit": "失败 → 1（/2 结构错 NF-ASM-006/007）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-annotate",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "document_id",
+        "block_id",
+        "text",
+        "kind",
+        "id",
+        "created_at"
+      ],
+      "request": "`home`, `document_id`, `block_id`, `text`, `kind?`, `id?`, `created_at?`",
+      "result": "`{annotation}`",
+      "exit": "文档/块不存在 → NF-IADE-003 (3)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-annotations",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "document_id"
+      ],
+      "request": "`home`, `document_id`",
+      "result": "`{annotations}`",
+      "exit": "文档不存在 → NF-IADE-003 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-asset-create",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "document_id",
+        "out_dir",
+        "block_ids",
+        "kind",
+        "created_at"
+      ],
+      "request": "`home`, `document_id`, `out_dir`, `block_ids?`, `kind?`, `created_at?`",
+      "result": "`{manifest, path}`（nf-iade-asset/1，本机 Ed25519）",
+      "exit": "文档/块非法 → NF-IADE-001/003",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-asset-verify",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "manifest_path"
+      ],
+      "request": "`home`, `manifest_path`",
+      "result": "`{verified, id}`",
+      "exit": "文件/签名不符 → NF-IADE-008 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-backup",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "out_path",
+        "created_at"
+      ],
+      "request": "`home`, `out_path`, `created_at?`",
+      "result": "`{archive, tree, files, bytes}`（manifest=nf-backup/1）",
+      "exit": "IO/工作区缺失 → NF-IADE-005 (2)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-catalog-export",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "out_path",
+        "created_at"
+      ],
+      "request": "`home`, `out_path`, `created_at?`",
+      "result": "`{path, assets, skipped, bytes}`（nf-iade-catalog/1；逐个校验签名）",
+      "exit": "IO → NF-IADE-005/002",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-catalog-verify",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "catalog_path"
+      ],
+      "request": "`home`, `catalog_path`",
+      "result": "`{verified, assets}`",
+      "exit": "schema/签名/指纹不符 → NF-IADE-009 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-ccos-import-result",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "path"
+      ],
+      "request": "`home`, `path`（nf-iade-ccos-result/1）",
+      "result": "`{imported, candidates, conflicts}`",
+      "exit": "schema/摘要/human_review 非法 → NF-IADE-002/001",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-ccos-task",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "document_id",
+        "out_dir",
+        "block_ids",
+        "created_at"
+      ],
+      "request": "`home`, `document_id`, `out_dir`, `block_ids?`, `created_at?`",
+      "result": "`{task, path, cache}`（nf-iade-ccos-task/1）",
+      "exit": "文档/块非法 → NF-IADE-003/001",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-claim-create",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-claim-list",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-claim-update",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-delete-annotation",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "id"
+      ],
+      "request": "`home`, `id`",
+      "result": "`{deleted}`",
+      "exit": "标注不存在 → NF-IADE-003 (3)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-delete-document",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "document_id",
+        "created_at"
+      ],
+      "request": "`home`, `document_id`, `created_at?`",
+      "result": "`{deleted, annotations}`",
+      "exit": "文档不存在 → NF-IADE-003 (3)；同时清 blocks/标注/未引用对象",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-export-annotations",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "out_path",
+        "document_id"
+      ],
+      "request": "`home`, `out_path`, `document_id?`",
+      "result": "`{path, annotations, bytes}`（CSV，含 review_status）",
+      "exit": "无标注 → NF-IADE-003 (3)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-import-file",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "path",
+        "name",
+        "created_at"
+      ],
+      "request": "`home`, `path`, `name?`, `created_at?`",
+      "result": "同 `iade-import-text`；支持 md/txt/json/yaml/csv/html/docx/epub/pdf（文本抽取；无文本且配置 `NF_APP_OCR_CMD` 时交外部 OCR）与 png/jpg/jpeg（必须 `NF_APP_OCR_CMD`：可执行文件路径直 exec，或 shell 命令行，路径作为最后参数）",
+      "exit": "不支持格式/无文本且未配 OCR → NF-IADE-004 (3)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-import-folder",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "dir",
+        "recursive",
+        "created_at"
+      ],
+      "request": "`home`, `dir`, `recursive?`, `created_at?`",
+      "result": "`{imported, skipped, errors}`（默认仅顶层，递归需显式）",
+      "exit": "目录不存在 → NF-IADE-005 (2)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-import-text",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "name",
+        "text",
+        "id",
+        "created_at"
+      ],
+      "request": "`home`, `name`, `text`, `id?`, `created_at?`",
+      "result": "`{document, blocks, source}`",
+      "exit": "空正文/重复 id → NF-IADE-001/006",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-list",
+      "documented": true,
+      "request_fields": [
+        "home"
+      ],
+      "request": "`home`",
+      "result": "`{sources, documents, annotations}`",
+      "exit": "工作区损坏 → NF-IADE-002 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-open",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "document_id"
+      ],
+      "request": "`home`, `document_id`",
+      "result": "`{document, source, blocks, annotations}`",
+      "exit": "文档不存在 → NF-IADE-003 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-receipt-create",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "subject_digest",
+        "operation",
+        "actor",
+        "created_at"
+      ],
+      "request": "`home`, `subject_digest`(64 hex), `operation`, `actor`, `created_at?`",
+      "result": "`{receipt, path}`（nf-iade-receipt/1，本机 Ed25519）",
+      "exit": "字段非法 → NF-IADE-001",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-receipt-verify",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "receipt"
+      ],
+      "request": "`home`, `receipt`",
+      "result": "`{verified, id}`",
+      "exit": "摘要/签名不匹配 → NF-IADE-007 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-rename-document",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "unknown",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-repair",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "created_at"
+      ],
+      "request": "`home`, `created_at?`",
+      "result": "`{documents, rebuilt_blocks, missing_objects, orphan_annotations}`",
+      "exit": "只重建块缓存/报告缺失；不删除标注",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-restore",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "archive",
+        "confirm"
+      ],
+      "request": "`home`, `archive`, `confirm`",
+      "result": "`{restored, tree, files}`",
+      "exit": "非 confirm/摘要不符/路径非法 → NF-IADE-001/002",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-review-annotation",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "id",
+        "decision",
+        "created_at"
+      ],
+      "request": "`home`, `id`, `decision`(accept/reject), `created_at?`",
+      "result": "`{annotation}`（带 review_status）",
+      "exit": "标注不存在/decision 非法 → NF-IADE-003/001",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-search",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "query",
+        "limit",
+        "offset",
+        "field",
+        "sort"
+      ],
+      "request": "`home`, `query`, `limit?`(≤1000), `offset?`, `field?`(all/title/text), `sort?`(default/title)",
+      "result": "`{query, hits, total, limit, offset}`",
+      "exit": "工作区损坏 → NF-IADE-002 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-stats",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "created_at"
+      ],
+      "request": "`home`, `created_at?`",
+      "result": "`{documents, blocks, annotations, candidates, accepted, rejected, assets, receipts}`",
+      "exit": "只读统计",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-sync-export",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "out_path",
+        "created_at"
+      ],
+      "request": "`home`, `out_path`, `created_at?`",
+      "result": "`{path, documents, bytes, digest}`（nf-iade-sync/1）",
+      "exit": "IO/工作区 → NF-IADE-005/002",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-sync-import",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "path",
+        "conflict",
+        "created_at"
+      ],
+      "request": "`home`, `path`, `conflict?`(skip/overwrite), `created_at?`",
+      "result": "`{imported, skipped, overwritten, conflicts}`",
+      "exit": "schema/包非法 → NF-IADE-002；默认不同正文不覆盖",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-update-annotation",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "id",
+        "text",
+        "kind"
+      ],
+      "request": "`home`, `id`, `text?`/`kind?`",
+      "result": "`{annotation}`",
+      "exit": "标注不存在/字段非法 → NF-IADE-003/001",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-update-block",
+      "documented": true,
+      "request_fields": [
+        "home",
+        "document_id",
+        "block_id",
+        "text",
+        "created_at"
+      ],
+      "request": "`home`, `document_id`, `block_id`, `text`, `created_at?`",
+      "result": "`{document_id, blocks}`",
+      "exit": "块不存在 → NF-IADE-003 (3)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "iade-workbench-graph",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -2236,6 +2860,34 @@
       ]
     },
     {
+      "name": "workbench-assemble-v2",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "workbench-graph",
+      "documented": false,
+      "request_fields": [],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "zero-slice",
       "documented": true,
       "request_fields": [
@@ -2253,5 +2905,5 @@
       ]
     }
   ],
-  "digest": "976c1c279154b559cb8734a657e80aa2848a0bbfd403fa55c26ce4519b6e3067"
+  "digest": "d5034879938a63817ba9857edef4407298697a44fc6ff9de76c5ec54978c6a34"
 }

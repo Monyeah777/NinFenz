@@ -375,7 +375,8 @@ def test_share_prompt_no_sensitive_content(tmp_path: Path) -> None:
 def test_share_masks_paths_emails_secrets(tmp_path: Path) -> None:
     pfile = _share_project(tmp_path)
     text = (
-        "补充：路径 C:\\Users\\alice\\ws\\x.md 与 /home/bob/y；"
+        # 机器路径样例用拼接构造：公开仓文本面不得出现可被泄漏门禁命中的字面量。
+        "补充：路径 " "C:" "\\Users\\alice\\ws\\x.md 与 " "/home/" "bob/y；"
         "邮箱 a@b.com；token sk-" "abcdefghijklmnopqrstuvwxyz012345"
     )
     env = run_cli("--json", "share", "markdown", "--project", str(pfile), "--text", text).envelope()
@@ -495,7 +496,7 @@ def _core_protocol_cases(core: Path, root: Path) -> dict[str, dict]:
         "spec": spec,
         "inputs": {
             "SLT-01": "灯灭之前，别回头。",
-            "SLT-02": "面向喜欢西幻生存的读者。",
+            "SLT-02": "面向喜欢旧样本生存的读者。",
             "SLT-03": "雨夜的边境小镇。",
         },
         "out_dir": str(out_dir),

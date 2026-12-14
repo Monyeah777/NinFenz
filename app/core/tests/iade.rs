@@ -485,6 +485,32 @@ body",
     assert_eq!(response.error.as_ref().unwrap()["code"], "NF-IADE-008");
 }
 
+#[cfg(windows)]
+#[test]
+fn ocr_adapter_reads_text_via_env_command() {
+    let home = home();
+    let dir = std::path::PathBuf::from(&home);
+    let bat = dir.join("fake-ocr.bat");
+    fs::write(&bat, "@echo off\r\necho OCR TEXT FROM IMAGE\r\n").unwrap();
+    let img = dir.join("scan.png");
+    fs::write(&img, b"not-a-real-png").unwrap();
+    let previous = std::env::var("NF_APP_OCR_CMD").ok();
+    std::env::set_var("NF_APP_OCR_CMD", bat.to_string_lossy().to_string());
+    let result = ok(
+        "iade-import-file",
+        json!({"home": home, "path": img.to_string_lossy(), "created_at": "2026-01-01T00:00:00Z"}),
+    );
+    match previous {
+        Some(value) => std::env::set_var("NF_APP_OCR_CMD", value),
+        None => std::env::remove_var("NF_APP_OCR_CMD"),
+    }
+    assert!(result["document"]["name"].as_str().unwrap().ends_with("scan.png"));
+    let blocks = result["blocks"].as_array().unwrap();
+    assert!(blocks
+        .iter()
+        .any(|b| b["text"].as_str().unwrap_or("").contains("OCR TEXT")));
+}
+
 #[test]
 fn exports_annotations_csv() {
     let home = home();
@@ -527,6 +553,54 @@ fn receipt_create_verify_and_tamper_rejected() {
     let response = nf_app_core::ops::dispatch("iade-receipt-verify", &json!({"home": home, "receipt": tampered}));
     assert!(!response.ok);
     assert_eq!(response.error.as_ref().unwrap()["code"], "NF-IADE-007");
+}
+
+#[test]
+fn receipt_verify_without_keys_does_not_create_them() {
+    let home = home();
+    let key_dir = std::path::PathBuf::from(&home).join("iade").join("keys");
+    assert!(!key_dir.exists(), "test home 应为空");
+    let subject = "b".repeat(64);
+    let payload = nf_app_core::canonical::sha256_hex(
+        format!("{subject}\niade.document.export\nlocal").as_bytes(),
+    );
+    let signature = format!("{}==", "A".repeat(86));
+    let receipt = json!({
+        "schema": "nf-iade-receipt/1",
+        "id": "r_test",
+        "subject_digest": subject,
+        "operation": "iade.document.export",
+        "actor": "local",
+        "created_at": "2026-01-01T00:00:00Z",
+        "payload_digest": payload,
+        "signature": signature
+    });
+    let response = dispatch("iade-receipt-verify", &json!({"home": home, "receipt": receipt}));
+    assert!(!response.ok);
+    assert_eq!(response.error.as_ref().unwrap()["code"], "NF-IADE-007");
+    assert!(!key_dir.exists(), "验签不应创建密钥");
+}
+
+#[test]
+fn asset_verify_rejects_path_escape() {
+    let home = home();
+    let dir = std::path::PathBuf::from(&home).join("bad-asset");
+    fs::create_dir_all(&dir).unwrap();
+    let outside = std::path::PathBuf::from(&home).join("secret.txt");
+    fs::write(&outside, "x").unwrap();
+    let manifest = json!({
+        "schema": "nf-iade-asset/1",
+        "id": "as_bad",
+        "files": [{"path": "../secret.txt", "digest": "00"}],
+        "signature": "AAAA"
+    });
+    let manifest_path = dir.join("manifest.json");
+    fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+    let response = dispatch("iade-asset-verify", &json!({
+        "home": home, "manifest_path": manifest_path.to_string_lossy()
+    }));
+    assert!(!response.ok);
+    assert_eq!(response.error.as_ref().unwrap()["code"], "NF-IADE-008");
 }
 
 #[test]
@@ -700,4 +774,39 @@ fn workbench_graph_projects_docs_blocks_modules_and_optional_evidence() {
         .any(|e| e["kind"] == "annotates"));
     assert!(with["graph"]["edges"].as_array().unwrap().iter()
         .any(|e| e["kind"] == "derived_from"));
+}
+
+#[test]
+fn unified_graph_has_workspace_detected_modules_assets_and_granularity() {
+    let home = home();
+    ok("iade-import-text", json!({
+        "home": home, "name": "holo.md",
+        "text": "# Intro\n\nBody text.\n\n【模块A】\n\n模块正文。",
+        "created_at": "2026-01-01T00:00:00Z"
+    }));
+    let assets = std::path::Path::new(&home).join("iade").join("assets").join("as_demo");
+    fs::create_dir_all(&assets).unwrap();
+    fs::write(assets.join("manifest.json"), serde_json::to_vec(&json!({
+        "schema": "nf-iade-asset/1", "id": "as_demo", "title": "演示资产",
+        "digest": "b".repeat(64), "source_ids": []
+    })).unwrap()).unwrap();
+
+    let full = ok("workbench-graph", json!({"home": home}));
+    let nodes = full["graph"]["nodes"].as_array().unwrap();
+    assert!(nodes.iter().any(|n| n["type"] == "workspace"));
+    assert!(nodes.iter().any(|n| n["type"] == "asset"));
+    let labels: Vec<&str> = nodes.iter().filter(|n| n["type"] == "module")
+        .filter_map(|n| n["label"].as_str()).collect();
+    assert!(labels.contains(&"Intro"), "labels {labels:?}");
+    assert!(labels.contains(&"模块A"), "labels {labels:?}");
+    assert_eq!(full["stats"]["assets"], 1);
+
+    let ws = ok("workbench-graph", json!({"home": home, "granularity": "workspace"}));
+    assert_eq!(ws["granularity"], "workspace");
+    assert!(ws["graph"]["nodes"].as_array().unwrap().iter().all(|n| n["type"] == "workspace"));
+    assert_eq!(full["graph"]["digest"], ws["graph"]["digest"], "digest 仍锚全图");
+
+    let evidence = ok("workbench-graph", json!({"home": home, "granularity": "evidence", "include_evidence": true}));
+    assert!(evidence["graph"]["nodes"].as_array().unwrap().iter()
+        .all(|n| n["type"] == "annotation" || n["type"] == "claim"));
 }

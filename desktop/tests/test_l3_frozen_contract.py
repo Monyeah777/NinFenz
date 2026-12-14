@@ -10,7 +10,7 @@
 check39（端壳零回潮，verify.sh）/ test_doc_hygiene.py / test_doc_examples.py /
 test_doc_reachability.py（指令与旗标可达）。
 契约：最后复核位、Status 段、L0–L3 表 4 行、退役清单 8 类路径**确实不在树**、
-保留件 5 项在场、声明⇄机检面（check39/doc_hygiene/LAYERS）、21 个命名 workflow 存在、
+保留件 5 项在场、声明⇄机检面（check39/doc_hygiene/LAYERS）、26 个命名 workflow 存在、
 nf shell 入口与 docs/terminal.md 在场、复现三命令。
 """
 import sys
@@ -33,7 +33,8 @@ RETIRED = ("android", "desktop/src/ui", "desktop/main.py", "desktop/packaging",
 KEPT = ("desktop/src/core", "desktop/tests", "desktop/scripts/seed_from_repo.py",
         "scripts/e2e_desktop_headless.py", "scripts/reconcile_assets.sh",
         "docs/terminal.md", "docs/layers.md")
-NAMED = ("ci-health", "ci-verify", "codeql", "coverage", "cross-lang", "cross-platform",
+NAMED = ("app-ci", "app-desktop", "app-native", "audit",
+         "ci-health", "ci-verify", "codeql", "coverage", "cross-lang", "cross-platform",
          "dependency-audit", "docker-nfal", "dotnet-build", "e2e-desktop",
          "external-links", "gitee-poll", "library-ingest", "lint",
          "linux-parity-refresh", "net-probes", "npm-package-check", "npm-publish",
@@ -121,7 +122,7 @@ class L3FrozenContractTest(unittest.TestCase):
             self.assertFalse((ROOT / rel).exists(), rel)
         for rel in KEPT:
             self.assertTrue((ROOT / rel).exists(), rel)
-        self.assertEqual(22, len(list(WORKFLOWS.glob("*.yml"))))
+        self.assertEqual(26, len(list(WORKFLOWS.glob("*.yml"))))
 
     def test_contract_catches_mutations(self):
         """变异自证：去复核位 / 退役缺项 / 保留件缺失 / 缺 check39 / 缺 workflow / 缺命令。"""

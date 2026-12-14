@@ -299,7 +299,7 @@ public static partial class McpServer
         if (exact.Count > 0) hit = exact[0];
         else if (suffix.Count == 1) hit = suffix[0];
         else if (suffix.Count > 1)
-            throw new ArgumentException("module_id 存在多个同号限定（如 通用:M10 / 生存:M10）——请用限定 id（修复指引：先 registry_search 查全限定 id 再重试）");
+            throw new ArgumentException("module_id 存在多个同号限定（如 通用:M10 / 样本类（已退役））——请用限定 id（修复指引：先 registry_search 查全限定 id 再重试）");
         else
             throw new ArgumentException($"模块未找到：{moduleId}（module ls / registry_search 可枚举）（修复指引：用仓库内真实模块 id，如 M90、M40 或 通用:M10）");
 

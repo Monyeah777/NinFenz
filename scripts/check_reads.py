@@ -34,6 +34,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "desktop" / "src"))
+
+from core import atomic_write  # noqa: E402
+
 VERIFY = ROOT / "verify.sh"
 OUT = ROOT / "protocol" / "check_reads.json"
 SCHEMA = "nf-check-reads/1"
@@ -143,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
-        except (AttributeError, ValueError):
+        except (AttributeError, ValueError):  # 不支持的流没有 reconfigure ⇒ 保持原编码
             pass
     ap = argparse.ArgumentParser(description="check 读面推导与影响闭包（只读仓库，只写 protocol/check_reads.json）")
     ap.add_argument("--write", action="store_true", help="重新生成 protocol/check_reads.json")
@@ -156,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
 
     doc = derive()
     if args.write:
-        OUT.write_text(render(doc), encoding="utf-8", newline="\n")
+        atomic_write.write_text(OUT, render(doc))
         always = sum(1 for r in doc["checks"].values() if r["always_run"])
         print(f"wrote {OUT.relative_to(ROOT)}：{len(doc['checks'])} 条 check，其中 always_run {always} 条")
         return 0
@@ -198,4 +202,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows 管道默认按 locale（GBK）编码：入口自钉 UTF-8 stdio，
+    # 否则中文/结论行进管道后，按 UTF-8 读的消费方（CI/测试）会解码失败。
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

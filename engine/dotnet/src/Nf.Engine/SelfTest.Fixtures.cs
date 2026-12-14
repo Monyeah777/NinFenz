@@ -299,8 +299,8 @@ public static partial class SelfTest
             empty.Fail == 24 && empty.Warn == 2 && empty.Pass == 1 && empty.LogDigest == EmptyGoldenDigest
             && empty.Log.Any(l => l.Contains("根级缺失: 01_核心协议.md"))
             && empty.Log.Any(l => l.Contains("05 缺 用户自定义 扩增槽目录"))
-            && empty.Log.Any(l => l.Contains("[WARN] 校园情感领域包不在场（跳过其结构校验）"))
-            && empty.Log.Any(l => l.Contains("[PASS] 校园 9 模块+29 资产+P02+README（与 02 §8.1 在册 9 一致）")),
+            && empty.Log.Any(l => l.Contains("[WARN] legacy-sample-a不在场（跳过其结构校验）"))
+            && empty.Log.Any(l => l.Contains("[PASS] 叙事 9 模块+29 资产+P02+README（与 02 §8.1 在册 9 一致）")),
             $"PASS {empty.Pass} · FAIL {empty.Fail} · WARN {empty.Warn} · 摘要 {empty.LogDigest}"
             + $"（真源 shell 金标 {EmptyGoldenDigest}）"));
 
@@ -312,12 +312,12 @@ public static partial class SelfTest
         checks.Add(new Check("结构面·跨源不一致（登记 2/3 vs 实存 2/1 · 资产 1/0 · 缺 README/P03 各判出）",
             mismatch.Fail == 28 && mismatch.Pass == 0 && mismatch.Warn == 0
             && mismatch.LogDigest == MismatchGoldenDigest
-            && text.Contains("西幻包 modules 实存 1 件，02 §8.2 在册 3 件——不一致")
-            && text.Contains("校园包 assets 应 29 件，实为 1")
-            && text.Contains("西幻包 assets 应 23 件，实为 0")
-            && text.Contains("西幻包缺顶层 README")
-            && text.Contains("西幻包缺 pipelines/P03_西幻生存流管线.md")
-            && !text.Contains("校园包 modules 实存 2 件"),   // 校园 2=2 应当静默通过
+            && text.Contains("样本包 modules 实存 1 件，02 §8.2 在册 3 件——不一致")
+            && text.Contains("样本包 assets 应 29 件，实为 1")
+            && text.Contains("样本包 assets 应 23 件，实为 0")
+            && text.Contains("样本包缺顶层 README")
+            && text.Contains("样本包缺 pipelines/P03_叙事样本流管线.md")
+            && !text.Contains("样本包 modules 实存 2 件"),   // 叙事 2=2 应当静默通过
             $"PASS {mismatch.Pass} · FAIL {mismatch.Fail} · WARN {mismatch.Warn} · 摘要 {mismatch.LogDigest}"
             + $"（真源 shell 金标 {MismatchGoldenDigest}）"));
     }
@@ -325,12 +325,12 @@ public static partial class SelfTest
     private static readonly (string Rel, string B64)[] StructureGateSyntheticFiles =
     {
         ("02_联动注册表.md", "IyMgOC4g56S+5Yy66aKG5Z+f5YyF55m76K6w6KGoCgojIyMgOC4xIOagoeWbreaDheaEn+mihuWfn+WMhe+8iGNvbW11bml0eS/moKHlm63mg4XmhJ/poobln5/ljIUv77yJCj4g5qih5Z2X77yIMu+8ie+8muWPmeS6iyAyIOS7tuOAggoKIyMjIDguMiDopb/lubvnlJ/lrZjpoobln5/ljIXvvIhjb21tdW5pdHkv6KW/5bm755Sf5a2Y6aKG5Z+f5YyFL++8iQo+IOaooeWdl++8iDPvvInvvJrnlJ/lrZggMyDku7bjgIIKCiMjIyA4LjMg56ys5LiJ5pa55Y2P6K6u55m76K6wCg=="),
-        ("community/校园情感领域包/modules/M01_甲.md", "IyDmqKHlnZcgTTAxCg=="),
-        ("community/校园情感领域包/modules/M02_乙.md", "IyDmqKHlnZcgTTAyCg=="),
-        ("community/校园情感领域包/assets/A1.md", "6LWE5Lqn5LiACg=="),
-        ("community/校园情感领域包/README.md", "IyDmoKHlm63mg4XmhJ/poobln5/ljIUK"),
-        ("community/校园情感领域包/pipelines/P02_校园情感流管线.md", "IyBQMDIK"),
-        ("community/西幻生存领域包/modules/M01_丙.md", "IyDmqKHlnZcgTTAxCg=="),
+        ("community/legacy-sample-a/modules/M01_甲.md", "IyDmqKHlnZcgTTAxCg=="),
+        ("community/legacy-sample-a/modules/M02_乙.md", "IyDmqKHlnZcgTTAyCg=="),
+        ("community/legacy-sample-a/assets/A1.md", "6LWE5Lqn5LiACg=="),
+        ("community/legacy-sample-a/README.md", "IyDmoKHlm63mg4XmhJ/poobln5/ljIUK"),
+        ("community/legacy-sample-a/pipelines/P02_叙事样本流管线.md", "IyBQMDIK"),
+        ("community/legacy-sample-a/modules/M01_丙.md", "IyDmqKHlnZcgTTAxCg=="),
     };
 
     /// <summary>
@@ -605,10 +605,10 @@ public static partial class SelfTest
         {
             ["tool"] = "nf assemble",
             ["phase"] = phase,
-            ["requirement"] = "校园情感，毕业遗憾线",
+            ["requirement"] = "叙事样本，毕业遗憾线",
             ["status"] = "preset",
             ["matched"] = true,
-            ["package"] = "西幻生存领域包",
+            ["package"] = "legacy-sample-a",
             ["pipeline"] = "P03",
             ["allowed_modules"] = 44L,
             ["ok"] = ok,

@@ -121,8 +121,14 @@ def surface_issues(text: str, root: Path = ROOT, mcp_text: str = None,
     """机器面声明（CLI / MCP / 资源模板 / 投稿模板 / Gitee 空置）必须真存在。"""
     issues = []
     if mcp_text is None:
-        mcp_text = (root / "desktop" / "src" / "core" / "mcp_runtime.py").read_text(
-            encoding="utf-8")
+        # 2026-12-14：MCP 面在 C-005 拆分后，工具声明与资源模板落在 core/_mcp/ 私有子包
+        # （_tool_defs_*.py / _uris.py）；判据按**运行时全包**读，不再只看门面单件。
+        mcp_dir = root / "desktop" / "src" / "core" / "_mcp"
+        parts = [(root / "desktop" / "src" / "core" / "mcp_runtime.py").read_text(
+            encoding="utf-8")]
+        if mcp_dir.is_dir():
+            parts += [p.read_text(encoding="utf-8") for p in sorted(mcp_dir.rglob("*.py"))]
+        mcp_text = "\n".join(parts)
     if cli_ok is None:
         try:
             proc = subprocess.run([sys.executable, str(root / "scripts" / "nf.py"),

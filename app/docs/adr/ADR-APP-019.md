@@ -31,4 +31,4 @@ Win/Mac 方案建议 Compose Multiplatform 与 Android 共享 UI/状态/领域�
 
 ## 证据落点
 
-`app/android/app/src/main/java`、`app/desktop/src/main/kotlin`、`docs/PARITY.md`（待建）。
+`app/android/app/src/main/java`、`app/desktop/src/main/kotlin`、`app/docs/PARITY.md`。

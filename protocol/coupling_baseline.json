@@ -1,8 +1,33 @@
 {
   "cycles": [],
   "metrics": {
+    "_cq6_dims": {
+      "ca": 1,
+      "ce": 3,
+      "i": 0.75
+    },
+    "_cq6_io": {
+      "ca": 2,
+      "ce": 0,
+      "i": 0.0
+    },
+    "_ops_checks": {
+      "ca": 1,
+      "ce": 1,
+      "i": 0.5
+    },
+    "_ops_shared": {
+      "ca": 2,
+      "ce": 0,
+      "i": 0.0
+    },
     "absence_guard": {
       "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "accessibility": {
+      "ca": 0,
       "ce": 0,
       "i": 0.0
     },
@@ -11,10 +36,35 @@
       "ce": 1,
       "i": 1.0
     },
+    "agent_adapter": {
+      "ca": 3,
+      "ce": 2,
+      "i": 0.4
+    },
     "agent_rules_adapter": {
       "ca": 1,
       "ce": 3,
       "i": 0.75
+    },
+    "ai_evidence": {
+      "ca": 2,
+      "ce": 3,
+      "i": 0.6
+    },
+    "ai_governance": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
+    },
+    "aibom_export": {
+      "ca": 1,
+      "ce": 2,
+      "i": 0.6667
+    },
+    "aigc_labeling": {
+      "ca": 0,
+      "ce": 1,
+      "i": 1.0
     },
     "allowlist_expiry": {
       "ca": 0,
@@ -42,14 +92,19 @@
       "i": 1.0
     },
     "assemble_build": {
-      "ca": 0,
+      "ca": 1,
       "ce": 2,
-      "i": 1.0
+      "i": 0.6667
     },
     "assemble_plan": {
-      "ca": 2,
+      "ca": 3,
       "ce": 2,
-      "i": 0.5
+      "i": 0.4
+    },
+    "assembly_runtime": {
+      "ca": 2,
+      "ce": 6,
+      "i": 0.75
     },
     "assertions": {
       "ca": 1,
@@ -77,9 +132,14 @@
       "i": 0.75
     },
     "asset_line_baseline": {
-      "ca": 0,
+      "ca": 1,
       "ce": 2,
-      "i": 1.0
+      "i": 0.6667
+    },
+    "assurance": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
     },
     "ast_missing": {
       "ca": 1,
@@ -87,12 +147,17 @@
       "i": 0.0
     },
     "atomic_write": {
-      "ca": 54,
+      "ca": 68,
+      "ce": 0,
+      "i": 0.0
+    },
+    "attachment": {
+      "ca": 1,
       "ce": 0,
       "i": 0.0
     },
     "attest": {
-      "ca": 7,
+      "ca": 6,
       "ce": 0,
       "i": 0.0
     },
@@ -257,12 +322,17 @@
       "i": 0.0
     },
     "conformance_scan": {
-      "ca": 38,
+      "ca": 35,
       "ce": 6,
-      "i": 0.1364
+      "i": 0.1463
     },
     "content_face": {
-      "ca": 3,
+      "ca": 2,
+      "ce": 0,
+      "i": 0.0
+    },
+    "context_packer": {
+      "ca": 2,
       "ce": 0,
       "i": 0.0
     },
@@ -270,6 +340,11 @@
       "ca": 0,
       "ce": 3,
       "i": 1.0
+    },
+    "contract_lifecycle": {
+      "ca": 1,
+      "ce": 1,
+      "i": 0.5
     },
     "contract_pin": {
       "ca": 1,
@@ -284,6 +359,21 @@
     "coupling_metrics": {
       "ca": 0,
       "ce": 2,
+      "i": 1.0
+    },
+    "cq6_scorecard": {
+      "ca": 0,
+      "ce": 3,
+      "i": 1.0
+    },
+    "cq_scan": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
+    },
+    "crosscheck": {
+      "ca": 0,
+      "ce": 3,
       "i": 1.0
     },
     "daemon": {
@@ -316,6 +406,11 @@
       "ce": 0,
       "i": 0.0
     },
+    "delivery": {
+      "ca": 2,
+      "ce": 1,
+      "i": 0.3333
+    },
     "dep_closure": {
       "ca": 1,
       "ce": 0,
@@ -328,8 +423,8 @@
     },
     "disk_cache": {
       "ca": 12,
-      "ce": 4,
-      "i": 0.25
+      "ce": 1,
+      "i": 0.0769
     },
     "doc_family": {
       "ca": 5,
@@ -346,15 +441,20 @@
       "ce": 0,
       "i": 0.0
     },
+    "docs_claims": {
+      "ca": 3,
+      "ce": 2,
+      "i": 0.4
+    },
     "domain_metrics": {
       "ca": 3,
       "ce": 2,
       "i": 0.4
     },
     "domain_neutral": {
-      "ca": 1,
+      "ca": 0,
       "ce": 1,
-      "i": 0.5
+      "i": 1.0
     },
     "domain_pack": {
       "ca": 2,
@@ -363,7 +463,7 @@
     },
     "drill_fidelity": {
       "ca": 0,
-      "ce": 4,
+      "ce": 2,
       "i": 1.0
     },
     "driver": {
@@ -372,7 +472,7 @@
       "i": 1.0
     },
     "ed25519": {
-      "ca": 3,
+      "ca": 2,
       "ce": 0,
       "i": 0.0
     },
@@ -411,25 +511,30 @@
       "ce": 2,
       "i": 0.6667
     },
+    "eval_validity": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
+    },
     "evidence": {
       "ca": 1,
       "ce": 7,
       "i": 0.875
     },
     "execution_drill": {
-      "ca": 1,
+      "ca": 0,
       "ce": 1,
-      "i": 0.5
+      "i": 1.0
     },
     "export_schema": {
-      "ca": 0,
+      "ca": 1,
       "ce": 0,
       "i": 0.0
     },
     "exporter": {
       "ca": 1,
-      "ce": 8,
-      "i": 0.8889
+      "ce": 9,
+      "i": 0.9
     },
     "face_coverage": {
       "ca": 1,
@@ -477,9 +582,9 @@
       "i": 1.0
     },
     "gate_engine": {
-      "ca": 0,
-      "ce": 6,
-      "i": 1.0
+      "ca": 1,
+      "ce": 4,
+      "i": 0.8
     },
     "gate_faces": {
       "ca": 4,
@@ -492,9 +597,9 @@
       "i": 0.5
     },
     "gate_inproc": {
-      "ca": 1,
+      "ca": 2,
       "ce": 1,
-      "i": 0.5
+      "i": 0.3333
     },
     "gate_labels": {
       "ca": 1,
@@ -503,8 +608,8 @@
     },
     "gate_native": {
       "ca": 1,
-      "ce": 0,
-      "i": 0.0
+      "ce": 2,
+      "i": 0.6667
     },
     "gate_observe": {
       "ca": 0,
@@ -530,6 +635,16 @@
       "ca": 1,
       "ce": 3,
       "i": 0.75
+    },
+    "governance_adapters": {
+      "ca": 1,
+      "ce": 0,
+      "i": 0.0
+    },
+    "governance_report": {
+      "ca": 0,
+      "ce": 4,
+      "i": 1.0
     },
     "grain_units": {
       "ca": 1,
@@ -566,6 +681,11 @@
       "ce": 4,
       "i": 1.0
     },
+    "i18n_checks": {
+      "ca": 0,
+      "ce": 1,
+      "i": 1.0
+    },
     "impact_check": {
       "ca": 0,
       "ce": 1,
@@ -577,9 +697,14 @@
       "i": 0.5
     },
     "import_graph": {
-      "ca": 7,
+      "ca": 8,
       "ce": 2,
-      "i": 0.2222
+      "i": 0.2
+    },
+    "independence": {
+      "ca": 0,
+      "ce": 2,
+      "i": 1.0
     },
     "ingest_common": {
       "ca": 1,
@@ -647,9 +772,9 @@
       "i": 0.0
     },
     "io_types": {
-      "ca": 4,
+      "ca": 3,
       "ce": 2,
-      "i": 0.3333
+      "i": 0.4
     },
     "ir": {
       "ca": 11,
@@ -657,7 +782,7 @@
       "i": 0.0
     },
     "iso8601": {
-      "ca": 3,
+      "ca": 5,
       "ce": 0,
       "i": 0.0
     },
@@ -667,12 +792,12 @@
       "i": 1.0
     },
     "json_doc": {
-      "ca": 89,
+      "ca": 88,
       "ce": 1,
-      "i": 0.0111
+      "i": 0.0112
     },
     "json_schema": {
-      "ca": 5,
+      "ca": 11,
       "ce": 0,
       "i": 0.0
     },
@@ -696,10 +821,15 @@
       "ce": 1,
       "i": 1.0
     },
+    "keywords": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
+    },
     "knowledge": {
       "ca": 2,
-      "ce": 3,
-      "i": 0.6
+      "ce": 2,
+      "i": 0.5
     },
     "knowledge_sig": {
       "ca": 1,
@@ -727,27 +857,37 @@
       "i": 0.0
     },
     "layer_model": {
-      "ca": 1,
+      "ca": 0,
       "ce": 5,
-      "i": 0.8333
+      "i": 1.0
+    },
+    "layer_reports": {
+      "ca": 0,
+      "ce": 3,
+      "i": 1.0
     },
     "lazy_yaml": {
-      "ca": 5,
+      "ca": 4,
+      "ce": 0,
+      "i": 0.0
+    },
+    "legal": {
+      "ca": 0,
       "ce": 0,
       "i": 0.0
     },
     "library": {
-      "ca": 8,
-      "ce": 5,
-      "i": 0.3846
+      "ca": 7,
+      "ce": 2,
+      "i": 0.2222
     },
     "library_entries": {
-      "ca": 6,
+      "ca": 4,
       "ce": 1,
-      "i": 0.1429
+      "i": 0.2
     },
     "license_gate": {
-      "ca": 1,
+      "ca": 0,
       "ce": 0,
       "i": 0.0
     },
@@ -811,15 +951,20 @@
       "ce": 1,
       "i": 0.5
     },
+    "mcp_ops": {
+      "ca": 0,
+      "ce": 7,
+      "i": 1.0
+    },
     "mcp_package": {
       "ca": 1,
       "ce": 2,
       "i": 0.6667
     },
     "mcp_runtime": {
-      "ca": 5,
+      "ca": 6,
       "ce": 5,
-      "i": 0.5
+      "i": 0.4545
     },
     "md_blocks": {
       "ca": 2,
@@ -873,8 +1018,8 @@
     },
     "nfal": {
       "ca": 2,
-      "ce": 5,
-      "i": 0.7143
+      "ce": 2,
+      "i": 0.5
     },
     "nfal_cli": {
       "ca": 1,
@@ -896,6 +1041,11 @@
       "ce": 0,
       "i": 0.0
     },
+    "ops": {
+      "ca": 0,
+      "ce": 3,
+      "i": 1.0
+    },
     "orchestration": {
       "ca": 1,
       "ce": 1,
@@ -915,6 +1065,11 @@
       "ca": 1,
       "ce": 11,
       "i": 0.9167
+    },
+    "output_validation": {
+      "ca": 2,
+      "ce": 3,
+      "i": 0.6
     },
     "pack_combo": {
       "ca": 3,
@@ -977,9 +1132,9 @@
       "i": 1.0
     },
     "perf_budget": {
-      "ca": 0,
+      "ca": 1,
       "ce": 1,
-      "i": 1.0
+      "i": 0.5
     },
     "pipeline": {
       "ca": 0,
@@ -987,9 +1142,9 @@
       "i": 1.0
     },
     "pipeline_loader": {
-      "ca": 4,
+      "ca": 3,
       "ce": 2,
-      "i": 0.3333
+      "i": 0.4
     },
     "pipeline_scaffold": {
       "ca": 0,
@@ -1021,6 +1176,11 @@
       "ce": 2,
       "i": 1.0
     },
+    "policy_engine": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
+    },
     "policy_snapshot": {
       "ca": 1,
       "ce": 0,
@@ -1040,6 +1200,21 @@
       "ca": 0,
       "ce": 3,
       "i": 1.0
+    },
+    "privacy_scan": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
+    },
+    "product": {
+      "ca": 0,
+      "ce": 0,
+      "i": 0.0
+    },
+    "production_metrics": {
+      "ca": 1,
+      "ce": 1,
+      "i": 0.5
     },
     "prose_lint": {
       "ca": 3,
@@ -1068,11 +1243,11 @@
     },
     "purity_scan": {
       "ca": 2,
-      "ce": 5,
-      "i": 0.7143
+      "ce": 3,
+      "i": 0.6
     },
     "quality_baseline": {
-      "ca": 6,
+      "ca": 7,
       "ce": 0,
       "i": 0.0
     },
@@ -1097,9 +1272,9 @@
       "i": 1.0
     },
     "receipts": {
-      "ca": 5,
+      "ca": 4,
       "ce": 3,
-      "i": 0.375
+      "i": 0.4286
     },
     "redos_scan": {
       "ca": 1,
@@ -1138,8 +1313,8 @@
     },
     "repo_index": {
       "ca": 1,
-      "ce": 5,
-      "i": 0.8333
+      "ce": 2,
+      "i": 0.6667
     },
     "repo_stats": {
       "ca": 0,
@@ -1147,7 +1322,7 @@
       "i": 1.0
     },
     "repo_trust": {
-      "ca": 3,
+      "ca": 4,
       "ce": 0,
       "i": 0.0
     },
@@ -1155,6 +1330,11 @@
       "ca": 1,
       "ce": 0,
       "i": 0.0
+    },
+    "report_module": {
+      "ca": 4,
+      "ce": 1,
+      "i": 0.2
     },
     "requirement_coverage": {
       "ca": 1,
@@ -1183,8 +1363,8 @@
     },
     "revocations": {
       "ca": 1,
-      "ce": 4,
-      "i": 0.8
+      "ce": 2,
+      "i": 0.6667
     },
     "rfc": {
       "ca": 1,
@@ -1197,7 +1377,7 @@
       "i": 0.75
     },
     "round_drill": {
-      "ca": 2,
+      "ca": 1,
       "ce": 0,
       "i": 0.0
     },
@@ -1232,9 +1412,9 @@
       "i": 0.0
     },
     "schema_lint": {
-      "ca": 6,
+      "ca": 7,
       "ce": 3,
-      "i": 0.3333
+      "i": 0.3
     },
     "schema_pins": {
       "ca": 1,
@@ -1245,6 +1425,11 @@
       "ca": 0,
       "ce": 0,
       "i": 0.0
+    },
+    "self_scan": {
+      "ca": 0,
+      "ce": 6,
+      "i": 1.0
     },
     "semantic_conflict": {
       "ca": 0,
@@ -1286,6 +1471,11 @@
       "ce": 0,
       "i": 0.0
     },
+    "spec_compiler": {
+      "ca": 4,
+      "ce": 1,
+      "i": 0.2
+    },
     "st_quality": {
       "ca": 1,
       "ce": 1,
@@ -1295,6 +1485,11 @@
       "ca": 0,
       "ce": 0,
       "i": 0.0
+    },
+    "stability": {
+      "ca": 0,
+      "ce": 11,
+      "i": 1.0
     },
     "state_front": {
       "ca": 1,
@@ -1322,9 +1517,9 @@
       "i": 0.0
     },
     "subcheck_cache": {
-      "ca": 1,
+      "ca": 0,
       "ce": 2,
-      "i": 0.6667
+      "i": 1.0
     },
     "telemetry_semconv": {
       "ca": 0,
@@ -1362,14 +1557,14 @@
       "i": 0.5
     },
     "trust_anchor": {
-      "ca": 1,
+      "ca": 0,
       "ce": 1,
-      "i": 0.5
+      "i": 1.0
     },
     "trust_boundary": {
-      "ca": 2,
+      "ca": 3,
       "ce": 1,
-      "i": 0.3333
+      "i": 0.25
     },
     "unknown_policy": {
       "ca": 1,
@@ -1421,13 +1616,18 @@
       "ce": 0,
       "i": 0.0
     },
+    "wiki_compiler": {
+      "ca": 2,
+      "ce": 0,
+      "i": 0.0
+    },
     "workflow_hardening": {
       "ca": 1,
       "ce": 0,
       "i": 0.0
     },
     "workflow_policy": {
-      "ca": 0,
+      "ca": 1,
       "ce": 0,
       "i": 0.0
     },
@@ -1438,8 +1638,8 @@
     },
     "world_model": {
       "ca": 1,
-      "ce": 1,
-      "i": 0.5
+      "ce": 0,
+      "i": 0.0
     },
     "world_slots": {
       "ca": 1,
@@ -1457,19 +1657,11 @@
   "sdp": [
     [
       "conformance_scan",
-      "disk_cache"
-    ],
-    [
-      "conformance_scan",
       "import_graph"
     ],
     [
       "gate_faces",
       "effect_rows"
-    ],
-    [
-      "import_graph",
-      "disk_cache"
     ],
     [
       "mcp_runtime",
@@ -1486,10 +1678,6 @@
     [
       "prose_lint",
       "mcp_runtime"
-    ],
-    [
-      "purity_scan",
-      "layer_model"
     ]
   ]
 }

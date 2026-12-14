@@ -21,6 +21,8 @@
         "zip",
         "json",
         "docx",
+        "html",
+        "epub",
         "pdf",
         "skill"
       ]

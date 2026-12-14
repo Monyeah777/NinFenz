@@ -5,6 +5,8 @@
 这个数要小心读——「没被提到」不等于「没被测」（可能经端到端路径覆盖），但它比「0」接近真相。
 
 口径：**粗粒度名字匹配**（模块名出现在任一 `desktop/tests/test_*.py` 的文本里就算被引用）。
+计数面 = `desktop/src/core/*.py` **顶层模块**（门面）；拆进私有子包的实现分片
+（`_pack_combo/`、`trust/` 等）不单列——测试引用的是门面名，分片名不是可判的公共面。
 边界：这是**代理指标**，不做导入图分析；真正的覆盖判定需要运行期追踪，成本高得多。
 
 用途：冻结「未被提到的模块数」，只减不增；新增 core 模块必须被某个测试提到（或在提交时说明）。
@@ -37,7 +39,7 @@ def _tests_text(base: Path) -> str:
 def collect(root: str | Path = ".") -> dict[str, Any]:
     base = Path(root)
     pool = _tests_text(base)
-    modules = sorted(p.stem for p in (base / "desktop" / "src" / "core").rglob("*.py")
+    modules = sorted(p.stem for p in (base / "desktop" / "src" / "core").glob("*.py")
                      if p.stem != "__init__")
     if not modules:
         raise ValueError("没扫到 core 模块（修复指引：确认 --root 指向仓库根）")

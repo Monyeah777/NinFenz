@@ -60,14 +60,14 @@ BATTERY = [
 
 # decide 家族：同参数跑两侧（真源 scripts/nf.py ↔ 引擎）
 DECIDE_FACES = [
-    ("decide", ["decide", "--state-text", "雨天走廊 与 校园情感 场景", "--questions", "{tmp}/decide-questions.json"]),
-    ("decide-json", ["decide", "--state-text", "雨天走廊 与 校园情感 场景", "--questions", "{tmp}/decide-questions.json", "--json"]),
+    ("decide", ["decide", "--state-text", "雨天走廊 与 叙事样本 场景", "--questions", "{tmp}/decide-questions.json"]),
+    ("decide-json", ["decide", "--state-text", "雨天走廊 与 叙事样本 场景", "--questions", "{tmp}/decide-questions.json", "--json"]),
     ("decide-dry-run-json", ["decide", "--dry-run", "--questions", "{tmp}/decide-questions.json", "--json"]),
     ("decide-abstained-json", ["decide", "--state-text", "x", "--questions", "{tmp}/decide-questions.json", "--adapter", "ghost", "--json"]),
 ]
 
 DECIDE_FIXTURE = json.dumps({
-    "pipeline": {"type": "choice", "options": ["P02 校园情感流", "P03 西幻生存流"]},
+    "pipeline": {"type": "choice", "options": ["P02 叙事样本流", "P03 叙事样本流"]},
     "multilingual": {"type": "noul", "true_hints": ["中文", "多语"]},
     "risk": {"type": "score", "levels": ["低", "中", "高"]},
 }, ensure_ascii=False, indent=2) + "\n"

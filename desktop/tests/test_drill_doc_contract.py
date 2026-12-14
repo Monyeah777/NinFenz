@@ -101,6 +101,8 @@ def drill_doc_issues(text: str) -> list:
     return issues
 
 
+@unittest.skipUnless(P03.is_file(),
+                     "依赖本地内部档案 p03_drill_cases.json（源自 docs/完整版样本_叙事样本流P03.md，公开仓不随附）")
 class DrillDocContractTest(unittest.TestCase):
     def setUp(self):
         self.text = load_text()

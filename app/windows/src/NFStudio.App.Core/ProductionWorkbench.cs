@@ -50,14 +50,17 @@ public sealed class ProductionWorkbench
 
     public void SetText(string text) => Text = text;
 
-    public bool Build(IEnumerable<JsonObject>? claims = null)
+    /// <summary>写入装配结果（Markdown）；供大纲/校验等对“已装配文档”的编辑使用。</summary>
+    public void SetMarkdown(string markdown) => Markdown = markdown;
+
+    public bool Build(IEnumerable<JsonObject>? claims = null, JsonObject? inputs = null)
     {
         Busy = true;
         Error = null;
         Message = null;
         try
         {
-            var response = _service.BuildV2(Title, Text, claims);
+            var response = _service.BuildV2(Title, Text, claims, inputs);
             if (!response.Ok)
             {
                 Error = Describe(response);

@@ -3,7 +3,7 @@
 > **定位**：把「能确定性判定的形状类断言」从 check 代码搬进 `protocol/assertions.json`——新增规则 = 加一行数据。
 > 最后更新：2026-11-13
 
-> **复核（2026-11-13）**：机制口径不变（形状断言进数据、kind 封闭集四型、表自身过门）；补五处现状：① 现行 **24 条**断言（四型全用上）；② 每条 6 个必填键 + **`capability`**（能力归属）、**`evidence`**（证据锚）；③ severity 词表 = `fail`/`warn`（现行 24 条**全为 fail**）；④ 表级还有 `severity_vocabulary` / `capability_vocabulary`（16 项）/ `capability_index`（16 项）；⑤ 常驻判据 `test_assertions` **21 例**。见「§现状对照」。
+> **复核（2026-11-13）**：机制口径不变（形状断言进数据、kind 封闭集四型、表自身过门）；补五处现状：① 现行 **79 条**断言（四型全用上）；② 每条 6 个必填键 + **`capability`**（能力归属）、**`evidence`**（证据锚）；③ severity 词表 = `fail`/`warn`（现行 79 条**全为 fail**）；④ 表级还有 `severity_vocabulary` / `capability_vocabulary`（16 项）/ `capability_index`（16 项）；⑤ 常驻判据 `test_assertions` **21 例**。见「§现状对照」。
 
 ## 是什么
 
@@ -44,10 +44,10 @@ python scripts/nf.py lint --kinds          # 四型写法判据（信息类型�
 
 | 面 | 当时（本文快照） | 现行（读到本行时请重跑确认） |
 |---|---|---|
-| 断言条数 | 机制刚立（未计数） | **24 条**（四型全用上） |
+| 断言条数 | 机制刚立（未计数） | **79 条**（四型全用上） |
 | kind 封闭集 | 4 型（regex_absent / regex_present / count_at_least / json_value） | **不变**（runner 的 `REQUIRED` 与四型逐项一致） |
 | 断言键 | 6 键 | **6 必填 + `capability` + `evidence`** |
-| severity | 只写 fail 级语义 | 词表 `fail`/`warn`；**现行 24 条全 fail** |
+| severity | 只写 fail 级语义 | 词表 `fail`/`warn`；**现行 79 条全 fail** |
 | 能力面 | 未提 | `capability_vocabulary` **16 项** · `capability_index` **16 项** |
 | 常驻判据 | 未计 | `test_assertions` **21 例**（表自身过门 + 四型 runner + 能力面） |
 | schema | 未写 | `nf-assertions/1` |
@@ -58,7 +58,7 @@ python scripts/nf.py lint --kinds          # 四型写法判据（信息类型�
 
 ```bash
 python scripts/nf.py assertions            # 跑全表（fail 级不通过即 exit 1）
-python scripts/nf.py assertions --json     # 机读全表（schema/词表/能力索引/24 条）
+python scripts/nf.py assertions --json     # 机读全表（schema/词表/能力索引/79 条）
 python -m pytest desktop/tests/test_assertions.py -q   # 表自身过门 + 四型 runner（21 例）
 ```
 

@@ -23,7 +23,8 @@ class PipelineLoaderTest(unittest.TestCase):
 
     def test_load_official_p90_and_community_p03(self):
         for rel, pid in (("03_管线库/P90_结构装配管线.md", "P90"),
-                         ("community/legacy-sample-a/pipelines/P03_叙事样本流管线.md", "P03")):
+                         ("community/长文本与小说创作域包/pipelines/"
+                          "P82_长文本与小说创作装配流管线.md", "P82")):
             pipe = pl.load_pipeline_file(str(ROOT / rel))
             self.assertIsNotNone(pipe, rel)
             self.assertEqual(pipe.id, pid)

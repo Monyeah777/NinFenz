@@ -8,11 +8,11 @@
 # 注意它**不**把图片/字体/普通压缩档当二进制工件（png/ico/woff/zip 不在集合内）——别把这条
 # 策略当成「仓库里不许有任何非文本文件」。
 #
-# ignorePaths 刻意留空：本仓 4254 个受跟踪文件按上述规则全量扫描 **0 命中**（2026-11-11）。
-# 仓库级 ignorePaths 是完整路径白名单（上游语义：必须是带目录的完整路径、不支持 glob），写一条
-# 就等于放行一个路径；在本仓零命中的前提下，任何 ignorePaths 条目都是凭空开洞。判据把「零命中
-# + 白名单为空」钉住：新增二进制（提交构建产物/编译中间件）会红。确需长期保留某个二进制时，
-# 必须在本文件写明理由、并把该路径加进判据的已审计白名单（当前为空），不能只改配置。
+# ignorePaths 仅放行已审计的构建输入：Gradle wrapper 两个 jar 与 Android benchmark 规则 jar
+# （2026-12-14 审计；均为标准构建/规则输入，不是产物）。仓库级 ignorePaths 是完整路径白名单
+# （上游语义：必须是带目录的完整路径、不支持 glob），写一条就等于放行一个路径；新增二进制
+# （提交构建产物/编译中间件）仍会红。确需长期保留某个二进制时，必须在本文件写明理由、并把该
+# 路径加进 desktop/tests/test_allstar_binary_artifacts_contract.py 的已审计白名单，不能只改配置。
 #
 # Allstar 无法表达的部分（别以为本文件覆盖了）：ignorePaths 只能按完整路径精确放行，没有
 # glob 或按名模式（按名模式属组织级 ignoreFiles，仓库级没有该字段）；「产物不入库」的构建纪律
@@ -20,3 +20,10 @@
 optConfig:
   optOutStrategy: true
 action: issue
+
+# 已审计放行（2026-12-14）：三个随仓二进制工件均为构建/规则输入，不是产物。
+# 判据同步登记在 desktop/tests/test_allstar_binary_artifacts_contract.py 的 AUDITED_IGNORES。
+ignorePaths:
+  - app/android/gradle/wrapper/gradle-wrapper.jar
+  - app/desktop/gradle/wrapper/gradle-wrapper.jar
+  - app/android/benchmark/libs/nf-benchmark-rules.jar

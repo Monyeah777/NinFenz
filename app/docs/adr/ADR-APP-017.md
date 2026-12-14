@@ -28,4 +28,4 @@
 
 ## 证据落点
 
-`docs/SYNC.md`（待建）、`app/schema/nf-sync-bundle.schema.json`（待建）、`app/core/src/ops/sync.rs`（待建）。
+`app/docs/SYNC.md`、`app/schema/nf-sync-bundle.schema.json`（待建）、`app/core/src/ops/sync.rs`（待建）。

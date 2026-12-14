@@ -1,15 +1,35 @@
 {
   "entries": [
     {
+      "module": "_cq6_dims",
+      "referenced": false
+    },
+    {
+      "module": "_cq6_io",
+      "referenced": false
+    },
+    {
+      "module": "_ops_checks",
+      "referenced": false
+    },
+    {
+      "module": "_ops_shared",
+      "referenced": false
+    },
+    {
       "module": "absence_guard",
       "referenced": true
     },
     {
-      "module": "abstention",
-      "referenced": false
+      "module": "accessibility",
+      "referenced": true
     },
     {
       "module": "adr",
+      "referenced": true
+    },
+    {
+      "module": "agent_adapter",
       "referenced": true
     },
     {
@@ -17,27 +37,27 @@
       "referenced": true
     },
     {
+      "module": "ai_evidence",
+      "referenced": true
+    },
+    {
+      "module": "ai_governance",
+      "referenced": true
+    },
+    {
+      "module": "aibom_export",
+      "referenced": true
+    },
+    {
+      "module": "aigc_labeling",
+      "referenced": true
+    },
+    {
       "module": "allowlist_expiry",
       "referenced": true
     },
     {
-      "module": "anchor",
-      "referenced": true
-    },
-    {
       "module": "anchor_align",
-      "referenced": true
-    },
-    {
-      "module": "app_facade",
-      "referenced": true
-    },
-    {
-      "module": "app_state",
-      "referenced": true
-    },
-    {
-      "module": "app_state_persist",
       "referenced": true
     },
     {
@@ -58,6 +78,10 @@
     },
     {
       "module": "assemble_plan",
+      "referenced": true
+    },
+    {
+      "module": "assembly_runtime",
       "referenced": true
     },
     {
@@ -85,27 +109,19 @@
       "referenced": true
     },
     {
+      "module": "assurance",
+      "referenced": true
+    },
+    {
       "module": "ast_missing",
       "referenced": true
     },
     {
-      "module": "atom_algebra",
-      "referenced": false
-    },
-    {
-      "module": "atom_catalog",
+      "module": "atomic_write",
       "referenced": true
     },
     {
-      "module": "atom_planner",
-      "referenced": false
-    },
-    {
-      "module": "atomic_io",
-      "referenced": false
-    },
-    {
-      "module": "atomic_write",
+      "module": "attachment",
       "referenced": true
     },
     {
@@ -141,19 +157,7 @@
       "referenced": true
     },
     {
-      "module": "bridge",
-      "referenced": true
-    },
-    {
-      "module": "build_atom_menu",
-      "referenced": true
-    },
-    {
       "module": "build_isolation",
-      "referenced": true
-    },
-    {
-      "module": "bundle",
       "referenced": true
     },
     {
@@ -161,23 +165,7 @@
       "referenced": true
     },
     {
-      "module": "calibration_ledger",
-      "referenced": true
-    },
-    {
       "module": "calibration_state",
-      "referenced": true
-    },
-    {
-      "module": "calibration_store",
-      "referenced": false
-    },
-    {
-      "module": "candidate_health",
-      "referenced": true
-    },
-    {
-      "module": "canonical",
       "referenced": true
     },
     {
@@ -195,18 +183,6 @@
     {
       "module": "ccv3_adapter",
       "referenced": true
-    },
-    {
-      "module": "chain_horizontal",
-      "referenced": false
-    },
-    {
-      "module": "chain_knowledge",
-      "referenced": false
-    },
-    {
-      "module": "chain_vertical",
-      "referenced": false
     },
     {
       "module": "changelog_gen",
@@ -229,10 +205,6 @@
       "referenced": true
     },
     {
-      "module": "claims",
-      "referenced": true
-    },
-    {
       "module": "cli_bridge",
       "referenced": true
     },
@@ -242,30 +214,6 @@
     },
     {
       "module": "closure_scan",
-      "referenced": true
-    },
-    {
-      "module": "cockpit_ab",
-      "referenced": true
-    },
-    {
-      "module": "cockpit_ab_bundle",
-      "referenced": true
-    },
-    {
-      "module": "cockpit_ab_store",
-      "referenced": true
-    },
-    {
-      "module": "cockpit_handoff",
-      "referenced": false
-    },
-    {
-      "module": "cockpit_service",
-      "referenced": true
-    },
-    {
-      "module": "code",
       "referenced": true
     },
     {
@@ -281,28 +229,12 @@
       "referenced": true
     },
     {
-      "module": "cognitive_cockpit",
-      "referenced": true
-    },
-    {
-      "module": "coherence",
-      "referenced": true
-    },
-    {
-      "module": "collab",
-      "referenced": true
-    },
-    {
       "module": "commit_title_guard",
       "referenced": true
     },
     {
       "module": "community_inventory",
       "referenced": true
-    },
-    {
-      "module": "comparison_fixture",
-      "referenced": false
     },
     {
       "module": "composer",
@@ -329,31 +261,19 @@
       "referenced": true
     },
     {
-      "module": "constrained_choice",
-      "referenced": true
-    },
-    {
-      "module": "constrained_loop",
-      "referenced": true
-    },
-    {
-      "module": "constraints",
-      "referenced": true
-    },
-    {
       "module": "content_face",
       "referenced": true
     },
     {
-      "module": "context_lineage",
-      "referenced": true
-    },
-    {
-      "module": "context_pack",
+      "module": "context_packer",
       "referenced": true
     },
     {
       "module": "contract_history",
+      "referenced": true
+    },
+    {
+      "module": "contract_lifecycle",
       "referenced": true
     },
     {
@@ -365,24 +285,20 @@
       "referenced": false
     },
     {
-      "module": "contracts",
-      "referenced": true
-    },
-    {
-      "module": "control",
-      "referenced": true
-    },
-    {
       "module": "coupling_metrics",
       "referenced": true
     },
     {
-      "module": "criteria",
+      "module": "cq6_scorecard",
       "referenced": true
     },
     {
-      "module": "criteria_lexicon",
-      "referenced": false
+      "module": "cq_scan",
+      "referenced": true
+    },
+    {
+      "module": "crosscheck",
+      "referenced": true
     },
     {
       "module": "daemon",
@@ -409,15 +325,15 @@
       "referenced": true
     },
     {
+      "module": "delivery",
+      "referenced": true
+    },
+    {
       "module": "dep_closure",
       "referenced": true
     },
     {
       "module": "dirty_tree",
-      "referenced": true
-    },
-    {
-      "module": "discourse",
       "referenced": true
     },
     {
@@ -437,6 +353,10 @@
       "referenced": true
     },
     {
+      "module": "docs_claims",
+      "referenced": true
+    },
+    {
       "module": "domain_metrics",
       "referenced": true
     },
@@ -449,19 +369,11 @@
       "referenced": true
     },
     {
-      "module": "domain_sources",
-      "referenced": false
-    },
-    {
       "module": "drill_fidelity",
       "referenced": true
     },
     {
       "module": "driver",
-      "referenced": true
-    },
-    {
-      "module": "dsse",
       "referenced": true
     },
     {
@@ -485,14 +397,6 @@
       "referenced": true
     },
     {
-      "module": "entity",
-      "referenced": true
-    },
-    {
-      "module": "epistemic_agenda",
-      "referenced": true
-    },
-    {
       "module": "error_codes",
       "referenced": true
     },
@@ -505,19 +409,15 @@
       "referenced": true
     },
     {
+      "module": "eval_validity",
+      "referenced": true
+    },
+    {
       "module": "evidence",
       "referenced": true
     },
     {
-      "module": "evidence_roles",
-      "referenced": false
-    },
-    {
       "module": "execution_drill",
-      "referenced": true
-    },
-    {
-      "module": "experiment_health",
       "referenced": true
     },
     {
@@ -537,10 +437,6 @@
       "referenced": true
     },
     {
-      "module": "feature_gate",
-      "referenced": true
-    },
-    {
       "module": "feature_lifecycle",
       "referenced": true
     },
@@ -553,23 +449,7 @@
       "referenced": true
     },
     {
-      "module": "file_lock",
-      "referenced": false
-    },
-    {
-      "module": "file_model_adapter",
-      "referenced": false
-    },
-    {
-      "module": "fs",
-      "referenced": true
-    },
-    {
       "module": "gap_review",
-      "referenced": true
-    },
-    {
-      "module": "gate",
       "referenced": true
     },
     {
@@ -585,23 +465,11 @@
       "referenced": true
     },
     {
-      "module": "gate_dod",
-      "referenced": true
-    },
-    {
       "module": "gate_engine",
       "referenced": true
     },
     {
       "module": "gate_faces",
-      "referenced": true
-    },
-    {
-      "module": "gate_g2",
-      "referenced": true
-    },
-    {
-      "module": "gate_g4",
       "referenced": true
     },
     {
@@ -618,7 +486,7 @@
     },
     {
       "module": "gate_native",
-      "referenced": false
+      "referenced": true
     },
     {
       "module": "gate_observe",
@@ -638,6 +506,14 @@
     },
     {
       "module": "generator",
+      "referenced": true
+    },
+    {
+      "module": "governance_adapters",
+      "referenced": true
+    },
+    {
+      "module": "governance_report",
       "referenced": true
     },
     {
@@ -661,10 +537,6 @@
       "referenced": true
     },
     {
-      "module": "hash",
-      "referenced": true
-    },
-    {
       "module": "host_projection",
       "referenced": true
     },
@@ -673,7 +545,7 @@
       "referenced": true
     },
     {
-      "module": "human_review",
+      "module": "i18n_checks",
       "referenced": true
     },
     {
@@ -685,15 +557,11 @@
       "referenced": true
     },
     {
-      "module": "import_adapters",
-      "referenced": true
-    },
-    {
       "module": "import_graph",
       "referenced": true
     },
     {
-      "module": "incremental",
+      "module": "independence",
       "referenced": true
     },
     {
@@ -765,10 +633,6 @@
       "referenced": true
     },
     {
-      "module": "json_asset",
-      "referenced": true
-    },
-    {
       "module": "json_doc",
       "referenced": true
     },
@@ -785,10 +649,6 @@
       "referenced": true
     },
     {
-      "module": "key_material",
-      "referenced": true
-    },
-    {
       "module": "key_naming",
       "referenced": true
     },
@@ -797,7 +657,7 @@
       "referenced": true
     },
     {
-      "module": "keys",
+      "module": "keywords",
       "referenced": true
     },
     {
@@ -829,7 +689,15 @@
       "referenced": true
     },
     {
+      "module": "layer_reports",
+      "referenced": true
+    },
+    {
       "module": "lazy_yaml",
+      "referenced": true
+    },
+    {
+      "module": "legal",
       "referenced": true
     },
     {
@@ -843,18 +711,6 @@
     {
       "module": "license_gate",
       "referenced": true
-    },
-    {
-      "module": "lineage",
-      "referenced": true
-    },
-    {
-      "module": "live_protocol",
-      "referenced": true
-    },
-    {
-      "module": "live_selector",
-      "referenced": false
     },
     {
       "module": "load_state",
@@ -897,15 +753,15 @@
       "referenced": true
     },
     {
-      "module": "mcp_context",
-      "referenced": false
-    },
-    {
       "module": "mcp_ingress",
       "referenced": true
     },
     {
       "module": "mcp_manifest",
+      "referenced": true
+    },
+    {
+      "module": "mcp_ops",
       "referenced": true
     },
     {
@@ -921,31 +777,11 @@
       "referenced": true
     },
     {
-      "module": "meta_atom_runtime",
-      "referenced": true
-    },
-    {
-      "module": "meta_runtime_manifest",
-      "referenced": true
-    },
-    {
-      "module": "metacognitive_control",
-      "referenced": false
-    },
-    {
-      "module": "method_memory",
-      "referenced": true
-    },
-    {
       "module": "method_pack",
       "referenced": true
     },
     {
       "module": "missing_sentinel",
-      "referenced": true
-    },
-    {
-      "module": "model_card",
       "referenced": true
     },
     {
@@ -965,19 +801,7 @@
       "referenced": true
     },
     {
-      "module": "moves",
-      "referenced": true
-    },
-    {
       "module": "mvu_adapter",
-      "referenced": true
-    },
-    {
-      "module": "nf_ab_cli",
-      "referenced": true
-    },
-    {
-      "module": "nf_cockpit_cli",
       "referenced": true
     },
     {
@@ -987,10 +811,6 @@
     {
       "module": "nf_language",
       "referenced": true
-    },
-    {
-      "module": "nf_metacognition",
-      "referenced": false
     },
     {
       "module": "nfal",
@@ -1013,7 +833,7 @@
       "referenced": true
     },
     {
-      "module": "operators",
+      "module": "ops",
       "referenced": true
     },
     {
@@ -1030,6 +850,10 @@
     },
     {
       "module": "output_forms",
+      "referenced": true
+    },
+    {
+      "module": "output_validation",
       "referenced": true
     },
     {
@@ -1081,10 +905,6 @@
       "referenced": true
     },
     {
-      "module": "pbe",
-      "referenced": true
-    },
-    {
       "module": "perf_budget",
       "referenced": true
     },
@@ -1105,10 +925,6 @@
       "referenced": true
     },
     {
-      "module": "plan_compiler",
-      "referenced": false
-    },
-    {
       "module": "plan_token",
       "referenced": true
     },
@@ -1122,6 +938,10 @@
     },
     {
       "module": "plugin_manifest",
+      "referenced": true
+    },
+    {
+      "module": "policy_engine",
       "referenced": true
     },
     {
@@ -1141,11 +961,15 @@
       "referenced": true
     },
     {
-      "module": "proc",
+      "module": "privacy_scan",
       "referenced": true
     },
     {
-      "module": "process",
+      "module": "product",
+      "referenced": true
+    },
+    {
+      "module": "production_metrics",
       "referenced": true
     },
     {
@@ -1165,15 +989,7 @@
       "referenced": true
     },
     {
-      "module": "provenance",
-      "referenced": true
-    },
-    {
       "module": "provenance_external",
-      "referenced": true
-    },
-    {
-      "module": "public_anchor",
       "referenced": true
     },
     {
@@ -1205,10 +1021,6 @@
       "referenced": true
     },
     {
-      "module": "records",
-      "referenced": true
-    },
-    {
       "module": "redos_scan",
       "referenced": true
     },
@@ -1233,10 +1045,6 @@
       "referenced": true
     },
     {
-      "module": "repo_context",
-      "referenced": false
-    },
-    {
       "module": "repo_face",
       "referenced": true
     },
@@ -1255,6 +1063,10 @@
     {
       "module": "report_meta",
       "referenced": true
+    },
+    {
+      "module": "report_module",
+      "referenced": false
     },
     {
       "module": "requirement_coverage",
@@ -1305,14 +1117,6 @@
       "referenced": true
     },
     {
-      "module": "runtime",
-      "referenced": true
-    },
-    {
-      "module": "runtime_executor",
-      "referenced": true
-    },
-    {
       "module": "rust_engine",
       "referenced": true
     },
@@ -1322,10 +1126,6 @@
     },
     {
       "module": "sbom",
-      "referenced": true
-    },
-    {
-      "module": "schema_compat",
       "referenced": true
     },
     {
@@ -1341,7 +1141,7 @@
       "referenced": true
     },
     {
-      "module": "secret_guard",
+      "module": "self_scan",
       "referenced": true
     },
     {
@@ -1353,27 +1153,11 @@
       "referenced": true
     },
     {
-      "module": "session",
-      "referenced": true
-    },
-    {
-      "module": "session_journal",
-      "referenced": true
-    },
-    {
       "module": "session_watch",
       "referenced": true
     },
     {
-      "module": "sets",
-      "referenced": true
-    },
-    {
       "module": "shell_ledger",
-      "referenced": true
-    },
-    {
-      "module": "signature",
       "referenced": true
     },
     {
@@ -1393,16 +1177,8 @@
       "referenced": true
     },
     {
-      "module": "smt_constraints",
+      "module": "spec_compiler",
       "referenced": true
-    },
-    {
-      "module": "solver_policy",
-      "referenced": true
-    },
-    {
-      "module": "source_excerpts",
-      "referenced": false
     },
     {
       "module": "st_quality",
@@ -1410,6 +1186,10 @@
     },
     {
       "module": "st_validator",
+      "referenced": true
+    },
+    {
+      "module": "stability",
       "referenced": true
     },
     {
@@ -1429,28 +1209,12 @@
       "referenced": true
     },
     {
-      "module": "strings",
-      "referenced": true
-    },
-    {
-      "module": "struct",
-      "referenced": true
-    },
-    {
       "module": "style_dna",
       "referenced": true
     },
     {
       "module": "subcheck_cache",
       "referenced": true
-    },
-    {
-      "module": "task_handoff",
-      "referenced": false
-    },
-    {
-      "module": "task_profile",
-      "referenced": false
     },
     {
       "module": "telemetry_semconv",
@@ -1461,19 +1225,7 @@
       "referenced": true
     },
     {
-      "module": "text",
-      "referenced": true
-    },
-    {
       "module": "text_hygiene",
-      "referenced": true
-    },
-    {
-      "module": "thought_contract",
-      "referenced": false
-    },
-    {
-      "module": "tier_gate",
       "referenced": true
     },
     {
@@ -1501,10 +1253,6 @@
       "referenced": true
     },
     {
-      "module": "trust_store",
-      "referenced": true
-    },
-    {
       "module": "unknown_policy",
       "referenced": true
     },
@@ -1529,10 +1277,6 @@
       "referenced": true
     },
     {
-      "module": "verify",
-      "referenced": true
-    },
-    {
       "module": "verify_checks",
       "referenced": true
     },
@@ -1546,6 +1290,10 @@
     },
     {
       "module": "web_pages",
+      "referenced": true
+    },
+    {
+      "module": "wiki_compiler",
       "referenced": true
     },
     {
@@ -1573,9 +1321,9 @@
       "referenced": true
     }
   ],
-  "modules": 374,
+  "modules": 330,
   "note": "粗粒度名字匹配（代理指标），不做导入图分析",
-  "referenced": 344,
+  "referenced": 321,
   "schema": "nf-core-judge-map/1",
-  "unreferenced": 30
+  "unreferenced": 9
 }

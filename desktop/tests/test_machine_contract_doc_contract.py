@@ -54,8 +54,8 @@ def mc_issues(text: str) -> list:
         issues.append("未写取证范围 13 件")
     if "**0 件**" not in text:
         issues.append("未写 L0 0 件")
-    if "248" not in text:
-        issues.append("未写全库 248")
+    if "223" not in text:
+        issues.append("未写全库 223")
     for f in ("id", "name", "category", "layer", "inputs", "events",
               "outputs", "interfaces", "conformance"):
         if f not in text:

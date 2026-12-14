@@ -125,7 +125,7 @@ pub(crate) const METHOD_SINKS: [(&str, &str); 1] = [(
 /// 真源 `SINK_ALLOW`（键 = `<文件基名>:<调用名>`；放行须可审计）。值不参与判据，只作留档。
 /// 顺序与真源 `purity_scan.SINK_ALLOW` 逐条同序（2026-10-19：补 `scratch.py` 的两条豁免，
 /// 该模块是 2026-10-19 新增的临时区单一裁决点，Python 侧已登记「探针自清 / 整目录回收」）。
-pub(crate) const SINK_ALLOW: [(&str, &str); 16] = [
+pub(crate) const SINK_ALLOW: [(&str, &str); 17] = [
     ("rust_engine.py:unlink", ""),
     // 快照互斥锁自清：只删 .worktrees/gate-snap/.snapshot.lock（本模块自己写的锁），
     // 落点由 snapshot_base 单源决定、删前核对 pid/年龄；与真源 `purity_scan.SINK_ALLOW` 同步。
@@ -148,6 +148,8 @@ pub(crate) const SINK_ALLOW: [(&str, &str); 16] = [
     ("pack_combo.py:unlink", ""),
     ("storage.py:unlink", ""),
     ("watch.py:unlink", ""),
+    // 真源 2026-12 新增：删除矩阵的夹具构造（tempfile 副本，不删仓库内文件）
+    ("crosscheck.py:unlink", ""),
 ];
 
 pub(crate) fn end_shell_re() -> &'static regex::Regex {

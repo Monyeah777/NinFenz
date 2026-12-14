@@ -115,7 +115,7 @@ def project_digest(project: dict) -> str:
 def inputs_doc() -> dict:
     return {
         "SLT-01": "灯灭之前，别回头。",
-        "SLT-02": "面向喜欢西幻生存流的读者。",
+        "SLT-02": "面向喜欢叙事样本流的读者。",
         "SLT-03": "雨夜的边境小镇，主角必须在一个时辰内找到落脚点，否则只能露宿街头。",
     }
 

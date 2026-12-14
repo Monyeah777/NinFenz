@@ -1,5 +1,5 @@
 {
-  "bundle_digest": "267b91d5c8a594eca9a2f2cfc1dc4fba93e43a6aede85345ac4bbd7a557b35c5",
+  "bundle_digest": "53aa70e42eae4e013d17b3af5221a75d2dce34595f23fc9a6325ee9792319086",
   "intent": "spec/intents/sample-document.json",
   "issues": [],
   "note": "由样例 intent 现算（committed==实时重算）",

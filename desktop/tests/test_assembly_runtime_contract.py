@@ -19,9 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
-from core import agent_adapter as aa  # noqa: E402
 from core import assembly_runtime as ar  # noqa: E402
-from core import context_packer as cp  # noqa: E402
 from core import json_schema  # noqa: E402
 from core import spec_compiler as sc  # noqa: E402
 

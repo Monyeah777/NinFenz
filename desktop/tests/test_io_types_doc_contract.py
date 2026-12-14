@@ -59,18 +59,18 @@ def io_issues(text: str) -> list:
         if k not in text:
             issues.append(f"正文缺词表值：{k}")
     c = cov()
-    if int(c["modules_with_contract"]) != 248:
+    if int(c["modules_with_contract"]) != 223:
         issues.append(f"机读模块数已变（{c['modules_with_contract']}）")
     if int(c["l0_modules"]) != 0:
         issues.append(f"L0 未承载非 0（{c['l0_modules']}）")
     total = int(c["typed_fields"]) + int(c["untyped_fields"])
-    if total != 1141:
+    if total != 995:
         issues.append(f"字段总数已变（{total}）")
-    if int(c["typed_fields"]) != 308:
+    if int(c["typed_fields"]) != 247:
         issues.append(f"已标注字段已变（{c['typed_fields']}）")
-    if format(float(c["coverage"]), ".1f") != "27.0":
+    if format(float(c["coverage"]), ".1f") != "24.8":
         issues.append(f"覆盖率已变（{c['coverage']}）")
-    for marker in ("**248**", "**308**", "1141", "27.0%", "**0**"):
+    for marker in ("**223**", "**247**", "995", "24.8%", "**0**"):
         if marker not in text:
             issues.append(f"现状对照缺要素：{marker}")
     for rule in ("越词表", "无一匹配", "WARN", "不判死"):
@@ -106,17 +106,17 @@ class IoTypesDocTest(unittest.TestCase):
 
     def test_coverage_live(self):
         c = cov()
-        self.assertEqual(248, int(c["modules_with_contract"]))
+        self.assertEqual(223, int(c["modules_with_contract"]))
         self.assertEqual(0, int(c["l0_modules"]))
-        self.assertEqual(1141, int(c["typed_fields"]) + int(c["untyped_fields"]))
+        self.assertEqual(995, int(c["typed_fields"]) + int(c["untyped_fields"]))
         self.assertEqual(9, len(io_types.KINDS))
 
     def test_contract_catches_mutations(self):
         """变异自证：词表回退 / 覆盖率回退 / 缺判定原则 / 缺命令 / 缺幂等口径。"""
         no_kind = self.text.replace("untyped", "any")
         self.assertTrue(any("untyped" in i for i in io_issues(no_kind)))
-        old_c = self.text.replace("27.0%", "30.0%")
-        self.assertTrue(any("27.0" in i for i in io_issues(old_c)))
+        old_c = self.text.replace("24.8%", "30.0%")
+        self.assertTrue(any("24.8" in i for i in io_issues(old_c)))
         no_rule = self.text.replace("无一匹配", "不确定")
         self.assertTrue(any("判定原则" in i for i in io_issues(no_rule)))
         no_cmd = self.text.replace("python scripts/nf.py module types", "看覆盖率")

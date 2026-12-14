@@ -277,3 +277,21 @@ fn workbench_v2_uses_requested_module() {
     assert_eq!(out["plan"]["modules"][0]["id"], "mod-custom");
     assert_eq!(out["plan"]["modules"][0]["version"], "2.0.0");
 }
+
+#[test]
+fn workbench_assembly_accepts_explicit_slot_inputs() {
+    let draft = run_ok(
+        "draft-create",
+        &json!({"title": "T", "text": "# A\n\n正文\n"}),
+    );
+    let first = run_ok("workbench-assemble-v2", &json!({"draft": draft.clone()}));
+    let slot = first["spec"]["slots"][0]["id"].as_str().unwrap().to_string();
+    let mut inputs = serde_json::Map::new();
+    inputs.insert(slot.clone(), json!("ASSET BODY"));
+    let second = run_ok(
+        "workbench-assemble-v2",
+        &json!({"draft": draft, "inputs": inputs}),
+    );
+    let markdown = second["markdown"].as_str().unwrap();
+    assert!(markdown.contains("ASSET BODY"), "markdown={markdown}");
+}

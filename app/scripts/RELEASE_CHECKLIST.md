@@ -30,7 +30,8 @@ python tui/nf.py --selftest                         # TUI（复用面）
 
 | # | 项 | 命令/证据 | 状态 |
 |---|---|---|---|
-| W1 | CMP Desktop 构建 | `bash app/scripts/build_desktop.sh package` | OPEN-TOOLCHAIN |
+| W0 | 原生 WinUI 构建 + 框架依赖绿色目录（0.4.0-preview 发布面） | `MSBuild app/windows/src/NFStudio.App/NFStudio.App.csproj -restore -p:Configuration=Release -p:Platform=x64`；`powershell -File app/windows/publish.ps1`；`powershell -File scripts/verify_workbench_full.ps1` | DONE（本机；未签名、未目标机验证） |
+| W1 | CMP Desktop 构建（reference，非发布面） | `bash app/scripts/build_desktop.sh package` | OPEN-TOOLCHAIN |
 | W2 | MSIX（Store 优先） | `MakeAppx` + `signtool` | OPEN-EXTERNAL |
 | W3 | MSI/EXE 侧载需 Authenticode | `pwsh -File app/scripts/sign_windows.ps1 -Package <dir> -Cert <pfx>` | OPEN-EXTERNAL（无证书 → exit 4） |
 | W4 | 自动更新签名 | `app/docs/ARCHITECTURE.md` 更新通道节 | OPEN |

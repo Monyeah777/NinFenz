@@ -165,7 +165,7 @@ pub(crate) fn mention_tokens(output: &str) -> Vec<String> {
 /// 真源 `execution_drill._id_tokens`：**可作编号断言的**模块号（排除路径/文件名前缀）。
 ///
 /// 真实语料实测（2026-10-20）：唯一真实战例 P03 第 109 行
-/// `- 出处：community/西幻生存领域包/modules/M10_死亡重生.md` —— `M10` 是**文件名**的前缀，
+/// `- 出处：community/legacy-sample-a/modules/M10_死亡重生.md` —— `M10` 是**文件名**的前缀，
 /// 旧线照抓并判 `fabricated_id`。Rust `regex` 无 lookaround，故按匹配尾后字符就地过滤：
 /// 紧跟 ASCII 标识符字符（`M10_死亡重生`）或 `.<ASCII 扩展名>`（`M10.md`）者不算裸编号断言；
 /// 中文紧邻（`M10的`）与列表分隔（`M02/M03`）照常算。

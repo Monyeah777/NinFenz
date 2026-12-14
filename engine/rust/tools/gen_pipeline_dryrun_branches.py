@@ -40,15 +40,15 @@ KITCHEN = {
     '04_模块库/通用类/M11_b.md': (
         "```yaml\nmachine_contract:\n  id: M11\n  outputs: [tokd]\n"
         "  io_types:\n    outputs:\n      tokc: string\n      tokd: number\n```\n"),
-    # mc.id 用长名（情感类:M22）；管线里用短名（情感:M22）⇒ 走 fid_key 归一
-    '04_模块库/情感类/M22_c.md': (
-        "```yaml\nmachine_contract:\n  id: 情感类:M22\n  outputs: [toke]\n```\n"),
+    # mc.id 用长名（关联类:M22）；管线里用短名（样本类（已退役））⇒ 走 fid_key 归一
+    '04_模块库/关联类/M22_c.md': (
+        "```yaml\nmachine_contract:\n  id: 关联类:M22\n  outputs: [toke]\n```\n"),
     '03_管线库/P01_测试.md': (
         "```yaml\nPipeline:\n  id: P01\n  name: 测试\n  structure:\n    type: linear\n"
         "  layers:\n"
         "    - id: L1\n      default_modules: [M00]\n"
         "    - id: L2\n      default_modules: [M10, M11, GhostMod]\n"
-        "    - id: L3\n      default_modules: [情感:M22]\n```\n"),
+        "    - id: L3\n      default_modules: [样本类（已退役）]\n```\n"),
 }
 
 # 解析失败：没有 yaml 围栏 ⇒ graph 抛 ValueError ⇒ sweep 整体 Err

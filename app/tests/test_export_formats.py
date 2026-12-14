@@ -4,7 +4,7 @@
 - 核心 export op 产出文件与 nf-export-manifest/1（schema 校验）；
 - docx 必须是可打开的 OOXML（zip 结构 + document.xml 关键内容）；
 - skill 包必须含 SKILL.md/mcp.json/README.md（MCP 脚手架）；
-- pdf 不得假装成功：exit 4 + NF-EXP-004（平台打印口径）。
+- pdf 必须产出真实文本 PDF（%PDF-1.4 + STSong-Light/UniGB-UCS2-H），不得假装成功。
 """
 from __future__ import annotations
 
@@ -77,13 +77,20 @@ def test_export_skill_pack_scaffold(core: Path, tmp_path: Path, schemas: dict) -
     assert mcp["provenance"]["markdown_digest"] == manifest["source"]["markdown_digest"]
 
 
-def test_export_pdf_is_explicit_open(core: Path, tmp_path: Path) -> None:
+def test_export_pdf_is_real_text_pdf(core: Path, tmp_path: Path, schemas: dict) -> None:
     out = tmp_path / "pdf"
     out.mkdir()
-    code, env = _export(core, {"markdown": MARKDOWN, "format": "pdf", "out_dir": str(out)})
-    assert code == 4, env
-    assert env["error"]["code"] == "NF-EXP-004"
-    assert "平台打印" in env["error"]["message"]
+    code, env = _export(core, {"markdown": MARKDOWN, "format": "pdf", "out_dir": str(out), "title": "演示"})
+    assert code == 0, env
+    manifest = env["result"]
+    assert manifest["format"] == "pdf"
+    _validate_manifest(schemas, manifest)
+    data = (out / "result.pdf").read_bytes()
+    assert data.startswith(b"%PDF-1.4") and data.endswith(b"%%EOF\n")
+    assert manifest["files"][0]["sha256"] == __import__("hashlib").sha256(data).hexdigest()
+    text = data.decode("latin-1")
+    assert "/STSong-Light" in text and "/UniGB-UCS2-H" in text
+    assert "/Type /Page" in text
 
 
 def test_cli_accepts_docx_and_skill_formats() -> None:

@@ -1,11 +1,11 @@
 # 决策层（decide）
 > ⛔ 操作指令：阅读即执行——本文含可直接执行的命令与判定，勿当资料阅读。
-> 最后更新：2026-11-13
-> **复核（2026-11-13）**：三原语 / 门禁只许 stub / fail-closed / 应答契约 / 四条不可协商**逐项复核不变**；
-> 修三处**计数陈旧**：① 未定型字段 **104 → 101**（`protocol/type_backlog.json` 的 `count`）；
-> ② 管线 advisory **102 → 1142**（`protocol/pipeline_advisory.json` 的 `total`）；
-> ③ 构建回路工单候选 **206 → 1244**（`nf workloop --list` 实报）。另补一处**适配器清单不全**：实有三件
-> `stub` / `systemone-http` / **`openai-json`**（remote-http，非门禁、未标定），原文只列前两件。见「§现状对照」。
+> 最后更新：2026-12-14
+> **复核（2026-12-14）**：三原语 / 门禁只许 stub / fail-closed / 应答契约 / 四条不可协商**逐项复核不变**；
+> 按「去小说化」后的在盘实况重算三处计数：① 未定型字段 **65**（`protocol/type_backlog.json` 的 `count`）；
+> ② 管线 advisory **1100**（`protocol/pipeline_advisory.json` 的 `total`）；
+> ③ 构建回路工单候选 **1166**（`nf workloop --list` 实报 = 65 + 1100 + 派生机能缺口 1）。适配器仍为三件
+> `stub` / `systemone-http` / **`openai-json`**（remote-http，非门禁、未标定）。见「§现状对照」。
 
 ## 是什么
 
@@ -121,11 +121,11 @@ python scripts/nf.py workloop --close WO-xxxx --outcome landed --gate "PASS=<当
 ① 决策层不生成内容；② 工单只落内部档案（计划类产品内部消化，公开仓只收结果 + audit）；
 ③ 落笔方必须是 worker；④ 验收只认 `verify.sh` / `nf conformance`。
 
-实测（本仓 2026-11-13 复核）：待办 **1244 项**（未定型字段 **101** + advisory **1142**；
+实测（本仓 2026-12-14 复核）：待办 **1166 项**（未定型字段 **65** + advisory **1100** + 派生机能缺口 **1**；
 2026-09-22 首测时为 206 项 = 104 + 102）。stub 工单确定性可复现——当时样例
 `WO-c9618c9f6e8a`（选择 `TB-001:beat_tick.buffered`）是**那一次**的产物；当前首项见 `nf workloop --list --top 3`。
 
-## 现状对照（2026-11-13 · 以实跑为准）
+## 现状对照（2026-12-14 · 以实跑为准）
 
 | 面 | 本文声明 | 复核结果（读到本行时请重跑） |
 |---|---|---|
@@ -133,9 +133,9 @@ python scripts/nf.py workloop --close WO-xxxx --outcome landed --gate "PASS=<当
 | 适配器 | 原只列 stub/systemone | **三件**：stub（门禁，calibrated=false）/ systemone-http（非门禁，calibrated=true）/ openai-json（非门禁，calibrated=false） |
 | 候选模型 | 三件（1 已拉取 2 未拉取） | **不变**（laya-multilingual `pulled=true`，其余 false） |
 | 门禁面 | check33 第 15 面 | **不变**（check33 存在；门禁只许 stub） |
-| 未定型字段 | 104 | **101**（`type_backlog.count`） |
-| 管线 advisory | 102 | **1142**（`pipeline_advisory.total`） |
-| 工单候选 | 206 | **1244**（`nf workloop --list` 实报） |
+| 未定型字段 | 104 | **65**（`type_backlog.count`） |
+| 管线 advisory | 102 | **1100**（`pipeline_advisory.total`） |
+| 工单候选 | 206 | **1166**（`nf workloop --list` 实报） |
 | 常驻判据 | 未计 | `test_decision_layer` **20 例** |
 
 > 本表只作「当时 → 现行」导航，不替代实跑。

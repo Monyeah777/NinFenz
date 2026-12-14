@@ -4,7 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer>
         <StackPanel Spacing="12" Padding="24">
-            <TextBlock Text="IADE" Style="{StaticResource TitleTextBlockStyle}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="IADE" Style="{StaticResource TitleTextBlockStyle}" />
+                <Button Content="在统一工作台打开" Click="OnOpenWorkbench" />
+            </StackPanel>
             <TextBlock Text="本地资料工作台：导入 → 块 → 标注 → 搜索；数据面在共享 Rust core。" Foreground="Gray" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="导入文件…" Click="OnImport" AutomationProperties.Name="Import IADE file" />
@@ -36,6 +39,7 @@
                     <TextBlock Text="文档" Style="{StaticResource SubtitleTextBlockStyle}" />
                     <ListView x:Name="DocList" Height="240" SelectionChanged="OnDocSelected" />
                     <Button Content="删除文档" Click="OnDeleteDocument" />
+                    <Button Content="重命名文档…" Click="OnRenameDocument" />
                     <TextBlock Text="语义块" Style="{StaticResource SubtitleTextBlockStyle}" />
                     <ListView x:Name="BlockList" Height="320" SelectionChanged="OnBlockSelected" />
                 </StackPanel>

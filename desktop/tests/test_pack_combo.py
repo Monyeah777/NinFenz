@@ -427,11 +427,11 @@ class CombineTest(unittest.TestCase):
         self.assertEqual(c["event_closure"]["unbridged"], [])
 
     def test_references_are_pulled_transitively(self):
-        """轻混组合包借源包模块 → 闭包须连带拉入其 inputs 与事件发布方。"""
-        c = pc.combine(ROOT, packs=["legacy-combo", "AI保险域包"])
+        """组合包借源包模块 → 闭包须连带拉入其 inputs 与事件发布方。"""
+        c = pc.combine(ROOT, packs=["组合包-检索栈", "AI保险域包"])
         self.assertTrue(c["legal"], c["event_closure"]["unbridged"])
         pulled = {b["module"] for b in c["modules_borrowed"]}
-        self.assertIn("M43", pulled)
+        self.assertIn("大语言模型:M01", pulled)
 
     def test_component_level_mix(self):
         c = pc.combine(ROOT, extra_modules=["大语言模型:M01", "视觉模型:M01", "数据采集与清洗:M01"],

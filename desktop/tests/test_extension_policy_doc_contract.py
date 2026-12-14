@@ -85,7 +85,8 @@ class ExtensionPolicyDocTest(unittest.TestCase):
         src = (ROOT / "desktop" / "src" / "core" / "contract_history.py").read_text(
             encoding="utf-8")
         for tier in TIERS:
-            self.assertIn(f'impact = "{tier}"', src)
+            self.assertIn(f'"{tier}"', src)
+        self.assertIn("def _impact_of", src)
 
     def test_check30_runs(self):
         proc = subprocess.run([sys.executable, "scripts/nf.py", "verify", "--only", "30"],

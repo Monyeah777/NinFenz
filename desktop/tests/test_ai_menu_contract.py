@@ -182,6 +182,7 @@ def fact_issues(text: str) -> list:
     return issues
 
 
+@unittest.skipUnless(SAMPLE.exists(), "内部样本 docs/完整版样本_叙事样本流P03.md 不在公开仓（本地档案）")
 class AiMenuContractTest(unittest.TestCase):
     def setUp(self):
         self.text = load_text()

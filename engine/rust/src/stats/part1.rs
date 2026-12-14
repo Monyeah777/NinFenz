@@ -32,6 +32,7 @@ pub(crate) struct Stats {
     pub verify_version: String,
     pub baseline_checks: i64,
     pub baseline_pass: i64,
+    pub check_label: String,
 }
 
 impl Stats {
@@ -90,6 +91,7 @@ impl Stats {
             ),
             ("baseline_checks".into(), Json::Int(self.baseline_checks)),
             ("baseline_pass".into(), Json::Int(self.baseline_pass)),
+            ("check_label".into(), Json::Str(self.check_label.clone())),
         ])
     }
 }
@@ -279,6 +281,35 @@ pub(crate) fn py_int_const(text: &str, name: &str) -> Option<i64> {
             .collect();
         if !digits.is_empty() {
             return digits.parse().ok();
+        }
+    }
+    None
+}
+
+/// 读 Python 模块级字符串常量（如 `CHECK_LABEL = "check1-…"`）。
+pub(crate) fn py_str_const(text: &str, name: &str) -> Option<String> {
+    for line in text.lines() {
+        let t = line.trim_start();
+        let Some(rest) = t.strip_prefix(name) else {
+            continue;
+        };
+        if rest
+            .chars()
+            .next()
+            .map(|c| c == '_' || c.is_alphanumeric())
+            .unwrap_or(false)
+        {
+            continue;
+        }
+        let rest = rest.trim_start();
+        let Some(rest) = rest.strip_prefix('=') else {
+            continue;
+        };
+        let rest = rest.trim_start();
+        if let Some(stripped) = rest.strip_prefix('"') {
+            if let Some(end) = stripped.find('"') {
+                return Some(stripped[..end].to_string());
+            }
         }
     }
     None

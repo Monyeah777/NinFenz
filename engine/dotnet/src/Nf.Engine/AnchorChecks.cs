@@ -197,11 +197,11 @@ public static class AnchorChecks
         void No(string message) { fail++; log.Add("  [FAIL] " + message); err = true; }
         var pairs = new (string Key, string File)[]
         {
-            ("ATTR_TEMPLATES", "community/校园情感领域包/assets/ATTR_TEMPLATES.md"),
-            ("LOCATIONS", "community/校园情感领域包/assets/LOCATIONS.md"),
-            ("EMOTION_WHEEL", "community/校园情感领域包/assets/EMOTION_WHEEL.md"),
-            ("JOB", "community/西幻生存领域包/assets/01_职业成长与基础属性_JOB.md"),
-            ("WORLD_KNOWLEDGE", "community/西幻生存领域包/assets/20_世界知识_WORLD_KNOWLEDGE.md"),
+            ("ATTR_TEMPLATES", "community/legacy-sample-a/assets/ATTR_TEMPLATES.md"),
+            ("LOCATIONS", "community/legacy-sample-a/assets/LOCATIONS.md"),
+            ("EMOTION_WHEEL", "community/legacy-sample-a/assets/EMOTION_WHEEL.md"),
+            ("JOB", "community/legacy-sample-a/assets/01_职业成长与基础属性_JOB.md"),
+            ("WORLD_KNOWLEDGE", "community/legacy-sample-a/assets/20_世界知识_WORLD_KNOWLEDGE.md"),
         };
         foreach (var (key, file) in pairs)
         {
@@ -210,7 +210,7 @@ public static class AnchorChecks
         }
         foreach (var rel in new[]
                  {
-                     "community/校园情感领域包/README.md", "community/西幻生存领域包/README.md",
+                     "community/legacy-sample-a/README.md", "community/legacy-sample-a/README.md",
                  })
         {
             if (!File.Exists(Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar)))) continue;
@@ -232,42 +232,42 @@ public static class AnchorChecks
         var fail = 0;
         var err = false;
         void No(string message) { fail++; log.Add("  [FAIL] " + message); err = true; }
-        const string f1 = "community/西幻生存领域包/assets/01_职业成长与基础属性_JOB.md";
-        const string f2 = "community/西幻生存领域包/assets/20_世界知识_WORLD_KNOWLEDGE.md";
+        const string f1 = "community/legacy-sample-a/assets/01_职业成长与基础属性_JOB.md";
+        const string f2 = "community/legacy-sample-a/assets/20_世界知识_WORLD_KNOWLEDGE.md";
         var f1Full = Path.Combine(root, f1.Replace('/', Path.DirectorySeparatorChar));
         var f2Full = Path.Combine(root, f2.Replace('/', Path.DirectorySeparatorChar));
-        if (!File.Exists(f1Full)) No($"缺西幻 01: {f1}");
-        if (!File.Exists(f2Full)) No($"缺西幻 20: {f2}");
+        if (!File.Exists(f1Full)) No($"缺旧样本 01: {f1}");
+        if (!File.Exists(f2Full)) No($"缺旧样本 20: {f2}");
         if (File.Exists(f1Full))
         {
-            if (!Has(root, f1, "36820")) No("西幻01 缺 EXT 起始行 36820");
-            if (!Has(root, f1, "37280")) No("西幻01 缺 EXT 终止行 37280");
-            if (!Has(root, f1, "外部完整实体源")) No("西幻01 缺 EXT 溯源注释");
+            if (!Has(root, f1, "36820")) No("旧样本01 缺 EXT 起始行 36820");
+            if (!Has(root, f1, "37280")) No("旧样本01 缺 EXT 终止行 37280");
+            if (!Has(root, f1, "外部完整实体源")) No("旧样本01 缺 EXT 溯源注释");
         }
         if (File.Exists(f2Full))
         {
-            if (!Has(root, f2, "28894")) No("西幻20 缺 EXT 起始行 28894");
-            if (!Has(root, f2, "29064")) No("西幻20 缺 EXT 终止行 29064");
-            if (!Has(root, f2, "外部完整实体源")) No("西幻20 缺 EXT 溯源注释");
-            if (!Has(root, f2, "已填充")) No("西幻20 缺 状态已填充 标记");
+            if (!Has(root, f2, "28894")) No("旧样本20 缺 EXT 起始行 28894");
+            if (!Has(root, f2, "29064")) No("旧样本20 缺 EXT 终止行 29064");
+            if (!Has(root, f2, "外部完整实体源")) No("旧样本20 缺 EXT 溯源注释");
+            if (!Has(root, f2, "已填充")) No("旧样本20 缺 状态已填充 标记");
         }
-        const string m22 = "community/校园情感领域包/modules/M22_三冲动驱动.md";
-        const string crd = "community/校园情感领域包/README.md";
-        if (!File.Exists(Path.Combine(root, m22.Replace('/', Path.DirectorySeparatorChar)))) No($"缺校园 M22: {m22}");
-        if (!File.Exists(Path.Combine(root, crd.Replace('/', Path.DirectorySeparatorChar)))) No($"缺校园包 README: {crd}");
+        const string m22 = "community/legacy-sample-a/modules/M22_三冲动驱动.md";
+        const string crd = "community/legacy-sample-a/README.md";
+        if (!File.Exists(Path.Combine(root, m22.Replace('/', Path.DirectorySeparatorChar)))) No($"缺叙事 M22: {m22}");
+        if (!File.Exists(Path.Combine(root, crd.Replace('/', Path.DirectorySeparatorChar)))) No($"缺样本包 README: {crd}");
         foreach (var word in new[] { "冲动驱动边界", "物理位移", "动作连带", "视线停留", "relationship_change" })
         {
             if (!Has(root, m22, word)) No($"M22 §7 缺冲动隔离措辞: {word}");
         }
         if (!Has(root, m22, "v0.7.12")) No("M22 §7 缺 v0.7.12 版本锚点");
-        if (!Has(root, crd, "v0.7.12")) No("校园 README 缺 v0.7.12 版本锚点");
-        if (!Has(root, crd, "冲动-社会关系隔离")) No("校园 README 缺 冲动-社会关系隔离 表述");
+        if (!Has(root, crd, "v0.7.12")) No("叙事 README 缺 v0.7.12 版本锚点");
+        if (!Has(root, crd, "冲动-社会关系隔离")) No("叙事 README 缺 冲动-社会关系隔离 表述");
         if (!Has(root, "06_Agent执行协议.md", "v0.7.12")) No("06 §9 缺 v0.7.12 红线锚点");
         if (!Has(root, "06_Agent执行协议.md", "关系推进权归 M40/M41")) No("06 §9 缺 关系推进权归 M40/M41 表述");
         if (!err)
         {
-            log.Add("  [PASS] 西幻01/20 EXT 闭合+溯源注释+已填充；冲动-社会关系隔离三落点一致"
-                    + "（M22 §7/校园 README/06 §9 红线7）");
+            log.Add("  [PASS] 旧样本01/20 EXT 闭合+溯源注释+已填充；冲动-社会关系隔离三落点一致"
+                    + "（M22 §7/叙事 README/06 §9 红线7）");
             return new Result(log, 1, 0, 0);
         }
         return new Result(log, 0, fail, 0);

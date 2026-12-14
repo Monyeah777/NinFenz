@@ -34,6 +34,7 @@ pub mod migration;
 pub mod ops;
 pub mod pack_release;
 pub mod packlock;
+pub mod pdf;
 pub mod portable;
 pub mod preset;
 pub mod prompt;

@@ -15,8 +15,7 @@ public sealed partial class BackupPage : Page
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".zip");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         try
@@ -34,8 +33,7 @@ public sealed partial class BackupPage : Page
     {
         try
         {
-            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            var path = new BackupService().Create(Path.Combine(home, "NFStudio"));
+            var path = new BackupService().Create(HomePaths.DataHome());
             StatusText.Text = "已备份：" + path;
         }
         catch (Exception ex)

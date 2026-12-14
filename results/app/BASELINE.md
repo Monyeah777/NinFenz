@@ -5,7 +5,7 @@
 > 状态：v1 · 审计日 2026-11-15 · 实施机检出 `e7855c237`（分支 `work/l4-floors`）
 > 依据：`NF-APP-Final-方案-2026-11-15.md` §15.1（启动：只读基线 → `results/app/BASELINE.md`）/§14（WBS）/§18（验收）；仓库纪律 `AGENTS.md` / `STRATEGY.md`。
 > ⛔ 操作指令：下文每条判定都附复跑命令；改本文件必须重跑命令并更新数字，不得照抄旧值。
-> 性质：结果/状态件（审计记录），不是规划件。方案原文是作者本地输入（`C:\Users\mon_7\Downloads\NF-APP-Final-方案-2026-11-15.md`），**不入公开仓**（STRATEGY §四）。审计对象 = **本机检出**。
+> 性质：结果/状态件（审计记录），不是规划件。方案原文是作者本地输入（`%USERPROFILE%\Downloads\NF-APP-Final-方案-2026-11-15.md`），**不入公开仓**（STRATEGY §四）。审计对象 = **本机检出**。
 > 边界：本件只对 APP 实施面取证；`results/BASELINE.md` 是 NF-Final 方案基线，`results/trust/BASELINE.md` 是 TrustFabric 基线，三者互不替代。
 
 ## 0. 结论（先行）

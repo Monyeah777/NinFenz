@@ -1926,7 +1926,7 @@
       "max_fn_lines": 26
     },
     "scripts/nf.py": {
-      "lines": 9289,
+      "lines": 8329,
       "max_fn_cc": 132,
       "max_fn_lines": 443
     },

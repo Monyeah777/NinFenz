@@ -19,6 +19,48 @@ class IadeSyncImporterTest {
     }
 
     @Test
+    fun documentTombstoneDoesNotResurrect() = runBlocking {
+        val home = File.createTempFile("nf-sync-tomb-", "").apply { delete(); mkdirs() }
+        val id = "b".repeat(64)
+        val body = """{"schema":"nf-iade-sync/1","exported_at":"t","documents":[{"id":"$id","name":"a.md","text":"# T
+
+正文","annotations":[]}]}"""
+        val file = File(home, "sync.json").apply { writeText(body, Charsets.UTF_8) }
+        val service = IadeService(home, FakeBridge())
+        val importer = IadeSyncImporter(service)
+        assertTrue(importer.import(file).ok)
+        assertTrue(service.deleteDocument(service.document(id)!!))
+        val bundle = File(home, "tomb.json")
+        assertTrue(IadeBundleExporter(service).export(bundle).ok)
+        assertTrue(bundle.readText(Charsets.UTF_8).contains("tombstones"))
+        val fresh = File.createTempFile("nf-sync-fresh-", "").apply { delete(); mkdirs() }
+        val freshService = IadeService(fresh, FakeBridge())
+        assertTrue(IadeSyncImporter(freshService).import(bundle).ok)
+        assertEquals(0, freshService.sources().size)
+    }
+
+    @Test
+    fun annotationTombstoneDoesNotResurrect() = runBlocking {
+        val home = File.createTempFile("nf-sync-ann-", "").apply { delete(); mkdirs() }
+        val id = "c".repeat(64)
+        val body = """{"schema":"nf-iade-sync/1","exported_at":"t","documents":[{"id":"$id","name":"a.md","text":"# T
+
+正文","annotations":[{"id":"ann-1","block_id":"b_${id.take(8)}-1","kind":"evidence","text":"check"}]}]}"""
+        val file = File(home, "sync.json").apply { writeText(body, Charsets.UTF_8) }
+        val service = IadeService(home, FakeBridge())
+        assertTrue(IadeSyncImporter(service).import(file).ok)
+        assertEquals(1, service.annotations(id).size)
+        assertTrue(service.deleteAnnotation(service.annotations(id).first().id))
+        val bundle = File(home, "tomb.json")
+        assertTrue(IadeBundleExporter(service).export(bundle).ok)
+        val fresh = File.createTempFile("nf-sync-fresh-", "").apply { delete(); mkdirs() }
+        val freshService = IadeService(fresh, FakeBridge())
+        assertTrue(IadeSyncImporter(freshService).import(bundle).ok)
+        assertEquals(1, freshService.sources().size)
+        assertEquals(0, freshService.annotations(id).size)
+    }
+
+    @Test
     fun importsAndroidBundleAndDeduplicatesAnnotations() = runBlocking {
         val home = File.createTempFile("nf-sync-", "").apply { delete(); mkdirs() }
         val id = "a".repeat(64)

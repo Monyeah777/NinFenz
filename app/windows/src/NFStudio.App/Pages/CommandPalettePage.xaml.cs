@@ -76,6 +76,10 @@ public sealed partial class CommandPalettePage : Page
             "review.validation" => typeof(ValidationPage),
             "share" => typeof(SharePage),
             "system.settings" => typeof(SettingsPage),
+            "assemble.delivery" => typeof(DeliveryPage),
+            "system.security" => typeof(SecurityPage),
+            "system.migration" => typeof(MigrationPage),
+            "sync.portable" => typeof(PortablePage),
             _ => null
         };
         if (page is null) { StatusText.Text = id + " 尚未接页面"; return false; }

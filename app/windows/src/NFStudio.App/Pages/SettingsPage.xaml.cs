@@ -36,8 +36,7 @@ public sealed partial class SettingsPage : Page
 
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var dir = Path.Combine(home, "NFStudio");
+        var dir = NFStudio.App.Core.HomePaths.DataHome();
         Directory.CreateDirectory(dir);
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true });
     }
@@ -46,13 +45,12 @@ public sealed partial class SettingsPage : Page
     {
         var theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "System";
         NFStudio.App.Core.StyleSettings.Theme = theme;
-        if (App.MainWindow?.Content is Microsoft.UI.Xaml.FrameworkElement root)
-            root.RequestedTheme = theme switch
-            {
-                "Light" => Microsoft.UI.Xaml.ElementTheme.Light,
-                "Dark" => Microsoft.UI.Xaml.ElementTheme.Dark,
-                _ => Microsoft.UI.Xaml.ElementTheme.Default
-            };
+        App.ApplyTheme(theme switch
+        {
+            "Light" => Microsoft.UI.Xaml.ElementTheme.Light,
+            "Dark" => Microsoft.UI.Xaml.ElementTheme.Dark,
+            _ => Microsoft.UI.Xaml.ElementTheme.Default
+        });
     }
 
     private void RefreshCore()

@@ -37,10 +37,9 @@ public sealed partial class IadePage : Page
     {
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
-        foreach (var ext in new[] { ".md", ".markdown", ".txt", ".json", ".yaml", ".yml", ".csv", ".html", ".htm", ".docx", ".epub", ".pdf" })
+        foreach (var ext in new[] { ".md", ".markdown", ".txt", ".json", ".yaml", ".yml", ".csv", ".html", ".htm", ".docx", ".epub", ".pdf", ".png", ".jpg", ".jpeg" })
             picker.FileTypeFilter.Add(ext);
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.ImportFile(file.Path);
@@ -55,8 +54,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FolderPicker();
         picker.FileTypeFilter.Add("*");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var folder = await picker.PickSingleFolderAsync();
         if (folder is null) return;
         var response = AppServices.IadeWorkspace!.ImportFolder(folder.Path, RecursiveFolder.IsChecked == true);
@@ -304,8 +302,7 @@ public sealed partial class IadePage : Page
             SuggestedFileName = "iade-backup.zip"
         };
         picker.FileTypeChoices.Add("IADE 备份", new List<string> { ".zip" });
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSaveFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.Backup(file.Path);
@@ -317,8 +314,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".zip");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var dialog = new ContentDialog
@@ -341,8 +337,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".json");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.ImportCcosResult(file.Path);
@@ -359,8 +354,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".json");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.VerifyCatalog(file.Path);
@@ -372,8 +366,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileSavePicker { SuggestedFileName = "catalog.json" };
         picker.FileTypeChoices.Add("IADE 资产目录", new List<string> { ".json" });
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSaveFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.ExportCatalog(file.Path);
@@ -387,8 +380,7 @@ public sealed partial class IadePage : Page
         if (doc is null) { SetStatus("先选择文档"); return; }
         var picker = new Windows.Storage.Pickers.FolderPicker();
         picker.FileTypeFilter.Add("*");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var folder = await picker.PickSingleFolderAsync();
         if (folder is null) return;
         var block = SelectedBlockId;
@@ -405,8 +397,7 @@ public sealed partial class IadePage : Page
         if (doc is null) { SetStatus("先选择文档"); return; }
         var picker = new Windows.Storage.Pickers.FolderPicker();
         picker.FileTypeFilter.Add("*");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var folder = await picker.PickSingleFolderAsync();
         if (folder is null) return;
         var block = SelectedBlockId;
@@ -421,8 +412,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".json");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.VerifyAsset(file.Path);
@@ -434,8 +424,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileSavePicker { SuggestedFileName = "iade-annotations.csv" };
         picker.FileTypeChoices.Add("标注 CSV", new List<string> { ".csv" });
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSaveFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.ExportAnnotations(file.Path, SelectedDocId);
@@ -447,8 +436,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileSavePicker { SuggestedFileName = "iade-sync.json" };
         picker.FileTypeChoices.Add("IADE 同步包", new List<string> { ".json" });
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSaveFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.ExportSync(file.Path);
@@ -460,8 +448,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { SetStatus(AppServices.Error ?? "core 未加载"); return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".json");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         var response = AppServices.IadeWorkspace!.ImportSync(file.Path);
@@ -509,8 +496,7 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { ReceiptStatusText.Text = AppServices.Error; return; }
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         picker.FileTypeFilter.Add(".json");
-        if (App.MainWindow is not null)
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
         try
@@ -531,5 +517,22 @@ public sealed partial class IadePage : Page
         if (!AppServices.Ensure()) { ReceiptStatusText.Text = AppServices.Error; return; }
         var response = AppServices.IadeWorkspace!.CreateReceipt(SubjectBox.Text.Trim(), OperationBox.Text.Trim(), ActorBox.Text.Trim());
         ReceiptStatusText.Text = response.Ok ? "已生成本机回执" : (response.Error?.Code + ": " + response.Error?.Message);
+    }
+
+    private void OnOpenWorkbench(object sender, RoutedEventArgs e) => Frame?.Navigate(typeof(WorkbenchPage));
+
+    private async void OnRenameDocument(object sender, RoutedEventArgs e)
+    {
+        var id = SelectedDocId;
+        if (id is null) { SetStatus("先选文档"); return; }
+        var current = _documents.FirstOrDefault(d => d["id"]?.GetValue<string>() == id)?["name"]?.GetValue<string>() ?? "";
+        var box = new TextBox { Text = current, PlaceholderText = "文档名" };
+        var dialog = new ContentDialog { Title = "重命名文档", Content = box, PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        var name = box.Text.Trim();
+        if (name.Length == 0) { SetStatus("文档名不能为空"); return; }
+        var response = AppServices.IadeWorkspace!.RenameDocument(id, name);
+        SetStatus(response.Ok ? "文档已改名：" + name : (response.Error?.Code + ": " + response.Error?.Message));
+        if (response.Ok) Refresh();
     }
 }

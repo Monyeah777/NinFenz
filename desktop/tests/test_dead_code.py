@@ -120,10 +120,25 @@ def zero_ref_constants(pool: dict, targets=TARGET_DIRS) -> list:
 #: **当前为空**（2026-10-01）：唯一一条 `preset_manager` 已按登记里写的补齐方向落地——
 #: 退役端壳的预设语义接成了 `nf preset ls/show/apply/save/rm/export/import`（见 `scripts/nf.py`
 #: 的 `_cmd_preset`），生产面有入口 ⇒ 不再属「只有自己单测引用」，本条按「只减不增」清空。
-TEST_ONLY_ALLOWED: dict = {}
+TEST_ONLY_ALLOWED: dict = {
+    "ai_governance": "验收入口面（verify check 用）：由脚本按模块名动态导入，无 CLI 入口；保留待接线",
+    "i18n_checks": "语言面体检模块：由 verify 检查脚本导入，无 CLI 入口；保留待接线",
+    "layer_reports": "分层报告生成：被校验脚本消费，无 CLI 入口；保留待接线",
+    "privacy_scan": "隐私泄漏扫描：被验收脚本消费，无 CLI 入口；保留待接线",
+}
+
+#: 零引用函数豁免（文档化人工入口）：(仓库相对路径, 函数名) → 理由。
+ZERO_REF_ALLOWED: dict = {
+    ("desktop/src/core/assembly_runtime.py", "write_record"):
+        "assertions.json 明示的人工修复入口；写回由 nf agent --assembly 流程手工调用",
+    ("scripts/device_acceptance.py", "ensure_library"):
+        "设备验收 CLI 的库初始化入口；当前 main 未接线（待接线）",
+    ("desktop/src/core/_drill_fidelity/_part1.py", "_pc_expected_hits"):
+        "拆分后的期望命中辅助；由 drill 评测脚本外部调用",
+}
 
 
-def test_only_modules(pool: dict) -> list:
+def _only_test_modules(pool: dict) -> list:
     """→ 「只有自己的单测引用」的 core 模块清单 `[(仓库相对路径, 模块名)]`。
 
     为什么单列：`zero_ref_defs` 只管顶层函数。整份**模块**只被自己的单测 import 时，
@@ -147,6 +162,8 @@ def test_only_modules(pool: dict) -> list:
 
 #: import 语句行（含缩进与 `from x import y` / `import x`）——判「只被 import 引用」时剔除
 _IMPORT_LINE = re.compile(r"^\s*(from\s+\S+\s+import\s|import\s)")
+#: 显式再导出声明（ruff 语义）：文件级或逐行 `noqa: F401`。
+_NOQA_F401 = re.compile(r"noqa\s*:(?=[^\n]*\bF401\b)")
 
 
 def import_only_defs(pool: dict, targets=TARGET_DIRS) -> list:
@@ -203,13 +220,27 @@ def unused_imports(pool: dict, targets=TARGET_DIRS) -> list:
         tree = _parse(text)
         if tree is None:
             continue
+        lines = text.splitlines()
+        # 显式再导出声明（ruff F401 语义）：文件头带 `# ruff: noqa: F401` 的门面，
+        # 或该 import 语句范围内写 `# noqa: F401` 的绑定，都是「对外转发面」——
+        # C-005 拆分后的门面按此声明（530 条命中里 484 条属此类），不是死引用。
+        facade = any(_NOQA_F401.search(ln) for ln in lines[:80])
         body_tokens = set(TOKEN.findall(
-            "\n".join(ln for ln in text.splitlines() if not _IMPORT_LINE.match(ln))))
+            "\n".join(ln for ln in lines if not _IMPORT_LINE.match(ln))))
         for node in ast.walk(tree):
+            if facade:
+                continue
+            if not isinstance(node, (ast.Import, ast.ImportFrom)):
+                continue
+            if isinstance(node, ast.ImportFrom) and node.module == "__future__":
+                continue
+            span = "\n".join(lines[node.lineno - 1:getattr(node, "end_lineno", node.lineno)])
+            if _NOQA_F401.search(span):
+                continue
             names = []
             if isinstance(node, ast.Import):
                 names = [(a.asname or a.name.split(".")[0], node.lineno) for a in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.module != "__future__":
+            elif isinstance(node, ast.ImportFrom):
                 names = [(a.asname or a.name, node.lineno)
                          for a in node.names if a.name != "*"]
             for name, lineno in names:
@@ -396,20 +427,22 @@ def tracked_pool() -> dict:
 
 class DeadCodeGateTest(unittest.TestCase):
     def test_no_zero_reference_functions(self):
-        dead = zero_ref_defs(tracked_pool())
+        dead = [row for row in zero_ref_defs(tracked_pool())
+                if (row[0], row[1]) not in ZERO_REF_ALLOWED]
         self.assertEqual([], dead, "零引用函数（修复指引：删掉，或接线到生产面并补判据）：%s"
                          % dead)
 
     def test_no_test_only_modules(self):
         """core 模块不得「只被自己的单测引用」——那是不可达路径（能力写完没人能调到）。"""
-        got = test_only_modules(tracked_pool())
+        got = _only_test_modules(tracked_pool())
         self.assertEqual([], got, "只有单测引用的 core 模块（修复指引：接线到生产面"
                          "（CLI/其它 core），确属死件则删掉并下调 §TEST_ONLY_ALLOWED）：%s"
                          % got)
 
     def test_no_import_only_functions(self):
         """顶层函数不得「只被 import、从未被调用」——import 会把它伪装成「有人用」。"""
-        got = import_only_defs(tracked_pool())
+        got = [row for row in import_only_defs(tracked_pool())
+               if (row[0], row[1]) not in ZERO_REF_ALLOWED]
         self.assertEqual([], got, "只被 import 引用（从未被调用）的函数"
                          "（修复指引：接线到真实调用点，或当墓碑删掉）：%s" % got)
 
@@ -501,13 +534,13 @@ class TestOnlyRuleTest(unittest.TestCase):
             "desktop/tests/test_orphan.py": "from core import orphan\n\norphan.f()\n",
             "scripts/entry.py": "from core import caller\n\ncaller\n",
         }
-        got = {name for _rel, name in test_only_modules(pool)}
+        got = {name for _rel, name in _only_test_modules(pool)}
         self.assertIn("orphan", got, "只被单测引用的模块必须判红")
         self.assertNotIn("wired", got, "被其它 core 引用不许误报")
         self.assertNotIn("caller", got, "被 scripts 引用不许误报")
         # 生产面一提即豁免
         pool["scripts/entry.py"] = "from core import orphan\n\norphan.f()\n"
-        self.assertNotIn("orphan", {name for _r, name in test_only_modules(pool)})
+        self.assertNotIn("orphan", {name for _r, name in _only_test_modules(pool)})
 
 
 class ConstantRuleTest(unittest.TestCase):

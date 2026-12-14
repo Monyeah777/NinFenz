@@ -58,15 +58,15 @@ Pipeline:
     - id: L2
       default_modules: [M10, M11, GhostMod]
     - id: L3
-      default_modules: [情感:M22]
+      default_modules: [样本类（已退役）]
 ```
 "#,
         ),
         (
-            "04_模块库/情感类/M22_c.md",
+            "04_模块库/关联类/M22_c.md",
             r#"```yaml
 machine_contract:
-  id: 情感类:M22
+  id: 关联类:M22
   outputs: [toke]
 ```
 "#,
@@ -129,10 +129,10 @@ machine_contract:
 "#,
         ),
         (
-            "04_模块库/情感类/M22_c.md",
+            "04_模块库/关联类/M22_c.md",
             r#"```yaml
 machine_contract:
-  id: 情感类:M22
+  id: 关联类:M22
   outputs: [toke]
 ```
 "#,
@@ -190,10 +190,10 @@ machine_contract:
     ];
     const PB_NONE: [(&str, &str); 6] = [
         (
-            "04_模块库/情感类/M22_c.md",
+            "04_模块库/关联类/M22_c.md",
             r#"```yaml
 machine_contract:
-  id: 情感类:M22
+  id: 关联类:M22
   outputs: [toke]
 ```
 "#,
