@@ -147,7 +147,8 @@ def _add_parser_base(sub):
                      help="registry.json 路径（缺省 = desktop/src/core/registry.json）")
     spc.add_argument("--intent", default=None,
                      help="compile 用：nf-intent/1 JSON 路径（如 spec/intents/sample-document.json）")
-    spc.add_argument("--json", action="store_true", help="compile 用：机读输出 bundle")
+    spc.add_argument("--json", action="store_true",
+                     help="机读输出（ls 清单 / compile bundle）")
 
     rnd = sub.add_parser("render",
                          help="协议多出口渲染（A3：protocol.yaml → agents/claude/skill rules）",
@@ -2879,6 +2880,24 @@ def _cmd_spec(args) -> int:
 
     reg_path = args.registry or os.path.join(ROOT, "desktop", "src", "core", "registry.json")
     reg = load_registry(reg_path)
+    if getattr(args, "json", False):
+        # 机器面契约：命令面登记了 --json 就必须回 JSON 体（见 test_cli_error_framing
+        # 的无参 --json 扫）。ls 此前忽略该开关，回的是人读文本。
+        print(_json.dumps({
+            "kind": "spec-ls",
+            "registry_schema_version": reg.registry_schema_version,
+            "modules": len(reg.modules),
+            "protocols": [
+                {
+                    "id": p.get("id"),
+                    "schema_version": p.get("schema_version"),
+                    "version": p.get("version") or "1.0.0",
+                    "module_ids": p.get("module_ids") or [],
+                }
+                for p in (reg.protocols or [])
+            ],
+        }, ensure_ascii=False, indent=2, sort_keys=True))
+        return 0
     print("== nf spec ls ==")
     print(f"  registry_schema_version: {reg.registry_schema_version}")
     print(f"  官方核心模块: {len(reg.modules)} 件")
@@ -3988,6 +4007,12 @@ CHECK_GUIDE = {
     "42": "缺什么：provenance 校验不过（回执单根形状坏 / 独立子进程验签失败 / 篡改未被检出）。补什么"
           "：nf receipts --scope protocol --write 重建单根；确认 nf attest --key-file 与"
           " core.attest.verify 的口径一致；篡改必须被判否——否则这份证据是摆设。",
+    "43": "缺什么：Wiki 完整性不过（覆盖 / ID / 关系 / 陈旧 / 三入口，或 wiki/ 生成物与真源不一致）。"
+          "补什么：`nf wiki build --write` 重生成 5 件；`nf wiki check` 逐条看；缺页补真源、"
+          "坏 ID 修引用——Wiki 禁手改，只能由真源重编译。",
+    "44": "缺什么：spec 编译不确定（同 intent 两次编译不逐字节一致 / bundle schema 校验失败 / "
+          "未知 kind 未被拒绝）。补什么：`nf spec compile --intent spec/intents/sample-document.json` "
+          "看逐条；修 core.spec_compiler 的确定性或校验；未知 kind 必须抛 SpecError。",
     "45": "缺什么：trust 证据面漂移（bundle 守恒 / 单 claim / splice / prev 链 / 等级判定与冻结"
           "向量不一致，或向量族缺失/不可读）。补什么：先修实现或向量，再跑"
           " python scripts/trust_vectors.py --write；判定逻辑收口在 core.trust.gate.scan。"
@@ -3997,7 +4022,7 @@ CHECK_GUIDE = {
           "再按失败面修 schema/签名语句/生命周期/等级判定。示例：错摘要签名未被拒 → "
           "修 signature.verify_head；吊销 key 仍通过 → 修 keys 生命周期；T4 被标 ok → "
           "删该声称。",
-    "47": "47缺什么：trust 见证面不成立（T3 组合未达成 / "
+    "47": "缺什么：trust 见证面不成立（T3 组合未达成 / "
           "witness 阈值失效 / T4 被声称（公共锚未建）/ "
           "parity 证据缺失或非独立）。补什么：跑 core.tr"
           "ust.gate_g4.scan 看逐条；T3 需 sign"
@@ -4012,6 +4037,33 @@ CHECK_GUIDE = {
           "python scripts/check_independence.py 看逐条闭包路径；改归属或断开依赖边；动态导入改静态或在 "
           "dynamic_allow 登记理由；改完 --write 重算报告。示例：生产模块 from core import evidence "
           "→ 改为调用方注入数据/共享原语。",
+    "48": "缺什么：Trust DoD 收口不过（交付件缺位 / claim 有未完成或无证据状态 / PARTIAL 超出 ENV "
+          "范围 / 自审计 stop 不一致）。补什么：跑 core.trust.gate_dod.scan 看逐条；补交付件或证据；"
+          "claim 状态按实测改，PARTIAL 只限 ENV 类。",
+    "50": "缺什么：生产指标门禁不过（首次成功 / 返工 / 成本 / 复用口径不可复算，或 no-data 缺 owner；"
+          "或 results 指标件与实时重算不一致）。补什么：跑 core.production_metrics.build 对账；补 owner"
+          " 与出处，缺数据如实标 no-data；改完用官方 --write 重算。",
+    "51": "缺什么：治理报告 / 审计包不一致（committed≠live / 审计项不全 / 等级不诚实 / OPEN 缺 "
+          "owner）。补什么：跑 core.governance_report.build 复算并用官方 write 重生成；OPEN 补 owner；"
+          "T3/T4 缺适配器时只准报不可达。",
+    "52": "缺什么：G4 AI 信任面不过（AI 证据链 / AIBOM / 模型卡评测绑定 / AIGC 标识缺口，或策略默认"
+          "放行 T4）。补什么：逐模块跑 core.ai_evidence / aibom_export / aigc_labeling / policy_engine "
+          "的 check；补证据或改登记；策略必须默认拒绝。",
+    "53": "缺什么：文档 claims 与门禁实测不一致（数字 / 标签漂移，或出现认证 / 抵赖类措辞）。补什么："
+          "跑 core.docs_claims.check 看逐条；按 quality_baseline 实测改文档数字；禁用词加否定语境；"
+          "改完用官方 --write 重生成报告。",
+    "54": "缺什么：CQ6 评分卡不过（八维证据重算不一致 / 权重和≠100 / 棘轮回退 / 整改缺 owner / "
+          "复审签署状态非法）。补什么：跑 core.cq6_scorecard.check 看逐条；补证据与 owner；重算判据后 "
+          "--write 刷新报告；签署只能人工，AI 不得代签。",
+    "55": "缺什么：自扫描聚合不过（S0–S15 不全 / covered 缺证据 / gap·open 缺 owner 或 next / "
+          "summary 与明细不一致）。补什么：跑 core.self_scan.check；补维度证据或登记 owner/next；改完"
+          "按官方命令重生成 results/self_audit/S0-S15.json。",
+    "56": "缺什么：跨实现 / 断网 / 删除矩阵不过（parity 不诚实或非独立 / core-only 断网不可用 / "
+          "删除未被检出）。补什么：跑 core.crosscheck.check 看逐条；无 go 时 parity 必须标 open；"
+          "补删除用例或修复检出；重生成报告。",
+    "57": "缺什么：关键词 / 扩展口门禁不过（标签未在册 / 孤儿标签 / OPEN 无 owner / 禁用词缺 "
+          "[HONESTY] 或否定语境）。补什么：跑 core.keywords.check 看逐条；补标签登记与 owner；"
+          "禁用词改否定语境或标 [HONESTY]。",
 }
 
 def _cmd_preset(args):
@@ -5782,81 +5834,15 @@ def _cmd_workloop(args):
 
 def _cmd_decide(args):
     """nf decide：决策层统一入口（stub 走门禁口径；外部适配器为非门禁任务）。"""
-    import json as _json
-
-    from core import decision_layer as dl
-    # 形状闸门（2026-09-30 同族扫）：`--state <目录>` / `--questions <非 JSON>` 此前直接落
-    # `open`/`json.load` 抛异常 ⇒ 冒到 CLI 兜底报「内部错误 + [Errno 13]」或裸解析错（无指引）。
-    if args.state:
-        sp = args.state if os.path.isabs(args.state) else os.path.join(ROOT, args.state)
-        if not os.path.isfile(sp):
-            return _machine_fail(
-                args, "--state 不是文件：%s（修复指引：给**文件**路径——决策状态文本；"
-                      "也可改用 `--state-text \"…\"` 直接内联）" % args.state, 1)
-    qp = args.questions if os.path.isabs(args.questions) else os.path.join(ROOT, args.questions)
-    if not os.path.isfile(qp):
-        return _machine_fail(
-            args, "--questions 不是文件：%s（修复指引：给**JSON 文件**——候选集/问题上报表，"
-                  "形状见 docs/decision-layer.md；`nf decide --dry-run` 可先做决策层体检）"
-                  % args.questions, 1)
-    if args.state:
-        with open(args.state, encoding="utf-8") as fh:
-            state = fh.read()
-    else:
-        state = args.state_text
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
     try:
-        with open(args.questions, encoding="utf-8") as fh:
-            questions = _json.load(fh)
-    except ValueError as exc:   # 在场但不是合法 JSON ⇒ 干净错误 + 指引
-        return _machine_fail(
-            args, "--questions 不是合法 JSON：%s（修复指引：形状见 "
-                  "docs/decision-layer.md；`nf decide --dry-run` 可先做决策层体检）" % exc, 1)
-    req = {"state": state, "questions": questions}
-    if args.dry_run:
-        issues, stats = dl.scan(ROOT)
-        if args.json:
-            print(_json.dumps({"kind": "decide-dryrun", "issues": issues,
-                               "stats": stats},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            for i in issues:
-                print("  [FAIL] %s" % i, file=sys.stderr)
-            if not issues:
-                print("  ✓ 决策层面体检通过（%s）" % dl.summary(stats))
-        return 1 if issues else 0
-    out = dl.decide(
-        req,
-        opts=dl.DecideOptions(
-            adapter=args.adapter,
-            endpoint=args.endpoint,
-            model=args.model,
-            timeout=args.timeout,
-            root=ROOT,
-        ),
-    )
-    if args.json:
-        print(_json.dumps({"kind": "decide", **out},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        if out.get("status") == "abstained":
-            print("  ⚠ abstained：%s" % out.get("reason"))
-        else:
-            for name, ans in (out.get("answers") or {}).items():
-                if ans.get("type") == "choice":
-                    print("  %-14s choice → %s（p=%.3f）"
-                          % (name, ans.get("argmax"),
-                             (ans.get("probs") or [0])[list(ans.get("options") or [])
-                              .index(ans.get("argmax"))] if ans.get("options") else 0.0))
-                elif ans.get("type") == "score":
-                    print("  %-14s score → 期望值 %.2f（%s）"
-                          % (name, ans.get("value", 0.0),
-                             " ".join("%.2f" % p for p in ans.get("probs") or [])))
-                else:
-                    print("  %-14s noul → p(true)=%.3f" % (name, ans.get("p", 0.0)))
-            meta = out.get("meta") or {}
-            print("  （适配器 %s · calibrated=%s · 决策层不出现在门禁路径）"
-                  % (meta.get("adapter"), meta.get("calibrated")))
-    return 0 if out.get("status") == "ok" else 1
+        from nf_commands.decide import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/decide.py（修复指引：恢复该分片）", file=sys.stderr)
+        return 2
+    return run(args, ROOT, _machine_fail)
 
 
 def _cmd_combine(args):

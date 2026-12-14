@@ -163,7 +163,9 @@ class NoDeadFlagTest(unittest.TestCase):
     """
 
     def test_no_declared_flag_is_unread(self):
-        src = (ROOT / "scripts" / "nf.py").read_text(encoding="utf-8")
+        paths = [ROOT / "scripts" / "nf.py"]
+        paths += sorted((ROOT / "scripts" / "nf_commands").glob("*.py"))
+        src = "\n".join(p.read_text(encoding="utf-8") for p in paths)
         declared = declared_flags(src)
         self.assertGreaterEqual(
             len(declared), 60, "旗标面塌缩（判据可能已失效）：%d" % len(declared)
