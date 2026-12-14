@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:31605f04b27ce520c4a615fd71f7801ab8cfcf0766c532157dbdeed98dc7eee3
+  - scripts/nf.py:49f5a5c8021c763fb581edf0f07100ec46b64ad9bf24feb60ff255afc750e112
 
 ---
+> 重审（2026-12-14）：U-066：抽出 import 命令到 nf_commands
+
 > 重审（2026-12-14）：U-065：抽出 completion 命令到 nf_commands
 
 > 重审（2026-12-14）：U-064：抽出 agent 命令到 nf_commands

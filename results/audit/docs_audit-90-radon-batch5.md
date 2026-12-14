@@ -7,8 +7,10 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/world_model.py:8fe9ad77193eac69d76bca5be79c80a384182121dfbf04ad81c88c1ab927f6cc
-  - protocol/code_metrics_baseline.json:93c819048786cd4fab642db6044dd71230713b737b17844c1df08dd434ae1e55
+  - protocol/code_metrics_baseline.json:41dc9aa89b08b0e08c358cb93d8949cdf5630fb065d985bc5ff8f609fcccce9e
 ---
+> 重审（2026-12-14）：IADE 全息完整化：统一入口/改名/缩放/W5/provenance 后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R8：Rust wiring 测试与 verify 静默耗时修复后重绑
 
 > 重审（2026-12-14）：U-038：code_metrics 重冻 + receipts
