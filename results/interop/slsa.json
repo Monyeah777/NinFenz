@@ -218,7 +218,7 @@
         "id": "https://ninfenz.dev/builder/verify-sh"
       },
       "metadata": {
-        "invocationId": "80d68adb1ae5a55a",
+        "invocationId": "a77ed8e31e442052",
         "note": "本地门禁执行事实；**不构成 SLSA 等级声明**（无远程 builder）"
       }
     }
@@ -353,7 +353,7 @@
     },
     {
       "digest": {
-        "sha256": "e8bfdde0345219fc0fbb82c614cce37d9a583a5e408f813341119e0791c7b9a8"
+        "sha256": "716498f9a8fc1e0516301a9ba0b60e8ff7c8ec624e6afc1e978779ceca884127"
       },
       "name": "protocol/role_coordinates.json"
     },

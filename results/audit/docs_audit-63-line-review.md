@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:58549aa004530040abc77df46196ea95a192c9ad8fde44259737b31770575103
+  - scripts/nf.py:b998286b84c41594fe3c464d0bb92a26760c8d92e76d85038d6a42e72eeae826
 ---
+> 重审（2026-12-14）：U-087：抽出 evidence 命令族到 nf_commands
+
 > 重审（2026-12-14）：U-086：抽出 revocations 命令族到 nf_commands
 
 > 重审（2026-12-14）：U-085：抽出 nfal 命令到 nf_commands

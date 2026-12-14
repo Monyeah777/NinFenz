@@ -10,11 +10,13 @@ subjects:
   - protocol/decision_layer.json:9330d4057f07647d67f15daa6f37c84913834b7eed65f4e360bf5c7c413e5e06
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
-  - scripts/nf.py:58549aa004530040abc77df46196ea95a192c9ad8fde44259737b31770575103
+  - scripts/nf.py:b998286b84c41594fe3c464d0bb92a26760c8d92e76d85038d6a42e72eeae826
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
 
 ---
+> 重审（2026-12-14）：U-087：抽出 evidence 命令族到 nf_commands
+
 > 重审（2026-12-14）：U-086：抽出 revocations 命令族到 nf_commands
 
 > 重审（2026-12-14）：U-085：抽出 nfal 命令到 nf_commands
