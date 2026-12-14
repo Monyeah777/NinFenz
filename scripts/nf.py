@@ -6424,24 +6424,16 @@ def _cmd_output(args):
 
 def _cmd_transparency(args):
     """nf transparency：透明日志（哈希链）校验 / 落盘。"""
-    from core import transparency_log as tl
-    if args.write:
-        rel = tl.write(ROOT)
-        print("  ✓ 已写入：%s（链头 %s…）" % (rel, tl.build(ROOT)["head"][:16]))
-    issues, stats = tl.verify(ROOT)
-    if args.json:
-        import json as _json
-        print(_json.dumps({"kind": "transparency", "issues": issues,
-                           "stats": stats},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        for i in issues:
-            print("  [FAIL] %s" % i, file=sys.stderr)
-        if not issues:
-            print("  ✓ 链自洽（%d 节 · 链头 %s… · 在盘生成物一致）"
-                  % (stats["links"], stats["head"]))
-        print("  边界：%s" % tl.BOUNDARY)
-    return 1 if issues else 0
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.transparency import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/transparency.py（修复指引：恢复该分片）",
+              file=sys.stderr)
+        return 2
+    return run(args, ROOT)
 
 
 def _cmd_state_front(args):

@@ -9,12 +9,14 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:b3989d2cf7f174d6b8370ea12f8684be5b2376ea0c2fe1e6f0949ad2ba27f064
+  - scripts/nf.py:9ea980dad24a9f4f57839638f9568d8f8077a6537c45bd3a22714c6a4256f2b4
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - docs/combos.md:9668750f547e7b008d5c6723e653f3bbbd039828b40141e8fb0ccc780aa2af8e
   - desktop/tests/test_pack_combo.py:43efb56bfe73bf634e74bfbfd62ea23fd124ad454ff1c5a9a91341c05fbe3667
 
 ---
+> 重审（2026-12-14）：U-005：抽出 transparency 命令到 nf_commands
+
 > 重审（2026-12-14）：U-004：抽出 conformance 命令到 nf_commands
 
 > 重审（2026-12-14）：U-003：CLI 子命令补 description，P03 退役测试改 skip

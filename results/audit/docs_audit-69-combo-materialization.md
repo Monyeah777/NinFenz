@@ -7,10 +7,12 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:b3989d2cf7f174d6b8370ea12f8684be5b2376ea0c2fe1e6f0949ad2ba27f064
+  - scripts/nf.py:9ea980dad24a9f4f57839638f9568d8f8077a6537c45bd3a22714c6a4256f2b4
   - docs/combos.md:9668750f547e7b008d5c6723e653f3bbbd039828b40141e8fb0ccc780aa2af8e
 
 ---
+> 重审（2026-12-14）：U-005：抽出 transparency 命令到 nf_commands
+
 > 重审（2026-12-14）：U-004：抽出 conformance 命令到 nf_commands
 
 > 重审（2026-12-14）：U-003：CLI 子命令补 description，P03 退役测试改 skip
