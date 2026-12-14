@@ -11,7 +11,7 @@ subjects:
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
   - desktop/tests/test_purity_scan.py:6979d6c7f88822141daf73d04ac6e86b29ae47e01f5f35a8be80145925fca2d3
-  - scripts/nf.py:325c2e6177edf2ea60c607360ea305fe6be7b237b5de8952af05c43597d2a6cd
+  - scripts/nf.py:7db2c2e05aa36d6dbbadff75637cc1d62dbacb2830dd1f45433e19886d6b98ff
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - docs/layers.md:c7defb75c9060444fd5e9ca8736897c2e5d868a9de8350d82ad3632e411e70a5
   - docs/L3_FROZEN.md:019608fb2660c25643679007d1b5b324cde5c4a689ee6d2c1dcda5146f950652
@@ -23,6 +23,8 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
 
 ---
+> 重审（2026-12-14）：U-032：抽出 locales 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017 收尾 R6：Rust 快线 check_label 同步后重绑
 
 > 重审（2026-12-14）：U-030：抽出 serve 命令到 nf_commands
