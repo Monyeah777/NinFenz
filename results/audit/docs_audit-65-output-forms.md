@@ -10,7 +10,7 @@ subjects:
   - desktop/src/core/quant_metrics.py:988069e28093e239dba65ef1efd5838ea3adba041e80cb07a8167c26648e2005
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:808c52279cc3e8359dce20006780fa1608ff727658db7b3bbe8b880ddeac673d
+  - scripts/nf.py:4011a44a700bf665e13c0394e6e7beb6362461ef011cbf6c8cdac076494851f2
   - protocol/output_forms.json:aff71eccf1cd0b57c51a86681c613580e79d346bb6e5dfdd97a873a2436943e9
   - community/量化金融域包/outputs/INDEX.json:cfe9272a362e138f9cb6d15615176cbb348716336d31b372bf411645f74a7bb6
   - community/AI系统域包/outputs/INDEX.json:95103926c6736571fb38e5c95f8234b76dddf26ee286270e3bdbdf3fd4c33a99
@@ -19,6 +19,8 @@ subjects:
   - desktop/tests/test_quant_metrics.py:d9caa12d2afcfc6652d5a67b05fe5172028676f1af0e59b4010f79eaccaf6286
 
 ---
+> 重审（2026-12-14）：U-017：抽出 patterns 命令到 nf_commands
+
 > 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新
 
 > 重审（2026-12-14）：U-014：抽出 workloop 命令到 nf_commands

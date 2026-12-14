@@ -9,12 +9,14 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:808c52279cc3e8359dce20006780fa1608ff727658db7b3bbe8b880ddeac673d
+  - scripts/nf.py:4011a44a700bf665e13c0394e6e7beb6362461ef011cbf6c8cdac076494851f2
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - docs/combos.md:9668750f547e7b008d5c6723e653f3bbbd039828b40141e8fb0ccc780aa2af8e
   - desktop/tests/test_pack_combo.py:43efb56bfe73bf634e74bfbfd62ea23fd124ad454ff1c5a9a91341c05fbe3667
 
 ---
+> 重审（2026-12-14）：U-017：抽出 patterns 命令到 nf_commands
+
 > 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新
 
 > 重审（2026-12-14）：U-014：抽出 workloop 命令到 nf_commands

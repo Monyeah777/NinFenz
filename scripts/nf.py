@@ -5547,92 +5547,15 @@ def _cmd_rfc(args):
 
 def _cmd_patterns(args):
     """nf patterns：实践包（ls/show/for/verify/reindex）。"""
-    import json as _json
-    from pathlib import Path
-
-    from core import patterns as pt
-    sub = getattr(args, "patterns_cmd", None) or "ls"
-    want_json = bool(getattr(args, "json", False))
-    if sub == "ls":
-        rows = pt.entries(ROOT)
-        if want_json:
-            print(_json.dumps({"kind": "patterns-ls", "count": len(rows),
-                               "rows": [{"id": e["fm"].get("id"), "name": e["fm"].get("name"),
-                                         "status": e["fm"].get("status"),
-                                         "applies_to": e["fm"].get("applies_to")}
-                                        for e in rows]},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            print("== nf patterns ls（%d 条）==" % len(rows))
-            for e in rows:
-                fm = e["fm"]
-                print("  %-28s %-10s %s" % (fm.get("id", e["dir"]),
-                                            fm.get("status", ""), fm.get("name", "")))
-        return 0
-    if sub == "show":
-        want = args.id.strip()
-        hit = next((e for e in pt.entries(ROOT)
-                    if str(e["fm"].get("id") or e["dir"]) == want), None)
-        if hit is None:
-            return _machine_fail(args, "pattern 未找到：%s（修复指引：nf patterns ls 可枚举）"
-                                 % args.id, 1)
-        text = (Path(ROOT) / hit["path"]).read_text(encoding="utf-8")
-        note = _trust_note(hit["path"], text)      # 外来内容=数据（社区实践包）
-        if want_json:
-            print(_json.dumps({"kind": "patterns-show", "id": want, "path": hit["path"],
-                               "frontmatter": hit["fm"], "_meta": note},
-                              ensure_ascii=False,
-                              indent=2, sort_keys=True))
-        else:
-            print("== nf patterns show %s ==" % want)
-            if note:
-                print(_trust_line(note))
-            for k in sorted(hit["fm"]):
-                print("  %-12s %s" % (k + ":", hit["fm"][k]))
-            print()
-            print(text.split("---", 2)[-1].strip()[:1200])
-        return 0
-    if sub == "for":
-        hits = pt.for_path(ROOT, args.target)
-        if want_json:
-            print(_json.dumps({"kind": "patterns-for", "target": args.target,
-                               "count": len(hits), "rows": hits},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            print("== nf patterns for %s（%d 条适用）==" % (args.target, len(hits)))
-            for h in hits:
-                print("  %-28s %s（命中 %s）" % (h["id"], h["name"], h["matched"]))
-        return 0
-    if sub == "reindex":
-        out = pt.write_projection(ROOT)
-        if want_json:
-            # 机器面（2026-10-01 修）：此前声明了 `--json` 却只打散文——按 JSON 解析的消费方
-            # 会当场崩（全量复扫：`nf shell --commands --json` 列出的 93 条带 `--json` 命令里，
-            # 只有 4 条不可解析，这是其中两条）。
-            print(_json.dumps({"kind": "patterns-reindex", "ok": True,
-                               "changed": out["changed"],
-                               "note": "patterns/INDEX 投影已重建（真源 = 各 PATTERN.md 头）"},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            print("  ✓ patterns/INDEX 投影已重建：%s"
-                  % ("有变化" if out["changed"] else "无变化"))
-        return 0
-    issues, warns, stats = pt.scan(ROOT)
-    proj = pt.check_projection(ROOT)
-    if want_json:
-        print(_json.dumps({"kind": "patterns-verify", "issues": issues,
-                           "warns": warns, "projection": proj,
-                           "stats": stats}, ensure_ascii=False, indent=2,
-                          sort_keys=True))
-    else:
-        print("== nf patterns verify（%d 条）==" % stats.get("patterns", 0))
-        for i in list(issues) + list(proj):
-            print("  [FAIL] %s" % i, file=sys.stderr)
-        for w in warns:
-            print("  [WARN] %s" % w)
-        if not issues and not proj:
-            print("  ✓ 格式合规 + 适用面/证据可证 + INDEX 投影一致")
-    return 1 if (issues or proj) else 0
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.patterns import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/patterns.py（修复指引：恢复该分片）", file=sys.stderr)
+        return 2
+    return run(args, ROOT, _machine_fail, _trust_note, _trust_line)
 
 
 def _cmd_bench(args):
