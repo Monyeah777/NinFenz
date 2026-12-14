@@ -14,11 +14,13 @@ subjects:
   - desktop/src/core/receipts.py:0c0a2a7f7127c42c3782e9fb2f3f3e83e2d8a2492ae555468f75a0bb6c97deb2
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
-  - scripts/nf.py:3636c1473606de28b480a7d54ef66bb27f8bb1e0395ad45f053bcc1b20268bff
+  - scripts/nf.py:32ba6cd030aacf0029e3c399223a381d27c65114f7b5266376f73c9bf37c84dc
   - scripts/pull_decision_model.py:477a77f3a2d8b0ce6c9e5985a7fd12c4678f7a33fa496d23abb28ab884dc3df1
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
 
 ---
+> 重审（2026-12-14）：U-077：抽出 assemble 命令到 nf_commands
+
 > 重审（2026-12-14）：U-076：抽出 daemon 命令到 nf_commands
 
 > 重审（2026-12-14）：U-075：抽出 knowledge 命令到 nf_commands

@@ -7,10 +7,12 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:3636c1473606de28b480a7d54ef66bb27f8bb1e0395ad45f053bcc1b20268bff
+  - scripts/nf.py:32ba6cd030aacf0029e3c399223a381d27c65114f7b5266376f73c9bf37c84dc
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
 
 ---
+> 重审（2026-12-14）：U-077：抽出 assemble 命令到 nf_commands
+
 > 重审（2026-12-14）：U-076：抽出 daemon 命令到 nf_commands
 
 > 重审（2026-12-14）：U-075：抽出 knowledge 命令到 nf_commands

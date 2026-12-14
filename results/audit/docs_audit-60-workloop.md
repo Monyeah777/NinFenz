@@ -10,11 +10,13 @@ subjects:
   - protocol/decision_layer.json:9330d4057f07647d67f15daa6f37c84913834b7eed65f4e360bf5c7c413e5e06
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
-  - scripts/nf.py:3636c1473606de28b480a7d54ef66bb27f8bb1e0395ad45f053bcc1b20268bff
+  - scripts/nf.py:32ba6cd030aacf0029e3c399223a381d27c65114f7b5266376f73c9bf37c84dc
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
 
 ---
+> 重审（2026-12-14）：U-077：抽出 assemble 命令到 nf_commands
+
 > 重审（2026-12-14）：U-076：抽出 daemon 命令到 nf_commands
 
 > 重审（2026-12-14）：U-075：抽出 knowledge 命令到 nf_commands
