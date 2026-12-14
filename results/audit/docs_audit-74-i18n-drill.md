@@ -25,8 +25,10 @@ subjects:
   - desktop/tests/fixtures/execution/rounds/bad_r2.json:9498fba916ea03db23cd75fb9279335ad92127850aab54adb73f5032f6b20d24
   - desktop/tests/fixtures/execution/rounds/bad_r3.json:985bc52b5a755bb6ca33a94817cb706beb9bfe6d9d13f7933f7bbcfe0ca46e8a
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
-  - protocol/code_metrics_baseline.json:b953472aa07f7fa6d2b02b3243f812c232eed59ef5332bf06537de5767d49090
+  - protocol/code_metrics_baseline.json:d17ac4f4d38e8f7d23743e49d26447c2315b2bcfbd3d2f092b104b9a45422dfe
 ---
+> 重审（2026-12-14）：U-017 收尾 R5e：notices 生成器上限与第三方通知刷新后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R5d：LAYERS 写入例外随拆件校正后重绑
 
 > 重审（2026-12-14）：U-017 收尾 R5c：dead-code 豁免登记与引擎重建后重绑

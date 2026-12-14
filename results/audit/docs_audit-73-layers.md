@@ -11,7 +11,7 @@ subjects:
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
   - desktop/tests/test_purity_scan.py:6979d6c7f88822141daf73d04ac6e86b29ae47e01f5f35a8be80145925fca2d3
-  - scripts/nf.py:7ba62628fec4cd5aa7d9b07446f0781a8e84c5bb33a405b895dcfbd013f58db4
+  - scripts/nf.py:89ca660bdb265117096f7ca724f070a5b2d1710af5c5bf23862afd6567cd17e4
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - docs/layers.md:51970200c0231b49b0f5ee3a2d9b840b9692c1f883ddfb9b5cd1ae5098426d1b
   - docs/L3_FROZEN.md:019608fb2660c25643679007d1b5b324cde5c4a689ee6d2c1dcda5146f950652
@@ -23,6 +23,8 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
 
 ---
+> 重审（2026-12-14）：U-029：抽出 render 命令到 nf_commands
+
 > 重审（2026-12-14）：U-028：抽出 demo 命令到 nf_commands
 
 > 重审（2026-12-14）：U-027：抽出 pipeline 命令到 nf_commands
