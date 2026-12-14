@@ -5356,16 +5356,31 @@ def _cmd_license(args):
 
 
 def _cmd_lsp(args):
+
     """nf lsp：LSP 服务器（stdio）／客户端配置生成。"""
-    from core import lsp as lsp_mod
-    root = args.root or ROOT
-    if args.print_config:
-        # 编辑器装配面：唯一真相 = lsp_client.render_client_config（docs/lsp.md 的示例由它产出）。
-        print("# 目标编辑器：%s；仓库根：%s" % (args.print_config, root))
-        from core import lsp_client as _lsp_client
-        print(_lsp_client.render_client_config(args.print_config, root), end="")
-        return 0
-    return lsp_mod.LspServer(root=root, explicit_root=bool(args.root)).serve()
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
+    try:
+
+        from nf_commands.lsp import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/lsp.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, ROOT)
+
+
+
+
+
 
 
 def _cmd_score(args):

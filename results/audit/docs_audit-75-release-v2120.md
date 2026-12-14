@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:154f1121cdfad2468d890c9b2f8e584f6094654c7e3cfaa057adecd00a942545
+  - scripts/nf.py:74bfb20d29670c372ece539519d3a13b8f24ecb9657e28df5c16d3657edf6c66
 
 ---
+> 重审（2026-12-14）：U-080：抽出 lsp 命令到 nf_commands
+
 > 重审（2026-12-14）：U-079：抽出 verify 命令到 nf_commands
 
 > 重审（2026-12-14）：U-078：抽出 library 命令到 nf_commands
