@@ -9,12 +9,14 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:e4b907968f1ebf592eea0df7ed8de74aee16fc188e7f5c59dc9aaeb21d04d085
+  - scripts/nf.py:dcf06b347a553535120523aedad2d490db52c9d45d71ba38fff3e1332820a0b5
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
   - desktop/tests/test_pack_combo.py:b15955f578ca56714edccfe08d443587ae22aef2527c2f25e4019a4f033c16bb
 
 ---
+> 重审（2026-12-14）：U-075：抽出 knowledge 命令到 nf_commands
+
 > 重审（2026-12-14）：U-074：抽出 cognition 命令到 nf_commands
 
 > 重审（2026-12-14）：U-073：抽出 preset 命令到 nf_commands

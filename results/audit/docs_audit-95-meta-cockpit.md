@@ -16,7 +16,7 @@ subjects:
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
   - desktop/tests/test_cli_error_framing.py:f615941cbf7b94b2f0610ce8497e054b72561db3ffefebebb0c90253295bfcf6
   - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
-  - scripts/nf.py:e4b907968f1ebf592eea0df7ed8de74aee16fc188e7f5c59dc9aaeb21d04d085
+  - scripts/nf.py:dcf06b347a553535120523aedad2d490db52c9d45d71ba38fff3e1332820a0b5
   - tui/_surface.py:3a782661c2a96cb6da8d9889930d7a8840bb9f50eeb2c5f3ffcc5ef3ac679161
   - protocol/check12_weights.json:626c3ae4a9457bd2b3e4a38b4dac80e8a40d90f1709ed832959f38fef4b17c3a
   - protocol/coupling_baseline.json:06072c1b6b7c55e27de31d76b1c2fd52638f8b1df92f788c58c3645ab380029e
@@ -25,6 +25,8 @@ subjects:
   - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2026-12-14）：U-075：抽出 knowledge 命令到 nf_commands
+
 > 重审（2026-12-14）：U-074：抽出 cognition 命令到 nf_commands
 
 > 重审（2026-12-14）：U-073：抽出 preset 命令到 nf_commands
