@@ -88,6 +88,13 @@
       "name": "nf_app"
     },
     {
+      "SPDXID": "SPDXRef-Optional-nf_commands",
+      "comment": "软依赖（可选，须 try/except 守卫）：scripts/nf_commands 是 CLI 命令分片（绞杀者：把 nf.py 单文件逐步拆出），仓库内部包而非第三方；入口仍由 scripts/nf.py 兼容",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "name": "nf_commands"
+    },
+    {
       "SPDXID": "SPDXRef-Optional-nf_pyengine",
       "comment": "软依赖（可选，须 try/except 守卫）：PyO3 扩展（engine/rust/pyo3 构建）为可选进程内原语加速；缺扩展时 rust_pyext 回退 hashlib/repr，不把 Rust 工具链变成运行前提",
       "downloadLocation": "NOASSERTION",
@@ -137,6 +144,11 @@
       "relatedSpdxElement": "SPDXRef-Package-ninfenz",
       "relationshipType": "OPTIONAL_DEPENDENCY_OF",
       "spdxElementId": "SPDXRef-Optional-nf_app"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-ninfenz",
+      "relationshipType": "OPTIONAL_DEPENDENCY_OF",
+      "spdxElementId": "SPDXRef-Optional-nf_commands"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-ninfenz",

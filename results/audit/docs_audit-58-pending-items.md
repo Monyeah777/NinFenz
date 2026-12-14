@@ -6,7 +6,7 @@ scope: 作者指令「遗留全部补上」——处置 AUD-0009 §五 列出的
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
+  - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - desktop/src/core/transparency_log.py:2a64d4d97c4fd2610abce4aa9cb332b58bf5dc709d19ce0efacbd6c33b64e25e
   - desktop/src/core/rating_gate.py:468759e5d971fbe9319ab86e84d95031c13bc3df2c44dbffac0af3fcb071f74e
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
@@ -21,6 +21,8 @@ subjects:
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
 
 ---
+> 重审（2026-12-14）：check11 改为 Python 台账对账（全 community，无题材硬编码）
+
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
 
 > 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑

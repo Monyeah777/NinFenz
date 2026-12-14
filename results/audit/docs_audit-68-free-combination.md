@@ -9,12 +9,16 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
+  - scripts/nf.py:3ca2e2f42da1689a720f3e8d2c05fe523659230314e4d88547a02257fd1e60a2
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - docs/combos.md:9668750f547e7b008d5c6723e653f3bbbd039828b40141e8fb0ccc780aa2af8e
   - desktop/tests/test_pack_combo.py:43efb56bfe73bf634e74bfbfd62ea23fd124ad454ff1c5a9a91341c05fbe3667
 
 ---
+> 重审（2026-12-14）：U-002：抽出 rfc 命令到 scripts/nf_commands；purity 软导入登记
+
+> 重审（2026-12-14）：nf verify 增加 CI 外部门禁状态（check12），不改判据
+
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
 
 > 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑

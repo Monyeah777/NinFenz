@@ -6,7 +6,7 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——对应 62
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - protocol/locales.json:0c9b41fc4d8b3c972166c0085adaccffc7d05434d1ca685805e5897bee94b455
+  - protocol/locales.json:2be864b8ce13279771037c4cf09feb3e22e67daa365db2c3d71a18af16324c36
   - docs/locales.md:49d614fa22cbeacff6166c292b6785566ea07b505556e2d842dfeb515127277a
   - docs/en/locales.md:7190d1a17094cccd0be4a780230e5777e61694eb5b7f0003c9c3370d1d9ce3c1
   - docs/ja/locales.md:a2e563172139d5fb7549acd1aca06463f6f5add713ab84aea713ac06af1be86d
@@ -27,6 +27,8 @@ subjects:
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
   - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
 ---
+> 重审（2026-12-14）：U-001 链：LAYERS/docs/layers/locales/asset contract 同步
+
 > 重审（2026-12-14）：退役 P03 演练测试跳过与社区/登记测试重定向；判据行为未变
 
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变

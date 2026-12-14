@@ -35,8 +35,8 @@ pub(crate) const DOMAIN_TERMS: [&str; 28] = [
     "幽灵",
     "战斗",
     "魔法",
-    "校园",
-    "西幻",
+    "叙事",
+    "旧样本",
     "文风",
     "白描",
     "恋爱",
@@ -53,7 +53,7 @@ pub(crate) const DOMAIN_TERMS: [&str; 28] = [
 pub(crate) const HARD_ALLOW: [&str; 1] = ["yaml"];
 
 /// 真源 `SOFT_IMPORTS`：第三方可选依赖（须 try/except ImportError 守卫）。值只用于消息。
-pub(crate) const SOFT_IMPORTS: [(&str, &str); 6] = [
+pub(crate) const SOFT_IMPORTS: [(&str, &str); 8] = [
     (
         "numpy",
         "水印鲁棒性基准（watermark_bench）里按像素构造噪声/亮度攻击；软导入 + 缺依赖给修复指引",
@@ -77,6 +77,14 @@ pub(crate) const SOFT_IMPORTS: [(&str, &str); 6] = [
     (
         "laya",
         "决策层本地服务（scripts/serve_decision_model.py）的模型运行时；软导入 + 缺依赖给修复指引",
+    ),
+    (
+        "nf_app",
+        "app/cli 控制面（独立一层）：scripts 侧 Agent 调用/基准测试时经 PYTHONPATH 引入；缺目录时给修复指引",
+    ),
+    (
+        "nf_commands",
+        "scripts/nf_commands 是 CLI 命令分片（绞杀者），仓库内部包而非第三方；入口仍由 scripts/nf.py 兼容",
     ),
 ];
 

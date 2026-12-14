@@ -12,8 +12,8 @@ subjects:
   - desktop/tests/test_nf_language.py:60d93791b602ec0ad492a1c42c546f42cb6c1fc22a2ddee67bd134674ab5b839
   - desktop/tests/test_doc_truth.py:6c0584045a8edef8f000ea7cdd547a3fe15a32a696a026467599c11afea11685
   - desktop/tests/test_site_face.py:eed4013d8e598c7115300ab6442fa1d6dbb69e7cb4f28b3a15c2f03392c4fd72
-  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
-  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
+  - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
+  - scripts/nf.py:3ca2e2f42da1689a720f3e8d2c05fe523659230314e4d88547a02257fd1e60a2
   - docs/lsp.md:a86cbe4255fe085e269238b1eff497714c3d1fbf729a39d39d9431e3e223ae02
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
   - docs/decision-layer.md:e00a008e3ac61d636f30a25c33b40cecdc98067855d0ff24201b7cabee1cb052
@@ -26,6 +26,12 @@ subjects:
   - skills/ninfenz/references/commands.md:b2d6880c6069d40db7fb28a2cb011f34bdc523c9df921dc2f17a726a900ccce5
 
 ---
+> 重审（2026-12-14）：U-002：抽出 rfc 命令到 scripts/nf_commands；purity 软导入登记
+
+> 重审（2026-12-14）：nf verify 增加 CI 外部门禁状态（check12），不改判据
+
+> 重审（2026-12-14）：check11 改为 Python 台账对账（全 community，无题材硬编码）
+
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
 
 > 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑

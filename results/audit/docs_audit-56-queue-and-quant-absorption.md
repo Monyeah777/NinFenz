@@ -7,8 +7,8 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/concept_graph.py:134f7407fb81698a2465957518c7bb604717d949535181aaf79c53f8d9cfb647
-  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
-  - README.en.md:55a3c44f7bdab27e6d57a05c26ee5f3dafe63ae6f78382e56a00b81940b9ce7c
+  - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
+  - README.en.md:b298a09333bc4ba2f8982e29aaed38f77b910500bf3845cded964c4a7c8c03fc
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - community/量化金融域包/assets/DATA_CONTRACT.md:3815cd420ce535b571149a1ca0725b2d5c1757660e83d0edd8ed1d5c14ed2af1
   - community/量化金融域包/assets/STRATEGY_SPECS.md:9174638b5caf2d5d8586b80d07ed9aeca5d221e16f01ec19ce0e4c0f50859e65
@@ -16,6 +16,12 @@ subjects:
   - .github/workflows/external-links.yml:52c94a4c17a73d6fc40135019ea6ffb64dcc39f3ac9094d748e5ab09edd977a0
 
 ---
+> 重审（2026-12-14）：新增 docs/README 索引并补三语导航；历史 42 M1 保持存档
+
+> 重审（2026-12-14）：check38 出口六子扫描迁入；stats/FDE/变更记录类型校正
+
+> 重审（2026-12-14）：check11 改为 Python 台账对账（全 community，无题材硬编码）
+
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
 
 > 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑

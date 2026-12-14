@@ -8,14 +8,22 @@ auditor: 本轮执行者
 subjects:
   - CHANGELOG.md:85e0e24623c5a59b18ed0d4ecaef397585144e5c94501065cb894edd1cc9d8a3
   - docs/meta/VERSION-MATRIX.md:1e24642c6d55c5844d31c1d543be4bfb76fc8a8764b71edf0badd5afb372c5f8
-  - README.md:2f31cef0eb7a386cc31d813778a4808c26aecbb799111d73ee044b6f36daa4aa
+  - README.md:17254cb0eeedb8eff96de8414647a1fcfade338486a2926a25d0c56ee61788f5
   - desktop/src/core/changelog_gen.py:878e870df58e5ab782cabffa426a4ca4c8df7b864b464bc473bb604d7a04f8a2
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
+  - scripts/nf.py:3ca2e2f42da1689a720f3e8d2c05fe523659230314e4d88547a02257fd1e60a2
 
 ---
+> 重审（2026-12-14）：U-002：抽出 rfc 命令到 scripts/nf_commands；purity 软导入登记
+
+> 重审（2026-12-14）：nf verify 增加 CI 外部门禁状态（check12），不改判据
+
+> 重审（2026-12-14）：新增 docs/README 索引并补三语导航；历史 42 M1 保持存档
+
+> 重审（2026-12-14）：check38 出口六子扫描迁入；stats/FDE/变更记录类型校正
+
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
 
 > 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑

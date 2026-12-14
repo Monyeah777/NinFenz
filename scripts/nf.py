@@ -5573,29 +5573,16 @@ def _cmd_driver(args):
 
 def _cmd_rfc(args):
     """nf rfc：协议件 RFC 索引与 supersede 链自检。"""
-    import json as _json
-    from pathlib import Path
-
-    from core import rfc as rf
-    issues, warns, stats = rf.scan(ROOT)
-    idx = rf.index(ROOT)
-    if args.json:
-        print(_json.dumps({"kind": "rfc", "index": idx, "issues": issues,
-                           "warns": warns, "stats": stats},
-                          ensure_ascii=False, indent=2,
-                           sort_keys=True))
-    else:
-        print("== nf rfc（协议件版本史）==")
-        for item in idx.get("docs") or []:
-            head = rf.parse_head((Path(ROOT) / item["path"]).read_text(encoding="utf-8"))
-            print("  %-9s %-34s %-16s %-9s %s"
-                  % (item.get("rfc"), item.get("path"), head.get("cat", "-"),
-                     head.get("status", "-"), head.get("date", "-")))
-        for i in issues:
-            print("  [FAIL] %s" % i, file=sys.stderr)
-        if not issues:
-            print("  ✓ %d 件 RFC 头齐备且链可解析" % stats.get("docs", 0))
-    return 1 if issues else 0
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.rfc import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/rfc.py（修复指引：恢复该分片，入口仍由 nf.py 兼容）",
+              file=sys.stderr)
+        return 2
+    return run(args, ROOT)
 
 
 def _cmd_patterns(args):
