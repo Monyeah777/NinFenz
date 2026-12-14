@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:42a5202873882c9a951ce2debb98a8d5995182187af1ba170bebb9bc6551e23f
+  - scripts/nf.py:70248a02c41a534bf61da8ac9848f479019a35dcb9ed63744b30c245106758d9
 ---
+> 重审（2026-12-14）：U-047：抽出 spec 命令到 nf_commands
+
 > 重审（2026-12-14）：U-046：抽出 approve 命令到 nf_commands
 
 > 重审（2026-12-14）：U-045：抽出 check 命令到 nf_commands

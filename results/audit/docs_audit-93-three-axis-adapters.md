@@ -13,7 +13,7 @@ subjects:
   - desktop/tests/test_doc_truth.py:6c0584045a8edef8f000ea7cdd547a3fe15a32a696a026467599c11afea11685
   - desktop/tests/test_site_face.py:f226051476940f2f8c7363ae5c1cb0517d41de5d2662112b16d1343de913a836
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
-  - scripts/nf.py:42a5202873882c9a951ce2debb98a8d5995182187af1ba170bebb9bc6551e23f
+  - scripts/nf.py:70248a02c41a534bf61da8ac9848f479019a35dcb9ed63744b30c245106758d9
   - docs/lsp.md:a86cbe4255fe085e269238b1eff497714c3d1fbf729a39d39d9431e3e223ae02
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
@@ -26,6 +26,8 @@ subjects:
   - skills/ninfenz/references/commands.md:b2d6880c6069d40db7fb28a2cb011f34bdc523c9df921dc2f17a726a900ccce5
 
 ---
+> 重审（2026-12-14）：U-047：抽出 spec 命令到 nf_commands
+
 > 重审（2026-12-14）：U-046：抽出 approve 命令到 nf_commands
 
 > 重审（2026-12-14）：U-045：抽出 check 命令到 nf_commands
