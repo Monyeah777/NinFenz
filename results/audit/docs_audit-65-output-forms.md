@@ -10,7 +10,7 @@ subjects:
   - desktop/src/core/quant_metrics.py:988069e28093e239dba65ef1efd5838ea3adba041e80cb07a8167c26648e2005
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:699e137223c3ac1dee4faa78ac2d889b09f8c8497ac273e5e30c27267c7d0ab4
+  - scripts/nf.py:b3989d2cf7f174d6b8370ea12f8684be5b2376ea0c2fe1e6f0949ad2ba27f064
   - protocol/output_forms.json:aff71eccf1cd0b57c51a86681c613580e79d346bb6e5dfdd97a873a2436943e9
   - community/量化金融域包/outputs/INDEX.json:cfe9272a362e138f9cb6d15615176cbb348716336d31b372bf411645f74a7bb6
   - community/AI系统域包/outputs/INDEX.json:95103926c6736571fb38e5c95f8234b76dddf26ee286270e3bdbdf3fd4c33a99
@@ -19,6 +19,8 @@ subjects:
   - desktop/tests/test_quant_metrics.py:d9caa12d2afcfc6652d5a67b05fe5172028676f1af0e59b4010f79eaccaf6286
 
 ---
+> 重审（2026-12-14）：U-004：抽出 conformance 命令到 nf_commands
+
 > 重审（2026-12-14）：U-003：CLI 子命令补 description，P03 退役测试改 skip
 
 > 重审（2026-12-14）：U-002：抽出 rfc 命令到 scripts/nf_commands；purity 软导入登记

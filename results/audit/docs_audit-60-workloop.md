@@ -10,11 +10,13 @@ subjects:
   - protocol/decision_layer.json:9330d4057f07647d67f15daa6f37c84913834b7eed65f4e360bf5c7c413e5e06
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
-  - scripts/nf.py:699e137223c3ac1dee4faa78ac2d889b09f8c8497ac273e5e30c27267c7d0ab4
+  - scripts/nf.py:b3989d2cf7f174d6b8370ea12f8684be5b2376ea0c2fe1e6f0949ad2ba27f064
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
   - docs/decision-layer.md:e00a008e3ac61d636f30a25c33b40cecdc98067855d0ff24201b7cabee1cb052
 
 ---
+> 重审（2026-12-14）：U-004：抽出 conformance 命令到 nf_commands
+
 > 重审（2026-12-14）：U-003：CLI 子命令补 description，P03 退役测试改 skip
 
 > 重审（2026-12-14）：U-002：抽出 rfc 命令到 scripts/nf_commands；purity 软导入登记

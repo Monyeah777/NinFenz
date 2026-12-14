@@ -11,12 +11,14 @@ subjects:
   - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
   - desktop/src/core/storage.py:cdd9a1ba35cf6dc5f3101c28b3fa781011d718ed2873c88df34d9c08effd0ff9
   - desktop/src/core/gap_review.py:486e3ca052e3639ddf0178302daf3515072348afa3c2fc4fb983b25c8ffa9952
-  - scripts/nf.py:699e137223c3ac1dee4faa78ac2d889b09f8c8497ac273e5e30c27267c7d0ab4
+  - scripts/nf.py:b3989d2cf7f174d6b8370ea12f8684be5b2376ea0c2fe1e6f0949ad2ba27f064
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - scripts/ai_domain_closure.py:583cb8ef79afe689df27a1b73885b314dda31e667c8f4f585c907828571356ad
 
 ---
+> 重审（2026-12-14）：U-004：抽出 conformance 命令到 nf_commands
+
 > 重审（2026-12-14）：U-003：CLI 子命令补 description，P03 退役测试改 skip
 
 > 重审（2026-12-14）：U-002：抽出 rfc 命令到 scripts/nf_commands；purity 软导入登记

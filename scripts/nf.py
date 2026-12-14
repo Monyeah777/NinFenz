@@ -5506,32 +5506,16 @@ def _cmd_lint(args):
 
 def _cmd_conformance(args):
     """nf conformance：一致性报告工件（全部契约 → Merkle 根 + verdict）。"""
-    import json as _json
-
-    from core import conformance_report as cr
-    if args.write:
-        doc = cr.run(ROOT)
-        rel = cr.write(ROOT, doc=doc)
-        print("== nf conformance --write ==")
-        print("  报告已写入：%s" % rel)
-        print("  verdict：%s（%d/%d 契约通过）· root=%s"
-              % (doc["verdict"], doc["passed"], doc["total"], doc["root"][:16]))
-        return 0 if doc["verdict"] == "conformant" else 1
-    # 全套契约只跑一遍：实时结果既用于与在盘报告比对，也用于打印（过去跑两遍，纯重复）
-    doc = cr.run(ROOT)
-    issues, stats = cr.verify_committed(ROOT, live=doc)
-    if args.json:
-        print(_json.dumps({"kind": "conformance", "report": doc, "issues": issues},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print("== nf conformance（一致性报告）==")
-        print("  %s · %d/%d 契约 · root=%s"
-              % (doc["verdict"], doc["passed"], doc["total"], doc["root"][:16]))
-        for c in doc["contracts"]:
-            print("  %s %-30s %s" % ("✓" if c["ok"] else "✗", c["id"], c["detail"][:60]))
-        for i in issues:
-            print("  [FAIL] %s" % i, file=sys.stderr)
-    return 1 if (issues or doc["verdict"] != "conformant") else 0
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.conformance import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/conformance.py（修复指引：恢复该分片）",
+              file=sys.stderr)
+        return 2
+    return run(args, ROOT)
 
 
 def _cmd_driver(args):
