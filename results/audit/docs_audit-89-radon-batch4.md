@@ -7,8 +7,10 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
-  - protocol/code_metrics_baseline.json:d413e4af2785c93bdcb61b2864ddb99417cebbc6cb402be5b96ea9023c394495
+  - protocol/code_metrics_baseline.json:93c819048786cd4fab642db6044dd71230713b737b17844c1df08dd434ae1e55
 ---
+> 重审（2026-12-14）：U-017 收尾 R7：Rust 快线 conformance 全绿后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R6：Rust 快线 check_label 同步后重绑
 
 > 重审（2026-12-14）：U-017 收尾 R5e：notices 生成器上限与第三方通知刷新后重绑

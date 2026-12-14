@@ -8080,35 +8080,31 @@ def _cmd_locales(args):
 
 
 def _cmd_changelog(args):
+
     """nf changelog：从变更条目 + 约定式提交生成版本节（默认预览；--write 落盘并归档）。"""
-    import json as _json
 
-    from core import changelog_gen as cg
-    from core import release_gate as rg
+    _here = os.path.dirname(os.path.abspath(__file__))
 
-    version = getattr(args, "version", None) or rg.release_line(ROOT)
-    date = getattr(args, "date", None) or ""
-    use_commits = not getattr(args, "no_commits", False)
-    if getattr(args, "write", False):
-        if not date:
-            print("  ✗ --write 需要 --date YYYY-MM-DD（日期不臆造）", file=sys.stderr)
-            return 2
-        res = cg.write(ROOT, version=version, date=date, use_commits=use_commits)
-        if not res.get("ok"):
-            print("  ✗ %s" % "；".join(res.get("issues") or []), file=sys.stderr)
-            return 2
-        print("  ✓ 已写入 CHANGELOG [%s] 并归档 %d 条变更条目到 changes/%s/"
-              % (res["version"], len(res["archived"]), res["version"]))
-        return 0
-    text = cg.render(ROOT, version=version, date=date, use_commits=use_commits)
-    if getattr(args, "json", False):
-        issues, stats = cg.check(ROOT)
-        print(_json.dumps({"schema": "nf-changelog/1", "version": version, "date": date,
-                           "section": text, "issues": issues, "stats": stats},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-        return 1 if issues else 0
-    print(text, end="")
-    return 0
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
+    try:
+
+        from nf_commands.changelog import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/changelog.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, ROOT)
+
+
+
+
+
 
 
 def _cmd_release(args):
