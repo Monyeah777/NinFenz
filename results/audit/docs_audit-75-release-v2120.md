@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:10409efd706c0a9137532aaa589cc7a169845f19ea96155dc08840ea4835fd93
+  - scripts/nf.py:e4b907968f1ebf592eea0df7ed8de74aee16fc188e7f5c59dc9aaeb21d04d085
 
 ---
+> 重审（2026-12-14）：U-074：抽出 cognition 命令到 nf_commands
+
 > 重审（2026-12-14）：U-073：抽出 preset 命令到 nf_commands
 
 > 重审（2026-12-14）：U-072：抽出 combine 命令到 nf_commands
