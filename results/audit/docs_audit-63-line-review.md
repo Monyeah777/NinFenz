@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:c18854fd94dc637a990bfd698c223f28b4203bee9dc64f9f540d0494c03c6767
+  - scripts/nf.py:20ed521ea3f9ebc0f1ae7c692b67edba7165b691cb0971acec1e8589fdf32f9d
 ---
+> 重审（2026-12-14）：U-059：抽出 worldmodel 命令到 nf_commands
+
 > 重审（2026-12-14）：U-058：抽出 toolface 命令到 nf_commands
 
 > 重审（2026-12-14）：U-057：抽出 license 命令到 nf_commands
