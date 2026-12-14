@@ -11,13 +11,15 @@ subjects:
   - desktop/src/core/output_forms.py:4190f3ab3caa4d5d2135cda49fefe88b38df8e19d0549d17226f97361fdd3954
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:6e2402095aa051cbf82f1086ede3c17b7c47994151157ba25e99f2e0fdc0f391
+  - scripts/nf.py:58549aa004530040abc77df46196ea95a192c9ad8fde44259737b31770575103
   - docs/domain-packs.md:a48788e747d3b7e2c83abcedaebeb968e6444339ecd960b0a172488b1114c8ce
   - docs/output-forms.md:12773b8a39735eee7d8d433afd1f8ce8744758b886dc63c8f69d782a3f67b1c0
   - desktop/tests/test_domain_pack.py:e7ee496bdc2c0a78ead6baca16b252e776ceeab798c9965fa0b765fbb8c59410
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
 
 ---
+> 重审（2026-12-14）：U-086：抽出 revocations 命令族到 nf_commands
+
 > 重审（2026-12-14）：U-085：抽出 nfal 命令到 nf_commands
 
 > 重审（2026-12-14）：U-084：抽出 label 命令族到 nf_commands
