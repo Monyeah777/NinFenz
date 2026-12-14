@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:c36e1cb4d61f3810fb2867a8445a75245a803bb2033376edc4a72d70cb71e823
+  - scripts/nf.py:48b0b308ece00ce6e7f25fa81124cd0d2c4f37ae7fd3bc12d3cb05c15a4ba747
 
 ---
+> 重审（2026-12-14）：U-057：抽出 license 命令到 nf_commands
+
 > 重审（2026-12-14）：U-056：抽出 register 命令到 nf_commands
 
 > 重审（2026-12-14）：U-055：抽出 design_audit 命令到 nf_commands

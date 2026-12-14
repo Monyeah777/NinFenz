@@ -8,13 +8,15 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
-  - scripts/nf.py:c36e1cb4d61f3810fb2867a8445a75245a803bb2033376edc4a72d70cb71e823
+  - scripts/nf.py:48b0b308ece00ce6e7f25fa81124cd0d2c4f37ae7fd3bc12d3cb05c15a4ba747
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - docs/interop.md:103aaae0520c8bd4911e11200c7f1f64a3d39946af5f933d9e6c7586fea04120
   - desktop/tests/test_interop_export.py:2308d682b075fef25982c6577c67d41714980c94db1f4f538fee26ec7239a847
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
 
 ---
+> 重审（2026-12-14）：U-057：抽出 license 命令到 nf_commands
+
 > 重审（2026-12-14）：U-056：抽出 register 命令到 nf_commands
 
 > 重审（2026-12-14）：U-055：抽出 design_audit 命令到 nf_commands
