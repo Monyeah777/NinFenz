@@ -10,11 +10,13 @@ subjects:
   - protocol/decision_layer.json:9330d4057f07647d67f15daa6f37c84913834b7eed65f4e360bf5c7c413e5e06
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
-  - scripts/nf.py:bd154b970f80cef314a69fc39a366f944bfd62eebc2cd7cacccf1335c98e9b78
+  - scripts/nf.py:13cb36db655ab75e4a1a9a0919bd1df8d8e4f8301094afc1ce3ac88617397cdf
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
   - docs/decision-layer.md:e00a008e3ac61d636f30a25c33b40cecdc98067855d0ff24201b7cabee1cb052
 
 ---
+> 重审（2026-12-14）：U-012：抽出 driver 命令到 nf_commands
+
 > 重审（2026-12-14）：U-011：抽出 endpoint 命令到 nf_commands
 
 > 重审（2026-12-14）：U-008：抽出 stats 命令到 nf_commands

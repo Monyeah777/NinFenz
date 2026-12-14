@@ -5520,48 +5520,15 @@ def _cmd_conformance(args):
 
 def _cmd_driver(args):
     """nf driver：指令档机器面路由解析/自检。"""
-    import json as _json
-
-    from core import driver
-    issues, warns, stats = driver.scan(ROOT)
-    if args.workflow:
-        r = driver.resolve(ROOT, args.workflow)
-        if args.json:
-            print(_json.dumps({"kind": "driver-resolve", "resolve": r,
-                               "issues": issues, "warns": warns},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            print("== nf driver %s ==" % args.workflow)
-            print("  路径：%s" % ("MCP（机器面）" if r["mode"] == "mcp" else r["mode"]))
-            if r.get("prompt"):
-                print("  提示：%s" % r["prompt"])
-            if r.get("tools"):
-                print("  工具：%s" % "、".join(r["tools"]))
-            print("  文本 fallback：%s" % r.get("fallback", "-"))
-            print("  派发失败：%s" % r.get("on_dispatch_failure", "-"))
-            for i in issues:
-                print("  [FAIL] %s" % i, file=sys.stderr)
-        return 1 if issues else 0
-    if args.json:
-        doc = driver.load(ROOT)
-        print(_json.dumps({"kind": "driver", "driver": doc, "issues": issues,
-                           "warns": warns, "stats": stats},
-                          ensure_ascii=False, indent=2,
-                          sort_keys=True))
-    else:
-        doc = driver.load(ROOT)
-        print("== nf driver（指令档机器面路由）==")
-        for name, wf in sorted((doc.get("workflows") or {}).items()):
-            print("  %-12s MCP：%-28s fallback：%s"
-                  % (name, "、".join(wf.get("mcp_tools") or []) or "-",
-                     wf.get("fallback", "-")))
-        for w in warns:
-            print("  [note] %s" % w)
-        for i in issues:
-            print("  [FAIL] %s" % i, file=sys.stderr)
-        if not issues:
-            print("  ✓ 工作流映射/工具名/fallback/文档声明块全部一致（fail-closed 已声明）")
-    return 1 if issues else 0
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.driver import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/driver.py（修复指引：恢复该分片）", file=sys.stderr)
+        return 2
+    return run(args, ROOT)
 
 
 def _cmd_rfc(args):
