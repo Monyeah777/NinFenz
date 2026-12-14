@@ -13,11 +13,11 @@ subjects:
   - desktop/src/core/meta_cockpit/cockpit_service.py:5462c9811caee676ea0374bab3a763a32b6cf8fd21b2cdfb5666fd0a78f68dff
   - desktop/src/core/meta_cockpit/cockpit_ab.py:5ed7f74f03a8f410079a735f1a5380419a7ec4a980fbfaa7b3eeb51db297f121
   - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
-  - desktop/tests/test_meta_cockpit.py:0e16448d868bd8c886282e1a3d16d93e85f3751c5b174799a176a5084fffb05f
-  - desktop/tests/test_cli_error_framing.py:788460878349a907eadc21c74a1a689c9cdfe81888f5490c5a935b34fc121c8a
-  - desktop/tests/test_nf_cli.py:18c407b6780205e50997d99ab9ea967e6ee066b2dca5d087e9eeea632d311804
-  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
-  - tui/_surface.py:6a833d00bebd578632bb36256ff6684436f61c394c86797941cae2b156df05ee
+  - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
+  - desktop/tests/test_cli_error_framing.py:c5470bf5999edb3de4c325a7c7d3c61068d09c35e3ff1934400eac88fdd851a6
+  - desktop/tests/test_nf_cli.py:575d752559c8ef41a19e1e170e26d24d22af22422d85e09ad3d7baa4172c7a9e
+  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
+  - tui/_surface.py:3a782661c2a96cb6da8d9889930d7a8840bb9f50eeb2c5f3ffcc5ef3ac679161
   - protocol/check12_weights.json:92976bddeee81536e80646f8db395d1a9a0d73a6098bde4a03278c2b640341cf
   - protocol/coupling_baseline.json:f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26
   - docs/meta-cockpit/README.md:fa00a7fd014857af56e11f38ced1b7d888be053befaadb10b3dd494d27884316
@@ -25,6 +25,14 @@ subjects:
   - results/meta-cockpit-manifest.json:5024be8b3b190dd12ece19ff319cdf941e4503264c4cf71098dfb36883e3c9b3
 
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
+> 重审（2026-12-13）：nf asset verify 增列无台账货架报告（只读输出）；判据行为未变
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

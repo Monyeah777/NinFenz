@@ -19,8 +19,8 @@ COMMUNITY = ROOT / "community"
 DOC = ROOT / "02_联动注册表.md"
 REGISTRY = Path(__file__).resolve().parent.parent / "src" / "core" / "registry.json"
 
-CAMPUS = COMMUNITY / "legacy-sample-a"
-LIGHTMIX = COMMUNITY / "legacy-combo"
+CAMPUS = COMMUNITY / "技术文档域包"
+LIGHTMIX = COMMUNITY / "技术文档域包"
 
 
 def _doc_text() -> str:
@@ -38,7 +38,7 @@ class CheckRegisterableTest(unittest.TestCase):
 
     def test_in_register_lightmix_passes(self):
         issues = registry_sync.check_registerable(str(LIGHTMIX), _doc_text())
-        self.assertEqual(issues, [], "轻混包已 02 §8.4 在册，应通过")
+        self.assertEqual(issues, [], "技术文档域包已 02 §8 在册，应通过")
 
     def test_register_absent_package_rejected(self):
         """不在 02 §8 在册的包目录 → 拒绝（② 缺失）。"""
@@ -81,7 +81,7 @@ class CheckRegisterableTest(unittest.TestCase):
 class MergeProtocolsTest(unittest.TestCase):
     """合并语义：id 命中更新 / 缺失追加 / 多余不删 / 幂等。"""
 
-    def _sample(self, pid="legacy-sample-a", module_ids=None):
+    def _sample(self, pid="技术文档域包", module_ids=None):
         e = project_entry(str(CAMPUS))
         e["id"] = pid
         if module_ids is not None:
@@ -109,7 +109,7 @@ class MergeProtocolsTest(unittest.TestCase):
     def test_merge_never_removes(self):
         reg = list(_reg_protocols())
         # 传入的 entries 只含 1 个 → 其余条必须保留（只增不删）
-        entry = self._sample(pid="legacy-sample-a")
+        entry = self._sample(pid="技术文档域包")
         out = registry_sync.merge_protocols(reg, [entry])
         self.assertEqual(len(out), len(reg))
 

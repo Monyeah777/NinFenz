@@ -7,11 +7,13 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - .github/PULL_REQUEST_TEMPLATE.md:db180228f1b4c29177b8bc27ccdbca028f58f8c046ff24c66268c30db5454829
-  - CONTRIBUTING.md:49eed246e89dc0e9fe47ffdb46cf70339a7b98aff96d84c1ebd61f0789c18eb6
+  - CONTRIBUTING.md:78bc1303c96bef891e2dc42e329a7fe278f65d9b130bb40eef562dc73ebed861
   - desktop/src/core/asset_density.py:5899962b943ab05cfd98893dd0e072eac061bab973a196549c0c1a3c88a0bd3a
   - desktop/src/core/asset_line_baseline.py:e2b83fe7d87f2e63cd36288f95f1663abef8ff3bdf6ee3779cf98a270e7b4842
 
 ---
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-10）：CONTRIBUTING 入口面顶尖化：§5 重写为「入口分流（空白 Issue 已关 + 四条分流 ⇄ config.yml）/ 改动域四类（代码面清单照抄 library/intake.json 声明）/ 三个模板各自守什么 / 一次一件事 / 提 PR 前自检」；新增 test_contributing_contract（5 项，含配置放开与悬空路径变异自证）；§4.2 补代码面清单真源注记。本轮为机械重绑。

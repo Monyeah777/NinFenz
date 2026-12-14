@@ -6,7 +6,7 @@ scope: 作者指示的七项任务（NF 深析 / 外部协议清单 ≥100 条 /
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
+  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
   - .gitattributes:0212407994f68355cbc22cd17dbf4175b9a5361ccd806309c9c3b2abfdd29e97
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
@@ -16,17 +16,31 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
+  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
-  - docs/interop.md:9512d9614028f8deae79e874d840e50937c3e13c4fda301394e3286a9d54b23f
+  - docs/interop.md:103aaae0520c8bd4911e11200c7f1f64a3d39946af5f933d9e6c7586fea04120
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
-  - docs/mcp.md:c96f080bc2cf26d409960597f8580bf8d4a65618554a22f12f36e3e03759316a
-  - llms.txt:5173623fcc5a6412c883aaac84348604b134de1150cf787c116c15fb683e20f7
+  - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
+  - llms.txt:f07c969cd25269fd69cfbaab099545c475d33c8ec03cf89b3f01d9680b3c8094
 
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
+> 重审（2026-12-13）：check7/9/10 改读 protocol/legacy_acl.json（覆盖等价，PASS 计数不变）；新增台账与只读检查脚本
+
+> 重审（2026-12-13）：verify.sh 头注 42→57；馆藏检索探针 雨天→仲裁（按当前语料）；判据语义未变
+
+> 重审（2026-12-13）：nf asset verify 增列无台账货架报告（只读输出）；判据行为未变
+
+> 重审（2026-12-13）：文档计数与链接修正（verify.sh 注释 42→57、01/02 接口与判据映射、README/docs 死链）；判据行为未变
+
 > 重审（2026-11-30）：2026-11-30 编码卫生门禁新增第 ⑤ 面：外部平台名混入产品面即判红（作者裁决：底座不绑定任何外部平台）；同批 products 命名收敛到交付形态。判据新增后按审计件要求重绑摘要
 
 > 重审（2026-12-12）：`.gitattributes` 新增 IADE 测试密钥二进制声明与 receipts `eol=lf`（commit bc870bb86）；主纪律不变，仅对象摘要同步

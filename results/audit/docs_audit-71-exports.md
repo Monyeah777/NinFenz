@@ -6,8 +6,8 @@ scope: 作者指令「自述数字自动化，互操作性从他证，标准目�
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
-  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
+  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
+  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
   - desktop/src/core/repo_stats.py:e2fff7f8e9fbd7aabd365e6765c418214da366bb7213e834b2227277f1df0af5
   - desktop/src/core/quality_baseline.py:2cce25f5f9433ec25fa44fa5680526ace4516067dbf3e112b289be42891a0161
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
@@ -20,6 +20,20 @@ subjects:
   - results/interop-thirdparty-status.md:e57c95980dd8b36bf137d23db0cf3c93ba8aee5221d2d26f2a6c782c30df0469
 
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
+> 重审（2026-12-13）：check7/9/10 改读 protocol/legacy_acl.json（覆盖等价，PASS 计数不变）；新增台账与只读检查脚本
+
+> 重审（2026-12-13）：verify.sh 头注 42→57；馆藏检索探针 雨天→仲裁（按当前语料）；判据语义未变
+
+> 重审（2026-12-13）：nf asset verify 增列无台账货架报告（只读输出）；判据行为未变
+
+> 重审（2026-12-13）：文档计数与链接修正（verify.sh 注释 42→57、01/02 接口与判据映射、README/docs 死链）；判据行为未变
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

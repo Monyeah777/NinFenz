@@ -255,7 +255,7 @@
 - **C-005 清零（718 → 0）**：分批完成——Python 658→0（批次1–7：core-root A/B 组、trust/meta_cockpit/cognition、残余大函数等，累计处理 ~400 个函数、约 150 个 Python 文件）；Rust 116→0（84 个 .rs，含 canonical）；Kotlin 25→0（17 个 data/model/ui 文件）。全部为抽模块级子函数/查表/提前 return，行为/文案/判定顺序逐字保留；新 helper ≤10 且参数 ≤6。
 - **C 维度 14 条规则全部 0**：C-001 / C-002 / C-003 / C-005 / C-007 / C-008 / C-009 / C-010 / C-012 / C-013 全清零（C-010 无 allow_files 豁免；C-012 生成面排除已校准）。
 - **回归修复**：C-005 收敛期间引入的 E-007（assemble_build 静默吞异常）已补 best-effort 说明；C-001/C-007/C-008/C-010/D-003 保持 0。收尾复核：328 个 core facade 全部可导入、compileall 通过；Rust 249 passed、app/core 228 passed；Android 667/0。
-- **生成物**：`nf layers --write`、`results/meta-cockpit-manifest` 官方 save()、`gen_asset_code_cases.py` 真源计数刷新；C-005 过程新增的私有子模块均 ≤400 行。
+- **生成物**：`nf layers --write`、`results/` 下的 meta-cockpit manifest 官方 save()、`gen_asset_code_cases.py` 真源计数刷新；C-005 过程新增的私有子模块均 ≤400 行。
 - **结果**：总分 99.70 → **100.00**；14 维全 100；P0=P1=P2=P3=**0**；error=0/no_targets=0；门禁 PASS。
 - **遗留（非审计分项）**：Python 基线 rebind 批次（reverse_coupling/style_ratchet/json_shape/freshness/dead_code + sast/style/coupling 基线，existing red）；decisions 真源↔Rust 端口漂移挂账；真机 macrobenchmark 待设备接入；Play 上传按用户说明（无 Google 账号）跳过。
 

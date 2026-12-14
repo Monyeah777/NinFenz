@@ -11,13 +11,27 @@ subjects:
   - desktop/src/core/output_forms.py:4190f3ab3caa4d5d2135cda49fefe88b38df8e19d0549d17226f97361fdd3954
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
+  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
   - docs/domain-packs.md:f90ff233965ee1bb5a872dd833b79e200bfc1825db9c81f651ceca760d83d8b6
   - docs/output-forms.md:12773b8a39735eee7d8d433afd1f8ce8744758b886dc63c8f69d782a3f67b1c0
   - desktop/tests/test_domain_pack.py:e7ee496bdc2c0a78ead6baca16b252e776ceeab798c9965fa0b765fbb8c59410
-  - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
+  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
 
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
+> 重审（2026-12-13）：check7/9/10 改读 protocol/legacy_acl.json（覆盖等价，PASS 计数不变）；新增台账与只读检查脚本
+
+> 重审（2026-12-13）：verify.sh 头注 42→57；馆藏检索探针 雨天→仲裁（按当前语料）；判据语义未变
+
+> 重审（2026-12-13）：nf asset verify 增列无台账货架报告（只读输出）；判据行为未变
+
+> 重审（2026-12-13）：文档计数与链接修正（verify.sh 注释 42→57、01/02 接口与判据映射、README/docs 死链）；判据行为未变
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
@@ -375,7 +389,7 @@ check32 T4 复算、check32 占比门槛守。记录：`.rivet/private_archive/a
 2. **事件名跨域重名**：14 个包发布同名事件 → 违「发布方唯一」（check16 ④）。
    修法：事件名按域码命名空间 `<码>_spec_ready|conflict`，并清理 4 条本波自造的死注册。
 3. **`check7` 段号正则误命中**：`^### 8\.1` 会把 `### 8.10` 一起吞（域包 ≥10 个即误取在册数，
-   实测「校园包 modules 实存 9 ≠ 在册 9」）→ 锚定 `### 8.N `（后随空格）。
+   实测「样本包 modules 实存 9 ≠ 在册 9」）→ 锚定 `### 8.N `（后随空格）。
 4. **AUD-0017 误绑派生件**（`protocol/output_forms_baseline.json`）→ 基线一重签审计即失效；
    修法：subjects 去派生物（口径同 §「审计不绑派生物」）。
 

@@ -6,14 +6,20 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——62 计划
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/src/core/execution_drill.py:5ffe9a74ca3d134ac18aaca157b1ebf0cfb7cc27a01d53d515c280f15a064c51
-  - desktop/src/core/drill_fidelity.py:766cb4186a96120c5cee450ccecd01a930db38fa19eb7d0616d1d03f53c0254b
+  - desktop/src/core/execution_drill.py:4acc0b5f6197fc8a477856201eee419de8becb1e591a01a2cd7050cfebc72293
+  - desktop/src/core/drill_fidelity.py:93c1f20b12a612b3ca02326031ccb32d57aa7161e71f24e01ebc6162b083eed4
   - desktop/tests/fixtures/execution/p07_en_drill_cases.json:0fea6393ea0cbaf089e0499dd59364ca10f5f51c0ef9080cf34a747cafde9bb7
-  - engine/rust/src/drill_fidelity.rs:3974fbfe3c76fa9a8ec99516b18a62783c189211745130fd20d1f5ea8b7f1876
-  - protocol/drill_fidelity.json:485ba48039f4c8fd607fbee3d42e1b1fbc2544044562548a8f52dc8fbfb0126e
-  - docs/44_M1_执行演练扩展.md:142a9157504702fa03498494dc452ae2fbb8cfbfcce836992b1d59d1078755e4
+  - engine/rust/src/drill_fidelity.rs:ed21dae2e9373b74095698eaf513120a329d5f7534a5d8705ce2755b9d123c2d
+  - protocol/drill_fidelity.json:2cc8f5548bf76f0f63bfd549f2ff53eb05b41084cfdeb4d6404da33f8f21a6e7
+  - docs/44_M1_执行演练扩展.md:bd0a5d945c1779b78117953f522c6d3d9d064a6fe80e1ca9642dbc9d94e76d8b
   - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

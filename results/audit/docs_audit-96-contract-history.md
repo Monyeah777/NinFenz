@@ -9,12 +9,20 @@ subjects:
   - desktop/src/core/contract_history.py:b11cb570d6acdda9c554ec085930fcc2c0b076f2c3c3016d8cc8271fe50d991e
   - desktop/src/core/contract_text.py:2d6102f49530d4eae897ed27ae0490a3ef613bf8220347c131e620f4d2d71c32
   - desktop/src/core/knowledge_sig.py:019b241a8f3f691b788e5b85b4040e5136a9a143568267e0169a4f401a06979a
-  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
+  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
   - desktop/tests/test_knowledge_sig.py:4705091a139b4fc4da9a61bc816e30eeec3221688f3d923e43afc3b11609c17e
-  - desktop/tests/test_nf_cli.py:18c407b6780205e50997d99ab9ea967e6ee066b2dca5d087e9eeea632d311804
+  - desktop/tests/test_nf_cli.py:575d752559c8ef41a19e1e170e26d24d22af22422d85e09ad3d7baa4172c7a9e
   - docs/迁移指南-基于nf-sig-diff.md:02115fdf6e19c01142bc8f2561613ca421318db755769dedbd11498b6149c7b8
   - changes/unreleased/20261030-contract-history.md:4aa6c0df999193ab102115105c450ddae136dfa32c47d07fdebfe271f1059398
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
+> 重审（2026-12-13）：nf asset verify 增列无台账货架报告（只读输出）；判据行为未变
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

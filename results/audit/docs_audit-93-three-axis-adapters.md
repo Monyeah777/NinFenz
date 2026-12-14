@@ -7,25 +7,39 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/lsp.py:fc8e7c988159ba52f8325256f862f8958970878fa63c1df90b8386196e0c6598
-  - desktop/src/core/nf_language.py:8317b1373d65f9da9acb1d84f5d1b7c8bbabc2f5882e998b0484ec693a652af7
-  - desktop/tests/test_lsp.py:bbbad3904427e35fc7fc3c73311fd3cd97ed61fdb5db5284867a956201c9ae7e
-  - desktop/tests/test_nf_language.py:59bd38b7c2e59fe09b70804a5837849f25ecc274b093efcf4674b5e2f7176644
+  - desktop/src/core/nf_language.py:530151f3fb78c1ea0c0824eb7497be25015466a9bc94b3bb321e536bb377885b
+  - desktop/tests/test_lsp.py:bb1f8b08786d25eb472610708a3c79a93f633c6c19f6162a850b5764ea7fa358
+  - desktop/tests/test_nf_language.py:60d93791b602ec0ad492a1c42c546f42cb6c1fc22a2ddee67bd134674ab5b839
   - desktop/tests/test_doc_truth.py:6c0584045a8edef8f000ea7cdd547a3fe15a32a696a026467599c11afea11685
   - desktop/tests/test_site_face.py:eed4013d8e598c7115300ab6442fa1d6dbb69e7cb4f28b3a15c2f03392c4fd72
-  - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
-  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
-  - docs/lsp.md:e2745c7c2fe8c0a7df28d1e74d8f6300f7bfd7b54dfff529ded94e74e20a7069
-  - docs/mcp.md:c96f080bc2cf26d409960597f8580bf8d4a65618554a22f12f36e3e03759316a
-  - docs/decision-layer.md:cd3a254de738ece7c8f07db36904c74484e4622c58f688a3973c8998b441628c
+  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
+  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
+  - docs/lsp.md:a86cbe4255fe085e269238b1eff497714c3d1fbf729a39d39d9431e3e223ae02
+  - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
+  - docs/decision-layer.md:e00a008e3ac61d636f30a25c33b40cecdc98067855d0ff24201b7cabee1cb052
   - protocol/driver.json:d20ddbce281515b7c89ca02f10352bdd2f31e9c6ab80a472a9badb067807e093
   - integrations/site/integration.json:4a0b13e80d195f74e2c9965b899f87576e38d9c0b42190defb10bb13184e1374
   - integrations/site/strings.json:4d19bc7e32eb8bb9f7d368261c8bf464c02837ff828cbce364da4da229c4e59c
   - integrations/lsp/integration.json:2a0a752a3138db7bfd0d7c1c912c375f98e1eaf3fe783744ecb61a4d28e2a41e
   - integrations/lsp/strings.json:880d4cfd99a9c5ffe7c342af52f312f108d8c2e3455119dc538b77743fcb194b
   - skills/ninfenz/SKILL.md:2f90bbd4140f48232849deb4db8fd56f5264c600baa6e1102f8df590284e478f
-  - skills/ninfenz/references/commands.md:ac8a602f9854fc103b44ae79a5f7b1b4a7e36cf0a4b4075b7e8eb693dad76602
+  - skills/ninfenz/references/commands.md:b2d6880c6069d40db7fb28a2cb011f34bdc523c9df921dc2f17a726a900ccce5
 
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
+> 重审（2026-12-13）：check7/9/10 改读 protocol/legacy_acl.json（覆盖等价，PASS 计数不变）；新增台账与只读检查脚本
+
+> 重审（2026-12-13）：verify.sh 头注 42→57；馆藏检索探针 雨天→仲裁（按当前语料）；判据语义未变
+
+> 重审（2026-12-13）：nf asset verify 增列无台账货架报告（只读输出）；判据行为未变
+
+> 重审（2026-12-13）：文档计数与链接修正（verify.sh 注释 42→57、01/02 接口与判据映射、README/docs 死链）；判据行为未变
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

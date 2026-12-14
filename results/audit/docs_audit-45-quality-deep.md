@@ -4,7 +4,7 @@ target: 45 质量纵深顶尖化（W1 基线自描述 + 指令档 doc_hygiene + 
 verdict: 通过（阶段收口；静态/动态/文档/资产四维加厚，全五维顶尖仍留纵深挂账）
 date: 2026-09-09
 auditor: 天枢（基于项目现状取证）
-related: [desktop/src/core/quality_baseline.py, desktop/src/core/asset_density.py, desktop/src/core/doc_hygiene.py, desktop/src/core/assemble_plan.py, docs/完整版样本_西幻生存流P03.md]
+related: [desktop/src/core/quality_baseline.py, desktop/src/core/asset_density.py, desktop/src/core/doc_hygiene.py, desktop/src/core/assemble_plan.py, docs/完整版样本_叙事样本流P03.md]
 ---
 
 > 重审（2026-10-11 · §15 审计修复波）：被审对象随修复波改动，subjects 依「重审并更新 digest」处置。本次为**机械重绑**（作者裁定 A）：修复波本身带判据与全量测试证据（doctor 17/17、四棘轮与基线相等、分块全量测试除本项外全绿），非新的语义审计。

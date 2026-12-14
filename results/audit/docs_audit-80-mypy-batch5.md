@@ -7,7 +7,7 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/semantic_conflict.py:bd0dcfe2e66b947333230a24e727d1e7e1fde495a3043f5259a2289f83c46a3a
-  - desktop/src/core/storage.py:a7c7a637771fb5264d0c17707cae5202cde4949c8e109585764eea39d07ba650
+  - desktop/src/core/storage.py:cdd9a1ba35cf6dc5f3101c28b3fa781011d718ed2873c88df34d9c08effd0ff9
   - desktop/src/core/receipts.py:0c0a2a7f7127c42c3782e9fb2f3f3e83e2d8a2492ae555468f75a0bb6c97deb2
   - desktop/src/core/intake.py:9755628c00bbecbe6bb115aca6575715f6dae80a493031eb6c37a90d9a8c4ee8
   - desktop/src/core/world_slots.py:86860344463cbd5351dd612e18e6c248bb2f3ae43e209c671d9fa3847e16233e
@@ -15,6 +15,10 @@ subjects:
   - desktop/src/core/mcp_runtime.py:5d3577b8a8eab709c7b44a756673efe466505d2f8a61153f80e3ac73492f31a2
   - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

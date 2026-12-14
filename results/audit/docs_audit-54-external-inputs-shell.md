@@ -6,11 +6,15 @@ scope: 机制借鉴类外部输入的筛选与逐条仓内实证（STRATEGY §3.
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - CONTRIBUTING.md:49eed246e89dc0e9fe47ffdb46cf70339a7b98aff96d84c1ebd61f0789c18eb6
+  - CONTRIBUTING.md:78bc1303c96bef891e2dc42e329a7fe278f65d9b130bb40eef562dc73ebed861
   - skills/ninfenz/SKILL.md:2f90bbd4140f48232849deb4db8fd56f5264c600baa6e1102f8df590284e478f
-  - library/INDEX.md:040f26673966549783290e6e2a3dd201cc15a7370176e3293321c38517155d3e
+  - library/INDEX.md:64826612fe855eb2e4d47874b7012ea51d104142ae34162929db706e3ad4e940
 
 ---
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：verify.sh 头注 42→57；馆藏检索探针 雨天→仲裁（按当前语料）；判据语义未变
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-12）：SKILL.md 顶尖化（契约数 16→27 修正 / 常见失败模式 / 维护者校验段）+ 契约判据 test_skill_md_contract；权重增量重测。本轮为机械重绑。

@@ -226,8 +226,8 @@ class TestAssetGet(unittest.TestCase):
       - key normalization: strip, drop .md suffix, forbid '/' and '..', must be
         plain file base name; unauthorized/traversal/missing -> None (no raise)
     """
-    CAMPUS = "\u6821\u56ed\u60c5\u611f\u9886\u57df\u5305"   # campus emotion pack
-    FANTASY = "\u897f\u5e7b\u751f\u5b58\u9886\u57df\u5305"  # fantasy survival pack
+    CAMPUS = "AI人力资源与招聘域包"   # campus emotion pack
+    FANTASY = "AI保险域包"  # fantasy survival pack
 
     @staticmethod
     def _registry_with_readonly(*packages):
@@ -238,19 +238,19 @@ class TestAssetGet(unittest.TestCase):
 
     def test_authorized_package_reads_real_asset(self):
         r = self._registry_with_readonly(self.CAMPUS)
-        content = r.asset_get(self.CAMPUS, 'ATTR_TEMPLATES')
+        content = r.asset_get(self.CAMPUS, 'CONCEPT_GRAPH')
         self.assertIsInstance(content, str)
         self.assertGreater(len(content), 1000)
-        self.assertIn('ATTR_TEMPLATES', content[:200])
+        self.assertIn('CONCEPT_GRAPH', content[:200])
 
     def test_md_suffix_tolerated(self):
         r = self._registry_with_readonly(self.CAMPUS)
-        self.assertEqual(r.asset_get(self.CAMPUS, 'ATTR_TEMPLATES.md'),
-                         r.asset_get(self.CAMPUS, 'ATTR_TEMPLATES'))
+        self.assertEqual(r.asset_get(self.CAMPUS, 'CONCEPT_GRAPH.md'),
+                         r.asset_get(self.CAMPUS, 'CONCEPT_GRAPH'))
 
     def test_unauthorized_package_returns_none(self):
         r = self._registry_with_readonly(self.CAMPUS)
-        self.assertIsNone(r.asset_get(self.FANTASY, 'ATTR_TEMPLATES'))
+        self.assertIsNone(r.asset_get(self.FANTASY, 'CONCEPT_GRAPH'))
 
     def test_traversal_and_separator_rejected(self):
         r = self._registry_with_readonly(self.CAMPUS)
@@ -264,7 +264,7 @@ class TestAssetGet(unittest.TestCase):
 
     def test_empty_whitelist_rejects_all(self):
         r = self._registry_with_readonly()
-        self.assertIsNone(r.asset_get(self.CAMPUS, 'ATTR_TEMPLATES'))
+        self.assertIsNone(r.asset_get(self.CAMPUS, 'CONCEPT_GRAPH'))
 
     def test_empty_args_returns_none(self):
         r = self._registry_with_readonly(self.CAMPUS)

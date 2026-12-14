@@ -6,10 +6,10 @@ scope: 作者指令「把管线/模块/资产牵扯到叙述的全部删除，�
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - 01_核心协议.md:c41235b97816da38d3a061d85823e60ecc677339e26b261daad2da8551efaf50
-  - 02_联动注册表.md:8c4c72367cc196034a7800f668be9e5e82daa1099ee84bd173c09cb1d337c200
-  - 06_Agent执行协议.md:5935ac3d9aa38a1eeb495238686877fd61ef8c0ff41a4495a3768974546e03ce
-  - 07_官方核心出厂与社区预设导航.md:d958c1f28681f22a3fa99784e906646cf2803372ad6e6896f2f8bc25fb3e9391
+  - 01_核心协议.md:0a73a2a8fd8318650bd44107bb9aac3e0827a41d8753fe77975596573861159b
+  - 02_联动注册表.md:1fac95b7941e2629a120256f7f744e91a97cb0efc3483bd1b7ab7c2801fdbd98
+  - 06_Agent执行协议.md:cf7ebd4385fff27e3b5a2f129df35119e0a53f4d9f8946cb1ab27c0465a8856a
+  - 07_官方核心出厂与社区预设导航.md:c35e355a39090580b8fbc7b54ba797f9c866731cdf25e046c0bb0fb5104f74d3
   - 03_管线库/P00_通用文档生成管线.md:d02ba569b21ca459a131df465522dc4410585b78dac0412eea16fb10578b348b
   - 03_管线库/P01_标准管线.md:f8548e1c7179b63ab2ce573371e1831c983032be9c6b45214d0d62882b73d1a0
   - 03_管线库/P90_结构装配管线.md:078451643906e9a8a7b16b172b5af8561762258689a3087d3dd82539c30d4090
@@ -31,10 +31,26 @@ subjects:
   - 05_资产库/用户自定义/README.md:72b90b606c14015a1ec5c6ba2ad47e80ed0ff5ca28de567934974cfa220e3662
   - 05_资产库/用户自定义/STYLE_DNA.md:08d9414ecf85bddc9b5825651c582c726508294aef2fd3cd6fcfcc0edf872d79
   - protocol/asset_keys.json:59d9fcfb03e4da3c21c1b23bc83c2c0518c6e0c94147b3a6aa3915700e2bd33f
-  - desktop/src/core/registry.json:cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca
-  - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
+  - desktop/src/core/registry.json:1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0
+  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
 
 ---
+> 重审（2026-12-13）：文档可达性清理：01 示例换真实路径、ai-menu 换馆藏样本、app 架构文档路径修正；退役 P03 历史文档登记豁免
+
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
+> 重审（2026-12-13）：check7/9/10 改读 protocol/legacy_acl.json（覆盖等价，PASS 计数不变）；新增台账与只读检查脚本
+
+> 重审（2026-12-13）：verify.sh 头注 42→57；馆藏检索探针 雨天→仲裁（按当前语料）；判据语义未变
+
+> 重审（2026-12-13）：契约/引擎/出口批：02 §8 包路径与管线、Rust 快线 allowlist 测试与文档计数、site 页面/工具计数；判据行为未变
+
+> 重审（2026-12-13）：文档计数与链接修正（verify.sh 注释 42→57、01/02 接口与判据映射、README/docs 死链）；判据行为未变
+
 > 重审（2026-11-15）：NF-Final WP-52：新增 protocol/keywords.json、core/keywords.py、docs/keywords.md、test_keywords_contract.py、nf keywords check（命令 80/索引 215）；verify.sh check57 + quality_baseline 57 条/PASS=107；check12 预算 2185→2195（+1.4s CLI 烟测，容量调整）
 
 > 重审（2026-11-15）：NF-Final WP-51：新增 protocol/crosscheck.json、core/crosscheck.py、results/crosscheck/report.json、test_crosscheck_contract.py；verify.sh check56 + quality_baseline 56 条/PASS=105；assembly_runtime 计划/轨迹对齐加固（D-05 修复驱动）

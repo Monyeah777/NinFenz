@@ -10,10 +10,10 @@ subjects:
   - desktop/tests/test_verification_cards.py:f4486f2683676e0b9094eaad6a7a4d20c424c9e07bb101e3692a90b6d5828492
   - desktop/tests/test_serve_default.py:4a4d19c399ba06f70d8c7153a8d23dd29c3330466df1c0e86434b9500d00a65c
   - desktop/tests/test_selfcontained_rebuild.py:c1804902ab453ca60333c35b712b9e9a8a14aed34664aafe3b5ff184ad18ef20
-  - desktop/tests/test_rust_fastlane.py:61df59a08593288dac89154f50dcd385fec1bcc5352b067cf4fdd683736dc40b
+  - desktop/tests/test_rust_fastlane.py:c5a2bbcea7277c6b960c1a33376711c3b0b81a41ac6639197d8bfcea6253c3e8
   - desktop/tests/test_quant_domain_package.py:e11700ea8f52a9d2a3c39838923f9264a099aa0997ce5e6890a9a96e65bc1709
   - desktop/tests/test_mcp_write_freedom.py:1d9b81ece139cb54946d3466e07600e16ac772f91136c4feb51647efd2c9c92d
-  - desktop/tests/test_mcp_runtime.py:c0893a7c83e651f60042a9a10f388f1285bacc669b89656b2f340091bd89fdf0
+  - desktop/tests/test_mcp_runtime.py:3ca50a3286ab6a04bf07da2107d515c251ecbc07098f9eb143411cc53ef815a1
   - desktop/tests/test_live_doc_counts.py:5559c486dcf34b148038202e1c1cb58107385444764ed7050fefb0ee1e53985d
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/tests/test_knowledge_sig.py:4705091a139b4fc4da9a61bc816e30eeec3221688f3d923e43afc3b11609c17e
@@ -23,17 +23,27 @@ subjects:
   - desktop/tests/test_import_injection.py:b576a9c4ade045b686a888f0dd5c3fd8b46788bbcf9fbdc71b195d983f50b84b
   - desktop/tests/test_gap_review.py:abd7d8b73356ac7da02c62ce6f0c2c51a20cd26755253e0817d93751eab845a0
   - desktop/tests/test_explain_coverage.py:015b68d9207bfe43ff9669a3ea488b070bce3cd10efc96de7ee0aa12796264d6
-  - desktop/tests/test_doc_reachability.py:b74cc400e354ca12cf632747eefbe41766f42fce445961613d97e02dd7d1b828
+  - desktop/tests/test_doc_reachability.py:873c6b1b3fbdcfdac92135df1ea7c600c38bbebc07eac0a927459446990d5e91
   - desktop/tests/test_dead_code.py:3b4f00dfe82740ba10c7e9949c8114401605050451baee03f95dfdaf2e75d4c1
   - desktop/tests/test_daemon_parity.py:f9cd71ded4eafa37c0080c632bfd304f2fb76feb6a0109de6c73337b4ff44343
   - desktop/tests/test_concept_graph_gate.py:2a44468a58648d05497f14e25b782d2e2e55143900b1b19e9ecb18a8e3335c57
   - desktop/tests/test_commit_msg.py:b4dda2ec6229fdad0e94a9473f07dfb4d7766e1f35f9495ee3e126be6b4c5fcc
-  - desktop/tests/test_cli_json_face.py:1026b256b76953ce46c510909f83d4de46ba350837ddf3a2f481e4467a45e56c
-  - desktop/tests/test_ccv3_adapter.py:bf7e200b3c8df8d56dd811d2baab6a5d4961d4a043aa98bdfa2b4e95640bf7db
+  - desktop/tests/test_cli_json_face.py:d7b927bfbb0246409199f30261b7b4fac94356ceaa99abe808c9dcb7b48e9680
+  - desktop/tests/test_ccv3_adapter.py:2dc8c2d100da9eb1be5527536cd783cb5cb03e8f49118446d118ba3f51a05b01
   - desktop/tests/test_ai_domain_closure.py:f9ec87c5c53daa811f443ec207fe6190c48039f24228c8d7af1b9873d6805bba
-  - desktop/tests/test_terminal.py:6af9f46a04055e5629fe73d125805175efd21b828cd071ea96adb7f13fe96834
-  - desktop/tests/test_nf_cli.py:18c407b6780205e50997d99ab9ea967e6ee066b2dca5d087e9eeea632d311804
+  - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
+  - desktop/tests/test_nf_cli.py:575d752559c8ef41a19e1e170e26d24d22af22422d85e09ad3d7baa4172c7a9e
 ---
+> 重审（2026-12-13）：文档可达性清理：01 示例换真实路径、ai-menu 换馆藏样本、app 架构文档路径修正；退役 P03 历史文档登记豁免
+
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：契约/引擎/出口批：02 §8 包路径与管线、Rust 快线 allowlist 测试与文档计数、site 页面/工具计数；判据行为未变
+
+> 重审（2026-12-13）：文档计数与链接修正（verify.sh 注释 42→57、01/02 接口与判据映射、README/docs 死链）；判据行为未变
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑

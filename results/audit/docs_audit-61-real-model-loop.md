@@ -10,12 +10,13 @@ subjects:
   - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
   - protocol/decision_layer.json:9330d4057f07647d67f15daa6f37c84913834b7eed65f4e360bf5c7c413e5e06
-  - community/通用核心基础包/modules/M94_通用节拍桥.md:5c9605e3becbec64e87d5d3ab32b7e25a22150d949d3b8cf787eaa1e01f0e2c4
-  - community/校园西幻轻混组合包/modules/M92_轻混装配执行.md:1e261dcc10d0b7134d8194f6e548ecae0d7230d9ba8e258d48825627503360d6
-  - docs/decision-layer.md:cd3a254de738ece7c8f07db36904c74484e4622c58f688a3973c8998b441628c
-  - desktop/tests/test_decision_layer.py:ae97eb21ca578a040b8f68c26b8a7ae836cbad6e96baf78eaaab62f881d4127e
+  - community/通用核心基础包/modules/M94_通用节拍桥.md:5c4f1b41d851000503a075e653c293eaef231e09675af5e02ef8b5062c139c41
+  - docs/decision-layer.md:e00a008e3ac61d636f30a25c33b40cecdc98067855d0ff24201b7cabee1cb052
+  - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
 
 ---
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-15）：NF-Final WP-51 收尾：crosscheck.py unlink 为 temp 夹具删除，登记 purity SINK_ALLOW（含理由）；派生面重算
@@ -52,6 +53,8 @@ subjects:
 > 签收位：本件**未填 `accepted_by`/`accepted_at`**——验收签收属作者动作，执行者不自签。
 > subjects = 本波承重件八件（服务 shim / 决策端口 / 纯度登记 / 决策层声明 / 两个被落笔的模块 / 对外文档 / 单测）。
 > **口径**：subjects 不含派生物（回执 / 生成物等由 check31/check33/check35 自证）。
+
+> **重审（2026-12-13）**：受审对象（轻混组合包模块）随叙事样本包退役而移除，本审计仅存档剩余对象。
 
 ## 一、真模型接入（可复现步骤与实测数字）
 

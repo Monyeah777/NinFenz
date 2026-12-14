@@ -11,8 +11,12 @@ subjects:
   - community/量化金融域包/assets/QUANT_METRICS.md:fd85b5a871729e04b9c4026cc177e66875e35ca44cd098808cadbeb46f19ef06
   - community/量化金融域包/modules/M31_因子与信号口径.md:6404dd6093d63828e39b5ff69b9e289a54c50fed32e61e5c8e15832ef371fd00
   - community/量化金融域包/modules/M32_回测与绩效口径.md:30a5a15d78272ea2cc95418423fc356f053c58da313f2ab2cf33cb777b851d8e
-  - community/量化金融域包/pipelines/P08_量化金融域装配流管线.md:925190c471938da22846bf2298fb8e7d10219a5ecbd37d2e945260e70344769c
+  - community/量化金融域包/pipelines/P08_量化金融域装配流管线.md:5ad5bc70efbecd7a1d453e2198e6426c1202dea06b4a5e93c0b8897437cfcae3
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
 
 > 重审（2026-10-11 · §15 审计修复波）：被审对象随修复波改动，subjects 依「重审并更新 digest」处置。本次为**机械重绑**（作者裁定 A）：修复波本身带判据与全量测试证据（doctor 17/17、四棘轮与基线相等、分块全量测试除本项外全绿），非新的语义审计。
 

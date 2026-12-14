@@ -10,16 +10,16 @@ subjects:
   - desktop/src/core/round_drill.py:274d36009a70469454520f94caebfb8a2c4677301d92f1a0e051bbeefbdf4e0d
   - desktop/src/core/quant_metrics.py:988069e28093e239dba65ef1efd5838ea3adba041e80cb07a8167c26648e2005
   - desktop/src/core/module_lifecycle.py:c0c9d6741a45980f70648f32680460ab0b46822ecdce4356bb0148a218f8cf11
-  - desktop/src/core/market_analyzer.py:83ce7d6d22b4827722c0dd7a94ad2eebf9fe39841e76af0f6c720a273efc4a17
+  - desktop/src/core/market_analyzer.py:4e407f1539330cf3ce68e6eb502839868b7e392fdab9dd439b715bd31e260cc1
   - desktop/src/core/protocol_golden.py:4578ec263e8d89c3252d0d4fa8e7652e7e4e038ec0732801c454245156eabcbb
   - desktop/src/core/knowledge_sig.py:019b241a8f3f691b788e5b85b4040e5136a9a143568267e0169a4f401a06979a
   - desktop/src/core/output_forms.py:4190f3ab3caa4d5d2135cda49fefe88b38df8e19d0549d17226f97361fdd3954
   - desktop/src/core/pipeline_loader.py:7b075f4159f500ee96b33b0e8031e10bd11030141460e0b2327b0f2975858ec1
-  - desktop/src/core/community_inventory.py:dcec33d1a813947727d88c2d901aa8dca4d26a1fb25684199306d716c59a9af5
+  - desktop/src/core/community_inventory.py:18e7683ebfb7e58c00888a0c58a0dcdf1508c4a2f197ae9e540ab78ff7634949
   - desktop/src/core/retriever.py:db7109e1b00a31a7cf85b2a6bab4f9b1e23f167053d0b8251a4fdd91ebde30e9
   - desktop/src/core/lazy_yaml.py:127a18733214df1a721ad9e2fad8c0bc8cc195a4ee2f7fc782a60f85eb24d641
   - desktop/src/core/json_schema.py:b6e6f8a4aeb86ad431f3282aa7681078131685f8602c04106c37c87d57b8f3c3
-  - desktop/src/core/export_schema.py:8d3d7015c92c398f90815222b9046c12f10b7f2a0779ffb0e1047297b33a6b39
+  - desktop/src/core/export_schema.py:223c5e5e00c5f3ce65981280950fd22a8b38303d3be717c4292940b0c12df972
   - desktop/src/core/orchestration.py:367fa641c231b9ce431d2cc2de2291239892fcfbf5fdfecc82c6b6c3eb72df4b
   - desktop/src/core/machine_contract.py:ea6529edb31dae60e12031a36ab415838e53f09ad6ee2fd9b3176b11ba128783
   - desktop/src/core/decisions.py:43d450bd083d3e971001667fb3afbdacbe5ad97c7ed9939a03c72296192870ea
@@ -29,9 +29,15 @@ subjects:
   - desktop/src/core/import_adapter.py:31940e92841335fdec2c9d6d7dfe6f88f9981dfd1418ca15f58543b8ef6b5bc4
   - desktop/src/core/daemon.py:5aa5532c006ed5d9f38dbd7ba4288db51dfc5975631eb1dfdaded1fdd8e89787
   - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
-  - desktop/src/core/exporter.py:a087d01d180af71c05462281d8f3e28a27e0318635f01406073776c8d033fe9c
+  - desktop/src/core/exporter.py:7f8ee123b2d50318b526d08116c4d87003e47948165beb23d9cd90462939fafa
   - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：引擎/出口批：export_schema 接入 exporter、nf_tools/iade op 归类、llms 数字与许可口径、site 13 页；判据行为未变
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：pipeline_loader 补 typing 导入（ruff F821 存量红，语义不变）

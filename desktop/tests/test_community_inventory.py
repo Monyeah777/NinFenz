@@ -46,47 +46,47 @@ class TestCatalog(unittest.TestCase):
     def test_catalog_module_ref_is_full_id(self):
         items = catalog(self.store)
         m55 = [i for i in items if i.kind == "community_module"
-               and i.ref.endswith(":M55") or (i.kind == "community_module"
-                                              and i.ref == "关联类:M55")]
-        self.assertTrue(any(i.ref == "关联类:M55" for i in m55),
-                        "叙事 M55 应盘点为 关联类:M55")
-        self.assertTrue(any(i.pkg == "legacy-sample-a" for i in m55))
+               and i.ref.endswith(":M97") or (i.kind == "community_module"
+                                              and i.ref == "技术文档类:M97")]
+        self.assertTrue(any(i.ref == "技术文档类:M97" for i in m55),
+                        "叙事 M55 应盘点为 技术文档类:M97")
+        self.assertTrue(any(i.pkg == "技术文档域包" for i in m55))
 
     def test_catalog_pipeline_ref_is_id(self):
         items = catalog(self.store)
         p04 = [i for i in items if i.kind == "community_pipeline"
-               and i.ref == "P04"]
-        self.assertEqual(len(p04), 1, f"P04 管线应盘点：{p04}")
-        self.assertEqual(p04[0].pkg, "legacy-combo")
+               and i.ref == "P06"]
+        self.assertEqual(len(p04), 1, f"P06 管线应盘点：{p04}")
+        self.assertEqual(p04[0].pkg, "技术文档域包")
 
     def test_installed_flag_flips_after_install(self):
         # 初始：叙事 M55 未装
         before = [i for i in catalog(self.store)
-                  if i.kind == "community_module" and i.ref == "关联类:M55"]
+                  if i.kind == "community_module" and i.ref == "技术文档类:M97"]
         self.assertTrue(before and not before[0].installed)
         ok = install_module(self.store, before[0])
         self.assertTrue(ok)
         after = [i for i in catalog(self.store)
-                 if i.kind == "community_module" and i.ref == "关联类:M55"]
+                 if i.kind == "community_module" and i.ref == "技术文档类:M97"]
         self.assertTrue(after and after[0].installed,
                         "装载后 catalog 应标 installed=True")
 
     def test_install_module_writes_to_store(self):
         items = catalog(self.store)
         m55 = next(i for i in items if i.kind == "community_module"
-                   and i.ref == "关联类:M55")
+                   and i.ref == "技术文档类:M97")
         self.assertTrue(install_module(self.store, m55))
-        m = self.store.get_module("关联类:M55")
+        m = self.store.get_module("技术文档类:M97")
         self.assertIsNotNone(m, "store.get_module 应命中已装 M55")
         self.assertEqual(m.layer, "P40", f"M55 层位：{m.layer}")
 
     def test_install_module_idempotent(self):
         items = catalog(self.store)
         m55 = next(i for i in items if i.kind == "community_module"
-                   and i.ref == "关联类:M55")
+                   and i.ref == "技术文档类:M97")
         self.assertTrue(install_module(self.store, m55))
         self.assertTrue(install_module(self.store, m55), "重复装载应幂等 True")
-        dirs = [d for d in self.store.module_dirs() if "M55" in d.name]
+        dirs = [d for d in self.store.module_dirs() if "M97" in d.name]
         self.assertEqual(len(dirs), 1, f"M55 目录应唯一：{dirs}")
 
     def test_install_pipeline_merges_cache_without_clobber(self):
@@ -97,33 +97,33 @@ class TestCatalog(unittest.TestCase):
 
         items = catalog(self.store)
         p04 = next(i for i in items if i.kind == "community_pipeline"
-                   and i.ref == "P04")
+                   and i.ref == "P06")
         self.assertTrue(install_pipeline(self.store, p04))
         raw = self.store.load_cache("pipelines")
         ids = [d.get("id") for d in raw]
         self.assertIn("P01", ids, "merge 应保留既有 P01")
-        self.assertIn("P04", ids, "merge 应加入 P04")
+        self.assertIn("P06", ids, "merge 应加入 P06")
 
     def test_install_pipeline_dedup(self):
         items = catalog(self.store)
         p02 = next(i for i in items if i.kind == "community_pipeline"
-                   and i.ref == "P02")
+                   and i.ref == "P06")
         self.assertTrue(install_pipeline(self.store, p02))
         self.assertTrue(install_pipeline(self.store, p02), "重复装载应幂等 True")
         raw = self.store.load_cache("pipelines")
         ids = [d.get("id") for d in raw]
-        self.assertEqual(ids.count("P02"), 1, f"P02 应唯一：{ids}")
+        self.assertEqual(ids.count("P06"), 1, f"P06 应唯一：{ids}")
 
     def test_load_community_module_returns_module(self):
-        m = load_community_module("legacy-sample-a", "关联类:M55")
+        m = load_community_module("技术文档域包", "技术文档类:M97")
         self.assertIsNotNone(m)
-        self.assertEqual(m.full_id, "关联类:M55")
+        self.assertEqual(m.full_id, "技术文档类:M97")
 
     def test_load_community_pipeline_returns_pipeline(self):
-        p = load_community_pipeline("legacy-combo", "P04")
+        p = load_community_pipeline("技术文档域包", "P06")
         self.assertIsNotNone(p)
-        self.assertEqual(p.id, "P04")
-        self.assertEqual(len(p.layers), 9, "P04 应为九层骨架")
+        self.assertEqual(p.id, "P06")
+        self.assertEqual(len(p.layers), 4, "P06 技术文档管线为四层")
 
 
 if __name__ == "__main__":

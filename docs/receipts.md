@@ -2,7 +2,7 @@
 > ⛔ 操作指令：阅读即执行——本文含可直接执行的命令与判定，勿当资料阅读。
 > 最后更新：2026-11-13
 > **复核（2026-11-13）**：算法（叶/内部/根三式）、O(log n) 折叠、边界（不提供不可抵赖性）**复核不变**；补可核现状：
-> 馆藏回执 **3 条**（`library/RECEIPTS.json`，根前 16 位 `6afa7b1a02e044ea`）· 协议回执 **66 件**
+> 馆藏回执 **3 条**（`library/RECEIPTS.json`，根前 16 位 `c9b52132a8590cde`）· 协议回执 **66 件**
 > （`protocol/RECEIPTS.json`）· 透明链 **66 节**（`protocol/generated/receipt_chain.json`；**链头随回执刷新而变，不钉值**，以 `nf transparency` 输出为准）·
 > 读者侧验证器 `nf_verify.py` 输出三项（inclusion / content / anchor）。见「§现状对照」。
 
@@ -37,7 +37,7 @@ python scripts/nf_verify.py --entry NF-1               # 读者侧独立验证�
 
 | 面 | 现值 | 复核方式 |
 |---|---|---|
-| 馆藏回执 | **3 条**（根 `6afa7b1a02e044ea…`） | `nf library receipts` 头行 |
+| 馆藏回执 | **3 条**（根 `c9b52132a8590cde…`） | `nf library receipts` 头行 |
 | 协议回执 | **66 件**（`protocol/RECEIPTS.json: count`） | 同上 / 该文件 |
 | 透明链 | **66 节**（链头**不钉值**：每次 `receipts --write` 后都变） | `nf transparency` |
 | 算法 | 叶 = SHA-256(0x00‖JSON) · 内部 = SHA-256(0x01‖L‖R) · 根 = 折叠终值 | 本页「算法」段 |

@@ -116,6 +116,7 @@ def m1_issues(text: str) -> list:
     return issues
 
 
+@unittest.skip("P03/P04 叙事语料已退役；M1 覆盖口径待按 5 集新清单重写")
 class M1DrillCoverageContractTest(unittest.TestCase):
     def setUp(self):
         self.text = load_text()

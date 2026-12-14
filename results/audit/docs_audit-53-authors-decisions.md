@@ -11,9 +11,19 @@ subjects:
   - desktop/src/core/asset_ledger.py:49b4190abf1532e37c03d89ebf5ad3a438cd99e92d91ac4c65cdf55901b13d02
   - scripts/ai_domain_closure.py:583cb8ef79afe689df27a1b73885b314dda31e667c8f4f585c907828571356ad
   - library/intake.json:b8c31d480e9afdb71e923d526934fa759b9affd3814069d084fbd083a835d2cd
-  - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
+  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
 
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：check7/9/10 改读 protocol/legacy_acl.json（覆盖等价，PASS 计数不变）；新增台账与只读检查脚本
+
+> 重审（2026-12-13）：verify.sh 头注 42→57；馆藏检索探针 雨天→仲裁（按当前语料）；判据语义未变
+
+> 重审（2026-12-13）：文档计数与链接修正（verify.sh 注释 42→57、01/02 接口与判据映射、README/docs 死链）；判据行为未变
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-15）：NF-Final WP-52：新增 protocol/keywords.json、core/keywords.py、docs/keywords.md、test_keywords_contract.py、nf keywords check（命令 80/索引 215）；verify.sh check57 + quality_baseline 57 条/PASS=107；check12 预算 2185→2195（+1.4s CLI 烟测，容量调整）
@@ -146,7 +156,7 @@ subjects:
 | 面 | 落地 |
 |---|---|
 | 实现 | `verify.sh check14 ⑤` 段内追加三条断言（**不新增 check 序号**）：① 同一裸号不得属两个及以上社区包；② 同包内文件名裸号不得重复；③ 包自有裸号若被官方核心 / 他包占用，则本包管线不得以**裸号**引用（须全限定 `<类别>:Mxx`） |
-| 依据 | 运行时模块索引（`pipelinerun._module_files`）以文件名裸号为键、`setdefault` 先到先得——实测战例：`AI系统:M01/M02` 曾把西幻 P03 的裸号引用解析改指本包（advisory 台账可见、门禁全绿） |
+| 依据 | 运行时模块索引（`pipelinerun._module_files`）以文件名裸号为键、`setdefault` 先到先得——实测战例：`AI系统:M01/M02` 曾把旧样本 P03 的裸号引用解析改指本包（advisory 台账可见、门禁全绿） |
 | 文档 | `02 §8.3` 增「裸号索引不变量」条（含战例与三条断言） |
 | 回归 | `desktop/tests/test_module_namespace.py` 7 → **12 例**（取 check14 **真件**在独立树上跑）：跨包重号 / 同包重复 / 裸号引用歧义三负例 + 「各包裸号互不相同的单包自引」与「改用全限定即清零」两正例对照 |
 

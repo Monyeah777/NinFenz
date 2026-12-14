@@ -9,13 +9,20 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:338fdc2b754f6519f0b33cf74103c4de2cd07e12c5a886c9ceb8a451b2a1c5f6
+  - scripts/nf.py:ebdc6707036320a2a62a2df3b283760e5036c196d48353b435f7e5803363ed2e
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
-  - docs/combos.md:4f5b22bf353a07ff439e44596bd44bea74e7c95d8a811c8ddde17f42f8fbc45c
-  - desktop/tests/test_pack_combo.py:72f07313720c0056d6d3143e7762d332aac8e0e1a88281ce77b4f050b2a0690e
-  - community/校园西幻轻混组合包/protocol.yaml:093cc817ae089981b7cfe4aaf57ec7f5d2374455bb63fc8b7af06dc2d29a02a3
+  - docs/combos.md:9668750f547e7b008d5c6723e653f3bbbd039828b40141e8fb0ccc780aa2af8e
+  - desktop/tests/test_pack_combo.py:43efb56bfe73bf634e74bfbfd62ea23fd124ad454ff1c5a9a91341c05fbe3667
 
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：去叙事样本包后受影响面重审（README.en / nf.py demo 改为 P01 域中立）
+
+> 重审（2026-12-13）：nf asset verify 增列无台账货架报告（只读输出）；判据行为未变
+
 > 重审（2026-11-29）：0.4 P0/P1 落地（graph/2 与 plan/2 契约、assemble-run/resume/rollback/inspect 执行器、MCP ops 面）后机械重审；判据未改，仅对象摘要变化
 
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
@@ -312,9 +319,11 @@ subjects:
 > 签收位：本件**未填 `accepted_by`/`accepted_at`**——验收签收属作者动作，执行者不自签。
 > subjects = 8 件（组合引擎、聚合扫描、文档卫生表、CLI、数据契约登记、公开文档、单测、被修的既有组合包声明）；**不含派生物**（`protocol/combo_certificates.json` 由引擎可复算，是投影而非源）。
 
+> **重审（2026-12-13）**：受审对象随叙事样本包退役而移除，本审计仅存档剩余对象。
+
 ## 一、内部差距（开工依据）
 
-1. 组合能力此前只有**一个手工战例**（校园西幻轻混组合包：2 模块 + 2 条 references），
+1. 组合能力此前只有**一个手工战例**（legacy-combo：2 模块 + 2 条 references），
    没有任何**引擎**：任取两个域包同装会怎样，仓库里答不出来。
 2. 100 个域包全部在 P40/P60 挂 default —— 组合时的**层位堆叠**规则、**事件闭包**、
    **依赖闭包**、**资产借阅**四条都没有判据，也没有产出面。
@@ -363,18 +372,18 @@ subjects:
    导致 `chaos_event` / `minute_tick` 等被误报未桥；修法：核心发布集入闭包（事件面 0 误报）。
 3. **层栈顺序非规范**：按调用者给序排序 → 同一组合两次给序不同则摘要不同（T4 假失败）；
    修法：层栈一律按规范包序，`digest` 与给序无关。
-4. **旧包 module_id_range 解析漏项**：校园/西幻用「行式裸号 + 行尾注释」写法，首版正则只认
+4. **旧包 module_id_range 解析漏项**：叙事/旧样本用「行式裸号 + 行尾注释」写法，首版正则只认
    全限定带引号形式 → 模块集漏到 1 个；修法：两种写法并集 + 容忍注释。
 5. **广度性能**：首版每次组合都重解析 235 个模块文档 → 广度跑 174 s；修法：画像/契约/索引
    进程级缓存 → **3.2 s**（含 5671 两两）。
-6. **「同源多引用」被两处独立实现误判成环**：轻混包补 3 条校园引用后，
+6. **「同源多引用」被两处独立实现误判成环**：轻混包补 3 条叙事引用后，
    `core/market_analyzer.dependencies` 与 `verify.sh` check15 ② 各自把「同一源包的多条
    references」当成多条边 → 报「依赖闭包成环」。修法：两处都按**包级依赖去重**
    （同源多引 = 一条边），并加回归测试 `test_multi_reference_same_source_is_one_edge`。
 7. **投影测试硬编码引用条数**（`== 2`）：引用条数会随真实依赖增长 → 改为从声明件推导
    （`≥2` 且双源一致），与仓库既有「硬编码计数即误报」的修法同源。
-8. **引用写法须类别限定**：校园包内 `情感:M22` 与官方 `事件:M22` 重号，references 里写裸
-   `M22` 被 check15 ① 判「不在源包 modules[] 在列」→ 改 `情感:M22`（与源包声明一致）。
+8. **引用写法须类别限定**：样本包内 `样本类（已退役）` 与官方 `事件:M22` 重号，references 里写裸
+   `M22` 被 check15 ① 判「不在源包 modules[] 在列」→ 改 `样本类（已退役）`（与源包声明一致）。
 
 ## 六、边界与不宣称
 

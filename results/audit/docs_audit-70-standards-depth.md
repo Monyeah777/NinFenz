@@ -8,11 +8,21 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/domain_pack.py:9f5a34acf3ba5089b379bdf168f0f0355df1ef3dd414ca5d4c86b8955f3f31a7
   - desktop/src/core/retriever.py:db7109e1b00a31a7cf85b2a6bab4f9b1e23f167053d0b8251a4fdd91ebde30e9
-  - desktop/tests/test_retriever.py:d47265d825ae4e602c478074ccfa1baf34d3b4a635a067125880e9f62723a854
-  - verify.sh:8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1
+  - desktop/tests/test_retriever.py:f6afc8a107f72cfc8dfdd36c352bc872c703993cde07e50eac60d08b2c22e778
+  - verify.sh:e23d345847d6e60ad89f38d52fca0044983421d23ff5b6065b85d7e1636f62b4
   - docs/domain-packs.md:f90ff233965ee1bb5a872dd833b79e200bfc1825db9c81f651ceca760d83d8b6
 
 ---
+> 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变
+
+> 重审（2026-12-13）：去叙事样本包：文档与门禁脚本改动后机械重绑
+
+> 重审（2026-12-13）：check7/9/10 改读 protocol/legacy_acl.json（覆盖等价，PASS 计数不变）；新增台账与只读检查脚本
+
+> 重审（2026-12-13）：verify.sh 头注 42→57；馆藏检索探针 雨天→仲裁（按当前语料）；判据语义未变
+
+> 重审（2026-12-13）：文档计数与链接修正（verify.sh 注释 42→57、01/02 接口与判据映射、README/docs 死链）；判据行为未变
+
 > 重审（2026-11-28）：0.3.7-preview.1 直装发布：合并 origin/main 后对象字节变化，机械重绑
 
 > 重审（2026-11-15）：NF-Final WP-52：新增 protocol/keywords.json、core/keywords.py、docs/keywords.md、test_keywords_contract.py、nf keywords check（命令 80/索引 215）；verify.sh check57 + quality_baseline 57 条/PASS=107；check12 预算 2185→2195（+1.4s CLI 烟测，容量调整）
@@ -200,7 +210,7 @@ check32 `domain_packs` 子扫描由四判据扩到**七判据**：覆盖率 100%
 ## 六、本波修掉的两处门禁根因
 
 1. **`check16-B` 的过强假设**：原判据要求「每个被 `asset_readonly` 白名单引用的源包必须有
-   `assets/*.md`」，对**声明 0 自有资产的借阅型包**（`校园西幻轻混组合包`，只有 modules/pipelines）
+   `assets/*.md`」，对**声明 0 自有资产的借阅型包**（`legacy-combo`，只有 modules/pipelines）
    直接判 FAIL——这是**判据错**（该包 `protocol.yaml` 明写 `assets.count: 0`）。改为：
    查到 `count: 0` 判「不虚标可寻址」（并断言 `asset_get` 返回 None），缺声明才判违约。
 2. **`referenced_by` 的跨类别误命中（真缺陷）**：反向引用查询对**类别限定 id** 只按裸号尾部匹配，
