@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:ba9d208f8c2b151fa0a0fdf2d675834edb4c011d2de767cadeca302b7a21f42e
+  - scripts/nf.py:c75ce7420da1265bc9acb9a69017b09da24f963e112701b8681c421663a522c0
 
 ---
+> 重审（2026-12-14）：U-041：抽出 impact 命令到 nf_commands
+
 > 重审（2026-12-14）：U-040：抽出 who_refers 命令到 nf_commands
 
 > 重审（2026-12-14）：U-039：抽出 model 命令到 nf_commands
