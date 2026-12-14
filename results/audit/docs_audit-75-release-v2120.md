@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:a7928efcae50481f228404c44394f74f1bd12ec888b804b0466c98e1cd2e6a31
+  - scripts/nf.py:762072a7b1126ba13728ab1ca3a2c3c957b935aca47af7bd0969dd2e3efdc6ec
 
 ---
+> 重审（2026-12-14）：U-069：抽出 output 命令到 nf_commands
+
 > 重审（2026-12-14）：U-068：抽出 release 命令到 nf_commands
 
 > 重审（2026-12-14）：U-067：抽出 market 命令到 nf_commands
