@@ -390,6 +390,10 @@ def build_registry() -> None:
             impl=_inproc_all(num, gate_labels.banner(t, num),
                              gate_labels.parse_labels(t, num)),
         )
+    REGISTRY[11] = CheckSpec(
+        11, gate_labels.banner(t, 11),
+        _script("scripts/reconcile_assets.py", 11, gate_labels.banner(t, 11),
+                gate_labels.parse_labels(t, 11)), (), "inproc")
     _register_delegated()
     _register_inproc()
 

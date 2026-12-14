@@ -165,8 +165,7 @@ def run_script(path: Any, root: Path, name: str, argv: Any = None) -> tuple[int,
     code = 0
     old_cwd = os.getcwd()
     old_argv = sys.argv[:]
-    if argv is not None:
-        sys.argv = [str(path)] + [str(a) for a in argv]
+    sys.argv = [str(path)] + [str(a) for a in (argv or [])]
     try:
         os.chdir(str(root))
     except OSError as exc:       # 尽力而为：切不进去就按当前 cwd 跑，理由落诊断面

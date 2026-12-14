@@ -512,16 +512,16 @@ check10(){
 }
 
 check11(){
-  echo '== [11/5·B] 资产-模块三方对账（08 方案 T5 A5；02 §8.1 ↔ modules/ ↔ assets/README）=='
+  echo '== [11/5·B] 资产-模块-注册表三方对账（全 community，无题材硬编码）=='
   local err=0
-  if [ -f scripts/reconcile_assets.sh ]; then
-    if bash scripts/reconcile_assets.sh --quiet; then :; else
-      no 'reconcile_assets.sh 报告资产对账告警（幽灵编号/孤儿模块/未登记模块任一非零）——核对 02 §8.1 在册、modules/ 实存、assets/README 引用与豁免清单'; err=1
+  if [ -f scripts/reconcile_assets.py ]; then
+    if "$PY3" scripts/reconcile_assets.py --quiet; then :; else
+      no 'reconcile_assets.py 报告对账告警（模块数/注册数不一致、幽灵编号、孤儿登记任一非零）——核对 protocol.yaml、modules/ 实存、registry 与 assets/README'; err=1
     fi
   else
-    wn 'scripts/reconcile_assets.sh 不在场（跳过资产对账；08 方案 T5 A5 要求缺脚本 WARN）'
+    wn 'scripts/reconcile_assets.py 不在场（跳过资产对账）'
   fi
-  if [ "$err" -eq 0 ]; then ok '资产三方对账全清：幽灵编号=0（源编号残留已豁免）/ 孤儿模块=0 / 未登记模块=0'
+  if [ "$err" -eq 0 ]; then ok '资产-模块-注册表三方对账全清：模块数=注册数 / 幽灵编号=0 / 孤儿登记=0'
   fi
 }
 check12(){
