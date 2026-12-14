@@ -9,12 +9,16 @@ subjects:
   - desktop/src/core/contract_history.py:b11cb570d6acdda9c554ec085930fcc2c0b076f2c3c3016d8cc8271fe50d991e
   - desktop/src/core/contract_text.py:2d6102f49530d4eae897ed27ae0490a3ef613bf8220347c131e620f4d2d71c32
   - desktop/src/core/knowledge_sig.py:019b241a8f3f691b788e5b85b4040e5136a9a143568267e0169a4f401a06979a
-  - scripts/nf.py:13cb36db655ab75e4a1a9a0919bd1df8d8e4f8301094afc1ce3ac88617397cdf
+  - scripts/nf.py:dda62d3dda0814aad93c76d88efcb9b2b87bbe455ea71c6a32095195bf0d39cb
   - desktop/tests/test_knowledge_sig.py:4705091a139b4fc4da9a61bc816e30eeec3221688f3d923e43afc3b11609c17e
-  - desktop/tests/test_nf_cli.py:30fd4e3ebce405d86ea4d1b385423529fe12a463f693adbe91f71b17aee54b0d
+  - desktop/tests/test_nf_cli.py:1420e7ebcb57f52ab8931e1a604c6abbe2f50e7b40921e9cba5e7f5591da52ca
   - docs/迁移指南-基于nf-sig-diff.md:02115fdf6e19c01142bc8f2561613ca421318db755769dedbd11498b6149c7b8
   - changes/unreleased/20261030-contract-history.md:4aa6c0df999193ab102115105c450ddae136dfa32c47d07fdebfe271f1059398
 ---
+> 重审（2026-12-14）：U-013：review 抽出；nf_cli 旗标面纳入 nf_commands
+
+> 重审（2026-12-14）：U-013：抽出 review 命令到 nf_commands
+
 > 重审（2026-12-14）：U-012：抽出 driver 命令到 nf_commands
 
 > 重审（2026-12-14）：U-011：抽出 endpoint 命令到 nf_commands

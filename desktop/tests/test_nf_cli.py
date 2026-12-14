@@ -829,15 +829,15 @@ class DeclaredFlagsAreReadTest(unittest.TestCase):
     """「声明面 = 执行面」：`nf` 的每个旗标都必须真被读到（防静默空转）。"""
 
     def test_no_declared_flag_is_unread(self):
-        source = "\n".join(
-            (ROOT / rel).read_text(encoding="utf-8")
-            for rel in (
-                "scripts/nf.py",
-                "desktop/src/core/cli_bridge.py",
-                "desktop/src/core/meta_cockpit/nf_cockpit_cli.py",
-                "desktop/src/core/meta_cockpit/nf_ab_cli.py",
-            )
-        )
+        paths = [ROOT / rel for rel in (
+            "scripts/nf.py",
+            "desktop/src/core/cli_bridge.py",
+            "desktop/src/core/meta_cockpit/nf_cockpit_cli.py",
+            "desktop/src/core/meta_cockpit/nf_ab_cli.py",
+        )]
+        # 绞杀者分片：命令体抽到 scripts/nf_commands/ 后，旗标读取也在分片里。
+        paths += sorted((ROOT / "scripts" / "nf_commands").glob("*.py"))
+        source = "\n".join(p.read_text(encoding="utf-8") for p in paths)
         got = unread_flag_dests(nf._build_parser(), source)
         self.assertEqual(
             [], got, "声明了却没人读的旗标（修复指引：在处理器里读它，或删掉这个假接口）：%s" % got

@@ -15,8 +15,8 @@ subjects:
   - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
   - desktop/tests/test_cli_error_framing.py:c5470bf5999edb3de4c325a7c7d3c61068d09c35e3ff1934400eac88fdd851a6
-  - desktop/tests/test_nf_cli.py:30fd4e3ebce405d86ea4d1b385423529fe12a463f693adbe91f71b17aee54b0d
-  - scripts/nf.py:13cb36db655ab75e4a1a9a0919bd1df8d8e4f8301094afc1ce3ac88617397cdf
+  - desktop/tests/test_nf_cli.py:1420e7ebcb57f52ab8931e1a604c6abbe2f50e7b40921e9cba5e7f5591da52ca
+  - scripts/nf.py:dda62d3dda0814aad93c76d88efcb9b2b87bbe455ea71c6a32095195bf0d39cb
   - tui/_surface.py:3a782661c2a96cb6da8d9889930d7a8840bb9f50eeb2c5f3ffcc5ef3ac679161
   - protocol/check12_weights.json:92976bddeee81536e80646f8db395d1a9a0d73a6098bde4a03278c2b640341cf
   - protocol/coupling_baseline.json:f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26
@@ -25,6 +25,10 @@ subjects:
   - results/meta-cockpit-manifest.json:5024be8b3b190dd12ece19ff319cdf941e4503264c4cf71098dfb36883e3c9b3
 
 ---
+> 重审（2026-12-14）：U-013：review 抽出；nf_cli 旗标面纳入 nf_commands
+
+> 重审（2026-12-14）：U-013：抽出 review 命令到 nf_commands
+
 > 重审（2026-12-14）：U-012：抽出 driver 命令到 nf_commands
 
 > 重审（2026-12-14）：U-011：抽出 endpoint 命令到 nf_commands

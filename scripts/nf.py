@@ -5833,57 +5833,15 @@ def _cmd_interop(args):
 
 def _cmd_review(args):
     """nf review：缺口逐行审查（模型判 + 证据复核）。"""
-    import json as _json
-
-    from core import gap_review as gr
-    scope = tuple(s for s in (args.scope or "").split(",") if s)
-    # 拼错的 --scope **不许静默成空表**（那读起来像「这一类没缺口」）：fail-closed + 可枚举面。
-    bad = gr.unknown_classes(scope)
-    if bad:
-        print("  ✗ 未知 --scope：%s（可枚举：%s）"
-              "（修复指引：--scope 只收这些类别，逗号分隔；不带 --scope 即全类）"
-              % ("、".join(bad), " / ".join(gr.CLASSES)), file=sys.stderr)
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.review import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/review.py（修复指引：恢复该分片）", file=sys.stderr)
         return 2
-    doc = gr.review(
-        ROOT,
-        opts=gr.ReviewOptions(
-            adapter=args.adapter,
-            endpoint=args.endpoint,
-            limit=args.limit,
-            batch=max(1, args.batch),
-            timeout=args.timeout,
-            classes=scope,
-        ),
-    )
-    if args.json:
-        print(_json.dumps({"kind": "review", **doc},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print("== nf review（逐行缺口审查 · 适配器 %s）==" % args.adapter)
-        print("  %s" % gr.summary(doc))
-        # 缺件 ⇒ 某类候选**无从判定**：如实报出并判非零（不许把「判不了」当成「没缺口」）
-        for i in doc.get("issues") or []:
-            print("  [FAIL] %s" % i, file=sys.stderr)
-        for r in doc["fixable"][:40]:
-            print("  [可修] %-22s %s:%s  p=%s sev=%s | %s"
-                  % (r["class"], r["file"], r["line"],
-                     ("%.2f" % r["model_gap_p"]) if r["model_gap_p"] is not None else "-",
-                     ("%.2f" % r["model_severity"]) if r["model_severity"] is not None else "-",
-                     r["evidence"][:88]))
-        if doc["suspected"]:
-            print("  —— 模型怀疑但**无证据**（不修，只挂账）%d 条" % len(doc["suspected"]))
-    if args.write:
-        if args.write.replace("\\", "/").startswith("protocol/"):
-            print("  ✗ 报告不得写入协议层 protocol/（修复指引：写 results/ 或 .rivet/）",
-                  file=sys.stderr)
-            return 2
-        dest = os.path.join(ROOT, args.write)
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
-        from core import atomic_write  # 审查报告：原子写
-        atomic_write.write_text(dest, _json.dumps(
-            doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
-        print("  报告已写入：%s" % args.write)
-    return 2 if (doc.get("issues") or []) else 0
+    return run(args, ROOT)
 
 
 def _cmd_workloop(args):
