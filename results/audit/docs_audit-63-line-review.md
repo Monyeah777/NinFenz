@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:754101dd2404b7172d046ddef26171f4d658d6346b102480f64427538771848b
+  - scripts/nf.py:154f1121cdfad2468d890c9b2f8e584f6094654c7e3cfaa057adecd00a942545
 ---
+> 重审（2026-12-14）：U-079：抽出 verify 命令到 nf_commands
+
 > 重审（2026-12-14）：U-078：抽出 library 命令到 nf_commands
 
 > 重审（2026-12-14）：U-077：抽出 assemble 命令到 nf_commands

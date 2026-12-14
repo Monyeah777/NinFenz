@@ -8,13 +8,15 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
-  - scripts/nf.py:754101dd2404b7172d046ddef26171f4d658d6346b102480f64427538771848b
+  - scripts/nf.py:154f1121cdfad2468d890c9b2f8e584f6094654c7e3cfaa057adecd00a942545
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - docs/interop.md:103aaae0520c8bd4911e11200c7f1f64a3d39946af5f933d9e6c7586fea04120
   - desktop/tests/test_interop_export.py:2308d682b075fef25982c6577c67d41714980c94db1f4f538fee26ec7239a847
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
 
 ---
+> 重审（2026-12-14）：U-079：抽出 verify 命令到 nf_commands
+
 > 重审（2026-12-14）：U-078：抽出 library 命令到 nf_commands
 
 > 重审（2026-12-14）：U-077：抽出 assemble 命令到 nf_commands
