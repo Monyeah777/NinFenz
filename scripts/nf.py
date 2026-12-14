@@ -4626,31 +4626,29 @@ def _evidence_verify(args):
 
 
 def _cmd_resolve(args):
-    """nf resolve：对象 → 契约集（cc_resolve：这个文件该守哪些契约）。"""
-    import json as _json
 
-    from core import asset_contract
-    target = _rel_out(args.object)
+    """nf resolve：对象 → 契约集（cc_resolve：这个文件该守哪些契约）。"""
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
     try:
-        rel = os.path.relpath(target, ROOT)
-    except ValueError:            # 跨盘时 relpath 无解：按原样交给契约面（必然未认领）
-        rel = target
-    try:
-        res = asset_contract.contracts_for_path(ROOT, rel)
-    except (OSError, ValueError) as exc:
-        return _machine_fail(args, str(exc), 2)
-    if args.json:
-        print(_json.dumps(res, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print(f"== nf resolve（{res['object']}）==")
-        if not res["contracts"]:
-            print("  未被任何契约认领（closure_closed=false）——注意：这不是「查过没问题」，")
-            print("  而是「契约声明里没有覆盖它」（声明面是 opt-in）")
-        for c in res["contracts"]:
-            name = c['id'] or '(未命名)'
-            print(f"  · [{c['face']}] {name} · 管 {c['files']} 件 · 摘要 {c['digest'][:16]}")
-        print(f"  契约集闭合：{'是' if res['closure_closed'] else '否'}")
-    return 0 if res["closure_closed"] else 1
+
+        from nf_commands.resolve import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/resolve.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, ROOT, _machine_fail, _rel_out)
+
+
+
 
 def _evidence_replay(args):
     """nf evidence replay：把证据推导过程摊成确定性 trace（纯读、可 diff）。"""

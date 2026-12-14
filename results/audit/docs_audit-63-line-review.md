@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:572bc44ee17cae0ba4082e4810309f922cd3c435e4f6223a2924401e9cf5a549
+  - scripts/nf.py:2118b6449106efc2ecf8edd7d8c4ae7cc5f9a58072ccedae8820c4493bda6d30
 ---
+> 重审（2026-12-14）：U-034：抽出 resolve 命令到 nf_commands
+
 > 重审（2026-12-14）：U-033：抽出 keywords 命令到 nf_commands（改用 root 而非 cwd）
 
 > 重审（2026-12-14）：U-032：抽出 locales 命令到 nf_commands
