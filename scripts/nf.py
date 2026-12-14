@@ -6185,32 +6185,31 @@ def _cmd_model(args):
 
 
 def _cmd_assertions(args):
-    """nf assertions：跑数据化断言表（封闭 kind 集，不引第三方）。"""
-    import json as _json
 
-    from core import assertions as at
-    results, issues = at.run(ROOT)
-    cap_stats = at.capability_report(ROOT)[1]
-    if args.json:
-        print(_json.dumps({"kind": "assertions", "results": results,
-                           "capabilities": cap_stats, "issues": issues},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print("== nf assertions（%d 条 · kind 封闭集 %s）=="
-              % (len(results), "/".join(at.KINDS)))
-        if cap_stats.get("declared"):
-            print("  能力面：%d 个能力 · 覆盖 check %d/%d · 挂账断言 %d/%d%s"
-                  % (cap_stats["capabilities"], cap_stats["covered"], cap_stats["checks"],
-                     cap_stats["mapped_assertions"], cap_stats["assertions"],
-                     (" · 聚合独占：%s" % ",".join(str(n) for n in cap_stats["aggregate_only"]))
-                     if cap_stats.get("aggregate_only") else ""))
-        for r in results:
-            print("  [%s] %-38s %s" % ("PASS" if r["ok"] else "FAIL", r["id"], r["detail"]))
-        for i in issues:
-            print("  [FAIL] %s" % i, file=sys.stderr)
-        if not issues:
-            print("  ✓ 断言表全绿（新增规则 = 加一行数据，不必改 check 代码）")
-    return 1 if issues else 0
+    """nf assertions：跑数据化断言表（封闭 kind 集，不引第三方）。"""
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
+    try:
+
+        from nf_commands.assertions import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/assertions.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, ROOT)
+
+
+
+
+
 
 
 #: 收路径的旗标 dest（`--out` / `--dest` / `--store` / `--key-file` / `--trace` …）——写法闸门

@@ -8,13 +8,15 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
-  - scripts/nf.py:2118b6449106efc2ecf8edd7d8c4ae7cc5f9a58072ccedae8820c4493bda6d30
+  - scripts/nf.py:8230bf51f2d36b5dd8f94e7c8841d2e0620cb80b720691b3829b1d718d013adf
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - docs/interop.md:103aaae0520c8bd4911e11200c7f1f64a3d39946af5f933d9e6c7586fea04120
   - desktop/tests/test_interop_export.py:2308d682b075fef25982c6577c67d41714980c94db1f4f538fee26ec7239a847
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
 
 ---
+> 重审（2026-12-14）：U-035：抽出 assertions 命令到 nf_commands
+
 > 重审（2026-12-14）：U-034：抽出 resolve 命令到 nf_commands
 
 > 重审（2026-12-14）：U-033：抽出 keywords 命令到 nf_commands（改用 root 而非 cwd）
