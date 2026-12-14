@@ -14,8 +14,12 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:d8836bb550c8395c3dee5a23df6c32efc5cbe55389e1ceefdc78eb115d50d256
+  - scripts/nf.py:3c53205c421e31bbab56ca286b39791500e745a2629ac7fdccb33084c5f5f249
 ---
+> 重审（2026-12-14）：U-024：doctor 抽取后恢复 shell 常量
+
+> 重审（2026-12-14）：U-024：抽出 doctor 命令到 nf_commands
+
 > 重审（2026-12-14）：U-022：抽出 interop 命令到 nf_commands
 
 > 重审（2026-12-14）：U-021：抽出 bench 命令到 nf_commands

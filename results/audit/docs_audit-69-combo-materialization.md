@@ -7,10 +7,14 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:d8836bb550c8395c3dee5a23df6c32efc5cbe55389e1ceefdc78eb115d50d256
+  - scripts/nf.py:3c53205c421e31bbab56ca286b39791500e745a2629ac7fdccb33084c5f5f249
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
 
 ---
+> 重审（2026-12-14）：U-024：doctor 抽取后恢复 shell 常量
+
+> 重审（2026-12-14）：U-024：抽出 doctor 命令到 nf_commands
+
 > 重审（2026-12-14）：U-022：抽出 interop 命令到 nf_commands
 
 > 重审（2026-12-14）：U-021：抽出 bench 命令到 nf_commands
