@@ -13,7 +13,7 @@ subjects:
   - desktop/tests/test_doc_truth.py:6c0584045a8edef8f000ea7cdd547a3fe15a32a696a026467599c11afea11685
   - desktop/tests/test_site_face.py:f226051476940f2f8c7363ae5c1cb0517d41de5d2662112b16d1343de913a836
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
-  - scripts/nf.py:8230bf51f2d36b5dd8f94e7c8841d2e0620cb80b720691b3829b1d718d013adf
+  - scripts/nf.py:24cc2029f5eff96ad84b5aee3fae462603f5bbdf9f5ef90210ef3e4a6833f2b4
   - docs/lsp.md:a86cbe4255fe085e269238b1eff497714c3d1fbf729a39d39d9431e3e223ae02
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
@@ -26,6 +26,8 @@ subjects:
   - skills/ninfenz/references/commands.md:b2d6880c6069d40db7fb28a2cb011f34bdc523c9df921dc2f17a726a900ccce5
 
 ---
+> 重审（2026-12-14）：U-036：抽出 telemetry 命令到 nf_commands
+
 > 重审（2026-12-14）：U-035：抽出 assertions 命令到 nf_commands
 
 > 重审（2026-12-14）：U-034：抽出 resolve 命令到 nf_commands

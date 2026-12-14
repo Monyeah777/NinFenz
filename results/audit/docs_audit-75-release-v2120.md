@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:8230bf51f2d36b5dd8f94e7c8841d2e0620cb80b720691b3829b1d718d013adf
+  - scripts/nf.py:24cc2029f5eff96ad84b5aee3fae462603f5bbdf9f5ef90210ef3e4a6833f2b4
 
 ---
+> 重审（2026-12-14）：U-036：抽出 telemetry 命令到 nf_commands
+
 > 重审（2026-12-14）：U-035：抽出 assertions 命令到 nf_commands
 
 > 重审（2026-12-14）：U-034：抽出 resolve 命令到 nf_commands

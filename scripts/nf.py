@@ -6926,34 +6926,31 @@ def _cmd_library(args):
 
 
 def _cmd_telemetry(args):
-    """nf telemetry：trace 记录 → OTel GenAI semconv 属性 / OTLP 形状。"""
-    import json as _json
 
-    from core import telemetry_semconv as ts
-    tp = args.trace if os.path.isabs(args.trace) else os.path.join(ROOT, args.trace)
-    if not os.path.isfile(tp):
-        print("  ✗ 目标不存在：%s（修复指引：给出在场 trace JSON 路径——单条记录或 "
-              "{records:[...]}；`nf telemetry --help` 有形状说明）" % args.trace, file=sys.stderr)
-        return 1
+    """nf telemetry：trace 记录 → OTel GenAI semconv 属性 / OTLP 形状。"""
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
     try:
-        records = ts.load_trace(args.trace)
-    except (OSError, ValueError) as exc:
-        return _machine_fail(args, str(exc))
-    if not records:
-        print("  ✗ trace 为空或格式不识别（支持单条记录或 {records:[...]}）",
-              file=sys.stderr)
-        return 1
-    if args.otlp:
-        print(_json.dumps({"kind": "telemetry-otlp",
-                           **ts.to_export(records)}, ensure_ascii=False,
-                          indent=2, sort_keys=False))
-        return 0
-    print("== nf telemetry（%d 记录 → semconv 属性）==" % len(records))
-    for r in records:
-        print("  %s" % ts.tool_name_of(r))
-        for k, v in sorted(ts.attributes_for(r).items()):
-            print("    %-28s %s" % (k, _json.dumps(v, ensure_ascii=False)))
-    return 0
+
+        from nf_commands.telemetry import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/telemetry.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, ROOT, _machine_fail)
+
+
+
+
+
 
 
 def _cmd_license(args):
