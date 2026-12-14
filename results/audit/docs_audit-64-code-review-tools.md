@@ -11,12 +11,14 @@ subjects:
   - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
   - desktop/src/core/storage.py:cdd9a1ba35cf6dc5f3101c28b3fa781011d718ed2873c88df34d9c08effd0ff9
   - desktop/src/core/gap_review.py:486e3ca052e3639ddf0178302daf3515072348afa3c2fc4fb983b25c8ffa9952
-  - scripts/nf.py:3faf78b4394674a1e5b1abe7d3af792b0afa90d251e6d343654a47d2b8933ce2
+  - scripts/nf.py:e11abec1f4193a35a3c255d31915c72f548948efccc7a237eef5f7b8e2ae4393
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - scripts/ai_domain_closure.py:583cb8ef79afe689df27a1b73885b314dda31e667c8f4f585c907828571356ad
 
 ---
+> 重审（2026-12-14）：U-008：抽出 stats 命令到 nf_commands
+
 > 重审（2026-12-14）：U-006：抽出 layers 命令到 nf_commands（machine_fail 显式注入）
 
 > 重审（2026-12-14）：U-005：抽出 transparency 命令到 nf_commands

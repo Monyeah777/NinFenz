@@ -16,7 +16,7 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - scripts/nf.py:3faf78b4394674a1e5b1abe7d3af792b0afa90d251e6d343654a47d2b8933ce2
+  - scripts/nf.py:e11abec1f4193a35a3c255d31915c72f548948efccc7a237eef5f7b8e2ae4393
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
@@ -27,6 +27,8 @@ subjects:
   - llms.txt:68d5c5f5aa65a465233d9d9601796403bbe5eba0265703de6b3c18d43bc4a4a8
 
 ---
+> 重审（2026-12-14）：U-008：抽出 stats 命令到 nf_commands
+
 > 重审（2026-12-14）：U-006：抽出 layers 命令到 nf_commands（machine_fail 显式注入）
 
 > 重审（2026-12-14）：U-005：抽出 transparency 命令到 nf_commands

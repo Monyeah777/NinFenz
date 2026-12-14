@@ -9623,35 +9623,15 @@ def _cmd_daemon(args) -> int:
 
 def _cmd_stats(args) -> int:
     """自述数字实算（出口自动化 · check38 子扫描 1）。"""
-    import json as _json  # 本文件按需局部导入（见其余 _cmd_* 的同一习惯）
-
-    from core import repo_stats as rs
-
-    if args.write:
-        issues, stats = rs.write(ROOT)
-    else:
-        issues, stats = rs.check(ROOT)
-    if args.json:
-        print(_json.dumps(stats, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print("== nf stats（自述数字实算 · 真源 protocol/repo_stats.json）==")
-        print("  官方核心：模块 %d · 管线 %s"
-              % (stats["core_modules"], " / ".join(stats.get("core_pipelines") or [])))
-        print("  社区规模：登记包 %d · 资产档 %d · 概念图 %d · 域包 %d/%d 细分"
-              % (stats["registered_packs"], stats["pack_assets"], stats["concept_graphs"],
-                 stats["domain_packs"], stats["subdivisions_total"]))
-        print("  标准目录：%d 条（可达 %d / 不可达 %d · 机构 %d · %d 边） · 绑定 %d 条"
-              % (stats["standards_total"],
- stats["standards_reachable"],
- stats["standards_unreachable"],
-                 stats["standards_bodies"], stats["standards_edges"], stats["standard_bindings"]))
-        label = stats.get("check_label") or ("check1-" + str(stats["verify_checks"]))
-        print(f"  质量凭证：verify {label} 常驻"
-              f"（脚本 v{stats['verify_version']}） · 馆藏 {stats['library_items']} 件")
-        print("  模式：%s" % ("write（已重写生成区）" if args.write else "check（只校验）"))
-        for i in issues:
-            print("  [FAIL] %s" % i, file=sys.stderr)
-    return 1 if issues else 0
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.stats import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/stats.py（修复指引：恢复该分片）", file=sys.stderr)
+        return 2
+    return run(args, ROOT)
 
 
 def _resolve_bridge_paths(args):
