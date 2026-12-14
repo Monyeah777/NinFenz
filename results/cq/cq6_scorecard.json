@@ -22,7 +22,7 @@
         "results/cq/toolchain.json"
       ],
       "gaps": [
-        "工具 BLOCKED：dotnet,cosign,gitleaks",
+        "工具 BLOCKED：cosign,gitleaks",
         "gitleaks 不在场：秘密扫描未全覆盖"
       ],
       "id": "D2",
@@ -66,8 +66,7 @@
       ],
       "gaps": [
         "Go↔Python parity 未做（WP-51）",
-        "离线（无网）验证未系统化",
-        "dotnet BLOCKED：.NET 门禁未跑"
+        "离线（无网）验证未系统化"
       ],
       "id": "D5",
       "name": "可移植/兼容",
@@ -103,7 +102,7 @@
         "results/ai/aibom.cdx.json"
       ],
       "gaps": [
-        "工具链 BLOCKED：dotnet,cosign,gitleaks"
+        "工具链 BLOCKED：cosign,gitleaks"
       ],
       "id": "D8",
       "name": "供应链/配置",
@@ -128,7 +127,7 @@
   "remediation": [
     {
       "dimension": "D2",
-      "gap": "工具 BLOCKED：dotnet,cosign,gitleaks",
+      "gap": "工具 BLOCKED：cosign,gitleaks",
       "owner": "maintainers",
       "status": "open"
     },
@@ -169,14 +168,8 @@
       "status": "open"
     },
     {
-      "dimension": "D5",
-      "gap": "dotnet BLOCKED：.NET 门禁未跑",
-      "owner": "maintainers",
-      "status": "open"
-    },
-    {
       "dimension": "D8",
-      "gap": "工具链 BLOCKED：dotnet,cosign,gitleaks",
+      "gap": "工具链 BLOCKED：cosign,gitleaks",
       "owner": "maintainers",
       "status": "open"
     }
