@@ -83,11 +83,11 @@
       "translations": {
         "en": {
           "path": "docs/en/layers.md",
-          "source_sha256": "7b849fb07769ba6df5ca888a9de5323417b47a07ef54ec2c1c801673a7fbd7c0"
+          "source_sha256": "51970200c0231b49b0f5ee3a2d9b840b9692c1f883ddfb9b5cd1ae5098426d1b"
         },
         "ja": {
           "path": "docs/ja/layers.md",
-          "source_sha256": "7b849fb07769ba6df5ca888a9de5323417b47a07ef54ec2c1c801673a7fbd7c0"
+          "source_sha256": "51970200c0231b49b0f5ee3a2d9b840b9692c1f883ddfb9b5cd1ae5098426d1b"
         }
       }
     },

@@ -148,7 +148,7 @@
       "change_tier": "additive",
       "source": {
         "globs": [
-          "desktop/src/core/*.py",
+          "desktop/src/core/**/*.py",
           "desktop/tests/**/*.py",
           "desktop/scripts/*.py",
           "scripts/*.py",

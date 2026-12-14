@@ -97,9 +97,9 @@
       "sha256": "fee65be85f7f5346acc10e405a276eb98f116803608c8a69bc496b6d69c199bc"
     },
     {
-      "cid": "bafyreicy676yphxlqy24rpvwl3sepcynee2d76ru3d6upcs54oi6vdeg3i",
+      "cid": "bafyreiac6pr2ldjkecyawmurr6xfswl7hzrx4tew4obbpug2g3fizr2nja",
       "path": "protocol/asset_contracts.json",
-      "sha256": "58f7fd879eeb8635c8beb65ee4478b0d21343ffa34d8fd478a5de391ea8c86da"
+      "sha256": "02f3e3a58d2a20b00b32918fae59597f3e637e4c96e38217d0da36ca8cc74d48"
     },
     {
       "cid": "bafyreigj4ooqbg4hkoaftavyd75uwd2v72klackff7kcaoo5s4md4yxmpy",
@@ -107,9 +107,9 @@
       "sha256": "c9e39d009b8753805982b81ffb4b0f55fe94b009452fd42039dd97183e62ec7e"
     },
     {
-      "cid": "bafyreic6rjcsahmex4ntlv4mnjolox5vvj4tdn7qnin3cxtut2x42o6kpa",
+      "cid": "bafyreie45gj2wqion2i7w7e6hw52auwwjxarxhtxemuie4roprcqp26htm",
       "path": "protocol/role_coordinates.json",
-      "sha256": "5e8a45201d84bf1b35d78c6a5cb75fb5aa7931b7f06a1bb15e749eafcd3bca78"
+      "sha256": "9ce993ab410e6e91fb7c9e3dbba052d64dc11b9e77232882722e7c4507ebc79b"
     },
     {
       "cid": "bafyreig4rfx7iqc5bem26ie2bhmjtpkb7nbmjw6f3ynfaibhxktdwfoct4",
@@ -187,14 +187,14 @@
       "sha256": "7f0009dbfc308c35b924f4f943532489c9f9c916488c705ff22eaebce4993679"
     },
     {
-      "cid": "bafyreihe7ooqwferljwsjhr7iu52n2hdu4tovs67btlxo5miz7gyofi5bu",
+      "cid": "bafyreicrtxukyuh3gbrd3upln7lbc5yn6qhnku473ezxjdhzsq5indujpe",
       "path": "protocol/LAYERS.json",
-      "sha256": "e4fb9d0b14915a6d249e3f453ba6e8e3a726eacbdf0cd7777588cfcd87151d0d"
+      "sha256": "519de8ac50fb30623dd1eb6fd611770df40ed5539fd933748cf9943a868e8979"
     },
     {
-      "cid": "bafyreiamtna7ytmlhslsczwabbnnvth7y7ifingrzjufqbpfrf565ffuku",
+      "cid": "bafyreibl5bslrtqte6lxca34jtyj72z6elth3krwlwzmhvy2dcxrmmsmgy",
       "path": "protocol/locales.json",
-      "sha256": "0c9b41fc4d8b3c972166c0085adaccffc7d05434d1ca685805e5897bee94b455"
+      "sha256": "2be864b8ce13279771037c4cf09feb3e22e67daa365db2c3d71a18af16324c36"
     },
     {
       "cid": "bafyreia7f7b7fi6bzixcnkf32fob5wffrhrjovvcdgskspefprzs2flmmy",
