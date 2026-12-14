@@ -384,7 +384,7 @@ def build_registry() -> None:
             impl=_unittest_check(num, gate_labels.banner(t, num),
                                  gate_labels.parse_labels(t, num), mods),
         )
-    for num in (55, 56):
+    for num in (16, 35, 55, 56):
         REGISTRY[num] = CheckSpec(
             num=num, title=gate_labels.banner(t, num), reads=(), kind="inproc",
             impl=_inproc_all(num, gate_labels.banner(t, num),

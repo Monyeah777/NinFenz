@@ -1,8 +1,8 @@
 {
   "approved_at": "2026-12-14",
   "approved_by": "Monyeah777",
-  "note": "去小说化后重算",
+  "note": "门禁迁移与生成件重算",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
-  "subject_digest": "1636207f09afc1ab744fb8767a1fc1abd0872cc3fbd38782bdd1f577f2ba63d1"
+  "subject_digest": "ad10c478da95611d510a816551b650aa9f2569c239a26d47ed8970edcb1a3ea2"
 }

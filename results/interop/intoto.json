@@ -4,7 +4,7 @@
     "algorithm": "RFC6962-style sha256 domain-separated",
     "count": 66,
     "note": "派生自 protocol/RECEIPTS.json；inclusion proof 留在原回执单根内。",
-    "root": "7bdef8ba2e4adc298464c649a12536326b8ef13a599b7af48335cc2f8613dff5",
+    "root": "64eb2265c4dcba78e4bcbdde71a561e89f2b8b22dc2d1acd2edaf6e36cdfc36f",
     "scope": "protocol"
   },
   "predicateType": "https://ninfenz.dev/attestation/protocol-receipts/v1",
@@ -17,7 +17,7 @@
     },
     {
       "digest": {
-        "sha256": "5e2773671db9173e5d1ab1224e8c2e4b8a483367e2ce676fdd7c79da43eeb01d"
+        "sha256": "0a73a2a8fd8318650bd44107bb9aac3e0827a41d8753fe77975596573861159b"
       },
       "name": "01_核心协议.md"
     },
@@ -59,7 +59,7 @@
     },
     {
       "digest": {
-        "sha256": "4bd193254295311f9fa9c46011eda490a96631671d08b330792a971a3ed37cc4"
+        "sha256": "b1344abc0b160755b515024a27cb9f2ff59384168fc845790332f836276e757d"
       },
       "name": "protocol/event_registry.json"
     },
@@ -89,13 +89,13 @@
     },
     {
       "digest": {
-        "sha256": "aad2a9338005f35f70468172c634cc8b27f3485e582b219172f871329bfeb669"
+        "sha256": "59c46313851ecef2e5ab0125b83d6519ac2409d4537685d2f9a48a0a08c449a7"
       },
       "name": "protocol/type_backlog.json"
     },
     {
       "digest": {
-        "sha256": "ee0628ef09604e757745bba39d659d7f006a14923565bb1d40b3e9650727ebe6"
+        "sha256": "0abc99ee72485651fcdc0b513caf89d496245e168d7f043fdfa642a791037a4c"
       },
       "name": "protocol/pipeline_advisory.json"
     },
@@ -113,13 +113,13 @@
     },
     {
       "digest": {
-        "sha256": "dad90aa7c2291e5dc766e04abfca4b8e61587170991aea659d842295ae7e110e"
+        "sha256": "ad10c478da95611d510a816551b650aa9f2569c239a26d47ed8970edcb1a3ea2"
       },
       "name": "protocol/conformance_report.json"
     },
     {
       "digest": {
-        "sha256": "9bb648740c145a45418a99c3d1353b93e739ef06e75bbbed2f0e810d04585312"
+        "sha256": "fee65be85f7f5346acc10e405a276eb98f116803608c8a69bc496b6d69c199bc"
       },
       "name": "protocol/asset_line_baseline.json"
     },
@@ -239,7 +239,7 @@
     },
     {
       "digest": {
-        "sha256": "c45c69b4d1bd9988d9e58917ee4ba9300448cc5ff305a966ef1e6b34c1afada5"
+        "sha256": "0c9b41fc4d8b3c972166c0085adaccffc7d05434d1ca685805e5897bee94b455"
       },
       "name": "protocol/locales.json"
     },

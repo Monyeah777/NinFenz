@@ -71,7 +71,7 @@
     {
       "@id": "nf:file/01_核心协议.md",
       "@type": "prov:Entity",
-      "nf:sha256": "5e2773671db9173e5d1ab1224e8c2e4b8a483367e2ce676fdd7c79da43eeb01d"
+      "nf:sha256": "0a73a2a8fd8318650bd44107bb9aac3e0827a41d8753fe77975596573861159b"
     },
     {
       "@id": "nf:file/02_联动注册表.md",
@@ -161,7 +161,7 @@
     {
       "@id": "nf:file/protocol/asset_line_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "9bb648740c145a45418a99c3d1353b93e739ef06e75bbbed2f0e810d04585312"
+      "nf:sha256": "fee65be85f7f5346acc10e405a276eb98f116803608c8a69bc496b6d69c199bc"
     },
     {
       "@id": "nf:file/protocol/audit.json",
@@ -181,7 +181,7 @@
     {
       "@id": "nf:file/protocol/conformance_report.json",
       "@type": "prov:Entity",
-      "nf:sha256": "dad90aa7c2291e5dc766e04abfca4b8e61587170991aea659d842295ae7e110e"
+      "nf:sha256": "ad10c478da95611d510a816551b650aa9f2569c239a26d47ed8970edcb1a3ea2"
     },
     {
       "@id": "nf:file/protocol/coupling_baseline.json",
@@ -216,7 +216,7 @@
     {
       "@id": "nf:file/protocol/event_registry.json",
       "@type": "prov:Entity",
-      "nf:sha256": "4bd193254295311f9fa9c46011eda490a96631671d08b330792a971a3ed37cc4"
+      "nf:sha256": "b1344abc0b160755b515024a27cb9f2ff59384168fc845790332f836276e757d"
     },
     {
       "@id": "nf:file/protocol/execution_modes.json",
@@ -261,7 +261,7 @@
     {
       "@id": "nf:file/protocol/locales.json",
       "@type": "prov:Entity",
-      "nf:sha256": "c45c69b4d1bd9988d9e58917ee4ba9300448cc5ff305a966ef1e6b34c1afada5"
+      "nf:sha256": "0c9b41fc4d8b3c972166c0085adaccffc7d05434d1ca685805e5897bee94b455"
     },
     {
       "@id": "nf:file/protocol/mcp_package.json",
@@ -286,7 +286,7 @@
     {
       "@id": "nf:file/protocol/pipeline_advisory.json",
       "@type": "prov:Entity",
-      "nf:sha256": "ee0628ef09604e757745bba39d659d7f006a14923565bb1d40b3e9650727ebe6"
+      "nf:sha256": "0abc99ee72485651fcdc0b513caf89d496245e168d7f043fdfa642a791037a4c"
     },
     {
       "@id": "nf:file/protocol/postmortem.json",
@@ -386,7 +386,7 @@
     {
       "@id": "nf:file/protocol/type_backlog.json",
       "@type": "prov:Entity",
-      "nf:sha256": "aad2a9338005f35f70468172c634cc8b27f3485e582b219172f871329bfeb669"
+      "nf:sha256": "59c46313851ecef2e5ab0125b83d6519ac2409d4537685d2f9a48a0a08c449a7"
     },
     {
       "@id": "nf:file/protocol/vocabularies.json",

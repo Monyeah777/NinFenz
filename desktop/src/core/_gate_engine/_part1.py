@@ -297,8 +297,6 @@ def _script(rel: str, num: int, title: str, labels: Labels) -> Callable[[Path], 
 PENDING: dict[int, str] = {
     11: "资产三方对账（bash scripts/reconcile_assets.sh）",
     12: "桌面核心单元测试 + py_compile（全量 discover，本工程主战场）",
-    16: "契约仲裁门禁（判据分两个 heredoc：A 装配契约 + B 运行时寻址授权）",
-    35: "深化面门禁（失败面为 tail-3 拼接 + 子扫描统计，多段结构）",
     38: "出口自动化门禁（6 次解释器循环）",
     54: "CQ6 综合审查（棘轮回退：overall 3.9 < 基线 3.95，D6 4<5；待作者裁决重签基线或补文档深度）",
 }
