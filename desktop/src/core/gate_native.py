@@ -168,6 +168,43 @@ def check6(verify_text: str, root: Path) -> list[Any]:
 
 
 
+
+
+def check38(verify_text: str, root: Path) -> list[Any]:
+    """check38：出口自动化六子扫描（自述数字/他证/GEO/FDE/发布/接入）。"""
+    import importlib
+    import importlib.util
+
+    subs = (
+        ("repo_stats", "自述数字", "core"),
+        ("interop_thirdparty", "他证通道", "scripts/interop_thirdparty_kit.py"),
+        ("geo_export", "GEO 出口", "scripts/geo_export.py"),
+        ("fde_sample", "FDE 样例", "scripts/fde_sample_run.py"),
+        ("release_gate", "发布编排", "core"),
+        ("integrations", "接入面", "core"),
+    )
+    out: list[Any] = []
+    err = 0
+    for mod, label, where in subs:
+        try:
+            if where == "core":
+                m = importlib.import_module("core." + mod)
+            else:
+                spec = importlib.util.spec_from_file_location(mod, str(root / where))
+                m = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(m)
+            issues, _stats = m.check(".")
+        except Exception as exc:  # noqa: BLE001 —— 子扫描异常即 FAIL
+            issues = ["%s 子扫描异常：%s" % (label, exc)]
+        if issues:
+            out.append((FAIL, "%s 出口面不一致——%s" % (label, " ".join(str(i) for i in issues[:2]))))
+            err = 1
+        else:
+            out.append((PASS, "出口面全绿：%s（check38 子扫描）" % label))
+    if not err:
+        out.append((PASS, "出口自动化门禁全绿（check38：自述数字 + 他证通道 + GEO 出口 + FDE 样例 + 发布编排 + 接入面 六子扫描）"))
+    return out
+
 def check49(verify_text: str, root: Path) -> list[Any]:
     """check49：双平面边界（两个脚本模式：--json 与 --check）。"""
     import re
