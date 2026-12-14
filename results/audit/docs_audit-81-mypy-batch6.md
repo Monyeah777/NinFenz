@@ -10,8 +10,10 @@ subjects:
   - desktop/src/core/assemble_plan.py:d58dc4256f1aa3c598e0f38b2f9e3b16e96fd2141c6e8b37b3cd971ffc262726
   - desktop/src/core/asset_ledger.py:49b4190abf1532e37c03d89ebf5ad3a438cd99e92d91ac4c65cdf55901b13d02
   - desktop/src/core/atomic_write.py:291527615e6fafc012ac5935631471a9d3422b97ffc35370bb48f815882b7770
-  - protocol/code_metrics_baseline.json:d17ac4f4d38e8f7d23743e49d26447c2315b2bcfbd3d2f092b104b9a45422dfe
+  - protocol/code_metrics_baseline.json:d413e4af2785c93bdcb61b2864ddb99417cebbc6cb402be5b96ea9023c394495
 ---
+> 重审（2026-12-14）：U-017 收尾 R6：Rust 快线 check_label 同步后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R5e：notices 生成器上限与第三方通知刷新后重绑
 
 > 重审（2026-12-14）：U-017 收尾 R5d：LAYERS 写入例外随拆件校正后重绑

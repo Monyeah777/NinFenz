@@ -7,8 +7,10 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/world_model.py:8fe9ad77193eac69d76bca5be79c80a384182121dfbf04ad81c88c1ab927f6cc
-  - protocol/code_metrics_baseline.json:d17ac4f4d38e8f7d23743e49d26447c2315b2bcfbd3d2f092b104b9a45422dfe
+  - protocol/code_metrics_baseline.json:d413e4af2785c93bdcb61b2864ddb99417cebbc6cb402be5b96ea9023c394495
 ---
+> 重审（2026-12-14）：U-017 收尾 R6：Rust 快线 check_label 同步后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R5e：notices 生成器上限与第三方通知刷新后重绑
 
 > 重审（2026-12-14）：U-017 收尾 R5d：LAYERS 写入例外随拆件校正后重绑

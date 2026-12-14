@@ -6,7 +6,7 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——对应 62
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - protocol/locales.json:2be864b8ce13279771037c4cf09feb3e22e67daa365db2c3d71a18af16324c36
+  - protocol/locales.json:168a81bc3943d2b4ea354f1b9887f5591aac7eaad7278efe601f637d7b502188
   - docs/locales.md:49d614fa22cbeacff6166c292b6785566ea07b505556e2d842dfeb515127277a
   - docs/en/locales.md:7190d1a17094cccd0be4a780230e5777e61694eb5b7f0003c9c3370d1d9ce3c1
   - docs/ja/locales.md:a2e563172139d5fb7549acd1aca06463f6f5add713ab84aea713ac06af1be86d
@@ -25,8 +25,12 @@ subjects:
   - desktop/tests/fixtures/execution/rounds/bad_r2.json:9498fba916ea03db23cd75fb9279335ad92127850aab54adb73f5032f6b20d24
   - desktop/tests/fixtures/execution/rounds/bad_r3.json:985bc52b5a755bb6ca33a94817cb706beb9bfe6d9d13f7933f7bbcfe0ca46e8a
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
-  - protocol/code_metrics_baseline.json:d17ac4f4d38e8f7d23743e49d26447c2315b2bcfbd3d2f092b104b9a45422dfe
+  - protocol/code_metrics_baseline.json:d413e4af2785c93bdcb61b2864ddb99417cebbc6cb402be5b96ea9023c394495
 ---
+> 重审（2026-12-14）：U-031：layers 生成区渲染 declared_not_scanned；译件重签
+
+> 重审（2026-12-14）：U-017 收尾 R6：Rust 快线 check_label 同步后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R5e：notices 生成器上限与第三方通知刷新后重绑
 
 > 重审（2026-12-14）：U-017 收尾 R5d：LAYERS 写入例外随拆件校正后重绑

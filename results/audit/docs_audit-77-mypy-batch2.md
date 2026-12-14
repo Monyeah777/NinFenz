@@ -8,8 +8,10 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/domain_pack.py:9f5a34acf3ba5089b379bdf168f0f0355df1ef3dd414ca5d4c86b8955f3f31a7
   - desktop/src/core/prose_lint.py:fba27c06c286bf8d907154793f33c690bd8bdcdfc1e8897cb59d1a5ab72db03c
-  - protocol/code_metrics_baseline.json:d17ac4f4d38e8f7d23743e49d26447c2315b2bcfbd3d2f092b104b9a45422dfe
+  - protocol/code_metrics_baseline.json:d413e4af2785c93bdcb61b2864ddb99417cebbc6cb402be5b96ea9023c394495
 ---
+> 重审（2026-12-14）：U-017 收尾 R6：Rust 快线 check_label 同步后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R5e：notices 生成器上限与第三方通知刷新后重绑
 
 > 重审（2026-12-14）：U-017 收尾 R5d：LAYERS 写入例外随拆件校正后重绑

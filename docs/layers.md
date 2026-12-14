@@ -50,6 +50,19 @@ python scripts/nf.py layers --write    # 刷新本文件的生成区（改真源
 | **引擎** | `desktop/src/core/**/*.py`、`desktop/tests/**/*.py`、`desktop/scripts/*.py`、`scripts/*.py`、`scripts/*.sh`、`scripts/nf`、`scripts/nf.cmd` | `scripts/nf.py` | check12、check17、check18、check19、check20、check21、check22、check27、check32、check33 | active（additive） |
 | **出口** | `results/interop/*.json`、`docs/standards/*.md`、`docs/fde-sample/**/*` | `results/interop/*.json`、`docs/standards/index.md` | check18、check19、check22、check33、check38 | active（editorial） |
 
+### 声明但不扫描的实现面
+
+> 同属引擎阶，但为守住 `layers --verify` 热路径不纳入 `source.globs`；路径在场性由 `test_layers_declared_not_scanned` 守护。
+
+| 路径 | 为何不扫 | 证据 |
+|---|---|---|
+| `app/core` | Rust 共享核心；展开全树会击穿 check39 预算（U-009 实测） | 架构文档 §2.7 非叙事实现线 |
+| `app/desktop` | Compose 历史参考；非发布 UI，不计入引擎热路径 | 架构文档 §2.8 桌面发布面 |
+| `engine/rust` | Rust 第二实现线；同属引擎阶但不在 layers --verify 热路径 | 架构文档 §2.7 第二实现线 |
+| `engine/dotnet` | .NET 第二实现线；同属引擎阶但不在 layers --verify 热路径 | 架构文档 §2.7 第二实现线 |
+| `clients/go` | Go 客户端实现；同属引擎阶但不在 layers --verify 热路径 | 架构文档 §2.7 第二实现线 |
+| `tui` | TUI 实现；同属引擎阶但不在 layers --verify 热路径 | 架构文档 §2.7 第二实现线 |
+
 ### 资产阶五子级（同一格内异质，分开看代价）
 
 | 子级 | 真源面 | 既有判据 | 口径 |

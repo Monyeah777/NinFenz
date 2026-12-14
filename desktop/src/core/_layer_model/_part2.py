@@ -245,6 +245,15 @@ def render_markdown(doc: Dict[str, Any]) -> str:
     rows = _render_tier_rows(doc)
     lines += _table(rows, ["阶", "真源面", "接口面（跨阶唯一可依赖）", "既有判据", "状态 / 变更档"])
     lines.append("")
+    declared = _render_declared_rows(doc)
+    if declared:
+        lines.append("### 声明但不扫描的实现面")
+        lines.append("")
+        lines.append("> 同属引擎阶，但为守住 `layers --verify` 热路径不纳入 `source.globs`；"
+                     "路径在场性由 `test_layers_declared_not_scanned` 守护。")
+        lines.append("")
+        lines += _table(declared, ["路径", "为何不扫", "证据"])
+        lines.append("")
     lines.append("### 资产阶五子级（同一格内异质，分开看代价）")
     lines.append("")
     rows = _render_level_rows(doc)
@@ -274,6 +283,16 @@ def _render_tier_rows(doc):
             "、".join(t.get("judged_by") or []),
             "%s（%s）" % (t.get("status"), t.get("change_tier")),
         ])
+    return rows
+
+
+def _render_declared_rows(doc):
+    rows = []
+    for t in doc.get("tiers") or []:
+        for row in (t.get("source") or {}).get("declared_not_scanned") or []:
+            rows.append(["`%s`" % row.get("path", ""),
+                         str(row.get("reason") or ""),
+                         str(row.get("evidence") or "")])
     return rows
 
 
