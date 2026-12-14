@@ -9,12 +9,14 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:30672bf2f17aa1dafd8d49089277cd6668eac5716f57b9f04ec672af692b1e1e
+  - scripts/nf.py:31605f04b27ce520c4a615fd71f7801ab8cfcf0766c532157dbdeed98dc7eee3
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
   - desktop/tests/test_pack_combo.py:b15955f578ca56714edccfe08d443587ae22aef2527c2f25e4019a4f033c16bb
 
 ---
+> 重审（2026-12-14）：U-065：抽出 completion 命令到 nf_commands
+
 > 重审（2026-12-14）：U-064：抽出 agent 命令到 nf_commands
 
 > 重审（2026-12-14）：U-063：抽出 wiki 命令到 nf_commands（改用 root 而非 cwd）

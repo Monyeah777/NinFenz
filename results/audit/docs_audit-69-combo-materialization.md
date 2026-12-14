@@ -7,10 +7,12 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:30672bf2f17aa1dafd8d49089277cd6668eac5716f57b9f04ec672af692b1e1e
+  - scripts/nf.py:31605f04b27ce520c4a615fd71f7801ab8cfcf0766c532157dbdeed98dc7eee3
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
 
 ---
+> 重审（2026-12-14）：U-065：抽出 completion 命令到 nf_commands
+
 > 重审（2026-12-14）：U-064：抽出 agent 命令到 nf_commands
 
 > 重审（2026-12-14）：U-063：抽出 wiki 命令到 nf_commands（改用 root 而非 cwd）
