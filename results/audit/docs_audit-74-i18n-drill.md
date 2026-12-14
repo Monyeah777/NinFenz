@@ -27,6 +27,10 @@ subjects:
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
   - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
 ---
+> 重审（2026-12-14）：U-009 回退：engine.source 扩 glob 致 layers verify 38s，超预算
+
+> 重审（2026-12-14）：U-009：engine.source 增列 Rust/.NET/Go/tui 实现面
+
 > 重审（2026-12-14）：U-001 链：LAYERS/docs/layers/locales/asset contract 同步
 
 > 重审（2026-12-14）：退役 P03 演练测试跳过与社区/登记测试重定向；判据行为未变

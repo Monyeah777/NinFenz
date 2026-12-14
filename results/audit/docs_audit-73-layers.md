@@ -23,6 +23,10 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
 
 ---
+> 重审（2026-12-14）：U-009 回退：engine.source 扩 glob 致 layers verify 38s，超预算
+
+> 重审（2026-12-14）：U-009：engine.source 增列 Rust/.NET/Go/tui 实现面
+
 > 重审（2026-12-14）：U-008：抽出 stats 命令到 nf_commands
 
 > 重审（2026-12-14）：U-006：抽出 layers 命令到 nf_commands（machine_fail 显式注入）
