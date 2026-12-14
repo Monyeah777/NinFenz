@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:a6070ae5e0a8326d65cd22a928d1f330bde3e741055ca0134d005f7786cfc0bb
+  - scripts/nf.py:d8836bb550c8395c3dee5a23df6c32efc5cbe55389e1ceefdc78eb115d50d256
 
 ---
+> 重审（2026-12-14）：U-022：抽出 interop 命令到 nf_commands
+
 > 重审（2026-12-14）：U-021：抽出 bench 命令到 nf_commands
 
 > 重审（2026-12-14）：2026-12-14 收口重绑

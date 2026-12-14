@@ -9,12 +9,14 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:a6070ae5e0a8326d65cd22a928d1f330bde3e741055ca0134d005f7786cfc0bb
+  - scripts/nf.py:d8836bb550c8395c3dee5a23df6c32efc5cbe55389e1ceefdc78eb115d50d256
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
   - desktop/tests/test_pack_combo.py:b15955f578ca56714edccfe08d443587ae22aef2527c2f25e4019a4f033c16bb
 
 ---
+> 重审（2026-12-14）：U-022：抽出 interop 命令到 nf_commands
+
 > 重审（2026-12-14）：U-021：抽出 bench 命令到 nf_commands
 
 > 重审（2026-12-14）：2026-12-14 收口重绑
