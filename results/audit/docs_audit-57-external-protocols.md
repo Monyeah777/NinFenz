@@ -16,7 +16,7 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - scripts/nf.py:09462697adeaa1fd8ef5f4d53f20f49d54fabd05199f42ae966686c6d7d20ed5
+  - scripts/nf.py:b0437347b4127d9bb04620d75f4740ae787d50a3883d50540c349f6d3be99b4f
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
@@ -27,6 +27,10 @@ subjects:
   - llms.txt:68d5c5f5aa65a465233d9d9601796403bbe5eba0265703de6b3c18d43bc4a4a8
 
 ---
+> 重审（2026-12-14）：U-089：shell 注入 main 后重算
+
+> 重审（2026-12-14）：U-089：抽出 shell 命令到 nf_commands
+
 > 重审（2026-12-14）：U-088：抽出 cog 命令到 nf_commands
 
 > 重审（2026-12-14）：U-087：抽出 evidence 命令族到 nf_commands
