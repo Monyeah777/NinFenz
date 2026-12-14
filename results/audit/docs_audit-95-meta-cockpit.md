@@ -16,7 +16,7 @@ subjects:
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
   - desktop/tests/test_cli_error_framing.py:c5470bf5999edb3de4c325a7c7d3c61068d09c35e3ff1934400eac88fdd851a6
   - desktop/tests/test_nf_cli.py:30fd4e3ebce405d86ea4d1b385423529fe12a463f693adbe91f71b17aee54b0d
-  - scripts/nf.py:9ea980dad24a9f4f57839638f9568d8f8077a6537c45bd3a22714c6a4256f2b4
+  - scripts/nf.py:3faf78b4394674a1e5b1abe7d3af792b0afa90d251e6d343654a47d2b8933ce2
   - tui/_surface.py:3a782661c2a96cb6da8d9889930d7a8840bb9f50eeb2c5f3ffcc5ef3ac679161
   - protocol/check12_weights.json:92976bddeee81536e80646f8db395d1a9a0d73a6098bde4a03278c2b640341cf
   - protocol/coupling_baseline.json:f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26
@@ -25,6 +25,8 @@ subjects:
   - results/meta-cockpit-manifest.json:5024be8b3b190dd12ece19ff319cdf941e4503264c4cf71098dfb36883e3c9b3
 
 ---
+> 重审（2026-12-14）：U-006：抽出 layers 命令到 nf_commands（machine_fail 显式注入）
+
 > 重审（2026-12-14）：U-005：抽出 transparency 命令到 nf_commands
 
 > 重审（2026-12-14）：U-004：抽出 conformance 命令到 nf_commands

@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:9ea980dad24a9f4f57839638f9568d8f8077a6537c45bd3a22714c6a4256f2b4
+  - scripts/nf.py:3faf78b4394674a1e5b1abe7d3af792b0afa90d251e6d343654a47d2b8933ce2
 ---
+> 重审（2026-12-14）：U-006：抽出 layers 命令到 nf_commands（machine_fail 显式注入）
+
 > 重审（2026-12-14）：U-005：抽出 transparency 命令到 nf_commands
 
 > 重审（2026-12-14）：U-004：抽出 conformance 命令到 nf_commands
