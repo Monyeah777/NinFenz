@@ -7,7 +7,7 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
-  - scripts/nf.py:c75ce7420da1265bc9acb9a69017b09da24f963e112701b8681c421663a522c0
+  - scripts/nf.py:67b0c617846792e60c148db0b5ca8e7e0c50238caf38afca6addf6bd3f660325
   - desktop/src/core/repo_stats.py:e2fff7f8e9fbd7aabd365e6765c418214da366bb7213e834b2227277f1df0af5
   - desktop/src/core/quality_baseline.py:2cce25f5f9433ec25fa44fa5680526ace4516067dbf3e112b289be42891a0161
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
@@ -20,6 +20,8 @@ subjects:
   - results/interop-thirdparty-status.md:e57c95980dd8b36bf137d23db0cf3c93ba8aee5221d2d26f2a6c782c30df0469
 
 ---
+> 重审（2026-12-14）：U-042：抽出 related 命令到 nf_commands
+
 > 重审（2026-12-14）：U-041：抽出 impact 命令到 nf_commands
 
 > 重审（2026-12-14）：U-040：抽出 who_refers 命令到 nf_commands

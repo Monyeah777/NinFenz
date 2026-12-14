@@ -12,10 +12,12 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:c75ce7420da1265bc9acb9a69017b09da24f963e112701b8681c421663a522c0
+  - scripts/nf.py:67b0c617846792e60c148db0b5ca8e7e0c50238caf38afca6addf6bd3f660325
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - protocol/code_metrics_baseline.json:93c819048786cd4fab642db6044dd71230713b737b17844c1df08dd434ae1e55
 ---
+> 重审（2026-12-14）：U-042：抽出 related 命令到 nf_commands
+
 > 重审（2026-12-14）：U-041：抽出 impact 命令到 nf_commands
 
 > 重审（2026-12-14）：U-040：抽出 who_refers 命令到 nf_commands

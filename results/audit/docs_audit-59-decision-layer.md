@@ -14,11 +14,13 @@ subjects:
   - desktop/src/core/receipts.py:0c0a2a7f7127c42c3782e9fb2f3f3e83e2d8a2492ae555468f75a0bb6c97deb2
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
-  - scripts/nf.py:c75ce7420da1265bc9acb9a69017b09da24f963e112701b8681c421663a522c0
+  - scripts/nf.py:67b0c617846792e60c148db0b5ca8e7e0c50238caf38afca6addf6bd3f660325
   - scripts/pull_decision_model.py:477a77f3a2d8b0ce6c9e5985a7fd12c4678f7a33fa496d23abb28ab884dc3df1
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
 
 ---
+> 重审（2026-12-14）：U-042：抽出 related 命令到 nf_commands
+
 > 重审（2026-12-14）：U-041：抽出 impact 命令到 nf_commands
 
 > 重审（2026-12-14）：U-040：抽出 who_refers 命令到 nf_commands
