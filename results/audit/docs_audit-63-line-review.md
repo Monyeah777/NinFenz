@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:e11abec1f4193a35a3c255d31915c72f548948efccc7a237eef5f7b8e2ae4393
+  - scripts/nf.py:bd154b970f80cef314a69fc39a366f944bfd62eebc2cd7cacccf1335c98e9b78
 ---
+> 重审（2026-12-14）：U-011：抽出 endpoint 命令到 nf_commands
+
 > 重审（2026-12-14）：U-008：抽出 stats 命令到 nf_commands
 
 > 重审（2026-12-14）：U-006：抽出 layers 命令到 nf_commands（machine_fail 显式注入）
