@@ -9,12 +9,14 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:4c7ec39a5002881e0380874820376a534803deda0b10f1ad15a4a485cbe0ca4e
+  - scripts/nf.py:c2722fd5595ca3c19b324c8fe1d68b2b95cc67999af5e04ab4b38e03832bd6e2
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
   - desktop/tests/test_pack_combo.py:b15955f578ca56714edccfe08d443587ae22aef2527c2f25e4019a4f033c16bb
 
 ---
+> 重审（2026-12-14）：U-083：抽出 help 命令到 nf_commands
+
 > 重审（2026-12-14）：U-082：抽出 explain 命令到 nf_commands
 
 > 重审（2026-12-14）：U-081：抽出 diff 命令到 nf_commands

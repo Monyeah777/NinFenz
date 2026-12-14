@@ -12,10 +12,12 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:4c7ec39a5002881e0380874820376a534803deda0b10f1ad15a4a485cbe0ca4e
+  - scripts/nf.py:c2722fd5595ca3c19b324c8fe1d68b2b95cc67999af5e04ab4b38e03832bd6e2
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - protocol/code_metrics_baseline.json:41dc9aa89b08b0e08c358cb93d8949cdf5630fb065d985bc5ff8f609fcccce9e
 ---
+> 重审（2026-12-14）：U-083：抽出 help 命令到 nf_commands
+
 > 重审（2026-12-14）：U-082：抽出 explain 命令到 nf_commands
 
 > 重审（2026-12-14）：U-081：抽出 diff 命令到 nf_commands
