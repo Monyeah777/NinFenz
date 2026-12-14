@@ -26,16 +26,13 @@
     "10": {
       "always_run": false,
       "reads": [
-        "community/legacy-sample-a/README.md",
-        "community/legacy-sample-a/modules/M22_三冲动驱动.md",
-        "community/legacy-sample-a/assets/01_职业成长与基础属性_JOB.md",
-        "community/legacy-sample-a/assets/20_世界知识_WORLD_KNOWLEDGE.md"
+        "scripts/legacy_acl_check.py"
       ]
     },
     "11": {
       "always_run": false,
       "reads": [
-        "scripts/reconcile_assets.sh"
+        "scripts/reconcile_assets.py"
       ]
     },
     "12": {
@@ -131,7 +128,6 @@
         "community/智能体与工作流编排域包",
         "community/智能体框架与工具调用域包",
         "community/机器翻译与本地化域包",
-        "community/legacy-sample-a",
         "community/模型运营与成本域包",
         "community/测试与用例生成域包",
         "community/游戏与互动娱乐域包",
@@ -146,9 +142,7 @@
         "community/组合包-受监管行业",
         "community/组合包-数据管线",
         "community/组合包-检索栈",
-        "community/组合包-轻混与保险",
         "community/编辑校对与出版域包",
-        "community/legacy-sample-a",
         "community/视觉模型域包",
         "community/视频生成与剪辑域包",
         "community/视频生成与理解域包",
@@ -440,8 +434,6 @@
     "57": {
       "always_run": false,
       "reads": [
-        "community/legacy-sample-a",
-        "community/legacy-sample-a",
         "protocol/keywords.json",
         "scripts/nf.py",
         "scripts/verify_cache.py",
@@ -457,16 +449,8 @@
     "7": {
       "always_run": false,
       "reads": [
-        "community/legacy-sample-a",
-        "community/legacy-sample-a/README.md",
-        "community/legacy-sample-a/assets",
-        "community/legacy-sample-a/modules",
-        "community/legacy-sample-a/pipelines/P02_叙事样本流管线.md",
-        "community/legacy-sample-a",
-        "community/legacy-sample-a/README.md",
-        "community/legacy-sample-a/assets",
-        "community/legacy-sample-a/modules",
-        "community/legacy-sample-a/pipelines/P03_叙事样本流管线.md"
+        "protocol/legacy_acl.json",
+        "scripts/legacy_acl_check.py"
       ]
     },
     "8": {
@@ -476,19 +460,13 @@
     "9": {
       "always_run": false,
       "reads": [
-        "community/legacy-sample-a/README.md",
-        "community/legacy-sample-a/assets/ATTR_TEMPLATES.md",
-        "community/legacy-sample-a/assets/EMOTION_WHEEL.md",
-        "community/legacy-sample-a/assets/LOCATIONS.md",
-        "community/legacy-sample-a/README.md",
-        "community/legacy-sample-a/assets/01_职业成长与基础属性_JOB.md",
-        "community/legacy-sample-a/assets/20_世界知识_WORLD_KNOWLEDGE.md"
+        "scripts/legacy_acl_check.py"
       ]
     }
   },
   "schema": "nf-check-reads/1",
   "source": {
     "file": "verify.sh",
-    "sha256": "8428d8de7b60ea0a69a10b3635ee39a5fd948e9cc6373c80158da33d27cdd4c1"
+    "sha256": "8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3"
   }
 }
