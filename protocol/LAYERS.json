@@ -317,10 +317,6 @@
       "entry"
     ],
     "write_exceptions": {
-      "desktop/src/core/asset_contract.py": {
-        "artifact": "protocol/asset_contracts.json",
-        "why": "nf asset contract --freeze：重冻声明件 sha256（防篡改棘轮，显式评审动作）"
-      },
       "desktop/src/core/asset_line_baseline.py": {
         "artifact": "protocol/asset_line_baseline.json",
         "why": "社区资产行数基线重签（--write；外形冻结的显式动作）"
@@ -332,10 +328,6 @@
       "desktop/src/core/coupling_metrics.py": {
         "artifact": "protocol/coupling_baseline.json",
         "why": "耦合基线重冻（--write；同类棘轮）"
-      },
-      "desktop/src/core/drill_fidelity.py": {
-        "artifact": "protocol/drill_fidelity.json",
-        "why": "演练保真基线重签（--write）"
       },
       "desktop/src/core/independence.py": {
         "artifact": "results/independence.json",
@@ -352,10 +344,6 @@
       "desktop/src/core/repo_stats.py": {
         "artifact": "protocol/repo_stats.json",
         "why": "README/llms 自述数字生成区（--write；派生面投影）"
-      },
-      "desktop/src/core/role_model.py": {
-        "artifact": "protocol/role_coordinates.json",
-        "why": "职能坐标投影落盘（nf layers --write；派生面）"
       },
       "scripts/sast_check.py": {
         "artifact": "protocol/sast_baseline.json",
@@ -580,6 +568,38 @@
       "name": "引擎",
       "order": 2,
       "source": {
+        "declared_not_scanned": [
+          {
+            "evidence": "架构文档 §2.7 非叙事实现线",
+            "path": "app/core",
+            "reason": "Rust 共享核心；展开全树会击穿 check39 预算（U-009 实测）"
+          },
+          {
+            "evidence": "架构文档 §2.8 桌面发布面",
+            "path": "app/desktop",
+            "reason": "Compose 历史参考；非发布 UI，不计入引擎热路径"
+          },
+          {
+            "evidence": "架构文档 §2.7 第二实现线",
+            "path": "engine/rust",
+            "reason": "Rust 第二实现线；同属引擎阶但不在 layers --verify 热路径"
+          },
+          {
+            "evidence": "架构文档 §2.7 第二实现线",
+            "path": "engine/dotnet",
+            "reason": ".NET 第二实现线；同属引擎阶但不在 layers --verify 热路径"
+          },
+          {
+            "evidence": "架构文档 §2.7 第二实现线",
+            "path": "clients/go",
+            "reason": "Go 客户端实现；同属引擎阶但不在 layers --verify 热路径"
+          },
+          {
+            "evidence": "架构文档 §2.7 第二实现线",
+            "path": "tui",
+            "reason": "TUI 实现；同属引擎阶但不在 layers --verify 热路径"
+          }
+        ],
         "globs": [
           "desktop/src/core/**/*.py",
           "desktop/tests/**/*.py",

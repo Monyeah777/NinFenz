@@ -10,8 +10,10 @@ subjects:
   - desktop/src/core/assemble_plan.py:d58dc4256f1aa3c598e0f38b2f9e3b16e96fd2141c6e8b37b3cd971ffc262726
   - desktop/src/core/asset_ledger.py:49b4190abf1532e37c03d89ebf5ad3a438cd99e92d91ac4c65cdf55901b13d02
   - desktop/src/core/atomic_write.py:291527615e6fafc012ac5935631471a9d3422b97ffc35370bb48f815882b7770
-  - protocol/code_metrics_baseline.json:7a92668b39c7a7cc09a5ca0273c2a59283aa9e6150884b1813b5a8d9d855906b
+  - protocol/code_metrics_baseline.json:b953472aa07f7fa6d2b02b3243f812c232eed59ef5332bf06537de5767d49090
 ---
+> 重审（2026-12-14）：U-017 收尾 R5d：LAYERS 写入例外随拆件校正后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R5c：dead-code 豁免登记与引擎重建后重绑
 
 > 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录

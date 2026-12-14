@@ -30,8 +30,10 @@ subjects:
   - desktop/src/core/daemon.py:2499de61595fe9b1284bb5d07076bad97fc3cbd4f2bfcac14fd5ad46f02599cd
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
   - desktop/src/core/exporter.py:7f8ee123b2d50318b526d08116c4d87003e47948165beb23d9cd90462939fafa
-  - protocol/code_metrics_baseline.json:7a92668b39c7a7cc09a5ca0273c2a59283aa9e6150884b1813b5a8d9d855906b
+  - protocol/code_metrics_baseline.json:b953472aa07f7fa6d2b02b3243f812c232eed59ef5332bf06537de5767d49090
 ---
+> 重审（2026-12-14）：U-017 收尾 R5d：LAYERS 写入例外随拆件校正后重绑
+
 > 重审（2026-12-14）：U-017 收尾 R5c：dead-code 豁免登记与引擎重建后重绑
 
 > 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录
