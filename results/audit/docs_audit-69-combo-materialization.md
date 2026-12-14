@@ -7,10 +7,12 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:0cc60a69677f1b34001285254d69395776ac096054f487f3c99c3cc242be4138
+  - scripts/nf.py:707d11f0c9c45bd2202825b5bd45d7242bbcea59f2b98ea728d842542bcabc0d
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
 
 ---
+> 重审（2026-12-14）：U-055：抽出 design_audit 命令到 nf_commands
+
 > 重审（2026-12-14）：U-054：抽出 design 命令到 nf_commands
 
 > 重审（2026-12-14）：U-053：抽出 state_front 命令到 nf_commands

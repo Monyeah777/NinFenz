@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:0cc60a69677f1b34001285254d69395776ac096054f487f3c99c3cc242be4138
+  - scripts/nf.py:707d11f0c9c45bd2202825b5bd45d7242bbcea59f2b98ea728d842542bcabc0d
 ---
+> 重审（2026-12-14）：U-055：抽出 design_audit 命令到 nf_commands
+
 > 重审（2026-12-14）：U-054：抽出 design 命令到 nf_commands
 
 > 重审（2026-12-14）：U-053：抽出 state_front 命令到 nf_commands
