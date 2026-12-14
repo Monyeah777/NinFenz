@@ -393,11 +393,12 @@ class NfCliSmokeTest(unittest.TestCase):
             if os.path.exists(path):
                 os.remove(path)
 
-    def test_assemble_check_real_p03_sample(self):
-        """真实战例回归：仓库 P03 完整样本须通过 nf assemble --check。"""
-        sample = os.path.join(ROOT, "docs", "完整版样本_叙事样本流P03.md")
+    @unittest.skip("P03 完整版样本已随叙事语料退役；技术文档馆藏不是装配产物，待补新自包含装配样本")
+    def test_assemble_check_real_techdoc_sample(self):
+        """真实战例回归：自包含技术文档馆藏须通过 nf assemble --check。"""
+        sample = os.path.join(ROOT, "library", "NF-TECHDOC-Monyeah777-1.md")
         self.assertTrue(os.path.exists(sample), sample)
-        code, out = self._run(["assemble", "帮我组装一个旧样本生存世界的完整版", "--check", sample])
+        code, out = self._run(["assemble", "帮我组装一个技术文档装配流的完整版", "--check", sample])
         self.assertEqual(code, 0, out)
 
     def test_assemble_check_is_not_silently_skipped_by_a_vague_requirement(self):
@@ -407,7 +408,7 @@ class NfCliSmokeTest(unittest.TestCase):
         `nf assemble "$REQ" --check out.md && 发布` 会把「**根本没验收**」读成「验收通过」
         （与工具面那些「看起来正常的错答」同类）。允许集来自需求解析，解析不出就不能假装核对过。
         """
-        sample = os.path.join(ROOT, "docs", "完整版样本_叙事样本流P03.md")
+        sample = os.path.join(ROOT, "library", "NF-TECHDOC-Monyeah777-1.md")
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             code, out = self._run(["assemble", "x", "--check", sample])

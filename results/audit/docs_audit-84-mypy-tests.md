@@ -32,8 +32,10 @@ subjects:
   - desktop/tests/test_ccv3_adapter.py:2dc8c2d100da9eb1be5527536cd783cb5cb03e8f49118446d118ba3f51a05b01
   - desktop/tests/test_ai_domain_closure.py:f9ec87c5c53daa811f443ec207fe6190c48039f24228c8d7af1b9873d6805bba
   - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
-  - desktop/tests/test_nf_cli.py:575d752559c8ef41a19e1e170e26d24d22af22422d85e09ad3d7baa4172c7a9e
+  - desktop/tests/test_nf_cli.py:30fd4e3ebce405d86ea4d1b385423529fe12a463f693adbe91f71b17aee54b0d
 ---
+> 重审（2026-12-14）：U-003：CLI 子命令补 description，P03 退役测试改 skip
+
 > 重审（2026-12-13）：文档可达性清理：01 示例换真实路径、ai-menu 换馆藏样本、app 架构文档路径修正；退役 P03 历史文档登记豁免
 
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变

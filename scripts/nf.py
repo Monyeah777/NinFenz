@@ -2148,9 +2148,11 @@ def _add_parser_governance(sub):
                         help="Agent Adapter（WP-20：有界任务/输出契约/2 adapter parity）",
                         description="Adapter 只接收 nf-task/1 有界槽位；输出受 output_schema 约束；编造引用=0")
     asub = ag.add_subparsers(dest="agent_cmd", required=True)
-    agl = asub.add_parser("list", help="列 adapter（能力/确定性/成本）")
+    agl = asub.add_parser("list", help="列 adapter（能力/确定性/成本）",
+                          description="列已登记 adapter 的能力/确定性/成本；只读")
     agl.add_argument("--json", action="store_true")
-    agr = asub.add_parser("run", help="跑 adapter（intent→spec→task→context→adapter）")
+    agr = asub.add_parser("run", help="跑 adapter（intent→spec→task→context→adapter）",
+                          description="有界任务经 spec/task/context 后交给 adapter；输出受 schema 约束")
     agr.add_argument("--adapter", required=True, help="adapter id（mock / local-template）")
     agr.add_argument("--intent", required=True, help="nf-intent/1 JSON 路径")
     agr.add_argument("--budget", type=int, default=2000, help="上下文预算（字符）")
@@ -2168,25 +2170,32 @@ def _add_parser_governance(sub):
                          help="关键词/扩展口（WP-52：§17 标签索引 + §18 OPEN 扩展口）",
                          description="标签必须在册、OPEN 不得静默关闭、禁用词需 [HONESTY]；无孤儿标签")
     kwsub = kwp.add_subparsers(dest="keywords_cmd", required=True)
-    kwc = kwsub.add_parser("check", help="检查标签/扩展口/禁用词一致性")
+    kwc = kwsub.add_parser("check", help="检查标签/扩展口/禁用词一致性",
+                           description="标签在册/无孤儿/OPEN 有 owner/禁用词需 [HONESTY]")
     kwc.add_argument("--json", action="store_true", help="机读输出")
 
     wkp = sub.add_parser("wiki",
                          help="LLMWiki 编译（投影：pages/index/graph/llms.txt/MCP）",
                          description="Wiki 由真源编译（禁手改/禁复制正文）；check 用真源 digest 判陈旧")
     wsub = wkp.add_subparsers(dest="wiki_cmd", required=True)
-    wb = wsub.add_parser("build", help="编译（缺省只算；--write 落 wiki/）")
+    wb = wsub.add_parser("build", help="编译（缺省只算；--write 落 wiki/）",
+                         description="由真源编译 Wiki 投影；--write 才落盘 5 件")
     wb.add_argument("--write", action="store_true", help="落盘 wiki/pages.json 等 5 件")
     wb.add_argument("--json", action="store_true", help="机读输出")
-    wchk = wsub.add_parser("check", help="完整性/覆盖/陈旧/关系/ID 自检")
+    wchk = wsub.add_parser("check", help="完整性/覆盖/陈旧/关系/ID 自检",
+                            description="完整性/覆盖/陈旧/关系/ID 五项自检")
     wchk.add_argument("--json", action="store_true", help="机读输出")
-    wget = wsub.add_parser("get", help="按 id 取单页")
+    wget = wsub.add_parser("get", help="按 id 取单页",
+                          description="按 Wiki 页面 id 取单页内容")
     wget.add_argument("id")
-    wsr = wsub.add_parser("search", help="子串检索（id/type/summary）")
+    wsr = wsub.add_parser("search", help="子串检索（id/type/summary）",
+                           description="按 id/type/summary 子串检索 Wiki 页")
     wsr.add_argument("q")
-    wrel = wsub.add_parser("related", help="邻居（出边+入边）")
+    wrel = wsub.add_parser("related", help="邻居（出边+入边）",
+                            description="查页面在关系图中的出边与入边邻居")
     wrel.add_argument("id")
-    wctx = wsub.add_parser("context", help="打包上下文（带 citations，受预算限制）")
+    wctx = wsub.add_parser("context", help="打包上下文（带 citations，受预算限制）",
+                            description="按预算打包上下文，附 citations 便于回溯")
     wctx.add_argument("ids", nargs="+")
     wctx.add_argument("--budget", type=int, default=1200)
     wctx.add_argument("--role", default="",

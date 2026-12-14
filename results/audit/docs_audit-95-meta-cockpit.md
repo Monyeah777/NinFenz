@@ -15,8 +15,8 @@ subjects:
   - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
   - desktop/tests/test_cli_error_framing.py:c5470bf5999edb3de4c325a7c7d3c61068d09c35e3ff1934400eac88fdd851a6
-  - desktop/tests/test_nf_cli.py:575d752559c8ef41a19e1e170e26d24d22af22422d85e09ad3d7baa4172c7a9e
-  - scripts/nf.py:3ca2e2f42da1689a720f3e8d2c05fe523659230314e4d88547a02257fd1e60a2
+  - desktop/tests/test_nf_cli.py:30fd4e3ebce405d86ea4d1b385423529fe12a463f693adbe91f71b17aee54b0d
+  - scripts/nf.py:699e137223c3ac1dee4faa78ac2d889b09f8c8497ac273e5e30c27267c7d0ab4
   - tui/_surface.py:3a782661c2a96cb6da8d9889930d7a8840bb9f50eeb2c5f3ffcc5ef3ac679161
   - protocol/check12_weights.json:92976bddeee81536e80646f8db395d1a9a0d73a6098bde4a03278c2b640341cf
   - protocol/coupling_baseline.json:f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26
@@ -25,6 +25,8 @@ subjects:
   - results/meta-cockpit-manifest.json:5024be8b3b190dd12ece19ff319cdf941e4503264c4cf71098dfb36883e3c9b3
 
 ---
+> 重审（2026-12-14）：U-003：CLI 子命令补 description，P03 退役测试改 skip
+
 > 重审（2026-12-14）：U-002：抽出 rfc 命令到 scripts/nf_commands；purity 软导入登记
 
 > 重审（2026-12-14）：nf verify 增加 CI 外部门禁状态（check12），不改判据
