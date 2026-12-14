@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:3e484f80eaad323657231369679bdc6107e0f223b3cc84949f502db0666d585d
+  - scripts/nf.py:a548047db0a519708dd4c54b7588c58a7e07afa17e0bf7f184c5361b12ab3751
 ---
+> 重审（2026-12-14）：U-044：抽出 rename 命令到 nf_commands
+
 > 重审（2026-12-14）：U-043：抽出 sig 命令到 nf_commands
 
 > 重审（2026-12-14）：U-042：抽出 related 命令到 nf_commands

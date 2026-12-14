@@ -11,12 +11,14 @@ subjects:
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
   - desktop/src/core/storage.py:cdd9a1ba35cf6dc5f3101c28b3fa781011d718ed2873c88df34d9c08effd0ff9
   - desktop/src/core/gap_review.py:486e3ca052e3639ddf0178302daf3515072348afa3c2fc4fb983b25c8ffa9952
-  - scripts/nf.py:3e484f80eaad323657231369679bdc6107e0f223b3cc84949f502db0666d585d
+  - scripts/nf.py:a548047db0a519708dd4c54b7588c58a7e07afa17e0bf7f184c5361b12ab3751
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - scripts/ai_domain_closure.py:583cb8ef79afe689df27a1b73885b314dda31e667c8f4f585c907828571356ad
 
 ---
+> 重审（2026-12-14）：U-044：抽出 rename 命令到 nf_commands
+
 > 重审（2026-12-14）：U-043：抽出 sig 命令到 nf_commands
 
 > 重审（2026-12-14）：U-042：抽出 related 命令到 nf_commands
