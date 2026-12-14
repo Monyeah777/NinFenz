@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:a0e0406c6d996de9dc33946103094bd76339c89a704720a7dbabf2d657eb6c55
+  - scripts/nf.py:c992468275e87165497efac3cc2465efdc939f17d4ae0809c8d7f9c8185c0bb7
 ---
+> 重审（2026-12-14）：U-050：抽出 postmortem 命令到 nf_commands
+
 > 重审（2026-12-14）：U-049：抽出 decisions 命令到 nf_commands
 
 > 重审（2026-12-14）：U-048：抽出 receipts 命令到 nf_commands
