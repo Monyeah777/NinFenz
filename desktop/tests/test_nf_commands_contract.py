@@ -24,6 +24,18 @@ class NfCommandsContractTest(unittest.TestCase):
                                         f"{p.name}.run 至少接 args/root")
                 self.assertIn(f"from nf_commands.{p.stem} import run", nf_src)
 
+    def test_all_command_wrappers_are_migrated(self):
+        """绞杀者收口：nf.py 里不再有命令体留在 _cmd_* 内（全部是薄壳）。"""
+        tree = ast.parse(NF.read_text(encoding="utf-8"))
+        src_text = NF.read_text(encoding="utf-8")
+        legacy = []
+        for n in tree.body:
+            if isinstance(n, ast.FunctionDef) and n.name.startswith("_cmd_"):
+                seg = ast.get_source_segment(src_text, n) or ""
+                if "from nf_commands." not in seg:
+                    legacy.append(n.name)
+        self.assertEqual([], legacy, f"仍有未迁命令体：{legacy}")
+
     def test_wrappers_have_soft_import(self):
         tree = ast.parse(NF.read_text(encoding="utf-8"))
         for n in tree.body:

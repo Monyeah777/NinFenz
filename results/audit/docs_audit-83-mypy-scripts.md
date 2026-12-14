@@ -12,10 +12,12 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:b0437347b4127d9bb04620d75f4740ae787d50a3883d50540c349f6d3be99b4f
+  - scripts/nf.py:7ca5daa31afed317ecbcb3cbb35d4c1564470d136ac4b54a85c5c35ccdae36b7
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - protocol/code_metrics_baseline.json:41dc9aa89b08b0e08c358cb93d8949cdf5630fb065d985bc5ff8f609fcccce9e
 ---
+> 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)
+
 > 重审（2026-12-14）：U-089：shell 注入 main 后重算
 
 > 重审（2026-12-14）：U-089：抽出 shell 命令到 nf_commands

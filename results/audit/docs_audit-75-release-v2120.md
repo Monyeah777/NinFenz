@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:b0437347b4127d9bb04620d75f4740ae787d50a3883d50540c349f6d3be99b4f
+  - scripts/nf.py:7ca5daa31afed317ecbcb3cbb35d4c1564470d136ac4b54a85c5c35ccdae36b7
 
 ---
+> 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)
+
 > 重审（2026-12-14）：U-089：shell 注入 main 后重算
 
 > 重审（2026-12-14）：U-089：抽出 shell 命令到 nf_commands

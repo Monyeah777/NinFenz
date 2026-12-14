@@ -6,7 +6,7 @@ from pathlib import Path
 from core.audit import check_audit, init_audit, scan_audit
 
 
-def run(args) -> int:
+def run(args, root: str = ".") -> int:
     """nf design audit：M_AUDIT 协议设计审计（决策过程质量）。
 
     audit init <question> --target T --mode {steelman,blindspot,full}

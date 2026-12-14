@@ -2339,7 +2339,7 @@ def _cmd_design_audit(args) -> int:
 
         return 2
 
-    return run(args)
+    return run(args, ROOT)
 
 
 
