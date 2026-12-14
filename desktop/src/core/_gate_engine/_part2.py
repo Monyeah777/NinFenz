@@ -357,7 +357,7 @@ def build_registry() -> None:
                             _native_runner(1, t), (), "native")
     REGISTRY[2] = CheckSpec(2, gate_labels.banner(t, 2),
                             _native_runner(2, t), (), "native")
-    for n in (3, 4, 5, 6, 49):
+    for n in (3, 4, 5, 6, 8, 49):
         REGISTRY[n] = CheckSpec(n, gate_labels.banner(t, n),
                                 _native_runner(n, t), (), "native")
     for num, mode, pp, fp in (

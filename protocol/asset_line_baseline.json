@@ -499,13 +499,6 @@
       "package": "机器翻译与本地化域包"
     },
     {
-      "digest": "5e99f6aa5aa794e377eb4c78deef0b580c94f01947ae382002ecc1f1521c097b",
-      "dir": "community/legacy-sample-a/assets",
-      "files": 29,
-      "lines": 1575,
-      "package": "legacy-sample-a"
-    },
-    {
       "digest": "d13f7c5d914b0e0b2456eff2a7dde5e37ecbe98e2d71881c9b63638316df11c5",
       "dir": "community/模型运营与成本域包/assets",
       "files": 3,
@@ -604,25 +597,11 @@
       "package": "组合包-检索栈"
     },
     {
-      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-      "dir": "community/组合包-轻混与保险/assets",
-      "files": 0,
-      "lines": 0,
-      "package": "组合包-轻混与保险"
-    },
-    {
       "digest": "ffb95595d05c8e64db391d53def13073cae28550e0a16dd7ae47f085be315ef3",
       "dir": "community/编辑校对与出版域包/assets",
       "files": 3,
       "lines": 447,
       "package": "编辑校对与出版域包"
-    },
-    {
-      "digest": "508b486b5ac3e545a7f6381b4b2f8fe3bdd9a39dca228e1ec67e50fa6ebd9997",
-      "dir": "community/legacy-sample-a/assets",
-      "files": 23,
-      "lines": 4284,
-      "package": "legacy-sample-a"
     },
     {
       "digest": "ee2a93061e250265610d97f603a740b10fbd2f29a4ce8dd83a470cd37e6a2868",
@@ -758,6 +737,6 @@
       "package": "预训练与继续预训练域包"
     }
   ],
-  "recorded_at": "2026-09-24",
+  "recorded_at": "2026-12-14",
   "schema": "nf-asset-line-baseline/1"
 }

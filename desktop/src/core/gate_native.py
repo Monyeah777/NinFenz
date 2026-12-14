@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 
-PASS, FAIL = "PASS", "FAIL"
+PASS, FAIL, WARN = "PASS", "FAIL", "WARN"
 
 #: 官方核心 13 件（`07 §1` 清单，与 verify.sh 的 core13 逐条对应）。
 CORE13: tuple = (
@@ -94,6 +94,25 @@ def _check_decl(verify_text: str, num: int, root: Path) -> list[Any]:
             out.append((FAIL, msg))
     if not out and pass_line:
         out.append((PASS, pass_line))
+    return out
+
+
+
+def check8(verify_text: str, root: Path) -> list[Any]:
+    """check8：社区资产行数溯源（基线可重签；成功文案拼实时 SUMMARY）。"""
+    from core import asset_line_baseline as alb
+
+    issues, warns, stats = alb.verify(str(root))
+    out: list[Any] = [(WARN, w) for w in warns]
+    if issues:
+        out.append((FAIL, "社区资产行数溯源不符——《" + " ".join(str(i) for i in issues[:3])))
+        return out
+    lines = stats.get("lines") or {}
+    files = stats.get("files") or {}
+    summary = " / ".join("%s %d 文件 %d 行" % (p, files.get(p, 0), lines.get(p, 0))
+                         for p in sorted(lines)) or \
+              "无在场社区包（基线 %d 包在册）" % stats.get("baseline", 0)
+    out.append((PASS, "行数溯源一致（基线可重签）：" + summary))
     return out
 
 def check2(verify_text: str, root: Path) -> list[Any]:

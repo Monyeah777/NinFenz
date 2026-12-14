@@ -295,7 +295,6 @@ def _script(rel: str, num: int, title: str, labels: Labels) -> Callable[[Path], 
 
 
 PENDING: dict[int, str] = {
-    8: "社区资产行数溯源（判据分两个 heredoc + 成功文案为运行时拼接）",
     11: "资产三方对账（bash scripts/reconcile_assets.sh）",
     12: "桌面核心单元测试 + py_compile（全量 discover，本工程主战场）",
     16: "契约仲裁门禁（判据分两个 heredoc：A 装配契约 + B 运行时寻址授权）",
