@@ -146,7 +146,7 @@
     {
       "@id": "nf:file/protocol/LAYERS.json",
       "@type": "prov:Entity",
-      "nf:sha256": "519de8ac50fb30623dd1eb6fd611770df40ed5539fd933748cf9943a868e8979"
+      "nf:sha256": "f41264d3acad5cf0ef7c464e0ae82b0e80f1cd3bb02d498e4cf0a283260402c5"
     },
     {
       "@id": "nf:file/protocol/assertions.json",
@@ -156,7 +156,7 @@
     {
       "@id": "nf:file/protocol/asset_contracts.json",
       "@type": "prov:Entity",
-      "nf:sha256": "02f3e3a58d2a20b00b32918fae59597f3e637e4c96e38217d0da36ca8cc74d48"
+      "nf:sha256": "9d5ce1cf630cd2d2c58db9fa0747c5f8147653d84ddc165495041653346f256e"
     },
     {
       "@id": "nf:file/protocol/asset_line_baseline.json",

@@ -6,7 +6,7 @@ scope: 作者指令「对标顶尖架构设计再改一版」。把 NF 的分层
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - protocol/LAYERS.json:519de8ac50fb30623dd1eb6fd611770df40ed5539fd933748cf9943a868e8979
+  - protocol/LAYERS.json:f41264d3acad5cf0ef7c464e0ae82b0e80f1cd3bb02d498e4cf0a283260402c5
   - desktop/src/core/layer_model.py:aa8d635330e16e611bf5a4582806be2b3cec7102d07c44a1aca05dc553934330
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
@@ -23,6 +23,8 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
 
 ---
+> 重审（2026-12-14）：U-010：engine.source note 声明非 Python 实现线不入 glob（U-009 反例固化）
+
 > 重审（2026-12-14）：U-009 回退：engine.source 扩 glob 致 layers verify 38s，超预算
 
 > 重审（2026-12-14）：U-009：engine.source 增列 Rust/.NET/Go/tui 实现面
