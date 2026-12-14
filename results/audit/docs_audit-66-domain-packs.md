@@ -11,13 +11,15 @@ subjects:
   - desktop/src/core/output_forms.py:4190f3ab3caa4d5d2135cda49fefe88b38df8e19d0549d17226f97361fdd3954
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:68207158be47972c3f90e8c0d7eccf90d010a02e4ea6caeebc6f7dcfe2f4ed0c
+  - scripts/nf.py:99d7c9e02e096cdbf99a55f6eed81c73e447a5d2b8012457460266ad22e19e41
   - docs/domain-packs.md:a48788e747d3b7e2c83abcedaebeb968e6444339ecd960b0a172488b1114c8ce
   - docs/output-forms.md:12773b8a39735eee7d8d433afd1f8ce8744758b886dc63c8f69d782a3f67b1c0
   - desktop/tests/test_domain_pack.py:e7ee496bdc2c0a78ead6baca16b252e776ceeab798c9965fa0b765fbb8c59410
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
 
 ---
+> 重审（2026-12-14）：U-071：抽出 domain 命令到 nf_commands
+
 > 重审（2026-12-14）：U-070：抽出 attest 命令到 nf_commands
 
 > 重审（2026-12-14）：U-069：抽出 output 命令到 nf_commands
