@@ -12,10 +12,12 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:89ca660bdb265117096f7ca724f070a5b2d1710af5c5bf23862afd6567cd17e4
+  - scripts/nf.py:325c2e6177edf2ea60c607360ea305fe6be7b237b5de8952af05c43597d2a6cd
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - protocol/code_metrics_baseline.json:d17ac4f4d38e8f7d23743e49d26447c2315b2bcfbd3d2f092b104b9a45422dfe
 ---
+> 重审（2026-12-14）：U-030：抽出 serve 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017 收尾 R5e：notices 生成器上限与第三方通知刷新后重绑
 
 > 重审（2026-12-14）：U-029：抽出 render 命令到 nf_commands

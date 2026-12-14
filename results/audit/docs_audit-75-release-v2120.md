@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:89ca660bdb265117096f7ca724f070a5b2d1710af5c5bf23862afd6567cd17e4
+  - scripts/nf.py:325c2e6177edf2ea60c607360ea305fe6be7b237b5de8952af05c43597d2a6cd
 
 ---
+> 重审（2026-12-14）：U-030：抽出 serve 命令到 nf_commands
+
 > 重审（2026-12-14）：U-029：抽出 render 命令到 nf_commands
 
 > 重审（2026-12-14）：U-028：抽出 demo 命令到 nf_commands
