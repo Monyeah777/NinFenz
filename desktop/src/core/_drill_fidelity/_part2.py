@@ -104,7 +104,20 @@ def real_corpus(root: str = ".") -> dict[str, Any]:
     problems, real_ids = _corpus_meta_problems(block, text, sha, nonblank, allowed)
     entries = _corpus_entries(block)
     keyed = _corpus_keyed(entries)
-    live = _corpus_live_hits(nonblank, real_ids)
+    # 判据面收敛（2026-12-14）：真实语料可能是整份装配文档，只有显式声明的
+    # 「执行输出行」才是 execution_drill 的判据面；其余正文/表格/YAML 不参与。
+    judge_lines = [int(x) for x in (block.get("judge_lines") or [])]
+    if judge_lines:
+        bad = [n for n in judge_lines if n < 1 or n > len(text.splitlines())]
+        if bad:
+            problems.append("judge_lines 越界：%r（语料仅 %d 行）" % (bad, len(text.splitlines())))
+        allowed_lines = set(judge_lines)
+        judge_nonblank = [(n, line) for n, line in nonblank if n in allowed_lines]
+        if not judge_nonblank:
+            problems.append("judge_lines 未命中任何非空行：%r" % judge_lines)
+    else:
+        judge_nonblank = nonblank
+    live = _corpus_live_hits(judge_nonblank, real_ids)
     tp, fp, resolved, detail, verdict_problems = _corpus_adjudicate(live, keyed)
     problems += verdict_problems
     raw_turns = int(rd.scan(text, [])[1].get("turns") or 0)

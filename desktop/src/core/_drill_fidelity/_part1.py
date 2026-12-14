@@ -203,7 +203,7 @@ def _pc_source(r: Path) -> dict[str, Any]:
     """
     manifest_p = r / POSITIVE_CONTROLS_REL
     out: dict[str, Any] = {"manifest": None, "source_rel": REAL_CORPUS_REL, "source_text": "",
-                           "real_ids": [], "sha": "", "problems": []}
+                           "real_ids": [], "judge_lines": [], "sha": "", "problems": []}
     if not manifest_p.is_file():
         return out
     try:
@@ -220,6 +220,7 @@ def _pc_source(r: Path) -> dict[str, Any]:
     out["source_text"] = source_p.read_text(encoding="utf-8")
     out["sha"] = hashlib.sha256(source_p.read_bytes()).hexdigest()
     out["real_ids"] = [str(x) for x in (manifest.get("real_ids") or [])]
+    out["judge_lines"] = [int(x) for x in (manifest.get("judge_lines") or [])]
     if manifest.get("source_sha256") and manifest["source_sha256"] != out["sha"]:
         out["problems"].append(f"正例对照源语料已变（sha256 不匹配）——须重生成变体："
                                f"{out['source_rel']}")
@@ -243,7 +244,8 @@ def _pc_problems(cid: str, expect: list[str], got: list[str],
 
 
 def _pc_case(r: Path, folder: str, item: dict[str, Any], base: str, source_lines: int,
-             real_ids: list[str]) -> tuple[dict[str, Any], list[str]]:
+             real_ids: list[str], judge_lines: list[int] | None = None,
+             ) -> tuple[dict[str, Any], list[str]]:
     """单个注入变体：校验「变体 == 语料+注入」并回放 → (控制项记录, problems)。"""
     cid = str(item.get("id") or "?")
     injection = str(item.get("injection") or "")
@@ -256,7 +258,10 @@ def _pc_case(r: Path, folder: str, item: dict[str, Any], base: str, source_lines
     if variant_p.read_text(encoding="utf-8") != want_text:
         return {}, [f"正例对照 {cid} 的变体不是「语料+注入」（须重生成夹具）"]
     line_no = source_lines + 1
-    got, extra = _pc_expected_hits(_text_hits(want_text, real_ids), line_no)
+    hits = _text_hits(want_text, real_ids)
+    # 只判注入行：原版正文的命中不进入正例对照（正例对照证明的是「注入必红」）。
+    got = sorted({rule for n, rule in hits if n == line_no})
+    extra = [(n, rule) for n, rule in hits if n > source_lines and n != line_no]
     problems = _pc_problems(cid, expect, got, extra, line_no)
     entry = {"id": cid, "kind": str(item.get("kind") or ""), "injection": injection,
              "expect": expect, "line": line_no, "hits": got, "extra_hits": extra,
@@ -264,26 +269,34 @@ def _pc_case(r: Path, folder: str, item: dict[str, Any], base: str, source_lines
     return entry, problems
 
 
-def _pc_original_block(source_text: str,
-                       real_ids: list[str]) -> tuple[list[tuple[int, str]], list[str]]:
-    """原版真实语料必须 0 命中（命中即判据/语料之一有问题）。"""
+def _pc_original_block(source_text: str, real_ids: list[str],
+                       judge_lines: list[int] | None = None,
+                       ) -> tuple[list[tuple[int, str]], list[str]]:
+    """原版真实语料必须 0 命中（只判声明的执行输出行）。"""
     if not source_text:
         return [], []
-    original_hits = _text_hits(source_text, real_ids)
+    text = source_text
+    if judge_lines:
+        keep = set(judge_lines)
+        text = "\n".join(line for i, line in enumerate(source_text.splitlines(), 1)
+                         if i in keep or not line.strip())
+    original_hits = _text_hits(text, real_ids)
     if original_hits:
         return original_hits, [f"原版真实语料必须 0 命中，实测 {original_hits}"]
     return [], []
 
 
 def _pc_controls(r: Path, manifest: dict[str, Any], base: str, source_lines: int,
-                 real_ids: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
+                 real_ids: list[str], judge_lines: list[int] | None = None,
+                 ) -> tuple[list[dict[str, Any]], list[str]]:
     folder = POSITIVE_CONTROLS_REL.rsplit("/", 1)[0]
     controls: list[dict[str, Any]] = []
     problems: list[str] = []
     for item in manifest.get("controls") or []:
         if not isinstance(item, dict):
             continue
-        entry, case_problems = _pc_case(r, folder, item, base, source_lines, real_ids)
+        entry, case_problems = _pc_case(r, folder, item, base, source_lines, real_ids,
+                                        judge_lines)
         problems += case_problems
         if entry:
             controls.append(entry)
@@ -309,9 +322,11 @@ def positive_controls(root: str = ".") -> dict[str, Any]:
     base = source_text if source_text.endswith("\n") else source_text + "\n"
     source_lines = len(source_text.splitlines())
     real_ids = src["real_ids"]
-    original_hits, orig_problems = _pc_original_block(source_text, real_ids)
+    judge_lines = src["judge_lines"]
+    original_hits, orig_problems = _pc_original_block(source_text, real_ids, judge_lines)
     problems += orig_problems
-    controls, ctl_problems = _pc_controls(r, manifest, base, source_lines, real_ids)
+    controls, ctl_problems = _pc_controls(r, manifest, base, source_lines, real_ids,
+                                          judge_lines)
     problems += ctl_problems
     return {"source": src["source_rel"],
             "sha256": src["sha"],
