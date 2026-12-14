@@ -100,6 +100,7 @@ def pipe(
         from .exporter import export
         export_res = export(ir, fmt=fmt, dest_dir=dest_dir)
         warnings.extend(export_res.warnings or [])
+        warnings.extend(getattr(export_res, "schema_issues", []) or [])
 
     return PipeResult(ok=ok, ir=ir, gate=gate, export=export_res,
                       warnings=warnings)

@@ -89,10 +89,10 @@ class TestOpsSurface(unittest.TestCase):
 
     def test_assemble_plan(self):
         got = _call(_runtime(), "nf_assemble_plan",
-                    {"requirement": "帮我组装一个西幻生存世界的完整版"})
+                    {"requirement": "帮我组装一个旧样本生存世界的完整版"})
         body = got["result"]["structuredContent"]
         self.assertTrue(body["matched"])
-        self.assertEqual(body["package"], "西幻生存领域包")
+        self.assertEqual(body["package"], "legacy-sample-a")
 
 
 class TestWriteToolGates(unittest.TestCase):
@@ -103,26 +103,26 @@ class TestWriteToolGates(unittest.TestCase):
 
     def test_consent_required(self):
         got = _call(_runtime(), "nf_assemble_build",
-                    {"requirement": "西幻生存世界", "dest": self.DEST})
+                    {"requirement": "旧样本生存世界", "dest": self.DEST})
         self.assertEqual(got["error"]["code"], INVALID_PARAMS)
         self.assertIn("consent", got["error"]["message"])
 
     def test_protected_dest_refused(self):
         got = _call(_runtime(), "nf_assemble_build",
-                    {"requirement": "西幻生存世界", "dest": "04_模块库"},
+                    {"requirement": "旧样本生存世界", "dest": "04_模块库"},
                     meta={"consent": True})
         self.assertEqual(got["error"]["code"], INVALID_PARAMS)
         self.assertIn("真源面", got["error"]["message"])
 
     def test_absolute_dest_refused(self):
         got = _call(_runtime(), "nf_assemble_build",
-                    {"requirement": "西幻生存世界", "dest": "C:/tmp/x"},
+                    {"requirement": "旧样本生存世界", "dest": "C:/tmp/x"},
                     meta={"consent": True})
         self.assertEqual(got["error"]["code"], INVALID_PARAMS)
 
     def test_build_writes_and_selfchecks(self):
         got = _call(_runtime(), "nf_assemble_build",
-                    {"requirement": "帮我组装一个西幻生存世界的完整版", "dest": self.DEST},
+                    {"requirement": "帮我组装一个旧样本生存世界的完整版", "dest": self.DEST},
                     meta={"consent": True})
         body = got["result"]["structuredContent"]
         self.assertTrue(body["ok"], body.get("issues"))

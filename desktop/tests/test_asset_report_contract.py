@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """docs/42_M4 资产评估报告契约：快照状态 + 现状活绑定 + 结论口径不变 + 复现口径。
 
-为什么必须有：这是一次性资产评估存档——它写「校园 29 / 西幻 23 / ledger 2 / 只有 5 个域包」，而
+为什么必须有：这是一次性资产评估存档——它写「叙事 29 / 旧样本 23 / ledger 2 / 只有 5 个域包」，而
 现行已是 **111 个域包（108 有资产）/ 465 资产文件 / 台账 103 · 托管 308 · 孤儿 0**。结论方向
 （无孤儿、按需等待消费方）仍成立，但基数全变；不标现状，读者会拿旧基数做密度判断。本轮补
 快照横幅、现状对照（含结论复核注）、复现口径，并把基数与闭合事实立成机检断言。
@@ -10,7 +10,7 @@
 test_doc_truth.py（资产面命令）/ test_doc_reachability.py（ARCHIVE_DOCS，故 glob 用通配符）/
 check23（供应链闭合门禁，verify.sh）。
 契约：标题 + 快照横幅、四节 + 现状对照 + 复现口径、历史值保留（29/23/2/5 包）、
-现行基数（111 包 / 108 有资产 / 3 个 0-资产包 / 校园 30 / 西幻 24 / 465 文件 / 台账 3）、
+现行基数（111 包 / 108 有资产 / 3 个 0-资产包 / 叙事 30 / 旧样本 24 / 465 文件 / 台账 3）、
 结论口径「无孤儿 / 按需等待消费方」保留、复现三命令为 nf 形式。
 """
 import json
@@ -28,7 +28,7 @@ PROV = ROOT / "05_资产库" / "provenance.json"
 COMMUNITY = ROOT / "community"
 SECTIONS = ("## 一、现状盘点", "## 二、密度判定", "## 三、建议", "## 四、结论",
             "## 现状对照", "## 复现与引用口径")
-ZERO_PKGS = ("技术文档域包", "校园西幻轻混组合包", "通用核心基础包")
+ZERO_PKGS = ("技术文档域包", "legacy-combo", "通用核心基础包")
 
 
 def load_text(path: Path = DOC) -> str:
@@ -47,8 +47,8 @@ def asset_stats() -> tuple:
     zero = [p.name for p in pkgs if p not in with_assets]
     files = sum(len(list((p / "assets").glob("*"))) for p in with_assets)
     ledger = len(json.loads(PROV.read_text(encoding="utf-8")).get("assets") or [])
-    campus = len(list((COMMUNITY / "校园情感领域包" / "assets").glob("*")))
-    western = len(list((COMMUNITY / "西幻生存领域包" / "assets").glob("*")))
+    campus = len(list((COMMUNITY / "legacy-sample-a" / "assets").glob("*")))
+    western = len(list((COMMUNITY / "legacy-sample-a" / "assets").glob("*")))
     return len(pkgs), len(with_assets), files, ledger, campus, western, sorted(zero)
 
 
@@ -72,7 +72,7 @@ def report_issues(text: str) -> list:
     pkgs, with_assets, files, ledger, campus, western, zero = asset_stats()
     if (pkgs, with_assets, files, ledger, campus, western) != (111, 108, 465, 3, 30, 24):
         issues.append(f"资产面已变（包 {pkgs}/有资产 {with_assets}/文件 {files}/台账 {ledger}"
-                      f"/校园 {campus}/西幻 {western}）：现状对照需复核")
+                      f"/叙事 {campus}/旧样本 {western}）：现状对照需复核")
     if zero != sorted(ZERO_PKGS):
         issues.append(f"0-资产包集合已变：{zero}")
     markers = ("111 包", "108 有资产", "465", "台账 103", "托管 308",

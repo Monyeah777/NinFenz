@@ -21,9 +21,9 @@ _ROOT = Path(__file__).resolve().parents[3]
 
 #: 需求关键词 → 官方预设（包 id / 管线 id）
 DOMAIN_MAP = [
-    (["西幻", "生存", "生存流"], ("西幻生存领域包", "P03")),
-    (["校园", "情感", "恋爱", "毕业"], ("校园情感领域包", "P02")),
-    (["轻混", "组合", "混搭"], ("校园西幻轻混组合包", "P04")),
+    (["旧样本", "生存", "生存流"], ("legacy-sample-a", "P03")),
+    (["叙事", "情感", "恋爱", "毕业"], ("legacy-sample-a", "P02")),
+    (["轻混", "组合", "混搭"], ("legacy-combo", "P04")),
     (["通用核心", "核心基础"], ("通用核心基础包", "P05")),
     (["技术文档", "techdoc", "文档工厂"], ("技术文档域包", "P06")),
 ]
@@ -85,7 +85,7 @@ def clarify(requirement: str) -> Dict[str, Any]:
     req = requirement.strip()
     if not req:
         return {"status": "clarify", "requirement": req,
-                "questions": ["请描述你要的世界：题材方向（如 西幻生存/校园情感/自定义）？"]}
+                "questions": ["请描述你要的世界：题材方向（如 旧样本生存/叙事样本/自定义）？"]}
     p = plan(req)
     if p["matched"] or any(cue in req for cue in CUSTOM_CUES):
         return {"status": "ready", "requirement": req, "plan": p,
@@ -94,7 +94,7 @@ def clarify(requirement: str) -> Dict[str, Any]:
         "status": "clarify",
         "requirement": req,
         "questions": [
-            "① 题材方向：官方预设（西幻生存/校园情感/技术文档/轻混/通用核心）还是你的自定义题材？",
+            "① 题材方向：官方预设（旧样本生存/叙事样本/技术文档/轻混/通用核心）还是你的自定义题材？",
             "② 玩法主轴：生存/关系/成长/任务/探索……哪个是推进核心？",
             "③ 世界尺度：单个完整版世界，还是要跨预设组合？",
         ],

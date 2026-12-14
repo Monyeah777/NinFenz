@@ -16,8 +16,8 @@ PROTS = {
     "技术文档域包": {
         "id": "技术文档域包", "module_ids": ["M97", "M98"],
         "references": [{"source_package": "官方核心基础包"}]},
-    "校园情感领域包": {
-        "id": "校园情感领域包", "module_ids": ["情感:M22", "M40"], "references": []},
+    "legacy-sample-a": {
+        "id": "legacy-sample-a", "module_ids": ["样本类（已退役）", "M40"], "references": []},
 }
 
 

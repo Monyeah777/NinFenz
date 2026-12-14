@@ -27,7 +27,7 @@ MENU = ROOT / "docs" / "ai-menu.md"
 DRIVER = ROOT / "protocol" / "driver.json"
 REGISTRY = ROOT / "02_联动注册表.md"
 P00 = ROOT / "03_管线库" / "P00_通用文档生成管线.md"
-SAMPLE = ROOT / "docs" / "完整版样本_西幻生存流P03.md"
+SAMPLE = ROOT / "docs" / "完整版样本_叙事样本流P03.md"
 TICK = chr(96)
 
 REQUIRED_MARKERS = ("DRIVER OVERRIDE", "不得回退", "【执行协议", "复述菜单",
@@ -36,7 +36,7 @@ REQUIRED_MARKERS = ("DRIVER OVERRIDE", "不得回退", "【执行协议", "复�
                     "M22", "P30", "community/模板制作指令包.md",
                     "results/docs_external-validation-v2.7.md")
 REQUIRED_LINKS = ("docs/agent/AGENT_START.md", "docs/agent/ROUTES.md",
-                  "docs/完整版样本_西幻生存流P03.md", "library/NF-1.md",
+                  "docs/完整版样本_叙事样本流P03.md", "library/NF-1.md",
                   "library/INDEX.md", "library/ALIAS.md",
                   "07_官方核心出厂与社区预设导航.md", "02_联动注册表.md",
                   "01_核心协议.md", "community/模板制作指令包.md",

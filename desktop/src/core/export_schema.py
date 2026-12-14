@@ -258,6 +258,11 @@ _FORMAT_FILES = {
 }
 
 
+def known_formats() -> tuple:
+    """已登记 shape 校验的导出格式（供 exporter 决定是否校验，避免对未登记格式误报）。"""
+    return tuple(_FORMAT_FILES)
+
+
 def validate_export(fmt: str, dest_dir: str) -> List[str]:
     """校验 dest_dir 下 fmt 格式的导出产物 shape；返回 issues（空 = 通过）。
 

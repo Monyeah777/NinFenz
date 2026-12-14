@@ -1,9 +1,9 @@
 """组合运行时调度单测（v2.0.x-E3：resolve_combination references 运行时消费）。
 
 运行：cd desktop && python -m unittest tests.test_composer -v
-覆盖：轻混 P04 registry references → own(M91/M92) + ref(M55校园/M17西幻) + core
+覆盖：轻混 P04 registry references → own(M91/M92) + ref(M55叙事/M17旧样本) + core
     引用模块从 source 包 parse 装载；引用缺失 warn；build_assembly 合并入装配。
-真实 repo 依赖：community/（校园情感领域包/西幻生存领域包/校园西幻轻混组合包）。
+真实 repo 依赖：community/（legacy-sample-a/legacy-sample-a/legacy-combo）。
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def _store_with_lightmix():
     """Store 装载轻混自带模块 M91/M92（官方核心不装——composer 只管组合解析）。"""
     store = Store(home=tempfile.mkdtemp(prefix="nf_com_"))
     from core.parser import parse_module
-    pkg = _REPO / "community" / "校园西幻轻混组合包" / "modules"
+    pkg = _REPO / "community" / "legacy-combo" / "modules"
     for f in sorted(pkg.glob("*.md")):
         try:
             store.save_module(parse_module(f.read_text(encoding="utf-8")))
@@ -37,7 +37,7 @@ def _store_with_lightmix():
 
 def _p04():
     return load_pipeline_file(
-        _REPO / "community" / "校园西幻轻混组合包" / "pipelines" /
+        _REPO / "community" / "legacy-combo" / "pipelines" /
         "P04_轻混装配流管线.md")
 
 
@@ -52,9 +52,9 @@ class TestResolveCombination(unittest.TestCase):
         # own 由调用方 selected 决定（build_assembly 填）；本函数验 references
         ref_ids = [m.full_id for m in combo.reference_modules]
         self.assertTrue(any("M55" in i for i in ref_ids),
-                        f"引用校园 M55 未解析：{ref_ids}")
+                        f"引用叙事 M55 未解析：{ref_ids}")
         self.assertTrue(any("M17" in i for i in ref_ids),
-                        f"引用西幻 M17 未解析：{ref_ids}")
+                        f"引用旧样本 M17 未解析：{ref_ids}")
 
     def test_reference_module_has_content(self):
         combo = resolve_combination(self.store, self.p04)

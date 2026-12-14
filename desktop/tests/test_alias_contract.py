@@ -134,7 +134,9 @@ class AliasContractTest(unittest.TestCase):
         good = "raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-1.md"
         bad_link = self.text.replace(good, "raw.githubusercontent.com/other/repo/main/NF-1.md", 1)
         self.assertTrue(any("链接" in i for i in alias_issues(bad_link)))
-        bad_title = self.text.replace("| 校园情感流（高二 · 毕业遗憾线） |", "| 情感流 |", 1)
+        _nf1 = [e for e in lib.entries(str(ROOT)) if str(e["id"]) == "NF-1"][0]
+        _title = str(_nf1["fm"].get("title"))
+        bad_title = self.text.replace("| %s |" % _title, "| 改名标题 |", 1)
         self.assertTrue(any("标题" in i for i in alias_issues(bad_title)))
         no_col = self.text.replace("| Gitee raw 链接 | 标题 |", "| Gitee raw 链接 |", 1)
         self.assertTrue(any("表头" in i for i in alias_issues(no_col)))

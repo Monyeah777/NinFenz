@@ -133,10 +133,10 @@ def _add_pipeline(tmp: Path, pkg: str, pid: str, refs: list) -> None:
 
 
 BASE = [
-    ("community/校园情感领域包", "校园情感领域包", "校园情感领域包", "P02",
-     ["情感:M22"], ["情感"]),
-    ("community/西幻生存领域包", "西幻生存领域包", "西幻生存领域包", "P03",
-     ["生存:M10"], ["生存", "世界", "事件"]),
+    ("community/legacy-sample-a", "legacy-sample-a", "legacy-sample-a", "P02",
+     ["样本类（已退役）"], ["情感"]),
+    ("community/legacy-sample-a", "legacy-sample-a", "legacy-sample-a", "P03",
+     ["样本类（已退役）"], ["生存", "世界", "事件"]),
     ("community/测试域包", "测试域包", "测试域包", "P07",
      ["测试类:M01"], ["测试类"]),
 ]
@@ -169,7 +169,7 @@ class Check14NamespaceGate(unittest.TestCase):
         self.assertIn("⑤类内编号类别未在册", out)
 
     def test_intra_class_duplicate_is_caught(self):
-        rc, out = self._case(new_ids=["情感:M22"], new_cats=["情感"])
+        rc, out = self._case(new_ids=["样本类（已退役）"], new_cats=["情感"])
         self.assertEqual(rc, 1, out)
         self.assertIn("⑤类内号重号", out)
 
@@ -219,7 +219,7 @@ class Check14BareIdAmbiguityGate(unittest.TestCase):
         """负例：同一裸号属两个 community 包 → 跨包重号（运行时索引先到先得会改写解析）。"""
         def mut(tmp):
             _add_modules(tmp, "community/测试域包", ["M01"])
-            _add_modules(tmp, "community/西幻生存领域包", ["M01"])
+            _add_modules(tmp, "community/legacy-sample-a", ["M01"])
         with tempfile.TemporaryDirectory() as d:
             rc, out = self._tree(Path(d), mut)
         self.assertEqual(rc, 1, out)

@@ -50,7 +50,7 @@ def p03_cases() -> list:
 
 def drill_doc_issues(text: str) -> list:
     issues = []
-    if not text.startswith("# 42 M1 · P03 西幻生存流 · 内部执行演练集"):
+    if not text.startswith("# 42 M1 · P03 叙事样本流 · 内部执行演练集"):
         issues.append("缺标题「# 42 M1 · P03 … 内部执行演练集」")
     for marker in ("历史演练记录", "机制已扩展", "仍挂账"):
         if marker not in text:

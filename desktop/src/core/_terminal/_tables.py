@@ -34,8 +34,8 @@ ZONES: tuple[dict[str, Any], ...] = (
     {"key": "2", "id": "assemble", "title": "需求 → 装配计划",
      "family": "forge",
      "summary": "一句话需求 → 命中预设包或转用户自定义流；--check 验收成品",
-     "examples": ("nf assemble \"帮我组装一个西幻生存世界的完整版\"",
-                  "nf assemble 西幻生存 --check sample.md"),
+     "examples": ("nf assemble \"帮我组装一个旧样本生存世界的完整版\"",
+                  "nf assemble 旧样本生存 --check sample.md"),
      "actions": (
          {"key": "assemble", "title": "一句话→装配计划", "argv": ("assemble", "{need}"),
           "params": ({"name": "need", "label": "需求（一句话）", "kind": "text",
@@ -50,7 +50,7 @@ ZONES: tuple[dict[str, Any], ...] = (
     {"key": "3", "id": "run", "title": "全链生产",
      "family": "forge",
      "summary": "选管线与模块 → 装配 → 质量门 → 导出（--seed 装载官方核心 + 社区包）",
-     "examples": ("nf run --pipeline community/校园西幻轻混组合包/pipelines/"
+     "examples": ("nf run --pipeline community/legacy-combo/pipelines/"
                   "P04_轻混装配流管线.md --modules 通用类:M00,轻混类:M91,"
                   "轻混类:M92,通用类:M80 --seed",),
      "actions": (
@@ -227,7 +227,7 @@ FORMS: tuple[dict[str, Any], ...] = (
     {"id": "register-apply", "title": "本地登记写回",
      "summary": "protocol.yaml → registry protocols[]（校验全过后只增不删合并写）",
      "steps": ({"key": "pkg_dir", "prompt": "包目录", "required": True, "kind": "path",
-                "hint": "如 community/校园西幻轻混组合包"},),
+                "hint": "如 community/legacy-combo"},),
      "argv": ("register", "{pkg_dir}", "--apply")},
     {"id": "rename-apply", "title": "模块改名重链",
      "summary": "批量更新 references 中对该模块的引用后写回",
@@ -244,7 +244,7 @@ FORMS: tuple[dict[str, Any], ...] = (
     {"id": "preset-save",
  "title": "保存预设",
  "summary": "把一条装配清单存成本机预设（落在 NF_HOME，非仓库）",
-     "steps": ({"key": "name", "prompt": "预设名", "required": True, "hint": "如 西幻生存-最小"},
+     "steps": ({"key": "name", "prompt": "预设名", "required": True, "hint": "如 旧样本生存-最小"},
                {"key": "pipeline",
  "prompt": "管线 id（可空）",
  "required": False,

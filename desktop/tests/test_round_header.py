@@ -29,7 +29,7 @@ class RoundHeaderTest(unittest.TestCase):
     def test_interrupt_replay_identity(self):
         steps = ["P10 装载", "P20 状态装载", "P30 事件生产", "P50 交互执行", "P80 输出"]
         r = rh.replay_identity(
-            "community/西幻生存领域包/pipelines/P03_西幻生存流管线.md",
+            "community/legacy-sample-a/pipelines/P03_叙事样本流管线.md",
             steps, interrupt_at=2, laws=rh.law_ids())
         self.assertTrue(r["idempotent"])          # 同输入重跑产出一致
         self.assertTrue(r["rejoin_matches"])       # 中断重入 = 连续执行同一切片

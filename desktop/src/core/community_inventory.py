@@ -1,7 +1,7 @@
 """community 仓库盘点（v2.0.x-E5：模块市场雏形深化——可发现 → 可装载）。
 
 E5 承接 E4（方案 21）：zone_g 从「本地已装检索」扩到「community 仓库可发现 +
-一键装载入库」。本模块盘点仓库内已检出的 community/* 四包（校园 P02/西幻 P03/
+一键装载入库」。本模块盘点仓库内已检出的 community/* 四包（叙事 P02/旧样本 P03/
 轻混 P04/通用 P05）的 modules + pipelines：
 
 - catalog(store) -> list[CommunityItem]：盘点全部可装载项 + 已装判定
@@ -33,8 +33,8 @@ from .storage import Store
 class CommunityItem:
     """盘点单条（轻量元数据，对齐 retriever.Hit）。"""
     kind: str                # community_module / community_pipeline
-    pkg: str                 # 来源包名（校园情感领域包…）
-    ref: str                 # full_id（情感类:M55）/ pipeline id（P02）
+    pkg: str                 # 来源包名（legacy-sample-a…）
+    ref: str                 # full_id（关联类:M55）/ pipeline id（P02）
     name: str
     layer: str = ""          # 仅 module
     installed: bool = False  # 已装判定（module: store 命中；pipeline: cache 含 id）

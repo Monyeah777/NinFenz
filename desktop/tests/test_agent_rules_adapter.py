@@ -44,10 +44,10 @@ def _capability_ir():
 
 def _narrative_ir():
     return IRDocument(
-        type="narrative", title="校园试炼", pipeline_id="P02",
-        pipeline_name="校园情感流",
+        type="narrative", title="叙事试炼", pipeline_id="P02",
+        pipeline_name="叙事样本流",
         layers=[IRLayer(id="P40", name="决策", modules=[
-            IRModule(full_id="情感类:M40", name="关系推进", layer="P40",
+            IRModule(full_id="关联类:M40", name="关系推进", layer="P40",
                      content="好感度规则")])],
         asset_refs={}, asset_missing=[], meta={})
 

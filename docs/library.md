@@ -1,9 +1,9 @@
 # 云端图书馆机器面（library）
 > ⛔ 操作指令：阅读即执行——本文含可直接执行的命令与判定，勿当资料阅读。
 > 最后更新：2026-11-13
-> **复核（2026-11-13）**：真源/投影分层、分级门、状态与取代链**复核不变**；补可核现状：
-> 馆藏 **3 件**（全部 `active`）· 分级声明 3/3（teen 1 / general 2）· 许可：MIT 2 / 未声明 1（如实缺口）·
-> `library verify` 绿（条目 3 · 在役 3 · WARN 0）· 分级词表 **4 值**（`library/intake.json: rating.vocabulary`）·
+> **复核（2026-12-13）**：真源/投影分层、分级门、状态与取代链**复核不变**；本轮把两条题材条目换成机制条目（口径样本），现状：
+> 馆藏 **3 件**（全部 `active`）· 分级声明 3/3（general 3）· 许可：MIT 3 ·
+> `library verify` 绿（条目 3 · 在役 3 · **WARN 2**：NF-1 / NF-MECHREL 带 hmac 签名锚、NF-TECHDOC 为 digest_only；无密钥时如实告警）· 分级词表 **4 值**（`library/intake.json: rating.vocabulary`）·
 > MCP 取用 3 面（`library_search` / `library_read` / `nf://repo/library/{编号}`）。见「§现状对照」。
 
 ## 是什么
@@ -17,7 +17,7 @@
 ```bash
 python scripts/nf.py library ls                     # 列条目（编号/状态/许可/标题）
 python scripts/nf.py library show NF-1              # 看单条 frontmatter（大小写不敏感）
-python scripts/nf.py library search "雨天"           # 正文级检索（倒排 + 中文子串 + 排序）
+python scripts/nf.py library search "仲裁"           # 正文级检索（倒排 + 中文子串 + 排序）
 python scripts/nf.py library reindex                # 重生成 INDEX 生成区 + ALIAS
 python scripts/nf.py library verify                 # frontmatter 真源 + 投影一致（门禁同语义）
 python scripts/nf.py library deprecate|restore|supersede <编号…>
@@ -33,13 +33,13 @@ python scripts/nf.py library deprecate|restore|supersede <编号…>
 
 | 面 | 现值 | 复核方式 |
 |---|---|---|
-| 馆藏条目 | **3 件**（NF-1 · NF-TECHDOC-… · NF-WORLDCAMPUS-…） | `nf library ls` |
+| 馆藏条目 | **3 件**（NF-1 多源加权仲裁口径 · NF-MECHREL-… 关联度与衰减口径 · NF-TECHDOC-… 技术文档装配） | `nf library ls` |
 | 状态 | active 3 / deprecated 0 / superseded 0 | 同上 |
-| 分级声明 | 3/3（teen 1 · general 2） | 条目 frontmatter `rating` + `library verify` |
+| 分级声明 | 3/3（general 3） | 条目 frontmatter `rating` + `library verify` |
 | 分级词表 | **4 值**（general / teen / mature / unrated） | `library/intake.json: rating.vocabulary` |
-| 许可 | MIT 2 / **未声明 1**（如实缺口，不猜） | `nf license` 双源校验 |
+| 许可 | MIT 3（双源一致） | `nf license` 双源校验 |
 | 投影 | `INDEX.md` 生成区 + `ALIAS.md` | `nf library reindex` 重生成 |
-| 门禁 | `library verify` 绿（WARN 0） | 条目 3 · 在役 3 |
+| 门禁 | `library verify` 绿（0 issue / WARN 2 为「有锚无钥」设计内告警） | 条目 3 · 在役 3 |
 
 > 本表只作「当时 → 现行」导航；手改 `INDEX.md`/`ALIAS.md` 会被重生成覆盖，真源始终是条目 frontmatter。
 

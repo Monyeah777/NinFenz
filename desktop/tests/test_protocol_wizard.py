@@ -1,7 +1,7 @@
 """协议定义向导单测（v2.0.x-E2：ProtocolForm → protocol.yaml v2 生成 + self_check）。
 
 运行：cd desktop && python -m unittest tests.test_protocol_wizard -v
-结构对齐 01 §6.1 Schema v2 + 真实实例（community/通用核心基础包 + 校园包 protocol.yaml）。
+结构对齐 01 §6.1 Schema v2 + 真实实例（community/通用核心基础包 + 样本包 protocol.yaml）。
 """
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from core.protocol_wizard import (  # noqa: E402
 
 def _sample_form():
     return ProtocolForm(
-        id="灵异校园包",
-        name="灵异校园包",
+        id="灵异样本包",
+        name="灵异样本包",
         pipeline="P02",
         module_id_range=["M66", "M67"],
         categories=["灵异"],
@@ -39,7 +39,7 @@ class TestBuildProtocolYAML(unittest.TestCase):
         self.assertIn("protocol.yaml", text)
         self.assertIn('schema_version: "2"', text)
         # package 关键字段
-        self.assertIn("id: 灵异校园包", text)
+        self.assertIn("id: 灵异样本包", text)
         self.assertIn("pipeline: P02", text)
         self.assertIn("categories:", text)
         self.assertIn("- 灵异", text)
@@ -64,7 +64,7 @@ class TestBuildProtocolYAML(unittest.TestCase):
                          if not l.strip().startswith("#"))
         data = yaml.safe_load(body)
         self.assertEqual(data["protocol"]["schema_version"], "2")
-        self.assertEqual(data["package"]["id"], "灵异校园包")
+        self.assertEqual(data["package"]["id"], "灵异样本包")
         self.assertEqual(len(data["package"]["modules"]), 2)
 
 

@@ -119,20 +119,20 @@ CLI 调用改用 PATH 上的 `python`；找不到仓库时 `--demo` / `--selftes
 
 | 面 | 当前口径 | 复核方式 |
 |---|---|---|
-| 动作目录 | **34** 个动作 · **9** 个能力区 · 命令区 **77** 条 | `--list-actions --json` |
+| 动作目录 | **34** 个动作 · **9** 个能力区 · 命令区 **80** 条 | `--list-actions --json` |
 | 写盘表单 | **13** 张（真源 `terminal.FORMS`） | 同上前提 + `--selftest` |
 | 闸门三表 | **14** 旗标 / **24** 动词 / **4** 配对；长驻 **5** 条（真源 4 + 本视图收紧 1） | `--selftest` 第一行 |
 | 投影同源 | 投影 sha256 与真源一致（`--selftest` 当场跑 `nf shell --surface --json` 比摘要） | `--selftest` 第二行 |
-| 自检项 | **6** 条全绿（闸门口径 / 投影同源 / 密钥不硬编码 / 渲染确定性 / 交互语义 / CLI 面漂移） | `python tui/nf.py --selftest`（退出码即结论） |
+| 自检项 | **9** 条全绿（路径包含性 / 无 shell / 命令白名单与闸门 / 闸门口径 / 投影同源 / 密钥不硬编码 / 渲染确定性 / 交互语义 / CLI 面漂移） | `python tui/nf.py --selftest`（退出码即结论） |
 | 退出码 | **6** 类：0/1/2/3/4/130 | `--list-actions --json` 的 `exit_codes` |
 | 渲染 | `--demo` 一帧 **30** 行定宽、无 ANSI、同状态两遍逐字一致 | `--selftest` 第四行 |
 
-**不钉的东西**：命令区条数与动作数是**投影**的结果，随 CLI 面演进——本文只写「以 `--selftest` / `--list-actions` 实读为准」，把 34/9/77 当**当次实读**而不是承诺。
+**不钉的东西**：命令区条数与动作数是**投影**的结果，随 CLI 面演进——本文只写「以 `--selftest` / `--list-actions` 实读为准」，把 34/9/80 当**当次实读**而不是承诺。
 
 ## 复现与引用口径
 
 ```bash
-python tui/nf.py --selftest            # 6 条安全判据（退出码即结论）
+python tui/nf.py --selftest            # 9 条安全判据（退出码即结论）
 python tui/nf.py --list-actions --json # 动作目录 + exit_codes + surfaces + 投影摘要
 python tui/nf.py --demo                # 一帧确定性演示（无 TTY 也能渲染）
 python scripts/nf.py shell --surface-write   # 真源策展表 → tui/_surface.py 投影（改真源后必须跑）

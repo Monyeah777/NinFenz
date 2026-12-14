@@ -33,7 +33,7 @@ cmd.exe 没有内建套接字，故由 `scripts/nf_client.py`（**纯 stdlib**�
 `python scripts/nf.py` 是唯一真源入口，前两者都只是它的启动器。
 
 进入后：输入 `0`–`8` 看能力区示例，`/menu` 重看菜单，`/help` 看用法，`quit` 退出。
-任意命令可直接直通，例：`nf doctor`、`nf market --list`、`nf assemble "西幻生存"`。
+任意命令可直接直通，例：`nf doctor`、`nf market --list`、`nf assemble "旧样本生存"`。
 
 ## 能力菜单（端壳七区 → CLI 命令面）
 

@@ -40,7 +40,7 @@ class TestStateFront(unittest.TestCase):
         self.assertLess(man["none"]["chars"], man["front"]["chars"])    # 省略组更短
 
     def test_real_artifact_apparatus(self):
-        p = ROOT / "docs/完整版样本_西幻生存流P03.md"
+        p = ROOT / "docs/完整版样本_叙事样本流P03.md"
         if not p.is_file():
             self.skipTest("样本不在（可选件）")
         man = sf.ab_manifest(p.read_text(encoding="utf-8"))

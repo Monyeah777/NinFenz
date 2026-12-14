@@ -60,6 +60,93 @@ def check1(verify_text: str, root: Path) -> list[Any]:
     return out
 
 
+def _decl_block(verify_text: str, num: int):
+    """取 checkN 的 DECLS 行与 ok 文案（verify.sh 仍是唯一真源）。"""
+    import re
+    m = re.search(r"^check%d\(\)\{(.*?)^\}" % num, verify_text, re.M | re.S)
+    body = m.group(1) if m else ""
+    block = re.search(r"<<'DECLS'\n(.*?)\nDECLS", body, re.S)
+    rows = []
+    if block:
+        for line in block.group(1).splitlines():
+            cells = line.split("\t")
+            if len(cells) >= 4:
+                rows.append(cells[:4])
+    okm = re.search(r"\bok '([^']*)'", body)
+    return rows, (okm.group(1) if okm else "")
+
+
+def _check_decl(verify_text: str, num: int, root: Path) -> list[Any]:
+    """通用 DECLS 判定（token / file / dir；行格式 = 类型\t路径\t判据\t失败文案）。"""
+    rows, pass_line = _decl_block(verify_text, num)
+    out: list[Any] = []
+    for kind, rel, need, msg in rows:
+        path = root / rel
+        if kind == "token":
+            ok = path.is_file() and need in path.read_text(encoding="utf-8", errors="replace")
+        elif kind == "file":
+            ok = path.is_file()
+        elif kind == "dir":
+            ok = path.is_dir()
+        else:
+            continue
+        if not ok:
+            out.append((FAIL, msg))
+    if not out and pass_line:
+        out.append((PASS, pass_line))
+    return out
+
+def check2(verify_text: str, root: Path) -> list[Any]:
+    """check2：重号 ID 全限定·官方层（逐字对齐 verify.sh:312-336）。"""
+    import re
+
+    out: list[Any] = []
+    err = 0
+    for rel, msg in (("04_模块库/通用类/M10_节拍推进.md", "缺 通用类/M10_节拍推进.md"),
+                     ("04_模块库/事件类/M22_事件编排.md", "缺 事件类/M22_事件编排.md")):
+        if not (root / rel).is_file():
+            out.append((FAIL, msg)); err = 1
+    for mid in ("M10", "M22"):
+        n = len(list((root / "04_模块库").rglob(mid + "_*.md")))
+        if n != 1:
+            out.append((FAIL, "04 内 %s 文件应 1 件（仅%s:%s），实为 %d"
+                        % (mid, "通用" if mid == "M10" else "事件", mid, n))); err = 1
+    reg = (root / "02_联动注册表.md").read_text(encoding="utf-8", errors="replace")
+    for token in ("通用:M10", "事件:M22"):
+        if token not in reg:
+            out.append((FAIL, "注册表缺限定 ID: %s" % token)); err = 1
+    cat = re.compile(r"通用|生存|情感|事件")
+    m10 = re.compile(r"(^|[^0-9])M10([^0-9]|$)")
+    m22 = re.compile(r"(^|[^0-9])M22([^0-9]|$)")
+    for name in ("02_联动注册表.md", "06_Agent执行协议.md",
+                 "07_官方核心出厂与社区预设导航.md"):
+        bad = 0
+        for line in (root / name).read_text(encoding="utf-8", errors="replace").splitlines():
+            has10, has22 = bool(m10.search(line)), bool(m22.search(line))
+            if (has10 or has22) and not cat.search(line) and not (has10 and has22) \
+                    and "☐" not in line:
+                bad += 1
+        if bad:
+            out.append((FAIL, "%s 含 %d 处未类别限定的 M10/M22 引用" % (name, bad))); err = 1
+    if err == 0:
+        out.append((PASS, "04 核心两重号在场（M10/M22 各 1 件）；02 注册两限定 ID；02/06/07 全类别前缀限定"))
+    return out
+
+
+def check4(verify_text: str, root: Path) -> list[Any]:
+    """check4：可见性边界（DECLS 通用判定）。"""
+    return _check_decl(verify_text, 4, root)
+
+
+def check5(verify_text: str, root: Path) -> list[Any]:
+    """check5：质检门（DECLS 通用判定）。"""
+    return _check_decl(verify_text, 5, root)
+
+
+def check6(verify_text: str, root: Path) -> list[Any]:
+    """check6：入口导航（DECLS 通用判定）。"""
+    return _check_decl(verify_text, 6, root)
+
 def check3(verify_text: str, root: Path) -> list[Any]:
     """check3：五条不变式落点。对照 verify.sh:161-173。"""
     out: list[Any] = []

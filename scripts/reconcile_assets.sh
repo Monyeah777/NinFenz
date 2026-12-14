@@ -30,19 +30,19 @@ CORE=$(find 04_模块库 -type f -name 'M[0-9]*.md' -exec basename {} \; \
 say "== ① 官方核心文件（04_模块库 实存）：$(echo $CORE | wc -w) 件 =="
 
 # ---------- ③ 源编号残留静态豁免（须与 assets/README「源编号残留」注释同步维护） ----------
-#   校园 A 表注释：M07 / M10（未限定前缀）/ M21 / M26 / M34 / M42 / M60 / M62 等（源文 8620 行旧模块体系编号残留）
+#   叙事 A 表注释：M07 / M10（未限定前缀）/ M21 / M26 / M34 / M42 / M60 / M62 等（源文 8620 行旧模块体系编号残留）
 REMNANT_XY='07 10 21 26 34 42 60 62'
-#   西幻 §1 表 21 号文件"M21（通用）"：官方核心无 M21 文件（骨架通用数据接口职能由 M00 数据结构 + asset_* 五接口承载）
+#   旧样本 §1 表 21 号文件"M21（通用）"：官方核心无 M21 文件（骨架通用数据接口职能由 M00 数据结构 + asset_* 五接口承载）
 REMNANT_XH='21'
 #   显示用（补回 M 前缀，与 scripts/ 内比对用的纯数字存储解耦）：07→M07
 rem_xy_s=$(printf 'M%s ' $REMNANT_XY); rem_xh_s=$(printf 'M%s ' $REMNANT_XH)
-say "== ③ 源编号残留豁免：校园 [${rem_xy_s% }] / 西幻 [${rem_xh_s% }] =="
+say "== ③ 源编号残留豁免：叙事 [${rem_xy_s% }] / 旧样本 [${rem_xh_s% }] =="
 
-# ---------- 02 §8.1 在册登记行（校园 §8.1 模块（9）/ 西幻 §8.2 模块（14）） ----------
+# ---------- 02 §8.1 在册登记行（叙事 §8.1 模块（9）/ 旧样本 §8.2 模块（14）） ----------
 REG_XY=$(grep -E '^- 模块（9）：' 02_联动注册表.md | head -1)
 REG_XH=$(grep -E '^- 模块（14）：' 02_联动注册表.md | head -1)
 
-# 从登记行提取编号集（纯数字输出；限定前缀 情感:M22 / 生存:M10 一并剥离取编号）
+# 从登记行提取编号集（纯数字输出；限定前缀 样本类（已退役） / 样本类（已退役） 一并剥离取编号）
 #   grep -oE 'M[0-9]+' 提取 M+数字串 → awk 仅保留数字部分恰好 2 位者（模块编号规范 M00-M99；
 #   M001/M899 等 3 位伪编号与孤立 M 字母自动排除），输出与 modules/ 实存编号（sed 剥离 M）同构
 ids_of(){ echo "$1" | grep -oE 'M[0-9]+' | awk '{n=substr($0,2); if (length(n)==2) print n}' | sort -u | tr '\n' ' '; }
@@ -84,8 +84,8 @@ reconcile_pkg(){
 say '=================================================='
 say ' NinFenz 资产-模块三方对账  v1.0（T5 A5）'
 say '=================================================='
-reconcile_pkg "$REG_XY" 'community/校园情感领域包' '校园' "$REMNANT_XY"
-reconcile_pkg "$REG_XH" 'community/西幻生存领域包' '西幻' "$REMNANT_XH"
+reconcile_pkg "$REG_XY" 'community/legacy-sample-a' '叙事' "$REMNANT_XY"
+reconcile_pkg "$REG_XH" 'community/legacy-sample-a' '旧样本' "$REMNANT_XH"
 say '--------------------------------------------------'
 echo "对账汇总: 幽灵编号=$G  孤儿模块=$O  未登记模块=$U"
 if [ "$((G+O+U))" -gt 0 ]; then

@@ -32,7 +32,7 @@
 ```json
 {
   "pipeline": {"type": "choice", "instructions": "选择装配管线",
-               "options": ["P02 校园情感流", "P03 西幻生存流"]},
+               "options": ["P02 叙事样本流", "P03 叙事样本流"]},
   "need_multilingual": {"type": "noul", "true_hints": ["中文", "多语"]},
   "risk": {"type": "score", "levels": ["低", "中", "高"]}
 }
@@ -40,7 +40,7 @@
 
 ```bash
 # 离线确定性（门禁 / CI / 演练口径，calibrated=false）
-python scripts/nf.py decide --state-text "雨天走廊 校园情感 中文" \
+python scripts/nf.py decide --state-text "雨天走廊 叙事样本 中文" \
   --questions .rivet/scratch/decide/questions.json --adapter stub
 
 # 面体检（声明完整 + stub 确定性 + fail-closed）

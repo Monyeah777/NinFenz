@@ -10,7 +10,7 @@
   （expect_captured ⊆ hits）+ guard 无误报（无期望命中时不得有命中）」，保真度 = 通过例数 / 总例数。
 - **回合级回放保真度**：对 `fixtures/execution/rounds/*.json` 逐个回放，判实测 verdict
   是否复现样本声明（`good → conformant` / `bad → non-conformant`），保真度 = 复现数 / 样本数。
-- **真实语料命中裁定**（2026-10-20 加）：把唯一真实战例 `docs/完整版样本_西幻生存流P03.md`
+- **真实语料命中裁定**（2026-10-20 加）：把唯一真实战例 `library/NF-TECHDOC-Monyeah777-1.md`
   逐非空行回放 `execution_drill`，命中必须逐条给出 TP/FP 裁定与依据（裁定表写在待裁定回合样本的
   `real_corpus.adjudications` 里）；**命中未裁定 / TP 命中消失 /
   裁定声称现存而实测已消失** 都判 FAIL。

@@ -341,10 +341,10 @@ class NfCliSmokeTest(unittest.TestCase):
         self.assertIn("and __fish_seen_subcommand_from", out)
 
     def test_assemble_plan_match(self):
-        """nf assemble：需求 → 装配计划（西幻关键词命中 P03 预设包）。"""
-        code, out = self._run(["assemble", "帮我组装一个西幻生存世界的完整版"])
+        """nf assemble：需求 → 装配计划（旧样本关键词命中 P03 预设包）。"""
+        code, out = self._run(["assemble", "帮我组装一个旧样本生存世界的完整版"])
         self.assertEqual(code, 0)
-        self.assertIn("西幻生存领域包", out)
+        self.assertIn("legacy-sample-a", out)
         self.assertIn("P03", out)
 
     def test_assemble_plan_custom_flow(self):
@@ -366,12 +366,12 @@ class NfCliSmokeTest(unittest.TestCase):
         fd, path = tempfile.mkstemp(suffix=".md")
         os.close(fd)
         try:
-            code, out = self._run(["assemble", "西幻生存", "--save", path])
+            code, out = self._run(["assemble", "旧样本生存", "--save", path])
             self.assertEqual(code, 0, out)
             with open(path, encoding="utf-8") as fh:
                 text = fh.read()
             self.assertIn("需求澄清稿", text)
-            self.assertIn("1. 一句话需求：西幻生存", text)
+            self.assertIn("1. 一句话需求：旧样本生存", text)
             self.assertIn("验收标准", text)
         finally:
             if os.path.exists(path):
@@ -382,22 +382,22 @@ class NfCliSmokeTest(unittest.TestCase):
         os.close(fd)
         try:
             code, out = self._run(
-                ["assemble", "给我做一个世界", "--answer", "题材：西幻生存", "--save", path]
+                ["assemble", "给我做一个世界", "--answer", "题材：旧样本生存", "--save", path]
             )
             self.assertEqual(code, 0, out)
             with open(path, encoding="utf-8") as fh:
                 text = fh.read()
             self.assertIn("澄清回填", text)
-            self.assertIn("题材：西幻生存", text)
+            self.assertIn("题材：旧样本生存", text)
         finally:
             if os.path.exists(path):
                 os.remove(path)
 
     def test_assemble_check_real_p03_sample(self):
         """真实战例回归：仓库 P03 完整样本须通过 nf assemble --check。"""
-        sample = os.path.join(ROOT, "docs", "完整版样本_西幻生存流P03.md")
+        sample = os.path.join(ROOT, "docs", "完整版样本_叙事样本流P03.md")
         self.assertTrue(os.path.exists(sample), sample)
-        code, out = self._run(["assemble", "帮我组装一个西幻生存世界的完整版", "--check", sample])
+        code, out = self._run(["assemble", "帮我组装一个旧样本生存世界的完整版", "--check", sample])
         self.assertEqual(code, 0, out)
 
     def test_assemble_check_is_not_silently_skipped_by_a_vague_requirement(self):
@@ -407,7 +407,7 @@ class NfCliSmokeTest(unittest.TestCase):
         `nf assemble "$REQ" --check out.md && 发布` 会把「**根本没验收**」读成「验收通过」
         （与工具面那些「看起来正常的错答」同类）。允许集来自需求解析，解析不出就不能假装核对过。
         """
-        sample = os.path.join(ROOT, "docs", "完整版样本_西幻生存流P03.md")
+        sample = os.path.join(ROOT, "docs", "完整版样本_叙事样本流P03.md")
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             code, out = self._run(["assemble", "x", "--check", sample])
@@ -495,19 +495,19 @@ class NfCliSmokeTest(unittest.TestCase):
         os.write(fd, good.encode("utf-8"))
         os.close(fd)
         try:
-            code, out = self._run(["assemble", "西幻生存", "--check", path, "--rounds"])
+            code, out = self._run(["assemble", "旧样本生存", "--check", path, "--rounds"])
             self.assertEqual(code, 0, out)
         finally:
             if os.path.exists(path):
                 os.remove(path)
 
     def test_assemble_answers_fill_clarify(self):
-        """A3.2：--answer 多次回填 → 澄清转 ready（西幻命中预设）。"""
+        """A3.2：--answer 多次回填 → 澄清转 ready（旧样本命中预设）。"""
         code, out = self._run(
-            ["assemble", "给我做一个世界", "--answer", "题材：西幻生存", "--answer", "主轴：生存"]
+            ["assemble", "给我做一个世界", "--answer", "题材：旧样本生存", "--answer", "主轴：生存"]
         )
         self.assertEqual(code, 0, out)
-        self.assertIn("西幻生存领域包", out)
+        self.assertIn("legacy-sample-a", out)
         self.assertNotIn("需求澄清", out)
 
     def test_assemble_session_memory(self):
@@ -516,12 +516,12 @@ class NfCliSmokeTest(unittest.TestCase):
         os.close(fd)
         try:
             code, _ = self._run(
-                ["assemble", "给我做一个世界", "--answer", "题材：西幻生存", "--session", sess]
+                ["assemble", "给我做一个世界", "--answer", "题材：旧样本生存", "--session", sess]
             )
             self.assertEqual(code, 0)
             code, out = self._run(["assemble", "给我做一个世界", "--session", sess])
             self.assertEqual(code, 0, out)
-            self.assertIn("西幻生存领域包", out)
+            self.assertIn("legacy-sample-a", out)
         finally:
             if os.path.exists(sess):
                 os.remove(sess)
@@ -530,7 +530,7 @@ class NfCliSmokeTest(unittest.TestCase):
         fd, path = tempfile.mkstemp(suffix=".json")
         os.close(fd)
         try:
-            code, out = self._run(["assemble", "西幻生存", "--trace", path])
+            code, out = self._run(["assemble", "旧样本生存", "--trace", path])
             self.assertEqual(code, 0, out)
             with open(path, encoding="utf-8") as fh:
                 data = json.load(fh)
@@ -552,13 +552,13 @@ class NfCliSmokeTest(unittest.TestCase):
         try:
             ok_md = "\n".join("## %d. 段" % i for i in range(8)) + "\n由 M00 数据槽 记录。\n"
             path = _write(ok_md)
-            code, out = self._run(["assemble", "西幻生存", "--check", path])
+            code, out = self._run(["assemble", "旧样本生存", "--check", path])
             self.assertEqual(code, 0, out)
             self.assertIn("通过", out)
 
             bad_md = ok_md + "由 M99 推进 回合。\n"
             path2 = _write(bad_md)
-            code, _ = self._run(["assemble", "西幻生存", "--check", path2])
+            code, _ = self._run(["assemble", "旧样本生存", "--check", path2])
             self.assertEqual(code, 1)
         finally:
             for p in (path, path2):

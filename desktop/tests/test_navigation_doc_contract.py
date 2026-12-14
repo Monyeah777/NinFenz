@@ -27,7 +27,7 @@ REQUIRED_SECTIONS = ("## 读法（本文件怎么用、怎么验）",
                      "## 4. SillyTavern 加载指引", "## 5. 创作者扩展通道",
                      "## 6. 预设切换与数据隔离", "## 7. 验收清单", "## 8. Agent 自助组装入口")
 #: §3 两套官方开箱预设的装载手册（在场才可点进去）
-PRESET_READMES = ("community/校园情感领域包/README.md", "community/西幻生存领域包/README.md")
+PRESET_READMES = ("community/legacy-sample-a/README.md", "community/legacy-sample-a/README.md")
 REQUIRED_MARKERS = ("本文件怎么用、怎么验", "引用约定", "七段入口", "余量仅 M99",
                     "常驻机检映射", "人工两级结构终验状态位", "最后更新：")
 

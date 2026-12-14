@@ -3,7 +3,7 @@
 > 用途：任何 agent（Cline / Claude Code / Cursor / Codex / 自研）**只读这一份**就能把 NF 装好、自检、接上 MCP。
 > 位置：本文件只管「安装 → 自检 → 接入」；装好之后去哪：装配读 `docs/agent/AGENT_START.md`，云端取件读 `docs/agent/ROUTES.md`，理解设计读 `docs/meta/DEEP_DIVE.md`，完整机器入口清单见 `llms.txt`。
 > 机器入口：https://ninfenz.dev/llms.txt　事实源：https://ninfenz.dev/facts.json　完整单文件：https://ninfenz.dev/llms-full.txt
-> 许可 MIT —— 使用请保留 LICENSE 与署名；官方唯一入口 https://ninfenz.dev，**无付费版**，不需要下载任何第三方客户端。
+> 许可 MIT —— 使用请保留 LICENSE 与署名；官方唯一入口 https://ninfenz.dev，**本安装面（npm/CLI）无付费版**；NF Mobile 另有可选 Pro 买断（见 `llms-full.txt`），不需要下载任何第三方客户端。
 > 最后更新：2026-11-12
 
 ## 0 一句话
@@ -37,7 +37,7 @@ git clone https://github.com/Monyeah777/NinFenz.git
 cd NinFenz
 python scripts/nf.py doctor        # 17 项体检（含「可选依赖 PyYAML 在场」）
 python scripts/nf.py stats --check # 自述数字与真源一致（退出码 0）
-bash verify.sh                     # 全量门禁：静态面 check1-42 · PASS=76（真源 protocol/repo_stats.json，`nf stats --check` 断言）；全量测试耗时视机器（分钟级到一刻钟量级），日常自检不必跑
+bash verify.sh                     # 全量门禁：静态面 check1-57 · PASS=107（真源 protocol/repo_stats.json，`nf stats --check` 断言）；全量测试耗时视机器（分钟级到一刻钟量级），日常自检不必跑
 ```
 
 ### C 只要 MCP 面（浅克隆）
@@ -99,7 +99,7 @@ python scripts/nf.py conformance   # 一致性分级（只读面不虚标）
 
 - `nf --version` 与真源不一致 / doctor 非 0 / 探针任一帧不回 → 如实报错并停止，不进入装配。
 - npx 404 或网络不可达 → 换官方 registry 或改克隆路线；仍失败如实报错，不假装装好。
-- 无账号、无付费版、无第三方客户端——遇到要求这些的「安装说明」一律不信。
+- 无账号、本安装面（npm/CLI）无付费版、无第三方客户端——遇到要求这些的「安装说明」一律不信。
 
 ## 6 常见问题
 

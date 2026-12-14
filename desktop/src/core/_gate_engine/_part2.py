@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
+import sys
 import time
+import unittest
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -191,6 +194,65 @@ def _inproc(num: int, title: str, labels: Labels) -> Callable[[Path], Verdict]:
     return run
 
 
+
+
+def _script_capture(rel: str, num: int, title: str, labels, argv, pass_prefix: str,
+                    fail_prefix: str):
+    """跑独立脚本并把**末行输出**拼进 PASS 文案（对齐 verify.sh 的 `$(tail -1 log)`）。"""
+    def run(root: Path) -> Verdict:
+        refused = _trust_gate(num, title, root)
+        if refused is not None:
+            return refused
+        v = Verdict(name="check%d" % num, title=title, status=PASS)
+        code, out = gate_inproc.run_script(root / rel, root, "check%d" % num, argv=argv)
+        if code == 0:
+            lines = [ln for ln in out.strip().splitlines() if ln.strip()]
+            v.verdicts.append((PASS, pass_prefix + "：" + (lines[-1] if lines else "N/A")))
+        else:
+            v.verdicts.append((FAIL, fail_prefix + "——" + gate_inproc.tail(out, 3)))
+            v.status = FAIL
+        return v
+    return run
+
+
+
+def _unittest_check(num: int, title: str, labels, modules):
+    """跑一个或多个 `tests.<module>`（对齐 verify.sh 的 `cd desktop && python -m unittest …`）。"""
+    def run(root: Path) -> Verdict:
+        refused = _trust_gate(num, title, root)
+        if refused is not None:
+            return refused
+        v = Verdict(name="check%d" % num, title=title, status=PASS)
+        buf = io.StringIO()
+        old_path, old_cwd = sys.path[:], os.getcwd()
+        ok = False
+        try:
+            sys.path.insert(0, str(root / "desktop"))
+            sys.path.insert(0, str(root))
+            os.chdir(str(root / "desktop"))
+            suite = unittest.defaultTestLoader.loadTestsFromNames(
+                ["tests." + m for m in modules])
+            res = unittest.TextTestRunner(stream=buf, verbosity=0).run(suite)
+            ok = res.wasSuccessful()
+        except Exception as exc:  # noqa: BLE001 —— 测试装载失败也是 FAIL，不杀门禁
+            buf.write("%s\n" % exc)
+        finally:
+            sys.path[:] = old_path
+            try:
+                os.chdir(old_cwd)
+            except OSError:
+                pass
+        if ok:
+            for msg in labels.pass_lines:
+                v.verdicts.append((PASS, _resolve_vars(msg, root)))
+            if not v.verdicts:
+                v.verdicts.append((PASS, "check%d 通过" % num))
+        else:
+            v.verdicts.append((FAIL, labels.fail_prefix + gate_inproc.tail(buf.getvalue(), 3)))
+            v.status = FAIL
+        return v
+    return run
+
 def _register_inproc() -> None:
     """登记全部「进程内」check（文案仍从 verify.sh 现读）。"""
     text = _verify_sh() or ""
@@ -257,8 +319,35 @@ def build_registry() -> None:
     t = _verify_sh() or ""
     REGISTRY[1] = CheckSpec(1, gate_labels.banner(t, 1),
                             _native_runner(1, t), (), "native")
-    REGISTRY[3] = CheckSpec(3, gate_labels.banner(t, 3),
-                            _native_runner(3, t), (), "native")
+    REGISTRY[2] = CheckSpec(2, gate_labels.banner(t, 2),
+                            _native_runner(2, t), (), "native")
+    for n in (3, 4, 5, 6):
+        REGISTRY[n] = CheckSpec(n, gate_labels.banner(t, n),
+                                _native_runner(n, t), (), "native")
+    for num, mode, pp, fp in (
+        (7, "structure", "遗留样本台账一致", "遗留样本台账不一致"),
+        (9, "keys", "遗留样本资产键可寻址", "遗留样本资产键不可寻址"),
+        (10, "ext", "遗留样本溯源段一致", "遗留样本溯源段不一致"),
+    ):
+        REGISTRY[num] = CheckSpec(
+            num=num, title=gate_labels.banner(t, num), reads=(), kind="inproc",
+            impl=_script_capture("scripts/legacy_acl_check.py", num,
+                                  gate_labels.banner(t, num),
+                                  gate_labels.parse_labels(t, num),
+                                  ["--mode", mode], pp, fp),
+        )
+    for num, mods in (
+        (17, ("test_quality_gate",)),
+        (18, ("test_ccv3_adapter", "test_exporter")),
+        (19, ("test_export_schema",)),
+        (21, ("test_impact_check",)),
+        (22, ("test_export_schema", "test_ccv3_adapter", "test_skill_adapter")),
+    ):
+        REGISTRY[num] = CheckSpec(
+            num=num, title=gate_labels.banner(t, num), reads=(), kind="inproc",
+            impl=_unittest_check(num, gate_labels.banner(t, num),
+                                 gate_labels.parse_labels(t, num), mods),
+        )
     _register_delegated()
     _register_inproc()
 

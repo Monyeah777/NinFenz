@@ -14,8 +14,8 @@ sys.path.insert(0, os.path.join(ROOT, "desktop", "src"))
 from core import trace_drill as td  # noqa: E402
 
 NF = os.path.join(ROOT, "scripts", "nf.py")
-SAMPLE = os.path.join(ROOT, "docs", "完整版样本_西幻生存流P03.md")
-REQ = "帮我组装一个西幻生存世界的完整版"
+SAMPLE = os.path.join(ROOT, "docs", "完整版样本_叙事样本流P03.md")
+REQ = "帮我组装一个旧样本生存世界的完整版"
 
 
 def _nf(*argv):
@@ -36,7 +36,7 @@ class TraceDrillTest(unittest.TestCase):
                               "回合 1：引用 06 §3 推进，M00 写回 状态快照。\n")
             trace = Path(tmp, "trace.json")
             trace.write_text(json.dumps(
-                {"phase": "check", "requirement": "西幻生存",
+                {"phase": "check", "requirement": "旧样本生存",
                  "source": str(src), "ok": True}), encoding="utf-8")
             issues, stats = td.analyze(str(trace), ROOT)
             self.assertEqual(issues, [])
@@ -48,7 +48,7 @@ class TraceDrillTest(unittest.TestCase):
                         "回合 1：推进状态，无引用。\n")
             trace = Path(tmp, "trace.json")
             trace.write_text(json.dumps(
-                {"phase": "check", "requirement": "西幻生存",
+                {"phase": "check", "requirement": "旧样本生存",
                  "source": str(Path(tmp, "bad.md")), "ok": True}),
                 encoding="utf-8")
             issues, _ = td.analyze(str(trace), ROOT)
@@ -66,7 +66,7 @@ class TraceDrillTest(unittest.TestCase):
             # checked=True 且记录为 False（回合级不达标）⇒ 与重跑一致 ⇒ 无漂移
             ok_trace = Path(tmp, "ok.json")
             ok_trace.write_text(json.dumps(
-                {"requirement": "西幻生存", "source": str(src), "ok": True,
+                {"requirement": "旧样本生存", "source": str(src), "ok": True,
                  "rounds": {"checked": True, "ok": True}}), encoding="utf-8")
             issues, stats = td.analyze(str(ok_trace), ROOT)
             self.assertEqual(issues, [])
@@ -74,7 +74,7 @@ class TraceDrillTest(unittest.TestCase):
             # checked=False ⇒ 不适用：不冒充通过（有 issue + 明确 scope）
             none_trace = Path(tmp, "none.json")
             none_trace.write_text(json.dumps(
-                {"requirement": "西幻生存", "source": str(src), "ok": True,
+                {"requirement": "旧样本生存", "source": str(src), "ok": True,
                  "rounds": {"checked": False, "ok": None}}), encoding="utf-8")
             issues2, stats2 = td.analyze(str(none_trace), ROOT)
             self.assertTrue(any("未含回合级判定" in i for i in issues2))

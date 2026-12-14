@@ -3658,58 +3658,6 @@
       "note": "证据:模块正文事件契约 payload 收割",
       "payload_status": "declared"
     },
-    "campus_anonymous_gift": {
-      "fields": {
-        "item": {
-          "note": "45 类型收窄（正文 payload 收割，证据可溯）",
-          "type": "string"
-        },
-        "origin": {
-          "note": "45 类型收窄（正文 payload 收割，证据可溯）",
-          "type": "string"
-        },
-        "qty": {
-          "note": "45 typed 落库（作者执行确认，机械规则）",
-          "type": "number"
-        },
-        "quality": {
-          "note": "45 typed 落库（作者执行确认，机械规则）",
-          "type": "number"
-        },
-        "source_package": {
-          "note": "45 类型收窄（正文 payload 收割，证据可溯）",
-          "type": "string"
-        },
-        "tick": {
-          "note": "45 typed 落库（作者执行确认，机械规则）",
-          "type": "number"
-        }
-      },
-      "note": "证据:M92_轻混装配执行.md step3_publish+payload 同段",
-      "payload_status": "declared"
-    },
-    "campus_gift_intent": {
-      "fields": {
-        "intent": {
-          "note": "45 类型收窄（正文 payload 收割，证据可溯）",
-          "type": "string"
-        },
-        "origin": {
-          "note": "45 类型收窄（正文 payload 收割，证据可溯）",
-          "type": "string"
-        },
-        "secret_mode": {
-          "note": "45 类型收窄（正文 payload 收割，证据可溯）",
-          "type": "boolean"
-        },
-        "source_event": {
-          "note": "正文证据字段名；类型待核",
-          "type": "untyped"
-        }
-      },
-      "note": "证据:M91_异界身份桥.md 发布行+payload 同段",
-      "payload_status": "declared"
-    },
     "chaos_event": {
       "fields": {
         "constraints": {
@@ -3782,28 +3730,6 @@
         }
       },
       "note": "证据:community/AI系统域包/modules/M25_前置闭包求值.md §4 事件契约（本域自撰，字段自定）",
-      "payload_status": "declared"
-    },
-    "confession_event": {
-      "fields": {
-        "outcome": {
-          "note": "正文证据字段名；类型待核",
-          "type": "untyped"
-        },
-        "rival_id": {
-          "note": "正文证据字段名；类型待核",
-          "type": "untyped"
-        },
-        "target_npc": {
-          "note": "正文证据字段名；类型待核",
-          "type": "untyped"
-        },
-        "tick": {
-          "note": "45 typed 落库（作者执行确认，机械规则）",
-          "type": "number"
-        }
-      },
-      "note": "证据:M43_情敌系统.md 发布行+payload 同段",
       "payload_status": "declared"
     },
     "d01_report_conflict": {
@@ -7502,36 +7428,6 @@
       "note": "证据:模块正文事件契约 payload 收割",
       "payload_status": "declared"
     },
-    "faction_event": {
-      "fields": {
-        "action_type": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "gang": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "outcome": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "rep_impact": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "target_area": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "territory_delta": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "array"
-        }
-      },
-      "note": "证据:M15_帮派势力 机读块 events.publish；载荷形状待补",
-      "payload_status": "declared"
-    },
     "factor_spec_conflict": {
       "fields": {
         "factor": {
@@ -7592,28 +7488,6 @@
         }
       },
       "note": "证据:M65_幽灵遗憾.md 发布行+payload 同段",
-      "payload_status": "declared"
-    },
-    "group_chat_event": {
-      "fields": {
-        "group_id": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "msgs": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "array"
-        },
-        "npc_ids": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "array"
-        },
-        "trigger_event": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        }
-      },
-      "note": "证据:M59_群聊系统 机读块 events.publish；载荷形状待补",
       "payload_status": "declared"
     },
     "intent_received": {
@@ -7775,62 +7649,6 @@
       },
       "note": "官方事件:M22 事件总线广播"
     },
-    "npc_action": {
-      "fields": {
-        "behavior": {
-          "note": "正文证据字段名；类型待核",
-          "type": "untyped"
-        },
-        "impulse": {
-          "note": "正文证据字段名；类型待核",
-          "type": "untyped"
-        },
-        "npc_id": {
-          "note": "正文证据字段名；类型待核",
-          "type": "untyped"
-        },
-        "strength": {
-          "note": "45 typed 落库（作者执行确认，机械规则）",
-          "type": "number"
-        },
-        "target": {
-          "note": "正文证据字段名；类型待核",
-          "type": "untyped"
-        },
-        "tick": {
-          "note": "45 typed 落库（作者执行确认，机械规则）",
-          "type": "number"
-        }
-      },
-      "note": "证据:M22_三冲动驱动.md 发布行+payload 同段",
-      "payload_status": "declared"
-    },
-    "phone_call_event": {
-      "fields": {
-        "affinity_probability": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "answered": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "call_id": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "npc_id": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "trigger_event": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        }
-      },
-      "note": "证据:M58_电话通讯 机读块 events.publish；载荷形状待补",
-      "payload_status": "declared"
-    },
     "polished_output": {
       "fields": {
         "aligned": {
@@ -7962,7 +7780,7 @@
           "type": "number"
         }
       },
-      "note": "正文证据：community/校园情感领域包/modules/M40_关系深度.md（发布行+payload 同段）",
+      "note": "正文证据：community/legacy-sample-a/modules/M40_关系深度.md（发布行+payload 同段）",
       "payload_status": "declared"
     },
     "reputation_change": {
@@ -8015,88 +7833,6 @@
         }
       },
       "note": "证据:M98_修订记录.md §职责 散文级：修订条目含 版本号递增/变更摘要/日期/作者（显式结构待补，字段按散文证据登记）",
-      "payload_status": "declared"
-    },
-    "romance_state_change": {
-      "fields": {
-        "from_stage": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "npc_id": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "reason": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "tick": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "to_stage": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        }
-      },
-      "note": "证据:M41_恋爱进阶/M43_情敌系统 机读块 events.publish；载荷形状待补",
-      "payload_status": "declared"
-    },
-    "social_feed_event": {
-      "fields": {
-        "clue_trail": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "feed_id": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "npc_id": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "trigger_event": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "visibility": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        }
-      },
-      "note": "证据:M57_朋友圈动态 机读块 events.publish；载荷形状待补",
-      "payload_status": "declared"
-    },
-    "spell_cast": {
-      "fields": {
-        "caster": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "effect_summary": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "elements": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "spell": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "target": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        },
-        "tick": {
-          "note": "正文 payload 收割（证据可溯）",
-          "type": "untyped"
-        }
-      },
-      "note": "证据:M03_技能融合/M11_文字魔法 机读块 events.publish（L0 retro-fit 后可见）；载荷形状待补",
       "payload_status": "declared"
     },
     "state_snapshot": {

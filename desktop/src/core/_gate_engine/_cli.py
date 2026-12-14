@@ -75,6 +75,12 @@ def _json_payload(allv: list[Verdict], quiet: bool, wall: float,
         "checks": [{"name": v.name, "status": v.status, "cached": v.cached,
                     "fails": v.fails, "warns": v.warns} for v in allv],
         "pending": len(PENDING),
+        "coverage": {
+            "migrated": len(allv),
+            "pending": len(PENDING),
+            "total": len(allv) + len(PENDING),
+            "pending_checks": sorted(PENDING),
+        },
     }
     if not quiet:
         payload["wall_seconds"] = round(wall, 4)
@@ -87,11 +93,12 @@ def _print_summary(allv: list[Verdict], pf: int, wall: float, a,
     """人读面汇总（静默时只打确定性结果行）。"""
     print("=" * 50)
     if quiet:
-        print("引擎结果：已迁入 %d 条 / 未迁入 %d 条；FAIL=%d"
-              % (len(allv), len(PENDING), pf))
+        print("引擎结果：已迁入 %d 条 / 未迁入 %d 条（共 %d）；FAIL=%d"
+              % (len(allv), len(PENDING), len(allv) + len(PENDING), pf))
         return
-    print("引擎结果：已迁入 %d 条 / 未迁入 %d 条；FAIL=%d WARN=%d"
-          % (len(allv), len(PENDING), pf, sum(v.warns for v in allv)))
+    print("引擎结果：已迁入 %d 条 / 未迁入 %d 条（共 %d）；FAIL=%d WARN=%d"
+          % (len(allv), len(PENDING), len(allv) + len(PENDING), pf,
+             sum(v.warns for v in allv)))
     print("墙钟 %.3f s（repeat=%d%s）"
           % (wall, a.repeat, "" if m is None else
              "，memo 命中 %d / 未命中 %d" % (m.hits, m.misses)))

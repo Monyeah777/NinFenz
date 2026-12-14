@@ -3,7 +3,7 @@
 
 为什么必须有：仓库有 1192 个受跟踪 markdown 件、118 条相对链接，但只有 docs/ccos 一族的相对链接
 有判据（test_ccos_docs_anchors 第 126 轮只覆盖该目录）。其余 1000+ 文档里的链接断了不会让任何测试
-红，只会让读者点进 404。本轮实测命中一个真缺陷：community/西幻生存领域包 的资产档把伪代码调用写成
+红，只会让读者点进 404。本轮实测命中一个真缺陷：community/legacy-sample-a 的资产档把伪代码调用写成
 EXTERNAL_DATA[...](current_day) 且未用代码围栏包裹，在 GitHub 上会渲染成一个指向不存在的
 current_day 的链接——正文没有反引号时，它就是坏链。
 

@@ -86,12 +86,12 @@ class TestSearch(unittest.TestCase):
     # ---- E5：community 盘点源（真实仓库） ----
     def test_community_module_kind(self):
         hits = search(self.store, "community_module", "M55")
-        self.assertTrue(hits, "community_module 应命中校园 M55")
-        self.assertTrue(any(h.ref == "情感类:M55" for h in hits),
+        self.assertTrue(hits, "community_module 应命中叙事 M55")
+        self.assertTrue(any(h.ref == "关联类:M55" for h in hits),
                         f"refs={[h.ref for h in hits]}")
-        hit = next(h for h in hits if h.ref == "情感类:M55")
+        hit = next(h for h in hits if h.ref == "关联类:M55")
         self.assertEqual(hit.kind, "community_module")
-        self.assertEqual(hit.tags[0], "校园情感领域包", f"tags={hit.tags}")
+        self.assertEqual(hit.tags[0], "legacy-sample-a", f"tags={hit.tags}")
 
     def test_community_pipeline_kind(self):
         hits = search(self.store, "community_pipeline", "P04")
@@ -110,11 +110,11 @@ class TestSearch(unittest.TestCase):
         # 先装一件 community 模块 → 盘点 ref installed 标记在 Hit tags 中
         from core.community_inventory import catalog, install_module
         items = [i for i in catalog(self.store)
-                 if i.kind == "community_module" and i.ref == "情感类:M55"]
+                 if i.kind == "community_module" and i.ref == "关联类:M55"]
         self.assertTrue(items)
         self.assertTrue(install_module(self.store, items[0]))
         hits = search(self.store, "community_module", "M55")
-        hit = next(h for h in hits if h.ref == "情感类:M55")
+        hit = next(h for h in hits if h.ref == "关联类:M55")
         self.assertIn("✓已装", hit.tags, f"tags={hit.tags}")
 
 
@@ -140,14 +140,14 @@ class TestReferencedBy(unittest.TestCase):
             p = Path(td) / "registry.json"
             self._mk_registry(p, [{
                 "id": "测试包A",
-                "references": [{"source_package": "校园情感领域包",
+                "references": [{"source_package": "legacy-sample-a",
                                 "module_id": "M55", "source_schema_version": "2",
                                 "asset_readonly": True}],
             }])
             refs = referenced_by("M55", path=p)
             self.assertEqual(len(refs), 1)
             self.assertEqual(refs[0]["referrer"], "测试包A")
-            self.assertEqual(refs[0]["source_package"], "校园情感领域包")
+            self.assertEqual(refs[0]["source_package"], "legacy-sample-a")
             self.assertEqual(refs[0]["module_id"], "M55")
             self.assertTrue(refs[0]["asset_readonly"])
 
@@ -158,11 +158,11 @@ class TestReferencedBy(unittest.TestCase):
             p = Path(td) / "registry.json"
             self._mk_registry(p, [{
                 "id": "测试包A",
-                "references": [{"source_package": "校园情感领域包",
+                "references": [{"source_package": "legacy-sample-a",
                                 "module_id": "M55"}],
             }])
-            # 查询方带类别前缀（情感类:M55）也应命中裸号 reference
-            refs = referenced_by("情感类:M55", path=p)
+            # 查询方带类别前缀（关联类:M55）也应命中裸号 reference
+            refs = referenced_by("关联类:M55", path=p)
             self.assertEqual(len(refs), 1)
             self.assertEqual(refs[0]["referrer"], "测试包A")
 
@@ -173,7 +173,7 @@ class TestReferencedBy(unittest.TestCase):
             p = Path(td) / "registry.json"
             self._mk_registry(p, [{
                 "id": "测试包A",
-                "references": [{"source_package": "校园情感领域包",
+                "references": [{"source_package": "legacy-sample-a",
                                 "module_id": "M55"}],
             }])
             self.assertEqual(referenced_by("M99", path=p), [])
@@ -196,10 +196,10 @@ class TestReferencedBy(unittest.TestCase):
             self.assertEqual(refs, [])
 
     def test_real_registry_smoke(self):
-        # I5 真相源回归：轻混组合包引用校园情感 M55 / 西幻生存 M17
+        # I5 真相源回归：轻混组合包引用叙事样本 M55 / 旧样本生存 M17
         refs = referenced_by("M55")
         self.assertTrue(refs, "真实 registry 中 M55 应被引用")
-        self.assertIn("校园西幻轻混组合包", [r["referrer"] for r in refs])
+        self.assertIn("legacy-combo", [r["referrer"] for r in refs])
         # 交叉引用面自洽（不写死期望）：按类别感知口径复算，要求与声明侧一致；
         # 新增组合包 references 自然纳入，不再出现「过期硬编码期望」。
         import json

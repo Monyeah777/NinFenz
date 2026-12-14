@@ -197,7 +197,7 @@ class TestTransform(unittest.TestCase):
 
 class TestLint(unittest.TestCase):
     def test_real_repo_lints_clean(self):
-        # 2026-11-12：NF-WORLDCAMPUS 补齐 stale_after 后，本条馆藏时效欠账清零——
+        # 2026-12-13：馆藏全部条目均带 stale_after 后，时效欠账清零——
         # 原断言「至少一条 stale_after WARN」是欠账期的形状，现收紧为「零 WARN」。
         issues, warns, stats = kn.lint(str(ROOT))
         self.assertEqual(issues, [])

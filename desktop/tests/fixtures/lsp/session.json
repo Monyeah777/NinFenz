@@ -670,40 +670,40 @@
           {
             "label": "M01",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M01 · 职业成长 · 归属：西幻生存领域包"
+              "value": "模块 M01 · 职业成长 · 归属：legacy-sample-a"
             },
             "sortText": "0_M01"
           },
           {
             "label": "M02",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M02 · 种族天赋 · 归属：西幻生存领域包"
+              "value": "模块 M02 · 种族天赋 · 归属：legacy-sample-a"
             },
             "sortText": "0_M02"
           },
           {
             "label": "M03",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M03 · 技能融合 · 归属：西幻生存领域包"
+              "value": "模块 M03 · 技能融合 · 归属：legacy-sample-a"
             },
             "sortText": "0_M03"
           },
           {
             "label": "M04",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M04 · 战斗系统 · 归属：西幻生存领域包"
+              "value": "模块 M04 · 战斗系统 · 归属：legacy-sample-a"
             },
             "sortText": "0_M04"
           },
@@ -720,10 +720,10 @@
           {
             "label": "M07",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M07 · 地图区域 · 归属：西幻生存领域包"
+              "value": "模块 M07 · 地图区域 · 归属：legacy-sample-a"
             },
             "sortText": "0_M07"
           },
@@ -740,20 +740,20 @@
           {
             "label": "M09",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M09 · 经济贸易 · 归属：西幻生存领域包"
+              "value": "模块 M09 · 经济贸易 · 归属：legacy-sample-a"
             },
             "sortText": "0_M09"
           },
           {
             "label": "M11",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M11 · 文字魔法 · 归属：西幻生存领域包"
+              "value": "模块 M11 · 文字魔法 · 归属：legacy-sample-a"
             },
             "sortText": "0_M11"
           },
@@ -780,60 +780,60 @@
           {
             "label": "M14",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M14 · 阵营声望 · 归属：西幻生存领域包"
+              "value": "模块 M14 · 阵营声望 · 归属：legacy-sample-a"
             },
             "sortText": "0_M14"
           },
           {
             "label": "M15",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M15 · 帮派势力 · 归属：西幻生存领域包"
+              "value": "模块 M15 · 帮派势力 · 归属：legacy-sample-a"
             },
             "sortText": "0_M15"
           },
           {
             "label": "M16",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M16 · 建筑据点 · 归属：西幻生存领域包"
+              "value": "模块 M16 · 建筑据点 · 归属：legacy-sample-a"
             },
             "sortText": "0_M16"
           },
           {
             "label": "M17",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M17 · 生产制造 · 归属：西幻生存领域包"
+              "value": "模块 M17 · 生产制造 · 归属：legacy-sample-a"
             },
             "sortText": "0_M17"
           },
           {
             "label": "M18",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M18 · 混沌事件 · 归属：西幻生存领域包"
+              "value": "模块 M18 · 混沌事件 · 归属：legacy-sample-a"
             },
             "sortText": "0_M18"
           },
           {
             "label": "M19",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M19 · 遗传后代 · 归属：西幻生存领域包"
+              "value": "模块 M19 · 遗传后代 · 归属：legacy-sample-a"
             },
             "sortText": "0_M19"
           },
@@ -870,30 +870,30 @@
           {
             "label": "M40",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M40 · 关系深度 · 归属：校园情感领域包"
+              "value": "模块 M40 · 关系深度 · 归属：legacy-sample-a"
             },
             "sortText": "0_M40"
           },
           {
             "label": "M41",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M41 · 恋爱进阶 · 归属：校园情感领域包"
+              "value": "模块 M41 · 恋爱进阶 · 归属：legacy-sample-a"
             },
             "sortText": "0_M41"
           },
           {
             "label": "M43",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M43 · 情敌系统 · 归属：校园情感领域包"
+              "value": "模块 M43 · 情敌系统 · 归属：legacy-sample-a"
             },
             "sortText": "0_M43"
           },
@@ -910,50 +910,50 @@
           {
             "label": "M55",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M55 · 匿名情书 · 归属：校园情感领域包"
+              "value": "模块 M55 · 匿名情书 · 归属：legacy-sample-a"
             },
             "sortText": "0_M55"
           },
           {
             "label": "M57",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M57 · 朋友圈动态 · 归属：校园情感领域包"
+              "value": "模块 M57 · 朋友圈动态 · 归属：legacy-sample-a"
             },
             "sortText": "0_M57"
           },
           {
             "label": "M58",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M58 · 电话通讯 · 归属：校园情感领域包"
+              "value": "模块 M58 · 电话通讯 · 归属：legacy-sample-a"
             },
             "sortText": "0_M58"
           },
           {
             "label": "M59",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M59 · 群聊系统 · 归属：校园情感领域包"
+              "value": "模块 M59 · 群聊系统 · 归属：legacy-sample-a"
             },
             "sortText": "0_M59"
           },
           {
             "label": "M65",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M65 · 幽灵遗憾 · 归属：校园情感领域包"
+              "value": "模块 M65 · 幽灵遗憾 · 归属：legacy-sample-a"
             },
             "sortText": "0_M65"
           },
@@ -980,20 +980,20 @@
           {
             "label": "M91",
             "kind": 9,
-            "detail": "社区包 校园西幻轻混组合包",
+            "detail": "社区包 legacy-combo",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M91 · 异界身份桥 · 归属：校园西幻轻混组合包"
+              "value": "模块 M91 · 异界身份桥 · 归属：legacy-combo"
             },
             "sortText": "0_M91"
           },
           {
             "label": "M92",
             "kind": 9,
-            "detail": "社区包 校园西幻轻混组合包",
+            "detail": "社区包 legacy-combo",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 M92 · 轻混装配执行 · 归属：校园西幻轻混组合包"
+              "value": "模块 M92 · 轻混装配执行 · 归属：legacy-combo"
             },
             "sortText": "0_M92"
           },
@@ -1848,14 +1848,14 @@
             "sortText": "0_强化学习与决策:M02"
           },
           {
-            "label": "情感:M22",
+            "label": "样本类（已退役）",
             "kind": 9,
-            "detail": "社区包 校园情感领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 情感:M22 · 三冲动驱动 · 归属：校园情感领域包"
+              "value": "模块 样本类（已退役） · 三冲动驱动 · 归属：legacy-sample-a"
             },
-            "sortText": "0_情感:M22"
+            "sortText": "0_样本类（已退役）"
           },
           {
             "label": "推理优化与加速:M01",
@@ -2338,14 +2338,14 @@
             "sortText": "0_物流与供应链:M02"
           },
           {
-            "label": "生存:M10",
+            "label": "样本类（已退役）",
             "kind": 9,
-            "detail": "社区包 西幻生存领域包",
+            "detail": "社区包 legacy-sample-a",
             "documentation": {
               "kind": "markdown",
-              "value": "模块 生存:M10 · 死亡重生 · 归属：西幻生存领域包"
+              "value": "模块 样本类（已退役） · 死亡重生 · 归属：legacy-sample-a"
             },
-            "sortText": "0_生存:M10"
+            "sortText": "0_样本类（已退役）"
           },
           {
             "label": "监督微调:M01",

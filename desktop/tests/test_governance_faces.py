@@ -195,7 +195,7 @@ class TestPatterns(unittest.TestCase):
 
 class TestBench(unittest.TestCase):
     CASE = "desktop/tests/fixtures/benchmark/suite/p03-western-cross/case.json"
-    GOOD = "docs/完整版样本_西幻生存流P03.md"
+    GOOD = "docs/完整版样本_叙事样本流P03.md"
 
     def test_cases_present(self):
         self.assertGreaterEqual(len(bench.cases(str(ROOT))), 2)
@@ -207,7 +207,7 @@ class TestBench(unittest.TestCase):
         self.assertEqual(good["scores"], again["scores"])
         self.assertGreaterEqual(good["total"], good["floor"])
         with tempfile.TemporaryDirectory() as tmp:
-            src = _p("docs", "完整版样本_西幻生存流P03.md").read_text(encoding="utf-8")
+            src = _p("docs", "完整版样本_叙事样本流P03.md").read_text(encoding="utf-8")
             broken = (src.replace("## 7", "## 99").replace("事件闭合", "事件")[: len(src) // 3]
                       + "\n## 7. 注册表投影\n- M999 编造模块\n")
             bpath = Path(tmp, "bad.md")

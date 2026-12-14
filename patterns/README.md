@@ -7,7 +7,7 @@
 
 | 面 | 现值 | 复核方式 |
 |---|---|---|
-| 实践包 | **7**（见 `INDEX.md` 生成区） | `python scripts/nf.py patterns ls` |
+| 实践包 | **9**（见 `INDEX.md` 生成区） | `python scripts/nf.py patterns ls` |
 | 状态 | 全部 **active**（词表 **2 值**：`active` / `deprecated`） | 各包 frontmatter |
 | 必填键 | **6 个**：`id` / `name` / `status` / `scope` / `applies_to` / `rules` | `core/patterns.py` 的 `REQUIRED` |
 | 可证性 | `applies_to` 必须匹配真实文件；`evidence` 至少 **1** 条且可解析（真实件或 `checkN`） | `nf patterns verify` |

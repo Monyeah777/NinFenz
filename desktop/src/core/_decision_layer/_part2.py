@@ -294,10 +294,10 @@ def _boundary_issues(decl: Dict[str, Any]) -> List[str]:
 
 def _sample_request() -> Dict[str, Any]:
     """内部样例请求（stub 确定性/合 schema/fail-closed 三面共用）。"""
-    return {"state": "雨天走廊 与 校园情感 场景；候选：P02 校园情感流 / P03 西幻生存流",
+    return {"state": "需求描述与候选装配方案",
             "questions": {
                 "pipeline": {"type": "choice",
-                             "options": ["P02 校园情感流", "P03 西幻生存流"]},
+                             "options": ["P06 技术文档流", "P90 结构装配流"]},
                 "multilingual": {"type": "noul", "true_hints": ["中文", "多语"]},
                 "risk": {"type": "score", "levels": ["低", "中", "高"]}}}
 

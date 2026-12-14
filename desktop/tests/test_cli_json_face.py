@@ -209,11 +209,11 @@ def _fixtures() -> dict:
     qfile = os.path.join(tmp, "questions.json")
     with open(qfile, "w", encoding="utf-8") as fh:
         json.dump({"pipeline": {"type": "choice", "instructions": "选择装配管线",
-                                "options": ["P02 校园情感流", "P03 西幻生存流"]}},
+                                "options": ["P02 叙事样本流", "P03 叙事样本流"]}},
                   fh, ensure_ascii=False)
     sfile = os.path.join(tmp, "state.txt")
     with open(sfile, "w", encoding="utf-8") as fh:
-        fh.write("西幻生存题材，需要多语输出。\n")
+        fh.write("旧样本生存题材，需要多语输出。\n")
     for i in (1, 2):                      # 两份 run 记录：bench compare 才有可比面
         cli_harness.run_cli_proc([sys.executable, NF, "bench", "run", "--case",
                                   "desktop/tests/fixtures/benchmark/suite/p03-western-cross",

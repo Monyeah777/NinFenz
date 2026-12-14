@@ -22,7 +22,7 @@ CERTS = ROOT / "protocol" / "combo_certificates.json"
 COMMUNITY = ROOT / "community"
 SECTIONS = ("## 是什么", "## 五条不变量", "## 广度证明", "## 组合包产物化",
             "## 证书（可机验产出）", "## 边界与不宣称")
-MADE = ("校园西幻轻混组合包", "组合包-检索栈", "组合包-数据管线", "组合包-受监管行业",
+MADE = ("legacy-combo", "组合包-检索栈", "组合包-数据管线", "组合包-受监管行业",
         "组合包-轻混与保险")
 
 

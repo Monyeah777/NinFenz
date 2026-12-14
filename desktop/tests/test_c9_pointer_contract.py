@@ -3,15 +3,15 @@
 
 为什么必须有：这是「回合装载指针 v0」的格式出处——但它在运行态已升级为**回合状态头 v1**
 （round_header.py + 06 §11 + docs/42_M2）。记录若不说接续关系，读者会照着 v0 三区格式实现旧面；
-更糟的是 §二 样例有两处笔误（「P30 default = 生存:M10 / 西幻:M22」——生存:M10 实际在 P60，
-西幻:M22 应为官方核心 事件:M22），且装配数「24」与 P03 真源（27 槽位/去重 23）不符。
+更糟的是 §二 样例有两处笔误（「P30 default = 样本类（已退役） / 旧样本:M22」——样本类（已退役） 实际在 P60，
+旧样本:M22 应为官方核心 事件:M22），且装配数「24」与 P03 真源（27 槽位/去重 23）不符。
 
 范围：只判本文与 P03 真源/v1 规范的接续自洽（不改 v0 字段定义本身）。同族判据：
 test_round_header.py（v1 运行态）/ test_c7_record_contract.py（同类历史口径）/
 test_doc_reachability.py / 06 §11（协议位真源）。
 契约：标题 + 「v0 快照 + 已被 v1 接续」双状态、四段按序、指针格式字段齐、
 P03 装配数（27 槽位 / 去重 23 = 核心 10 + 题材 13）与真源解析一致、
-「事件:M22」正确且无「西幻:M22」、生存:M10 归属 P60、v1 三件引用件在场、复现命令在 CLI。
+「事件:M22」正确且无「旧样本:M22」、样本类（已退役） 归属 P60、v1 三件引用件在场、复现命令在 CLI。
 """
 import re
 import unittest
@@ -20,13 +20,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 DOC = ROOT / "docs" / "41_波C_C9_回合装载指针_v0.md"
-P03 = ROOT / "community" / "西幻生存领域包" / "pipelines" / "P03_西幻生存流管线.md"
-MODS = ROOT / "community" / "西幻生存领域包" / "modules"
+P03 = ROOT / "community" / "legacy-sample-a" / "pipelines" / "P03_叙事样本流管线.md"
+MODS = ROOT / "community" / "legacy-sample-a" / "modules"
 RHEAD = ROOT / "desktop" / "src" / "core" / "round_header.py"
 RHEAD_DOC = ROOT / "docs" / "42_M2_回合状态头_v1.md"
 RHEAD_TEST = ROOT / "desktop" / "tests" / "test_round_header.py"
 AGENT = ROOT / "06_Agent执行协议.md"
-SECTIONS = ("## 一、指针格式定义（v0）", "## 二、P03 西幻生存流回合样例",
+SECTIONS = ("## 一、指针格式定义（v0）", "## 二、P03 叙事样本流回合样例",
             "## 三、v0 试点结论", "## 现状核对与复现口径")
 FIELDS = ("回合指针 v0", "管线路径", "[常驻]", "[热区]", "[冷区]", "回合：")
 
@@ -47,7 +47,7 @@ def p03_stats() -> tuple:
     slots = []
     for item in lists:
         slots.extend(part.strip() for part in item.split(",") if part.strip())
-    proto = ROOT / "community" / "西幻生存领域包" / "protocol.yaml"
+    proto = ROOT / "community" / "legacy-sample-a" / "protocol.yaml"
     core = re.search(r"core_modules:\s*\[(.*?)\]", proto.read_text(encoding="utf-8"))
     core_count = len([p for p in core.group(1).split(",") if p.strip()]) if core else 0
     return len(lists), len(slots), len(set(slots)), core_count
@@ -88,12 +88,12 @@ def c9_issues(text: str) -> list:
         issues.append("未写题材件数（13）")
     if "事件:M22" not in text:
         issues.append("P30 样例缺官方核心全限定名：事件:M22")
-    if "西幻:M22" in text:
-        issues.append("残留错误类别：西幻:M22（应为 事件:M22）")
-    if "生存:M10" not in text:
-        issues.append("缺 生存:M10（死亡重生）口径")
+    if "旧样本:M22" in text:
+        issues.append("残留错误类别：旧样本:M22（应为 事件:M22）")
+    if "样本类（已退役）" not in text:
+        issues.append("缺 样本类（已退役）（死亡重生）口径")
     if "P60" not in text:
-        issues.append("未说明 生存:M10 归属 P60 层")
+        issues.append("未说明 样本类（已退役） 归属 P60 层")
     for path in (RHEAD, RHEAD_DOC, RHEAD_TEST):
         if not path.is_file():
             issues.append(f"缺 v1 引用件：{path.relative_to(ROOT).as_posix()}")
@@ -104,7 +104,7 @@ def c9_issues(text: str) -> list:
         issues.append("缺 06 §11 协议位引用")
     if "pipeline dryrun" not in text:
         issues.append("复现口径缺 pipeline dryrun")
-    if "market community/西幻生存领域包" not in text:
+    if "market community/legacy-sample-a" not in text:
         issues.append("复现口径缺 market 包清单命令")
     if "PASS 39" not in text:
         issues.append("历史数值 PASS 39 被改写（历史快照不应改写）")
@@ -134,8 +134,8 @@ class C9PointerContractTest(unittest.TestCase):
         """变异自证：装配数漂移 / 错类别 / 去接续状态 / 缺现状核对段 / 缺复现命令。"""
         wrong = self.text.replace("27 个槽位", "24 个槽位")
         self.assertTrue(any("27 个槽位" in i for i in c9_issues(wrong)))
-        bad_cat = self.text.replace("事件:M22", "西幻:M22")
-        self.assertTrue(any("事件:M22" in i or "西幻:M22" in i for i in c9_issues(bad_cat)))
+        bad_cat = self.text.replace("事件:M22", "旧样本:M22")
+        self.assertTrue(any("事件:M22" in i or "旧样本:M22" in i for i in c9_issues(bad_cat)))
         no_v1 = self.text.replace("已被 v1 接续", "仍为现行")
         self.assertTrue(any("v1 接续" in i for i in c9_issues(no_v1)))
         no_sec = self.text.replace("## 现状核对与复现口径（2026-11-13）", "## 备注")

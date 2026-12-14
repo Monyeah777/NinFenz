@@ -1,11 +1,6 @@
 {
-  "count": 101,
+  "count": 65,
   "fields": [
-    {
-      "event": "campus_gift_intent",
-      "field": "source_event",
-      "note": "正文证据字段名；类型待核"
-    },
     {
       "event": "chaos_event",
       "field": "constraints",
@@ -39,21 +34,6 @@
     {
       "event": "combat_result",
       "field": "winner",
-      "note": "正文证据字段名；类型待核"
-    },
-    {
-      "event": "confession_event",
-      "field": "outcome",
-      "note": "正文证据字段名；类型待核"
-    },
-    {
-      "event": "confession_event",
-      "field": "rival_id",
-      "note": "正文证据字段名；类型待核"
-    },
-    {
-      "event": "confession_event",
-      "field": "target_npc",
       "note": "正文证据字段名；类型待核"
     },
     {
@@ -107,31 +87,6 @@
       "note": "45_M3 提案确认；类型待核"
     },
     {
-      "event": "faction_event",
-      "field": "action_type",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "faction_event",
-      "field": "gang",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "faction_event",
-      "field": "outcome",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "faction_event",
-      "field": "rep_impact",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "faction_event",
-      "field": "target_area",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
       "event": "ghost_event",
       "field": "ghost_id",
       "note": "正文证据字段名；类型待核"
@@ -150,16 +105,6 @@
       "event": "ghost_event",
       "field": "window",
       "note": "正文证据字段名；类型待核"
-    },
-    {
-      "event": "group_chat_event",
-      "field": "group_id",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "group_chat_event",
-      "field": "trigger_event",
-      "note": "正文 payload 收割（证据可溯）"
     },
     {
       "event": "intent_received",
@@ -224,51 +169,6 @@
     {
       "event": "narrative_event",
       "field": "seq_no",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "npc_action",
-      "field": "behavior",
-      "note": "正文证据字段名；类型待核"
-    },
-    {
-      "event": "npc_action",
-      "field": "impulse",
-      "note": "正文证据字段名；类型待核"
-    },
-    {
-      "event": "npc_action",
-      "field": "npc_id",
-      "note": "正文证据字段名；类型待核"
-    },
-    {
-      "event": "npc_action",
-      "field": "target",
-      "note": "正文证据字段名；类型待核"
-    },
-    {
-      "event": "phone_call_event",
-      "field": "affinity_probability",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "phone_call_event",
-      "field": "answered",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "phone_call_event",
-      "field": "call_id",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "phone_call_event",
-      "field": "npc_id",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "phone_call_event",
-      "field": "trigger_event",
       "note": "正文 payload 收割（证据可溯）"
     },
     {
@@ -355,86 +255,6 @@
       "event": "revision_recorded",
       "field": "ver",
       "note": "散文级证据字段；类型待核"
-    },
-    {
-      "event": "romance_state_change",
-      "field": "from_stage",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "romance_state_change",
-      "field": "npc_id",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "romance_state_change",
-      "field": "reason",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "romance_state_change",
-      "field": "tick",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "romance_state_change",
-      "field": "to_stage",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "social_feed_event",
-      "field": "clue_trail",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "social_feed_event",
-      "field": "feed_id",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "social_feed_event",
-      "field": "npc_id",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "social_feed_event",
-      "field": "trigger_event",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "social_feed_event",
-      "field": "visibility",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "spell_cast",
-      "field": "caster",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "spell_cast",
-      "field": "effect_summary",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "spell_cast",
-      "field": "elements",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "spell_cast",
-      "field": "spell",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "spell_cast",
-      "field": "target",
-      "note": "正文 payload 收割（证据可溯）"
-    },
-    {
-      "event": "spell_cast",
-      "field": "tick",
-      "note": "正文 payload 收割（证据可溯）"
     },
     {
       "event": "term_conflict_detected",

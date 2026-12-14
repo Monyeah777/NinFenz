@@ -191,7 +191,7 @@ class AssembleTraceWriteRcTest(unittest.TestCase):
     def test_unwritable_trace_path_fails_the_command(self):
         bad = str(ROOT / "README.md" / "trace.json")      # 落点「文件之下」⇒ 必然 OSError
         p = subprocess.run([sys.executable, str(ROOT / "scripts" / "nf.py"), "assemble",
-                            "西幻生存", "--trace", bad],
+                            "旧样本生存", "--trace", bad],
                            cwd=str(ROOT), capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=180)
         self.assertNotEqual(0, p.returncode, "写 trace 失败仍返回 0（静默失败却报成功）")

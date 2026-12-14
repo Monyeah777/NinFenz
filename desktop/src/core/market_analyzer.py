@@ -35,7 +35,7 @@ def grade_of_module(module_id: str) -> str:
     """模块质量分级（A6）：官方核心 13 件 → official；M91-M99 段 → experimental；
     其余（社区自带模块）→ community。
 
-    官方判定匹配**完整 id**（含前缀，如 事件:M22 官方 vs 情感:M22 社区重号段——
+    官方判定匹配**完整 id**（含前缀，如 事件:M22 官方 vs 样本类（已退役） 社区重号段——
     裸号 M22 无法区分，必须比完整 id）；M91-M99 段按裸号（该段全局唯一）。
     """
     mid = str(module_id)

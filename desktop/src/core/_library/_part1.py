@@ -234,7 +234,7 @@ def _keyword_scores(idx: dict, query: str) -> Dict[str, int]:
 def _search_results(scores: Dict[str, int], by_id: Dict[str, Any], rows: List[Any],
                     q_low: str, limit: int) -> List[Dict[str, Any]]:
     """裸子串兜底 +2 → 按分排序输出结果行；索引幽灵 id 跳过。"""
-    for e in rows:  # 裸子串兜底（"雨天走廊" 这类跨 token 串）
+    for e in rows:  # 裸子串兜底（跨 token 的中文串，如「加权仲裁」这类短语）
         if q_low and q_low in (e["text"] or "").lower():
             scores[e["id"]] = scores.get(e["id"], 0) + 2
     out = []

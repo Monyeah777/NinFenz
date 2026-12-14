@@ -24,9 +24,9 @@ from core.exporter import export, ExportResult, write_png_card  # noqa: E402
 
 def _ir():
     return IRDocument(
-        title="校园试炼", pipeline_id="P02", pipeline_name="校园情感流",
+        title="叙事试炼", pipeline_id="P02", pipeline_name="叙事样本流",
         layers=[IRLayer(id="P40", name="行为决策", modules=[
-            IRModule(full_id="情感类:M40", name="关系推进", layer="P40",
+            IRModule(full_id="关联类:M40", name="关系推进", layer="P40",
                      content="好感度规则")])],
         asset_refs={}, asset_missing=[],
         meta={"timestamp": "2026-09-05 00:00"})
@@ -77,7 +77,7 @@ class TestExport(unittest.TestCase):
         world = json.loads(Path(self.dest, "world.json")
                            .read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(world["entries"]), 1)
-        self.assertEqual(world["entries"][0]["keys"][0], "情感类:M40")
+        self.assertEqual(world["entries"][0]["keys"][0], "关联类:M40")
 
     def test_unknown_format_reports(self):
         with self.assertRaises(KeyError):

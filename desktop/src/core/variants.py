@@ -7,7 +7,7 @@ schema）——变体/条件因此落在**装配层**：对 base selected 模块
 
 变体定义（调用方声明，如管线 YAML `variants:` 或 CLI 参数）：
     variants = {
-        "轻混完整":  {"add": ["校园情感类:M55"], "remove": []},
+        "轻混完整":  {"add": ["叙事样本类:M55"], "remove": []},
         "轻混极简":  {"add": [],                "remove": ["轻混类:M92"]},
     }
 

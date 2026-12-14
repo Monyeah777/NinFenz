@@ -186,7 +186,7 @@ class _RepoIndexPart1:
                     return suffix[0]
                 if len(suffix) > 1:
                     raise ValueError(
-                        "module_id 存在多个同号限定（如 通用:M10 / 生存:M10）——请用限定 id"
+                        "module_id 存在多个同号限定（如 通用:M10 / 样本类（已退役））——请用限定 id"
                         "（修复指引：先 registry_search 查全限定 id 再重试）")
             return None
 

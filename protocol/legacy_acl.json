@@ -1,0 +1,13 @@
+{
+  "schema": "nf-legacy-acl/1",
+  "note": "遗留样本例外台账（唯一机读真相）。check7/check9/check10 读本件而非硬编码路径与行号；packs 为空 = 仓库已无遗留样本包。新增条目须给出 dir / modules_expected / assets_expected / keys / ext_ranges / exemptions / review_by。纪律：例外只减不增，review_by 到期须复审。",
+  "packs": [],
+  "exemptions_vocabulary": [
+    "id_namespace",
+    "assets_ledger",
+    "output_faces",
+    "standards_binding",
+    "concept_graph"
+  ],
+  "updated": "2026-12-13"
+}

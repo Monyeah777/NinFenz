@@ -54,6 +54,12 @@ READ_OPS = frozenset({
     "template-induce", "trust-root-verify", "validate", "zero-slice",
     "assemble-inspect", "module-recall", "plan-replace", "edit-append", "edit-replay", "pack-resolve", "pack-lock-verify", "capability-list", "cap-check",
     "sync-status", "sync-export", "sync-merge", "sync-apply",
+    # IADE 工作台只读面（app/core/src/ops/mod.rs 的 iade-*；逐条读过实现不落盘）
+    "iade-annotations", "iade-asset-verify", "iade-catalog-verify", "iade-claim-list",
+    "iade-list", "iade-open", "iade-receipt-verify", "iade-search", "iade-stats",
+    "agent-policy-resolve",
+    # 图投影（别名对同一实现；只读，不落盘）
+    "iade-workbench-graph", "workbench-graph",
 })
 
 #: 落盘 / 生成件 / 改状态：调用即可能写文件（含 out_dir、append、apply、import 一族）。
@@ -68,6 +74,14 @@ WRITE_OPS = frozenset({
     "sdir-export", "sdir-fuse", "sdir-import", "sdir-load", "sdir-merge",
     "sdir-repair", "source-add", "source-chain-build", "template-migrate",
     "trust-root-add", "trust-root-revoke", "trust-root-rotate",
+    # IADE 工作台写面（落 SQLite/CAS、导出/同步/修复；按 fail-closed 归写面）
+    "iade-annotate", "iade-asset-create", "iade-backup", "iade-catalog-export",
+    "iade-ccos-import-result", "iade-ccos-task", "iade-claim-create", "iade-claim-update",
+    "iade-delete-annotation", "iade-delete-document", "iade-export-annotations",
+    "iade-import-file", "iade-import-folder", "iade-import-text", "iade-receipt-create",
+    "iade-repair", "iade-restore", "iade-review-annotation", "iade-sync-export",
+    "iade-sync-import", "iade-update-annotation", "iade-update-block",
+    "agent-report-v2", "workbench-assemble-v2",
 })
 
 SIDE_EFFECTS = ("none", "fs_write", "unknown")
@@ -81,7 +95,10 @@ def _rel(root: Path, rel: str) -> Path:
 def parse_dispatch(root: Path) -> list[str]:
     """从 `dispatch` 的 match arm 取 op 名（代码面权威）。"""
     src = _rel(root, DISPATCH).read_text(encoding="utf-8")
-    names = re.findall(r'^\s*"([a-z0-9-]+)"\s*=>', src, re.M)
+    # 一条 arm 可能是 `"a" | "b" => ...`；两个名字都要登记，否则别名进不了 graph/2 白名单。
+    names: list[str] = []
+    for m in re.finditer(r'^[ \t]*((?:"[a-z0-9-]+"[ \t]*\|[ \t]*)*"[a-z0-9-]+")[ \t]*=>', src, re.M):
+        names.extend(re.findall(r'"([a-z0-9-]+)"', m.group(1)))
     return sorted(set(names))
 
 

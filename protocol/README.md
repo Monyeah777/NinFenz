@@ -60,9 +60,9 @@ python -m pytest desktop/tests/test_schema_reference.py -q    # 与标准实现�
 
 ## trust 层 IDL（独立面）
 
-Trust Fabric 的 7 份 schema 在 `protocol/trust/*.schema.json`：entity / dsse / process / claim-bundle / anchor / policy / verify。
+Trust Fabric 的 14 份 schema 在 `protocol/trust/*.schema.json`：anchor / chain-head / claim-bundle / context-lineage / dsse / entity / human-review / keys / model-card / policy / process / public-anchor / type-registry / verify。
 
 - **与 `protocol/schema/` 刻意分开**：后者是内容契约/协议投影面的 IDL，由自实现子集校验器（check28）守；trust 层用 draft 2020-12 的完整关键字（`$defs` / `oneOf` / `const` / `uniqueItems`），由 `core.json_schema` 叶子校验器判定。两套校验器面不同，件数不混算。
-- 判据：`python -m pytest desktop/tests/test_trust_schemas.py -q`（7 件 schema + 正/反样例 + 变异自证 + 标准实现对照）。
+- 判据：`python -m pytest desktop/tests/test_trust_schemas.py -q`（14 件 schema + 正/反样例 + 变异自证 + 标准实现对照）。
 - trust 层 schema **不计入**本目录的 schema 件数与 `LINT_INPUTS` 扫描面；后两者仍以实读为准。
 

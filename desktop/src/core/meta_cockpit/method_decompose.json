@@ -40,6 +40,6 @@
      "min_effect": 0.125, "role_scope": "deliverable", "max_missing": 0,
      "ref_kind": "form"}
   ],
-  "examples": [{"anchor": "docs/完整版样本_西幻生存流P03.md"}],
+  "examples": [{"anchor": "library/NF-TECHDOC-Monyeah777-1.md"}],
   "conformance": "L2"
 }

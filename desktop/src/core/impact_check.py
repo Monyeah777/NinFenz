@@ -23,10 +23,10 @@ from typing import Any, Dict, List, Optional
 
 
 def _norm(mid) -> str:
-    """模块 id 裸号归一：'情感类:M55'/'情感:M55'/'M55' → 'M55'。
+    """模块 id 裸号归一：'关联类:M55'/'情感:M55'/'M55' → 'M55'。
 
     同 verify check15 ① 判据（mid.split(':',1)[-1]）——references.module_id 与
-    module_ids 条目可能带短前缀（情感:M22，重号段限定）或裸号（M55，独占段），
+    module_ids 条目可能带短前缀（样本类（已退役），重号段限定）或裸号（M55，独占段），
     归属比对须剥前缀取裸号。
     """
     return str(mid).split(":", 1)[-1]
@@ -96,7 +96,7 @@ def registry_integrity_issues(registry: Any) -> List[str]:
 def referenced_by_packages(registry: Any, module_id: str) -> List[dict]:
     """引用反查（变更影响面）：registry protocols[].references 中引用 module_id 的包。
 
-    module_id 支持裸号（M55）与限定/长类别前缀（情感类:M55 / 情感:M55）——裸号
+    module_id 支持裸号（M55）与限定/长类别前缀（关联类:M55 / 情感:M55）——裸号
     归一比对。返回 [{protocol, source_package, source_schema_version, asset_readonly}]，
     空 = 无引用方（删除该模块不破坏任何 references）。
     """

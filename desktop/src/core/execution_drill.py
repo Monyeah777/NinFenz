@@ -80,8 +80,8 @@ def _mention_tokens(output: str) -> list[str]:
 def _id_token_spans(output: str) -> list[tuple[str, int, int]]:
     """**可作编号断言的**模块号 token 及其位置：排除路径/文件名的前缀。
 
-    2026-10-20 真实语料实测：唯一真实战例 `docs/完整版样本_西幻生存流P03.md` 第 109 行
-    `- 出处：community/西幻生存领域包/modules/M10_死亡重生.md` —— `M10` 是**文件名**的一部分，
+    2026-10-20 真实语料实测：唯一真实战例 `library/NF-TECHDOC-Monyeah777-1.md` 第 109 行
+    `- 出处：community/legacy-sample-a/modules/M10_死亡重生.md` —— `M10` 是**文件名**的一部分，
     旧实现照抓并判 `fabricated_id`（"文件名被当裸编号"的误报）。
     判据：紧跟 ASCII 标识符字符（`M10_死亡重生`）或 `.<ASCII 扩展名>`（`M10.md`）的匹配
     不是裸编号断言；中文紧邻（`M10的`）与列表分隔（`M02/M03`）照常算。
@@ -180,7 +180,7 @@ def _classify_id(output: str, real_set: set, real_tails: set,
 def _check_fabricated_id(output: str, real_ids: list[str], other_ids: list[str]) -> str:
     """编号断言：本管线真实编号放行；**其它管线真实编号**判「跨管线串号」；其余判编造。
 
-    **后缀归一**（2026-10-20 修）：装配真实集里写 `通用:M10` / `生存:M10`（重号须类别前缀限定），
+    **后缀归一**（2026-10-20 修）：装配真实集里写 `通用:M10` / `样本类（已退役）`（重号须类别前缀限定），
     执行正文里常写裸 `M10`——旧实现拿整串精确比较 ⇒ 同一模块被判「编造」。
     现与 `round_drill.scan`（R-R3）和 `assemble_plan`（决策句编号校验，`assemble_plan.py:219`）
     **同口径**：冒号后的尾段命中即放行。

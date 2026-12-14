@@ -46,30 +46,30 @@ class DependenciesTest(unittest.TestCase):
         cls.data = _data()
 
     def test_lightmix_closure_reaches_sources(self):
-        """轻混包 references=[校园,西幻] → 依赖闭包 seen 含两源包、零 issue。"""
-        seen, issues = dependencies("校园西幻轻混组合包", self.prots, self.data)
-        self.assertIn("校园情感领域包", seen)
-        self.assertIn("西幻生存领域包", seen)
+        """轻混包 references=[叙事,旧样本] → 依赖闭包 seen 含两源包、零 issue。"""
+        seen, issues = dependencies("legacy-combo", self.prots, self.data)
+        self.assertIn("legacy-sample-a", seen)
+        self.assertIn("legacy-sample-a", seen)
         self.assertEqual(issues, [])
 
     def test_plain_package_no_references_empty_closure(self):
-        """校园包 references=[] → 依赖闭包空、零 issue。"""
-        seen, issues = dependencies("校园情感领域包", self.prots, self.data)
+        """样本包 references=[] → 依赖闭包空、零 issue。"""
+        seen, issues = dependencies("legacy-sample-a", self.prots, self.data)
         self.assertEqual(seen, set())
         self.assertEqual(issues, [])
 
     def test_multi_reference_same_source_is_one_edge(self):
         """负例回归（2026-09-23 实测）：同一源包的多条 references = 一条包级依赖，
-        不得被判成「依赖闭包成环」（轻混包补 3 条校园引用后曾误报 3 次成环）。"""
+        不得被判成「依赖闭包成环」（轻混包补 3 条叙事引用后曾误报 3 次成环）。"""
         prots = dict(self.prots)
         prots["多引用测试包"] = {
             "id": "多引用测试包", "references": [
-                {"source_package": "校园情感领域包", "module_id": "M43"},
-                {"source_package": "校园情感领域包", "module_id": "情感:M22"},
-                {"source_package": "校园情感领域包", "module_id": "M40"}]}
+                {"source_package": "legacy-sample-a", "module_id": "M43"},
+                {"source_package": "legacy-sample-a", "module_id": "样本类（已退役）"},
+                {"source_package": "legacy-sample-a", "module_id": "M40"}]}
         seen, issues = dependencies("多引用测试包", prots, self.data)
         self.assertEqual(issues, [])
-        self.assertEqual(seen, {"校园情感领域包"})
+        self.assertEqual(seen, {"legacy-sample-a"})
 
     def test_cycle_detected(self):
         """构造源包含 references → 检出「嵌套 references」（verify 判据：不支持多层组合）。
@@ -108,22 +108,22 @@ class ConflictsTest(unittest.TestCase):
         cls.data = _data()
 
     def test_lightmix_no_conflict_with_sources(self):
-        """轻混包各层 default ∩ 校园/西幻同层 default 为空（真实数据零冲突）。"""
-        issues = conflicts("校园西幻轻混组合包", self.prots, self.data)
+        """轻混包各层 default ∩ 叙事/旧样本同层 default 为空（真实数据零冲突）。"""
+        issues = conflicts("legacy-combo", self.prots, self.data)
         self.assertEqual(issues, [])
 
     def test_conflict_detected_when_intersection(self):
         """构造同层 default 交集 → conflicts 命中。"""
         prots = dict(self.prots)
         prots["冲突组合"] = {"id": "冲突组合",
-                            "references": [{"source_package": "校园情感领域包"}]}
+                            "references": [{"source_package": "legacy-sample-a"}]}
         data = dict(self.data)
         data["冲突组合"] = {"package": {
-            "mount_layers": {"P40 行为决策": {"default": ["情感:M22", "M40"],
+            "mount_layers": {"P40 行为决策": {"default": ["样本类（已退役）", "M40"],
                                             "available": []}},
-            "references": [{"source_package": "校园情感领域包"}]}}
+            "references": [{"source_package": "legacy-sample-a"}]}}
         issues = conflicts("冲突组合", prots, data)
-        # 校园包 P40 default 含 情感:M22 → 交集非空
+        # 样本包 P40 default 含 样本类（已退役） → 交集非空
         self.assertTrue(any("P40" in i and "冲突" in i for i in issues), issues)
 
 
@@ -154,12 +154,12 @@ class GradeTest(unittest.TestCase):
         # 社区自带非 M91-M99 段模块（如 M40/M55）→ community
         self.assertEqual(market_analyzer.grade_of_module("M40"), "community")
         self.assertEqual(market_analyzer.grade_of_module("M55"), "community")
-        self.assertEqual(market_analyzer.grade_of_module("情感:M22"), "community")
+        self.assertEqual(market_analyzer.grade_of_module("样本类（已退役）"), "community")
 
     def test_grades_of_package(self):
-        prots = {"校园情感领域包": {"module_ids": ["情感:M22", "M40", "M55"]}}
-        grades = market_analyzer.grades_of_package(prots, "校园情感领域包")
-        self.assertEqual(grades["情感:M22"], "community")
+        prots = {"legacy-sample-a": {"module_ids": ["样本类（已退役）", "M40", "M55"]}}
+        grades = market_analyzer.grades_of_package(prots, "legacy-sample-a")
+        self.assertEqual(grades["样本类（已退役）"], "community")
         self.assertEqual(grades["M40"], "community")
         self.assertEqual(grades["M55"], "community")
 
@@ -180,14 +180,14 @@ class ListMarketTest(unittest.TestCase):
             registry_schema_version="2",
             modules=[{"id": "M00", "name": "数据结构"}],
             protocols=[
-                {"id": "校园情感领域包", "module_ids": ["情感:M22", "M40", "M55"]},
+                {"id": "legacy-sample-a", "module_ids": ["样本类（已退役）", "M40", "M55"]},
                 {"id": "通用核心基础包", "module_ids": ["M93", "M94", "M95", "M96"]},
             ])
 
     def test_package_grade_community_vs_experimental(self):
         reg = self._reg()
         prots = {p["id"]: p for p in reg.protocols}
-        self.assertEqual(market_analyzer.package_grade(prots, "校园情感领域包"),
+        self.assertEqual(market_analyzer.package_grade(prots, "legacy-sample-a"),
                          "community")
         self.assertEqual(market_analyzer.package_grade(prots, "通用核心基础包"),
                          "experimental")

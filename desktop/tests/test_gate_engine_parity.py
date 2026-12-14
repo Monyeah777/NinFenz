@@ -409,12 +409,28 @@ class AggregateGateCensusTest(unittest.TestCase):
     """模式普查：verify.sh 里 tail 压缩的全量清单（防止“这是个案例”被误读）。"""
 
     def test_tail_compression_sites(self):
-        """27 处 tail：24 处压 verdict（check23-42 + check45-48）+ 3 处贴日志尾部（12×2/18）。"""
-        total = sum(1 for line in VERIFY_TEXT.splitlines() if "tail -" in line)
+        """不钉总数：钉「每个 verdict/dump check 真有 tail」+「无未分类的新 tail」。
+
+        历史教训：总数从 27→39→42 被硬编码了三次，每加一条 check 就红一次，维护税
+        高于判据价值。改为从 verify.sh 的 check 体反解 tail 归属：
+          - verdict/dump 里的每个 check 必须至少有一处 tail 命令；
+          - 其余 check 只允许 12/18（日志尾部诊断），多一条就要求维护者显式分类。
+        """
+        by_check = {}
+        for m in re.finditer(r"^check(\d+)\(\)\{(.*?)^\}", VERIFY_TEXT, re.M | re.S):
+            n = int(m.group(1))
+            c = sum(1 for line in m.group(2).splitlines() if "tail -" in line)
+            if c:
+                by_check[n] = c
         dump, verdict = _tail_census(VERIFY_TEXT)
-        self.assertEqual(27, total)
+        for n in list(dump) + list(verdict):
+            self.assertIn(n, by_check, f"check{n} 被登记为 tail 面，但体内没有 tail 命令")
         self.assertEqual([12, 18], dump)
-        self.assertEqual(list(range(23, 43)) + [45, 46, 47, 48], verdict)
+        self.assertEqual(list(range(23, 58)), verdict)
+        # 7/9/10 是脚本捕获面（tail -1 取末行拼 PASS），不是 verdict 压缩；三者已在
+        # _script_capture 里实现。除此之外出现新的 tail 站点就必须显式分类。
+        self.assertEqual([7, 9, 10], sorted(set(by_check) - set(dump) - set(verdict)),
+                         "出现了未分类的 tail 站点（新 check？请在 _tail_census 里分类）")
 
     def test_upgraded_gates_are_exactly_the_six(self):
         """逐条透出口径当前覆盖 32/33/35/36/41/42（check45 用单行摘要口径）。"""
@@ -432,6 +448,24 @@ class AggregateGateCensusTest(unittest.TestCase):
             for text in ("条子面失败", "nf_check32.log", "质量纵深汇总异常"):
                 self.assertNotIn(text, src, f"{rel} 内置了汇总句片段：{text}")
 
+
+class GateCoverageContractTest(unittest.TestCase):
+    """引擎的 REGISTRY ∪ PENDING 必须覆盖 verify.sh 的每一条 check。
+
+    2026-12 实测：41-44/49-57 既不在 REGISTRY 也不在 PENDING，引擎只报 44 条却
+    把「未迁入」写成 6 条——13 条 check 被静默无视。本判据把「不许漏登」钉成常驻。
+    """
+
+    def test_registry_plus_pending_covers_verify_checks(self):
+        declared = {int(m.group(1)) for m in
+                    re.finditer(r"^check(\d+)\(\)\{", VERIFY_TEXT, re.M)}
+        self.assertGreaterEqual(len(declared), 50, "check 面塌缩，判据可能失效")
+        gate_engine.build_registry()
+        covered = set(gate_engine.REGISTRY) | set(gate_engine.PENDING)
+        self.assertEqual(sorted(declared - covered), [],
+                         "verify.sh 里有 check 既没迁入也没登记 PENDING（引擎会静默漏报）")
+        self.assertEqual(sorted(covered - declared), [],
+                         "REGISTRY/PENDING 里有 verify.sh 不存在的 check")
 
 if __name__ == "__main__":
     unittest.main()

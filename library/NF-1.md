@@ -1,193 +1,164 @@
 ---
 id: NF-1
-type: 世界（校园情感装配样本）
-title: 校园情感流（高二 · 毕业遗憾线）
-description: 官方装配样本：P02 校园情感管线 + 幽灵遗憾模块（引用式档位，示范诚实纪律）
+type: 机制口径（多源仲裁）
+title: 多源加权仲裁与单次广播口径
+description: 多个来源对同一决策点表态 → 确定性仲裁 → 唯一结论 + 理由链 + 单次广播；含否决优先、并列打破、无票不兜底三分支
 author: NinFenz（NF）作者
-rating: teen
+rating: general
 license: MIT
-generated: 2026-09-06
-verified: 2026-09-14
+generated: 2026-12-13
+verified: 2026-12-13
 status: active
-stale_after: 2027-03-14
+stale_after: 2027-06-13
 sources:
-  - community/校园情感领域包
-  - 04_模块库
+  - patterns/multi-source-arbitration/PATTERN.md
+  - protocol/event_registry.json
 tags:
-  - 校园情感
-  - 装配样本
-  - 引用式
-attestation: 0f0bc81c061dd463bbcf20239de084468e041ab84696fc150e232a8a7ae3e879
-attested_at: 2026-11-12
+  - 机制
+  - 仲裁
+  - 决策
+  - 单次广播
+attestation: 418edd2c3a0eda8f4f12e085fa45577e984effa0ee122693a3e5a5f8a3c847c3
+attested_at: 2026-12-13
+anchor_scheme: hmac-sha256
+anchor_mac: 0b8ea5422f0db072e462f7ac95c3217d81bc6951d75c45c1311fef0e18117f4c
+anchor_key_id: 4136abe42f85c7a9
+anchor_issuer: nf library
 ---
 
-# 叙事世界完整版：校园情感流（高二 · 毕业遗憾线）
-> 📚 NF 云端图书馆条目 **NF-1** · 入库 2026-09-06 · 投稿人：NinFenz（NF）作者 · 类型：装配样本（历史引用式件——正文含引用与缺口声明；普通入馆件一律须自包含可召回）
-> 许可：MIT（登记表同列同值；许可证门校验双源一致）
+# 多源加权仲裁与单次广播口径（机制条目）
+> 📚 NF 云端图书馆条目 **NF-1** · 入库 2026-12-13 · 投稿人：NinFenz（NF）作者 · 类型：机制口径（自包含可召回）
+> 许可：MIT（登记表同列同值；许可证门双源校验）。
+> 定位：这条不是「某个域怎么写」，而是「**多个来源对同一决策点表态时，怎么得出一个可复算的结论**」。
 
-> 版本：1.0.0 · 装配师：Operit（扮演外部 Agent）· 日期：2026-09-06 · 规范源：https://github.com/Monyeah777/NinFenz
-> 档位：**轻量引用式**（规格自包含、正文引用式）——题材模块含原文浓缩版与契约摘要，核心模块与资产全文以路径引用；离线自包含档需内嵌全文（见 ## 0 缺口声明）。
+## 0. 适用面
 
-## 0. 装配记录
+需要「多源表态 → 一个结论」的所有场景：门禁专家路由、发布前多签、评审多方意见聚合、跨实现一致性判定、质量分档。
+不适用：单一来源直接决定的场景（那是值传递，不是仲裁）；需要保留全部候选而非择一的场景（那是排序，不是仲裁）。
 
-- **用户需求原话**：「行，那实测一般」＝按建议 1 执行：校园情感流完整版样本（带毕业遗憾线）。
-- **选件决策**：以 community/校园情感领域包（P02）为装配源——题材 9 件全部来自该包 modules/（在册 9 件）；核心件取官方核心 12 件（02 §2 在册）；毕业遗憾线由 P60 层 M65 幽灵遗憾模块承载（包默认装配即含，未额外加件）。
-- **来源清单**（每件出处）：P02 管线＝`community/校园情感领域包/pipelines/P02_校园情感流管线.md`；题材模块＝`community/校园情感领域包/modules/`（9 件在册）；核心模块＝`04_模块库/`（13 件官方，取叙事相关 12 件）；资产＝`community/校园情感领域包/assets/`（28 键）；装配总表与红线＝`community/校园情感领域包/README.md`；执行顺序＝`02_联动注册表.md §6`。
-- **精度档声明**：M40 / 情感:M22 / M65 三件＝**原文通读后浓缩**（契约与核心逻辑保留）；M41 / M43 / M55 / M57 / M58 / M59 六件＝**契约摘要**（依据包 README 装配清单职责列与资产索引消费列，细目见各自原文）；核心 12 件＝契约摘要＋全文路径。
-- **已知缺口（如实声明）**：① 资产 28 键未内嵌正文（键表完整、条目以 assets/ 文件为准，离线运行需另粘贴目标文件）② 六件题材模块的订阅/发布细目未逐字核对（以原文为准）③ P02 装配后 21 模块的最终执行顺序（官方 10 步 + 题材追加合并）以桌面工具/注册表合并为准，本文给指导性回合骨架。
-- **选择理由备注**：样本刻意采用「引用式 + 缺口头声明」档位——示范装配师诚实纪律；生产环境默认用「桌面工具导出全量自包含档」或「装配师粘贴资产全文档」。
+## 1. 口径（五条规则，按序执行，全部确定性）
 
-## 1. 世界速览
+| # | 规则 | 说明 |
+| --- | --- | --- |
+| R1 | 否决优先 | 登记为 `veto=true` 的来源提交 `block=true` → 结论 `blocked`，赢家为空，理由列否决源 id |
+| R2 | 无票不兜底 | 没有任何有效提交 → 结论 `undecided`，**不得挑默认赢家** |
+| R3 | 加权分 | `weighted = round(score × weight, 6)`；同分不合并，逐源留档 |
+| R4 | 排序键 | `(weighted desc, priority desc, source_id asc)` —— 第三键保证并列可复现 |
+| R5 | 少数派留档 | 与赢家结论不同的来源全部进 `dissents`，不丢弃、不改写 |
 
-- **定位**：高二校园，关系驱动的日常流叙事——人格画像 → 日常事件 → 三冲动信号 → 关系深度 → 恋爱/情敌/情书 → 长期演变。
-- **暗线**：毕业遗憾——未寄出的信、没说出口的话沉淀为「幽灵」（M65），在雨天/旧物/毕业等窗口显形。
-- **输出风格**：短段落 + 白描/诗化交替 + 极简对话（本档风格门档位 = 包内 WRITING_STYLE 8 条；M80 质检双门，输出前必检）。
-- **时间制**：校园作息四拍（上课节 → 课间 → 放学 → 夜）；每拍一回合。
-- **死亡规则**：无死亡线；遗憾显形（幽灵）为长线暗流。
-- **存档键**：relationships / active_quests / ghost_data。
+补充约束：
 
-## 2. 管线（P02 · 校园情感流 · linear 九层）
+- **一源一点一票**：重复提交覆盖旧票，并在记录里保留 `replaces`（旧结论），不静默替换。
+- **权重不内嵌**：谁有权重、权重多少由调用方登记；口径只规定怎么算，不规定谁重。
+- **不产文本**：只出结构化 tally 与理由串；渲染归上层，避免口径层夹带表现偏好。
 
-| 层 | 层名 | 职责（数据怎么流） | default 模块 |
-|---|---|---|---|
-| P00 | 数据基座 | 存档装载（relationships/active_quests/ghost_data） | M00 |
-| P10 | 世界推进 | 校园作息节拍 + 天气季节 | 通用:M10、M08 |
-| P20 | 角色状态 | 人格画像、认知边界裁剪 | M23、情感:M22 |
-| P30 | 事件生产 | 日常事件流 + 任务 + 隐藏事件 | 事件:M22、M06、M13、M12 |
-| P40 | 关系决策 | 三冲动裁决 → 关系深度 → 恋爱进阶/情敌/情书 | 情感:M22、M40、M41、M43、M55 |
-| P50 | 交互执行 | 对话执行 + 互动结算 + 社交流（朋友圈/电话/群聊） | M12、M13、M57、M58、M59 |
-| P60 | 长期演变 | 关系网演化 + 遗憾沉淀/幽灵冷却（optional:true） | M40、M65 |
-| P70 | 叙事素材 | 世界知识库 + 风格素材/组合校验（optional:true） | M20、M24 |
-| P80 | 输出呈现 | 现实/GAL 双模式渲染（质检双门） | M80 |
-| 全局 | 调度 | M50 主循环（读注册表，禁止硬编码顺序） | M50 |
+## 2. 结论与事件形状
 
-依赖链：P20→P30（人格决定事件）→P40（事件进冲动/关系裁决）→P50（决策落行为）→P60（结果写关系网与遗憾）。P80→P00 条件回卷（M50 调度下一回合）。
+```json
+{
+  "schema": "nf-signal-arbiter/1",
+  "point_id": "p1",
+  "status": "resolved",
+  "winner": "keep",
+  "tally": [
+    {"source": "s_high", "decision": "keep", "score": 10.0, "weight": 2.0,
+     "priority": 0, "weighted": 20.0, "rationale": "", "veto": false},
+    {"source": "s_low", "decision": "drop", "score": 15.0, "weight": 1.0,
+     "priority": 0, "weighted": 15.0, "rationale": "", "veto": false}
+  ],
+  "dissents": ["drop"],
+  "blockers": [],
+  "reason": "加权仲裁：keep = 20.000000（来源 s_high）",
+  "tick": 3,
+  "digest": "sha256:…"
+}
+```
 
-## 3. 注册表投影
+广播侧只发**一条**事件 `signal_resolved`（ASCII 小写蛇形，合 `^[a-z][a-z0-9_]{0,39}$`），载荷即上面的对象 + 单调 `seq_no`。这样下游只需按 `seq_no` 排序，不会被「每个来源各发一条」的事件风暴打乱。
 
-- **active_pipeline**：P02（社区领域管线；官方活跃线 P01 不参与本世界装配）
-- **模块总表（21 = 官方核心 12 + 题材 9）**：
+## 3. 最小实现（内嵌，纯标准库，可直接跑）
 
-| 模块ID | 名称 | 类别 | 挂载层 | 来源 |
-|---|---|---|---|---|
-| M00 | 数据结构 | 通用 | P00 | 核心 |
-| 通用:M10 | 时间推进 | 通用 | P10 | 核心 |
-| M08 | 季节天气 | 世界 | P10 | 核心 |
-| M23 | 认知边界 | 通用 | P20 | 核心 |
-| 事件:M22 | 事件叙事 | 事件 | P30 | 核心 |
-| M06 | 任务剧情 | 事件 | P30 | 核心 |
-| M13 | NPC 交互 | 事件 | P30/P50 | 核心 |
-| M12 | NPC 对话 | 事件 | P50 | 核心 |
-| M20 | 世界知识库 | 事件 | P70 | 核心 |
-| M24 | 组合规则 | 通用 | P70 | 核心 |
-| M80 | 输出生成器 | 通用 | P80 | 核心 |
-| M50 | 主循环 | 通用 | 全局调度器 | 核心 |
-| 情感:M22 | 三冲动驱动 | 情感 | P20/P40 | 校园包 |
-| M40 | 关系深度 | 情感 | P40/P60 | 校园包 |
-| M41 | 恋爱进阶 | 情感 | P40 | 校园包 |
-| M43 | 情敌系统 | 情感 | P40 | 校园包 |
-| M55 | 匿名情书 | 情感 | P40 | 校园包 |
-| M57 | 朋友圈动态 | 情感 | P50 | 校园包 |
-| M58 | 电话通讯 | 情感 | P50 | 校园包 |
-| M59 | 群聊系统 | 情感 | P50 | 校园包 |
-| M65 | 幽灵遗憾 | 情感 | P60 | 校园包 |
+```python
+import hashlib, json
 
-（重号限定：情感:M22 ≠ 事件:M22；通用:M10 前缀书写；编号段按 P02 allowed_modules 固化，禁止引入段外编号。）
+class Arbiter:
+    def __init__(self, precision=6):
+        self.precision = precision
+        self._src, self._subs, self._seq = {}, {}, 0
 
-- **订阅关系（实证项）**：核心固定订阅（02 §3）：`tick_day`（通用:M10 发布→M08）；`quest_state`（M06 发布→M13）。题材关键（读自 M40/情感:M22/M65 原文）：`npc_action`（情感:M22→M40/M43/M55）；`relationship_change`（M40→M41/M43/M55/事件:M22）；`interaction_update`（M13→M40）；`romance_state_change`（M41→M65）；`ghost_event`（M65→事件:M22/M80）；`narrative_event`（事件:M22→M65）。**注**：M41/M43/M55/M57–M59 细目以原文为准（缺口声明 ②）。
-- **执行顺序（指导性回合骨架）**：官方核心 10 步（02 §6：M00 初始化 → M50 开调 → 通用:M10 推进 → M20 常识装载 → M23 认知裁剪 → 事件:M22/M06/M13 事件生产 → M12 对话 → M20/M24 素材 → M80 输出 → M50 回卷），P02 装配后题材层插入（P20 情感:M22 冲动基线 → P40 关系裁决 → P50 社交流结算 → P60 长期演变）随注册表合并（R3，禁止硬编码）；回合按四拍节拍推进。
+    def register(self, source_id, weight=1.0, priority=0, veto=False):
+        if source_id in self._src:
+            raise ValueError("来源重复登记：%s" % source_id)
+        self._src[source_id] = {"weight": float(weight),
+                                "priority": int(priority), "veto": bool(veto)}
 
-## 4. 模块库
+    def submit(self, source_id, point_id, decision, score, rationale="", block=False):
+        if source_id not in self._src:
+            raise ValueError("未登记来源不得提交：%s" % source_id)
+        sub = self._subs.setdefault(point_id, {})
+        prev = sub.get(source_id)
+        sub[source_id] = {"decision": str(decision), "score": float(score),
+                          "rationale": rationale, "block": bool(block),
+                          "replaces": (prev or {}).get("decision")}
 
-### 核心 12 件（契约摘要 · 全文见 `04_模块库/`）
+    def resolve(self, point_id, tick=0):
+        subs = self._subs.get(point_id) or {}
+        if not subs:
+            return {"status": "undecided", "winner": None, "tally": [], "dissents": [],
+                    "blockers": [], "reason": "无有效提交", "tick": tick}
+        blockers = sorted(s for s, v in subs.items()
+                          if v["block"] and self._src[s]["veto"])
+        if blockers:
+            return {"status": "blocked", "winner": None, "blockers": blockers,
+                    "tally": self._tally(subs), "dissents": [],
+                    "reason": "否决生效：%s" % "、".join(blockers), "tick": tick}
+        tally = self._tally(subs)
+        top = tally[0]
+        tied = [r for r in tally if r["weighted"] == top["weighted"]
+                and r["priority"] == top["priority"]]
+        winner = sorted(tied, key=lambda r: r["source"])[0]["decision"]
+        out = {"status": "resolved", "winner": winner, "tally": tally,
+               "dissents": sorted({r["decision"] for r in tally
+                                   if r["decision"] != winner}),
+               "blockers": [], "tick": tick,
+               "reason": "加权仲裁：%s = %.6f" % (winner, top["weighted"])}
+        if len(tied) > 1:
+            out["reason"] = "tie：%d 源同权同优先，取 id 最小者 %s" % (
+                len(tied), sorted(tied, key=lambda r: r["source"])[0]["source"])
+        out["digest"] = hashlib.sha256(
+            json.dumps(out, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        return out
 
-- **M00 数据结构**（通用/P00）：数据槽结构与存档装载；三层记忆（episodic/semantic + procedural）只读接口供各模块消费。
-- **通用:M10 时间推进**（通用/P10）：校园作息节拍推进；发布 `tick_day`。
-- **M08 季节天气**（世界/P10）：天气/季节事件（WEATHER_SEASON/WEATHER_MOOD）；订阅 `tick_day`。
-- **M23 认知边界**（通用/P20）：视角裁剪四层管线（M00→M40 事实→快照→M23 裁剪→渲染→锚点回验，v0.7.13）；认知负荷分级（COGNITIVE_LOAD）。
-- **事件:M22 事件叙事**（事件/P30）：日常事件流与叙事窗口管理（含遗憾显形窗口判定）；订阅 `ghost_event`、`relationship_change`；发布 `narrative_event`。
-- **M06 任务剧情**（事件/P30）：任务生成/状态机/链式梯度；发布 `quest_state`（全文样例见 `04_模块库/事件类/M06_流程状态机.md`）。
-- **M13 NPC 交互**（事件/P30/P50）：NPC 行为执行与 `interaction_update` 结算；订阅 `quest_state`。
-- **M12 NPC 对话**（事件/P50）：对话执行（文本措辞，台词由 M80 质检门后输出）。
-- **M20 世界知识库**（事件/P70）：校园常识/设定素材库，经查询接口供给。
-- **M24 组合规则**（通用/P70）：装配组合校验规则面（结构门前置：编号/资产键/跨包混装拦截；M24 写前对账）。
-- **M80 输出生成器**（通用/P80）：唯一正文出口；现实/GAL 双模式；质检双门（结构门硬检 + 本档风格门 = 包内 WRITING_STYLE）；违例即回卷不输出。
-- **M50 主循环**（通用/全局）：调度器，读注册表推进回合；快照/回档统一处理。
+    def _tally(self, subs):
+        rows = [{"source": s, "decision": v["decision"], "score": v["score"],
+                 "weight": self._src[s]["weight"], "priority": self._src[s]["priority"],
+                 "weighted": round(v["score"] * self._src[s]["weight"], self.precision),
+                 "rationale": v["rationale"], "veto": self._src[s]["veto"]}
+                for s, v in subs.items()]
+        rows.sort(key=lambda r: (-r["weighted"], -r["priority"], r["source"]))
+        return rows
+```
 
-### 题材 9 件（3 件原文浓缩 · 6 件契约摘要）
+## 4. 不变量与反例
 
-#### 情感:M22 · 三冲动驱动（原文浓缩）
-- 契约：情感/P40（基线挂 P20）；输入 M00、M40；输出 `npc_action`；依赖 M40 深度（v0.7.12 起冲动与社会关系隔离：冲动只产「接近信号」——挪座位/递水/偷看/回避脚步，**永不直接写告白/交往/约会/relationship_change**）；主角豁免（不进冲动计算）；NPC 冲动行为先过 M23 认知边界再交 M40 结算。
-- 核心逻辑：大五→三冲动（escape 神经质>50 / sexual 外向>50 / mischief 宜人<50 且开放>50；尽责>50 整体下调）→ 6 步扳机检测（恐惧词命中 + 认知负荷修正 + 情绪轮同向放大）→ 4 条决策（强度>60 权重 0.7 主导；双冲动差<5 僵住 ×0.5；恐惧+escape→回避）。
-- 资产挂接：ATTR_TEMPLATES / FEAR_LIBRARY / EMOTION_WHEEL。
-- 违例：冲动永不输出为内心独白，只表现为行为信号。
+| 不变量 | 反例（会被判错） |
+| --- | --- |
+| 同输入同结论同 digest | 用字典遍历顺序或时间戳参与排序 → 两遍结果不同 |
+| 否决优先于分数 | 否决源分数很低就被忽略 → 该阻断的放行了 |
+| 无票不兜底 | 没提交时默认选第一个候选 → 凭空造结论 |
+| 并列可复现 | 并列时取「先到的」→ 结果依赖调用顺序 |
+| 少数派可追溯 | 只留赢家 → 事后无法解释「为什么不是另一个」 |
 
-#### M40 · 关系深度（原文浓缩）
-- 契约：情感/P40（兼 P60）；输入 M00、M13；输出 `relationship_change`；订阅 `tick_day`（微量衰减/回忆沉淀）、`npc_action`（冲动行为计入互动质量）、`interaction_update`。
-- 核心逻辑：INTERACTION_DEPTH 模型——深度轴 depth(0-100) + 认知轴 cognition(0-100)；频率效应提认知、质量效应抬深度下限线、破坏效应可击穿下限线触发负向 `relationship_change`；写回 NPCState.relation.depth/cognition/history（history 只增不改）；越档发布 `relationship_change` → M41/M43/M55/事件:M22。
-- 资产挂接：INTERACTION_DEPTH / PERSONALITY_LINK / BEHAVIOR_SIGNALS / BIG5_INFER。
-- 违例：关系数值唯一结算方；其他模块只读或请求变更。
+## 5. 与仓库现有件的关系
 
-#### M65 · 幽灵遗憾（原文浓缩，毕业线的核心）
-- 契约：情感/P60；输入 M41、M40；输出 `ghost_event`；订阅 `romance_state_change`（M41→R2/R3 错过类）、`narrative_event`（事件:M22 窗口开启）、`death_trigger`/`chaos_event`（经事件桥，跨包 R6）。
-- 核心逻辑：REGRET_LIBRARY 6 条基线（R1 未寄出的信←M55 情书中断 / R2 迟到的回应←毕业/离开 / R3 没说出口的话←M41 窗口前退缩 / R4 误会的代价 / R5 被抢走的人←M43 / R6 永别的省略号）；生命周期：种子（事件未闭环）→ 沉淀（随 tick 沉底）→ 显形窗口（事件:M22 指定：雨天/毕业/旧物/祭日）→ 玩家回应则闭环消散（转关系深度/记忆），窗口关闭未回应则 weight+ 加深等待下窗或封存。
-- 资产挂接：REGRET_LIBRARY。
-- 违例：窗口内不替玩家做选择；幽灵不驱动 NPC 行为（那是情感:M22 的职责）；经 M00 只读 episodic/semantic，不直写他模块字段。
+- `desktop/src/core/registry_cross.py` 查「事件有没有发布方」——那是**声明面**的唯一性；本口径补的是**表决面**的合成规则，两者不重叠。
+- `desktop/src/core/gate_router.py` 按影响闭包选专家——那是**选择**（选谁跑），本口径是**合成**（跑完怎么合）。
+- 事件面在册：`protocol/event_registry.json`（新增 `signal_resolved` 走 additive，append 一条即可）。
 
-#### M41 · 恋爱进阶（契约摘要）
-- 情感/P40；关系越档判定与阶段推进（依赖 M40 depth 档位阈值）；发布 `romance_state_change`。全文：`modules/M41_恋爱进阶.md`。
+## 6. 自检清单
 
-#### M43 · 情敌系统（契约摘要）
-- 情感/P40；情敌竞争与抢先告白分支（R5 遗憾触发源之一）；资产挂接 RIVAL_INFO / GIFT_PREFS / ATTR_TEMPLATES。全文：`modules/M43_情敌系统.md`。
-
-#### M55 · 匿名情书（契约摘要）
-- 情感/P40；情书传递/冒名/中断（R1/R4 遗憾触发源）；资产挂接 LOCATIONS。全文：`modules/M55_匿名情书.md`。
-
-#### M57 · 朋友圈动态（契约摘要）
-- 情感/P50；社交流之一：动态发布/点赞/评论结算；资产挂接 FORUM_POSTS / SOCIAL_FEED / GOSSIP_TOPICS。全文：`modules/M57_朋友圈动态.md`。
-
-#### M58 · 电话通讯（契约摘要）
-- 情感/P50；社交流之一：电话事件（夜窗口主要通道）；资产挂接 PHONE_CALL。全文：`modules/M58_电话通讯.md`。
-
-#### M59 · 群聊系统（契约摘要）
-- 情感/P50；社交流之一：群聊消息流结算；资产挂接 GROUP_CHAT / GOSSIP_TOPICS。全文：`modules/M59_群聊系统.md`。
-
-## 5. 资产（28 键 · 键表完整 · 正文以 assets/ 为准）
-
-**A 官方区 16 键**：ATTR_TEMPLATES(60 条人格) / FEAR_LIBRARY(9) / BIG5_INFER(18 行为+15 标签) / EMOTION_WHEEL(8 情绪) / BEHAVIOR_SIGNALS(4×3 档) / COGNITIVE_LOAD(4 级) / LOCATIONS(30 条) / WEATHER_SEASON(8 天气+4 季) / GOSSIP_TOPICS(100 条) / FORUM_POSTS(30 条) / WRITING_STYLE(风格档 8 条) / EVOLUTION_RULES(12 条) / REGRET_LIBRARY(6 条) / NAME_LIBRARY(20 条) / INTERACTION_DEPTH(8 类三效应) / PERSONALITY_LINK(3 组系数+3 组参数)。
-
-**B 扩展区 12 键**：FAMILY_BACKGROUND(12) / DAILY_HABITS(12)+SCHEDULE(10，同文件) / GIFT_PREFS(10) / HIDDEN_EVENTS(8) / SOCIAL_FEED(8) / PHONE_CALL(8) / GROUP_CHAT(8) / RIVAL_INFO(6) / PRESSURE_RULES(8) / PART_TIME_JOB(20) / WEATHER_MOOD(8)。
-
-**访问规则**：全部经五接口 asset_get / asset_match / asset_roll / asset_register（+query）访问，**禁止直读原始键表**；替换资产包不影响模块逻辑；用户自定义资产须经 asset_register 注册过 Schema。
-**调用示例**（包 README 实证）：`asset_get('ATTR_TEMPLATES','T001')` 取人格模板；`asset_roll('GOSSIP_TOPICS')` 抽课间话题；`asset_match('BIG5_INFER', profile)` 推 NPC 剖面。
-**内嵌正文缺口**：本文档未内嵌资产条目正文（离线运行前请粘贴目标资产文件原文，或改用桌面工具导出全量档）。
-
-## 6. 装载指引（给运行 Agent）
-
-1. **角色定位**（06 协议）：你是引擎操作员——选预设 P02 → 读本文档 ## 3 注册表投影 → 按 ## 2 管线九层推进 → 逐模块执行 → 素材经五接口取 → 正文由 M80 渲染。三个不做：不直写正文（只准备素材触发渲染）、不直读资产库原始键表、不硬编码执行顺序。
-2. **开局**（包 README §4 实证）：高二主角槽 + 空关系网 + 0 遗憾；人格模板先经 `asset_get('ATTR_TEMPLATES', …)` 装载；建立 NPC 池（NAME_LIBRARY + BIG5_INFER 剖面 + FEAR_LIBRARY 恐惧）。
-3. **回合节拍**：上课节（少互动可观察）→ 课间（闲聊/论坛/偶遇）→ 放学（深度互动窗口）→ 夜（电话/聊天/遗憾显形窗口）；每拍一回合，回合序见 ## 3 执行顺序；互动后必查 INTERACTION_DEPTH 三效应（M40）。
-4. **毕业线**：随 M10 时间推进进入毕业期后，事件:M22 开启毕业叙事窗口；M55 情书中断/未寄出 → M65 生成遗憾种子（R1/R2/R3）；雨天/旧物/毕业礼等显形窗口内，ghost_event 浮出 → 玩家回应则闭环（转 M40 关系深度），未回应则 weight+ 等待下窗——**窗口内禁止替玩家做选择**。
-5. **红线（运行约束）**：① v0.7.12 冲动-社会关系隔离——情感:M22 只产接近信号，告白/交往/关系推进权归 M40/M41；② v0.7.13 认知边界——叙事过四层管线（M00→事实→快照→M23 裁剪→渲染→锚点回验）；③ 存档三键（relationships/active_quests/ghost_data）仅本世界流程可读写，与西幻包存档不可互载，切换预设须开新档；④ 混装拦截——西幻资产键混入即拒绝开跑。
-6. **输出**：唯一出口 M80——质检双门（结构门硬检 + 本档风格门 = 包内 WRITING_STYLE：短段落/白描诗化交替/极简对话/物件承载情绪/情感永不直说）；违例回卷不输出。现实模式隐藏数值与任务，GAL 模式显示关系标签。
-
-## 7. 自检清单（交付前核对）
-
-- [x] 模块编号全部合法且全文一致（21 件 = 核心 12 + 题材 9；重号 情感:M22/事件:M22、通用:M10 前缀限定）
-- [x] 模块要素：契约摘要含编号/名称/类别/层/输入/输出/职责；题材 3 件（M22/M40/M65）核心逻辑完整保留
-- [x] 层号全部存在于 P02 layers（P00–P80 + 全局调度器）
-- [x] 引用的资产键（ATTR_TEMPLATES/FEAR_LIBRARY/EMOTION_WHEEL/INTERACTION_DEPTH/PERSONALITY_LINK/BEHAVIOR_SIGNALS/BIG5_INFER/REGRET_LIBRARY/RIVAL_INFO/GIFT_PREFS/LOCATIONS/FORUM_POSTS/SOCIAL_FEED/PHONE_CALL/GROUP_CHAT/GOSSIP_TOPICS/NAME_LIBRARY/COGNITIVE_LOAD/WEATHER_SEASON/WEATHER_MOOD）全部在 ## 5 键表内 ✅
-- [x] 订阅/发布：仅列实证项（读自 02 §3 与三模块原文），未核对细目已声明缺口
-- [x] ## 0 装配记录完整：来源可追溯、精度档与缺口如实声明
-- [x] 可运行性：本文档 + 06 协议可启动回合叙事；资产正文/六件题材模块细目为引用式缺口（离线全量档需补嵌）
-
-## 8. 取件与核验（本条机检面）
-
-- **取件**：INDEX 三步取件（喂 raw 链接 → 筛登记表 → 拼 `library/NF-1.md`）；编号大小写拿不准先查 `library/ALIAS.md`；本地 `nf library show NF-1` 看 frontmatter + 正文头。
-- **双源一致**：frontmatter 十字段（id/type/title/description/author/rating/license/generated/verified/status/stale_after/attestation…）是**唯一真源**；INDEX 登记表与 ALIAS 均为投影（`nf library reindex` 重建）。许可（MIT）与分级（teen）在 frontmatter 与登记表两处一致。
-- **回执与重签**：`attestation` 为正文+元数据的摘要锚点——**内容改动后必须重签**（`nf library attest NF-1`），否则 `nf library verify` / check34 报 WARN（“内容已改，需重签”）。重签后分发新回执。
-- **时效**：`generated 2026-09-06`（首次入库）/ `verified 2026-09-14`（最近核对）/ `stale_after 2027-03-14`（超期须重核，超期件不自动下架但应重验）。
-- **缺口补齐路径**（把引用式转成离线自包含档）：① 粘贴 `community/校园情感领域包/assets/` 28 键正文；② 逐字核对 6 件契约摘要模块的订阅/发布细目；③ 重算 P02 装配后 21 模块最终执行顺序（官方 10 步 + 题材追加）；完成后重签回执并在 ## 0 更新精度档声明。
-- **机检入口**：`nf library verify`（frontmatter/投影/回执/分级/许可）、`verify check34`（图书馆面门禁）、`nf library reindex`（投影重建，勿手改生成区）。
-
-**收尾提醒**：把本文档另存为 .md 即可直接发给任意 AI 前端开跑（或按 ## 6 步骤装载）；若需微调（换模块/加资产/改管线/改全量自包含档），把需求再说一遍即可重装。
+- [x] 五条规则逐条可执行，且每条都有对应反例；
+- [x] 三分支（resolved / blocked / undecided）都有明确返回，无隐式兜底；
+- [x] 最小实现可直接跑（无第三方依赖、无墙钟、无网络）；
+- [x] 事件名合词法，载荷字段与 tally 行同集；
+- [x] 少数派与否决源均可追溯到具体 source id。

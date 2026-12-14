@@ -51,8 +51,8 @@ class ProjectionAnchorTest(unittest.TestCase):
 
     def test_lightmix_references_projected(self):
         """轻混组合包 references 入产物（含 asset_readonly/source_schema_version）。"""
-        gen = self.entries["校园西幻轻混组合包"]
-        reg = self.prots["校园西幻轻混组合包"]
+        gen = self.entries["legacy-combo"]
+        reg = self.prots["legacy-combo"]
         # 条数从声明件推导（原硬编码 2：2026-09-23 补 references 后即误报；
         # 组合引擎要求「事件闭包可证」→ 引用条数会随真实依赖增长，判据只认双源一致）
         self.assertGreaterEqual(len(gen["references"]), 2)
@@ -75,9 +75,9 @@ class ProjectionLayerTest(unittest.TestCase):
 
     def test_generated_layer_shape_matches_registry(self):
         """层内含 name（protocol 无 name 时取长键第二段），default/available 透传。"""
-        pkg_dir = os.path.join(COMMUNITY, "校园情感领域包")
+        pkg_dir = os.path.join(COMMUNITY, "legacy-sample-a")
         entry = project_entry(pkg_dir)
-        reg = self.prots["校园情感领域包"]
+        reg = self.prots["legacy-sample-a"]
         for key in ("P20", "P40", "P50", "P60"):
             with self.subTest(layer=key):
                 self.assertIn(key, entry["mount_layers"])

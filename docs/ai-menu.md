@@ -74,9 +74,9 @@ NinFenz（作者 Monyeah777）——**让任意 AI 稳定产出长篇**的协议
 
 ### 1️⃣ 开跑装载（推荐从这里开始）
 流程：抓取任一「完整版样本」→ 通读 → 按样本内 `## 6. 装载指引（给运行 Agent）` 执行 → 至少推进 3 个回合并输出正文。
-- **西幻生存流完整样本**（自包含，推荐首选）：`docs/完整版样本_西幻生存流P03.md`（raw 链接见下表）
-- **校园情感流样本**（馆藏引用式，需能追链）：`library/NF-1.md`（raw 链接见下表）
-- 进阶：官方导航 `07_官方核心出厂与社区预设导航.md`（含 A·校园 / B·西幻 / C·轻混等预设索引与装配清单）
+- **技术文档完整样本**（自包含，推荐首选）：`library/NF-TECHDOC-Monyeah777-1.md`（raw 链接见下表）
+- **机制口径样本**（多源仲裁 / 关联度衰减）：`library/NF-1.md`、`library/NF-MECHREL-Monyeah777-1.md`（raw 链接见下表）
+- 进阶：官方导航 `07_官方核心出厂与社区预设导航.md`（含官方核心与社区预设索引）
 抓到样本后先复述「我读到的管线与模块清单」给用户确认，再开跑。
 
 ### 2️⃣ 查知识
@@ -132,8 +132,8 @@ Y5 出口：免费 AI 实测 NF 样本后，把「实测结果（装载是否顺
 | 联动注册表（02） | https://gitee.com/monyeah777/ninfenz/raw/main/02_联动注册表.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/02_联动注册表.md |
 | Agent 执行协议（06） | https://gitee.com/monyeah777/ninfenz/raw/main/06_Agent执行协议.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/06_Agent执行协议.md |
 | 官方导航 + 社区预设（07） | https://gitee.com/monyeah777/ninfenz/raw/main/07_官方核心出厂与社区预设导航.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/07_官方核心出厂与社区预设导航.md |
-| 西幻完整样本（开跑首选） | https://gitee.com/monyeah777/ninfenz/raw/main/docs/完整版样本_西幻生存流P03.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/docs/完整版样本_西幻生存流P03.md |
-| 校园样本（馆藏） | https://gitee.com/monyeah777/ninfenz/raw/main/library/NF-1.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-1.md |
+| 技术文档完整样本（开跑首选） | https://gitee.com/monyeah777/ninfenz/raw/main/library/NF-TECHDOC-Monyeah777-1.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-TECHDOC-Monyeah777-1.md |
+| 机制口径样本（馆藏） | https://gitee.com/monyeah777/ninfenz/raw/main/library/NF-1.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-1.md |
 | 图书馆索引 | https://gitee.com/monyeah777/ninfenz/raw/main/library/INDEX.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/INDEX.md |
 | 自助组装入口 | https://gitee.com/monyeah777/ninfenz/raw/main/docs/agent/AGENT_START.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/docs/agent/AGENT_START.md |
 | 扩展题材范式 | https://gitee.com/monyeah777/ninfenz/raw/main/community/模板制作指令包.md | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/community/模板制作指令包.md |

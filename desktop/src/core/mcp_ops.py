@@ -219,7 +219,7 @@ def _tool_assemble_plan(args: Dict[str, Any]) -> Dict[str, Any]:
     req = str(args.get("requirement") or "").strip()
     if not req:
         raise ValueError("requirement 不能为空（修复指引：写一句可编排的需求，如 "
-                         "\"帮我组装一个西幻生存世界的完整版\"）")
+                         "\"帮我组装一个旧样本生存世界的完整版\"）")
     return ap.plan(req)
 
 

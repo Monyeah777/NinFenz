@@ -120,7 +120,7 @@ class PunctMixPrecisionTest(unittest.TestCase):
 
     def test_id_syntax_is_exempt(self):
         self.assertNotIn("punct_mix",
-                         self._rules("重号模块以类别前缀限定（通用:M10 vs 生存:M10）"))
+                         self._rules("重号模块以类别前缀限定（通用:M10 vs 样本类（已退役））"))
 
     def test_inline_code_is_exempt(self):
         self.assertNotIn("punct_mix",

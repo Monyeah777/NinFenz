@@ -189,7 +189,7 @@ class TestDomainIntelligence(unittest.TestCase):
         self.uri = "file:///" + ROOT.replace(BS, "/").lstrip("/") + "/tmp_test.md"
 
     def _text(self):
-        return ("# 模块 演示\n\n挂载层 P40，模块 M00 与 情感:M22，事件 narrative_event，\n"
+        return ("# 模块 演示\n\n挂载层 P40，模块 M00 与 样本类（已退役），事件 narrative_event，\n"
                 "资产 ATTR_TEMPLATES，管线 P01，裸号 M10。\n")
 
     def _pos(self, needle, offset=1):

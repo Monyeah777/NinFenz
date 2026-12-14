@@ -76,7 +76,7 @@ assignees: ''
 > 需要自定义编号时，才填写下方字段。
 
 标题：（作品名，同时请补在 Issue 标题【NF投稿】后面）
-形态/领域自述：（如 校园情感世界 / CCV3 角色卡 / 技术文档，逗号分隔）
+形态/领域自述：（如 叙事样本世界 / CCV3 角色卡 / 技术文档，逗号分隔）
 一句话：（可选，一句话介绍）
 许可：（可选，建议填 SPDX 标识，如 MIT / CC-BY-4.0）
 分级：（必填：general / teen / mature / unrated——未定级也必须显式写 `unrated`；缺字段机器人只能按 `unrated` 兜底入库并提示补齐）
@@ -109,7 +109,7 @@ assignees: ''
 <details><summary>编号规则（不自定义编号可跳过）</summary>
 
 两者都填 = 完整形 `NF-档位词-自定义段-序号`；都不填 = 默认形 `NF-序号`。
-示例 —— `NF-WORLDCAMPUS-Monyeah777-1`
+示例 —— `NF-MECHREL-Monyeah777-1`
 
 </details>
 

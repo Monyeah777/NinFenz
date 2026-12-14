@@ -93,7 +93,7 @@ def find(root: str = ".", ref: str = "") -> List[Dict[str, Any]]:
         if head in SEARCH_CATEGORIES:
             rec = resolve(root, head, tail)
             return [rec] if rec else []
-        want = tail          # 全限定 id（如 情感类:M55）按末段编号检索
+        want = tail          # 全限定 id（如 关联类:M55）按末段编号检索
     hits: List[Dict[str, Any]] = []
     for cat in SEARCH_CATEGORIES:
         rec = resolve(root, cat, want)

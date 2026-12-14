@@ -19,8 +19,8 @@ COMMUNITY = ROOT / "community"
 DOC = ROOT / "02_联动注册表.md"
 REGISTRY = Path(__file__).resolve().parent.parent / "src" / "core" / "registry.json"
 
-CAMPUS = COMMUNITY / "校园情感领域包"
-LIGHTMIX = COMMUNITY / "校园西幻轻混组合包"
+CAMPUS = COMMUNITY / "legacy-sample-a"
+LIGHTMIX = COMMUNITY / "legacy-combo"
 
 
 def _doc_text() -> str:
@@ -81,7 +81,7 @@ class CheckRegisterableTest(unittest.TestCase):
 class MergeProtocolsTest(unittest.TestCase):
     """合并语义：id 命中更新 / 缺失追加 / 多余不删 / 幂等。"""
 
-    def _sample(self, pid="校园情感领域包", module_ids=None):
+    def _sample(self, pid="legacy-sample-a", module_ids=None):
         e = project_entry(str(CAMPUS))
         e["id"] = pid
         if module_ids is not None:
@@ -90,10 +90,10 @@ class MergeProtocolsTest(unittest.TestCase):
 
     def test_merge_updates_existing_id(self):
         reg = list(_reg_protocols())
-        entry = self._sample(module_ids=["情感:M22", "M40"])
+        entry = self._sample(module_ids=["样本类（已退役）", "M40"])
         out = registry_sync.merge_protocols(reg, [entry])
         got = next(p for p in out if p["id"] == entry["id"])
-        self.assertEqual(got["module_ids"], ["情感:M22", "M40"])
+        self.assertEqual(got["module_ids"], ["样本类（已退役）", "M40"])
 
     def test_merge_appends_new_id(self):
         reg = list(_reg_protocols())
@@ -109,13 +109,13 @@ class MergeProtocolsTest(unittest.TestCase):
     def test_merge_never_removes(self):
         reg = list(_reg_protocols())
         # 传入的 entries 只含 1 个 → 其余条必须保留（只增不删）
-        entry = self._sample(pid="校园情感领域包")
+        entry = self._sample(pid="legacy-sample-a")
         out = registry_sync.merge_protocols(reg, [entry])
         self.assertEqual(len(out), len(reg))
 
     def test_merge_idempotent(self):
         reg = list(_reg_protocols())
-        entry = self._sample(module_ids=["情感:M22", "M40"])
+        entry = self._sample(module_ids=["样本类（已退役）", "M40"])
         once = registry_sync.merge_protocols(reg, [entry])
         twice = registry_sync.merge_protocols(once, [entry])
         self.assertEqual(once, twice)

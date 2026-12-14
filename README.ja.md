@@ -93,7 +93,7 @@ AI による組立：
 
 <!-- nf:stats:begin -->
 **公式コア**：13 モジュール · 3 パイプライン（P00 / P01 / P90） · コアプロトコル 01–07
-**コミュニティ規模**：111 登録パッケージ · 363 資産ファイル · 101 概念グラフ · 100 ドメインパック／1200 細分類 · 標準カタログ 370 件（到達可能 332 ／ 不可達 38 · 機関 194 · 206 依存辺） · 標準バインディング 1200 件
+**コミュニティ規模**：108 登録パッケージ · 309 資産ファイル · 101 概念グラフ · 100 ドメインパック／1200 細分類 · 標準カタログ 370 件（到達可能 332 ／ 不可達 38 · 機関 194 · 206 依存辺） · 標準バインディング 1200 件
 **品質証憑**：verify v2.35 · check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107（bash verify.sh の単一入口。期待基準は quality_baseline.EXPECTED_*） · 所蔵 3 件
 
 分层：data 148 · eng 38 · form 29 · gov 71 · iface 84 （標準カタログ layer 別）
@@ -110,7 +110,7 @@ AI による組立：
 | ライブラリ | `03_管线库/` · `04_模块库/` · `05_资产库/` |
 | コミュニティ | `community/README.md` · `community/模板制作指令包.md` |
 | AI | `docs/agent/AGENT_START.md` · `docs/agent/AI_ROUTING.md` · `docs/meta/DEEP_DIVE.md` |
-| ツール | `docs/mcp.md` · `docs/terminal.md` · `docs/layers.md` · `docs/release.md` · `scripts/nf.py` · `tui/nf.py` · `verify.sh` |
+| ツール | `docs/mcp.md` · `docs/terminal.md` · `docs/layers.md` · `docs/release.md` · `docs/context-packer.md` · `docs/wiki.md` · `scripts/nf.py` · `tui/nf.py` · `verify.sh` |
 | 接続面 | `integrations/README.md`（MCP / LSP / CLI / TUI / 図書館 / Skill / npm / Rust / .NET / A2A） |
 | 書庫 | `library/INDEX.md` · `docs/agent/ROUTES.md` |
 

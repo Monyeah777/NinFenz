@@ -30,23 +30,23 @@ class PresetCliTest(unittest.TestCase):
         return p.stdout + p.stderr
 
     def test_full_roundtrip(self):
-        self._run("preset", "save", "西幻演示", "--pipeline", "P04",
-                  "--modules", "通用类:M00,轻混类:M91", "--assets", "校园情感领域包")
+        self._run("preset", "save", "旧样本演示", "--pipeline", "P04",
+                  "--modules", "通用类:M00,轻混类:M91", "--assets", "legacy-sample-a")
         # 同名再存须被拒（防误覆盖），加 --force 才放过
-        out = self._run("preset", "save", "西幻演示", want_rc=1)
+        out = self._run("preset", "save", "旧样本演示", want_rc=1)
         self.assertIn("同名预设已存在", out)
-        self._run("preset", "save", "西幻演示", "--pipeline", "P04",
-                  "--modules", "通用类:M00,轻混类:M91", "--assets", "校园情感领域包",
+        self._run("preset", "save", "旧样本演示", "--pipeline", "P04",
+                  "--modules", "通用类:M00,轻混类:M91", "--assets", "legacy-sample-a",
                   "--force")
         doc = json.loads(self._run("preset", "ls", "--json"))
         self.assertEqual("preset-ls", doc["kind"])
-        self.assertEqual(["西幻演示"], [r["name"] for r in doc["rows"]])
-        one = json.loads(self._run("preset", "show", "西幻演示", "--json"))
+        self.assertEqual(["旧样本演示"], [r["name"] for r in doc["rows"]])
+        one = json.loads(self._run("preset", "show", "旧样本演示", "--json"))
         self.assertEqual("preset-show", one["kind"])
         self.assertEqual("P04", one["preset"]["pipeline"])
-        app = json.loads(self._run("preset", "apply", "西幻演示", "--json"))
+        app = json.loads(self._run("preset", "apply", "旧样本演示", "--json"))
         self.assertEqual("preset-apply", app["kind"])
-        self.assertEqual("校园情感领域包", app["asset_pack"])
+        self.assertEqual("legacy-sample-a", app["asset_pack"])
         # 空 store（本机未装模块）⇒ 如实进 warnings，不假装装配成功
         self.assertEqual(2, len(app["warnings"]))
 

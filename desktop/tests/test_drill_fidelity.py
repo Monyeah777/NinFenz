@@ -45,7 +45,7 @@ def _pending_round(tmp: str, name: str, transcript: str, allowed=("M00",)) -> No
 
 def _corpus(tmp: str, doc_lines, adjudications, real_ids=("M00", "M01")) -> None:
     """造一份「真实语料 + 裁定表」最小场景（真实语料路径 / 裁定表挂在待裁定样本里）。"""
-    doc = Path(tmp) / "docs" / "完整版样本_西幻生存流P03.md"
+    doc = Path(tmp) / "docs" / "完整版样本_叙事样本流P03.md"
     doc.parent.mkdir(parents=True, exist_ok=True)
     doc.write_text("\n".join(doc_lines) + "\n", encoding="utf-8")
     import hashlib
@@ -55,7 +55,7 @@ def _corpus(tmp: str, doc_lines, adjudications, real_ids=("M00", "M01")) -> None
     p.write_text(json.dumps({
         "schema": "nf-round-transcript/1", "verdict": "pending", "label_status": "pending",
         "transcript": "回合 1：依 06 §3 推进，M00 写回状态。\n", "allowed": list(real_ids),
-        "real_corpus": {"source": "docs/完整版样本_西幻生存流P03.md", "sha256": sha,
+        "real_corpus": {"source": "docs/完整版样本_叙事样本流P03.md", "sha256": sha,
                         "nonblank_lines": len([x for x in doc_lines if x.strip()]),
                         "real_ids": list(real_ids),
                         "adjudications": adjudications},

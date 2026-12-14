@@ -12,7 +12,7 @@ ROOT = str(Path(__file__).resolve().parents[2])
 
 class TestPipelineDryRun(unittest.TestCase):
     def test_graph_shape(self):
-        g = pr.graph("community/校园西幻轻混组合包/pipelines/P04_轻混装配流管线.md", ROOT)
+        g = pr.graph("community/legacy-combo/pipelines/P04_轻混装配流管线.md", ROOT)
         self.assertEqual(g["schema"], "nf-graphspec/1")
         self.assertEqual(g["pipeline"]["id"], "P04")
         self.assertGreaterEqual(len(g["steps"]), 9)
@@ -30,7 +30,7 @@ class TestPipelineDryRun(unittest.TestCase):
             pr.graph("no/such/pipeline.md", ROOT)
 
     def test_layer_override(self):
-        p = "community/校园西幻轻混组合包/pipelines/P04_轻混装配流管线.md"
+        p = "community/legacy-combo/pipelines/P04_轻混装配流管线.md"
         g = pr.graph(p, ROOT, overrides={"P40": ["M91"]})
         ids = [m["id"] for s in g["steps"] for m in s["modules"]]
         self.assertIn("M91", ids)

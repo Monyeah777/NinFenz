@@ -11,7 +11,7 @@
 
 ```bash
 python scripts/nf.py run \
-  --pipeline community/校园西幻轻混组合包/pipelines/P04_轻混装配流管线.md \
+  --pipeline community/legacy-combo/pipelines/P04_轻混装配流管线.md \
   --modules 通用类:M00,通用类:M10,M91,M92,通用类:M80 \
   --fmt ccv3 --dest <tmp>
 ```

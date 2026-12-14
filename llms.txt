@@ -9,7 +9,7 @@
 - 本仓库全部内容本身就是 markdown 源文件——不存在 HTML 版，因此 llms.txt v2 的 `page.md` 孪生约定天然满足；本文件即仓库描述文件（等价 `rel="describedby"` 指向物）。
 <!-- nf:stats:begin -->
 - 质量凭证（可静态实算）：verify v2.35 · check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107（`bash verify.sh` 单入口；期望基线取自 `quality_baseline.EXPECTED_*`，本行由生成器写入）。
-- 规模（实算真源 `protocol/repo_stats.json`）：111 登记包 · 363 资产档 · 101 概念图 · 标准目录 370 条（可达 332） · 标准绑定 1200 条 · 馆藏 3 件。
+- 规模（实算真源 `protocol/repo_stats.json`）：108 登记包 · 309 资产档 · 101 概念图 · 标准目录 370 条（可达 332） · 标准绑定 1200 条 · 馆藏 3 件。
 - 标准目录 GEO 出口（可引用）：`docs/standards/index.md` · 机读 `protocol/geo_export.json`。
 <!-- nf:stats:end -->
 - 语言面与本地化：[docs/locales.md](https://raw.githubusercontent.com/Monyeah777/NinFenz/main/docs/locales.md)（规则与覆盖面；译件 `docs/en/locales.md` · `docs/ja/locales.md`；`nf locales [--write]`）
@@ -59,7 +59,7 @@
 
 - [library/INDEX.md](https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/INDEX.md)：馆藏目录（登记表由条目 frontmatter 自动生成，含许可与生命周期状态）
 - [library/ALIAS.md](https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/ALIAS.md)：编号大小写转译表（**报编号拿不准大小写时先读这里**，内含 GitHub/Gitee 双直链）
-- 直接取件：`{raw 基底}library/{编号}.md`，例：`library/NF-1.md`、`library/NF-WORLDCAMPUS-Monyeah777-1.md`
+- 直接取件：`{raw 基底}library/{编号}.md`，例：`library/NF-1.md`、`library/NF-MECHREL-Monyeah777-1.md`
 - 条目自带 YAML frontmatter（`id/type/title/description/license/sources/generated/verified/status/stale_after/attestation`；可另带**签名锚** `anchor_*`），可直接解析元数据，无需额外请求。
 - **三级签名锚**：`hmac-sha256`（持钥可验）· `ssh-sig`（OpenSSH 非对称签名，读者只需 `ssh-keygen` + allowed_signers）· `sigstore-keyless`（需 cosign）。缺验证器一律 **fail-closed**（如实报"无法校验"，绝不放行）；落锚后内容再被改动即判失败。
 - **读者侧独立验证器**（纯标准库，不依赖 NF 代码、不取全馆、不联网）：`python scripts/nf_verify.py --entry <编号> [--entry-file library/<编号>.md] [--key-file <hmac密钥>] [--ssh-allowed-signers <文件>]`——它自行重算规范摘要、重建叶、折叠 inclusion proof 到根，并按需验锚。算法与实现逐字一致（RFC 6962 域分隔）。

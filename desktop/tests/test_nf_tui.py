@@ -321,10 +321,10 @@ class InteractionTest(unittest.TestCase):
         TUI.handle_key(ui, "ENTER", self.lay)
         self.assertIsNotNone(ui.prompt)
         self.assertEqual("param", ui.prompt.kind)
-        ui.prompt.buf = "西幻生存"
+        ui.prompt.buf = "旧样本生存"
         op, payload = TUI.handle_key(ui, "ENTER", self.lay)
         self.assertEqual("run", op)
-        self.assertEqual(["assemble", "西幻生存"], payload["argv"])
+        self.assertEqual(["assemble", "旧样本生存"], payload["argv"])
 
     def test_esc_cancels_a_prompt(self):
         TUI.handle_key(self.ui, "/", self.lay)

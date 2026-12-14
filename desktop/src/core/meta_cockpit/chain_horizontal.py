@@ -19,8 +19,8 @@ SCHEMA = json_asset.load(BASE / "cognition_method.schema.json")
 FRAME = {
     "schema": "nf/comparison-frame/1",
     "objects": [
-        {"id": "O1", "name": "西幻生存流"},
-        {"id": "O2", "name": "校园情感流"},
+        {"id": "O1", "name": "叙事样本流"},
+        {"id": "O2", "name": "叙事样本流"},
         {"id": "O3", "name": "技术文档流"},
     ],
     "dimensions": [
@@ -111,7 +111,7 @@ GOOD_CLAIMS = {
     "claims": [
         {
             "id": "C1",
-            "text": "西幻生存流的生存压力最高（每10分钟消耗）",
+            "text": "叙事样本流的生存压力最高（每10分钟消耗）",
             "source": "O1:D1",
             "source_kind": "cell",
             "tradeoff": "tradeoff",

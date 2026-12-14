@@ -195,10 +195,40 @@ def verify_shelf_shape(root: str = ".") -> tuple:
     return issues, {"shelves": shelves}
 
 
+def _shelf_ledger_gaps(root: str) -> list:
+    """资产货架里**没有 provenance.json** 的目录 → [(rel_dir, 未入账 .md 数)]。
+
+    历史缺口（2026-12-13 实证）：legacy 两包 52 个资产没有台账，而 verify_root 只遍历
+    含台账的目录，于是它们既不算托管也不算未托管——check23 报「未托管 0」但分母里没有
+    它们。这里只**如实报告**（不进 issues），不改变门禁结论。
+    """
+    gaps = []
+    for pattern in SHELF_GLOBS:
+        for shelf in sorted(glob.glob(os.path.join(root, pattern))):
+            if not os.path.isdir(shelf):
+                continue
+            if os.path.isfile(os.path.join(shelf, LEDGER_FILE)):
+                continue
+            n = 0
+            for name in os.listdir(shelf):
+                p = os.path.join(shelf, name)
+                if (os.path.isfile(p) and name.endswith(".md")
+                        and name != "README.md"):
+                    n += 1
+            if n:
+                gaps.append((os.path.relpath(shelf, root).replace("\\", "/"), n))
+    return gaps
+
+
 def verify_root(root: str) -> tuple:
     """仓库级扫描：找出全部 provenance.json 台账目录并逐册校验；聚合统计。"""
     issues = []
-    stats = {"ledgers": 0, "assets": 0, "untracked": 0, "orphans": 0, "shelves": 0}
+    stats = {"ledgers": 0, "assets": 0, "untracked": 0, "orphans": 0, "shelves": 0,
+             "no_ledger": 0, "no_ledger_assets": 0, "no_ledger_dirs": []}
+    gaps = _shelf_ledger_gaps(root)
+    stats["no_ledger"] = len(gaps)
+    stats["no_ledger_assets"] = sum(n for _, n in gaps)
+    stats["no_ledger_dirs"] = [d for d, _ in gaps]
     shape_issues, shape_stats = verify_shelf_shape(root)
     issues.extend(shape_issues)
     stats["shelves"] = shape_stats["shelves"]

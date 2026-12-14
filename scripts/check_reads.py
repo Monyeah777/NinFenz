@@ -45,7 +45,7 @@ TOPS = (
     "decisions", "handovers", "patterns", "postmortems", "integrations", "examples",
     "03_管线库", "04_模块库", "05_资产库",
 )
-#: 路径 token 要允许 CJK 文件名（仓库里大量 `03_管线库/P00_xxx.md` 这种）；尾部标点交给 _clean
+#: 路径 token 要允许 CJK 文件名（仓库里大量 `03_管线库/P00_通用文档生成管线.md` 这种）；尾部标点交给 _clean
 PATH_RE = re.compile(
     r"(?<![A-Za-z0-9_./-])(" + "|".join(re.escape(t) for t in TOPS) + r")/[^\s'\"`,;:()<>]+"
 )

@@ -58,18 +58,18 @@ python scripts/nf.py demo
 <!-- nf-step: 4 assemble -->
 
 ```bash
-python scripts/nf.py assemble "写一份关于雨天的校园短篇" --build --dest .nf-quickstart/out1
+python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --dest .nf-quickstart/out1
 ```
 
-退出码 0；产出 `.nf-quickstart/out1/完整版_校园情感领域包.md`。
+退出码 0；产出 `.nf-quickstart/out1/完整版_legacy-sample-a.md`。
 
 ### 步骤 5 · 同一需求再产一份并逐字节比对
 
 <!-- nf-step: 5 reproducible -->
 
 ```bash
-python scripts/nf.py assemble "写一份关于雨天的校园短篇" --build --dest .nf-quickstart/out2
-cmp .nf-quickstart/out1/完整版_校园情感领域包.md .nf-quickstart/out2/完整版_校园情感领域包.md
+python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --build --dest .nf-quickstart/out2
+cmp .nf-quickstart/out1/完整版_legacy-sample-a.md .nf-quickstart/out2/完整版_legacy-sample-a.md
 ```
 
 第一条命令退出码 0；第二条 `cmp` 也退出码 0（两份产物逐字节相同）——同一需求可复现。
@@ -79,7 +79,7 @@ cmp .nf-quickstart/out1/完整版_校园情感领域包.md .nf-quickstart/out2/�
 <!-- nf-step: 6 check -->
 
 ```bash
-python scripts/nf.py assemble "写一份关于雨天的校园短篇" --check .nf-quickstart/out1/完整版_校园情感领域包.md
+python scripts/nf.py assemble "写一份关于雨天的叙事短篇" --check .nf-quickstart/out1/完整版_legacy-sample-a.md
 ```
 
 打印 `✓ 成品通过自组装机器验收`，退出码 0。

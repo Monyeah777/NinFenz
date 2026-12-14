@@ -12,10 +12,10 @@ from core import telemetry_semconv as ts  # noqa: E402
 RECORD = {
     "tool": "nf assemble",
     "phase": "plan",
-    "requirement": "校园情感，毕业遗憾线",
+    "requirement": "叙事样本，毕业遗憾线",
     "status": "preset",
     "matched": True,
-    "package": "西幻生存领域包",
+    "package": "legacy-sample-a",
     "pipeline": "P03",
     "allowed_modules": 44,
     "ok": True,

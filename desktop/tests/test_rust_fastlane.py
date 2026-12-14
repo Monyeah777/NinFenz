@@ -725,6 +725,9 @@ class RustAllowlistParityTest(unittest.TestCase):
     def test_purity_allowlists_are_not_drifted(self):
         from core import purity_scan as ps
         src = (ROOT / "engine" / "rust" / "src" / "purity.rs").read_text(encoding="utf-8")
+        # purity.rs 已拆成私有子包（purity/part*.rs）；allowlist 常量可能落在任一实现片。
+        for part in sorted((ROOT / "engine" / "rust" / "src" / "purity").glob("part*.rs")):
+            src += "\n" + part.read_text(encoding="utf-8")
         for const, ref in (("HARD_ALLOW", ps.HARD_ALLOW),
                            ("SOFT_IMPORTS", ps.SOFT_IMPORTS),
                            ("IMPORT_RESIDUE", ps.IMPORT_RESIDUE)):

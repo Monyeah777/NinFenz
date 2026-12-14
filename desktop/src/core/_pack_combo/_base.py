@@ -126,7 +126,7 @@ def _parse_protocol(path: Path) -> Dict[str, Any]:
     out["id"] = m.group(1) if m else path.parent.name
     m = re.search(r"(?m)^\s*pipeline:\s*(P\d{2,3})\s*$", text)
     out["pipeline"] = m.group(1) if m else ""
-    # 行式清单：`    - "情感:M22"   # 注释` / `    - "M40"    # 注释`（注释须容忍）
+    # 行式清单：`    - "样本类（已退役）"   # 注释` / `    - "M40"    # 注释`（注释须容忍）
     out["module_ids"] = _protocol_ids(text)
     out["mount_layers"] = _protocol_layers(text)
     out["references"] = _protocol_refs(text)

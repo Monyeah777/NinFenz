@@ -1,5 +1,5 @@
 {
-  "count": 248,
+  "count": 223,
   "modules": {
     "AI人力资源与招聘:M01": {
       "digest": "a51ac986389d43af2d63339c7b0af974d7f02e8afec78fcadc7998cf2458b931",
@@ -109,45 +109,13 @@
       "digest": "360e62c6db27a4c7114a33093c5dd7d7acf944da4db3ced8016d612b8542aac7",
       "path": "04_模块库/通用类/M00_数据槽总线.md"
     },
-    "M01": {
-      "digest": "3143d50f908afdbb93c02334739858193ae9fb046af6040ae8422cfd58f21ab3",
-      "path": "community/西幻生存领域包/modules/M01_职业成长.md"
-    },
-    "M02": {
-      "digest": "92658cfedc60a22b2723d2f86be6b42c6a3dfa6029741ec9ffb716bd393e478e",
-      "path": "community/西幻生存领域包/modules/M02_种族天赋.md"
-    },
-    "M03": {
-      "digest": "fd1de32db55973e689ce217bbcfad33e871c335840708f4fbc1762429291ed74",
-      "path": "community/西幻生存领域包/modules/M03_技能融合.md"
-    },
-    "M04": {
-      "digest": "3a1b5d9edead4015e94eb5cb7a19c17c5f0b838a6fae56126c60b63486e3ac10",
-      "path": "community/西幻生存领域包/modules/M04_战斗系统.md"
-    },
     "M06": {
       "digest": "75c5d431f81b6f966bf1a2fe8b2ea5e8820fe18d46f487edd2eb2682cc29df08",
       "path": "04_模块库/事件类/M06_流程状态机.md"
     },
-    "M07": {
-      "digest": "693c04a904173cd96db6ce026e5b56c0560a89af7583d486116147263a87718a",
-      "path": "community/西幻生存领域包/modules/M07_地图区域.md"
-    },
     "M08": {
       "digest": "fb7935e007674962b5d1b9a651d62056ab538d10846961805a2992d8c97c13c3",
       "path": "04_模块库/世界类/M08_环境状态.md"
-    },
-    "M09": {
-      "digest": "ff49bd27aa9810f4840e992201e356c4a18453c0a152b4ff76e1ef133ad5ee0d",
-      "path": "community/西幻生存领域包/modules/M09_经济贸易.md"
-    },
-    "M10": {
-      "digest": "06e680c6b8e4bb3f0ee7fd90c0f150ac33478013449aa167f7d1f3707e2e9ab5",
-      "path": "community/西幻生存领域包/modules/M10_死亡重生.md"
-    },
-    "M11": {
-      "digest": "5e6e1f4c4c83396ca02353b16fa1b5489ad9dc87e5d06997d61115e9313bfd93",
-      "path": "community/西幻生存领域包/modules/M11_文字魔法.md"
     },
     "M12": {
       "digest": "bad92aaf87816a0bfc91227a69bf52b5ce677fe841ff0e88f16a77cc4e75d8ca",
@@ -157,37 +125,9 @@
       "digest": "645d60f7daded414b3053df2860007f42bd329c2012cefe03fbff02d761b7e03",
       "path": "04_模块库/事件类/M13_实体交互.md"
     },
-    "M14": {
-      "digest": "3873ed1ebf39bbabb4cdd13c872ce516ea2770d4390a7121bb43b47adb76dd7c",
-      "path": "community/西幻生存领域包/modules/M14_阵营声望.md"
-    },
-    "M15": {
-      "digest": "f6e010fe0913a7378dd0a893b7d03deb3a7bf1695248398f6552ef8ff3d7b9e1",
-      "path": "community/西幻生存领域包/modules/M15_帮派势力.md"
-    },
-    "M16": {
-      "digest": "25224d37601c8f30b8af148e87c7e2d4b86306224da3c63aa97de0dfbd647aa7",
-      "path": "community/西幻生存领域包/modules/M16_建筑据点.md"
-    },
-    "M17": {
-      "digest": "12d0aea8c20b1313dc9852b6e1928d7cb210ee7cea8f58c116019dabfa84d733",
-      "path": "community/西幻生存领域包/modules/M17_生产制造.md"
-    },
-    "M18": {
-      "digest": "c1f1ef58e1a0cec05788308c6d3667442cea61b2bad622d0379c7d3e04c297bc",
-      "path": "community/西幻生存领域包/modules/M18_混沌事件.md"
-    },
-    "M19": {
-      "digest": "f17425d9c5cb6177285e04a929109da8592ed1795c328afa13430a1d11c4496b",
-      "path": "community/西幻生存领域包/modules/M19_遗传后代.md"
-    },
     "M20": {
       "digest": "0c5f843108ef29ba4819f822e1e0dd47434475db4c2ef280c7af2260c3048ec0",
       "path": "04_模块库/事件类/M20_知识条目库.md"
-    },
-    "M22": {
-      "digest": "8ad8ea1b7cd59b43184d691d929b2fe03d4a68499025512e6acbcc5c4dd4a3fb",
-      "path": "community/校园情感领域包/modules/M22_三冲动驱动.md"
     },
     "M23": {
       "digest": "911c6066de3b6acf2f382e73c3cd6adb55bf9dfcb34726eac62c310c48bf556f",
@@ -197,41 +137,9 @@
       "digest": "c305140f8221acdcd4d924e4d9f993968fd2495a8c5a189e48c5bbf8082c870c",
       "path": "04_模块库/通用类/M24_规则组合.md"
     },
-    "M40": {
-      "digest": "4e52256391fab4053f4977e81e044afe5320288c7be124e9bcbd83e19b181e6f",
-      "path": "community/校园情感领域包/modules/M40_关系深度.md"
-    },
-    "M41": {
-      "digest": "7c249b5343c63d3330b60d3e68978faaf957fef76c55c711944e62e1629ed511",
-      "path": "community/校园情感领域包/modules/M41_恋爱进阶.md"
-    },
-    "M43": {
-      "digest": "062baba3ca436c1bb0c7b027b71d498354e0f2f2968634c3a7ee7f4c3560b0ec",
-      "path": "community/校园情感领域包/modules/M43_情敌系统.md"
-    },
     "M50": {
       "digest": "6e099679cf57cd4bcd38c2632a6ad07138ba09d5b382381997c20ed61e2ad0dd",
       "path": "04_模块库/通用类/M50_调度器.md"
-    },
-    "M55": {
-      "digest": "49b611b63775e1af3620a980c7accc3f58489852f7ff91e700e769d16b542591",
-      "path": "community/校园情感领域包/modules/M55_匿名情书.md"
-    },
-    "M57": {
-      "digest": "36e0f48e8b8bf68e91b7e950c5fd7ea2e6edc98acecc6fbd1ebe251231c124f5",
-      "path": "community/校园情感领域包/modules/M57_朋友圈动态.md"
-    },
-    "M58": {
-      "digest": "d2514e568c7432b61ae5d9f0ef4717c4b3e6edf5e17acf9d6431d2b8d5969567",
-      "path": "community/校园情感领域包/modules/M58_电话通讯.md"
-    },
-    "M59": {
-      "digest": "29a50c68d94017722c250db3ea52855031cb34f5fe9435605fbcbadfebe4cd25",
-      "path": "community/校园情感领域包/modules/M59_群聊系统.md"
-    },
-    "M65": {
-      "digest": "d76c47611effb61d565e0962e8658faba00849595e6ed6089f0d8feb8febd870",
-      "path": "community/校园情感领域包/modules/M65_幽灵遗憾.md"
     },
     "M80": {
       "digest": "79edbedc79866fcf61976a1f906902c6bfd6a084c2c78c38f8f155998eb1184b",
@@ -240,14 +148,6 @@
     "M90": {
       "digest": "9fb71576deb57802ec6fc7512868f98acba7e936c4ab285450fe5b52158f222b",
       "path": "04_模块库/技术文档类/M90_结构装配.md"
-    },
-    "M91": {
-      "digest": "2f8d6fb90226fc64446be74955338ec0db5dc560a3a11b37c716c36dd6a68bc8",
-      "path": "community/校园西幻轻混组合包/modules/M91_异界身份桥.md"
-    },
-    "M92": {
-      "digest": "c87d847b4a5a87155b1ac11365921ea40646d0342e8a647c08741eb3c4993fba",
-      "path": "community/校园西幻轻混组合包/modules/M92_轻混装配执行.md"
     },
     "M93": {
       "digest": "0e80a095f06336c850c4318e16157e41f2bc0f04d8b769a7f6196570de50e35f",

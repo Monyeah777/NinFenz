@@ -58,7 +58,7 @@ def _allowed_errors(parsed: Module, pipeline: Optional[Pipeline]) -> List[str]:
     pl = pipeline.layer(parsed.layer)
     if pl is None:
         return []
-    # 允许集元素与模块标识均做类别去『类』归一（情感类:M22 ↔ 情感:M22）
+    # 允许集元素与模块标识均做类别去『类』归一（关联类:M22 ↔ 样本类（已退役））
     allowed = {fid_key(a) for a in (pl.allowed_modules or [])}
     if not allowed:
         return []

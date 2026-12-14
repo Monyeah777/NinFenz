@@ -150,7 +150,7 @@ def run_inproc(src: str, root: Path, name: str) -> tuple[int, str]:
     return code, buf.getvalue()
 
 
-def run_script(path: Any, root: Path, name: str) -> tuple[int, str]:
+def run_script(path: Any, root: Path, name: str, argv: Any = None) -> tuple[int, str]:
     """在进程内跑一个**独立脚本**（本仓只有 check37 用这条），→ (退出码, 输出)。
 
     与 `run_check_inproc` 同一纪律：不重写脚本判据，只省掉一层 bash 与一次解释器启动。
@@ -164,6 +164,9 @@ def run_script(path: Any, root: Path, name: str) -> tuple[int, str]:
     buf = io.StringIO()
     code = 0
     old_cwd = os.getcwd()
+    old_argv = sys.argv[:]
+    if argv is not None:
+        sys.argv = [str(path)] + [str(a) for a in argv]
     try:
         os.chdir(str(root))
     except OSError as exc:       # 尽力而为：切不进去就按当前 cwd 跑，理由落诊断面
@@ -178,6 +181,7 @@ def run_script(path: Any, root: Path, name: str) -> tuple[int, str]:
         buf.write(traceback.format_exc())
         code = 1
     finally:
+        sys.argv = old_argv
         try:
             os.chdir(old_cwd)
         except OSError as exc:   # 还原失败只记诊断，不覆盖已得出的判定

@@ -6,6 +6,6 @@
 
 | 小写键 | 真实编号 | 状态 | GitHub raw 链接 | Gitee raw 链接 | 标题 |
 |---|---|---|---|---|---|
-| nf-1 | NF-1 | active | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-1.md | https://gitee.com/monyeah777/ninfenz/raw/main/library/NF-1.md | 校园情感流（高二 · 毕业遗憾线） |
+| nf-1 | NF-1 | active | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-1.md | https://gitee.com/monyeah777/ninfenz/raw/main/library/NF-1.md | 多源加权仲裁与单次广播口径 |
+| nf-mechrel-monyeah777-1 | NF-MECHREL-Monyeah777-1 | active | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-MECHREL-Monyeah777-1.md | https://gitee.com/monyeah777/ninfenz/raw/main/library/NF-MECHREL-Monyeah777-1.md | 关联度与半衰期衰减口径 |
 | nf-techdoc-monyeah777-1 | NF-TECHDOC-Monyeah777-1 | active | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-TECHDOC-Monyeah777-1.md | https://gitee.com/monyeah777/ninfenz/raw/main/library/NF-TECHDOC-Monyeah777-1.md | 技术文档装配流 P06 · 内容自包含完整版 |
-| nf-worldcampus-monyeah777-1 | NF-WORLDCAMPUS-Monyeah777-1 | active | https://raw.githubusercontent.com/Monyeah777/NinFenz/main/library/NF-WORLDCAMPUS-Monyeah777-1.md | https://gitee.com/monyeah777/ninfenz/raw/main/library/NF-WORLDCAMPUS-Monyeah777-1.md | 雨天走廊·氛围包 |

@@ -333,7 +333,7 @@ class ShapeMismatchTest(unittest.TestCase):
                      ["render", "community/技术文档域包", "--dest", f]),
                     ("demo --dest <文件>", ["demo", "--dest", f]),
                     ("assemble --build --dest <文件>",
-                     ["assemble", "西幻生存+生存+单世界", "--build", "--dest", f])):
+                     ["assemble", "旧样本生存+生存+单世界", "--build", "--dest", f])):
                 self._check(label, argv)
 
     def test_other_file_flags_have_shape_gates(self):

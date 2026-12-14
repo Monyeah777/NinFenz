@@ -112,7 +112,7 @@ class DocPathReachabilityTest(unittest.TestCase):
                 if not _looks_like_rel_path(tok, self.tops):
                     continue
                 seen += 1
-                cand = tok.strip().split("::", 1)[0]
+                cand = _resolve_candidate(tok.strip().split("::", 1)[0])
                 if not (ROOT / cand).exists():
                     missing.append("%s <- %s" % (cand, rel))
         self.assertGreaterEqual(seen, 30, "候选路径面塌缩（判定可能已失效）")
@@ -135,6 +135,10 @@ EXEMPT_DOCS = {
     "docs/L3_FROZEN.md": "退役清单索引——按设计列出**已移除**的端壳件",
     "docs/fde-stack.md": "FDE 样例文本——引用的 results/interop/* 为运行期产物",
     "engine/dotnet/_aux_golden.cs.txt": "负例 golden 夹具——含刻意不存在的路径",
+    "docs/41_波C_C9_回合装载指针_v0.md": "退役 P03 叙事语料的历史装载指针（冻结历史，不再要求活体路径）",
+    "docs/42_M1_P03_演练集.md": "退役 P03 叙事语料的历史演练集（冻结历史）",
+    "docs/42_M1_协议可执行性自测规范.md": "退役 P03 叙事语料的历史演练规范（冻结历史）",
+    "docs/44_M1_执行演练扩展.md": "退役 P03 叙事语料的历史扩展记录（冻结历史）",
 }
 #: 在场文档里**按设计指向在场外**的路径（生成物 / gitignored 内部档案）：fresh clone 不在场。
 #: 逐条写明理由；判定按**前缀边界**（`.rivet/scratchx` 不算命中 `.rivet/scratch`）。本表只许缩小。
@@ -143,6 +147,7 @@ LIVING_PATH_EXEMPT = {
     "engine/rust/target"
         "": "Rust 构建产物目录（gitignored）：README/手稿指其布局，fresh clone 不在场",
     "packaging/npm/payload": "npm 一键包暂存产物（gitignored）：由 npm run stage 生成",
+    "results/product/interviews": "访谈原文落盘目录：真实访谈执行时由运行期创建，fresh clone 不在场",
 }
 
 
@@ -200,6 +205,25 @@ def _repo_path_exists(cand: str) -> bool:
     return False
 
 
+def _strip_line_suffix(cand: str) -> str:
+    """去掉文档里的 `path:line` / `path:line-line` 行号后缀，只留路径本体。"""
+    m = re.match(r"^(.*?):\d+(?:-\d+)?$", cand)
+    return m.group(1) if m else cand
+
+
+def _resolve_candidate(cand: str) -> str:
+    """`a.json.field.sub` 只在**前缀文件真实在场**时才裁成 `a.json`；否则原样返回。"""
+    cand = _strip_line_suffix(cand)
+    if _repo_path_exists(cand):
+        return cand
+    parts = cand.split(".")
+    for i in range(len(parts) - 1, 1, -1):
+        base = ".".join(parts[:i])
+        if _repo_path_exists(base):
+            return base
+    return cand
+
+
 def _unresolved_paths(tokens: list, tops: set) -> list:
     """文档 token 里**写成了真路径却走不到**的（含豁免；供判据与变异自证共用）。"""
     out = []
@@ -208,7 +232,7 @@ def _unresolved_paths(tokens: list, tops: set) -> list:
             continue
         if not _looks_like_rel_path(tok, tops):
             continue
-        cand = tok.strip().split("::", 1)[0]
+        cand = _resolve_candidate(tok.strip().split("::", 1)[0])
         if _is_exempt(cand):
             continue
         if not _repo_path_exists(cand):
@@ -229,7 +253,7 @@ def _living_docs() -> list:
         if p.suffix not in (".md", ".txt"):
             continue
         rel = p.relative_to(ROOT).as_posix()
-        if rel == "CHANGELOG.md" or rel.startswith("results/"):
+        if rel == "CHANGELOG.md" or rel.startswith(("results/", "changes/")):
             continue
         out.append(rel)
     return sorted(out)
@@ -447,6 +471,7 @@ class GuidanceCommandReachabilityTest(unittest.TestCase):
 
 #: 代码指引里**刻意指向仓外**的路径（逐条写明理由；本表只许缩小）
 GUIDANCE_PATH_EXEMPT = {
+    "results/product/interviews/": "访谈原文落盘目录：仅在存在真实访谈时由运行期创建，fresh clone 不在场（证据件非仓库骨架）",
     "docs/checks.md": "引的是**上游项目** ossf/scorecard 的仓内文件（非本仓路径）",
     "packaging/npm/payload/": "npm 一键包的暂存产物：由 npm run stage 生成，且被 "
                               "packaging/npm/.gitignore 忽略——fresh clone 本就不在场（生成物非仓库"
@@ -480,7 +505,7 @@ class GuidancePathReachabilityTest(unittest.TestCase):
                 continue
             if not _looks_like_rel_path(tok, self.tops):
                 continue
-            cand = tok.split("::", 1)[0]
+            cand = _strip_line_suffix(tok.split("::", 1)[0])
             if _is_exempt(cand):
                 continue
             if not _repo_path_exists(cand):

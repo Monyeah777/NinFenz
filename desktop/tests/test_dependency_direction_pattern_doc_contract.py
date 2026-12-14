@@ -97,7 +97,7 @@ class DependencyDirectionPatternTest(unittest.TestCase):
     def test_patterns_verify_passes(self):
         issues, _warns, stats = pat.scan(str(ROOT))
         self.assertEqual([], issues)
-        self.assertEqual(7, stats.get("patterns"))
+        self.assertEqual(len(pat.entries(str(ROOT))), stats.get("patterns"))
 
     def test_contract_catches_mutations(self):
         """变异自证：缺现状对照 / 缺不钉数值口径 / 缺历史留痕 / 缺复现命令。"""

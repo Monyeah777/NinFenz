@@ -19,9 +19,9 @@ BASE = ["通用类:M00", "轻混类:M91", "轻混类:M92", "通用类:M80"]
 
 class TestApplyVariant(unittest.TestCase):
     def test_add_extends_base(self):
-        v = apply_variant(BASE, {"name": "x", "add": ["校园情感类:M55"]})
+        v = apply_variant(BASE, {"name": "x", "add": ["叙事样本类:M55"]})
         self.assertEqual(v.name, "x")
-        self.assertIn("校园情感类:M55", v.selected)
+        self.assertIn("叙事样本类:M55", v.selected)
         self.assertEqual(len(v.selected), len(BASE) + 1)
 
     def test_remove_drops_module(self):
@@ -47,7 +47,7 @@ class TestApplyVariant(unittest.TestCase):
         self.assertNotIn("轻混类:M92", v.selected)
 
     def test_idempotent_double_apply(self):
-        spec = {"name": "x", "add": ["校园情感类:M55"]}
+        spec = {"name": "x", "add": ["叙事样本类:M55"]}
         v1 = apply_variant(BASE, spec)
         v2 = apply_variant(v1.selected, spec)
         self.assertEqual(v1.selected, v2.selected,
@@ -57,19 +57,19 @@ class TestApplyVariant(unittest.TestCase):
 class TestVariantAssemblies(unittest.TestCase):
     def test_expand_all_variants(self):
         plan = variant_assemblies(BASE, {
-            "完整": {"add": ["校园情感类:M55"]},
+            "完整": {"add": ["叙事样本类:M55"]},
             "极简": {"remove": ["轻混类:M92"]},
         })
         self.assertEqual(len(plan.variants), 2)
         by_name = {v.name: v for v in plan.variants}
-        self.assertIn("校园情感类:M55", by_name["完整"].selected)
+        self.assertIn("叙事样本类:M55", by_name["完整"].selected)
         self.assertNotIn("轻混类:M92", by_name["极简"].selected)
 
     def test_overlap_detected_when_module_shared(self):
         # 两变体都含 M91（base 未移除）→ 重叠报告
         plan = variant_assemblies(BASE, {
-            "甲": {"add": ["校园情感类:M55"]},
-            "乙": {"add": ["西幻生存类:M17"]},
+            "甲": {"add": ["叙事样本类:M55"]},
+            "乙": {"add": ["旧样本生存类:M17"]},
         })
         issues = plan.overlap_issues
         self.assertTrue(any("M91" in i for i in issues),
@@ -89,7 +89,7 @@ class TestVariantAssemblies(unittest.TestCase):
         self.assertEqual(plan.overlap_issues, [])
 
     def test_base_preserved_in_plan(self):
-        plan = variant_assemblies(BASE, {"a": {"add": ["校园情感类:M55"]}})
+        plan = variant_assemblies(BASE, {"a": {"add": ["叙事样本类:M55"]}})
         self.assertEqual(plan.base, BASE)
 
 

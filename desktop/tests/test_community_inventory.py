@@ -37,7 +37,7 @@ class TestCatalog(unittest.TestCase):
         items = catalog(self.store)
         mods = [i for i in items if i.kind == "community_module"]
         pipes = [i for i in items if i.kind == "community_pipeline"]
-        # 仓库 4 包实测：校园 9 / 西幻 14 / 轻混 2 / 通用 4 = 29 模块，4 管线
+        # 仓库 4 包实测：叙事 9 / 旧样本 14 / 轻混 2 / 通用 4 = 29 模块，4 管线
         self.assertGreaterEqual(len(mods), 29,
                                 f"community 模块 <29：{len(mods)}")
         self.assertGreaterEqual(len(pipes), 4,
@@ -47,43 +47,43 @@ class TestCatalog(unittest.TestCase):
         items = catalog(self.store)
         m55 = [i for i in items if i.kind == "community_module"
                and i.ref.endswith(":M55") or (i.kind == "community_module"
-                                              and i.ref == "情感类:M55")]
-        self.assertTrue(any(i.ref == "情感类:M55" for i in m55),
-                        "校园 M55 应盘点为 情感类:M55")
-        self.assertTrue(any(i.pkg == "校园情感领域包" for i in m55))
+                                              and i.ref == "关联类:M55")]
+        self.assertTrue(any(i.ref == "关联类:M55" for i in m55),
+                        "叙事 M55 应盘点为 关联类:M55")
+        self.assertTrue(any(i.pkg == "legacy-sample-a" for i in m55))
 
     def test_catalog_pipeline_ref_is_id(self):
         items = catalog(self.store)
         p04 = [i for i in items if i.kind == "community_pipeline"
                and i.ref == "P04"]
         self.assertEqual(len(p04), 1, f"P04 管线应盘点：{p04}")
-        self.assertEqual(p04[0].pkg, "校园西幻轻混组合包")
+        self.assertEqual(p04[0].pkg, "legacy-combo")
 
     def test_installed_flag_flips_after_install(self):
-        # 初始：校园 M55 未装
+        # 初始：叙事 M55 未装
         before = [i for i in catalog(self.store)
-                  if i.kind == "community_module" and i.ref == "情感类:M55"]
+                  if i.kind == "community_module" and i.ref == "关联类:M55"]
         self.assertTrue(before and not before[0].installed)
         ok = install_module(self.store, before[0])
         self.assertTrue(ok)
         after = [i for i in catalog(self.store)
-                 if i.kind == "community_module" and i.ref == "情感类:M55"]
+                 if i.kind == "community_module" and i.ref == "关联类:M55"]
         self.assertTrue(after and after[0].installed,
                         "装载后 catalog 应标 installed=True")
 
     def test_install_module_writes_to_store(self):
         items = catalog(self.store)
         m55 = next(i for i in items if i.kind == "community_module"
-                   and i.ref == "情感类:M55")
+                   and i.ref == "关联类:M55")
         self.assertTrue(install_module(self.store, m55))
-        m = self.store.get_module("情感类:M55")
+        m = self.store.get_module("关联类:M55")
         self.assertIsNotNone(m, "store.get_module 应命中已装 M55")
         self.assertEqual(m.layer, "P40", f"M55 层位：{m.layer}")
 
     def test_install_module_idempotent(self):
         items = catalog(self.store)
         m55 = next(i for i in items if i.kind == "community_module"
-                   and i.ref == "情感类:M55")
+                   and i.ref == "关联类:M55")
         self.assertTrue(install_module(self.store, m55))
         self.assertTrue(install_module(self.store, m55), "重复装载应幂等 True")
         dirs = [d for d in self.store.module_dirs() if "M55" in d.name]
@@ -115,12 +115,12 @@ class TestCatalog(unittest.TestCase):
         self.assertEqual(ids.count("P02"), 1, f"P02 应唯一：{ids}")
 
     def test_load_community_module_returns_module(self):
-        m = load_community_module("校园情感领域包", "情感类:M55")
+        m = load_community_module("legacy-sample-a", "关联类:M55")
         self.assertIsNotNone(m)
-        self.assertEqual(m.full_id, "情感类:M55")
+        self.assertEqual(m.full_id, "关联类:M55")
 
     def test_load_community_pipeline_returns_pipeline(self):
-        p = load_community_pipeline("校园西幻轻混组合包", "P04")
+        p = load_community_pipeline("legacy-combo", "P04")
         self.assertIsNotNone(p)
         self.assertEqual(p.id, "P04")
         self.assertEqual(len(p.layers), 9, "P04 应为九层骨架")

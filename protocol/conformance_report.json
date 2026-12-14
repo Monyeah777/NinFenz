@@ -44,8 +44,8 @@
     },
     {
       "description": "管线抽象执行零 hard 缺陷",
-      "detail": "管线 114 条零 hard 缺陷（advisory 1142）",
-      "digest": "efa38566dcf3d332bf98096806856eaa3433a4d78f601500c325e00815a4a386",
+      "detail": "管线 110 条零 hard 缺陷（advisory 1100）",
+      "digest": "af836e71e1f57469b77d816bbee8956068a85375089837ac1b449777c38c03a0",
       "id": "pipeline-dryrun",
       "ok": true
     },
@@ -58,22 +58,22 @@
     },
     {
       "description": "I/O 类型面（可证不匹配）",
-      "detail": "可证不匹配 0 · 类型覆盖 27.0%（308/1141 字段）",
-      "digest": "d45fb3f6e2fe7ea3dc6f3086994a38c534d5496c3a3213541ca173a9a6d4188f",
+      "detail": "可证不匹配 0 · 类型覆盖 24.8%（247/995 字段）",
+      "digest": "4efe9d620b561033fa4c6e65e42d88ebbc14809061b214882d67ca0219b31f84",
       "id": "io-types",
       "ok": true
     },
     {
       "description": "类型积压显式化",
-      "detail": "不可推断 untyped 101 项（台账同步）",
-      "digest": "6d3cd0e53464f4debd196203a9c6d006ae04d6d6ec0f8b69a610a395cfaf3f4b",
+      "detail": "不可推断 untyped 65 项（台账同步）",
+      "digest": "dbc5a6a3d01124772c94c1fce190925b2a8370366cee3843dd06db4b533515ac",
       "id": "type-backlog",
       "ok": true
     },
     {
       "description": "全仓事件背书",
-      "detail": "事件 443 · 跨包 9 · 挂账 0",
-      "digest": "05b6aac852eeaea759e56aaed91cf46715da60f1ba0a8cc08eef0b4a6e65106d",
+      "detail": "事件 433 · 跨包 4 · 挂账 10",
+      "digest": "a69cde97e800d9146219731253a5671a9a3993f0356d156747b20b981caa211b",
       "id": "event-backing",
       "ok": true
     },
@@ -93,8 +93,8 @@
     },
     {
       "description": "实践包品类",
-      "detail": "实践包 7 条（格式/可证/投影）",
-      "digest": "088daf2f577b270b03bf696107856a9e7be9f7efc4bcfbd22a14841d65bacde0",
+      "detail": "实践包 9 条（格式/可证/投影）",
+      "digest": "9452eb6f927de2696df06f9a3525e7156f116f7469a5bd7755d353b0082ece89",
       "id": "patterns",
       "ok": true
     },
@@ -121,8 +121,8 @@
     },
     {
       "description": "内容建模三件（词表/规范说明件/数据契约）",
-      "detail": "词表 12 · 规范件 37 / 说明件 2926 · 数据契约 106",
-      "digest": "c33a41c151a3ce533a43e3143cda0beb74b138f94081f8fba34e25899005302c",
+      "detail": "词表 12 · 规范件 37 / 说明件 2822 · 数据契约 106",
+      "digest": "e0213c2924ae8d8c6c19b356ad1095c63cf46e1facce62648ccc19c8ca2ec347",
       "id": "modeling",
       "ok": true
     },
@@ -149,8 +149,8 @@
     },
     {
       "description": "审计/验收（结论绑定对象 digest + 签收双要素）",
-      "detail": "审计 59 件（带审计头 48 · legacy 11）· 绑定对象 417",
-      "digest": "8ecee054dd4ef1fc18ae853792879f19fa9083c044717e6f0564f496aa3dcc24",
+      "detail": "审计 59 件（带审计头 48 · legacy 11）· 绑定对象 413",
+      "digest": "a6e980922ce1eba9c1d80a67d8a9b8eb2ab5d1345ef1b19498ac009d635d50cb",
       "id": "audit",
       "ok": true
     },
@@ -191,7 +191,7 @@
     }
   ],
   "passed": 27,
-  "root": "a0b501a51b45108aac8b8ae77babe77e59116ca451d36072a0138302e4a6e0d6",
+  "root": "131c184d9c2b4dceee7ed304229b4ceef3e1cfb18d4c65852d96ab7f6bee72fa",
   "schema": "nf-conformance/1",
   "total": 27,
   "verdict": "conformant"

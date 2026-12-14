@@ -342,5 +342,16 @@ class ShelfShapeTest(unittest.TestCase):
         self.assertGreaterEqual(stats["shelves"], 4)
 
 
+class UntrackedShelfReportTest(unittest.TestCase):
+    """无台账货架必须被如实报告（叙事包退役后，用户自定义/未托管槽仍要可见）。"""
+
+    def test_repo_reports_shelves_without_ledger(self):
+        repo = str(Path(__file__).resolve().parents[2])
+        issues, stats = al.verify_root(repo)
+        self.assertGreaterEqual(stats.get("no_ledger_assets", 0), 1)
+        dirs = stats.get("no_ledger_dirs") or []
+        self.assertFalse(any("叙事样本" in d or "旧样本生存" in d for d in dirs), dirs)
+
+
 if __name__ == "__main__":
     unittest.main()

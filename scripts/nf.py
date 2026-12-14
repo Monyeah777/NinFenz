@@ -84,7 +84,7 @@ def _add_parser_base(sub):
  help="跑全链管道：模块选择→装配→质检→导出",
  description="跑全链管道：模块选择→装配→质检→导出")
     run.add_argument("--pipeline", required=True,
-                     help="管线 md 文件路径（如 community/校园西幻轻混组合包/pipelines/P04_轻混装配"
+                     help="管线 md 文件路径（如 community/技术文档域包/pipelines/P06_技术文档题材装配流"
                          "流管线.md）")
     run.add_argument("--modules", required=True,
                      help="参与装配的模块 full_id，逗号分隔（如 通用类:M00,轻混类:M91）")
@@ -114,7 +114,7 @@ def _add_parser_base(sub):
     reg = sub.add_parser("register",
                          help="协议登记本地助手（B3-B：protocol.yaml → registry protocols[]）",
  description="协议登记本地助手（B3-B：protocol.yaml → registry protocols[]）")
-    reg.add_argument("pkg_dir", help="包目录（如 community/校园西幻轻混组合包）")
+    reg.add_argument("pkg_dir", help="包目录（如 community/技术文档域包）")
     reg.add_argument("--check", dest="mode", action="store_const", const="check",
                      help="只校验三要件 + 打印投影 diff（缺省，不写盘）")
     reg.add_argument("--apply", dest="mode", action="store_const", const="apply",
@@ -127,7 +127,7 @@ def _add_parser_base(sub):
                          help="市场协议查询（B4：依赖闭包 + 挂载冲突预检；list 目录视图）",
  description="市场协议查询（B4：依赖闭包 + 挂载冲突预检；list 目录视图）")
     mkt.add_argument("pkg_dir", nargs="?", default=None,
-                     help="包目录（如 community/校园西幻轻混组合包）；缺省 + --list 列目录")
+                     help="包目录（如 community/技术文档域包）；缺省 + --list 列目录")
     mkt.add_argument("--list", action="store_true",
                      help="列市场目录（官方核心 + 社区包，各带分级徽章）")
     mkt.add_argument("--json", action="store_true",
@@ -236,7 +236,7 @@ def _add_parser_base(sub):
                          help="变更影响面预检（A4 前置：拟删除 module/protocol 前查破坏性影响）",
  description="变更影响面预检（A4 前置：拟删除 module/protocol 前查破坏性影响）")
     imp.add_argument("target",
- help="目标（protocol id 如 校园情感领域包，或 module id 如 M55 / 情感:M55）")
+ help="目标（protocol id 如 legacy-sample-a，或 module id 如 M55 / 情感:M55）")
     imp.add_argument("--check", dest="mode", action="store_const", const="check",
                      help="门禁模式：破坏性变更（有引用方/官方在册）exit 1，无破坏 exit 0")
     imp.add_argument("--registry", default=None,
@@ -1675,7 +1675,7 @@ def _add_parser_validation(sub):
     pr_sv.add_argument("--modules",
  default="",
  help="模块 full_id，逗号分隔（如 通用类:M00,轻混类:M91）")
-    pr_sv.add_argument("--assets", default="", help="资产包名（如 校园情感领域包）")
+    pr_sv.add_argument("--assets", default="", help="资产包名（如 legacy-sample-a）")
     pr_sv.add_argument("--force", action="store_true", help="同名预设已存在时覆盖")
     pr_rm = pr2.add_parser("rm", help="删除本机预设", description="删除本机预设")
     pr_rm.add_argument("name", help="预设名")
@@ -2071,7 +2071,7 @@ def _add_parser_governance(sub):
                              "）",
  description="需求 → 自组装编排（44：一句话需求 → 装配计划；--check 对成品机器验收）")
     asm.add_argument("requirement",
-                     help="用户需求一句话（如：帮我组装一个西幻生存世界的完整版）")
+                     help="用户需求一句话（如：帮我组装一个旧样本生存世界的完整版）")
     asm.add_argument("--check", dest="check_md", metavar="OUT.md",
                      help="对成品完整版 md 做机器验收（骨架/编号/引用）")
     asm.add_argument("--save", dest="save_path", metavar="FILE.md",
@@ -2085,7 +2085,7 @@ def _add_parser_governance(sub):
                      help="回合级 drill：对成品转录按回合断言（引用/推进/编造，45 A2）")
     asm.add_argument("--answer", action="append", default=None,
                      metavar="问答",
-                     help="澄清回填（可多次，如 --answer \"题材：西幻生存\" --answer \"主轴：生存"
+                     help="澄清回填（可多次，如 --answer \"题材：旧样本生存\" --answer \"主轴：生存"
                          "\"）")
     asm.add_argument("--session", dest="session_path", metavar="SESSION.json",
                      help="会话存储：多次调用间保留已回填澄清（多轮记忆落盘）")
@@ -2403,7 +2403,7 @@ def _make_parser() -> argparse.ArgumentParser:
 
 
 def _seed_store(store):
-    """装载官方核心 + 轻混组合包（等同 e2e 前置）。返回统计 dict。"""
+    """装载官方核心 13 件（等同 e2e 前置）。返回统计 dict。"""
     import glob
     from pathlib import Path
 
@@ -2414,13 +2414,6 @@ def _seed_store(store):
             store.save_module(parse_module(Path(f).read_text(encoding="utf-8")))
             stats["core"] += 1
         except Exception:  # nosec B110/B112 —— 尽力而为：跳过不可读/不可解析项；该类缺口由对应门禁与 AUD-0016 静默跳过清单另行报出
-            continue  # best-effort 显式忽略（不可读/不可用属预期，由上层门禁另行报出）
-    for f in sorted(glob.glob(os.path.join(ROOT, "community",
-                                           "校园西幻轻混组合包", "modules", "*.md"))):
-        try:
-            store.save_module(parse_module(Path(f).read_text(encoding="utf-8")))
-            stats["combo"] += 1
-        except Exception:  # 尽力而为：跳过不可读/不可解析项（该类缺口由对应门禁与 AUD-0016 静默跳过清单另行报出）  # nosec B112 —— 尽力而为：跳过不可读/不可解析项（对应门禁另报；见 AUD-0016）
             continue  # best-effort 显式忽略（不可读/不可用属预期，由上层门禁另行报出）
     return stats
 
@@ -2655,7 +2648,7 @@ def _cmd_impact(args) -> int:
     print(f"== 删除影响面预检: {target} ==")
     if im.get("error"):
         print(f"  [拒绝] {im['error']}（修复指引：目标须是 registry 在册的 module / protocol id"
-              f"（如 M00 / 通用:M10 / 校园情感领域包）；`nf market --list` 与 `nf module ls` 可枚举"
+              f"（如 M00 / 通用:M10 / legacy-sample-a）；`nf market --list` 与 `nf module ls` 可枚举"
                   f"）")
         return 1
 
@@ -3173,9 +3166,13 @@ def _cmd_asset(args) -> int:
         if args.asset_cmd == "verify":
             issues, stats = al.verify_root(args.root)
             print("== nf asset verify（扫描根：%s）==" % args.root)
-            print("  台账 %d · 托管资产 %d · 存量未托管 %d · 孤儿头 %d"
+            print("  台账 %d · 托管资产 %d · 台账内未托管 %d · 孤儿头 %d"
                   % (stats["ledgers"], stats["assets"],
                      stats["untracked"], stats["orphans"]))
+            if stats.get("no_ledger"):
+                print("  无台账货架 %d 个 · 未入账资产 %d（不计入分母；首个：%s）"
+                      % (stats["no_ledger"], stats["no_ledger_assets"],
+                         stats["no_ledger_dirs"][0]))
             for i in issues:
                 print("  [FAIL] %s" % i)
             if issues:
@@ -3637,14 +3634,13 @@ def _cmd_module(args) -> int:
 
 
 def _cmd_demo(args) -> int:
-    """nf demo：一键演示世界（v2.8.0 波B S7）——P04 轻混全链 → CCV3。"""
+    """nf demo：一键演示（官方标准管线 P01 全链 → 导出）。"""
     import tempfile
     import time
 
     from core.pipeline import PipeOptions, pipe
     from core.pipeline_loader import load_pipeline_file
-    pipeline_path = os.path.join(ROOT, "community", "校园西幻轻混组合包",
-                                 "pipelines", "P04_轻混装配流管线.md")
+    pipeline_path = os.path.join(ROOT, "03_管线库", "P01_标准管线.md")
     pipeline = load_pipeline_file(pipeline_path)
     if pipeline is None:
         print("  ✗ 演示管线解析失败：%s" % pipeline_path, file=sys.stderr)
@@ -3661,24 +3657,23 @@ def _cmd_demo(args) -> int:
             args, "--dest 落点是文件：%s（修复指引：`--dest` 给**目录**（缺省 = 系统临时目录）；"
                   "产物文件名由本命令决定）" % dest, 2)
     t0 = time.time()
-    selected = ["通用类:M00", "轻混类:M91", "轻混类:M92", "通用类:M80"]
+    selected = ["通用类:M00", "通用类:M50", "通用类:M80"]
     r = pipe(
         store,
         pipeline,
         selected,
-        opts=PipeOptions(include_references=True, fmt='ccv3', dest_dir=dest),
+        opts=PipeOptions(include_references=True, fmt="md", dest_dir=dest),
     )
     elapsed = time.time() - t0
-    print("== nf demo（一键演示世界 · P04 轻混）==")
-    print("  seed 装载：官方核心 %d 件 + 轻混组合包 %d 件"
-          % (stats["core"], stats["combo"]))
+    print("== nf demo（一键演示 · P01 官方标准管线）==")
+    print("  seed 装载：官方核心 %d 件" % stats["core"])
     print("  全链计时：%.1f s（retrieve→compose→gate→export）" % elapsed)
     print("  质量门：PASS %d · WARN %d · FAIL %d"
           % (r.gate.n_pass, r.gate.n_warn, r.gate.n_fail))
     if r.export is not None and r.export.files:
         for f in r.export.files:
             print("  产物：%s" % f)
-        print("  装载：把上述 chara.json 导入任意 AI 前端 / SillyTavern 即可开跑")
+        print("  装载：产物可直接投稿/入库，或作为装配样例分发")
     return 0 if r.ok else 1
 
 
@@ -3903,7 +3898,7 @@ CHECK_GUIDE = {
         " 三态与执行协议一致。",
     "6": "缺什么：入口导航断链（README → 07 → 协议链/官方目录）。补什么：按 07 §7 项6 修 README 路"
         "由。",
-    "7": "缺什么：社区两包结构完整度违约。补什么：校园/西幻包 modules/pipelines/protocol.yaml/READM"
+    "7": "缺什么：社区两包结构完整度违约。补什么：叙事/样本包 modules/pipelines/protocol.yaml/READM"
         "E 与 02 §8 在册数一致。",
     "8": "缺什么：社区资产外形与基线不一致（文件数 / 行数 / 逐文件摘要）。补什么：核对内容后显式重"
         "签 `nf asset baseline --write`（07 §7 项3）。",
@@ -8872,7 +8867,7 @@ def _cmd_assemble(args):
             return _machine_fail(
                 args, "未执行验收：需求无法解析 ⇒ 定不出「允许集」，本次只做了需求澄清、"
                       "没有核对 %s（修复指引：把需求写成可编排的一句话，如 "
-                      "`nf assemble \"西幻生存+生存+单世界\" --check <out.md>`）" % args.check_md,
+                      "`nf assemble \"旧样本生存+生存+单世界\" --check <out.md>`）" % args.check_md,
  2)
         return 0
     if getattr(args, "build", False):
@@ -9454,14 +9449,20 @@ def _cmd_verify(args) -> int:
                 "kind": "nf-verify", "schema": "nf-verify/1",
                 "ok": fails == 0, "fails": fails, "checks": payloads,
                 "pending": [int(n) for n in pending],
-                "complete": not pending, "gate_of_record": "bash verify.sh",
+                "coverage": {"checked": len(payloads),
+                             "migrated": len(ge.REGISTRY),
+                             "pending": len(ge.PENDING),
+                             "total": len(ge.REGISTRY) + len(ge.PENDING)},
+                "complete": not ge.PENDING, "gate_of_record": "bash verify.sh",
             }, ensure_ascii=False, indent=2, sort_keys=True))
             return 1 if fails else 0
         print("== nf verify（门禁单进程引擎 · 判据与 verify.sh 逐字等价）==")
         for c in payloads:
             for status, msg in zip(c.get("verdicts") or [], c.get("messages") or []):
                 print("  [%s] %s" % (status, msg))
-        print("  已迁入 %d 条 · FAIL %d" % (len(payloads), fails))
+        print("  已迁入 %d 条 · FAIL %d（共 %d 条：%d 已迁 / %d 未迁）"
+              % (len(payloads), fails, len(payloads) + len(pending),
+                 len(payloads), len(pending)))
         if pending:
             print("  ⚠ 未迁入 %d 条（仍在 verify.sh 里，**未在本次结论内**）：%s"
                   % (len(pending), " ".join(str(n) for n in pending)))
@@ -9496,6 +9497,7 @@ def _cmd_verify(args) -> int:
             "ok": fails == 0,
             "fails": fails,
             "checks": [{"check": int(v.name.replace("check", "")), "status": v.status,
+                        "seconds": round(float(getattr(v, "seconds", 0.0)), 4),
                         "verdicts": [s for s, _ in v.verdicts],
                         # `messages` 让机器面**自足**：并行子进程跑 `--only N --json` 之后，
                         # 人读面能按同一批数据重放出**逐字相同**的文案（否则并行态只剩
@@ -9503,7 +9505,11 @@ def _cmd_verify(args) -> int:
                         "messages": [m for _, m in v.verdicts]}
                        for v in verdicts],
             "pending": [int(n) for n in pending],
-            "complete": not pending,
+            "coverage": {"checked": len(verdicts),
+                         "migrated": len(ge.REGISTRY),
+                         "pending": len(ge.PENDING),
+                         "total": len(ge.REGISTRY) + len(ge.PENDING)},
+            "complete": not ge.PENDING,
             "gate_of_record": "bash verify.sh",
         }, ensure_ascii=False, indent=2, sort_keys=True))
         return 1 if fails else 0
@@ -9512,7 +9518,9 @@ def _cmd_verify(args) -> int:
     for v in verdicts:
         for status, msg in v.verdicts:
             print("  [%s] %s" % (status, msg))
-    print("  已迁入 %d 条 · FAIL %d" % (len(verdicts), fails))
+    print("  已迁入 %d 条 · FAIL %d（共 %d 条：%d 已迁 / %d 未迁）"
+          % (len(verdicts), fails, len(verdicts) + len(pending),
+             len(verdicts), len(pending)))
     if pending:
         print("  ⚠ 未迁入 %d 条（仍在 verify.sh 里，**未在本次结论内**）：%s"
               % (len(pending), " ".join(str(n) for n in pending)))

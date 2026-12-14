@@ -16,7 +16,7 @@ from . import meta_atom_runtime as atoms
 from .repo_context import repository_root
 
 NF = repository_root()
-P03 = NF / "docs" / "完整版样本_西幻生存流P03.md"
+P03 = NF / "library" / "NF-TECHDOC-Monyeah777-1.md"
 
 TEMPLATES = {
     "content": [
@@ -63,7 +63,7 @@ def _task_type(prompt: str, narrative: bool) -> str:
 
 
 def _domain(prompt: str) -> str:
-    if any(k in prompt for k in ("西幻", "校园", "生存流", "叙事")):
+    if any(k in prompt for k in ("旧样本", "叙事", "生存流", "叙事")):
         return "narrative"
     if "技术文档" in prompt:
         return "techdoc"
@@ -72,7 +72,7 @@ def _domain(prompt: str) -> str:
 
 def profile(prompt: str) -> dict:
     narrative = any(
-        k in prompt for k in ("西幻", "校园", "生存流", "叙事", "玩法", "世界", "完整版")
+        k in prompt for k in ("旧样本", "叙事", "生存流", "叙事", "玩法", "世界", "完整版")
     )
     task = _task_type(prompt, narrative)
     domain = _domain(prompt)
@@ -144,11 +144,11 @@ def guided_artifact(prompt: str, p: dict, bb: dict) -> str:
     if task == "content":
         parts = "、".join(p["requirements"] or ["目标", "机制", "风险"])
         return (
-            "# 西幻生存流长期玩法方案\n\n"
+            "# 叙事样本流长期玩法方案\n\n"
             "## 1. 需求拆解\n"
             f"拆为：{parts}。每一步都要有可结算状态，而不是只写设定。\n\n"
             "## 2. NF 资产映射\n"
-            "- 时间与生存消耗：P03 §1，`M10` / `生存:M10`。\n"
+            "- 时间与生存消耗：P03 §1，`M10` / `样本类（已退役）`。\n"
             "- 经济与交易：P03 §2、§5，`M11` 结算表。\n"
             "- 战斗与制造：P03 §2、§4，`M04` / `M12`。\n"
             "- 死亡重生：P03 §6，死亡判定与遗物继承。\n\n"
@@ -180,14 +180,14 @@ def guided_artifact(prompt: str, p: dict, bb: dict) -> str:
                 )
         return (
             "# 失败成本横向对比\n\n"
-            "## 1. 对比框架\n对象：P03 西幻生存 / NF-1 校园情感 / techdoc；"
+            "## 1. 对比框架\n对象：P03 旧样本生存 / NF-1 叙事样本 / techdoc；"
             "维度：提醒频率、异常阈值、隐私边界（示例同构）。\n\n"
             "## 2. 对比矩阵\n| 对象 | 维度 | 取值 | 证据 |\n|---|---|---|---|\n"
             + "\n".join(rows)
             + "\n\n"
             "## 3. 排名与反例\n"
-            "- 西幻生存的失败成本最显性：死亡/重生有状态损失。\n"
-            "- 校园情感的失败成本体现在关系破裂，需要事件证据。\n"
+            "- 旧样本生存的失败成本最显性：死亡/重生有状态损失。\n"
+            "- 叙事样本的失败成本体现在关系破裂，需要事件证据。\n"
             "- 技术文档的失败成本是返工，需要回退路径。\n\n"
             "## 4. 综合结论\n"
             "1. 先判断是否有可观察状态。\n"

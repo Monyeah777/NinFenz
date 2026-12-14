@@ -15,7 +15,7 @@ TOOL_DEFS_PART_A = [
             "metadata (registry_search), or protocol packages (spec_list). The optional query is a "
             "case-sensitive substring of the repository-relative path or H1 title, not "
             "file content; wildcard characters are literal. Omit it to list every pipeline "
-            "(examples: P04, 技术文档, 校园). Returns metadata only, never pipeline bodies, "
+            "(examples: P04, 技术文档, 叙事). Returns metadata only, never pipeline bodies, "
             "sorted by repository path; no matches yields an empty list, and each call "
             "rescans the repository. Local-only; no auth or rate limits."),
         "inputSchema": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""docs/完整版样本_西幻生存流P03.md 契约：冻结证据件——字节不许变（它是保真度裁定的语料）。
+"""docs/完整版样本_叙事样本流P03.md 契约：冻结证据件——字节不许变（它是保真度裁定的语料）。
 
 为什么必须有：本轮实测发现一个硬约束——这份「完整版样本」不只是文档，还是
 core/drill_fidelity.real_corpus 的唯一真实语料：它按 sha256 + 非空白行数 + 逐行命中裁定表
@@ -25,7 +25,7 @@ if str(ROOT / "desktop" / "src") not in sys.path:
 
 from core import drill_fidelity as df  # noqa: E402
 
-DOC = ROOT / "docs" / "完整版样本_西幻生存流P03.md"
+DOC = ROOT / "docs" / "完整版样本_叙事样本流P03.md"
 SAMPLE = (ROOT / "desktop" / "tests" / "fixtures" / "execution" / "rounds"
           / "selfrun-2026-10-20.json")
 RULES = {"fabricated_id", "no_citation"}
@@ -65,8 +65,8 @@ def sample_issues(text: str) -> list:
     rules = {str(e.get("rule")) for e in entries}
     if rules != RULES:
         issues.append(f"裁定规则集已变：{sorted(rules)}")
-    if not text.startswith("# 叙事世界完整版：西幻生存流（P03）"):
-        issues.append("缺标题「# 叙事世界完整版：西幻生存流（P03）」")
+    if not text.startswith("# 叙事世界完整版：叙事样本流（P03）"):
+        issues.append("缺标题「# 叙事世界完整版：叙事样本流（P03）」")
     for marker in ("## 0. 装配记录", "## 7. 自检清单"):
         if marker not in text:
             issues.append(f"缺段：{marker}")
@@ -95,7 +95,7 @@ class FrozenSampleDocTest(unittest.TestCase):
 
     def test_contract_catches_mutations(self):
         """变异自证：改一个字节 / 追加一节 / 裁定表钉值。"""
-        edited = self.text.replace("西幻生存流（P03）", "西幻生存流（P03） ", 1)
+        edited = self.text.replace("叙事样本流（P03）", "叙事样本流（P03） ", 1)
         self.assertTrue(any("sha256" in i for i in sample_issues(edited)))
         added = self.text + "\n## 现状对照\n\n- 新增节\n"
         self.assertTrue(any("非空白行" in i for i in sample_issues(added)))

@@ -34,9 +34,9 @@
 
 ```bash
 # 看三组刺激件的指纹（front / back / none）
-python scripts/nf.py state-front "docs/完整版样本_西幻生存流P03.md" --ab --json
+python scripts/nf.py state-front "docs/完整版样本_叙事样本流P03.md" --ab --json
 # 生成条件先行组（front）
-python scripts/nf.py state-front "docs/完整版样本_西幻生存流P03.md" \
+python scripts/nf.py state-front "docs/完整版样本_叙事样本流P03.md" \
     --mode front --out docs/examples/state-front/p03_front.md
 # 判「状态块是否真的前置」
 python scripts/nf.py state-front docs/examples/state-front/p03_front.md --check

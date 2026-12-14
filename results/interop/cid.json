@@ -2,49 +2,49 @@
   "codec": "raw (0x71)",
   "entries": [
     {
-      "cid": "bafyreiehkjoptatr3caeer5w7lxdlyjhff3rs7upyi7afpywdqwuvjxfvm",
+      "cid": "bafyreie2apeyhqib3tqxsl6oyflh3thiagsu4q4m7grdy5tuz3ccmz7abm",
       "path": "STRATEGY.md",
-      "sha256": "87525cf98271d8804247b6faee35e1272977197e8fc23e02bf161c2d4aa6e5ab"
+      "sha256": "9a03c983c101dce1792fcec1567dcce801a54e438cf9a23c7674cec42667e00b"
     },
     {
-      "cid": "bafyreigeci23s6aw3i4nhidb3bmchzqozrtxgopcnmtb3kws3kcvd35pka",
+      "cid": "bafyreic6e5zwohnzc47f2gvrejhiylslrjedgz7czztw7xl4phneh3vqdu",
       "path": "01_核心协议.md",
-      "sha256": "c41235b97816da38d3a061d85823e60ecc677339e26b261daad2da8551efaf50"
+      "sha256": "5e2773671db9173e5d1ab1224e8c2e4b8a483367e2ce676fdd7c79da43eeb01d"
     },
     {
-      "cid": "bafyreiemjrzdm7gbsybuu6aa6zul5hs6qlnkccm65bf5c46atsy5gn6caa",
+      "cid": "bafyreia7vsk3pfa6eyu2cibfn57xiturvf6lb36dja55dn5lpquad7n5ta",
       "path": "02_联动注册表.md",
-      "sha256": "8c4c72367cc196034a7800f668be9e5e82daa1099ee84bd173c09cb1d337c200"
+      "sha256": "1fac95b7941e2629a120256f7f744e91a97cb0efc3483bd1b7ab7c2801fdbd98"
     },
     {
-      "cid": "bafyreiczgwwd3gvdripowskshbugq575mhxyyd7udjcjli3wrf2fi3qdzy",
+      "cid": "bafyreigpp26uhbp76j7dwwrpcko7guiz4cst6tm7rfdmwgvspqcglkefni",
       "path": "06_Agent执行协议.md",
-      "sha256": "5935ac3d9aa38a1eeb495238686877fd61ef8c0ff41a4495a3768974546e03ce"
+      "sha256": "cf7ebd4385fff27e3b5a2f129df35119e0a53f4d9f8946cb1ab27c0465a8856a"
     },
     {
-      "cid": "bafyreigzlda7fbub6ivd7kmxqtuqmzdm6kadg4vnnzujn4xyxqs7wputse",
+      "cid": "bafyreigdly2vuoijawalr66hwvf2pf7zzbthghg7exqenqf3b62rat3u2m",
       "path": "07_官方核心出厂与社区预设导航.md",
-      "sha256": "d958c1f28681f22a3fa99784e906646cf2803372ad6e6896f2f8bc25fb3e9391"
+      "sha256": "c35e355a39090580b8fbc7b54ba797f9c866731cdf25e046c0bb0fb5104f74d3"
     },
     {
-      "cid": "bafyreicronrd7tc2mqjmra5kvscdjbqewe2n4ekqz54hyelmcx5wqpra64",
+      "cid": "bafyreihqpsljzussnh6wtt52vmezkroeoxjtzdwaht4jwpyb3fuawpeasq",
       "path": "llms.txt",
-      "sha256": "5173623fcc5a6412c883aaac84348604b134de1150cf787c116c15fb683e20f7"
+      "sha256": "f07c969cd25269fd69cfbaab099545c475d33c8ec03cf89b3f01d9680b3c8094"
     },
     {
-      "cid": "bafyreiaeb4tgoolgkslygkionyvd3uqbzqk2onybo3rssmzbyocrofk5hy",
+      "cid": "bafyreideqjtbf7ufl2zojvdyos3qclvfduiecqvogqlcsko3obxdvvhjia",
       "path": "library/INDEX.md",
-      "sha256": "040f26673966549783290e6e2a3dd201cc15a7370176e3293321c38517155d3e"
+      "sha256": "64826612fe855eb2e4d47874b7012ea51d104142ae34162929db706e3ad4e940"
     },
     {
-      "cid": "bafyreicsarrg7vx5iwn3i2p4brfbjy6b5zxftbhab6t2rnhkrix7nitheu",
+      "cid": "bafyreifhrc3i7tn5n73f36qxf6fdwrf72wxh3hxoi35l6v2yspwefohet4",
       "path": "library/ALIAS.md",
-      "sha256": "5204626fd6fd459bb469fc0c4a14e3c1ee6e5984e00fa7a8b4ea8a2ff6a26725"
+      "sha256": "a788b68fcdbd6ff65dfa172f8a3b44bfd5ae7d9eee46fabf575893ec42b8e49f"
     },
     {
-      "cid": "bafyreibqlthxbcjto5mi363mysnxlngpn75nptoa7donzg7bvv53s5zebe",
+      "cid": "bafyreicl2gjskquvgepz7koemai63jeqvftdczy5bczta6jks4nd5u34yq",
       "path": "protocol/event_registry.json",
-      "sha256": "305ccf70893377588dfb6cc49b75b4cf6ffad7cdc0f8dcdc9be1ad7bb9772409"
+      "sha256": "4bd193254295311f9fa9c46011eda490a96631671d08b330792a971a3ed37cc4"
     },
     {
       "cid": "bafyreicowvcvkxgkfxzrrq5lfqic5k36keknbf2y4zw6dui4jb7shv4z6e",
@@ -57,14 +57,14 @@
       "sha256": "7863137982af93de46a060197a22e197d8230d44faa6e0f3e055f6b31da5b14d"
     },
     {
-      "cid": "bafyreidgdzsei5z6g2mqpl2p3velc6djnsl3skbzgdngfevswzgz4hq47q",
+      "cid": "bafyreibfopt77joo5vrg4xs7erydxv2yfglhxe6lzbcfyxx7u6jcal7lfq",
       "path": "protocol/community_asset_ledger.json",
-      "sha256": "661e6444773e369907af4fdd48b178696c97b9283930da6292b2b64d9e1e1cfc"
+      "sha256": "2573e7ffa5ceed626e5e5f24703bd75829967b93cbc8445c5effa792202feb2c"
     },
     {
-      "cid": "bafyreihsjpv6d7ifjmb56qxfmn5akdzhimkayf724ovgdqjsdirwz3k64i",
+      "cid": "bafyreicl3acdl5bizzwogl6m6wpq27256k6vjftul7trzkid5scnxu335e",
       "path": "protocol/external_events.json",
-      "sha256": "f24bebe1fd054b03df42e5637a050f2743140c17fae3aa61c1321a236ced5ee2"
+      "sha256": "4bd80435f428ce6ce32fccf59f0d7f5df2bd5496745fe71ca903ec84dbd37be9"
     },
     {
       "cid": "bafyreifk2kuthaaf6npxarubolddjtele7zuqxsyfmqzc4xyoezjx7vwne",
@@ -72,9 +72,9 @@
       "sha256": "aad2a9338005f35f70468172c634cc8b27f3485e582b219172f871329bfeb669"
     },
     {
-      "cid": "bafyreifm2irfgunsgrfjgrhuysxn7wtv5ngs64q7ny2mvldkpwzpskkcnm",
+      "cid": "bafyreihoayuo6clajz2xorn3uoowlhl7abvbjervmw5r2qft5fsqoj7l4y",
       "path": "protocol/pipeline_advisory.json",
-      "sha256": "acd2225351b2344a9344f4c4aedfda75eb4d2f721f6e34caac6a7db2f929426b"
+      "sha256": "ee0628ef09604e757745bba39d659d7f006a14923565bb1d40b3e9650727ebe6"
     },
     {
       "cid": "bafyreiaa3puc75i3x7wyc44y3xwllyswu5sghxcrff4lr4xqkcv74qotxe",
@@ -82,19 +82,19 @@
       "sha256": "00dbe82ff51bbfed817398ddecb5e256a76463dc512978b8f2f050abfe41d3b9"
     },
     {
-      "cid": "bafyreifeucw5qkxalwxhyw2w5ii4k2tvyptj4b44e5hfjkwxrzlwjh7vjm",
+      "cid": "bafyreih7b7wxclzxfguzhju2rcfndhmu6pd5xlboaycyanokbzqspewy6a",
       "path": "protocol/module_signatures.json",
-      "sha256": "a4a0add82ae05dae7c5b56ea11c56a75c3e69e079c274e54aad78e57649ff54b"
+      "sha256": "ff0fed712f3729a993a69a888ad19d94f3c7dbac2e06058035ca0e612792d8f0"
     },
     {
-      "cid": "bafyreig2jtqampnbr7hdhww3yms7afishkqtlkyq5cgd5au7bxpogbbh3q",
+      "cid": "bafyreig23efkpqrjdzo4ozxajk74us4omfmhc4ezdlvglhmeekk247qrby",
       "path": "protocol/conformance_report.json",
-      "sha256": "da4ce0063da18fce33dadbc325f015123aa135ab10e88c3e829f0ddee30427dc"
+      "sha256": "dad90aa7c2291e5dc766e04abfca4b8e61587170991aea659d842295ae7e110e"
     },
     {
-      "cid": "bafyreiav4koretqkw26pbhyaw4e45ltrko727oqzo56f7pdn7zjljasc44",
+      "cid": "bafyreie3wzehidauljcudcuzypitko4t44466bxhlo562lyoqegqiwctci",
       "path": "protocol/asset_line_baseline.json",
-      "sha256": "15e29d124e0ab6bcf09f00b709ceae7153bfafba19777c5fbc6dfe52b48242e7"
+      "sha256": "9bb648740c145a45418a99c3d1353b93e739ef06e75bbbed2f0e810d04585312"
     },
     {
       "cid": "bafyreicy676yphxlqy24rpvwl3sepcynee2d76ru3d6upcs54oi6vdeg3i",
@@ -107,9 +107,9 @@
       "sha256": "c9e39d009b8753805982b81ffb4b0f55fe94b009452fd42039dd97183e62ec7e"
     },
     {
-      "cid": "bafyreifius364oaekematcdddh277lwffxy4u4fjqriwg2y54lty2ticee",
+      "cid": "bafyreic6rjcsahmex4ntlv4mnjolox5vvj4tdn7qnin3cxtut2x42o6kpa",
       "path": "protocol/role_coordinates.json",
-      "sha256": "a8a4b7ee3804511809886319f5ffaec52df1ca70a98451636b1de2e78d4d0221"
+      "sha256": "5e8a45201d84bf1b35d78c6a5cb75fb5aa7931b7f06a1bb15e749eafcd3bca78"
     },
     {
       "cid": "bafyreig4rfx7iqc5bem26ie2bhmjtpkb7nbmjw6f3ynfaibhxktdwfoct4",
@@ -122,9 +122,9 @@
       "sha256": "f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26"
     },
     {
-      "cid": "bafyreicilosiaopuzd6wa7564pkc4gy7xqsuibcfmjkivd2s3sh37masny",
+      "cid": "bafyreibmzd2vjc7xn4hwhp6vjhzp6u7law2bbbgp322nmqcnum7y6ing44",
       "path": "protocol/drill_fidelity.json",
-      "sha256": "485ba48039f4c8fd607fbee3d42e1b1fbc2544044562548a8f52dc8fbfb0126e"
+      "sha256": "2cc8f5548bf76f0f63bfd549f2ff53eb05b41084cfdeb4d6404da33f8f21a6e7"
     },
     {
       "cid": "bafyreienlkfzm6ro7gibcrtjvwvhnv35vehuqdhaeq2pg7zyrrzq4hewvq",
@@ -137,9 +137,9 @@
       "sha256": "e58b6ee431c11309a9ec1bea89a00d85b3bcbd69b67d5c3f10572f801f941a57"
     },
     {
-      "cid": "bafyreiby7bh5nb642fzqgznosdfwzsfme26yn4ftatwjq5i3txvuhkc6wa",
+      "cid": "bafyreigsiyphao3lyhmzaiaxenec4rkn7ktm22givuagintjwdly33xgce",
       "path": "protocol/repo_stats.json",
-      "sha256": "38f84fd687dcd1730365ae90cb6cc8ac26bd86f0b304ec98751b9deb43a85eb0"
+      "sha256": "d2461e703b6bc1d990201723482e454dfaa6cd68c8ad00643669b0d78deee611"
     },
     {
       "cid": "bafyreib4jtzogsaz2oizle5be3gfwokl6q7ph54droizcdvzxiilbhqlia",
@@ -192,9 +192,9 @@
       "sha256": "e4fb9d0b14915a6d249e3f453ba6e8e3a726eacbdf0cd7777588cfcd87151d0d"
     },
     {
-      "cid": "bafyreigiukqam6wm6pliu32ursy37cecmzwmdayjpjy2uf7by4juhlp5ue",
+      "cid": "bafyreigelru3jun5tgentzmjc7xexkjqaremyx7tawuwn3y6nm2mdl5nuu",
       "path": "protocol/locales.json",
-      "sha256": "c8a2a0067accf3d68a6f548cb1bf8882666cc183097a71aa17e1c71343adfda1"
+      "sha256": "c45c69b4d1bd9988d9e58917ee4ba9300448cc5ff305a966ef1e6b34c1afada5"
     },
     {
       "cid": "bafyreia7f7b7fi6bzixcnkf32fob5wffrhrjovvcdgskspefprzs2flmmy",
@@ -257,9 +257,9 @@
       "sha256": "db80976e922b08cc9becac78512326ec49ee02795a6274ae20c84c9ad3d00887"
     },
     {
-      "cid": "bafyreia2kqszdtzyhavogma46wwgpsaknjgs7xh5prlpvmt6zs522dfhse",
+      "cid": "bafyreicxonuvkfittqsmn3zjijaedit572kkwowjfyscirti34pqmbmyji",
       "path": "protocol/state_front.json",
-      "sha256": "1a542591cf38382ae3301cf5ac67c80a6a4d2fdcfd7c56fab27eccbbad0ca791"
+      "sha256": "5773695515139c24c6ef29424041a27dfe94ab3ac92e24244668df1f0605984a"
     },
     {
       "cid": "bafyreietgdkak7yhmr6wp4k5vjxtpscjcobuw7xnmx2ogyf7lr6ecps6ay",
@@ -267,9 +267,9 @@
       "sha256": "9330d4057f07647d67f15daa6f37c84913834b7eed65f4e360bf5c7c413e5e06"
     },
     {
-      "cid": "bafyreignzocsk6lylweborittabb4vkedzrvvbl6blgtkv5ptkdlamhhzi",
+      "cid": "bafyreia4zccusxrafeckrfwf7jzlyrcxzyzuklvf2p6xwrdcadef67up4a",
       "path": "desktop/src/core/registry.json",
-      "sha256": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca"
+      "sha256": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0"
     },
     {
       "cid": "bafyreifrtb7ivd2b324inuthne4cutyst3xf4mnrf47ms2d3vv6iymjbh4",

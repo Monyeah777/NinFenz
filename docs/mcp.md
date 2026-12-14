@@ -33,7 +33,7 @@ python scripts/nf.py run \
 
 **题材铁律**：MCP 出口仅接受协议/规则类（techdoc）装配——管线须在 `Pipeline.structure.type` 声明 `techdoc`（P06 即范例），叙事类管线（如 P04 轻混）一律拒出（诚实映射裁决，0 文件 + warnings）。
 
-**模块装载说明**：`--seed` 只装载官方核心（04_模块库 13 件，含 M90）+ 校园西幻轻混组合包——**不覆盖社区域包自带模块**（M97/M98 在 `community/技术文档域包/modules/`）。用 P06 全装配需先按下方脚本装载 store；`--seed` 仅适合官方核心组合的演示/自测（对应地把 `--store` 换成 `--seed` 即可）。
+**模块装载说明**：`--seed` 只装载官方核心（04_模块库 13 件，含 M90）+ legacy-combo——**不覆盖社区域包自带模块**（M97/M98 在 `community/技术文档域包/modules/`）。用 P06 全装配需先按下方脚本装载 store；`--seed` 仅适合官方核心组合的演示/自测（对应地把 `--store` 换成 `--seed` 即可）。
 
 ```bash
 python3 - <<'PY'

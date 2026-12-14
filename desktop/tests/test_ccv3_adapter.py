@@ -19,8 +19,8 @@ from core.ccv3_adapter import map_ir_to_ccv3, world_entries  # noqa: E402
 
 def _ir():
     return IRDocument(
-        type="narrative", title="校园试炼", pipeline_id="P02",
-        pipeline_name="校园情感流",
+        type="narrative", title="叙事试炼", pipeline_id="P02",
+        pipeline_name="叙事样本流",
         layers=[
             IRLayer(id="P00", name="基座", modules=[
                 IRModule(full_id="通用类:M00", name="数据结构", layer="P00",
@@ -29,7 +29,7 @@ def _ir():
                 IRModule(full_id="事件类:M06", name="任务剧情", layer="P30",
                          content="开局事件：入学试炼触发")]),
             IRLayer(id="P40", name="行为决策", modules=[
-                IRModule(full_id="情感类:M40", name="关系推进", layer="P40",
+                IRModule(full_id="关联类:M40", name="关系推进", layer="P40",
                          content="好感度规则：互动累积")]),
             IRLayer(id="P80", name="输出", modules=[
                 IRModule(full_id="通用类:M80", name="输出生成器", layer="P80",
@@ -57,7 +57,7 @@ class TestMapIRToCCV3(unittest.TestCase):
         # v2.4.0 A2 核查：SillyTavern validator 要求 Number(spec_version) ∈ [3.0,4.0)
         # ——"v3" 字符串经 Number() 得 NaN 校验 fail，须为数值字符串 "3.0"
         self.assertEqual(chara.get("spec_version"), "3.0")
-        self.assertEqual(chara.get("name"), "校园试炼")
+        self.assertEqual(chara.get("name"), "叙事试炼")
 
     def test_v3_real_shape_data_block_and_mirror(self):
         """v3 真形状（外部实证 2026-09-21）：内容字段在 `data` 内，顶层仅 v2 兼容镜像。"""
@@ -106,7 +106,7 @@ class TestWorldEntries(unittest.TestCase):
     def test_entry_keys_use_full_id(self):
         entries = world_entries(self.ir)
         entry40 = next(e for e in entries if "M40" in (e.get("keys") or [""])[0])
-        self.assertIn("情感类:M40", entry40["keys"])
+        self.assertIn("关联类:M40", entry40["keys"])
 
     def test_every_rule_module_mapped_no_silent_drop(self):
         entries = world_entries(self.ir)

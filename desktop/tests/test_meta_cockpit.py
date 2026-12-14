@@ -210,7 +210,7 @@ class MetaAtomRuntimeTest(unittest.TestCase):
 
 
 class CognitiveCockpitTest(unittest.TestCase):
-    PROMPT = "设计一个西幻生存流长期玩法方案，覆盖生存、经济、战斗、死亡重生、失败成本。"
+    PROMPT = "设计一个叙事样本流长期玩法方案，覆盖生存、经济、战斗、死亡重生、失败成本。"
 
     def test_dynamic_method_sequences_react_to_context(self):
         state_a, trace_a = cockpit.think(self.PROMPT)
@@ -251,7 +251,7 @@ class CognitiveCockpitTest(unittest.TestCase):
         self.assertTrue(issues)
 
     def test_production_handoff_has_no_internal_scoring(self):
-        result = cockpit_service.produce("比较西幻生存流、校园情感流和技术文档流的失败成本")
+        result = cockpit_service.produce("比较叙事样本流、叙事样本流和技术文档流的失败成本")
         self.assertEqual("pass", result["run"]["status"])
         self.assertTrue(result["run"]["complete"])
         self.assertEqual([], result["handoff"]["gaps"])

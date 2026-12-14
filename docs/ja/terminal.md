@@ -28,7 +28,7 @@ python scripts/nf.py shell         # クロスプラットフォームの等価�
 三つの起動経路の位置づけ（**混用するな**）：`scripts/nf`（POSIX）は**デーモンのファストパス**を備え、`eval "$(nf daemon shell-init bash)"` と組み合わせればミリ秒級クライアントになる；`scripts\nf.cmd` にもファストパスがある（POSIX ランチャーより遅い）——cmd.exe にソケットが内蔵されていないため、`scripts/nf_client.py`（**純粋な stdlib**、`python -S` で起動、リポジトリのモジュールを import しない）がソケット往復を 1 回代行し、デーモンが取れなければ直接実行に退避する（POSIX ランチャーと同じ契約）；`python scripts/nf.py` は唯一の真源入口であり、前の二者はそのランチャーにすぎない。
 
 入ったら：`0`–`8` を入力すると能力ゾーンの例が見られ、`/menu` でメニューを再表示、`/help` で使い方、`quit` で終了する。
-任意のコマンドはそのまま直接通せる。例：`nf doctor`、`nf market --list`、`nf assemble "西幻生存"`。
+任意のコマンドはそのまま直接通せる。例：`nf doctor`、`nf market --list`、`nf assemble "旧样本生存"`。
 
 ## 能力メニュー（デスクトップシェルの七区 → CLI コマンド面）
 

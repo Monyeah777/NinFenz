@@ -46,6 +46,7 @@ class ExportResult:
     fmt: str
     files: List[str] = field(default_factory=list)   # 产出文件绝对路径
     warnings: List[str] = field(default_factory=list)
+    schema_issues: List[str] = field(default_factory=list)  # 产物 shape 校验（export_schema）
 
 
 # ------------------------------------------------------------------ 适配器
@@ -117,6 +118,14 @@ def export(ir: IRDocument, fmt: str = "ccv3",
     dest = Path(dest_dir) if dest_dir else Path.cwd()
     res = ExportResult(fmt=fmt)
     _REGISTRY[fmt](ir, dest, res)
+    # 产物 shape 校验（v2.2.0 A1 的"导出产物合规才绿"）：只在已登记格式上跑，
+    # 结果进 schema_issues 供 pipe/CLI 透出；校验器自身异常不打断已写出的产物。
+    try:
+        from .export_schema import known_formats, validate_export
+        if fmt in known_formats():
+            res.schema_issues = validate_export(fmt, str(dest))
+    except Exception as exc:  # noqa: BLE001 —— 校验是收尾面，不能反噬导出
+        res.schema_issues = [f"导出 shape 校验未完成：{exc}"]
     return res
 
 

@@ -88,8 +88,8 @@ python scripts/check_interop_schemas.py --fetch --write results/interop-schema-v
 | asyncapi | `asyncapi/spec-json-schemas: schemas/3.0.0.json` | **ok**（draft-07 方言，须按 `$schema` 选 validator） |
 | sbom | `spdx/spdx-spec: schemas/spdx-schema-2-3.json` | **ok**（首轮 FAIL 两处，见下） |
 | cyclonedx | `CycloneDX/specification: schema/bom-1.5.schema.json` | **ok**（首轮 FAIL：根级 `x-nf-note` 越界 → 移入 `metadata.properties`） |
-| slsa | 官方 CUE + Protobuf（`spec/schema/provenance.cue`） | **no-schema** |
-| intoto | 官方 Markdown 规范（`spec/v1/statement.md`） | **no-schema** |
+| slsa | 官方 CUE + Protobuf（上游 CUE/Protobuf 规范） | **no-schema** |
+| intoto | 官方 Markdown 规范（上游 Markdown 规范） | **no-schema** |
 | a2a | 官方 `.proto` + 文档（`specification/a2a.proto`） | **no-schema** |
 | vc | W3C VC 2.0 规范正文 + JSON-LD 上下文 | **no-schema** |
 | c2pa | CBOR/JUMBF 容器 + 清单表示（无独立 JSON Schema） | **no-schema** |

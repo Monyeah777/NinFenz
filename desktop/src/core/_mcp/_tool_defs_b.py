@@ -213,7 +213,7 @@ TOOL_DEFS_PART_B = [
             "asset_read; do not use it to fetch asset text (asset_read) or to list "
             "modules/patterns (module_read / pattern_list). Optional package is an exact "
             "directory name, not a glob, path, or regex, and restricts the scan to "
-            "community/<package>/assets (for example 校园情感领域包); README.md files are "
+            "community/<package>/assets (for example legacy-sample-a); README.md files are "
             "skipped. A package with no matching files returns an empty list, not an "
             "error.\n\n"
             "Keys are sorted and uncapped; each call rescans the local asset files."),

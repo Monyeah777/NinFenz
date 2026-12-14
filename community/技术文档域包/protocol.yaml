@@ -28,5 +28,5 @@ package:
     count: 0                    # 内容文件数（0 个自有；README.md 为装载手册，非内容资产）
     readme: README.md           # 包根 README（人读速览，双源一致对照）
   mount_layers:                 # 挂载层声明（R3，对齐 02 §5 挂载点键名；同层 default 与既有包交集为空——M97/M98 是新编号唯一 id，check15 ③ 实证见反证）
-    P40 行为决策: {default: [M97], available: []}    # 术语决策层：M97 维护 DocState.terms（与 M90 P90 位协作——官方 M90 挂 P90 非 P40；校园 P40 default 含 M40/情感:M22 等，与 M97 无交集）
-    P60 长期演变: {default: [M98], available: []}    # 修订层：M98 维护 DocState.revision（校园 P60 default 含 M40/M65、西幻 P60 含 生存:M10 等，与 M98 无交集）
+    P40 行为决策: {default: [M97], available: []}    # 术语决策层：M97 维护 DocState.terms（与 M90 P90 位协作——官方 M90 挂 P90 非 P40；叙事 P40 default 含 M40/样本类（已退役） 等，与 M97 无交集）
+    P60 长期演变: {default: [M98], available: []}    # 修订层：M98 维护 DocState.revision（叙事 P60 default 含 M40/M65、旧样本 P60 含 样本类（已退役） 等，与 M98 无交集）

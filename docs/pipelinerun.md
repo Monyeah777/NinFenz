@@ -20,7 +20,7 @@
 ## 怎么用
 
 ```bash
-python scripts/nf.py pipeline dryrun --pipeline community/西幻生存领域包/pipelines/P03_西幻生存流管线.md
+python scripts/nf.py pipeline dryrun --pipeline community/legacy-sample-a/pipelines/P03_叙事样本流管线.md
 python scripts/nf.py pipeline dryrun --all          # 全仓扫（hard 数即门禁口径）
 ```
 

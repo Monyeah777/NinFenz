@@ -3046,36 +3046,6 @@
         "type": "nf.c18_spec_ready"
       }
     },
-    "nf/campus_anonymous_gift": {
-      "address": "nf/campus_anonymous_gift",
-      "messages": {
-        "nf.campus_anonymous_gift": {
-          "$ref": "#/components/messages/campus_anonymous_gift"
-        }
-      },
-      "title": "campus_anonymous_gift",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.campus_anonymous_gift"
-      }
-    },
-    "nf/campus_gift_intent": {
-      "address": "nf/campus_gift_intent",
-      "messages": {
-        "nf.campus_gift_intent": {
-          "$ref": "#/components/messages/campus_gift_intent"
-        }
-      },
-      "title": "campus_gift_intent",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.campus_gift_intent"
-      }
-    },
     "nf/chaos_event": {
       "address": "nf/chaos_event",
       "messages": {
@@ -3119,21 +3089,6 @@
         "source": "urn:nf:repo",
         "specversion": "1.0",
         "type": "nf.concept_closure_ready"
-      }
-    },
-    "nf/confession_event": {
-      "address": "nf/confession_event",
-      "messages": {
-        "nf.confession_event": {
-          "$ref": "#/components/messages/confession_event"
-        }
-      },
-      "title": "confession_event",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.confession_event"
       }
     },
     "nf/d01_report_conflict": {
@@ -6196,21 +6151,6 @@
         "type": "nf.f10_spec_ready"
       }
     },
-    "nf/faction_event": {
-      "address": "nf/faction_event",
-      "messages": {
-        "nf.faction_event": {
-          "$ref": "#/components/messages/faction_event"
-        }
-      },
-      "title": "faction_event",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.faction_event"
-      }
-    },
     "nf/factor_spec_conflict": {
       "address": "nf/factor_spec_conflict",
       "messages": {
@@ -6254,21 +6194,6 @@
         "source": "urn:nf:repo",
         "specversion": "1.0",
         "type": "nf.ghost_event"
-      }
-    },
-    "nf/group_chat_event": {
-      "address": "nf/group_chat_event",
-      "messages": {
-        "nf.group_chat_event": {
-          "$ref": "#/components/messages/group_chat_event"
-        }
-      },
-      "title": "group_chat_event",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.group_chat_event"
       }
     },
     "nf/intent_received": {
@@ -6376,36 +6301,6 @@
         "type": "nf.narrative_event"
       }
     },
-    "nf/npc_action": {
-      "address": "nf/npc_action",
-      "messages": {
-        "nf.npc_action": {
-          "$ref": "#/components/messages/npc_action"
-        }
-      },
-      "title": "npc_action",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.npc_action"
-      }
-    },
-    "nf/phone_call_event": {
-      "address": "nf/phone_call_event",
-      "messages": {
-        "nf.phone_call_event": {
-          "$ref": "#/components/messages/phone_call_event"
-        }
-      },
-      "title": "phone_call_event",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.phone_call_event"
-      }
-    },
     "nf/polished_output": {
       "address": "nf/polished_output",
       "messages": {
@@ -6509,51 +6404,6 @@
         "source": "urn:nf:repo",
         "specversion": "1.0",
         "type": "nf.revision_recorded"
-      }
-    },
-    "nf/romance_state_change": {
-      "address": "nf/romance_state_change",
-      "messages": {
-        "nf.romance_state_change": {
-          "$ref": "#/components/messages/romance_state_change"
-        }
-      },
-      "title": "romance_state_change",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.romance_state_change"
-      }
-    },
-    "nf/social_feed_event": {
-      "address": "nf/social_feed_event",
-      "messages": {
-        "nf.social_feed_event": {
-          "$ref": "#/components/messages/social_feed_event"
-        }
-      },
-      "title": "social_feed_event",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.social_feed_event"
-      }
-    },
-    "nf/spell_cast": {
-      "address": "nf/spell_cast",
-      "messages": {
-        "nf.spell_cast": {
-          "$ref": "#/components/messages/spell_cast"
-        }
-      },
-      "title": "spell_cast",
-      "x-nf-cloudevents": {
-        "datacontenttype": "application/json",
-        "source": "urn:nf:repo",
-        "specversion": "1.0",
-        "type": "nf.spell_cast"
       }
     },
     "nf/state_snapshot": {
@@ -11119,67 +10969,6 @@
         },
         "x-nf-note": "证据:模块正文事件契约 payload 收割"
       },
-      "campus_anonymous_gift": {
-        "contentType": "application/json",
-        "name": "campus_anonymous_gift",
-        "payload": {
-          "properties": {
-            "item": {
-              "description": "string",
-              "type": "string"
-            },
-            "origin": {
-              "description": "string",
-              "type": "string"
-            },
-            "qty": {
-              "description": "number",
-              "type": "number"
-            },
-            "quality": {
-              "description": "number",
-              "type": "number"
-            },
-            "source_package": {
-              "description": "string",
-              "type": "string"
-            },
-            "tick": {
-              "description": "number",
-              "type": "number"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M92_轻混装配执行.md step3_publish+payload 同段"
-      },
-      "campus_gift_intent": {
-        "contentType": "application/json",
-        "name": "campus_gift_intent",
-        "payload": {
-          "properties": {
-            "intent": {
-              "description": "string",
-              "type": "string"
-            },
-            "origin": {
-              "description": "string",
-              "type": "string"
-            },
-            "secret_mode": {
-              "description": "boolean",
-              "type": "boolean"
-            },
-            "source_event": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M91_异界身份桥.md 发布行+payload 同段"
-      },
       "chaos_event": {
         "contentType": "application/json",
         "name": "chaos_event",
@@ -11275,35 +11064,6 @@
           "type": "object"
         },
         "x-nf-note": "证据:community/AI系统域包/modules/M25_前置闭包求值.md §4 事件契约（本域自撰，字段自定）"
-      },
-      "confession_event": {
-        "contentType": "application/json",
-        "name": "confession_event",
-        "payload": {
-          "properties": {
-            "outcome": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "rival_id": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "target_npc": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "tick": {
-              "description": "number",
-              "type": "number"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M43_情敌系统.md 发布行+payload 同段"
       },
       "d01_report_conflict": {
         "contentType": "application/json",
@@ -15830,46 +15590,6 @@
         },
         "x-nf-note": "证据:模块正文事件契约 payload 收割"
       },
-      "faction_event": {
-        "contentType": "application/json",
-        "name": "faction_event",
-        "payload": {
-          "properties": {
-            "action_type": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "gang": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "outcome": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "rep_impact": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "target_area": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "territory_delta": {
-              "description": "array",
-              "items": {},
-              "type": "array"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M15_帮派势力 机读块 events.publish；载荷形状待补"
-      },
       "factor_spec_conflict": {
         "contentType": "application/json",
         "name": "factor_spec_conflict",
@@ -15947,36 +15667,6 @@
           "type": "object"
         },
         "x-nf-note": "证据:M65_幽灵遗憾.md 发布行+payload 同段"
-      },
-      "group_chat_event": {
-        "contentType": "application/json",
-        "name": "group_chat_event",
-        "payload": {
-          "properties": {
-            "group_id": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "msgs": {
-              "description": "array",
-              "items": {},
-              "type": "array"
-            },
-            "npc_ids": {
-              "description": "array",
-              "items": {},
-              "type": "array"
-            },
-            "trigger_event": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M59_群聊系统 机读块 events.publish；载荷形状待补"
       },
       "intent_received": {
         "contentType": "application/json",
@@ -16193,79 +15883,6 @@
         },
         "x-nf-note": "官方事件:M22 事件总线广播"
       },
-      "npc_action": {
-        "contentType": "application/json",
-        "name": "npc_action",
-        "payload": {
-          "properties": {
-            "behavior": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "impulse": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "npc_id": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "strength": {
-              "description": "number",
-              "type": "number"
-            },
-            "target": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "tick": {
-              "description": "number",
-              "type": "number"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M22_三冲动驱动.md 发布行+payload 同段"
-      },
-      "phone_call_event": {
-        "contentType": "application/json",
-        "name": "phone_call_event",
-        "payload": {
-          "properties": {
-            "affinity_probability": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "answered": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "call_id": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "npc_id": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "trigger_event": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M58_电话通讯 机读块 events.publish；载荷形状待补"
-      },
       "polished_output": {
         "contentType": "application/json",
         "name": "polished_output",
@@ -16433,7 +16050,7 @@
           },
           "type": "object"
         },
-        "x-nf-note": "正文证据：community/校园情感领域包/modules/M40_关系深度.md（发布行+payload 同段）"
+        "x-nf-note": "正文证据：community/legacy-sample-a/modules/M40_关系深度.md（发布行+payload 同段）"
       },
       "reputation_change": {
         "contentType": "application/json",
@@ -16501,116 +16118,6 @@
           "type": "object"
         },
         "x-nf-note": "证据:M98_修订记录.md §职责 散文级：修订条目含 版本号递增/变更摘要/日期/作者（显式结构待补，字段按散文证据登记）"
-      },
-      "romance_state_change": {
-        "contentType": "application/json",
-        "name": "romance_state_change",
-        "payload": {
-          "properties": {
-            "from_stage": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "npc_id": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "reason": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "tick": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "to_stage": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M41_恋爱进阶/M43_情敌系统 机读块 events.publish；载荷形状待补"
-      },
-      "social_feed_event": {
-        "contentType": "application/json",
-        "name": "social_feed_event",
-        "payload": {
-          "properties": {
-            "clue_trail": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "feed_id": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "npc_id": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "trigger_event": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "visibility": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M57_朋友圈动态 机读块 events.publish；载荷形状待补"
-      },
-      "spell_cast": {
-        "contentType": "application/json",
-        "name": "spell_cast",
-        "payload": {
-          "properties": {
-            "caster": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "effect_summary": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "elements": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "spell": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "target": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            },
-            "tick": {
-              "additionalProperties": true,
-              "description": "untyped",
-              "type": "object"
-            }
-          },
-          "type": "object"
-        },
-        "x-nf-note": "证据:M03_技能融合/M11_文字魔法 机读块 events.publish（L0 retro-fit 后可见）；载荷形状待补"
       },
       "state_snapshot": {
         "contentType": "application/json",
@@ -18028,18 +17535,6 @@
         "$ref": "#/channels/nf~1c18_spec_ready"
       }
     },
-    "publish/campus_anonymous_gift": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1campus_anonymous_gift"
-      }
-    },
-    "publish/campus_gift_intent": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1campus_gift_intent"
-      }
-    },
     "publish/chaos_event": {
       "action": "send",
       "channel": {
@@ -18056,12 +17551,6 @@
       "action": "send",
       "channel": {
         "$ref": "#/channels/nf~1concept_closure_ready"
-      }
-    },
-    "publish/confession_event": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1confession_event"
       }
     },
     "publish/d01_report_conflict": {
@@ -19288,12 +18777,6 @@
         "$ref": "#/channels/nf~1f10_spec_ready"
       }
     },
-    "publish/faction_event": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1faction_event"
-      }
-    },
     "publish/factor_spec_conflict": {
       "action": "send",
       "channel": {
@@ -19310,12 +18793,6 @@
       "action": "send",
       "channel": {
         "$ref": "#/channels/nf~1ghost_event"
-      }
-    },
-    "publish/group_chat_event": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1group_chat_event"
       }
     },
     "publish/intent_received": {
@@ -19360,18 +18837,6 @@
         "$ref": "#/channels/nf~1narrative_event"
       }
     },
-    "publish/npc_action": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1npc_action"
-      }
-    },
-    "publish/phone_call_event": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1phone_call_event"
-      }
-    },
     "publish/polished_output": {
       "action": "send",
       "channel": {
@@ -19414,24 +18879,6 @@
         "$ref": "#/channels/nf~1revision_recorded"
       }
     },
-    "publish/romance_state_change": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1romance_state_change"
-      }
-    },
-    "publish/social_feed_event": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1social_feed_event"
-      }
-    },
-    "publish/spell_cast": {
-      "action": "send",
-      "channel": {
-        "$ref": "#/channels/nf~1spell_cast"
-      }
-    },
     "publish/state_snapshot": {
       "action": "send",
       "channel": {
@@ -19469,5 +18916,5 @@
       }
     }
   },
-  "x-nf-events": 443
+  "x-nf-events": 433
 }

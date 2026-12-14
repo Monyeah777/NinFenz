@@ -44,7 +44,7 @@ def _narrative_ir() -> IRDocument:
     m = IRModule(full_id="M55", name="匿名情书", layer="P40",
                  content="情书匿名投递与回应。")
     layer = IRLayer(id="P40", name="行为决策", modules=[m])
-    return IRDocument(type="narrative", title="校园叙事例", layers=[layer])
+    return IRDocument(type="narrative", title="叙事叙事例", layers=[layer])
 
 
 def _narrative_ir_with_assets() -> IRDocument:
@@ -52,7 +52,7 @@ def _narrative_ir_with_assets() -> IRDocument:
     m = IRModule(full_id="M55", name="匿名情书", layer="P40",
                  content="情书匿名投递与回应。")
     layer = IRLayer(id="P40", name="行为决策", modules=[m])
-    return IRDocument(type="narrative", title="校园叙事例", layers=[layer],
+    return IRDocument(type="narrative", title="叙事叙事例", layers=[layer],
                       asset_refs={"毕业纪念册": "校徽胸针；空白同学录；旧操场照片"})
 
 

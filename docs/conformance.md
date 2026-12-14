@@ -36,7 +36,7 @@ python scripts/nf.py conformance --write    # 归档当前报告（变更后必�
 | 契约条数 | 10 条 | **27 条**（`contracts` 长度 27） |
 | 现场 verdict | 未写死 | **conformant 27/27**；root **不钉**（以报告实读为准） |
 | 报告结构 | id/ok/detail/digest + Merkle 根 + verdict | **不变**（另含 `passed`/`total`） |
-| 与 verify.sh 关系 | 「不等于全量门禁」（当时未记门禁条数） | **门禁已到 check1-42**（42 道）；本件仍是「可归档的第二维护者视角」，只收离线可复算契约 |
+| 与 verify.sh 关系 | 「不等于全量门禁」（当时未记门禁条数） | **门禁已到 check1-57**（57 道）；本件仍是「可归档的第二维护者视角」，只收离线可复算契约 |
 | 冻结链 | 未提 | **conformance → approve → receipts**（`nf release --freeze` 消费） |
 | 提交纪律 | 「verdict != conformant 不得声称可提交」 | **不变** |
 

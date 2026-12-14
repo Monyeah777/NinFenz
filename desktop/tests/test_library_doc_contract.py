@@ -75,15 +75,15 @@ def library_issues(text: str) -> list:
         lic[e["license"]] = lic.get(e["license"], 0) + 1
     if statuses.get("active") != 3:
         issues.append(f"在役数已变：{statuses}")
-    if ratings != {"teen": 1, "general": 2}:
+    if ratings != {"general": 3}:
         issues.append(f"分级分布已变：{ratings}")
-    if "teen 1 / general 2" not in text:
-        issues.append("未写分级 teen 1 / general 2")
+    if "general 3" not in text:
+        issues.append("未写分级 general 3")
     mit = lic.get("MIT", 0)
-    if mit != 2:
+    if mit != 3:
         issues.append(f"MIT 许可数已变（{mit}）")
-    if "MIT 2 / 未声明 1" not in text:
-        issues.append("未写许可 MIT 2 / 未声明 1")
+    if "MIT 3" not in text:
+        issues.append("未写许可 MIT 3")
     intake = json.loads(INTAKE.read_text(encoding="utf-8"))
     vocab = list((intake.get("rating") or {}).get("vocabulary") or [])
     if tuple(vocab) != MATURITIES:
@@ -93,7 +93,7 @@ def library_issues(text: str) -> list:
             issues.append(f"正文缺分级值：{v}")
     if "**4 值**" not in text:
         issues.append("未写词表 4 值")
-    for marker in ("INDEX.md", "ALIAS.md", "library verify", "WARN 0"):
+    for marker in ("INDEX.md", "ALIAS.md", "library verify", "WARN 2"):
         if marker not in text:
             issues.append(f"现状/口径缺要素：{marker}")
     if "投影" not in text:
@@ -129,8 +129,8 @@ class LibraryDocTest(unittest.TestCase):
         ents = entries()
         self.assertEqual(3, len(ents))
         self.assertTrue(all(e["status"] == "active" for e in ents))
-        self.assertEqual(1, sum(1 for e in ents if e["rating"] == "teen"))
-        self.assertEqual(2, sum(1 for e in ents if e["rating"] == "general"))
+        self.assertEqual(0, sum(1 for e in ents if e["rating"] == "teen"))
+        self.assertEqual(3, sum(1 for e in ents if e["rating"] == "general"))
         intake = json.loads(INTAKE.read_text(encoding="utf-8"))
         self.assertEqual(["general", "teen", "mature", "unrated"],
                          list(intake["rating"]["vocabulary"]))
@@ -139,9 +139,9 @@ class LibraryDocTest(unittest.TestCase):
         """变异自证：条目数回退 / 分级回退 / 许可回退 / 缺词表值 / 缺命令。"""
         old = self.text.replace("**3 件**", "**4 件**")
         self.assertTrue(any("3 件" in i for i in library_issues(old)))
-        bad = self.text.replace("teen 1 / general 2", "teen 2 / general 1")
+        bad = self.text.replace("general 3", "teen 2 / general 1")
         self.assertTrue(any("分级" in i for i in library_issues(bad)))
-        no_lic = self.text.replace("MIT 2 / 未声明 1", "MIT 3")
+        no_lic = self.text.replace("MIT 3", "MIT 2")
         self.assertTrue(any("许可" in i for i in library_issues(no_lic)))
         no_v = self.text.replace("unrated", "unspecified")
         self.assertTrue(any("unrated" in i for i in library_issues(no_v)))

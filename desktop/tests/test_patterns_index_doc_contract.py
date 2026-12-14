@@ -89,7 +89,12 @@ class PatternsIndexTest(unittest.TestCase):
 
     def test_contract_catches_mutations(self):
         """变异自证：计数改错 / 缺生成物声明 / 缺包 id / 缺段落。"""
-        bad = self.text.replace("| 规则总数 | **21** |", "| 规则总数 | **19** |")
+        import re as _re
+        m = _re.search(r"\| 规则总数 \| \*\*(\d+)\*\* \|", self.text)
+        self.assertIsNotNone(m, "INDEX 现状对照缺规则总数行")
+        total = int(m.group(1))
+        bad = self.text.replace("| 规则总数 | **%d** |" % total,
+                                 "| 规则总数 | **%d** |" % (total - 2))
         self.assertTrue(any("规则总数" in i for i in index_issues(bad)))
         no_gen = self.text.replace("整体是生成物", "部分是生成物")
         self.assertTrue(any("生成物" in i for i in index_issues(no_gen)))

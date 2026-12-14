@@ -1,6 +1,6 @@
 # 人工审查清单（REVIEW CHECKLIST）
 
-> ⛔ 操作指令：本件是 §13B.4 CQ-B / §13C.3 人工审查的清单与记录模板；CQ2 起按本件执行，记录落 `results/cq/review-records/`（未建前不得声称已人工审查）。
+> ⛔ 操作指令：本件是 §13B.4 CQ-B / §13C.3 人工审查的清单与记录模板；CQ2 起按本件执行，记录落 `results/cq/` 的 review-records 子目录（未建前不得声称已人工审查）。
 > 状态：v1（G0 · 2026-11-14）· 依据：`NF-Final-方案-2026-11-13.md` §13B / §13C（IEEE 1028 / ISO 20246 思想）
 
 ## 角色与独立性
@@ -62,4 +62,4 @@
 ## 门禁与产物
 
 - CQ2 起每条 P0/P1 变更必须有本清单记录；记录归档后由 `test_cq_scan_contract.py` 校验结构（记录目录未建时不得自称已审查）。
-- 人工审查抽样与工具效度（precision/recall）登记在 `results/cq/measurement-validity.md`（CQ6）。
+- 人工审查抽样与工具效度（precision/recall）登记在 `results/cq/` 的 measurement-validity 记录（CQ6）。

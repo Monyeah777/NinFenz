@@ -1,0 +1,13 @@
+{
+  "dir": "p06-techdoc",
+  "schema": "nf-bench-case/1",
+  "case": "p06-techdoc",
+  "note": "跑分用例：技术文档装配流（P06）产物。",
+  "requirement": "技术文档装配完整版：术语表 + 修订记录 + 章节骨架齐备",
+  "pipeline": "community/技术文档域包/pipelines/P06_技术文档题材装配流管线.md",
+  "default_artifact": "library/NF-TECHDOC-Monyeah777-1.md",
+  "expected": {
+    "min_total": 55,
+    "min_segments": 8
+  }
+}

@@ -123,7 +123,7 @@ class TestGetModule(unittest.TestCase):
     def test_get_module_unregistered_miss(self):
         """社区模块 / 未知号段不在注册表 → None。"""
         r = _registry()
-        self.assertIsNone(r.get_module("情感:M22"))   # 社区 情感类模块不入表
+        self.assertIsNone(r.get_module("样本类（已退役）"))   # 社区 关联类模块不入表
         self.assertIsNone(r.get_module("X99"))
         self.assertIsNone(r.get_module("M99"))         # 第三方保留段
 
@@ -192,8 +192,8 @@ class TestValidateAssembly(unittest.TestCase):
 
     def test_validate_assembly_community_module(self):
         """社区模块不入注册表 → 提示经社区包 Pxx 管线装载（R3 语义）。"""
-        issues = _registry().validate_assembly(["情感:M22", "M00", "M80"])
-        self.assertTrue(any("情感:M22" in i and "社区" in i for i in issues))
+        issues = _registry().validate_assembly(["样本类（已退役）", "M00", "M80"])
+        self.assertTrue(any("样本类（已退役）" in i and "社区" in i for i in issues))
 
     def test_validate_assembly_p90_exempt(self):
         """M90 挂载层 P90 不在 mount_points → 豁免（02 §7/§9 设计意图）。"""

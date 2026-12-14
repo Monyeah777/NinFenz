@@ -27,4 +27,4 @@
 
 - 本仓**不自造密码学**：算法/协议复用成熟标准（DSSE、RFC 3161、RFC 6962、Ed25519）。
 - 本清单只做工程登记；是否构成受控物项、是否需要许可，由人工/律师按适用法律判定。
-- 与 `SECURITY.md`、`docs/legal/LEGAL.md`、`docs/legal/VENDORS.md` 交叉引用；发现缺件走 `SECURITY.md` 通道。
+- 与 `SECURITY.md`、`LEGAL.md`、`docs/legal/VENDORS.md` 交叉引用；发现缺件走 `SECURITY.md` 通道。

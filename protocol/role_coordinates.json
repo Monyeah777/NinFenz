@@ -1,12 +1,12 @@
 {
   "counts": {
-    "app": 1512,
+    "app": 1507,
     "entry": 26,
     "floor": 5,
-    "prod": 1079,
-    "projection": 540,
-    "support": 2217,
-    "verify": 1579
+    "prod": 996,
+    "projection": 607,
+    "support": 4041,
+    "verify": 1578
   },
   "generated_by": "core.role_model.projection（nf layers --write）",
   "kernel": [
@@ -3569,276 +3569,6 @@
       "rule": "R-prod"
     },
     {
-      "function": "5.1 ATTR_TEMPLATES 角色属性模板库（60条）",
-      "path": "community/校园情感领域包/assets/ATTR_TEMPLATES.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.5 BEHAVIOR_SIGNALS 行为信号库（4倾向）",
-      "path": "community/校园情感领域包/assets/BEHAVIOR_SIGNALS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.3 BIG5_INFER 大五剖面推断表",
-      "path": "community/校园情感领域包/assets/BIG5_INFER.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.6 COGNITIVE_LOAD 认知负荷分级表",
-      "path": "community/校园情感领域包/assets/COGNITIVE_LOAD.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "11.3 日常习惯 × 日程（DAILY_HABITS / SCHEDULE）",
-      "path": "community/校园情感领域包/assets/DAILY_HABITS_SCHEDULE.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.4 EMOTION_WHEEL 情绪状态机（8基础情绪）",
-      "path": "community/校园情感领域包/assets/EMOTION_WHEEL.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.12 EVOLUTION_RULES 人格演变规则表",
-      "path": "community/校园情感领域包/assets/EVOLUTION_RULES.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "11.2 家庭背景（FAMILY_BACKGROUND）",
-      "path": "community/校园情感领域包/assets/FAMILY_BACKGROUND.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.2 FEAR_LIBRARY 恐惧模板库（9条）",
-      "path": "community/校园情感领域包/assets/FEAR_LIBRARY.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.10 FORUM_POSTS 论坛热帖模板（30条）",
-      "path": "community/校园情感领域包/assets/FORUM_POSTS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "11.4 礼物偏好（GIFT_PREFS）",
-      "path": "community/校园情感领域包/assets/GIFT_PREFS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.9 GOSSIP_TOPICS 闲聊话题库（100条）",
-      "path": "community/校园情感领域包/assets/GOSSIP_TOPICS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "12.4 群聊系统（M59 + GROUP_CHAT）",
-      "path": "community/校园情感领域包/assets/GROUP_CHAT.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "11.5 隐藏事件（HIDDEN_EVENTS）—— 自然触发状态机",
-      "path": "community/校园情感领域包/assets/HIDDEN_EVENTS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.15 INTERACTION_DEPTH NPC互动深度规则库（v0.7.5）",
-      "path": "community/校园情感领域包/assets/INTERACTION_DEPTH.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.7 LOCATIONS 内置地点库（30条）",
-      "path": "community/校园情感领域包/assets/LOCATIONS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.14 NAME_LIBRARY 开局命名库（20条，v0.7.4）",
-      "path": "community/校园情感领域包/assets/NAME_LIBRARY.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "13.4 兼职打工（M53.job_settle + PART_TIME_JOB）",
-      "path": "community/校园情感领域包/assets/PART_TIME_JOB.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.16 PERSONALITY_LINK 人格-破坏联动系数表（v0.7.6）",
-      "path": "community/校园情感领域包/assets/PERSONALITY_LINK.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "12.3 电话通讯（M58 + PHONE_CALL）",
-      "path": "community/校园情感领域包/assets/PHONE_CALL.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "13.3 时间与生活压力（M24 压力结算 + M25 疲劳精力 + PRESSURE_RULES）",
-      "path": "community/校园情感领域包/assets/PRESSURE_RULES.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "校园包 — 资产索引（28 键）",
-      "path": "community/校园情感领域包/assets/README.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.13 REGRET_LIBRARY 遗憾模板库（6条，v0.7.2）",
-      "path": "community/校园情感领域包/assets/REGRET_LIBRARY.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "13.2 情敌系统（M43 + RIVAL_INFO）",
-      "path": "community/校园情感领域包/assets/RIVAL_INFO.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "12.2 朋友圈动态流（M57 + SOCIAL_FEED）",
-      "path": "community/校园情感领域包/assets/SOCIAL_FEED.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "13.5 天气情绪联动（M26 + WEATHER_MOOD）",
-      "path": "community/校园情感领域包/assets/WEATHER_MOOD.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.8 WEATHER_SEASON 天气季节事件表",
-      "path": "community/校园情感领域包/assets/WEATHER_SEASON.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "5.11 WRITING_STYLE 写作规范（8条DNA + 质检三档）",
-      "path": "community/校园情感领域包/assets/WRITING_STYLE.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "13.6 生活与情敌结算防丢包（追加 5 条，总数 25）",
-      "path": "community/校园情感领域包/assets/附_生活情敌联动结算.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "12.5 触发扫描伪代码",
-      "path": "community/校园情感领域包/assets/附_社交系统触发联动.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 情感:M22 · 三冲动驱动",
-      "path": "community/校园情感领域包/modules/M22_三冲动驱动.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M40 · 关系深度",
-      "path": "community/校园情感领域包/modules/M40_关系深度.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M41 · 恋爱进阶",
-      "path": "community/校园情感领域包/modules/M41_恋爱进阶.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M43 · 情敌系统",
-      "path": "community/校园情感领域包/modules/M43_情敌系统.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M55 · 匿名情书",
-      "path": "community/校园情感领域包/modules/M55_匿名情书.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M57 · 朋友圈动态",
-      "path": "community/校园情感领域包/modules/M57_朋友圈动态.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M58 · 电话通讯",
-      "path": "community/校园情感领域包/modules/M58_电话通讯.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M59 · 群聊系统",
-      "path": "community/校园情感领域包/modules/M59_群聊系统.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M65 · 幽灵遗憾",
-      "path": "community/校园情感领域包/modules/M65_幽灵遗憾.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "管线 P02 · 校园情感流管线",
-      "path": "community/校园情感领域包/pipelines/P02_校园情感流管线.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "protocol.yaml — 第三方协议声明（校园情感领域包，v0.7.0 retro-fit）",
-      "path": "community/校园情感领域包/protocol.yaml",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M91 · 异界身份桥",
-      "path": "community/校园西幻轻混组合包/modules/M91_异界身份桥.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M92 · 轻混装配执行",
-      "path": "community/校园西幻轻混组合包/modules/M92_轻混装配执行.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "管线 P04 · 轻混装配流管线",
-      "path": "community/校园西幻轻混组合包/pipelines/P04_轻混装配流管线.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "protocol.yaml — 第三方协议声明（校园西幻轻混组合包，v0.8.1 完整战例落盘）",
-      "path": "community/校园西幻轻混组合包/protocol.yaml",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
       "function": "概念图 · 模型运营与成本（概念前置偏序）",
       "path": "community/模型运营与成本域包/assets/CONCEPT_GRAPH.md",
       "role": "prod",
@@ -4483,246 +4213,6 @@
     {
       "function": "protocol.yaml — 第三方协议声明（编辑校对与出版域包，清单 E10 · E · 人机与内容创作）",
       "path": "community/编辑校对与出版域包/protocol.yaml",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M01.基础属性与角色创建",
-      "path": "community/西幻生存领域包/assets/01_职业成长与基础属性_JOB.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M02.种族与天赋",
-      "path": "community/西幻生存领域包/assets/02_种族天赋_RACES.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M03.技能系统",
-      "path": "community/西幻生存领域包/assets/03_技能系统_SKILLS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块正文 M04：战斗系统",
-      "path": "community/西幻生存领域包/assets/04_战斗系统_COMBAT.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块正文 M05.装备与物品",
-      "path": "community/西幻生存领域包/assets/05_物品装备_ITEMS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M06.任务与剧情",
-      "path": "community/西幻生存领域包/assets/06_任务剧情_TASKS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M07.世界地图与地点",
-      "path": "community/西幻生存领域包/assets/07_区域地图_REGIONS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M08.天气季节与环境",
-      "path": "community/西幻生存领域包/assets/08_天气季节_WEATHER.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M09.经济与贸易",
-      "path": "community/西幻生存领域包/assets/09_经济贸易_ECONOMY.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M10.死亡与重生",
-      "path": "community/西幻生存领域包/assets/10_死亡重生_DEATH.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M11.1 魔法五层理论",
-      "path": "community/西幻生存领域包/assets/11_魔法系统_MAGIC.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M12.1 NPC对话模板体系（npc_dialogue_templates，13+NPC）",
-      "path": "community/西幻生存领域包/assets/12_NPC对话_NPC_DIALOGUE.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M13 正文（NPC交互系统）",
-      "path": "community/西幻生存领域包/assets/13_NPC交互_NPC_INTERACTION.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M14.阵营与声望",
-      "path": "community/西幻生存领域包/assets/14_势力阵营_FACTIONS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M15.帮派与势力",
-      "path": "community/西幻生存领域包/assets/15_帮派势力_GANGS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M16.1 建筑模板总表与数据模型",
-      "path": "community/西幻生存领域包/assets/16_建筑据点_SETTLEMENTS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M17.1 生产配方总表",
-      "path": "community/西幻生存领域包/assets/17_生产制造_CRAFTING.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M18.1 混沌规则总览",
-      "path": "community/西幻生存领域包/assets/18_混沌事件_CHAOS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M19.1 遗传规则总览（genetics_rules）",
-      "path": "community/西幻生存领域包/assets/19_遗传后代_GENETICS.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M20.1 世界知识库总览（world_knowledge）",
-      "path": "community/西幻生存领域包/assets/20_世界知识_WORLD_KNOWLEDGE.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M21.1 数据接口总览（EXTERNAL_DATA）",
-      "path": "community/西幻生存领域包/assets/21_数据接口_EXTERNAL.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M22 事件与叙事生成",
-      "path": "community/西幻生存领域包/assets/22_事件叙事_EVENT_NARRATIVE.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "M23.组合与扩展规则",
-      "path": "community/西幻生存领域包/assets/23_组合扩展_COMBINE.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "西幻包 — 资产索引（23 文件）",
-      "path": "community/西幻生存领域包/assets/README.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M01 · 职业成长",
-      "path": "community/西幻生存领域包/modules/M01_职业成长.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M02 · 种族天赋",
-      "path": "community/西幻生存领域包/modules/M02_种族天赋.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M03 · 技能融合",
-      "path": "community/西幻生存领域包/modules/M03_技能融合.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M04 · 战斗系统",
-      "path": "community/西幻生存领域包/modules/M04_战斗系统.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M07 · 地图区域",
-      "path": "community/西幻生存领域包/modules/M07_地图区域.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M09 · 经济贸易",
-      "path": "community/西幻生存领域包/modules/M09_经济贸易.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 生存:M10 · 死亡重生",
-      "path": "community/西幻生存领域包/modules/M10_死亡重生.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M11 · 文字魔法",
-      "path": "community/西幻生存领域包/modules/M11_文字魔法.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M14 · 阵营声望",
-      "path": "community/西幻生存领域包/modules/M14_阵营声望.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M15 · 帮派势力",
-      "path": "community/西幻生存领域包/modules/M15_帮派势力.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M16 · 建筑据点",
-      "path": "community/西幻生存领域包/modules/M16_建筑据点.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M17 · 生产制造",
-      "path": "community/西幻生存领域包/modules/M17_生产制造.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M18 · 混沌事件",
-      "path": "community/西幻生存领域包/modules/M18_混沌事件.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "模块 M19 · 遗传后代",
-      "path": "community/西幻生存领域包/modules/M19_遗传后代.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "管线 P03 · 西幻生存流管线",
-      "path": "community/西幻生存领域包/pipelines/P03_西幻生存流管线.md",
-      "role": "prod",
-      "rule": "R-prod"
-    },
-    {
-      "function": "protocol.yaml — 第三方协议声明（西幻生存领域包，v0.7.0 retro-fit）",
-      "path": "community/西幻生存领域包/protocol.yaml",
       "role": "prod",
       "rule": "R-prod"
     },
@@ -6623,6 +6113,12 @@
       "rule": "auto:R-core"
     },
     {
+      "function": "MCP ops 工具面（opt-in）：把「状态 / 门禁 / 装配」做成 agent 可直接调的工具。",
+      "path": "desktop/src/core/mcp_ops.py",
+      "role": "prod",
+      "rule": "auto:R-core"
+    },
+    {
       "function": "B 线包装声明门禁（内容质检 MCP 包）：工具面 / 类目 / 红线可机检。",
       "path": "desktop/src/core/mcp_package.py",
       "role": "verify",
@@ -7331,38 +6827,8 @@
       "rule": "R-verify"
     },
     {
-      "function": "外部实测容器：校园情感流（P02）产物的跑分用例。",
-      "path": "desktop/tests/fixtures/benchmark/suite/p02-campus-emotion/case.json",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "外部实测容器：把任意 AI 按 P03 装配出的「完整版」产物丢进来跑分，多跑/多模型可比对（ACP benchmark suite 机制借鉴）。",
-      "path": "desktop/tests/fixtures/benchmark/suite/p03-western-cross/case.json",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
       "function": "nf-execution-drill/1",
       "path": "desktop/tests/fixtures/execution/p01_drill_cases.json",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "nf-execution-drill/1",
-      "path": "desktop/tests/fixtures/execution/p02_drill_cases.json",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "nf-execution-drill/1",
-      "path": "desktop/tests/fixtures/execution/p03_drill_cases.json",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "nf-execution-drill/1",
-      "path": "desktop/tests/fixtures/execution/p04_drill_cases.json",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -7387,30 +6853,6 @@
     {
       "function": "nf-execution-drill/1",
       "path": "desktop/tests/fixtures/execution/p90_drill_cases.json",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "叙事世界完整版：西幻生存流（P03）",
-      "path": "desktop/tests/fixtures/execution/positive_controls/p03_inject_decision_should.md",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "叙事世界完整版：西幻生存流（P03）",
-      "path": "desktop/tests/fixtures/execution/positive_controls/p03_inject_fabricated_id.md",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "叙事世界完整版：西幻生存流（P03）",
-      "path": "desktop/tests/fixtures/execution/positive_controls/p03_inject_no_citation.md",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "正例对照：hits=0 有两种解释（语料真干净 / 判据被改弱到什么都不报）。本夹具对真实语料 P03 逐份注入**已知违规**生成变体，断言注入行必中、其它行零附带命中；同时要求原版 P03 仍 0 命中。变体必须逐字节等于「语料+注入」（测试自校验，防夹具漂移）。",
-      "path": "desktop/tests/fixtures/execution/positive_controls/p03_injections.json",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -9311,7 +8753,7 @@
       "rule": "R-verify"
     },
     {
-      "function": "docs/完整版样本_西幻生存流P03.md 契约：冻结证据件——字节不许变（它是保真度裁定的语料）。",
+      "function": "docs/完整版样本_叙事样本流P03.md 契约：冻结证据件——字节不许变（它是保真度裁定的语料）。",
       "path": "desktop/tests/test_full_sample_p03_doc_contract.py",
       "role": "verify",
       "rule": "R-verify"
@@ -9965,7 +9407,13 @@
       "rule": "R-verify"
     },
     {
-      "function": "library/NF-1 契约：馆藏条目必须「frontmatter 十字段合法 + 投影一致 + 回执新鲜 + 诚实缺口声明」。",
+      "function": "library/NF-MECHREL-Monyeah777-1 契约：机制条目必须「frontmatter 十字段合法 + 自包含 + 投影一致 + 回执新鲜 + 零题材语汇」。",
+      "path": "desktop/tests/test_library_mechrel_contract.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "library/NF-1 契约：机制条目必须「frontmatter 十字段合法 + 自包含 + 投影一致 + 回执新鲜 + 零题材语汇」。",
       "path": "desktop/tests/test_library_nf1_contract.py",
       "role": "verify",
       "rule": "R-verify"
@@ -9973,12 +9421,6 @@
     {
       "function": "library/NF-TECHDOC 契约：自包含装配样本必须「内嵌逐字一致 + 回执新鲜 + 投影一致 + 缺口头声明」。",
       "path": "desktop/tests/test_library_techdoc_contract.py",
-      "role": "verify",
-      "rule": "R-verify"
-    },
-    {
-      "function": "library/NF-WORLDCAMPUS 契约：社区投稿短篇包必须「元数据齐全 + 自包含 + 许可如实 + 回执新鲜」。",
-      "path": "desktop/tests/test_library_worldcampus_contract.py",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -10181,6 +9623,12 @@
       "rule": "R-verify"
     },
     {
+      "function": "MCP ops 工具面单测（2026-11-29）：`nf serve --ops` 只加面，不放宽既有只读面。",
+      "path": "desktop/tests/test_mcp_ops.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
       "function": "MCP 上架材料门禁：声明（机读真源）与投影（docs/mcp.md 人读节）逐项一致。",
       "path": "desktop/tests/test_mcp_packaging.py",
       "role": "verify",
@@ -10301,7 +9749,7 @@
       "rule": "R-verify"
     },
     {
-      "function": "docs/modeling.md 契约：建模三件文档必须「12 scheme/37 规范/54 契约与 nf model 实读一致」。",
+      "function": "docs/modeling.md 契约：建模三件文档必须「12 scheme/37 规范/106 契约与 nf model 实读一致」。",
       "path": "desktop/tests/test_modeling_doc_contract.py",
       "role": "verify",
       "rule": "R-verify"
@@ -11159,6 +10607,12 @@
       "rule": "R-verify"
     },
     {
+      "function": "研究能力模块单测：PBE/字符串/增量/约束/类型/lineage/effi/属性/协作。",
+      "path": "desktop/tests/test_research_capabilities.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
       "function": "docs/ccos/research-methods-v0.md 契约：研究层文档必须「8 方法/7 切片/depth 映射与实现一致」。",
       "path": "desktop/tests/test_research_methods_doc_contract.py",
       "role": "verify",
@@ -11957,7 +11411,7 @@
       "rule": "R-verify"
     },
     {
-      "function": "tui/README.md 契约：TUI 说明的「动作数 / 区数 / 闸门三表 / 自检 6 条 / 退出码」与实跑一致。",
+      "function": "tui/README.md 契约：TUI 说明的「动作数 / 区数 / 闸门三表 / 自检 9 条 / 退出码」与实跑一致。",
       "path": "desktop/tests/test_tui_readme_doc_contract.py",
       "role": "verify",
       "rule": "R-verify"
@@ -15413,6 +14867,12 @@
       "rule": "R-verify"
     },
     {
+      "function": "op → 能力名的最小映射。只给「会落盘/改状态」的 op 发能力；读 op 不在表里，也不需要授权。未授权即拒绝（fail-closed），没有隐式全放行。",
+      "path": "protocol/capabilities.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
       "function": "吸收项契约电池真源（2026-10-11）。每项声明：模块 / 入口 / 黄金样例 / 期望判定。电池逐项真调用；期望形态见 core/capability_battery.py::judge。样例为最小可判定的正/负向量，不复制各自单测。",
       "path": "protocol/capability_contracts.json",
       "role": "verify",
@@ -15421,6 +14881,12 @@
     {
       "function": "check12 墙钟基线（--write-weights 实测；P0 棘轮与分片均衡共用）",
       "path": "protocol/check12_weights.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "nf-check-reads/1",
+      "path": "protocol/check_reads.json",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -15635,6 +15101,12 @@
       "rule": "R-verify"
     },
     {
+      "function": "遗留样本例外台账（唯一机读真相）。check7/check9/check10 读本件而非硬编码路径与行号；packs 为空 = 仓库已无遗留样本包。新增条目须给出 dir / modules_expected / assets_expected / keys / ext_ranges / exemptions / review_by。纪律：例外只减不增，review_by 到期须复审。",
+      "path": "protocol/legacy_acl.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
       "function": "NF-Final §15A.2 法务/许可/IP/出口 + 开源治理机读登记（WP-0C）：许可（SPDX/REUSE）、第三方 NOTICE、商标/署名、合同模板、出口/加密组件、OSS 治理（发布/废弃/评分卡）。判据 desktop/tests/test_legal_contract.py + scripts/legal_audit.py。纪律：不提供法律意见、不声称合规/认证。",
       "path": "protocol/legal.json",
       "role": "verify",
@@ -15733,6 +15205,12 @@
     {
       "function": "NF-Final §16A.4 RAID 与风险治理（WP-0G）：R=风险 / A=假设 / I=问题 / D=依赖，逐条 owner/触发/缓解/复审；风险矩阵概率×影响。与 docs/RAID.md 人读面、results/assurance/CLAIMS.json 的 gaps 交叉绑定。判据 test_assurance_contract.py。",
       "path": "protocol/raid.json",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
+      "function": "C2 排序 v0：线性加权，四项权重之和必须为 1000（核心 fail-closed 校验）。只有可解释信号，不引入 ML；同输入 + 同版本必然复算出同一排序。改权重必须同时升 version，否则历史计划不可复算。",
+      "path": "protocol/ranker_weights.json",
       "role": "verify",
       "rule": "R-verify"
     },
@@ -15929,6 +15407,12 @@
       "rule": "R-verify"
     },
     {
+      "function": "**check 读面推导**（阶段 E 的影响闭包；不改门禁判据）。",
+      "path": "scripts/check_reads.py",
+      "role": "verify",
+      "rule": "R-verify"
+    },
+    {
       "function": "cc_check 判定向量集：策略 + 对象字节 → 期望 verdict（跨语言可复核）。",
       "path": "scripts/check_vectors.py",
       "role": "verify",
@@ -16002,17 +15486,17 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "757debe7d1768b8752eb63af303914b0c7226c72daf552e288dd440c9bed438a",
+  "root_digest": "44c3fbcad96516a107a5773e91bc44429193e1938367f3035195958aa4d69e46",
   "rule_counts": {
-    "R-app": 1512,
-    "R-catch": 2055,
+    "R-app": 1507,
+    "R-catch": 3869,
     "R-entry": 26,
     "R-floor": 5,
-    "R-prod": 944,
-    "R-projection": 513,
-    "R-support": 130,
-    "R-verify": 1449,
-    "auto:R-core": 324
+    "R-prod": 859,
+    "R-projection": 580,
+    "R-support": 140,
+    "R-verify": 1448,
+    "auto:R-core": 326
   },
   "schema": "nf-role-coordinates/1"
 }

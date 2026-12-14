@@ -36,7 +36,9 @@ class TestLicenseGate(unittest.TestCase):
         # 该断言实为一个更强的不变量：登记表投影覆盖全部条目文件。
         n_entry_files = len(list((Path(ROOT) / "library").glob("NF-*.md")))
         self.assertEqual(stats["entries"], n_entry_files)
-        self.assertIn("NF-WORLDCAMPUS-Monyeah777-1", stats["undeclared"])
+        # 2026-12-13：馆藏两条题材条目已换为机制条目（均 MIT），未声明清单应为空；
+        # 若将来新增「未声明」投稿，本条应改为断言该编号在列（保留原不变量语义）。
+        self.assertEqual(stats["undeclared"], [])
         self.assertEqual(stats["unknown"], [])
 
     def test_missing_license_column_value_is_fail(self):

@@ -19,7 +19,7 @@ REPORT_REL = "protocol/drill_fidelity.json"
 
 
 #: 唯一真实战例（仓内非自造语料）；真实语料裁定表从待裁定回合样本的 `real_corpus` 块读取。
-REAL_CORPUS_REL = "docs/完整版样本_西幻生存流P03.md"
+REAL_CORPUS_REL = "library/NF-TECHDOC-Monyeah777-1.md"
 
 
 #: 注册表投影行（`| M00 | 数据结构 | …`）——用于核对裁定表 `real_ids` 没被裁剪。
@@ -39,7 +39,7 @@ PENDING = "pending"
 
 
 #: 正例对照夹具（2026-10-20）：真实语料的**注入变体**与期望命中（注入→必红 / 原版→必绿）。
-POSITIVE_CONTROLS_REL = "desktop/tests/fixtures/execution/positive_controls/p03_injections.json"
+POSITIVE_CONTROLS_REL = "desktop/tests/fixtures/execution/positive_controls/techdoc_injections.json"
 
 
 def _case_good(hits: list[str], expect: set) -> bool:

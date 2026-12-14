@@ -28,7 +28,7 @@ NF = ROOT / "scripts" / "nf.py"
 DRIVER = ROOT / "protocol" / "driver.json"
 L3 = ROOT / "docs" / "L3_FROZEN.md"
 FETCH = ("07_官方核心出厂与社区预设导航", "02_联动注册表", "01_核心协议",
-         "community/校园情感领域包", "06_Agent执行协议")
+         "community/legacy-sample-a", "06_Agent执行协议")
 
 
 def load_text(path: Path = DOC) -> str:

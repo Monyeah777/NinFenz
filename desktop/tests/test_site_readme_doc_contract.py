@@ -4,13 +4,13 @@
 为什么必须有：这是站点总览入口，它同时是 **npm 体积口径的一个投影面**——历史上这里手抄数字，
 漂移过（写 24.74 MB，payload 清单 25.21 MB），只能靠 `sync-numbers --write` 收。本轮：
 ① 用 `sync-numbers --write` 把该口径同步到 5 个站点面 + 根 llms-full.txt；② 补「§现状对照」
-「§复现与引用口径」；③ 加判据：页数 / 6 个机器面 / 5+1 工具 / 42 项离线 / 16 项 worker /
+「§复现与引用口径」；③ 加判据：页数 / 6 个机器面 / 6+1+1 工具 / 43 项离线 / 16 项 worker /
 **npm 口径与 payload 清单一致（不钉具体数字，判据现场比对）** / 人工勿手抄的口径。
 
 范围：只判本页与 site/ 实盘、payload 清单一致（不改站点内容）。
 同族判据：test_npm_readme_doc_contract.py / test_deploy_cloudflare_doc_contract.py /
 test_search_submit_doc_contract.py（站点三手册）。
-契约：复核位、4 页 + 机器面 6 个 + 工具 5+1、42 项离线、16 项 worker、
+契约：复核位、14 页 + 机器面 6 个 + 工具 6+1+1、43 项离线、16 项 worker、
 **npm 件数/体积与 payload 清单相等**、复现四命令、发布前必跑口径。
 """
 import json
@@ -23,10 +23,14 @@ ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "site" / "README.md"
 SITE = ROOT / "site"
 MANIFEST = ROOT / "packaging" / "npm" / "payload" / "payload-manifest.json"
-PAGES = ("index.html", "en/index.html", "use/index.html", "en/use/index.html")
+PAGES = ("index.html", "get/index.html", "download/index.html",
+         "cooperation/index.html", "pro/index.html", "geo/index.html",
+         "iade/index.html", "catalog/index.html", "verify/index.html",
+         "pricing/index.html", "404.html",
+         "en/index.html", "use/index.html", "en/use/index.html")
 MACHINE = ("llms.txt", "llms-full.txt", "nf.txt", "agent.txt", "facts.json", "run.sh")
-TOOLS = ("set-origin.mjs", "sync-numbers.mjs", "site-check.mjs", "worker-check.mjs",
-         "indexnow.mjs", "make-demo-gif.py")
+TOOLS = ("cf-setup.mjs", "set-origin.mjs", "sync-numbers.mjs", "site-check.mjs",
+         "worker-check.mjs", "indexnow.mjs", "make-demo-gif.py", "indexnow.json")
 
 
 def load_text(path: Path = DOC) -> str:
@@ -58,7 +62,7 @@ def doc_issues(text: str) -> list:
     issues = []
     if not text.startswith("# site/ · 静态站"):
         issues.append("缺标题「# site/ · 静态站（NinFenz 官网）」")
-    if "复核（2026-11-14）" not in text:
+    if "复核（2026-12-13）" not in text:
         issues.append("缺复核位")
     for page in PAGES:
         if not (SITE / page).is_file():
@@ -74,8 +78,8 @@ def doc_issues(text: str) -> list:
     for section in ("## 现状对照", "## 复现与引用口径"):
         if section not in text:
             issues.append(f"缺段落：{section}")
-    if "42 项" not in text:
-        issues.append("未写离线 42 项判据")
+    if "43 项" not in text:
+        issues.append("未写离线 43 项判据")
     if "16 项" not in text:
         issues.append("未写 worker 16 项判据")
     if "人工勿手抄" not in text and "发布前必须跑" not in text:
@@ -118,7 +122,7 @@ class SiteReadmeTest(unittest.TestCase):
                               cwd=str(ROOT), capture_output=True, text=True,
                               encoding="utf-8", errors="replace", timeout=300, check=False)
         self.assertEqual(0, proc.returncode, proc.stdout[-500:])
-        self.assertIn("42 项", proc.stdout)
+        self.assertIn("43 项", proc.stdout)
 
     def test_contract_catches_mutations(self):
         """变异自证：改坏 npm 体积 / 缺机器面 / 缺判据项数 / 缺手抄口径。"""
@@ -126,8 +130,8 @@ class SiteReadmeTest(unittest.TestCase):
         self.assertTrue(any("npm 体积" in i for i in doc_issues(bad)))
         no_machine = self.text.replace("facts.json", "数据")
         self.assertTrue(any("facts.json" in i or "机器面" in i for i in doc_issues(no_machine)))
-        no_n = self.text.replace("42 项", "若干项")
-        self.assertTrue(any("42 项" in i for i in doc_issues(no_n)))
+        no_n = self.text.replace("43 项", "若干项")
+        self.assertTrue(any("43 项" in i for i in doc_issues(no_n)))
         no_rule = self.text.replace("人工勿手抄", "随便抄").replace("发布前必须跑", "有空再跑")
         self.assertTrue(any("手抄" in i or "必跑" in i for i in doc_issues(no_rule)))
         with self.assertRaises(ValueError):

@@ -9,9 +9,9 @@
    - 输出：competition_score:int
    ## 规则 / ## 核心逻辑：...
    ## 引用的资产：LOCATIONS, GANG
-2. NinFenz 仓库格式（真实模块，如 community/校园情感领域包/modules/M22_三冲动驱动.md）：
-   # 模块 情感:M22 · 三冲动驱动
-   > 类别：情感｜来源：校园｜挂载点：P40 行为决策（active）｜依赖：M00、M40｜发布：npc_action
+2. NinFenz 仓库格式（真实模块，如 community/legacy-sample-a/modules/M22_三冲动驱动.md）：
+   # 模块 样本类（已退役） · 三冲动驱动
+   > 类别：情感｜来源：叙事｜挂载点：P40 行为决策（active）｜依赖：M00、M40｜发布：npc_action
    ## 1. 职责 / ## 2. 出厂规则 ...
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ def _title_line(lines: list) -> str:
 
 
 def _resolve_category(prefix: str, category_hint: str) -> str:
-    """类别归一（情感/生存/世界/事件/通用/技术文档 → 情感类…）。"""
+    """类别归一（情感/生存/世界/事件/通用/技术文档 → 关联类…）。"""
     cat_map = {c.rstrip("类"): c for c in CATEGORIES}
     if prefix in cat_map:
         return cat_map[prefix]
@@ -57,7 +57,7 @@ def _resolve_category(prefix: str, category_hint: str) -> str:
 
 def _try_nf_header(m: Module, lines: list, title_line: str,
                    category_hint: str) -> Module | None:
-    """格式2：仓库式头部 # 模块 情感:M22 · 三冲动驱动 → 解析成功则返回模块。"""
+    """格式2：仓库式头部 # 模块 样本类（已退役） · 三冲动驱动 → 解析成功则返回模块。"""
     m2 = re.match(r"#\s*模块\s*([A-Za-z\u4e00-\u9fff]+)?:?(M?\d+)\s*[·.、\-]?\s*(.+)",
                   title_line)
     if not (m2 and ("模块" in title_line[:4] or ":" in title_line.split("·")[0])):
@@ -97,7 +97,7 @@ def parse_module(content: str, category_hint: str = "") -> Module:
     parsed = _try_directive_header(m, lines, title_line, category_hint)
     if parsed is not None:
         return parsed
-    raise ValueError("无法识别模块标题——请按 `# M44：名称` 或 `# 模块 情感:M22 · 名称` 修正后重试")
+    raise ValueError("无法识别模块标题——请按 `# M44：名称` 或 `# 模块 样本类（已退役） · 名称` 修正后重试")
 
 
 def _style_section_step(m: Module, current_section: str, s: str, logic_buf: list,

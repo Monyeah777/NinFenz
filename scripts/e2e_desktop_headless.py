@@ -8,7 +8,7 @@ CI 用法：python3 scripts/e2e_desktop_headless.py
 
 覆盖真实链路：
   装载官方核心 13 件（04_模块库 分类子目录逐文件 parse_module → Store.save_module）
-  + T2-2 组合包模块 M91/M92（community/校园西幻轻混组合包，C6 战例）
+  + T2-2 组合包模块 M91/M92（community/legacy-combo，C6 战例）
   → 装载 P04 轻混装配流管线（load_pipeline_file，YAML frontmatter）
   → 按层装配（M00@P00 / M91@P40 / M92@P50 / M80@P80，层位精确匹配）
   → check_assembly 装配检查（核心锚点齐全）
@@ -49,8 +49,8 @@ from core.generator import generate_document   # noqa: E402
 from core.pipeline_loader import load_pipeline_file  # noqa: E402
 
 MODULE_LIB = os.path.join(ROOT, "04_模块库")
-PKG_MODULES = os.path.join(ROOT, "community", "校园西幻轻混组合包", "modules")
-P04_PATH = os.path.join(ROOT, "community", "校园西幻轻混组合包",
+PKG_MODULES = os.path.join(ROOT, "community", "legacy-combo", "modules")
+P04_PATH = os.path.join(ROOT, "community", "legacy-combo",
                         "pipelines", "P04_轻混装配流管线.md")
 OUT_MD = os.path.join(HOME, "ci_e2e_out.md")
 
@@ -213,7 +213,7 @@ world = _json.loads(Path(OUT_DIR, "world.json").read_text(encoding="utf-8"))
 world_keys = "".join("".join(e.get("keys") or []) for e in world["entries"])
 check("world 覆盖叙事模块 M91/M92",
       "M91" in world_keys and "M92" in world_keys, "")
-check("world 含跨包引用 M55(校园)/M17(西幻)（E3 运行时生效）",
+check("world 含跨包引用 M55(叙事)/M17(旧样本)（E3 运行时生效）",
       "M55" in world_keys and "M17" in world_keys, "")
 check("导出无未映射警告（不静默丢弃）", not eres.warnings,
       f"warnings={eres.warnings}")

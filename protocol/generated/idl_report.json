@@ -196,34 +196,6 @@
     },
     {
       "conformance": "L2",
-      "id": "M01",
-      "layer": "P20",
-      "name": "职业成长",
-      "source": "community/西幻生存领域包/modules/M01_职业成长.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M02",
-      "layer": "P20",
-      "name": "种族天赋",
-      "source": "community/西幻生存领域包/modules/M02_种族天赋.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M03",
-      "layer": "P40",
-      "name": "技能融合",
-      "source": "community/西幻生存领域包/modules/M03_技能融合.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M04",
-      "layer": "P50",
-      "name": "战斗系统",
-      "source": "community/西幻生存领域包/modules/M04_战斗系统.md"
-    },
-    {
-      "conformance": "L2",
       "id": "M06",
       "layer": "P30",
       "name": "流程状态机",
@@ -231,38 +203,10 @@
     },
     {
       "conformance": "L2",
-      "id": "M07",
-      "layer": "P60",
-      "name": "地图区域",
-      "source": "community/西幻生存领域包/modules/M07_地图区域.md"
-    },
-    {
-      "conformance": "L2",
       "id": "M08",
       "layer": "P10",
       "name": "环境状态",
       "source": "04_模块库/世界类/M08_环境状态.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M09",
-      "layer": "P60",
-      "name": "经济贸易",
-      "source": "community/西幻生存领域包/modules/M09_经济贸易.md"
-    },
-    {
-      "conformance": "L1",
-      "id": "M10",
-      "layer": "P40",
-      "name": "死亡重生",
-      "source": "community/西幻生存领域包/modules/M10_死亡重生.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M11",
-      "layer": "P50",
-      "name": "文字魔法",
-      "source": "community/西幻生存领域包/modules/M11_文字魔法.md"
     },
     {
       "conformance": "L2",
@@ -280,59 +224,10 @@
     },
     {
       "conformance": "L2",
-      "id": "M14",
-      "layer": "P60",
-      "name": "阵营声望",
-      "source": "community/西幻生存领域包/modules/M14_阵营声望.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M15",
-      "layer": "P60",
-      "name": "帮派势力",
-      "source": "community/西幻生存领域包/modules/M15_帮派势力.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M16",
-      "layer": "P60",
-      "name": "建筑据点",
-      "source": "community/西幻生存领域包/modules/M16_建筑据点.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M17",
-      "layer": "P50",
-      "name": "生产制造",
-      "source": "community/西幻生存领域包/modules/M17_生产制造.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M18",
-      "layer": "P30",
-      "name": "混沌事件",
-      "source": "community/西幻生存领域包/modules/M18_混沌事件.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M19",
-      "layer": "P20",
-      "name": "遗传后代",
-      "source": "community/西幻生存领域包/modules/M19_遗传后代.md"
-    },
-    {
-      "conformance": "L2",
       "id": "M20",
       "layer": "P70",
       "name": "知识条目库",
       "source": "04_模块库/事件类/M20_知识条目库.md"
-    },
-    {
-      "conformance": "L1",
-      "id": "M22",
-      "layer": "P40",
-      "name": "三冲动驱动",
-      "source": "community/校园情感领域包/modules/M22_三冲动驱动.md"
     },
     {
       "conformance": "L2",
@@ -350,66 +245,10 @@
     },
     {
       "conformance": "L2",
-      "id": "M40",
-      "layer": "P40",
-      "name": "关系深度",
-      "source": "community/校园情感领域包/modules/M40_关系深度.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M41",
-      "layer": "P40",
-      "name": "恋爱进阶",
-      "source": "community/校园情感领域包/modules/M41_恋爱进阶.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M43",
-      "layer": "P40",
-      "name": "情敌系统",
-      "source": "community/校园情感领域包/modules/M43_情敌系统.md"
-    },
-    {
-      "conformance": "L2",
       "id": "M50",
       "layer": "调度器",
       "name": "调度器",
       "source": "04_模块库/通用类/M50_调度器.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M55",
-      "layer": "P40",
-      "name": "匿名情书",
-      "source": "community/校园情感领域包/modules/M55_匿名情书.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M57",
-      "layer": "P50",
-      "name": "朋友圈动态",
-      "source": "community/校园情感领域包/modules/M57_朋友圈动态.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M58",
-      "layer": "P50",
-      "name": "电话通讯",
-      "source": "community/校园情感领域包/modules/M58_电话通讯.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M59",
-      "layer": "P50",
-      "name": "群聊系统",
-      "source": "community/校园情感领域包/modules/M59_群聊系统.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M65",
-      "layer": "P60",
-      "name": "幽灵遗憾",
-      "source": "community/校园情感领域包/modules/M65_幽灵遗憾.md"
     },
     {
       "conformance": "L2",
@@ -424,20 +263,6 @@
       "layer": "P90",
       "name": "结构装配",
       "source": "04_模块库/技术文档类/M90_结构装配.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M91",
-      "layer": "P40",
-      "name": "异界身份桥",
-      "source": "community/校园西幻轻混组合包/modules/M91_异界身份桥.md"
-    },
-    {
-      "conformance": "L2",
-      "id": "M92",
-      "layer": "P50",
-      "name": "轻混装配执行",
-      "source": "community/校园西幻轻混组合包/modules/M92_轻混装配执行.md"
     },
     {
       "conformance": "L2",
@@ -1744,10 +1569,10 @@
   ],
   "coverage": {
     "asset_entries": 3,
-    "contract_covered": 248,
-    "module_docs": 248,
-    "pipelines": 114,
-    "protocols": 111,
+    "contract_covered": 223,
+    "module_docs": 223,
+    "pipelines": 110,
+    "protocols": 107,
     "schema_issues": 0
   },
   "event_closure": {
@@ -1953,10 +1778,7 @@
       "c18_report_ready",
       "c18_spec_conflict",
       "c18_spec_ready",
-      "chaos_event",
-      "combat_result",
       "concept_closure_ready",
-      "confession_event",
       "d01_report_conflict",
       "d01_report_ready",
       "d01_spec_conflict",
@@ -2037,7 +1859,6 @@
       "d20_report_ready",
       "d20_spec_conflict",
       "d20_spec_ready",
-      "death_trigger",
       "decision_brief",
       "doc_delta_committed",
       "doc_structure_ready",
@@ -2163,27 +1984,17 @@
       "f10_spec_ready",
       "factor_spec_conflict",
       "factor_spec_ready",
-      "ghost_event",
       "intent_received",
       "interaction_update",
-      "level_up",
-      "market_event",
       "minute_tick",
       "narrative_event",
-      "npc_action",
       "prereq_missing",
-      "production_output",
       "quest_state",
-      "relationship_change",
-      "reputation_change",
-      "romance_state_change",
-      "spell_cast",
       "state_snapshot",
       "term_conflict_detected",
-      "tick_day",
-      "travel_event"
+      "tick_day"
     ],
-    "modules": 248,
+    "modules": 223,
     "pub_only_by_module": {
       "backtest_spec_conflict": [
         "量化金融:M32"
@@ -2191,32 +2002,14 @@
       "backtest_spec_ready": [
         "量化金融:M32"
       ],
-      "campus_anonymous_gift": [
-        "M92"
-      ],
-      "campus_gift_intent": [
-        "M91"
-      ],
-      "faction_event": [
-        "M15"
-      ],
-      "group_chat_event": [
-        "M59"
-      ],
       "load_order_ready": [
         "AI系统:M26"
-      ],
-      "phone_call_event": [
-        "M58"
       ],
       "polished_output": [
         "M96"
       ],
       "revision_recorded": [
         "M98"
-      ],
-      "social_feed_event": [
-        "M57"
       ],
       "term_synced": [
         "M97"
@@ -2228,20 +2021,57 @@
     "pub_only_events": [
       "backtest_spec_conflict",
       "backtest_spec_ready",
-      "campus_anonymous_gift",
-      "campus_gift_intent",
-      "faction_event",
-      "group_chat_event",
       "load_order_ready",
-      "phone_call_event",
       "polished_output",
       "revision_recorded",
-      "social_feed_event",
       "term_synced",
       "weather_state"
     ],
-    "sub_only_by_module": {},
-    "sub_only_events": []
+    "sub_only_by_module": {
+      "chaos_event": [
+        "M06",
+        "事件:M22"
+      ],
+      "combat_result": [
+        "M06"
+      ],
+      "death_trigger": [
+        "事件:M22"
+      ],
+      "ghost_event": [
+        "事件:M22"
+      ],
+      "level_up": [
+        "M13"
+      ],
+      "market_event": [
+        "事件:M22"
+      ],
+      "production_output": [
+        "事件:M22"
+      ],
+      "relationship_change": [
+        "事件:M22"
+      ],
+      "reputation_change": [
+        "M06"
+      ],
+      "travel_event": [
+        "M06"
+      ]
+    },
+    "sub_only_events": [
+      "chaos_event",
+      "combat_result",
+      "death_trigger",
+      "ghost_event",
+      "level_up",
+      "market_event",
+      "production_output",
+      "relationship_change",
+      "reputation_change",
+      "travel_event"
+    ]
   },
   "evidence_ids": [
     "AI人力资源与招聘:M01",
@@ -2271,39 +2101,16 @@
     "AI食品与餐饮:M01",
     "AI食品与餐饮:M02",
     "M00",
-    "M01",
-    "M02",
-    "M03",
-    "M04",
     "M06",
-    "M07",
     "M08",
-    "M09",
-    "M11",
     "M12",
     "M13",
-    "M14",
-    "M15",
-    "M16",
-    "M17",
-    "M18",
-    "M19",
     "M20",
     "M23",
     "M24",
-    "M40",
-    "M41",
-    "M43",
     "M50",
-    "M55",
-    "M57",
-    "M58",
-    "M59",
-    "M65",
     "M80",
     "M90",
-    "M91",
-    "M92",
     "M93",
     "M94",
     "M95",
@@ -2389,7 +2196,6 @@
     "开源与开发者生态:M02",
     "强化学习与决策:M01",
     "强化学习与决策:M02",
-    "情感:M22",
     "推理优化与加速:M01",
     "推理优化与加速:M02",
     "推理服务与部署:M01",
@@ -2438,7 +2244,6 @@
     "版权与知识产权:M02",
     "物流与供应链:M01",
     "物流与供应链:M02",
-    "生存:M10",
     "监督微调:M01",
     "监督微调:M02",
     "知识管理与检索增强:M01",
@@ -2497,9 +2302,6 @@
   "pipeline_files": [
     "P00_通用文档生成管线.md",
     "P01_标准管线.md",
-    "P02_校园情感流管线.md",
-    "P03_西幻生存流管线.md",
-    "P04_轻混装配流管线.md",
     "P05_核心基础流管线.md",
     "P06_技术文档题材装配流管线.md",
     "P07_AI系统域装配流管线.md",
@@ -2516,7 +2318,6 @@
     "P108_组合包-数据管线装配流管线.md",
     "P109_组合包-检索栈装配流管线.md",
     "P110_组合包-受监管行业装配流管线.md",
-    "P111_组合包-轻混与保险装配流管线.md",
     "P112_游戏与互动娱乐装配流管线.md",
     "P113_角色扮演与角色卡装配流管线.md",
     "P114_知识管理与检索增强装配流管线.md",
@@ -2683,8 +2484,6 @@
     "community/智能体与工作流编排域包/protocol.yaml",
     "community/智能体框架与工具调用域包/protocol.yaml",
     "community/机器翻译与本地化域包/protocol.yaml",
-    "community/校园情感领域包/protocol.yaml",
-    "community/校园西幻轻混组合包/protocol.yaml",
     "community/模型运营与成本域包/protocol.yaml",
     "community/测试与用例生成域包/protocol.yaml",
     "community/游戏与互动娱乐域包/protocol.yaml",
@@ -2699,9 +2498,7 @@
     "community/组合包-受监管行业/protocol.yaml",
     "community/组合包-数据管线/protocol.yaml",
     "community/组合包-检索栈/protocol.yaml",
-    "community/组合包-轻混与保险/protocol.yaml",
     "community/编辑校对与出版域包/protocol.yaml",
-    "community/西幻生存领域包/protocol.yaml",
     "community/视觉模型域包/protocol.yaml",
     "community/视频生成与剪辑域包/protocol.yaml",
     "community/视频生成与理解域包/protocol.yaml",

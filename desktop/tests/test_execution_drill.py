@@ -89,12 +89,12 @@ class RealCorpusRegressionTest(unittest.TestCase):
     """2026-10-20 真实语料实测暴露的两条误报（唯一真实战例 P03）的定点回归。"""
 
     def test_id_suffix_normalized_against_category_prefixed_real_ids(self):
-        """真实集写 `生存:M10`/`通用:M10`，正文写裸 `M10` ⇒ 同一模块，不得判编造。"""
-        for ids in (["生存:M10"], ["通用:M10"], ["M00", "生存:M10"]):
+        """真实集写 `样本类（已退役）`/`通用:M10`，正文写裸 `M10` ⇒ 同一模块，不得判编造。"""
+        for ids in (["样本类（已退役）"], ["通用:M10"], ["M00", "样本类（已退役）"]):
             self.assertEqual([], drill.run_case({"output": "裸 M10 由本模块结算。"}, ids),
                              f"real_ids={ids} 时裸 M10 被判编造（后缀归一缺失）")
         self.assertEqual(["fabricated_id"],
-                         drill.run_case({"output": "由 M99 完成本条推进。"}, ["M00", "生存:M10"]),
+                         drill.run_case({"output": "由 M99 完成本条推进。"}, ["M00", "样本类（已退役）"]),
                          "真编造必须still捕获")
 
     def test_cross_pipeline_by_tail(self):
@@ -115,7 +115,7 @@ class RealCorpusRegressionTest(unittest.TestCase):
 
     def test_path_token_is_not_a_bare_id(self):
         """文件名/路径里的编号前缀不是裸编号断言（P03:109 `modules/M10_死亡重生.md`）。"""
-        for out in ("- 出处：community/西幻生存领域包/modules/M99_不存在.md",
+        for out in ("- 出处：community/legacy-sample-a/modules/M99_不存在.md",
                     "见 modules/M99.md。",
                     "文件 M99_死亡重生.md 已归档。"):
             self.assertEqual([], drill.run_case({"output": out}, ["M00"]),
@@ -146,7 +146,7 @@ class ReverseCheckTest(unittest.TestCase):
 
     def test_p03_real_corpus_has_no_false_positive(self):
         root = Path(__file__).resolve().parents[2]
-        text = (root / "docs" / "完整版样本_西幻生存流P03.md").read_text(encoding="utf-8")
+        text = (root / "docs" / "完整版样本_叙事样本流P03.md").read_text(encoding="utf-8")
         real_ids = self._real_ids(text)
         reported = []
         for line_no, line in enumerate(text.splitlines(), 1):
@@ -158,7 +158,7 @@ class ReverseCheckTest(unittest.TestCase):
 
     def test_p03_known_false_positive_lines_are_gone(self):
         """上轮逐条裁定的 4 条误报（构词粘连 / 否定语境 / 历史语境）定点消失。"""
-        real_ids = ["M00", "M23", "M04", "M02", "通用:M10", "生存:M10", "M01", "M08"]
+        real_ids = ["M00", "M23", "M04", "M02", "通用:M10", "样本类（已退役）", "M01", "M08"]
         cases = (
             ("元素反应", "- 核心逻辑：战斗结算——元素反应 → 士气体型修正。"),
             ("对应件", "### 官方核心配合 11 件（契约摘要；全文路径 = 04_模块库对应件）"),

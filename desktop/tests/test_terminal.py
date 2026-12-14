@@ -139,9 +139,9 @@ class ParseTest(unittest.TestCase):
             self.assertEqual(term.parse(word).kind, "quit", word)
 
     def test_quoted_demand_keeps_one_argument(self):
-        intent = term.parse('nf assemble "帮我组装一个西幻生存世界的完整版"')
+        intent = term.parse('nf assemble "帮我组装一个旧样本生存世界的完整版"')
         self.assertEqual(intent.payload,
-                         ["assemble", "帮我组装一个西幻生存世界的完整版"])
+                         ["assemble", "帮我组装一个旧样本生存世界的完整版"])
 
     def test_empty_line(self):
         self.assertEqual(term.parse("   ").kind, "empty")
@@ -331,7 +331,7 @@ class ConfirmGateTest(unittest.TestCase):
 
     def test_readonly_commands_do_not_need_confirm(self):
         for argv in (["doctor"], ["market", "--list"], ["asset", "ls"],
-                     ["module", "ls"], ["assemble", "西幻生存"]):
+                     ["module", "ls"], ["assemble", "旧样本生存"]):
             self.assertFalse(term.needs_confirm(argv), argv)
 
     def test_unflagged_write_verbs_need_confirm(self):

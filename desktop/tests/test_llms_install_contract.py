@@ -76,8 +76,11 @@ def mcp_face() -> dict:
 
 
 def protocol_versions() -> set:
-    """从 mcp_runtime 常量取双时代协议版本（源码即真源）。"""
+    """从 mcp_runtime 常量取双时代协议版本（源码即真源；常量已拆到 _mcp/_const.py）。"""
     text = RUNTIME.read_text(encoding="utf-8")
+    extra = RUNTIME.parent / "_mcp" / "_const.py"
+    if extra.is_file():
+        text += "\n" + extra.read_text(encoding="utf-8")
     return set(re.findall(r"(?:MODERN|LEGACY)_PROTOCOL_VERSION = \"([^\"]+)\"", text))
 
 

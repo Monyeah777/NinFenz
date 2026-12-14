@@ -11,9 +11,11 @@
 | dependency-direction | 依赖方向：需要低层能力时由调用方注入 | active | 代码层 | 3 |
 | error-message-guidance | 报错必须带修复指引 | active | 代码层、协议层 | 3 |
 | fail-closed-verification | 缺验证器即拒绝，不静默降级 | active | 代码层、协议层 | 3 |
+| multi-source-arbitration | 多源表态 → 确定性仲裁 → 单次广播 | active | 协议层、代码层 | 5 |
 | predicate-single-source | 扫描面收敛：一条判据只准有一处实现 | active | 代码层 | 3 |
 | single-source-truth | 真源 + 投影，禁止双写 | active | 协议层、资产层 | 3 |
 | verifier-must-run | 判据必须接线：没跑过的判据不算判据 | active | 代码层 | 3 |
+| weighted-relation-decay | 加权关系 + 半衰期衰减 + 阈值分档 | active | 代码层、资产层 | 5 |
 | worktree-vs-index | 门禁看工作区、git 看索引——两处口径先对齐 | active | 代码层 | 3 |
 
 > 真源 = 各包 `PATTERN.md` 的 frontmatter；本表为投影（`nf patterns reindex` 重建）。
@@ -22,11 +24,11 @@
 
 | 面 | 现值 | 说明 |
 |---|---|---|
-| 实践包 | **7** | 生成区表格行数 |
-| 规则总数 | **21** | 各包 rules 长度求和（每包 3 条） |
-| 状态分布 | active 7 | 各包 frontmatter 的 status |
+| 实践包 | **9** | 生成区表格行数 |
+| 规则总数 | **31** | 各包 rules 长度求和（每包 3、5 条） |
+| 状态分布 | active 9 | 各包 frontmatter 的 status |
 
-**包 id**（生成）：`dependency-direction`、`error-message-guidance`、`fail-closed-verification`、`predicate-single-source`、`single-source-truth`、`verifier-must-run`、`worktree-vs-index`
+**包 id**（生成）：`dependency-direction`、`error-message-guidance`、`fail-closed-verification`、`multi-source-arbitration`、`predicate-single-source`、`single-source-truth`、`verifier-must-run`、`weighted-relation-decay`、`worktree-vs-index`
 
 ## 复现与引用口径（生成）
 

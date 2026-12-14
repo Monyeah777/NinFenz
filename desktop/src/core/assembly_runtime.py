@@ -167,7 +167,9 @@ def run(intent_rel: str, adapter: str = "mock", root: str = ".",
         trace.append({"id": "export", "ok": True, "detail": "export=记录（正文由 WP-23 Delivery 负责）"})
         run_doc["status"] = "delivered"
     except (sc.SpecError, cp.PackError, aa.AdapterError, AssemblyError,
-            KeyError, TypeError, IndexError) as exc:
+            KeyError, TypeError, IndexError, ValueError) as exc:
+        # ValueError 含 json.JSONDecodeError：坏 JSON 必须落 status=blocked、带 error，
+        # 不能穿透 run() 让调用方拿异常（与其余失败面同一信封）。
         _record_error(run_doc, trace, exc)
     run_doc["steps"] = trace
     run_doc["checks"] = checks

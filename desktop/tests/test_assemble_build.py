@@ -25,7 +25,7 @@ class YamlOptionalDependencyTest(unittest.TestCase):
         try:
             self.assertEqual({}, ap._package_module_sets(),
                              "缺 PyYAML 时应按降级约定返回空集，不得抛 ModuleNotFoundError")
-            plan = ap.plan("帮我组装一个校园情感世界的完整版")
+            plan = ap.plan("帮我组装一个叙事样本世界的完整版")
             self.assertIsInstance(plan, dict)
         finally:
             lazy_yaml.module = orig
@@ -37,7 +37,7 @@ class AssembleBuildTest(unittest.TestCase):
         return plan, ab.build(str(ROOT), requirement, plan)
 
     def test_preset_build_covers_skeleton_and_passes_check(self):
-        requirement = "帮我组装一个校园情感世界的完整版"
+        requirement = "帮我组装一个叙事样本世界的完整版"
         plan, (text, stats) = self._build(requirement)
         self.assertTrue(plan["matched"], "示例需求应命中官方预设")
         self.assertEqual(8, stats["segments"])
@@ -58,14 +58,14 @@ class AssembleBuildTest(unittest.TestCase):
         self.assertIn("自定义取件口径", text)
 
     def test_build_is_deterministic(self):
-        requirement = "帮我组装一个西幻生存世界的完整版"
+        requirement = "帮我组装一个旧样本生存世界的完整版"
         _, (a, _) = self._build(requirement)
         _, (b, _) = self._build(requirement)
         self.assertEqual(a, b, "组装式命令必须同输入同输出（禁写入时间戳）")
 
     def test_build_does_not_mutate_sys_path(self):
         before = list(sys.path)
-        self._build("帮我组装一个校园情感世界的完整版")
+        self._build("帮我组装一个叙事样本世界的完整版")
         self.assertEqual(before, sys.path)
 
 

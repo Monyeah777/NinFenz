@@ -1,6 +1,6 @@
 """关键词/扩展口登记与检查（WP-52，G5）：§17 标签表/索引/中英对照 + §18 OPEN 扩展口。
 
-判据（`nf keywords --check` / verify check57）：
+判据（`nf keywords check` / verify check57）：
 - 标签只能本表定义：文档里用到的 `[TAG]` 必须在册（前缀标签按前缀匹配），否则=孤儿标签红；
 - `OPEN-*` 不得静默关闭：`open` 必须有 owner+interface；`closed` 必须有**在场证据**；
 - 禁用词（已认证/合规认证/不可抵赖/零缺陷等）出现时必须有 `[HONESTY]` 或否定语境；

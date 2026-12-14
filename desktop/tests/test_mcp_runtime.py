@@ -293,7 +293,7 @@ class TestMcpRuntime(unittest.TestCase):
         # 资产：包内社区键也可经 asset_read 取正文
         resp = self.srv.handle(_req(42, "tools/call", {
             "name": "asset_read",
-            "arguments": {"key": "EMOTION_WHEEL", "package": "校园情感领域包"}}))
+            "arguments": {"key": "EMOTION_WHEEL", "package": "legacy-sample-a"}}))
         payload = json.loads(resp["result"]["content"][0]["text"])
         self.assertGreater(len(payload["matches"][0]["text"]), 100)
 

@@ -65,7 +65,7 @@ class TestRealRepo(unittest.TestCase):
         rows = lib.entries(ROOT)
         ids = [e["id"] for e in rows]
         self.assertIn("NF-1", ids)
-        self.assertIn("NF-WORLDCAMPUS-Monyeah777-1", ids)
+        self.assertIn("NF-MECHREL-Monyeah777-1", ids)
         for e in rows:
             self.assertFalse(e["path"].startswith("C:"), "path 应为仓库相对路径")
 
@@ -78,10 +78,10 @@ class TestRealRepo(unittest.TestCase):
         self.assertEqual(lib.check_projection(ROOT), [])
 
     def test_search_body_and_title(self):
-        hit = lib.search("雨天", ROOT)
-        self.assertEqual(hit[0]["id"], "NF-WORLDCAMPUS-Monyeah777-1")
-        hit2 = lib.search("毕业遗憾", ROOT)
-        self.assertEqual(hit2[0]["id"], "NF-1")
+        hit = lib.search("仲裁", ROOT)
+        self.assertEqual(hit[0]["id"], "NF-1")
+        hit2 = lib.search("半衰期", ROOT)
+        self.assertEqual(hit2[0]["id"], "NF-MECHREL-Monyeah777-1")
 
     def test_render_index_has_lifecycle_columns(self):
         block = lib.render_index_block(ROOT)

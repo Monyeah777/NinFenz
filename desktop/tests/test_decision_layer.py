@@ -17,9 +17,9 @@ sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import decision_layer as dl  # noqa: E402
 
-REQ = {"state": "雨天走廊 校园情感 中文 场景；候选 P02 校园情感流 / P03 西幻生存流",
+REQ = {"state": "雨天走廊 叙事样本 中文 场景；候选 P02 叙事样本流 / P03 叙事样本流",
        "questions": {
-           "pipeline": {"type": "choice", "options": ["P02 校园情感流", "P03 西幻生存流"]},
+           "pipeline": {"type": "choice", "options": ["P02 叙事样本流", "P03 叙事样本流"]},
            "need_multilingual": {"type": "noul", "true_hints": ["中文"]},
            "risk": {"type": "score", "levels": ["低", "中", "高"]}}}
 

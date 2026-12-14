@@ -23,9 +23,9 @@ from .criteria_lexicon import (
 )
 from .repo_context import repository_root
 
-TEXT = (repository_root() / "docs" / "完整版样本_西幻生存流P03.md").read_text(encoding="utf-8")
+TEXT = (repository_root() / "library" / "NF-TECHDOC-Monyeah777-1.md").read_text(encoding="utf-8")
 SEG = re.compile(r"^##\s*([0-7])\.\s*(.+)$", re.M)
-REQ = ["生存", "经济", "战斗", "制造", "势力", "死亡重生", "校园情感", "遗憾"]
+REQ = ["生存", "经济", "战斗", "制造", "势力", "死亡重生", "叙事样本", "遗憾"]
 ID = re.compile(r"M\d+")
 
 
@@ -259,7 +259,7 @@ if __name__ == "__main__":
 
     mut = [dict(s) for s in base]
     for s in mut:
-        s["covers"] = [c for c in s["covers"] if c not in ("遗憾", "校园情感")]
+        s["covers"] = [c for c in s["covers"] if c not in ("遗憾", "叙事样本")]
     cm, cc, ca = build(mut)
     verdict(
         'MUT-COVERAGE',

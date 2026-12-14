@@ -23,8 +23,8 @@ MATRIX_V = jsonschema.Draft202012Validator(
 
 _REPOSITORY = repository_root()
 OBJECTS = {
-    "O1": ("西幻生存流", _REPOSITORY / "docs" / "完整版样本_西幻生存流P03.md"),
-    "O2": ("校园情感流", _REPOSITORY / "library" / "NF-1.md"),
+    "O1": ("技术文档流", _REPOSITORY / "library" / "NF-TECHDOC-Monyeah777-1.md"),
+    "O2": ("叙事样本流", _REPOSITORY / "library" / "NF-1.md"),
     "O3": ("技术文档流", _REPOSITORY / "docs" / "examples" / "state-front" / "techdoc_front.md"),
 }
 DIMS = [

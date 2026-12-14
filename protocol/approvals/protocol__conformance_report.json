@@ -1,8 +1,8 @@
 {
-  "approved_at": "2026-12-12",
+  "approved_at": "2026-12-13",
   "approved_by": "Monyeah777",
-  "note": "重封缄：modeling 文档现状数字按 nf model --json 重核（契约 106 / 说明件 2926 / 57 checks + 79 assertions）+ 本轮新增 results/发布脚本入库后的 root 变化",
+  "note": "conformance 2026-12-13 refresh + protocol receipts recompute (root c7f149c478e907c8)",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
-  "subject_digest": "46da3ec77a8e7aace7781dd7117bc8bdba78794a9003f25f8f5542126d8a84fb"
+  "subject_digest": "53449b1469a6a53bd11a31fd5c36793056e7b1e911d7738764b10c79274f0eb5"
 }

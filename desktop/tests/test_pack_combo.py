@@ -428,7 +428,7 @@ class CombineTest(unittest.TestCase):
 
     def test_references_are_pulled_transitively(self):
         """轻混组合包借源包模块 → 闭包须连带拉入其 inputs 与事件发布方。"""
-        c = pc.combine(ROOT, packs=["校园西幻轻混组合包", "AI保险域包"])
+        c = pc.combine(ROOT, packs=["legacy-combo", "AI保险域包"])
         self.assertTrue(c["legal"], c["event_closure"]["unbridged"])
         pulled = {b["module"] for b in c["modules_borrowed"]}
         self.assertIn("M43", pulled)

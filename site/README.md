@@ -4,7 +4,7 @@
 
 纯静态、**零外部依赖**（无 CDN、无 webfont、无遥测）；双语 /（zh-CN）与 /en/。
 >
-> **复核（2026-11-14）**：三层目标形态、文件清单与发布检查**复核不变**；
+> **复核（2026-12-13）**：三层目标形态、文件清单与发布检查**复核不变**；
 > 本轮补「§现状对照」「§复现与引用口径」，并**用 `sync-numbers --write` 收掉 npm 口径漂移**
 > （站点写 24.74 MB，payload 清单为 25.21 MB——站点是投影，清单才是真源）。
 
@@ -72,14 +72,14 @@
 - **workers.dev 域名**：已关闭（wrangler.jsonc 的 workers_dev: false）。大陆对该域 DNS 污染，别把它当入口。
 
 
-## 现状对照（2026-11-14 · 以 `site/` 实盘与站点工具实跑为准）
+## 现状对照（2026-12-13 · 以 `site/` 实盘与站点工具实跑为准）
 
 | 面 | 当前口径 | 复核方式 |
 |---|---|---|
-| 页面 | **4 页**：`index.html` / `en/index.html` / `use/index.html` / `en/use/index.html`（双语各 2） | `ls site` |
+| 页面 | **14 页**：4 个核心入口（`index` / `en` / `use` / `en/use`）+ 10 个分区页（`404` / `get` / `download` / `cooperation` / `pro` / `geo` / `iade` / `catalog` / `verify` / `pricing`） | `ls site` |
 | 机器面 | **6 个**：`llms.txt` / `llms-full.txt` / `nf.txt` / `agent.txt` / `facts.json` / `run.sh` | sitemap 与 robots 均不含它们（给 AI/agent 直取，不参与搜索排名） |
-| 站点工具 | **5 个 .mjs + 1 个 .py**：`set-origin` / `sync-numbers` / `site-check` / `worker-check` / `indexnow` / `make-demo-gif.py` | `ls site/tools` |
-| 离线判据 | `site-check --offline` **42 项** | 本机实跑 |
+| 站点工具 | **6 个 .mjs + 1 个 .py + 1 个 json**：`cf-setup` / `set-origin` / `sync-numbers` / `site-check` / `worker-check` / `indexnow` / `make-demo-gif.py` / `indexnow.json` | `ls site/tools` |
+| 离线判据 | `site-check --offline` **43 项** | 本机实跑 |
 | worker 判据 | `worker-check` **16 项**（www→裸域 301；其余透传 `env.ASSETS`） | 本机实跑 |
 | 数字真源 | `sync-numbers`：质量凭证 + 规模 8 数 + **npm 件数/体积**（口径真源 = `packaging/npm/payload/payload-manifest.json`） | 本机实跑 |
 | 资产 | `assets/site.css` · `demo.gif`（9 秒 TUI 演示，由 `make-demo-gif.py` 生成）· `og.png` | `ls site/assets` |

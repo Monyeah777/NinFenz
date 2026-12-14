@@ -29,14 +29,14 @@ def _reg(**over) -> Registry:
                   "source": "核心", "mounts": []}],
         mount_points={}, subscriptions={},
         protocols=[{
-            "id": "校园情感领域包",
-            "module_ids": ["情感:M22", "M40", "M55"],
+            "id": "legacy-sample-a",
+            "module_ids": ["样本类（已退役）", "M40", "M55"],
             "references": [],
         }, {
-            "id": "校园西幻轻混组合包",
+            "id": "legacy-combo",
             "module_ids": ["M91", "M92"],
             "references": [
-                {"source_package": "校园情感领域包", "module_id": "M55",
+                {"source_package": "legacy-sample-a", "module_id": "M55",
                  "source_schema_version": "2", "asset_readonly": True},
             ],
         }],
@@ -85,11 +85,11 @@ class TestReferencedByPackages(unittest.TestCase):
     def test_bare_hit(self):
         refs = referenced_by_packages(_reg(), "M55")
         self.assertEqual(len(refs), 1)
-        self.assertEqual(refs[0]["protocol"], "校园西幻轻混组合包")
-        self.assertEqual(refs[0]["source_package"], "校园情感领域包")
+        self.assertEqual(refs[0]["protocol"], "legacy-combo")
+        self.assertEqual(refs[0]["source_package"], "legacy-sample-a")
 
     def test_qualified_query_hits_bare_ref(self):
-        refs = referenced_by_packages(_reg(), "情感类:M55")
+        refs = referenced_by_packages(_reg(), "关联类:M55")
         self.assertEqual(len(refs), 1)
 
     def test_no_ref_empty(self):
@@ -101,15 +101,15 @@ class TestRemovalImpact(unittest.TestCase):
     def test_removal_referenced_module_shows_referrers(self):
         im = removal_impact(_reg(), "M55")
         self.assertEqual([r["protocol"] for r in im["referenced_by"]],
-                         ["校园西幻轻混组合包"])
-        # M55 属校园情感领域包 module_ids
-        self.assertIn("校园情感领域包", im["in_packages"])
+                         ["legacy-combo"])
+        # M55 属legacy-sample-a module_ids
+        self.assertIn("legacy-sample-a", im["in_packages"])
 
     def test_removal_unreferenced_module_clean(self):
         im = removal_impact(_reg(), "M91")
         self.assertEqual(im["referenced_by"], [])
         self.assertEqual(im["in_official_core"], [])
-        self.assertEqual(im["in_packages"], ["校园西幻轻混组合包"])
+        self.assertEqual(im["in_packages"], ["legacy-combo"])
 
     def test_removal_official_core(self):
         im = removal_impact(_reg(), "M00")
@@ -120,29 +120,29 @@ class TestRemovalImpactProtocol(unittest.TestCase):
     """A4 前置扩展：整包删除影响面（removal_impact_protocol / impact_of_change）。"""
 
     def test_package_deletion_clean_when_unreferenced(self):
-        # 被引用方是校园西幻轻混组合包（它引用 M55/M17）——删它无破坏（它自己引用别人）
+        # 被引用方是legacy-combo（它引用 M55/M17）——删它无破坏（它自己引用别人）
         reg = _reg()
-        im = removal_impact_protocol(reg, "校园西幻轻混组合包")
+        im = removal_impact_protocol(reg, "legacy-combo")
         self.assertNotIn("error", im)
         self.assertEqual(im["referenced_by_packages"], [])
         self.assertEqual(im["module_ids"], ["M91", "M92"])
 
     def test_package_deletion_destructive_when_its_modules_referenced(self):
-        # 删源包 校园情感领域包：轻混引用 M55 → 破坏性
+        # 删源包 legacy-sample-a：轻混引用 M55 → 破坏性
         reg = _reg()
-        im = removal_impact_protocol(reg, "校园情感领域包")
+        im = removal_impact_protocol(reg, "legacy-sample-a")
         self.assertEqual(len(im["referenced_by_packages"]), 1)
         self.assertEqual(im["referenced_by_packages"][0]["protocol"],
-                         "校园西幻轻混组合包")
+                         "legacy-combo")
         self.assertIn("M55", im["referenced_modules"])
 
     def test_self_reference_not_counted(self):
         # 源包自身 references 声明不算破坏（删本包自身 references 一并消失）
         reg = _reg()
-        im = removal_impact_protocol(reg, "校园情感领域包")
-        self.assertEqual(im["module_ids"], ["情感:M22", "M40", "M55"])
+        im = removal_impact_protocol(reg, "legacy-sample-a")
+        self.assertEqual(im["module_ids"], ["样本类（已退役）", "M40", "M55"])
         prots = {r["protocol"] for r in im["referenced_by_packages"]}
-        self.assertNotIn("校园情感领域包", prots)
+        self.assertNotIn("legacy-sample-a", prots)
 
     def test_unknown_protocol_returns_error(self):
         reg = _reg()
@@ -156,7 +156,7 @@ class TestImpactOfChange(unittest.TestCase):
 
     def test_protocol_target_dispatch(self):
         reg = _reg()
-        im = impact_of_change(reg, "校园情感领域包")
+        im = impact_of_change(reg, "legacy-sample-a")
         self.assertIn("protocol_id", im)
         self.assertIn("referenced_by_packages", im)
 
@@ -165,7 +165,7 @@ class TestImpactOfChange(unittest.TestCase):
         im = impact_of_change(reg, "M55")
         self.assertIn("module_id", im)
         self.assertEqual([r["protocol"] for r in im["referenced_by"]],
-                         ["校园西幻轻混组合包"])
+                         ["legacy-combo"])
 
     def test_unknown_target_error(self):
         reg = _reg()
@@ -188,7 +188,7 @@ class TestRenameModulePlan(unittest.TestCase):
         plan = rename_module_plan(reg, "M55", "M99")
         self.assertEqual(len(plan["affected"]), 1)
         a = plan["affected"][0]
-        self.assertEqual(a["protocol"], "校园西幻轻混组合包")
+        self.assertEqual(a["protocol"], "legacy-combo")
         self.assertEqual(a["old_module_id"], "M55")
         self.assertEqual(a["new_module_id"], "M99")
         # updated_protocols 中该引用已重链为 M99

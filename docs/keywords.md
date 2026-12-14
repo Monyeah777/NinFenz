@@ -1,6 +1,6 @@
 # 关键词与扩展口（WP-52，G5）
 
-> ⛔ 操作指令：本件是 §17 关键词贴片与 §18 扩展/创新口的人读索引；机读真源 `protocol/keywords.json`（`nf-keywords/1`），检查器 `nf keywords --check`（= verify check57），判据 `desktop/tests/test_keywords_contract.py`。索引整理不关闭任何 OPEN 项，也不是认证/合规声明。
+> ⛔ 操作指令：本件是 §17 关键词贴片与 §18 扩展/创新口的人读索引；机读真源 `protocol/keywords.json`（`nf-keywords/1`），检查器 `nf keywords check`（= verify check57），判据 `desktop/tests/test_keywords_contract.py`。索引整理不关闭任何 OPEN 项，也不是认证/合规声明。
 > 状态：v1（G5 · 2026-11-15）· 依据：§17（标签/关键词索引/中英对照）+ §18（扩展与创新口）
 
 ## 标签（DOMAIN-KIND 形式）
@@ -9,7 +9,7 @@
 `[SCHEMA]` 数据契约 · `[API]` CLI/MCP/CI · `[THREAT-*]` 威胁 · `[GATE]` 门禁 · `[ADR]` 决策 ·
 `[EXT-*]` 扩展点 · `[OPEN-*]` 创新口 · `[HONESTY]` 声明边界。
 
-规则：标签必须在本表定义；用到的标签未在册 = 孤儿标签（`nf keywords --check` 红）；每段/函数 ≤3 标签。
+规则：标签必须在本表定义；用到的标签未在册 = 孤儿标签（`nf keywords check` 红）；每段/函数 ≤3 标签。
 
 ## 关键词索引与中英对照
 
@@ -39,6 +39,6 @@
 ## 复核命令
 
 ```bash
-python scripts/nf.py keywords --check
+python scripts/nf.py keywords check
 python -m pytest desktop/tests/test_keywords_contract.py -q
 ```

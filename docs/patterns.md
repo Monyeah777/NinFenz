@@ -1,9 +1,10 @@
 # 实践包（patterns）
 > ⛔ 操作指令：阅读即执行——本文含可直接执行的命令与判定，勿当资料阅读。
 > 最后更新：2026-11-13
-> **复核（2026-11-13）**：货架定位 / 入库铁律 / 用法**复核不变**；补可核现状（`nf patterns` 实读）：
-> **7 条 pattern 全部 active**（dependency-direction / error-message-guidance / fail-closed-verification /
-> predicate-single-source / single-source-truth / verifier-must-run / worktree-vs-index）· frontmatter 必填 **6 键**
+> **复核（2026-12-13）**：货架定位 / 入库铁律 / 用法**复核不变**；本轮新增两条机制类 pattern（多源仲裁 / 加权关系衰减），补可核现状（`nf patterns` 实读）：
+> **9 条 pattern 全部 active**（dependency-direction / error-message-guidance / fail-closed-verification /
+> multi-source-arbitration / predicate-single-source / single-source-truth / verifier-must-run /
+> weighted-relation-decay / worktree-vs-index）· frontmatter 必填 **6 键**
 > （id/name/status/scope/applies_to/rules）· status 词表 2 值（active / deprecated）· 投影件 `patterns/INDEX.md`
 > 与真源逐字一致（`patterns verify` 绿）。见「§现状对照」。
 
@@ -27,11 +28,11 @@ python scripts/nf.py patterns verify
 python scripts/nf.py patterns reindex                  # 重建 INDEX 投影
 ```
 
-## 现状对照（2026-11-13 · 以 `nf patterns verify` 实读为准）
+## 现状对照（2026-12-13 · 以 `nf patterns verify` 实读为准）
 
 | 面 | 现值 | 复核方式 |
 |---|---|---|
-| pattern 数 | **7**（全部 active） | `nf patterns ls` |
+| pattern 数 | **9**（全部 active） | `nf patterns ls` |
 | 真源 | `patterns/<name>/PATTERN.md` frontmatter | `core/patterns.REQUIRED` |
 | 必填键 | **6**：id / name / status / scope / applies_to / rules | 同上 |
 | status 词表 | **2**：active / deprecated | `core/patterns.STATUSES` |

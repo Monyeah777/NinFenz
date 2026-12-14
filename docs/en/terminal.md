@@ -28,7 +28,7 @@ python scripts/nf.py shell         # cross-platform equivalent (Windows can also
 The three launch paths and what each is for (**do not mix them**): `scripts/nf` (POSIX) carries the **daemon fast path** and, together with `eval "$(nf daemon shell-init bash)"`, is a millisecond-scale client; `scripts\nf.cmd` also has a fast path (slower than the POSIX launcher) — cmd.exe has no built-in sockets, so `scripts/nf_client.py` (**pure stdlib**, started with `python -S`, importing no repository modules) performs one socket round trip on its behalf and falls back to a direct run when no daemon answers (the same contract as the POSIX launcher); `python scripts/nf.py` is the single source-of-truth entry, and the first two are only launchers for it.
 
 Once inside: type `0`–`8` to see capability-zone examples, `/menu` to redisplay the menu, `/help` for usage, `quit` to exit.
-Any command passes straight through, e.g. `nf doctor`, `nf market --list`, `nf assemble "西幻生存"`.
+Any command passes straight through, e.g. `nf doctor`, `nf market --list`, `nf assemble "旧样本生存"`.
 
 ## Capability menu (the desktop shell’s seven zones → the CLI command surface)
 

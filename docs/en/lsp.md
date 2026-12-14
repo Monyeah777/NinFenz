@@ -117,7 +117,7 @@ python -m unittest desktop.tests.test_lsp desktop.tests.test_lsp_hardening deskt
 - Only full-sync + diagnostics + domain intelligence + quickfix + **structured references** + **folding**; no
   incremental sync, no formatting, no semantic highlighting.
 - **Ambiguous identifiers are not resolved for go-to-definition**: the bare number `M10` belongs to both
-  `通用:M10` and `生存:M10`, and `P00` is both a layer and an official pipeline — such tokens are listed
+  `通用:M10` and `样本类（已退役）`, and `P00` is both a layer and an official pipeline — such tokens are listed
   in full on hover, while go-to-definition fails closed (it does not pick one).
 - **References are not a text search**: only relations registered in `registry.json` produce locations; for a
   colliding token such as `P00` the hits from both the layer and the pipeline relations are listed together

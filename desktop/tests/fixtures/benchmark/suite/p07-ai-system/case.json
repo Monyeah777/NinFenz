@@ -1,0 +1,13 @@
+{
+  "dir": "p07-ai-system",
+  "schema": "nf-bench-case/1",
+  "case": "p07-ai-system",
+  "note": "跑分用例：AI 系统域装配流（P07）产物。",
+  "requirement": "概念前置闭包完整版：概念图 + 闭包产物 + 装载序",
+  "pipeline": "community/AI系统域包/pipelines/P07_AI系统域装配流管线.md",
+  "default_artifact": "community/AI系统域包/assets/CONCEPT_GRAPH.md",
+  "expected": {
+    "min_total": 55,
+    "min_segments": 8
+  }
+}

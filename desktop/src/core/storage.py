@@ -179,7 +179,7 @@ class Store:
         return mods
 
     def get_module(self, full_id: str) -> Optional[Module]:
-        """按 full_id 取模块。类别前缀短名/长名均可（情感:M22 ↔ 情感类:M22）。"""
+        """按 full_id 取模块。类别前缀短名/长名均可（样本类（已退役） ↔ 关联类:M22）。"""
         key = fid_key(full_id)
         for m in self.list_modules():
             if fid_key(m.full_id) == key:

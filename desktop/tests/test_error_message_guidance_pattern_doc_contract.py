@@ -104,7 +104,7 @@ class ErrorMessageGuidancePatternTest(unittest.TestCase):
     def test_patterns_verify_passes(self):
         issues, _warns, stats = pat.scan(str(ROOT))
         self.assertEqual([], issues)
-        self.assertEqual(7, stats.get("patterns"))
+        self.assertEqual(len(pat.entries(str(ROOT))), stats.get("patterns"))
 
     def test_contract_catches_mutations(self):
         """变异自证：缺现状段 / 缺 R4 点名 / 钉死命中数 / 缺全量提醒。"""

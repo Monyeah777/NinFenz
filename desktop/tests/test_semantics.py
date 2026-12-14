@@ -52,7 +52,7 @@ class TestClassifyDocSemantics(unittest.TestCase):
     def test_narrative_ir_defaults_skill(self):
         # narrative 无 project_rules 语义；裁决层不管类型（出口层拒）——
         # narrative→agents 由 agent_rules_adapter 拒（同 skill 拒 narrative）
-        ir = _ir(title="校园试炼", type_="narrative")
+        ir = _ir(title="叙事试炼", type_="narrative")
         self.assertEqual(classify_doc_semantics(ir), SKILL)
 
 

@@ -85,14 +85,17 @@ class PatternsReadmeTest(unittest.TestCase):
     def test_constants_live(self):
         self.assertEqual(6, len(pat.REQUIRED))
         self.assertEqual(("active", "deprecated"), tuple(pat.STATUSES))
-        self.assertEqual(7, len(pat.entries(str(ROOT))))
+        on_disk = len(list((ROOT / "patterns").glob("*/PATTERN.md")))
+        self.assertEqual(on_disk, len(pat.entries(str(ROOT))))
 
     def test_contract_catches_mutations(self):
         """变异自证：⛔ 位置 / 包数改错 / 缺必填键 / 缺退役口径。"""
         first, second = self.text.splitlines()[0], self.text.splitlines()[1]
         broken = self.text.replace(first + "\n" + second, first + "\n\n" + second)
         self.assertTrue(any("紧跟标题" in i for i in readme_issues(broken)))
-        bad = self.text.replace("| 实践包 | **7**", "| 实践包 | **5**")
+        total = len(pat.entries(str(ROOT)))
+        bad = self.text.replace("| 实践包 | **%d**" % total,
+                                 "| 实践包 | **%d**" % (total + 2))
         self.assertTrue(any("包数" in i for i in readme_issues(bad)))
         no_key = self.text.replace("applies_to", "paths")
         self.assertTrue(any("applies_to" in i for i in readme_issues(no_key)))

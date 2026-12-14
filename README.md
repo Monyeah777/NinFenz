@@ -127,7 +127,7 @@ AI 装配：
 
 <!-- nf:stats:begin -->
 **官方核心**：13 模块 · 3 管线（P00 / P01 / P90） · 核心协议件 01–07
-**社区规模**：111 登记包 · 363 资产档 · 101 概念图 · 100 域包/1200 细分 · 标准目录 370 条（可达 332 / 不可达 38 · 机构 194 · 206 条依赖边） · 标准绑定 1200 条
+**社区规模**：108 登记包 · 309 资产档 · 101 概念图 · 100 域包/1200 细分 · 标准目录 370 条（可达 332 / 不可达 38 · 机构 194 · 206 条依赖边） · 标准绑定 1200 条
 **质量凭证**：verify v2.35 · check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 · PASS=107（`bash verify.sh` 单入口；期望基线取自 `quality_baseline.EXPECTED_*`） · 馆藏 3 件
 
 分层：data 148 · eng 38 · form 29 · gov 71 · iface 84 （按标准目录 layer）
@@ -144,7 +144,7 @@ AI 装配：
 | 库 | `03_管线库/` · `04_模块库/` · `05_资产库/` |
 | 社区 | `community/README.md` · `community/模板制作指令包.md` |
 | AI | `docs/agent/AGENT_START.md` · `docs/agent/AI_ROUTING.md` · `docs/meta/DEEP_DIVE.md` |
-| 工具 | `docs/mcp.md` · `docs/terminal.md` · `docs/layers.md` · `docs/release.md` · `scripts/nf.py` · `tui/nf.py` · `verify.sh` |
+| 工具 | `docs/mcp.md` · `docs/terminal.md` · `docs/layers.md` · `docs/release.md` · `docs/context-packer.md` · `docs/wiki.md` · `scripts/nf.py` · `tui/nf.py` · `verify.sh` |
 | 接入面 | `integrations/README.md`（MCP / LSP / CLI / TUI / 图书馆 / Skill / npm / Rust / .NET / A2A） |
 | 馆 | `library/INDEX.md` · `docs/agent/ROUTES.md` |
 

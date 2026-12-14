@@ -41,14 +41,14 @@ def _mk_env():
         except Exception:
             continue
     # 组合包 M91/M92
-    for f in sorted(glob.glob(str(ROOT / "community" / "校园西幻轻混组合包"
+    for f in sorted(glob.glob(str(ROOT / "community" / "legacy-combo"
                                   / "modules" / "*.md"))):
         try:
             m = parse_module(Path(f).read_text(encoding="utf-8"))
             store.save_module(m)
         except Exception:
             continue
-    p04 = load_pipeline_file(ROOT / "community" / "校园西幻轻混组合包"
+    p04 = load_pipeline_file(ROOT / "community" / "legacy-combo"
                              / "pipelines" / "P04_轻混装配流管线.md")
     # e2e 同款装配集：核心锚点（M00 数据基座/M80 输出呈现）+ 组合包 M91/M92
     # ——质检门要求 P00/P80 有模块（缺锚点装配 gate fail 属正确守护）。

@@ -4,62 +4,62 @@
     "algorithm": "RFC6962-style sha256 domain-separated",
     "count": 66,
     "note": "派生自 protocol/RECEIPTS.json；inclusion proof 留在原回执单根内。",
-    "root": "9307550c88c28e0b86993c9d8347bd4097d0095a5ff21172b99f323f2c1e1550",
+    "root": "7bdef8ba2e4adc298464c649a12536326b8ef13a599b7af48335cc2f8613dff5",
     "scope": "protocol"
   },
   "predicateType": "https://ninfenz.dev/attestation/protocol-receipts/v1",
   "subject": [
     {
       "digest": {
-        "sha256": "87525cf98271d8804247b6faee35e1272977197e8fc23e02bf161c2d4aa6e5ab"
+        "sha256": "9a03c983c101dce1792fcec1567dcce801a54e438cf9a23c7674cec42667e00b"
       },
       "name": "STRATEGY.md"
     },
     {
       "digest": {
-        "sha256": "c41235b97816da38d3a061d85823e60ecc677339e26b261daad2da8551efaf50"
+        "sha256": "5e2773671db9173e5d1ab1224e8c2e4b8a483367e2ce676fdd7c79da43eeb01d"
       },
       "name": "01_核心协议.md"
     },
     {
       "digest": {
-        "sha256": "8c4c72367cc196034a7800f668be9e5e82daa1099ee84bd173c09cb1d337c200"
+        "sha256": "1fac95b7941e2629a120256f7f744e91a97cb0efc3483bd1b7ab7c2801fdbd98"
       },
       "name": "02_联动注册表.md"
     },
     {
       "digest": {
-        "sha256": "5935ac3d9aa38a1eeb495238686877fd61ef8c0ff41a4495a3768974546e03ce"
+        "sha256": "cf7ebd4385fff27e3b5a2f129df35119e0a53f4d9f8946cb1ab27c0465a8856a"
       },
       "name": "06_Agent执行协议.md"
     },
     {
       "digest": {
-        "sha256": "d958c1f28681f22a3fa99784e906646cf2803372ad6e6896f2f8bc25fb3e9391"
+        "sha256": "c35e355a39090580b8fbc7b54ba797f9c866731cdf25e046c0bb0fb5104f74d3"
       },
       "name": "07_官方核心出厂与社区预设导航.md"
     },
     {
       "digest": {
-        "sha256": "5173623fcc5a6412c883aaac84348604b134de1150cf787c116c15fb683e20f7"
+        "sha256": "f07c969cd25269fd69cfbaab099545c475d33c8ec03cf89b3f01d9680b3c8094"
       },
       "name": "llms.txt"
     },
     {
       "digest": {
-        "sha256": "040f26673966549783290e6e2a3dd201cc15a7370176e3293321c38517155d3e"
+        "sha256": "64826612fe855eb2e4d47874b7012ea51d104142ae34162929db706e3ad4e940"
       },
       "name": "library/INDEX.md"
     },
     {
       "digest": {
-        "sha256": "5204626fd6fd459bb469fc0c4a14e3c1ee6e5984e00fa7a8b4ea8a2ff6a26725"
+        "sha256": "a788b68fcdbd6ff65dfa172f8a3b44bfd5ae7d9eee46fabf575893ec42b8e49f"
       },
       "name": "library/ALIAS.md"
     },
     {
       "digest": {
-        "sha256": "305ccf70893377588dfb6cc49b75b4cf6ffad7cdc0f8dcdc9be1ad7bb9772409"
+        "sha256": "4bd193254295311f9fa9c46011eda490a96631671d08b330792a971a3ed37cc4"
       },
       "name": "protocol/event_registry.json"
     },
@@ -77,13 +77,13 @@
     },
     {
       "digest": {
-        "sha256": "661e6444773e369907af4fdd48b178696c97b9283930da6292b2b64d9e1e1cfc"
+        "sha256": "2573e7ffa5ceed626e5e5f24703bd75829967b93cbc8445c5effa792202feb2c"
       },
       "name": "protocol/community_asset_ledger.json"
     },
     {
       "digest": {
-        "sha256": "f24bebe1fd054b03df42e5637a050f2743140c17fae3aa61c1321a236ced5ee2"
+        "sha256": "4bd80435f428ce6ce32fccf59f0d7f5df2bd5496745fe71ca903ec84dbd37be9"
       },
       "name": "protocol/external_events.json"
     },
@@ -95,7 +95,7 @@
     },
     {
       "digest": {
-        "sha256": "acd2225351b2344a9344f4c4aedfda75eb4d2f721f6e34caac6a7db2f929426b"
+        "sha256": "ee0628ef09604e757745bba39d659d7f006a14923565bb1d40b3e9650727ebe6"
       },
       "name": "protocol/pipeline_advisory.json"
     },
@@ -107,19 +107,19 @@
     },
     {
       "digest": {
-        "sha256": "a4a0add82ae05dae7c5b56ea11c56a75c3e69e079c274e54aad78e57649ff54b"
+        "sha256": "ff0fed712f3729a993a69a888ad19d94f3c7dbac2e06058035ca0e612792d8f0"
       },
       "name": "protocol/module_signatures.json"
     },
     {
       "digest": {
-        "sha256": "da4ce0063da18fce33dadbc325f015123aa135ab10e88c3e829f0ddee30427dc"
+        "sha256": "dad90aa7c2291e5dc766e04abfca4b8e61587170991aea659d842295ae7e110e"
       },
       "name": "protocol/conformance_report.json"
     },
     {
       "digest": {
-        "sha256": "15e29d124e0ab6bcf09f00b709ceae7153bfafba19777c5fbc6dfe52b48242e7"
+        "sha256": "9bb648740c145a45418a99c3d1353b93e739ef06e75bbbed2f0e810d04585312"
       },
       "name": "protocol/asset_line_baseline.json"
     },
@@ -137,7 +137,7 @@
     },
     {
       "digest": {
-        "sha256": "a8a4b7ee3804511809886319f5ffaec52df1ca70a98451636b1de2e78d4d0221"
+        "sha256": "5e8a45201d84bf1b35d78c6a5cb75fb5aa7931b7f06a1bb15e749eafcd3bca78"
       },
       "name": "protocol/role_coordinates.json"
     },
@@ -155,7 +155,7 @@
     },
     {
       "digest": {
-        "sha256": "485ba48039f4c8fd607fbee3d42e1b1fbc2544044562548a8f52dc8fbfb0126e"
+        "sha256": "2cc8f5548bf76f0f63bfd549f2ff53eb05b41084cfdeb4d6404da33f8f21a6e7"
       },
       "name": "protocol/drill_fidelity.json"
     },
@@ -173,7 +173,7 @@
     },
     {
       "digest": {
-        "sha256": "38f84fd687dcd1730365ae90cb6cc8ac26bd86f0b304ec98751b9deb43a85eb0"
+        "sha256": "d2461e703b6bc1d990201723482e454dfaa6cd68c8ad00643669b0d78deee611"
       },
       "name": "protocol/repo_stats.json"
     },
@@ -239,7 +239,7 @@
     },
     {
       "digest": {
-        "sha256": "c8a2a0067accf3d68a6f548cb1bf8882666cc183097a71aa17e1c71343adfda1"
+        "sha256": "c45c69b4d1bd9988d9e58917ee4ba9300448cc5ff305a966ef1e6b34c1afada5"
       },
       "name": "protocol/locales.json"
     },
@@ -317,7 +317,7 @@
     },
     {
       "digest": {
-        "sha256": "1a542591cf38382ae3301cf5ac67c80a6a4d2fdcfd7c56fab27eccbbad0ca791"
+        "sha256": "5773695515139c24c6ef29424041a27dfe94ab3ac92e24244668df1f0605984a"
       },
       "name": "protocol/state_front.json"
     },
@@ -329,7 +329,7 @@
     },
     {
       "digest": {
-        "sha256": "cdcb852579785d8817451398021e55441e635a857e0acd3557af9a86b030e7ca"
+        "sha256": "1cc885495e202904a896c5fa72bc4457ce33452ea5d3fd7b446200c85f7e8fe0"
       },
       "name": "desktop/src/core/registry.json"
     },

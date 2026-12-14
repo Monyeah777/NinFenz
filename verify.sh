@@ -32,7 +32,7 @@
 # 基准 : 判定逐字对齐 07 §7；04=核心 13 件 / 03=P00+P01+P90 / 05=README+用户自定义；
 #        抽象阶梯（两轴 + 纵切）判据并入 check27 R7——真源 protocol/LAYERS.json，
 #        语义判据在 desktop/src/core/layer_model.py（见 docs/layers.md）。
-#        校园资产 29 文件 1575 行 / 西幻资产 23 文件 4284 行（西幻 4285→4284：2026-09-20 删
+#        叙事资产 29 文件 1575 行 / 旧样本资产 23 文件 4284 行（旧样本 4285→4284：2026-09-20 删
 #        11_魔法系统_MAGIC.md 的孤立收尾围栏 1 行；行数基线属**发布基线**，内容改动后须核对更新）。
 # ============================================================
 set -u
@@ -109,9 +109,9 @@ else
 fi
 # ---- 命令行参数（P3 分层：默认 quick 档，--full 才是发布结论）----
 # 档位（2026-10-18 起）：
-#   bash verify.sh         quick 档 = 42 条静态 check + **受影响测试**（按变更面的 core 反向依赖
+#   bash verify.sh         quick 档 = 57 条静态 check + **受影响测试**（按变更面的 core 反向依赖
 #                          闭包；非 core 变更全量兜底）——给开发回路用的分钟级结论。
-#   bash verify.sh --full  full 档 = 42 条静态 check + **全量 3100+ 测试**（分片并行）；
+#   bash verify.sh --full  full 档 = 57 条静态 check + **全量 3100+ 测试**（分片并行）；
 #                          **只有这一档能作为发布/推送结论**（nf release 走它）。
 #   bash verify.sh --fast  既有开发快车道（按改动选 check），跑在全部 check 之后、只作补充。
 # 缓存（P3b）：两档都按**输入内容寻址**缓存绿判定（HEAD + 工作树差异 + 未跟踪件 + 门禁代码 +
@@ -183,7 +183,7 @@ elif command -v python >/dev/null 2>&1 && python -c 'import sys' >/dev/null 2>&1
 fi
 # ---- 矩阵模式（CI）：`--tests-only` 只跑测试并直接透传退出码（不产生 check 摘要、不写缓存）----
 # 为什么单独成路（2026-10-18）：CI 要"静态 1 台 + 测试 n 台并行"，测试那 n 台只该跑自己那一片；
-# 若仍走完整 verify.sh，每台都会重跑 42 条静态 check，n 倍浪费且摘要会被 n 份覆盖。
+# 若仍走完整 verify.sh，每台都会重跑 57 条静态 check，n 倍浪费且摘要会被 n 份覆盖。
 if [ "$NF_TESTS_ONLY" = "1" ]; then
   if [ -z "$PY3" ]; then echo '--tests-only 需要可用的 python' >&2; exit 2; fi
   if [ ! -f scripts/verify_tests.py ]; then echo '--tests-only 需要 scripts/verify_tests.py' >&2; exit 2; fi
@@ -312,7 +312,7 @@ DECLS
 check2(){
   echo '== [2/6·A] 重号 ID 全限定·官方层（07 §7 项5）=='
   local err=0
-  # 04 层：核心两重号文件须存在；04 内 M10/M22 各仅 1 件（生存:M10/情感:M22 属社区包）
+  # 04 层：核心两重号文件须存在；04 内 M10/M22 各仅 1 件（样本类（已退役）/样本类（已退役） 属社区包）
   [ -f 04_模块库/通用类/M10_节拍推进.md ] || { no '缺 通用类/M10_节拍推进.md'; err=1; }
   [ -f 04_模块库/事件类/M22_事件编排.md ] || { no '缺 事件类/M22_事件编排.md'; err=1; }
   local n10=$(find 04_模块库 -name 'M10_*.md' | wc -l); local n22=$(find 04_模块库 -name 'M22_*.md' | wc -l)
@@ -428,40 +428,19 @@ DECLS
   fi
 }
 check7(){
-  echo '== [7/4·B] 社区两包结构完整（07 §7 项2，T6 在册数一致性）=='
-  local err=0 regxy='' regxh=''
-  # T6：在册数一致性——02 §8.1/§8.2 登记行反解在册模块数，与 modules/ 实存件数比对（防注册表与文件失同步）
-  if [ -f 02_联动注册表.md ]; then
-    # 段号须带分隔符匹配：`^### 8\.1` 会连 `### 8.10` 一起命中（域包 >9 个即误取，
-    # 2026-09-22 AI 品类域包扩面实测踩到）——故锚定 `### 8.N `（后随空格）
-    regxy=$(sed -n '/^### 8\.1 /,/^### 8\.2 /p' 02_联动注册表.md | grep -oE '模块（[0-9]+）' | grep -oE '[0-9]+')
-    regxh=$(sed -n '/^### 8\.2 /,/^### 8\.3 /p' 02_联动注册表.md | grep -oE '模块（[0-9]+）' | grep -oE '[0-9]+')
-  fi
-  if [ -d community/校园情感领域包 ]; then
-    local cmod=$(find community/校园情感领域包/modules -name '*.md' 2>/dev/null | wc -l)
-    local cass=$(find community/校园情感领域包/assets -name '*.md' ! -name 'README.md' 2>/dev/null | wc -l)
-    [ -n "$regxy" ] || { no '02 §8.1 未取到校园包在册模块数（登记行缺失）'; err=1; }
-    [ "$cmod" -eq "$regxy" ] || { no "校园包 modules 实存 $cmod 件，02 §8.1 在册 $regxy 件——不一致"; err=1; }
-    [ "$cass" -eq 29 ] || { no "校园包 assets 应 29 件，实为 $cass"; err=1; }
-    [ -f community/校园情感领域包/README.md ] || { no '校园包缺顶层 README'; err=1; }
-    [ -f community/校园情感领域包/pipelines/P02_校园情感流管线.md ] || { no '校园包缺 pipelines/P02_校园情感流管线.md'; err=1; }
+  echo '== [7/4·B] 遗留样本结构（protocol/legacy_acl.json 驱动）=='
+  local err=0
+  if [ -n "$PY3" ]; then
+    if "$PY3" scripts/legacy_acl_check.py --mode structure >"$NFL_TMP"/nf_check7.log 2>&1; then
+      ok "遗留样本台账一致：$(tail -1 "$NFL_TMP"/nf_check7.log)"
+    else
+      no "遗留样本台账不一致——$(head -3 "$NFL_TMP"/nf_check7.log | tr '\n' ' ')"; err=1
+    fi
   else
-    wn '校园情感领域包不在场（跳过其结构校验）'
-  fi
-  if [ -d community/西幻生存领域包 ]; then
-    local xmod=$(find community/西幻生存领域包/modules -name '*.md' 2>/dev/null | wc -l)
-    local xass=$(find community/西幻生存领域包/assets -name '*.md' ! -name 'README.md' 2>/dev/null | wc -l)
-    [ -n "$regxh" ] || { no '02 §8.2 未取到西幻包在册模块数（登记行缺失）'; err=1; }
-    [ "$xmod" -eq "$regxh" ] || { no "西幻包 modules 实存 $xmod 件，02 §8.2 在册 $regxh 件——不一致"; err=1; }
-    [ "$xass" -eq 23 ] || { no "西幻包 assets 应 23 件，实为 $xass"; err=1; }
-    [ -f community/西幻生存领域包/README.md ] || { no '西幻包缺顶层 README'; err=1; }
-    [ -f community/西幻生存领域包/pipelines/P03_西幻生存流管线.md ] || { no '西幻包缺 pipelines/P03_西幻生存流管线.md'; err=1; }
-  else
-    wn '西幻生存领域包不在场（跳过其结构校验）'
-  fi
-  if [ "$err" -eq 0 ]; then ok "校园 ${cmod:-9} 模块+29 资产+P02+README（与 02 §8.1 在册 ${regxy:-9} 一致）；西幻 ${xmod:-14} 模块+23 资产+P03+README（与 02 §8.2 在册 ${regxh:-14} 一致）结构完整"
+    wn 'python3 不在 PATH（跳过 check7）'
   fi
 }
+
 check8(){
   echo '== [8/4·B] 社区资产行数溯源（07 §7 项3）=='
   # 基线 = 可重签工件 protocol/asset_line_baseline.json（不再把数字写在 verify.sh 里）：
@@ -505,69 +484,33 @@ PYEOF
   fi
 }
 check9(){
-  echo '== [9/4·B] 模块-资产引用可寻址 + 社区 README 重号限定（07 §7 项4/5）=='
+  echo '== [9/4·B] 遗留样本资产键可寻址（台账驱动）=='
   local err=0
-  # 可寻址代表键（键→community 两包 assets 文件，经 asset_get 五接口寻址）
-  local pairs='ATTR_TEMPLATES:community/校园情感领域包/assets/ATTR_TEMPLATES.md
-LOCATIONS:community/校园情感领域包/assets/LOCATIONS.md
-EMOTION_WHEEL:community/校园情感领域包/assets/EMOTION_WHEEL.md
-JOB:community/西幻生存领域包/assets/01_职业成长与基础属性_JOB.md
-WORLD_KNOWLEDGE:community/西幻生存领域包/assets/20_世界知识_WORLD_KNOWLEDGE.md'
-  while IFS=: read -r key file; do
-    [ -n "$key" ] || continue
-    if [ -f "$file" ]; then :; else
-      no "引用键 $key 对应资产缺失（应经五接口可寻址）: $file"; err=1
+  if [ -n "$PY3" ]; then
+    if "$PY3" scripts/legacy_acl_check.py --mode keys >"$NFL_TMP"/nf_check9.log 2>&1; then
+      ok "遗留样本资产键可寻址：$(tail -1 "$NFL_TMP"/nf_check9.log)"
+    else
+      no "遗留样本资产键不可寻址——$(head -3 "$NFL_TMP"/nf_check9.log | tr '\n' ' ')"; err=1
     fi
-  done <<< "$pairs"
-  # 两包顶层 README：裸 M10/M22 行须类别前缀限定（与 check2 同规则）
-  for rd in community/校园情感领域包/README.md community/西幻生存领域包/README.md; do
-    [ -f "$rd" ] || continue
-    local bad=$(awk '
-      { hasCat = ($0 ~ /通用|生存|情感|事件/)
-        m10 = ($0 ~ /(^|[^0-9])M10([^0-9]|$)/)
-        m22 = ($0 ~ /(^|[^0-9])M22([^0-9]|$)/)
-        if ((m10 || m22) && !hasCat && !(m10 && m22) && $0 !~ /☐/) bad++ }
-      END { print bad+0 }' "$rd")
-    [ "$bad" -eq 0 ] || { no "$rd 含 ${bad} 处未类别限定的 M10/M22 引用"; err=1; }
-  done
-  if [ "$err" -eq 0 ]; then ok '代表键 ATTR_TEMPLATES/LOCATIONS/EMOTION_WHEEL/JOB/WORLD_KNOWLEDGE 在两包 assets 可寻址；两包 README 的 M10/M22 全类别前缀限定'
+  else
+    wn 'python3 不在 PATH（跳过 check9）'
   fi
 }
+
 check10(){
-  echo '== [10/4·B] EXT 闭合 + 社区红线落地（07 §7 项2/8）=='
+  echo '== [10/4·B] 遗留样本外部溯源段（台账驱动）=='
   local err=0
-  # 西幻 EXT 溯源闭合（asset 21/22 前身：01_JOB 与 20_WORLD_KNOWLEDGE）
-  local f1='community/西幻生存领域包/assets/01_职业成长与基础属性_JOB.md'
-  local f2='community/西幻生存领域包/assets/20_世界知识_WORLD_KNOWLEDGE.md'
-  [ -f "$f1" ] || { no "缺西幻 01: $f1"; err=1; }
-  [ -f "$f2" ] || { no "缺西幻 20: $f2"; err=1; }
-  if [ -f "$f1" ]; then
-    grep -q '36820' "$f1" || { no '西幻01 缺 EXT 起始行 36820'; err=1; }
-    grep -q '37280' "$f1" || { no '西幻01 缺 EXT 终止行 37280'; err=1; }
-    grep -q '外部完整实体源' "$f1" || { no '西幻01 缺 EXT 溯源注释'; err=1; }
-  fi
-  if [ -f "$f2" ]; then
-    grep -q '28894' "$f2" || { no '西幻20 缺 EXT 起始行 28894'; err=1; }
-    grep -q '29064' "$f2" || { no '西幻20 缺 EXT 终止行 29064'; err=1; }
-    grep -q '外部完整实体源' "$f2" || { no '西幻20 缺 EXT 溯源注释'; err=1; }
-    grep -q '已填充' "$f2" || { no '西幻20 缺 状态已填充 标记'; err=1; }
-  fi
-  # v0.7.12 冲动-社会关系隔离（校园 M22 §7 ↔ 校园 README ↔ 06 §9 红线 7）
-  local m22='community/校园情感领域包/modules/M22_三冲动驱动.md'
-  local crd='community/校园情感领域包/README.md'
-  [ -f "$m22" ] || { no "缺校园 M22: $m22"; err=1; }
-  [ -f "$crd" ] || { no "缺校园包 README: $crd"; err=1; }
-  for k in '冲动驱动边界' '物理位移' '动作连带' '视线停留' 'relationship_change'; do
-    grep -q "$k" "$m22" || { no "M22 §7 缺冲动隔离措辞: $k"; err=1; }
-  done
-  grep -q 'v0.7.12' "$m22" || { no 'M22 §7 缺 v0.7.12 版本锚点'; err=1; }
-  grep -q 'v0.7.12' "$crd" || { no '校园 README 缺 v0.7.12 版本锚点'; err=1; }
-  grep -q '冲动-社会关系隔离' "$crd" || { no '校园 README 缺 冲动-社会关系隔离 表述'; err=1; }
-  grep -q 'v0.7.12' 06_Agent执行协议.md || { no '06 §9 缺 v0.7.12 红线锚点'; err=1; }
-  grep -q '关系推进权归 M40/M41' 06_Agent执行协议.md || { no '06 §9 缺 关系推进权归 M40/M41 表述'; err=1; }
-  if [ "$err" -eq 0 ]; then ok '西幻01/20 EXT 闭合+溯源注释+已填充；冲动-社会关系隔离三落点一致（M22 §7/校园 README/06 §9 红线7）'
+  if [ -n "$PY3" ]; then
+    if "$PY3" scripts/legacy_acl_check.py --mode ext >"$NFL_TMP"/nf_check10.log 2>&1; then
+      ok "遗留样本溯源段一致：$(tail -1 "$NFL_TMP"/nf_check10.log)"
+    else
+      no "遗留样本溯源段不一致——$(head -3 "$NFL_TMP"/nf_check10.log | tr '\n' ' ')"; err=1
+    fi
+  else
+    wn 'python3 不在 PATH（跳过 check10）'
   fi
 }
+
 check11(){
   echo '== [11/5·B] 资产-模块三方对账（08 方案 T5 A5；02 §8.1 ↔ modules/ ↔ assets/README）=='
   local err=0
@@ -743,7 +686,7 @@ import yaml
 # DOMAIN = 领域包显式登记（③ 独占类别互斥 + ⑤ 编号在册/M91-99 不占用专属）——领域包语义依赖
 # 02 §8.1/8.2 段落结构（segmap）与「不占 M91-99 社区段」规则（通用 M93-96/轻混 M91-92 合法占段，
 # 不能内容推导纳入领域检查）；新增领域包须在此登记 + 02 §8 开新段 + registry 条目（登记三要件②）。
-DOMAIN = ['community/校园情感领域包', 'community/西幻生存领域包', 'community/大语言模型域包', 'community/多模态大模型域包', 'community/视觉模型域包', 'community/语音识别与合成域包', 'community/音频与音乐生成域包', 'community/视频生成与理解域包', 'community/图像生成与编辑域包', 'community/文本生成与创作域包', 'community/摘要与信息压缩域包', 'community/机器翻译与本地化域包', 'community/分类与情感分析域包', 'community/代码大模型域包', 'community/嵌入与检索表示域包', 'community/具身智能与机器人域包', 'community/三维与世界模型域包', 'community/数学与形式化推理域包', 'community/强化学习与决策域包', 'community/端侧与边缘小模型域包', 'community/信息抽取与结构化域包', 'community/知识问答与检索增强域包', 'community/多轮对话与角色扮演域包', 'community/代码生成与补全域包', 'community/代码审查与缺陷检测域包', 'community/测试与用例生成域包', 'community/数据分析与表格理解域包', 'community/文档解析与版面理解域包', 'community/语音转写与会议记录域包', 'community/语音合成与配音域包', 'community/图像生成与视觉设计域包', 'community/视频生成与自动剪辑域包', 'community/数据采集与清洗域包', 'community/数据标注与标注质量域包', 'community/合成数据生成域包', 'community/预训练与继续预训练域包', 'community/参数高效微调域包', 'community/对齐与偏好优化域包', 'community/推理优化与加速域包', 'community/推理服务与部署域包', 'community/上下文工程与长上下文域包', 'community/提示工程与提示模板域包', 'community/记忆体与个性化域包', 'community/向量库与检索管线域包', 'community/智能体框架与工具调用域包', 'community/多智能体协同域包', 'community/物流与供应链域包', 'community/交通与出行域包', 'community/建筑与房地产域包', 'community/传媒与新闻域包', 'community/文旅与酒店域包', 'community/科研与实验域包', 'community/提示工程与指令设计域包', 'community/世界书与设定库域包', 'community/长文本与小说创作域包', 'community/内容改写与风格迁移域包', 'community/多语翻译与本地化域包', 'community/图像生成与视觉创作域包', 'community/视频生成与剪辑域包', 'community/音频音乐与语音域包', 'community/编辑校对与出版域包', 'community/智能体与工作流编排域包', 'community/代码与软件工程域包', 'community/数据分析与决策支持域包', 'community/个人助理与日常生活域包', 'community/搜索与信息聚合域包', 'community/内容分发与社区运营域包', 'community/数字人与虚拟形象域包', 'community/安全与对齐域包', 'community/合规与监管域包', 'community/隐私与数据治理域包', 'community/版权与知识产权域包', 'community/可解释性与审计域包', 'community/模型运营与成本域包', 'community/平台与基础设施域包', 'community/产业与商业落地域包', 'community/监督微调域包', 'community/零售与电商域包', 'community/游戏与互动娱乐域包', 'community/角色扮演与角色卡域包', 'community/知识管理与检索增强域包', 'community/企业培训与组织学习域包', 'community/对话与客服域包', 'community/评测与基准域包', 'community/开源与开发者生态域包', 'community/推荐排序与广告域包', 'community/预测异常与风险域包', 'community/评测基准与排行榜域包', 'community/红队越狱与安全测试域包', 'community/可观测性成本与可靠性域包', 'community/AI医疗健康域包', 'community/AI制药与生物域包', 'community/AI法律与合规域包', 'community/AI金融投研与风控域包', 'community/AI保险域包', 'community/AI教育域包', 'community/AI政务与公共事务域包', 'community/AI制造业域包', 'community/AI能源与电力域包', 'community/AI农业域包', 'community/AI人力资源与招聘域包', 'community/AI食品与餐饮域包', 'community/组合包-检索栈', 'community/组合包-数据管线', 'community/组合包-受监管行业', 'community/组合包-轻混与保险']
+DOMAIN = ['community/legacy-sample-a', 'community/legacy-sample-a', 'community/大语言模型域包', 'community/多模态大模型域包', 'community/视觉模型域包', 'community/语音识别与合成域包', 'community/音频与音乐生成域包', 'community/视频生成与理解域包', 'community/图像生成与编辑域包', 'community/文本生成与创作域包', 'community/摘要与信息压缩域包', 'community/机器翻译与本地化域包', 'community/分类与情感分析域包', 'community/代码大模型域包', 'community/嵌入与检索表示域包', 'community/具身智能与机器人域包', 'community/三维与世界模型域包', 'community/数学与形式化推理域包', 'community/强化学习与决策域包', 'community/端侧与边缘小模型域包', 'community/信息抽取与结构化域包', 'community/知识问答与检索增强域包', 'community/多轮对话与角色扮演域包', 'community/代码生成与补全域包', 'community/代码审查与缺陷检测域包', 'community/测试与用例生成域包', 'community/数据分析与表格理解域包', 'community/文档解析与版面理解域包', 'community/语音转写与会议记录域包', 'community/语音合成与配音域包', 'community/图像生成与视觉设计域包', 'community/视频生成与自动剪辑域包', 'community/数据采集与清洗域包', 'community/数据标注与标注质量域包', 'community/合成数据生成域包', 'community/预训练与继续预训练域包', 'community/参数高效微调域包', 'community/对齐与偏好优化域包', 'community/推理优化与加速域包', 'community/推理服务与部署域包', 'community/上下文工程与长上下文域包', 'community/提示工程与提示模板域包', 'community/记忆体与个性化域包', 'community/向量库与检索管线域包', 'community/智能体框架与工具调用域包', 'community/多智能体协同域包', 'community/物流与供应链域包', 'community/交通与出行域包', 'community/建筑与房地产域包', 'community/传媒与新闻域包', 'community/文旅与酒店域包', 'community/科研与实验域包', 'community/提示工程与指令设计域包', 'community/世界书与设定库域包', 'community/长文本与小说创作域包', 'community/内容改写与风格迁移域包', 'community/多语翻译与本地化域包', 'community/图像生成与视觉创作域包', 'community/视频生成与剪辑域包', 'community/音频音乐与语音域包', 'community/编辑校对与出版域包', 'community/智能体与工作流编排域包', 'community/代码与软件工程域包', 'community/数据分析与决策支持域包', 'community/个人助理与日常生活域包', 'community/搜索与信息聚合域包', 'community/内容分发与社区运营域包', 'community/数字人与虚拟形象域包', 'community/安全与对齐域包', 'community/合规与监管域包', 'community/隐私与数据治理域包', 'community/版权与知识产权域包', 'community/可解释性与审计域包', 'community/模型运营与成本域包', 'community/平台与基础设施域包', 'community/产业与商业落地域包', 'community/监督微调域包', 'community/零售与电商域包', 'community/游戏与互动娱乐域包', 'community/角色扮演与角色卡域包', 'community/知识管理与检索增强域包', 'community/企业培训与组织学习域包', 'community/对话与客服域包', 'community/评测与基准域包', 'community/开源与开发者生态域包', 'community/推荐排序与广告域包', 'community/预测异常与风险域包', 'community/评测基准与排行榜域包', 'community/红队越狱与安全测试域包', 'community/可观测性成本与可靠性域包', 'community/AI医疗健康域包', 'community/AI制药与生物域包', 'community/AI法律与合规域包', 'community/AI金融投研与风控域包', 'community/AI保险域包', 'community/AI教育域包', 'community/AI政务与公共事务域包', 'community/AI制造业域包', 'community/AI能源与电力域包', 'community/AI农业域包', 'community/AI人力资源与招聘域包', 'community/AI食品与餐饮域包', 'community/组合包-检索栈', 'community/组合包-数据管线', 'community/组合包-受监管行业', 'community/组合包-轻混与保险']
 # LEGACY_BARE = 存量既有领域包（v1.1 迁出模块沿用原编号不改号，包内裸号属既有）；其余包**新增**
 # 编号须落 M91-M99 机制段或 <独占类别>:Mxx 类内段（01 §1.6.11 编号命名空间扩展；每类 00-99 独立）。
 LEGACY_BARE = set(DOMAIN)
@@ -843,7 +786,7 @@ if not errs:
                             '既有包沿用原编号不改号——01 §1.6.11）' % (d, mid))
     # ⑤c 裸号索引歧义（2026-09-20 作者裁决收口）：运行时模块索引 pipelinerun._module_files 以
     #     **文件名 stem 裸号**为键、setdefault 先到先得——类内段新编号与既有包 / 官方核心裸号相同
-    #     时，会静默改写既有管线的裸号引用解析（实测战例：AI系统:M01/M02 曾把西幻 P03 的
+    #     时，会静默改写既有管线的裸号引用解析（实测战例：AI系统:M01/M02 曾把旧样本 P03 的
     #     M01/M02 解析改指本包；本处把该隐患写成三条判据）：
     #     ① 同一裸号不得属两个及以上 community 包（真歧义）；
     #     ② 同包内文件名裸号不得重复（同包歧义）；
@@ -1069,7 +1012,7 @@ for d in PKGS:
     # ② 依赖闭包：以 references 起点沿源包 dependencies.core_modules 递归展开，无环/无悬空，叶 ⊆ OFFICIAL13
     stack = []
     _pushed_sp = set()   # 同一源包的多条 references = 一条包级依赖（去重；2026-09-23 实测：
-                         # 轻混包补 3 条校园引用后，同源多引被本段误判「依赖闭包成环」）
+                         # 轻混包补 3 条叙事引用后，同源多引被本段误判「依赖闭包成环」）
     for r in refs:
         sp = r.get('source_package')
         if sp in _pushed_sp:
@@ -2339,7 +2282,7 @@ else:
             problems.append('llms.txt 缺锚点：%s' % anchor)
 
 # 5 检索面可用（正文级命中，非仅文件名）
-if not nflib.search('雨天', '.', limit=1):
+if not nflib.search('仲裁', '.', limit=1):
     problems.append('馆藏检索无命中（倒排索引不可用）')
 
 # 5b 内容分级声明（挂账收口：分级原是真空——登记表无列、条目无字段、须知无词）
@@ -3739,7 +3682,7 @@ fi
 echo '—— 段 A：官方核心出厂（无 community 亦须通过）——'
 check1; check2; check3; check4; check5; check6
 echo '—— 段 B：社区领域包（两包在场执行，缺包 WARN 跳过）——'
-if [ -d community/校园情感领域包 ] && [ -d community/西幻生存领域包 ]; then
+if [ -d community/legacy-sample-a ] && [ -d community/legacy-sample-a ]; then
   check7; check8; check9; check10; check11
 elif [ -d community ]; then
   wn 'community 仅部分领域包在场：社区段（check7-11）跳过——单包/半包部署仅验收官方段'

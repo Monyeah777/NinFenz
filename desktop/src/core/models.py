@@ -11,15 +11,15 @@ from datetime import datetime
 from typing import Optional
 
 # 模块分类（对应 04_模块库 顶层目录 + 桌面工具功能B的筛选）
-CATEGORIES = ["情感类", "生存类", "世界类", "事件类", "通用类", "技术文档类"]
+CATEGORIES = ["关联类", "生存类", "世界类", "事件类", "通用类", "技术文档类"]
 
 
 def fid_key(fid: str) -> str:
     """把 full_id 归一为协议比较键：类别段去『类』字后比较。
 
-    存储层 category 为长名（情感类），而管线/标题/预设引用为短名（情感:M22），
+    存储层 category 为长名（关联类），而管线/标题/预设引用为短名（样本类（已退役）），
     二者语义上指同一模块。统一比较键后 get_module / validator 允许集
-    均能双向命中（情感:M22 ↔ 情感类:M22）。
+    均能双向命中（样本类（已退役） ↔ 关联类:M22）。
     """
     if ":" in fid:
         c, i = fid.split(":", 1)
@@ -68,7 +68,7 @@ def _apply_fields(instance, data: dict, cls) -> None:
 class Module:
     """模块定义（指令集 3.3 module.json）。
 
-    id: 模块数字号，如 M22（情感:M22 带类前缀的写法在 category 字段分离）
+    id: 模块数字号，如 M22（样本类（已退役） 带类前缀的写法在 category 字段分离）
     """
     id: str = ""
     name: str = ""
@@ -88,7 +88,7 @@ class Module:
 
     @property
     def full_id(self) -> str:
-        """带类前缀的全名，如 情感:M22（仓库内同名不同类的消歧方式）"""
+        """带类前缀的全名，如 样本类（已退役）（仓库内同名不同类的消歧方式）"""
         if ":" in self.id:
             return self.id
         return f"{self.category}:{self.id}" if self.category else self.id
@@ -170,7 +170,7 @@ class Pipeline:
 @dataclass
 class AssetPack:
     """资产包定义（指令集 3.4 asset.json）"""
-    name: str = ""                    # 如 校园包 / 西幻包
+    name: str = ""                    # 如 样本包 / 样本包
     version: str = "1.0.0"
     entries: dict = field(default_factory=dict)  # {资产键: 内容/说明}
     source_dir: str = ""              # 资产文件目录（本地）

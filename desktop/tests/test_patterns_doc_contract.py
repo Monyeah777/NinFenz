@@ -25,8 +25,8 @@ DOC = ROOT / "docs" / "patterns.md"
 SECTIONS = ("## 是什么", "## 入库铁律（可证性）", "## 怎么用", "## 现状对照",
             "## 复现与引用口径")
 IDS = ("dependency-direction", "error-message-guidance", "fail-closed-verification",
-       "predicate-single-source", "single-source-truth", "verifier-must-run",
-       "worktree-vs-index")
+       "multi-source-arbitration", "predicate-single-source", "single-source-truth",
+       "verifier-must-run", "weighted-relation-decay", "worktree-vs-index")
 
 
 def load_text(path: Path = DOC) -> str:
@@ -53,8 +53,9 @@ def patterns_issues(text: str) -> list:
     if "复核" not in text:
         issues.append("缺「复核」说明")
     stats = registry()
-    if stats.get("patterns") != 7:
-        issues.append(f"pattern 数已变（{stats.get('patterns')}）")
+    n_on_disk = len(list((ROOT / "patterns").glob("*/PATTERN.md")))
+    if stats.get("patterns") != n_on_disk:
+        issues.append(f"pattern 数已变（{stats.get('patterns')} != 盘上 {n_on_disk}）")
     if sorted(stats.get("ids") or []) != sorted(IDS):
         issues.append(f"pattern id 集合已变：{stats.get('ids')}")
     for pid in IDS:
@@ -64,8 +65,8 @@ def patterns_issues(text: str) -> list:
         fm = e.get("fm") or {}
         if fm.get("status") != "active":
             issues.append(f"{fm.get('id')} 非 active（{fm.get('status')}）")
-    if "**7 条 pattern 全部 active**" not in text:
-        issues.append("未写 7 条全 active")
+    if "**%d 条 pattern 全部 active**" % n_on_disk not in text:
+        issues.append("未写 %d 条全 active" % n_on_disk)
     keys = tuple(pt.REQUIRED)
     if len(keys) != 6:
         issues.append(f"必填键数已变（{len(keys)}）")
@@ -109,7 +110,7 @@ class PatternsDocTest(unittest.TestCase):
 
     def test_registry_live(self):
         stats = registry()
-        self.assertEqual(7, stats["patterns"])
+        self.assertEqual(len(list((ROOT / "patterns").glob("*/PATTERN.md"))), stats["patterns"])
         self.assertEqual(sorted(IDS), sorted(stats["ids"]))
         self.assertTrue(all((e.get("fm") or {}).get("status") == "active"
                             for e in pt.entries(str(ROOT))))

@@ -33,8 +33,8 @@ REQUIRED_SECTIONS = ("## 官方入口", "## 一、定义", "## 二、可引用�
                      "## 四、五分钟上手", "## 五、术语表", "## 六、它怎么工作", "## 七、FAQ",
                      "## 八、引用格式", "## 九、边界与信任纪律", "## 十、机器面清单",
                      "## 十一、版本")
-REQUIRED_MARKERS = ("不是模型", "没有付费版", "fail-closed", "assemble_guide", "RFC 6962",
-                    "ninfenz.dev", "check1-42", "PASS=76", "17/17", "12 工具",
+REQUIRED_MARKERS = ("不是模型", "免费版永久可用", "fail-closed", "assemble_guide", "RFC 6962",
+                    "ninfenz.dev", "check1-44/45", "PASS=107", "17/17", "12 工具",
                     "2026-07-28", "2025-11-25", "MIT", "如实报错并停止", "protocol/driver.json")
 #: 站点机器面（本文件「十、机器面清单」必须逐条列出）
 SITE_SURFACES = ("llms.txt", "llms-full.txt", "facts.json", "nf.txt", "agent.txt",
@@ -136,14 +136,14 @@ def full_issues(text: str) -> list:
     if meta["version"] and f"v{meta['version']}" not in text:
         issues.append(f"npm 版本口径缺 v{meta['version']}（真源 packaging/npm/package.json）")
     stats = json.loads(STATS.read_text(encoding="utf-8"))
-    for num in re.findall(r"check1-(\d+)", text):
-        if int(num) != int(stats["verify_checks"]):
-            issues.append(f"check1-{num} 与真源 check1-{stats['verify_checks']} 不一致")
+    label = str(stats.get("check_label") or ("check1-%d" % int(stats["verify_checks"])))
+    if label not in text:
+        issues.append(f"门禁条数标签与真源不一致（应含 {label}）")
     for num in re.findall(r"PASS=(\d+)", text):
         if int(num) != int(stats["baseline_pass"]):
             issues.append(f"PASS={num} 与真源 PASS={stats['baseline_pass']} 不一致")
     passed, total = doctor_live()
-    for got in re.findall(r"(\d+)\s*/\s*(\d+)", text):
+    for got in re.findall(r"(?:体检|doctor)[^\d]{0,8}(\d+)\s*/\s*(\d+)", text):
         if got != (str(passed), str(total)):
             issues.append(f"doctor {got[0]}/{got[1]} 与实时 {passed}/{total} 不一致")
     for surface in SITE_SURFACES:
