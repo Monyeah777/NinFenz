@@ -5412,9 +5412,31 @@ def _cmd_score(args):
 
 
 def _cmd_diff(args):
+
     """nf diff：结构化差异、兼容判定与契约演进时间线。"""
-    from core import contract_history
-    return contract_history.run(args, ROOT)
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
+    try:
+
+        from nf_commands.diff import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/diff.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, ROOT)
+
+
+
+
+
 
 def _cmd_explain(args):
     """nf explain：41 波C C5 —— check 修复指引（缺什么/补什么/示例）。"""
