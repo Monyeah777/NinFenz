@@ -12,10 +12,12 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:3c53205c421e31bbab56ca286b39791500e745a2629ac7fdccb33084c5f5f249
+  - scripts/nf.py:d257723b4d7e03bd02852aba3ed9107601e13bb0e3faca998c53df510e96cb00
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - protocol/code_metrics_baseline.json:b953472aa07f7fa6d2b02b3243f812c232eed59ef5332bf06537de5767d49090
 ---
+> 重审（2026-12-14）：U-025：抽出 asset 命令到 nf_commands
+
 > 重审（2026-12-14）：U-024：doctor 抽取后恢复 shell 常量
 
 > 重审（2026-12-14）：U-024：抽出 doctor 命令到 nf_commands
