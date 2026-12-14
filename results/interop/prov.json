@@ -181,7 +181,7 @@
     {
       "@id": "nf:file/protocol/conformance_report.json",
       "@type": "prov:Entity",
-      "nf:sha256": "59bb69df63b4c56347e6b87ab7cbcf72cf788f6157b32ee961ebbc3455f88be0"
+      "nf:sha256": "4db74c546560223a8a5bebb178c60cc2137c9275db684aa520045a61b9fb7443"
     },
     {
       "@id": "nf:file/protocol/coupling_baseline.json",
@@ -311,7 +311,7 @@
     {
       "@id": "nf:file/protocol/role_coordinates.json",
       "@type": "prov:Entity",
-      "nf:sha256": "14e4a47afc3a7c25b7c87a729b02c0471647ca7c78c35f273efe8ce4acca1449"
+      "nf:sha256": "03f3c6a647b0a4b82173d63fc766b43cf26c869227af99b482e145d49684d4bc"
     },
     {
       "@id": "nf:file/protocol/sast_baseline.json",

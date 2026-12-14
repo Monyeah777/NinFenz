@@ -6156,9 +6156,31 @@ def _resolve_bridge_paths(args):
 
 
 def _cmd_nfal(args) -> int:
+
     """Dispatch optional command families kept outside the main CLI body."""
-    _resolve_bridge_paths(args)
-    return cli_bridge.run(args)
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
+    try:
+
+        from nf_commands.nfal import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/nfal.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, _resolve_bridge_paths)
+
+
+
+
+
 
 
 def _rust_engine_argv(args) -> Optional[list]:
