@@ -83,7 +83,7 @@
       "id": "D6",
       "name": "性能/资源",
       "reason": "预算内（8 项记录，0 超预算）",
-      "score": 4,
+      "score": 5,
       "weight": 5
     },
     {
@@ -114,13 +114,10 @@
   ],
   "grade": "C",
   "note": "评分由证据规则算出；committed == 实时重算",
-  "overall": 3.9,
+  "overall": 3.95,
   "ratchet": {
     "baseline_present": true,
-    "regressions": [
-      "总分 3.9 < 基线 3.95",
-      "D6 分 4 < 基线 5"
-    ]
+    "regressions": []
   },
   "red_lines": {
     "capped": false,

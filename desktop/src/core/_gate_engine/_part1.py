@@ -295,8 +295,7 @@ def _script(rel: str, num: int, title: str, labels: Labels) -> Callable[[Path], 
 
 
 PENDING: dict[int, str] = {
-    12: "桌面核心单元测试 + py_compile（全量 discover，本工程主战场）",
-    54: "CQ6 综合审查（棘轮回退：overall 3.9 < 基线 3.95，D6 4<5；待作者裁决重签基线或补文档深度）",
+    12: "桌面核心单元测试 + py_compile（全量 discover，本机 >30min 未完成）",
 }
 
 

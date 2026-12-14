@@ -115,6 +115,9 @@ def check8(verify_text: str, root: Path) -> list[Any]:
     out.append((PASS, "行数溯源一致（基线可重签）：" + summary))
     return out
 
+
+
+
 def check2(verify_text: str, root: Path) -> list[Any]:
     """check2：重号 ID 全限定·官方层（逐字对齐 verify.sh:312-336）。"""
     import re
