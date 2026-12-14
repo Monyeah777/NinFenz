@@ -9444,25 +9444,33 @@ def _cmd_verify(args) -> int:
         fails = sum(1 for c in payloads
                     for s in (c.get("verdicts") or []) if s == "FAIL")
         pending = sorted(ge.PENDING)
+        ci = sorted(ge.CI_CHECKS)
         if args.json:
             print(_json.dumps({
                 "kind": "nf-verify", "schema": "nf-verify/1",
                 "ok": fails == 0, "fails": fails, "checks": payloads,
                 "pending": [int(n) for n in pending],
+                "ci": [int(n) for n in ci],
                 "coverage": {"checked": len(payloads),
                              "migrated": len(ge.REGISTRY),
                              "pending": len(ge.PENDING),
-                             "total": len(ge.REGISTRY) + len(ge.PENDING)},
-                "complete": not ge.PENDING, "gate_of_record": "bash verify.sh",
+                             "ci": len(ci),
+                             "total": len(ge.REGISTRY) + len(ge.PENDING) + len(ci)},
+                "complete": not ge.PENDING and not ci,
+                "gate_of_record": "bash verify.sh",
             }, ensure_ascii=False, indent=2, sort_keys=True))
             return 1 if fails else 0
         print("== nf verify（门禁单进程引擎 · 判据与 verify.sh 逐字等价）==")
         for c in payloads:
             for status, msg in zip(c.get("verdicts") or [], c.get("messages") or []):
                 print("  [%s] %s" % (status, msg))
-        print("  已迁入 %d 条 · FAIL %d（共 %d 条：%d 已迁 / %d 未迁）"
-              % (len(payloads), fails, len(payloads) + len(pending),
-                 len(payloads), len(pending)))
+        _total = len(ge.REGISTRY) + len(ge.PENDING) + len(ci)
+        print("  已迁入 %d 条 · 本轮 %d 条 · FAIL %d（共 %d 条：%d 已迁 / %d 未迁 / %d 外部门禁）"
+              % (len(ge.REGISTRY), len(payloads), fails, _total,
+                 len(ge.REGISTRY), len(ge.PENDING), len(ci)))
+        if ci:
+            print("  ⓘ 外部门禁 %d 条（由 bash verify.sh/CI 执行）：%s"
+                  % (len(ci), " ".join(str(n) for n in ci)))
         if pending:
             print("  ⚠ 未迁入 %d 条（仍在 verify.sh 里，**未在本次结论内**）：%s"
                   % (len(pending), " ".join(str(n) for n in pending)))
@@ -9482,6 +9490,7 @@ def _cmd_verify(args) -> int:
 
     fails = sum(v.fails for v in verdicts)
     pending = sorted(set(ge.PENDING) - (set(only) if only else set()))
+    ci = sorted(ge.CI_CHECKS)
 
     # 退出码**只看 FAIL**，与门禁（`verify.sh` 只按 FAIL 判死）同口径。
     # 「未迁入」是**覆盖面**问题，不是判据失败——把它算进退出码会有两个坏后果：
@@ -9505,11 +9514,13 @@ def _cmd_verify(args) -> int:
                         "messages": [m for _, m in v.verdicts]}
                        for v in verdicts],
             "pending": [int(n) for n in pending],
+            "ci": [int(n) for n in ci],
             "coverage": {"checked": len(verdicts),
                          "migrated": len(ge.REGISTRY),
                          "pending": len(ge.PENDING),
-                         "total": len(ge.REGISTRY) + len(ge.PENDING)},
-            "complete": not ge.PENDING,
+                         "ci": len(ci),
+                         "total": len(ge.REGISTRY) + len(ge.PENDING) + len(ci)},
+            "complete": not ge.PENDING and not ci,
             "gate_of_record": "bash verify.sh",
         }, ensure_ascii=False, indent=2, sort_keys=True))
         return 1 if fails else 0
@@ -9518,9 +9529,13 @@ def _cmd_verify(args) -> int:
     for v in verdicts:
         for status, msg in v.verdicts:
             print("  [%s] %s" % (status, msg))
-    print("  已迁入 %d 条 · FAIL %d（共 %d 条：%d 已迁 / %d 未迁）"
-          % (len(verdicts), fails, len(verdicts) + len(pending),
-             len(verdicts), len(pending)))
+    _total = len(ge.REGISTRY) + len(ge.PENDING) + len(ci)
+    print("  已迁入 %d 条 · 本轮 %d 条 · FAIL %d（共 %d 条：%d 已迁 / %d 未迁 / %d 外部门禁）"
+          % (len(ge.REGISTRY), len(verdicts), fails, _total,
+             len(ge.REGISTRY), len(ge.PENDING), len(ci)))
+    if ci:
+        print("  ⓘ 外部门禁 %d 条（由 bash verify.sh/CI 执行）：%s"
+              % (len(ci), " ".join(str(n) for n in ci)))
     if pending:
         print("  ⚠ 未迁入 %d 条（仍在 verify.sh 里，**未在本次结论内**）：%s"
               % (len(pending), " ".join(str(n) for n in pending)))

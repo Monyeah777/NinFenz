@@ -58,6 +58,7 @@ from core._gate_engine import _part2 as _live_part2
 from core._gate_engine._part1 import (
     _MISSING_VERIFY_SH,
     _SRC,
+    CI_CHECKS,
     CODE_FACE,
     FAIL,
     INPROC_CHECKS,

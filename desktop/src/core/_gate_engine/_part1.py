@@ -294,9 +294,13 @@ def _script(rel: str, num: int, title: str, labels: Labels) -> Callable[[Path], 
     return run
 
 
-PENDING: dict[int, str] = {
-    12: "桌面核心单元测试 + py_compile（全量 discover，本机 >30min 未完成）",
+#: 明确由 bash/CI 执行、单进程引擎不迁的 check（环境面，不是判据缺失）。
+CI_CHECKS: dict[int, str] = {
+    12: "全量 unittest + py_compile：本机 discover 可达数小时，由 bash verify.sh/CI 执行",
 }
+
+
+PENDING: dict[int, str] = {}
 
 
 def _native_runner(num: int, verify_text: str) -> Callable[[Path], Verdict]:

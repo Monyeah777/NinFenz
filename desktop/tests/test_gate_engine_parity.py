@@ -217,7 +217,8 @@ class GateEngineParityTest(unittest.TestCase):
         这是「check 只增不减」在工程上的牙齿：漏一条会被这里抓住。
         """
         gate_engine.build_registry()
-        covered = set(gate_engine.REGISTRY) | set(gate_engine.PENDING)
+        covered = (set(gate_engine.REGISTRY) | set(gate_engine.PENDING)
+                   | set(gate_engine.CI_CHECKS))
         self.assertEqual(set(range(1, 41)), covered,
                          "check 覆盖面缺口：%s" % sorted(set(range(1, 41)) - covered))
         overlap = set(gate_engine.REGISTRY) & set(gate_engine.PENDING)
@@ -461,7 +462,8 @@ class GateCoverageContractTest(unittest.TestCase):
                     re.finditer(r"^check(\d+)\(\)\{", VERIFY_TEXT, re.M)}
         self.assertGreaterEqual(len(declared), 50, "check 面塌缩，判据可能失效")
         gate_engine.build_registry()
-        covered = set(gate_engine.REGISTRY) | set(gate_engine.PENDING)
+        covered = (set(gate_engine.REGISTRY) | set(gate_engine.PENDING)
+                   | set(gate_engine.CI_CHECKS))
         self.assertEqual(sorted(declared - covered), [],
                          "verify.sh 里有 check 既没迁入也没登记 PENDING（引擎会静默漏报）")
         self.assertEqual(sorted(covered - declared), [],
