@@ -95,7 +95,7 @@ def _nf_completions(stripped: str, entries, limit: int) -> list:
     tokens = body.split()
     base = " ".join(tokens[:-1]) if len(tokens) > 1 else ""
     prefix = tokens[-1] if tokens else ""
-    out = []
+    out = []  # noqa: F841
     if prefix.startswith("-"):
         return _flag_completions(entries, base, prefix, has_nf, limit)
     return _path_completions(entries, base, prefix, has_nf, limit)

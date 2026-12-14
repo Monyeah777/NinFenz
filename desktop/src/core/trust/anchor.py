@@ -27,7 +27,7 @@ from typing import Any
 
 from core import json_doc, json_schema
 from core.trust import canonical as tc
-from core.trust._anchor_checks import verify_anchor_set
+from ._anchor_checks import *  # noqa: F401,F403  （门面再导出：拆件后的公共面）
 
 GUIDE = "修复指引："
 SCHEMA = "nf-anchor/1"

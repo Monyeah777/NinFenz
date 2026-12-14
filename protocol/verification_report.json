@@ -1,5 +1,5 @@
 {
-  "built_for_date": "2026-11-15",
+  "built_for_date": "2026-12-14",
   "declared": {
     "check_label": "check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57",
     "coverage_note": "判据级抽查面 32 条，各对应 verify.sh 的一道或多道门禁；≠ 声明 check 总数 57（两者不可互替）",
@@ -22,7 +22,7 @@
           "hits": 0
         },
         "import_residue": [],
-        "imports": 25,
+        "imports": 39,
         "layers": {
           "asset_levels": 5,
           "crosscut": 6,
@@ -31,8 +31,8 @@
           "surfaces": 4,
           "tiers": 4
         },
-        "raises": 153,
-        "sinks": 26
+        "raises": 78,
+        "sinks": 22
       },
       "status": "pass",
       "warns": 0
@@ -45,10 +45,10 @@
       "source": "schema_lint.scan",
       "stats": {
         "asset_entries": 3,
-        "contract_covered": 248,
-        "module_docs": 248,
-        "pipelines": 114,
-        "protocols": 111,
+        "contract_covered": 223,
+        "module_docs": 223,
+        "pipelines": 110,
+        "protocols": 107,
         "schema_files": 9
       },
       "status": "pass",
@@ -62,8 +62,8 @@
       "source": "conformance_scan.scan",
       "stats": {
         "export_items": 4,
-        "modules_mc": 248,
-        "packages": 111
+        "modules_mc": 223,
+        "packages": 107
       },
       "status": "pass",
       "warns": 0
@@ -113,8 +113,7 @@
       "source": "rating_gate.scan",
       "stats": {
         "counts": {
-          "general": 2,
-          "teen": 1
+          "general": 3
         },
         "decided": 3,
         "entries": 3,
@@ -154,17 +153,13 @@
       "sample": [],
       "source": "license_gate.scan",
       "stats": {
-        "declared": 2,
+        "declared": 3,
         "entries": 3,
         "mismatched": [],
         "no_inline": [],
-        "undeclared": [
-          "NF-WORLDCAMPUS-Monyeah777-1"
-        ],
+        "undeclared": [],
         "unknown": [],
-        "warnings": [
-          "许可未声明（待投稿人确认）：NF-WORLDCAMPUS-Monyeah777-1"
-        ]
+        "warnings": []
       },
       "status": "pass",
       "warns": 0
@@ -191,10 +186,10 @@
       "sample": [],
       "source": "payload_registry.scan",
       "stats": {
-        "declared": 443,
+        "declared": 433,
         "pending": 0,
-        "registered": 443,
-        "used": 443
+        "registered": 433,
+        "used": 433
       },
       "status": "pass",
       "warns": 0
@@ -216,7 +211,7 @@
       "sample": [],
       "source": "asset_ledger_projection.verify",
       "stats": {
-        "entries": 924
+        "entries": 764
       },
       "status": "pass",
       "warns": 0
@@ -258,13 +253,16 @@
         "entries": 3,
         "ids": [
           "NF-1",
-          "NF-TECHDOC-Monyeah777-1",
-          "NF-WORLDCAMPUS-Monyeah777-1"
+          "NF-MECHREL-Monyeah777-1",
+          "NF-TECHDOC-Monyeah777-1"
         ],
-        "warns": []
+        "warns": [
+          "NF-1 有 hmac 签名锚但未提供密钥 → 本轮无法校验（修复指引：--key-file <同一密钥>）",
+          "NF-MECHREL-Monyeah777-1 有 hmac 签名锚但未提供密钥 → 本轮无法校验（修复指引：--key-file <同一密钥>）"
+        ]
       },
-      "status": "pass",
-      "warns": 0
+      "status": "warn",
+      "warns": 2
     },
     {
       "id": "library_projection",
@@ -284,7 +282,7 @@
       "source": "receipts.verify_wrapped",
       "stats": {
         "entries": 3,
-        "root": "6afa7b1a02e044ea8b867ef03e110549d67aa5092c1ddb4f950d2a8ba64aff68"
+        "root": "5ce667d65b92ca6f887aa3b73a05585aa3fa3386e1cd46746a623cbb27fe0b50"
       },
       "status": "pass",
       "warns": 0
@@ -298,7 +296,7 @@
       "stats": {
         "contracts": 27,
         "passed": 27,
-        "root": "0d8c143051debe267a82a100d1b2d1406054a7753851950127bc9c47c7ebf08d",
+        "root": "c7d9a0a7f5a94a3423b136925f70d8789a1ee7479eab9a8396d50252a18a0da8",
         "verdict": "conformant"
       },
       "status": "pass",
@@ -313,7 +311,7 @@
       "stats": {
         "audits": 59,
         "legacy": 11,
-        "subjects_ok": 417,
+        "subjects_ok": 413,
         "with_header": 48
       },
       "status": "warn",
@@ -338,9 +336,9 @@
         ],
         "domain_packs": 100,
         "library_items": 3,
-        "pack_assets": 363,
-        "pack_dirs": 111,
-        "registered_packs": 111,
+        "pack_assets": 308,
+        "pack_dirs": 107,
+        "registered_packs": 107,
         "schema": "nf-repo-stats/1",
         "standard_bindings": 1200,
         "standards_bodies": 194,
@@ -369,11 +367,11 @@
       "sample": [],
       "source": "code_metrics.scan",
       "stats": {
-        "baseline": 411,
-        "files": 411,
+        "baseline": 432,
+        "files": 432,
         "max_fn_cc": 132,
         "max_fn_lines": 443,
-        "max_lines": 10157
+        "max_lines": 9994
       },
       "status": "pass",
       "warns": 0
@@ -387,8 +385,8 @@
       "stats": {
         "budget_ms": 1500.0,
         "n": 65536,
-        "patterns": 275,
-        "probed": 275
+        "patterns": 284,
+        "probed": 284
       },
       "status": "pass",
       "warns": 0
@@ -415,12 +413,12 @@
       "sample": [],
       "source": "instruction_evidence.scan",
       "stats": {
-        "declared": 7,
-        "recorded": 7,
+        "declared": 6,
+        "recorded": 6,
         "recorded_policy": 3
       },
-      "status": "warn",
-      "warns": 5
+      "status": "pass",
+      "warns": 0
     },
     {
       "id": "coupling",
@@ -430,13 +428,13 @@
       "source": "coupling_metrics.scan",
       "stats": {
         "cycles": 0,
-        "metrics_drift": 8,
-        "metrics_missing": 34,
-        "metrics_recorded": 289,
-        "modules": 323,
+        "metrics_drift": 0,
+        "metrics_missing": 0,
+        "metrics_recorded": 330,
+        "modules": 330,
         "registered_cycles": 0,
-        "registered_sdp": 9,
-        "sdp": 9
+        "registered_sdp": 6,
+        "sdp": 6
       },
       "status": "pass",
       "warns": 0
@@ -462,10 +460,10 @@
       "sample": [],
       "source": "drill_fidelity.scan",
       "stats": {
-        "cases": 74,
-        "exec_sets": 8,
+        "cases": 46,
+        "exec_sets": 5,
         "fidelity": 1.0,
-        "passed": 74,
+        "passed": 46,
         "round_samples": 6
       },
       "status": "pass",
@@ -478,10 +476,10 @@
       "sample": [],
       "source": "judgement_coverage.scan",
       "stats": {
-        "consumed": 67,
+        "consumed": 52,
         "exceptions": 2,
         "orphans": 2,
-        "scanners": 69
+        "scanners": 54
       },
       "status": "pass",
       "warns": 0
@@ -493,10 +491,10 @@
       "sample": [],
       "source": "workflow_policy.scan",
       "stats": {
-        "pinned_uses": 70,
+        "pinned_uses": 95,
         "requirements_files": 4,
-        "with_explicit_permissions": 22,
-        "workflows": 22
+        "with_explicit_permissions": 26,
+        "workflows": 26
       },
       "status": "pass",
       "warns": 0
@@ -511,9 +509,9 @@
         "chains": 1,
         "code": 7,
         "data": 10,
-        "files": 1258,
+        "files": 1367,
         "index": 1,
-        "no_schema": 206,
+        "no_schema": 205,
         "script": 4
       },
       "status": "pass",
@@ -526,13 +524,13 @@
       "sample": [],
       "source": "role_model.scan",
       "stats": {
-        "files": 5276,
-        "kernel": 2532,
-        "kernel_no_self": 308,
+        "files": 8771,
+        "kernel": 2584,
+        "kernel_no_self": 397,
         "rules": 9,
         "uncovered": 0,
-        "verify_writers": 11,
-        "write_exceptions": 11
+        "verify_writers": 8,
+        "write_exceptions": 8
       },
       "status": "pass",
       "warns": 0
@@ -547,7 +545,7 @@
         "dynamic_allow": 1,
         "forbidden_edges": 0,
         "governance": 41,
-        "modules": 328,
+        "modules": 375,
         "production": 31,
         "shared": 26
       },
@@ -555,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "228579a3bb5d2e980a35ff3546be4757b2a7b1970f8565184a5c86f6e1002642",
+  "root_digest": "8f583a72f1b845e4da9c1b5f5e49125da2d8fb6e612cd8a024b66f8f9148a554",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,

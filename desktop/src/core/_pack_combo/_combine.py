@@ -4,23 +4,16 @@
 """
 from __future__ import annotations
 
-import re
-from pathlib import Path
 from typing import Any, Dict, List, Sequence, Tuple
 
-from core import atomic_write
 from core._pack_combo._base import (
     _asset_index,
     _core_ids,
     _digest,
     _module_contracts,
-    _read_json,
     indexes,
     profiles,
 )
-from core._pack_combo._const import CORE13
-from core._pack_combo._materialize import _flatten_sources, combo_outputs, prof_get_module
-from core._pack_combo._readme import combo_assets_readme, combo_pipeline, combo_readme
 
 
 # ---------------------------------------------------------------- combine

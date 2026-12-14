@@ -10,10 +10,20 @@ subjects:
   - desktop/src/core/drill_fidelity.py:93c1f20b12a612b3ca02326031ccb32d57aa7161e71f24e01ebc6162b083eed4
   - desktop/tests/fixtures/execution/p07_en_drill_cases.json:0fea6393ea0cbaf089e0499dd59364ca10f5f51c0ef9080cf34a747cafde9bb7
   - engine/rust/src/drill_fidelity.rs:ed21dae2e9373b74095698eaf513120a329d5f7534a5d8705ce2755b9d123c2d
-  - protocol/drill_fidelity.json:2cc8f5548bf76f0f63bfd549f2ff53eb05b41084cfdeb4d6404da33f8f21a6e7
+  - protocol/drill_fidelity.json:4cb70b9397f4fd8038e13db7dd6aec96229e68514e15d3aa99e494bf719928a3
   - docs/44_M1_执行演练扩展.md:bd0a5d945c1779b78117953f522c6d3d9d064a6fe80e1ca9642dbc9d94e76d8b
-  - protocol/code_metrics_baseline.json:d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7
+  - protocol/code_metrics_baseline.json:4e3442a6047b329f97cb8744c52dc1b4071b286dc30466aecdec8972782667ff
 ---
+> 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录
+
+> 重审（2026-12-14）：U-017 收尾 R5：子代理修复与 ruff/导入修复落定后重绑
+
+> 重审（2026-12-14）：U-020：drill 真实语料改判执行输出行（judge_lines 37-41），允许集并 M90/M97/M98；正例对照再生
+
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
 > 重审（2026-12-14）：U-017：目标轮（能力补齐/验证/守门同步）后按当前状态重审
 
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变

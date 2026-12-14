@@ -17,7 +17,10 @@
 
 边界：**不产 JS、不产 Zod 脚本、不做运行时**；本模块只做「契约 → 变量模板 JSON + digest」。
 """
+
 from __future__ import annotations
+
+from typing import Tuple
 
 import hashlib
 import json

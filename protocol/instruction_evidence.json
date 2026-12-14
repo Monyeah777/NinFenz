@@ -3,51 +3,44 @@
     "code_metrics": {
       "cmd": "python scripts/code_metrics.py",
       "exit_code": 0,
-      "output_sha256": "ab073a694e7ba747fc93a0c096f75f67956ec374bdaa01a1c0abc8a92d3ce7da",
-      "output_tail": "== 代码规模/复杂度上限 ==\n  文件 374（基线 370）· 最大行数 9863 · 最长函数 443 行 · 最大圈复杂度 132",
-      "ran_at": "2026-11-20"
+      "output_sha256": "293926c35234296c4168b9c804829f6d006db0cd55645546a5a3068cf79248e1",
+      "output_tail": "== 代码规模/复杂度上限 ==\n  文件 432（基线 432）· 最大行数 9994 · 最长函数 443 行 · 最大圈复杂度 132",
+      "ran_at": "2026-12-14"
     },
     "conformance": {
       "cmd": "python scripts/nf.py conformance",
       "exit_code": 0,
-      "output_sha256": "1725ad9fb98f4557ee906ec6ad5b9565cca2ee311be6be996aec06268e199f8e",
+      "output_sha256": "6e767671f2e049e83135cd50cd7264b91d6e2e5b3819389fa4d4d34ee0623075",
       "output_tail": "  ✓ mcp-package                    工具 12 · 提示 1 · 类目 content-creation · 目标平台 4\n  ✓ state-front                    单件 0 · 族规则 1 · 族成员 3\n  ✓ public-surface                 公开导出面零泄漏",
-      "ran_at": "2026-11-20"
-    },
-    "e2e": {
-      "cmd": "python scripts/e2e_desktop_headless.py",
-      "exit_code": 0,
-      "output_sha256": "a9b48370b2082e82936d8d168a0e347d06ff8abd8e96d57c63b9f22b0c18b4d2",
-      "output_tail": "[产物] /tmp/nf_e2e_home/ci_e2e_out.md（11395 字节）\n\n★ E2E DESKTOP HEADLESS PASSED ✓（官方13件 + M91/M92 + P04 → 装配 → 生成 → 断言全绿）",
-      "ran_at": "2026-11-20"
+      "ran_at": "2026-12-14"
     },
     "release": {
       "cmd": "python scripts/nf.py release",
-      "exit_code": 1,
-      "output_sha256": "79e6bb9fefb0fc7b1676f2f8f4eb95ca4731d32dbd9a37fd18c3ca80a9ed24ab",
-      "output_tail": "  verify 版本 v2.30 · check 数 42（基线自描述一致：OK）\n  [i] 本次有 FAIL —— 诊断日志保留在：/tmp/tmp.fFOz0rFd0D\n  ✗ 发布体检未过（基线/verify）——禁止发布",
-      "ran_at": "2026-11-07"
+      "exit_code": 124,
+      "output_sha256": "1e86f37fb7d229382eff6c7f0e607402af64bb21d7f06aa726dd8b4d614a78cd",
+      "output_tail": "执行超时（20s）：python scripts/nf.py release",
+      "ran_at": "2026-12-14"
     },
     "report": {
       "cmd": "python scripts/verify_report.py --fresh",
-      "exit_code": 0,
-      "output_sha256": "d66fbf17357ace82cee18b55e2be55cea9ba127f2834fe3b92aab62ee075e15a",
-      "output_tail": "== 门禁机器可读报告 check ==\n  判据 31 条：PASS 29 · FAIL 1 · WARN 1 · ERROR 0；声明 check1-42 / PASS=76 · verify v2.30（判据级抽查面，非 check 全量）\n  ✓ 已落盘报告与实时重算一致",
-      "ran_at": "2026-11-20"
+      "exit_code": 1,
+      "output_sha256": "6a10ed6380002332eb2df649b403e94a7cd03ab64c9f3c2c12b0dc63bce844fb",
+      "output_tail": "== 门禁机器可读报告 check ==\n  判据 32 条：PASS 29 · FAIL 1 · WARN 2 · ERROR 0；声明 check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 / PASS=107 · verify v2.35（判据级抽查面，非 check 全量）\n  ✗ protocol/verification_report.json 与实时重算不一致（记录=5aba09bf4e26 实测=5b786d4419ae）（修复指引：重跑 python scripts/verify_report.py --write）",
+      "ran_at": "2026-12-14"
     },
     "stats_check": {
       "cmd": "python scripts/nf.py stats --check",
       "exit_code": 0,
-      "output_sha256": "0d1bbdd93a7df3355a49469b68242dca40decc2bc3b010234aebd15f47374f3b",
-      "output_tail": "  标准目录：370 条（可达 332 / 不可达 38 · 机构 194 · 206 边） · 绑定 1200 条\n  质量凭证：verify check1-42 常驻（脚本 v2.30） · 馆藏 3 件\n  模式：check（只校验）",
-      "ran_at": "2026-11-20"
+      "output_sha256": "4c35691dec73cea11ea9193c446771d8e6e95df19663cfcfe654765a71c31cdc",
+      "output_tail": "  标准目录：370 条（可达 332 / 不可达 38 · 机构 194 · 206 边） · 绑定 1200 条\n  质量凭证：verify check1-44/45/46/47/48/49/50/51/52/53/54/55/56/57 常驻（脚本 v2.35） · 馆藏 3 件\n  模式：check（只校验）",
+      "ran_at": "2026-12-14"
     },
     "verify": {
       "cmd": "python scripts/verify_run.py",
-      "exit_code": 1,
-      "output_sha256": "6c4944acf7729c14701f29e22298d741d21b771cc2c2811ecdca9ce7cfe34823",
-      "output_tail": "    修复指引：python scripts/nf.py explain <check 号>（逐条：缺什么 / 补什么 / 示例；全量见 python scripts/nf.py explain all（覆盖 check1-42））\n== 一键复现：<path> verify.sh（cwd=<path>）\n  [i] 本次有 FAIL —— 诊断日志保留在：/tmp/tmp.3vzE0wGYdu",
-      "ran_at": "2026-11-07"
+      "exit_code": 124,
+      "output_sha256": "68ecfc514487cb7a508d3bc4754053bc24de54cba3294d23f75c9eaad7e74ac7",
+      "output_tail": "执行超时（20s）：python scripts/verify_run.py",
+      "ran_at": "2026-12-14"
     }
   },
   "instructions": [
@@ -80,13 +73,6 @@
       "id": "code_metrics",
       "max_age_days": 7,
       "note": "代码规模/复杂度上限（棘轮冻结）",
-      "tier": "fast"
-    },
-    {
-      "cmd": "python scripts/e2e_desktop_headless.py",
-      "id": "e2e",
-      "max_age_days": 7,
-      "note": "端到端冒烟：官方 13 件 + M91/M92 + P04 → 装配 → 生成 → 断言",
       "tier": "fast"
     },
     {

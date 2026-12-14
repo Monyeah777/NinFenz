@@ -9,12 +9,22 @@ subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:4011a44a700bf665e13c0394e6e7beb6362461ef011cbf6c8cdac076494851f2
+  - scripts/nf.py:4c6ba28ac2a2b96e770be1c53bc00c4cd89947e062f1eeac91f2c6e4417a008d
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
-  - docs/combos.md:9668750f547e7b008d5c6723e653f3bbbd039828b40141e8fb0ccc780aa2af8e
-  - desktop/tests/test_pack_combo.py:43efb56bfe73bf634e74bfbfd62ea23fd124ad454ff1c5a9a91341c05fbe3667
+  - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
+  - desktop/tests/test_pack_combo.py:b15955f578ca56714edccfe08d443587ae22aef2527c2f25e4019a4f033c16bb
 
 ---
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：U-019 恢复：并发写入停止后重绑 trust/sast/LAYERS/coupling
+
+> 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
+> 重审（2026-12-14）：U-019：抽出 decide 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017：抽出 patterns 命令到 nf_commands
 
 > 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新

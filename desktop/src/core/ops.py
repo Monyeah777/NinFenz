@@ -20,7 +20,7 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 OPS_SCHEMA = "nf-ops/1"
 VENDORS_SCHEMA = "nf-vendors/1"
@@ -28,13 +28,12 @@ REPORT_SCHEMA = "nf-ops-drills/1"
 OPS_REL = "protocol/ops.json"
 VENDORS_REL = "protocol/vendors.json"
 REPORT_REL = "results/ops/drills.json"
-SEVERITIES = ("S0", "S1", "S2", "S3")
-DR_KINDS = ("tabletop", "recovery", "disclosure", "vendor-exit")
+#: 兼容对外面：EXPECTED_RUNBOOK 与 DR_KINDS 仍经 `core.ops` 暴露（测试/消费者按旧路径取）。
+#: 词表与存在性判据收敛到叶子件 `core._ops_shared`（门面与 checks 共用，避免模块级环）。
+from ._ops_shared import (  # noqa: F401 —— 对外转发面
+    DR_KINDS, EXPECTED_RUNBOOK, GUIDE, SEVERITIES)
 #: 桌面演练：某严重度可跳过的步骤（其余全部 required）——分级到流程的确定性映射。
 TABLE_TOP_SKIP = {"S0": (), "S1": (), "S2": ("IR-03",), "S3": ("IR-03", "IR-06")}
-#: runbook 必备步骤（删任一步 = 流程缺口，判据必须红）
-EXPECTED_RUNBOOK = ("IR-01", "IR-02", "IR-03", "IR-04", "IR-05", "IR-06", "IR-07")
-GUIDE = "修复指引："
 
 
 def _load(root: str, rel: str, schema: str) -> Dict[str, Any]:
@@ -58,15 +57,11 @@ def load_vendors(root: str = ".") -> Dict[str, Any]:
     return _load(root, VENDORS_REL, VENDORS_SCHEMA)
 
 
-def _exists(root: str, rel: str) -> bool:
-    return (Path(root) / rel).exists()
-
-
 from ._ops_checks import _ops_issues, _vendor_issues_all
 
 
 def validate_ops(doc: Dict[str, Any], root: str = ".") -> List[str]:
-    issues: List[str] = []
+    issues: List[str] = []  # noqa: F841
     sev = doc.get("severity_vocabulary")
     if not isinstance(sev, dict) or list(sev.keys()) != list(SEVERITIES):
         return ["severity_vocabulary 必须恰为 S0/S1/S2/S3（%s 补齐）" % GUIDE]

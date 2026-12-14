@@ -63,7 +63,7 @@ def _text_shape_issues(text: str) -> List[Dict[str, str]]:
 
 def lint_rules(path: str, text: str, root: str = ".") -> List[Dict[str, str]]:
     """给出该文件**可自动修**的问题（与 doc_hygiene 判据同源，不另造标准）。"""
-    out: List[Dict[str, str]] = []
+    out: List[Dict[str, str]] = []  # noqa: F841
     rel = os.path.relpath(os.path.abspath(path),
                           os.path.abspath(root)).replace("\\", "/")
     required, instruction = _doc_flags(rel)

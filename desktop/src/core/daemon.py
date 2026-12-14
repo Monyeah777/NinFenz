@@ -27,9 +27,13 @@
 原来的「每命令一次启动」路径（`scripts/nf` 会静默回退）。
 """
 
+from __future__ import annotations
+
+
 # 读点：请求体解析在 _daemon._proto 里仍走 json_doc.loads（N11）。
 
-from __future__ import annotations
+from typing import List, Optional, Tuple
+import socket
 
 import contextlib
 import hmac

@@ -8,7 +8,9 @@ default 交集冲突）提为可 import 纯函数——登记前可查（门禁�
   真实 4 包零 issue + verify PASS 集成自证。
 - 非目标：不改 verify.sh 门禁；不做包版本/上架规则（GUI 解冻后立项）。
 """
+
 from __future__ import annotations
+
 
 from typing import Any, Dict, List, Optional, Tuple
 

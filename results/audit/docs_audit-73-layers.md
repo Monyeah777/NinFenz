@@ -6,15 +6,15 @@ scope: 作者指令「对标顶尖架构设计再改一版」。把 NF 的分层
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - protocol/LAYERS.json:f41264d3acad5cf0ef7c464e0ae82b0e80f1cd3bb02d498e4cf0a283260402c5
+  - protocol/LAYERS.json:4bba9c8aca0b13d3e964670c84d149c3f07e31aa645dd8f1ae1426febf4815ea
   - desktop/src/core/layer_model.py:aa8d635330e16e611bf5a4582806be2b3cec7102d07c44a1aca05dc553934330
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
   - desktop/tests/test_purity_scan.py:6979d6c7f88822141daf73d04ac6e86b29ae47e01f5f35a8be80145925fca2d3
-  - scripts/nf.py:4011a44a700bf665e13c0394e6e7beb6362461ef011cbf6c8cdac076494851f2
+  - scripts/nf.py:4c6ba28ac2a2b96e770be1c53bc00c4cd89947e062f1eeac91f2c6e4417a008d
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - docs/layers.md:51970200c0231b49b0f5ee3a2d9b840b9692c1f883ddfb9b5cd1ae5098426d1b
-  - docs/L3_FROZEN.md:863a152271b1b969a3249194d1169628f4a4647a9bdd801473cfc9cb75c6643b
+  - docs/L3_FROZEN.md:019608fb2660c25643679007d1b5b324cde5c4a689ee6d2c1dcda5146f950652
   - protocol/assertions.json:7f0009dbfc308c35b924f4f943532489c9f9c916488c705ff22eaebce4993679
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - protocol/normative.json:c1bbc14c92cea6bd66ff6cb54fdcf91bf3072f66adee7027f1d3f42e70fe1825
@@ -23,6 +23,14 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
 
 ---
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：U-019 恢复：并发写入停止后重绑 trust/sast/LAYERS/coupling
+
+> 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要
+
+> 重审（2026-12-14）：U-019：抽出 decide 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017：抽出 patterns 命令到 nf_commands
 
 > 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新

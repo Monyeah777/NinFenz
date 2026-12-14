@@ -10,7 +10,10 @@
 
 确定性：同输入同输出（不写入时间戳；`stamp` 为空即不落日期）。
 """
+
 from __future__ import annotations
+
+from typing import Optional
 
 import re
 from pathlib import Path

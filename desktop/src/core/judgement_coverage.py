@@ -8,7 +8,7 @@
 - 候选集 = `desktop/src/core/*.py` 中定义 `def scan(` 的模块；
 - 「被消费」= 该模块名出现在任一消费者里：`verify.sh`、`scripts/nf.py`、
   `core/verify_report.py`（机器可读报告的判据表）、`core/quality_depth_scan.py`、
-  或**其它 core 模块**（间接消费）；
+  或**其它 core 模块**（含 `core/_*/` 私有子包，间接消费）；
 - **未被消费且未登记 = FAIL**（修复指引：接进上述任一消费者，或删除该死判据）；
 - 登记在 `protocol/judgement_coverage.json` 的例外**放行但须写明理由**；例外若已重新被消费 → WARN
   （例外表不得虚挂）。
@@ -70,7 +70,7 @@ def consumers_of(name: str, root: str = ".") -> List[str]:
         quoted = quoted_re if rel in registry_files else None
         if _text_consumes(text, call_re, import_re, quoted):
             out.append(rel)
-    for p in sorted((r / CORE_DIR).glob("*.py")):
+    for p in sorted((r / CORE_DIR).rglob("*.py")):
         if p.stem == name:
             continue
         text = p.read_text(encoding="utf-8", errors="replace")

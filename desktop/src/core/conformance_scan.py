@@ -10,9 +10,10 @@
 用法：conformance_scan.scan('.') -> (issues, stats)
 """
 
-# 读点：围栏 YAML / registry 读取在 _conformance._fence 里仍走 json_doc.loads（N11）。
-
 from __future__ import annotations
+
+# 读点：围栏 YAML / registry 读取在 _conformance._fence 里仍走 json_doc.loads（N11）。
+from typing import Optional
 
 import copy
 import os

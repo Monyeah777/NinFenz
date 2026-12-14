@@ -22,9 +22,9 @@
       "sha256": "cf7ebd4385fff27e3b5a2f129df35119e0a53f4d9f8946cb1ab27c0465a8856a"
     },
     {
-      "cid": "bafyreigdly2vuoijawalr66hwvf2pf7zzbthghg7exqenqf3b62rat3u2m",
+      "cid": "bafyreihrvllx62mlj2gk2hg6eibaw5iku47hkakrykkmnkegzxr7pbnk3q",
       "path": "07_官方核心出厂与社区预设导航.md",
-      "sha256": "c35e355a39090580b8fbc7b54ba797f9c866731cdf25e046c0bb0fb5104f74d3"
+      "sha256": "f1aad77f698b4e8cad1cde22020b750aa73e750151c294c6a886cde3f785aadc"
     },
     {
       "cid": "bafyreidi2xc7lktfurssgpm5syaxszadxps6xibgk4b542z4ddkdxrfeva",
@@ -97,9 +97,9 @@
       "sha256": "fee65be85f7f5346acc10e405a276eb98f116803608c8a69bc496b6d69c199bc"
     },
     {
-      "cid": "bafyreie5ltq46yym2ljmldnz7iduprpycr3fhwcn3qlfjfieczjti3zfny",
+      "cid": "bafyreicfn544s3obcztprq3bz5tct56trbdoimpz2zdkq6kt432m5vo4nq",
       "path": "protocol/asset_contracts.json",
-      "sha256": "9d5ce1cf630cd2d2c58db9fa0747c5f8147653d84ddc165495041653346f256e"
+      "sha256": "456f79c96dc11666f8c361cf6629f7d38846e431f9d646a87953e6f4ced5dc6c"
     },
     {
       "cid": "bafyreigj4ooqbg4hkoaftavyd75uwd2v72klackff7kcaoo5s4md4yxmpy",
@@ -107,29 +107,29 @@
       "sha256": "c9e39d009b8753805982b81ffb4b0f55fe94b009452fd42039dd97183e62ec7e"
     },
     {
-      "cid": "bafyreiev5qarwix446xjyna2lg4iodefq2sr3gs2acq2oc4ife6hwxnf3m",
+      "cid": "bafyreifecuoosspkmkhihmhfuls6u6564ivqjxckrzpfbhlghzu67czbvu",
       "path": "protocol/role_coordinates.json",
-      "sha256": "95ec011b22fce7ae9c341a59b8870c8586a51d9a5a00a1a70b88293c7b5da5db"
+      "sha256": "a4151ce949ea628e83b0e5a2e5ea7bbee22b04dc4a8e5e509d663e69ef8b21ad"
     },
     {
-      "cid": "bafyreigrvdjqgi24nah3ivor6qzm2ueb6kw4idma2qyknwepucciasefw4",
+      "cid": "bafyreicogrbkmbd3gkpzps4hitcs3qnua4nsq3odartk5tpmrfzhqjth74",
       "path": "protocol/code_metrics_baseline.json",
-      "sha256": "d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7"
+      "sha256": "4e3442a6047b329f97cb8744c52dc1b4071b286dc30466aecdec8972782667ff"
     },
     {
-      "cid": "bafyreihs4ubz4ajmg7ygsgls5bwbjpzw75qtuo5zewyhmifeznsyduf3ey",
+      "cid": "bafyreiaga4wbw234kxrh3yy5o2y4f7ksmohywhpzf54iywgdmrnlhaacty",
       "path": "protocol/coupling_baseline.json",
-      "sha256": "f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26"
+      "sha256": "06072c1b6b7c55e27de31d76b1c2fd52638f8b1df92f788c58c3645ab380029e"
     },
     {
-      "cid": "bafyreibmzd2vjc7xn4hwhp6vjhzp6u7law2bbbgp322nmqcnum7y6ing44",
+      "cid": "bafyreicmw4fzhf7u7wadryj5w7owv3ewekpgqukocxj2vgpess7xdgjium",
       "path": "protocol/drill_fidelity.json",
-      "sha256": "2cc8f5548bf76f0f63bfd549f2ff53eb05b41084cfdeb4d6404da33f8f21a6e7"
+      "sha256": "4cb70b9397f4fd8038e13db7dd6aec96229e68514e15d3aa99e494bf719928a3"
     },
     {
-      "cid": "bafyreienlkfzm6ro7gibcrtjvwvhnv35vehuqdhaeq2pg7zyrrzq4hewvq",
+      "cid": "bafyreify4uunapk57qfxu63fymzbgcugr2ycs4y2xyqcfl7zst4w7cngca",
       "path": "protocol/instruction_evidence.json",
-      "sha256": "8d5a8b967a2ef990114669adaa76d77da90f480ce02434f37f388c730e1c96ac"
+      "sha256": "b8e528d03d5dfc0b7a7b65c332130a868eb029731abe2022aff994f96f89a610"
     },
     {
       "cid": "bafyreigi6xjej32psgmikzf565mmot5spxwtzfdcjmaiyybau46oeehkpi",
@@ -142,9 +142,9 @@
       "sha256": "83bc8d3ba559398cdeffb59f849afb5a4fd4eefbc75a4ade0223a7be33fe170c"
     },
     {
-      "cid": "bafyreib4jtzogsaz2oizle5be3gfwokl6q7ph54droizcdvzxiilbhqlia",
+      "cid": "bafyreidh5rcp2jy7u6iodardvxqx3rj74yqmevgheveisc3xuacog7m3mm",
       "path": "protocol/sast_baseline.json",
-      "sha256": "3c4cf2e34819d3919593a126cc5b394bf43ef3f7838b91910eb9ba10b09e0b40"
+      "sha256": "67ec44fd271fa790e18223ade17dc53fe620c254c72548890b77a004e37d9b63"
     },
     {
       "cid": "bafyreidboet2efp2yqtd322pbtqxwpswblde2lhadbedp34dcmvwo2vlxi",
@@ -187,9 +187,9 @@
       "sha256": "7f0009dbfc308c35b924f4f943532489c9f9c916488c705ff22eaebce4993679"
     },
     {
-      "cid": "bafyreihucjsnhlfnltyo67cgjyfoqkyoqdy42o5qfvey4thqukbsmbacyu",
+      "cid": "bafyreiclxkoivsqlcpj6szdhbscncsod6b7ddktelxmpdlque37l6sav5i",
       "path": "protocol/LAYERS.json",
-      "sha256": "f41264d3acad5cf0ef7c464e0ae82b0e80f1cd3bb02d498e4cf0a283260402c5"
+      "sha256": "4bba9c8aca0b13d3e964670c84d149c3f07e31aa645dd8f1ae1426febf4815ea"
     },
     {
       "cid": "bafyreibl5bslrtqte6lxca34jtyj72z6elth3krwlwzmhvy2dcxrmmsmgy",

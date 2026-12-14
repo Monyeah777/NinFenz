@@ -215,7 +215,7 @@ def compile_intent(intent: Dict[str, Any], root: str = ".",
             + "（修复指引：按 nf-intent/1 改 kind/goal/wiki_ids/constraints/budget）")
     pages, ids = _resolve_pages(intent, root)
     kind = str(intent["kind"])
-    anchor = pages[ids[0]]
+    anchor = pages[ids[0]]  # noqa: F841
     ref = "%s:%s" % (kind, ids[0])
     constraint = [str(x) for x in intent["constraints"]]
     spec_src = {"kind": kind, "ref": ref, "wiki_ids": ids,

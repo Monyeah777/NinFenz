@@ -8,15 +8,15 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/lsp.py:fc8e7c988159ba52f8325256f862f8958970878fa63c1df90b8386196e0c6598
   - desktop/src/core/nf_language.py:530151f3fb78c1ea0c0824eb7497be25015466a9bc94b3bb321e536bb377885b
-  - desktop/tests/test_lsp.py:bb1f8b08786d25eb472610708a3c79a93f633c6c19f6162a850b5764ea7fa358
-  - desktop/tests/test_nf_language.py:60d93791b602ec0ad492a1c42c546f42cb6c1fc22a2ddee67bd134674ab5b839
+  - desktop/tests/test_lsp.py:39a849207d1897406ee93b355eec1a691884b8bd95c1e54c964047dcd0d47da4
+  - desktop/tests/test_nf_language.py:7074415c881eb771c3c50e4408e64089ea673ba7a20fb9fa8970816d7298ef26
   - desktop/tests/test_doc_truth.py:6c0584045a8edef8f000ea7cdd547a3fe15a32a696a026467599c11afea11685
-  - desktop/tests/test_site_face.py:eed4013d8e598c7115300ab6442fa1d6dbb69e7cb4f28b3a15c2f03392c4fd72
+  - desktop/tests/test_site_face.py:f226051476940f2f8c7363ae5c1cb0517d41de5d2662112b16d1343de913a836
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
-  - scripts/nf.py:4011a44a700bf665e13c0394e6e7beb6362461ef011cbf6c8cdac076494851f2
+  - scripts/nf.py:4c6ba28ac2a2b96e770be1c53bc00c4cd89947e062f1eeac91f2c6e4417a008d
   - docs/lsp.md:a86cbe4255fe085e269238b1eff497714c3d1fbf729a39d39d9431e3e223ae02
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - docs/decision-layer.md:e00a008e3ac61d636f30a25c33b40cecdc98067855d0ff24201b7cabee1cb052
+  - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
   - protocol/driver.json:d20ddbce281515b7c89ca02f10352bdd2f31e9c6ab80a472a9badb067807e093
   - integrations/site/integration.json:4a0b13e80d195f74e2c9965b899f87576e38d9c0b42190defb10bb13184e1374
   - integrations/site/strings.json:4d19bc7e32eb8bb9f7d368261c8bf464c02837ff828cbce364da4da229c4e59c
@@ -26,6 +26,16 @@ subjects:
   - skills/ninfenz/references/commands.md:b2d6880c6069d40db7fb28a2cb011f34bdc523c9df921dc2f17a726a900ccce5
 
 ---
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：U-019 恢复：并发写入停止后重绑 trust/sast/LAYERS/coupling
+
+> 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
+> 重审（2026-12-14）：U-019：抽出 decide 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017：抽出 patterns 命令到 nf_commands
 
 > 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新

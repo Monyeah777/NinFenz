@@ -12,10 +12,24 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:4011a44a700bf665e13c0394e6e7beb6362461ef011cbf6c8cdac076494851f2
+  - scripts/nf.py:4c6ba28ac2a2b96e770be1c53bc00c4cd89947e062f1eeac91f2c6e4417a008d
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
-  - protocol/code_metrics_baseline.json:d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7
+  - protocol/code_metrics_baseline.json:4e3442a6047b329f97cb8744c52dc1b4071b286dc30466aecdec8972782667ff
 ---
+> 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录
+
+> 重审（2026-12-14）：U-017 收尾 R5：子代理修复与 ruff/导入修复落定后重绑
+
+> 重审（2026-12-14）：U-020：drill 真实语料改判执行输出行（judge_lines 37-41），允许集并 M90/M97/M98；正例对照再生
+
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
+> 重审（2026-12-14）：U-019：抽出 decide 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017：抽出 patterns 命令到 nf_commands
 
 > 重审（2026-12-14）：U-017：目标轮（能力补齐/验证/守门同步）后按当前状态重审

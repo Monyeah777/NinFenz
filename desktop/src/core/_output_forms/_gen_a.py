@@ -2,7 +2,10 @@
 
 门面 core.output_forms 按原 API 重新导出；本文件只承载实现，不改变对外面。
 """
+
 from __future__ import annotations
+
+from typing import Any, Tuple
 
 from ._registry import _read_json, _rel
 from ._util import _pkg_rel

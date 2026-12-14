@@ -54,13 +54,25 @@ def _load_source_module(pkg_name: str, module_ref: str,
     if not mod_dir.is_dir():
         return None
     num = str(module_ref).split(":")[-1]
-    for f in (files if files is not None else sorted(mod_dir.glob("*.md"))):
+    candidates = files if files is not None else sorted(mod_dir.glob("*.md"))
+    for f in candidates:
         if f.name.startswith(num + "_") or f.stem == num:
             try:
                 return parse_module(f.read_text(encoding="utf-8"))
             except (OSError, ValueError, TypeError, UnicodeError, KeyError):
                 # 坏模块件跳过本次匹配；组合门禁会报告该文件解析失败。
                 continue
+    # 文件名编号与契约 id 不对应（域包工厂用 D05a/A01a 等类内代号命名）：
+    # 再按解析出的 full_id 匹配一次。修复前 references 在现命名下全部报
+    # 「源文件缺失」，组合闭包永远拉不进跨包模块。
+    target = fid_key(str(module_ref))
+    for f in candidates:
+        try:
+            m = parse_module(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError, TypeError, UnicodeError, KeyError):
+            continue
+        if fid_key(m.full_id) == target or m.id == num:
+            return m
     return None
 
 

@@ -12,9 +12,17 @@ subjects:
   - desktop/src/core/intake.py:9755628c00bbecbe6bb115aca6575715f6dae80a493031eb6c37a90d9a8c4ee8
   - desktop/src/core/world_slots.py:86860344463cbd5351dd612e18e6c248bb2f3ae43e209c671d9fa3847e16233e
   - desktop/src/core/pipelinerun.py:51f31b2dd0e39c3bff07f130a86faebb3a26c511d2abf5128f81c7589a4162c1
-  - desktop/src/core/mcp_runtime.py:5d3577b8a8eab709c7b44a756673efe466505d2f8a61153f80e3ac73492f31a2
-  - protocol/code_metrics_baseline.json:d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7
+  - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
+  - protocol/code_metrics_baseline.json:4e3442a6047b329f97cb8744c52dc1b4071b286dc30466aecdec8972782667ff
 ---
+> 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录
+
+> 重审（2026-12-14）：U-017 收尾 R5：子代理修复与 ruff/导入修复落定后重绑
+
+> 重审（2026-12-14）：U-020：drill 真实语料改判执行输出行（judge_lines 37-41），允许集并 M90/M97/M98；正例对照再生
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
 > 重审（2026-12-14）：U-017：目标轮（能力补齐/验证/守门同步）后按当前状态重审
 
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变

@@ -10,13 +10,13 @@ subjects:
   - .gitattributes:0212407994f68355cbc22cd17dbf4175b9a5361ccd806309c9c3b2abfdd29e97
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
-  - desktop/src/core/mcp_runtime.py:5d3577b8a8eab709c7b44a756673efe466505d2f8a61153f80e3ac73492f31a2
+  - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
   - desktop/src/core/prose_lint.py:fba27c06c286bf8d907154793f33c690bd8bdcdfc1e8897cb59d1a5ab72db03c
   - desktop/src/core/license_gate.py:a5c59479537e3a2e09a2cf7b9386ab937e8fb9558e1aa119ede05092ab083428
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - scripts/nf.py:4011a44a700bf665e13c0394e6e7beb6362461ef011cbf6c8cdac076494851f2
+  - scripts/nf.py:4c6ba28ac2a2b96e770be1c53bc00c4cd89947e062f1eeac91f2c6e4417a008d
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
@@ -27,6 +27,14 @@ subjects:
   - llms.txt:68d5c5f5aa65a465233d9d9601796403bbe5eba0265703de6b3c18d43bc4a4a8
 
 ---
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
+> 重审（2026-12-14）：U-019：抽出 decide 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017：抽出 patterns 命令到 nf_commands
 
 > 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新

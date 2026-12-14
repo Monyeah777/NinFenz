@@ -7,11 +7,21 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
-  - desktop/src/core/assemble_plan.py:02695fd11f2bc05dfe5a12c38e4575eecc9138951c837cc67b59538255a85d15
+  - desktop/src/core/assemble_plan.py:d58dc4256f1aa3c598e0f38b2f9e3b16e96fd2141c6e8b37b3cd971ffc262726
   - desktop/src/core/asset_ledger.py:49b4190abf1532e37c03d89ebf5ad3a438cd99e92d91ac4c65cdf55901b13d02
   - desktop/src/core/atomic_write.py:291527615e6fafc012ac5935631471a9d3422b97ffc35370bb48f815882b7770
-  - protocol/code_metrics_baseline.json:d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7
+  - protocol/code_metrics_baseline.json:4e3442a6047b329f97cb8744c52dc1b4071b286dc30466aecdec8972782667ff
 ---
+> 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录
+
+> 重审（2026-12-14）：U-017 收尾 R5：子代理修复与 ruff/导入修复落定后重绑
+
+> 重审（2026-12-14）：U-020：drill 真实语料改判执行输出行（judge_lines 37-41），允许集并 M90/M97/M98；正例对照再生
+
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
 > 重审（2026-12-14）：U-017：目标轮（能力补齐/验证/守门同步）后按当前状态重审
 
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变

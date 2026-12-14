@@ -6,18 +6,18 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from core import ops as _ops
+from ._ops_shared import DR_KINDS, EXPECTED_RUNBOOK, GUIDE, SEVERITIES, exists as _exists
 
 
 # ---------------------------------------------------------------- ops 面
 def _severity_entry_issues(sev: Dict[str, Any]) -> List[str]:
     """S0–S3 每条分级的 definition/response/disclosure 判据。"""
     out: List[str] = []
-    for key in _ops.SEVERITIES:
+    for key in SEVERITIES:
         entry = sev.get(key) or {}
         for field in ("definition", "response", "disclosure"):
             if not str(entry.get(field) or "").strip():
-                out.append("%s 缺 %s（%s 分级必须可执行）" % (key, field, _ops.GUIDE))
+                out.append("%s 缺 %s（%s 分级必须可执行）" % (key, field, GUIDE))
     return out
 
 
@@ -25,12 +25,12 @@ def _runbook_head_issues(steps: List[Any], ids: List[str]) -> List[str]:
     """runbook 步数与 id 完整性判据。"""
     out: List[str] = []
     if not steps:
-        out.append("incident_runbook 缺 steps（%s 至少 5 步）" % _ops.GUIDE)
+        out.append("incident_runbook 缺 steps（%s 至少 5 步）" % GUIDE)
     if len(ids) != len(set(ids)):
         out.append("incident_runbook step id 重复：%s" % ids)
-    if tuple(ids) != _ops.EXPECTED_RUNBOOK:
+    if tuple(ids) != EXPECTED_RUNBOOK:
         out.append("incident_runbook 步骤必须恰为 %s（实际 %s；%s 补齐缺失步骤）"
-                   % (list(_ops.EXPECTED_RUNBOOK), ids, _ops.GUIDE))
+                   % (list(EXPECTED_RUNBOOK), ids, GUIDE))
     return out
 
 
@@ -43,7 +43,7 @@ def _runbook_step_issues(step: Any, root: str) -> List[str]:
         if not str(step.get(field) or "").strip():
             out.append("runbook %s 缺 %s" % (step.get("id"), field))
     rel = str(step.get("evidence") or "")
-    if rel and not _ops._exists(root, rel):
+    if rel and not _exists(root, rel):
         out.append("runbook %s 的 evidence 不在场：%s" % (step.get("id"), rel))
     return out
 
@@ -72,8 +72,8 @@ def _disclosure_text_issues(disc: Dict[str, Any], root: str) -> List[str]:
     if not str(disc.get("channel") or "").strip():
         out.append("disclosure 缺 channel（私密通道）")
     ref = str(disc.get("policy_ref") or "")
-    if not ref or not _ops._exists(root, ref):
-        out.append("disclosure.policy_ref 不在场：%s（%s 指向 SECURITY.md）" % (ref, _ops.GUIDE))
+    if not ref or not _exists(root, ref):
+        out.append("disclosure.policy_ref 不在场：%s（%s 指向 SECURITY.md）" % (ref, GUIDE))
     return out
 
 
@@ -124,7 +124,7 @@ def _slo_item_issues(item: Any, root: str) -> List[str]:
         if not str(item.get(field) or "").strip():
             out.append("slo %s 缺 %s" % (item.get("id"), field))
     rel = str(item.get("evidence") or "")
-    if rel and not _ops._exists(root, rel):
+    if rel and not _exists(root, rel):
         out.append("slo %s 的 evidence 不在场：%s" % (item.get("id"), rel))
     return out
 
@@ -196,8 +196,8 @@ def _drill_issues(drill: Any) -> List[str]:
 
 def _drills_head_issues(drills: List[Any], kinds: set) -> List[str]:
     """演练类型覆盖判据。"""
-    if kinds != set(_ops.DR_KINDS):
-        return ["drills 必须覆盖 %s（实际 %s）" % (list(_ops.DR_KINDS), sorted(kinds))]
+    if kinds != set(DR_KINDS):
+        return ["drills 必须覆盖 %s（实际 %s）" % (list(DR_KINDS), sorted(kinds))]
     return []
 
 
@@ -269,14 +269,14 @@ def _vendor_terms_issues(ven: Dict[str, Any], vid: str, root: str) -> List[str]:
     terms = ven.get("data_terms") or {}
     if terms.get("stores_user_data") is not False:
         out.append("vendor %s 不得声明处理用户数据（本仓本地优先；%s）"
-                   % (vid, _ops.GUIDE))
+                   % (vid, GUIDE))
     if not str(terms.get("note") or "").strip():
         out.append("vendor %s 的 data_terms 缺 note" % vid)
     used = ven.get("used_by") or []
     if not used:
         out.append("vendor %s 缺 used_by（能力要落到真实消费点）" % vid)
     for rel in used:
-        if not _ops._exists(root, str(rel)):
+        if not _exists(root, str(rel)):
             out.append("vendor %s 的 used_by 不在场：%s" % (vid, rel))
     return out
 
@@ -286,7 +286,7 @@ def _vendor_attest_issues(ven: Dict[str, Any], vid: str, root: str) -> List[str]
     out: List[str] = []
     att = ven.get("attestation") or []
     for rel in att:
-        if not _ops._exists(root, str(rel)):
+        if not _exists(root, str(rel)):
             out.append("vendor %s 的 attestation 不在场：%s" % (vid, rel))
     if ven.get("criticality") in ("critical", "high") and not att:
         out.append("vendor %s 是 %s，必须有 attestation（SBOM/来源/锚证据）"

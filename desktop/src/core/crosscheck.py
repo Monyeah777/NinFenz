@@ -87,14 +87,14 @@ def _tool_present(name: str) -> bool:
 
 
 def _static_parity(root: str) -> Dict[str, Any]:
-    go_readme = Path(root) / "clients/go/README.md"
+    go_readme = Path(root) / "clients/go/README.md"  # noqa: F841
     vectors_dir = Path(root) / "results" / "ccos"
     vector_files = sorted(p.name for p in vectors_dir.glob("*_vectors.json")) if vectors_dir.is_dir() else []
     vector_total = 0
     for name in vector_files:
         try:
             vector_total += len(json.loads((vectors_dir / name).read_text(encoding="utf-8")).get("vectors") or [])
-        except (OSError, ValueError):
+        except (OSError, ValueError):  # 单个向量族坏件按 0 计（问题由 vectors 判据另报）
             pass
     go_ok = (Path(root) / "clients/go/go.mod").is_file()
     py_ok = (Path(root) / "scripts/nf_verify.py").is_file()

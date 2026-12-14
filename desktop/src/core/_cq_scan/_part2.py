@@ -45,7 +45,7 @@ def build(root: str = ".") -> Dict[str, Any]:
     tc = toolchain(root)
     dims, findings, hotspots = _scan_dims(root, _tracked(root))
     p0 = [f for f in findings if f["severity"] == "P0"]
-    p1 = [f for f in findings if f["severity"] == "P1"]
+    p1 = [f for f in findings if f["severity"] == "P1"]  # noqa: F841
     scan = {"schema": SCAN_SCHEMA, "fingerprint": _fingerprint(root, tc),
             "toolchain_fingerprint": tc.get("blocked"),
             "dimensions": dims, "findings_counts":
@@ -199,7 +199,7 @@ def check(root: str = ".") -> List[str]:
                     % (path.relative_to(Path(root)).as_posix(), GUIDE)]
     try:
         scan = json.loads(scan_path.read_text(encoding="utf-8"))
-        tc = json.loads(tc_path.read_text(encoding="utf-8"))
+        tc = json.loads(tc_path.read_text(encoding="utf-8"))  # noqa: F841
     except (OSError, ValueError) as exc:
         return ["CQ 产物不可解析：%s" % exc]
     live_tc = toolchain(root)

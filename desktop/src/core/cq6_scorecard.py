@@ -8,7 +8,10 @@
 - **复审签署**：人工签署不能由 AI 代签——未签记 `pending-human`，不冒充已签（§13C.3）；
 - 不确定项（覆盖未测、Go parity 未做、gitleaks/dotnet BLOCKED）如实扣分并进整改 backlog。
 """
+
 from __future__ import annotations
+
+from typing import Tuple
 
 import json
 from pathlib import Path
@@ -45,20 +48,7 @@ def load_registry(root: str = ".") -> Dict[str, Any]:
     return doc
 
 
-def _json(path: Path) -> Dict[str, Any]:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-
-
-def _text(path: Path) -> str:
-    try:
-        return path.read_text(encoding="utf-8")
-    except OSError:
-        return ""
-
-
+from ._cq6_io import read_json as _json
 from ._cq6_dims import _DIM_SCORERS
 
 

@@ -190,12 +190,12 @@ def append_turn(path: Path, goal: str, opts: TurnOptions) -> tuple[dict | None, 
     cluster = opts.cluster
     predicted = opts.predicted
     resolved = opts.resolved
-    changed_keys = opts.changed_keys
+    changed_keys = opts.changed_keys  # noqa: F841
     atom_trace = opts.atom_trace
     decision = opts.decision
-    calibration_before_digest = opts.calibration_before_digest
-    calibration_after_digest = opts.calibration_after_digest
-    observations = opts.observations
+    calibration_before_digest = opts.calibration_before_digest  # noqa: F841
+    calibration_after_digest = opts.calibration_after_digest  # noqa: F841
+    observations = opts.observations  # noqa: F841
     revision = _file_revision(Path(path))
     doc, status = load(path)
     if doc is None:

@@ -180,7 +180,7 @@ def terminal_facts(root: str = ".") -> Dict[str, Any]:
         "no_color": "NO_COLOR" in text,
         "color_mode": "着色" in text or "color" in text,
         "width_limit": "width" in text.lower() or "限长" in text,
-        "self_check": "def self_check(" in text,
+        "self_check": "def self_check(" in text or ("self_check," in text and "_selfcheck" in text),
         "tui_files": tui_files,
         "declared": {"term": term.is_file(), "tui": bool(tui_files)},
     }

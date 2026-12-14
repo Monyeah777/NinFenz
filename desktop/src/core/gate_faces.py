@@ -251,6 +251,42 @@ def classify_source(text: str) -> tuple[str, list[str]]:
     return er.level(rs), ["%s:%s(L%s)" % (r["kind"], r["evidence"], r["line"]) for r in rs]
 
 
+def _rank(level: str) -> int:
+    return SKIP_SAFETY.index(level) if level in SKIP_SAFETY else 0
+
+
+def _impl_texts(p: Path) -> list[str]:
+    """门面件的实现分片：同包相对 import 到的子包逐件读入（C-005 拆分后的真身）。
+
+    为什么不拼成一份源码：每个分片都带 `from __future__ import annotations`，拼在一起
+    不是合法模块；这里**逐件分类、取最严一档**，既覆盖真身又不猜级别。
+    """
+    try:
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError):  # 门面件不可读/不可解析 ⇒ 无实现分片（级别另按「无源码」保守处置）
+        return []
+    names = set()
+    for n in ast.walk(tree):
+        if not isinstance(n, ast.ImportFrom) or not n.module:
+            continue
+        if (n.level or 0) == 1:
+            names.add(n.module.split(".")[0])
+        elif (n.level or 0) == 0 and n.module.startswith("core."):
+            names.add(n.module.split(".")[1])
+    names = {x for x in names if (p.parent / x).is_dir()}
+    texts = []
+    for name in sorted(names):
+        d = p.parent / name
+        if not d.is_dir():
+            continue
+        for q in sorted(d.rglob("*.py")):
+            try:
+                texts.append(q.read_text(encoding="utf-8"))
+            except OSError:  # 分片不可读 ⇒ 跳过（级别推导另有「无源码」保守处置）
+                continue
+    return texts
+
+
 def derive_skip_safety(root: str, expert: dict[str, Any]
                        ) -> tuple[str | None, list[str]]:
     """从专家源码推导 skip_safety；找不到源码返回 (None, 理由)——**不猜级别**。"""
@@ -263,9 +299,14 @@ def derive_skip_safety(root: str, expert: dict[str, Any]
     for p in cands:
         if p.is_file():
             try:
-                return classify_source(p.read_text(encoding="utf-8"))
+                level, why = classify_source(p.read_text(encoding="utf-8"))
             except OSError:
                 break
+            for text in _impl_texts(p):
+                lv, wy = classify_source(text)
+                if _rank(lv) > _rank(level):
+                    level, why = lv, wy
+            return level, why
     return None, ["无源码可推（按保守处置：不得据此下调级别）"]
 
 

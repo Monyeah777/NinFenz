@@ -7,12 +7,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List
 
-from core import cq6_scorecard as _dm
+from ._cq6_io import read_json as _json
 
 
 def _blocked_tools(r: Path) -> List[str]:
     """工具链 BLOCKED 列表（如实扣分，不冒充全扫）。"""
-    tc = _dm._json(r / "results" / "cq" / "toolchain.json")
+    tc = _json(r / "results" / "cq" / "toolchain.json")
     return [b for b in (tc.get("blocked") or []) if b]
 
 
@@ -27,8 +27,8 @@ def _dim_d1(root: str) -> Dict[str, Any]:
     """D1：验证/一致性门禁面。"""
     r = Path(root)
     gaps: List[str] = []
-    vr = _dm._json(r / "protocol" / "verification_report.json")
-    conf = _dm._json(r / "protocol" / "conformance_report.json")
+    vr = _json(r / "protocol" / "verification_report.json")
+    conf = _json(r / "protocol" / "conformance_report.json")
     fail = int((vr.get("summary") or {}).get("fail") or 0)
     ok_conf = str(conf.get("verdict")) == "conformant"
     score = 5 if fail == 0 and ok_conf else (3 if fail == 0 else 1)
@@ -46,7 +46,7 @@ def _dim_d2(root: str) -> Dict[str, Any]:
     """D2：CQ P0 / 工具链 BLOCKED / 秘密扫描覆盖。"""
     r = Path(root)
     gaps: List[str] = []
-    cq = _dm._json(r / "results" / "cq" / "scan.json")
+    cq = _json(r / "results" / "cq" / "scan.json")
     p0 = int(cq.get("p0") or 0)
     blocked = _blocked_tools(r)
     score = 5
@@ -67,7 +67,7 @@ def _dim_d3(root: str) -> Dict[str, Any]:
     """D3：复杂度棘轮与存量热点。"""
     r = Path(root)
     gaps: List[str] = []
-    cm = _dm._json(r / "protocol" / "code_metrics_baseline.json")
+    cm = _json(r / "protocol" / "code_metrics_baseline.json")
     hotspots = (r / "results" / "cq" / "hotspots.md").is_file()
     files = cm.get("files") or {}
     max_cc = max((int((v or {}).get("max_fn_cc") or 0) for v in files.values()),
@@ -90,7 +90,7 @@ def _dim_d4(root: str) -> Dict[str, Any]:
     """D4：判据面齐全度（覆盖/变异未全量）。"""
     r = Path(root)
     gaps: List[str] = []
-    w = _dm._json(r / "protocol" / "check12_weights.json")
+    w = _json(r / "protocol" / "check12_weights.json")
     modules = len(w.get("modules") or {})
     score = 4 if modules >= 100 else 3
     gaps.append("核心覆盖率未测（coverage 工具在，未接线为门禁指标）")

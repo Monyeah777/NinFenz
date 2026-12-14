@@ -45,7 +45,7 @@ def _repo_root() -> Path:
 def _read_json(path: Path) -> Dict[str, Any]:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError):  # 清单/计划件缺件或坏件 ⇒ 按缺失计（调用方报错）
         return {}
     return doc if isinstance(doc, dict) else {}
 
@@ -69,7 +69,7 @@ def _git_state(root: Path) -> Dict[str, Any]:
         try:
             proc = subprocess.run(["git", "-C", str(root)] + argv, capture_output=True,
                                   text=True, timeout=10, check=False)
-        except (OSError, subprocess.SubprocessError):
+        except (OSError, subprocess.SubprocessError):  # git 不可用/超时 ⇒ 该路径取不到（按空处理）
             continue
         if proc.returncode != 0:
             continue

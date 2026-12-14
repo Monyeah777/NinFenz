@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import os
-import tempfile
 from typing import Any
 
 from core import attest
@@ -28,9 +27,6 @@ from ._primitives import (
 )
 from ._revocation import (
     _apply_revocation_doc,
-)
-from ._reader import (
-    _empty_result,
 )
 
 def _payload_find(read: Any, rel: str) -> bytes | None:

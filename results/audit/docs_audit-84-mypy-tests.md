@@ -13,27 +13,33 @@ subjects:
   - desktop/tests/test_rust_fastlane.py:c5a2bbcea7277c6b960c1a33376711c3b0b81a41ac6639197d8bfcea6253c3e8
   - desktop/tests/test_quant_domain_package.py:e11700ea8f52a9d2a3c39838923f9264a099aa0997ce5e6890a9a96e65bc1709
   - desktop/tests/test_mcp_write_freedom.py:1d9b81ece139cb54946d3466e07600e16ac772f91136c4feb51647efd2c9c92d
-  - desktop/tests/test_mcp_runtime.py:3ca50a3286ab6a04bf07da2107d515c251ecbc07098f9eb143411cc53ef815a1
+  - desktop/tests/test_mcp_runtime.py:802ea9dafb35a3269471ecfbc81ecd46df390a2d74a32840975ddaa71108d7b6
   - desktop/tests/test_live_doc_counts.py:5559c486dcf34b148038202e1c1cb58107385444764ed7050fefb0ee1e53985d
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/tests/test_knowledge_sig.py:4705091a139b4fc4da9a61bc816e30eeec3221688f3d923e43afc3b11609c17e
   - desktop/tests/test_judgement_coverage.py:d63adb43b766905494859941818d5eb6c5fc5eb4f19d9f5353df7b0d869c9f24
-  - desktop/tests/test_judge_references.py:4166744627ab477eddfff9fe782eee5f6bb457d8f4c93beb23df584087c8bf53
+  - desktop/tests/test_judge_references.py:32c3a49f1ec950046c42ca1e6969b05f961b105a38c202bc0c27dfaaea2aa919
   - desktop/tests/test_intake_gate.py:3c6786fe00d913603509ac1345208c031def063287c2230682636af439ae5a48
   - desktop/tests/test_import_injection.py:b576a9c4ade045b686a888f0dd5c3fd8b46788bbcf9fbdc71b195d983f50b84b
   - desktop/tests/test_gap_review.py:abd7d8b73356ac7da02c62ce6f0c2c51a20cd26755253e0817d93751eab845a0
   - desktop/tests/test_explain_coverage.py:015b68d9207bfe43ff9669a3ea488b070bce3cd10efc96de7ee0aa12796264d6
   - desktop/tests/test_doc_reachability.py:873c6b1b3fbdcfdac92135df1ea7c600c38bbebc07eac0a927459446990d5e91
-  - desktop/tests/test_dead_code.py:3b4f00dfe82740ba10c7e9949c8114401605050451baee03f95dfdaf2e75d4c1
+  - desktop/tests/test_dead_code.py:af7cf3066a9ec8825bb0bc49b833406adba8cc1a1415a86cf41d61a205d7b83a
   - desktop/tests/test_daemon_parity.py:f9cd71ded4eafa37c0080c632bfd304f2fb76feb6a0109de6c73337b4ff44343
   - desktop/tests/test_concept_graph_gate.py:2a44468a58648d05497f14e25b782d2e2e55143900b1b19e9ecb18a8e3335c57
   - desktop/tests/test_commit_msg.py:b4dda2ec6229fdad0e94a9473f07dfb4d7766e1f35f9495ee3e126be6b4c5fcc
-  - desktop/tests/test_cli_json_face.py:d7b927bfbb0246409199f30261b7b4fac94356ceaa99abe808c9dcb7b48e9680
+  - desktop/tests/test_cli_json_face.py:0c0284b0ed9890eadaad7c2393e33a2ec8616b21e7a31f4e5f50ee93142815bd
   - desktop/tests/test_ccv3_adapter.py:2dc8c2d100da9eb1be5527536cd783cb5cb03e8f49118446d118ba3f51a05b01
   - desktop/tests/test_ai_domain_closure.py:f9ec87c5c53daa811f443ec207fe6190c48039f24228c8d7af1b9873d6805bba
   - desktop/tests/test_terminal.py:ebe866ffd1c70dafcf1cdd54c1b11de20f1f34a1b29ca8d7075e9f0701e2d4d1
-  - desktop/tests/test_nf_cli.py:1420e7ebcb57f52ab8931e1a604c6abbe2f50e7b40921e9cba5e7f5591da52ca
+  - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
 ---
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要
+
+> 重审（2026-12-14）：U-019：decide 抽出；两个旗标判据均纳入 nf_commands
+
 > 重审（2026-12-14）：U-013：review 抽出；nf_cli 旗标面纳入 nf_commands
 
 > 重审（2026-12-14）：U-003：CLI 子命令补 description，P03 退役测试改 skip

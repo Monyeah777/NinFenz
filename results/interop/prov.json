@@ -86,7 +86,7 @@
     {
       "@id": "nf:file/07_官方核心出厂与社区预设导航.md",
       "@type": "prov:Entity",
-      "nf:sha256": "c35e355a39090580b8fbc7b54ba797f9c866731cdf25e046c0bb0fb5104f74d3"
+      "nf:sha256": "f1aad77f698b4e8cad1cde22020b750aa73e750151c294c6a886cde3f785aadc"
     },
     {
       "@id": "nf:file/STRATEGY.md",
@@ -146,7 +146,7 @@
     {
       "@id": "nf:file/protocol/LAYERS.json",
       "@type": "prov:Entity",
-      "nf:sha256": "f41264d3acad5cf0ef7c464e0ae82b0e80f1cd3bb02d498e4cf0a283260402c5"
+      "nf:sha256": "4bba9c8aca0b13d3e964670c84d149c3f07e31aa645dd8f1ae1426febf4815ea"
     },
     {
       "@id": "nf:file/protocol/assertions.json",
@@ -156,7 +156,7 @@
     {
       "@id": "nf:file/protocol/asset_contracts.json",
       "@type": "prov:Entity",
-      "nf:sha256": "9d5ce1cf630cd2d2c58db9fa0747c5f8147653d84ddc165495041653346f256e"
+      "nf:sha256": "456f79c96dc11666f8c361cf6629f7d38846e431f9d646a87953e6f4ced5dc6c"
     },
     {
       "@id": "nf:file/protocol/asset_line_baseline.json",
@@ -171,7 +171,7 @@
     {
       "@id": "nf:file/protocol/code_metrics_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7"
+      "nf:sha256": "4e3442a6047b329f97cb8744c52dc1b4071b286dc30466aecdec8972782667ff"
     },
     {
       "@id": "nf:file/protocol/community_asset_ledger.json",
@@ -186,7 +186,7 @@
     {
       "@id": "nf:file/protocol/coupling_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26"
+      "nf:sha256": "06072c1b6b7c55e27de31d76b1c2fd52638f8b1df92f788c58c3645ab380029e"
     },
     {
       "@id": "nf:file/protocol/data_contracts.json",
@@ -201,7 +201,7 @@
     {
       "@id": "nf:file/protocol/drill_fidelity.json",
       "@type": "prov:Entity",
-      "nf:sha256": "2cc8f5548bf76f0f63bfd549f2ff53eb05b41084cfdeb4d6404da33f8f21a6e7"
+      "nf:sha256": "4cb70b9397f4fd8038e13db7dd6aec96229e68514e15d3aa99e494bf719928a3"
     },
     {
       "@id": "nf:file/protocol/driver.json",
@@ -246,7 +246,7 @@
     {
       "@id": "nf:file/protocol/instruction_evidence.json",
       "@type": "prov:Entity",
-      "nf:sha256": "8d5a8b967a2ef990114669adaa76d77da90f480ce02434f37f388c730e1c96ac"
+      "nf:sha256": "b8e528d03d5dfc0b7a7b65c332130a868eb029731abe2022aff994f96f89a610"
     },
     {
       "@id": "nf:file/protocol/knowledge_sources.json",
@@ -311,12 +311,12 @@
     {
       "@id": "nf:file/protocol/role_coordinates.json",
       "@type": "prov:Entity",
-      "nf:sha256": "95ec011b22fce7ae9c341a59b8870c8586a51d9a5a00a1a70b88293c7b5da5db"
+      "nf:sha256": "a4151ce949ea628e83b0e5a2e5ea7bbee22b04dc4a8e5e509d663e69ef8b21ad"
     },
     {
       "@id": "nf:file/protocol/sast_baseline.json",
       "@type": "prov:Entity",
-      "nf:sha256": "3c4cf2e34819d3919593a126cc5b394bf43ef3f7838b91910eb9ba10b09e0b40"
+      "nf:sha256": "67ec44fd271fa790e18223ade17dc53fe620c254c72548890b77a004e37d9b63"
     },
     {
       "@id": "nf:file/protocol/schema/asset.schema.json",

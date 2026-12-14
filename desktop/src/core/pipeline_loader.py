@@ -23,7 +23,9 @@
 解析策略：优先 import yaml；无 PyYAML 环境时回退内置轻量子集解析器
 （仅支持该固定缩进结构，行内 list [a, b] 与 scalar 键值）。
 """
+
 from __future__ import annotations
+
 
 import re
 from pathlib import Path
@@ -54,7 +56,7 @@ def _parse_number(s: str) -> Any:
             return int(s)
         if re.fullmatch(r"-?\d+\.\d+", s):
             return float(s)
-    except ValueError:
+    except ValueError:  # 非数字串 ⇒ 不是数值，按 None 返回（调用方按缺省处理）
         pass
     return None
 

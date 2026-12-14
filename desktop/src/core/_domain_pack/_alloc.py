@@ -1,5 +1,8 @@
 """domain_pack · _alloc（自 domain_pack.py 拆出；只移动代码，行为/文案不变）。"""
+
 from __future__ import annotations
+
+from typing import Optional
 
 import re
 from pathlib import Path

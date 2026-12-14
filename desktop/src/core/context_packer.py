@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 PAGES_REL = "wiki/pages.json"
 PACK_SCHEMA = "nf-context-pack/1"

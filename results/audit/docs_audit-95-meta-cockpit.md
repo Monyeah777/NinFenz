@@ -15,16 +15,32 @@ subjects:
   - desktop/src/core/terminal.py:fd835a107c58316400efd24e2ca9beed7587ea2f4d52908c4f94e4e97e7aadb4
   - desktop/tests/test_meta_cockpit.py:2d7c30eb0786735cc2f536866df0dd2a6e5a99c1261fff2004bca9b476b7c821
   - desktop/tests/test_cli_error_framing.py:f615941cbf7b94b2f0610ce8497e054b72561db3ffefebebb0c90253295bfcf6
-  - desktop/tests/test_nf_cli.py:1420e7ebcb57f52ab8931e1a604c6abbe2f50e7b40921e9cba5e7f5591da52ca
-  - scripts/nf.py:4011a44a700bf665e13c0394e6e7beb6362461ef011cbf6c8cdac076494851f2
+  - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
+  - scripts/nf.py:4c6ba28ac2a2b96e770be1c53bc00c4cd89947e062f1eeac91f2c6e4417a008d
   - tui/_surface.py:3a782661c2a96cb6da8d9889930d7a8840bb9f50eeb2c5f3ffcc5ef3ac679161
-  - protocol/check12_weights.json:92976bddeee81536e80646f8db395d1a9a0d73a6098bde4a03278c2b640341cf
-  - protocol/coupling_baseline.json:f2e5039e012c37f0691972e86c14bf36ff613a3bb925b07620a4cb6581d0bb26
+  - protocol/check12_weights.json:626c3ae4a9457bd2b3e4a38b4dac80e8a40d90f1709ed832959f38fef4b17c3a
+  - protocol/coupling_baseline.json:06072c1b6b7c55e27de31d76b1c2fd52638f8b1df92f788c58c3645ab380029e
   - docs/meta-cockpit/README.md:fa00a7fd014857af56e11f38ced1b7d888be053befaadb10b3dd494d27884316
   - docs/meta-cockpit/功能解析.md:de20c2340d19d541bcfde53f222a3acf22a6e440d8fb3dcf51a37aedf53c0c25
-  - results/meta-cockpit-manifest.json:5024be8b3b190dd12ece19ff319cdf941e4503264c4cf71098dfb36883e3c9b3
+  - results/meta-cockpit-manifest.json:b1ffeda8152a669be95c7f8e0f33833a60619c7365d181cd876690a7f81efb6a
 
 ---
+> 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录
+
+> 重审（2026-12-14）：U-017 收尾 R5：子代理修复与 ruff/导入修复落定后重绑
+
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：2026-12-14 并发改动后重绑对象摘要
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
+> 重审（2026-12-14）：U-019：decide 抽出；并发 --write-weights 回退（CQ6 3.55 异常）
+
+> 重审（2026-12-14）：U-019：decide 抽出；两个旗标判据均纳入 nf_commands
+
+> 重审（2026-12-14）：U-019：抽出 decide 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017：抽出 patterns 命令到 nf_commands
 
 > 重审（2026-12-14）：U-016：app/desktop 状态对齐 STRATEGY（历史参考，非发布 UI）

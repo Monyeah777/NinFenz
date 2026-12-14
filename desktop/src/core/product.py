@@ -51,7 +51,7 @@ def _interview_evidence(root: str) -> List[str]:
     for path in sorted(base.glob("*.json")):
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError):  # 单件不可读/坏件 ⇒ 跳过（scan 另行报缺项）
             continue
         if isinstance(doc, dict) and str(doc.get("schema")) == INTERVIEW_SCHEMA:
             out.append(str(path.relative_to(Path(root))).replace("\\", "/"))

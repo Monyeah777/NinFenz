@@ -91,7 +91,7 @@ def _reuse_annotations(root: str) -> List[Dict[str, Any]]:
         return []
     try:
         doc = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError):  # 许可注记件缺件/坏件 ⇒ 按无注记处理（check 另行报出）
         return []
     return list(doc.get("annotations") or [])
 

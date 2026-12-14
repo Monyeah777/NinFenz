@@ -24,7 +24,7 @@ from core import instruction_evidence as ie  # noqa: E402
 from core import posix_shell as psh  # noqa: E402
 
 
-def _runner(cmd: str):
+def _runner(cmd: str, timeout: int = 3600):
     """声明里的命令 → argv 列表执行（无 shell）；返回 (exit_code, output)。"""
     argv = shlex.split(cmd)
     if not argv:
@@ -38,8 +38,15 @@ def _runner(cmd: str):
         # 「指令不可执行」——那是假证据。
         argv[0] = psh.posix_shell()
     try:
+        if timeout < 120:
+            # 短超时探针：stdout/stderr 走 DEVNULL，避免孙进程握住管道导致 kill 后仍挂。
+            p = subprocess.run(argv, cwd=ROOT, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=timeout)
+            return p.returncode, "短超时模式（未捕获输出）"
         p = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=3600)
+                           encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, "执行超时（%ss）：%s" % (timeout, cmd)
     except (OSError, subprocess.SubprocessError) as exc:
         return 1, "执行失败：%s" % exc
     return p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -50,6 +57,8 @@ def main(argv=None) -> int:
     ap.add_argument("--record", action="store_true", help="真跑并把证据写回声明件")
     ap.add_argument("--only", default="fast", help="all / fast / <指令 id>（缺省 fast）")
     ap.add_argument("--list", action="store_true", help="列声明与最近实测")
+    ap.add_argument("--timeout", type=int, default=3600,
+                    help="单条指令超时秒数（缺省 3600；超时记 exit=124）")
     args = ap.parse_args(argv)
 
     if args.list:
@@ -68,7 +77,8 @@ def main(argv=None) -> int:
         return 0 if not issues else 1
 
     if args.record:
-        bad, doc = ie.record(ROOT, only=args.only, runner=_runner)
+        bad, doc = ie.record(ROOT, only=args.only,
+                             runner=lambda cmd: _runner(cmd, args.timeout))
         print("== 指令实测记录（only=%s） ==" % args.only)
         for iid, rec in sorted((doc.get("evidence") or {}).items()):
             print("  %-14s exit=%s · %s" % (iid, rec.get("exit_code"), rec.get("ran_at")))

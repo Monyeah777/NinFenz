@@ -11,7 +11,10 @@ NF 此前只有 `nf conformance` 的**报告**（跑一遍契约），没有**�
 
 纪律：版本事实一律**从真源读**（01/02/registry.json/schema/基线常量），声明里改数字改不动门禁。
 """
+
 from __future__ import annotations
+
+from typing import Optional
 
 import re
 from pathlib import Path

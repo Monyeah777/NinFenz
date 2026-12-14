@@ -17,7 +17,10 @@
 
 冲突（正文类型与注册表已有具体类型不一致）**只报告不改**——避免收割规则覆盖人工结论。
 """
+
 from __future__ import annotations
+
+from typing import Optional
 
 import json
 import re

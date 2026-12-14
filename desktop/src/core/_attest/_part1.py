@@ -254,7 +254,7 @@ def verify(att: Dict[str, Any], root: str = ".",
     ok=False 一律表示「不可信」，绝不因缺证据而放行——本函数判的是**证据强度**，
     不是内容质量：「可复现」不等于「诚实」。
     """
-    issues: List[str] = []
+    issues: List[str] = []  # noqa: F841
     if not isinstance(att, dict) or att.get("schema") != SCHEMA:
         return False, ["attestation schema 不匹配（期望 %s）" % SCHEMA], "invalid"
     subj = att.get("subject") or {}

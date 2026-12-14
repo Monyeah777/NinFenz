@@ -2,7 +2,10 @@
 
 门面 core.asset_contract 按原 API 重新导出；本文件只承载实现，不改变对外面。
 """
+
 from __future__ import annotations
+
+from typing import Any, Dict, Iterable, List, Tuple
 
 import hashlib
 import importlib.util

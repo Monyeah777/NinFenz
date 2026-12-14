@@ -18,11 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from core import json_doc, json_schema
-from core.trust import anchor as ta
 from core.trust import bundle as tb
-from core.trust import human_review as hrev
-from core.trust import public_anchor as pua
-from core.trust import signature as tsig
 from core.trust._verify_sections import (
     anchor_section,
     public_section,
@@ -206,15 +202,15 @@ def verify(
 
     opts = opts if opts is not None else TrustVerifyOptions()
     anchor = opts.anchor
-    anchor_verifiers = opts.anchor_verifiers
-    head_signature = opts.head_signature
-    registry = opts.registry
-    material = opts.material
-    now = opts.now
-    human_review = opts.human_review
-    public_anchor = opts.public_anchor
-    public_anchor_verifier = opts.public_anchor_verifier
-    public_log_id = opts.public_log_id
+    anchor_verifiers = opts.anchor_verifiers  # noqa: F841
+    head_signature = opts.head_signature  # noqa: F841
+    registry = opts.registry  # noqa: F841
+    material = opts.material  # noqa: F841
+    now = opts.now  # noqa: F841
+    human_review = opts.human_review  # noqa: F841
+    public_anchor = opts.public_anchor  # noqa: F841
+    public_anchor_verifier = opts.public_anchor_verifier  # noqa: F841
+    public_log_id = opts.public_log_id  # noqa: F841
     required, policy_ok = _policy_info(policy, root)
     run, hash_ok, subject_digest = _bundle_info(bundle, root)
     facts = skeleton_facts(hash_ok)

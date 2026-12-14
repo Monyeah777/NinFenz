@@ -2,23 +2,11 @@
 
 from __future__ import annotations
 
-import re
-from dataclasses import dataclass
-from pathlib import Path
 
-from core import atomic_write
-from core._pack_combo._base import (
-    _asset_index,
-    _core_ids,
-    _digest,
-    _module_contracts,
-    _read_json,
-    indexes,
-    profiles,
-)
-from core._pack_combo._const import CORE13
-from core._pack_combo._materialize import _flatten_sources, combo_outputs, prof_get_module
-from core._pack_combo._readme import combo_assets_readme, combo_pipeline, combo_readme
+from typing import Optional
+
+from dataclasses import dataclass
+
 from core._pack_combo._combine import combine  # noqa: F401 - 门面按原模块面重新导出
 from core._pack_combo._materialize_impl import materialize  # noqa: F401 - 门面按原模块面重新导出
 

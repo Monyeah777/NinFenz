@@ -138,7 +138,7 @@ def scan(root: str = ".") -> Tuple[List[str], Dict[str, Any]]:
 
 
 #: 键集 → 自动机（上限几份：一次普查只用一份键集）。键集变了自然换机，无需手工失效。
-_MATCHERS: Dict[str, "_Matcher"] = {}
+_MATCHERS: Dict[str, Any] = {}
 
 
 _MATCHERS_MAX = 4

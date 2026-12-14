@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from core import conformance_scan as csc
 from core import json_doc
 
 SCHEMA = "nf-nfal/1"

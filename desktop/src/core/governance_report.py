@@ -9,7 +9,6 @@
 """
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 from typing import Any, Dict, List
@@ -41,7 +40,7 @@ def _load_optional(root: str, rel: str) -> Dict[str, Any]:
         return {}
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError):  # 报告/登记件缺件或坏件 ⇒ 按缺失计（check 另行报出）
         return {}
 
 

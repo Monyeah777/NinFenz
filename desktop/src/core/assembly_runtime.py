@@ -228,7 +228,6 @@ def _delivered_output_issues(run_doc: Dict[str, Any]) -> List[str]:
 
 def validate_record(record: Dict[str, Any], root: str = ".") -> List[str]:
     """装配记录契约：assembly 过 nf-assembly/1 schema + run 信封一致性。"""
-    from core import json_schema
     issues: List[str] = []
     if str(record.get("schema")) != RUN_SCHEMA:
         issues.append("run 记录 schema 必须 %s" % RUN_SCHEMA)

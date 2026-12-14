@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import hashlib
 import io
 import json
@@ -14,7 +13,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from core import gate_inproc, gate_labels, repo_trust
+from core import gate_inproc, gate_labels
 from core.gate_labels import Labels
 
 from ._part1 import (
@@ -23,7 +22,6 @@ from ._part1 import (
     FAIL,
     INPROC_CHECKS,
     PASS,
-    PENDING,
     REGISTRY,
     SCRIPT_CHECKS,
     STATS_WHITELIST,

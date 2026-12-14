@@ -9,11 +9,11 @@
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from core import json_doc, json_schema
+from ._entity_types import *  # noqa: F401,F403  （门面再导出：拆件后的公共面）
 
 GUIDE = "修复指引："
 ENTITY_SCHEMA_REL = "protocol/trust/entity.schema.json"
@@ -95,30 +95,3 @@ def _base_admissible(entity: Any, policy: Any, schema: dict | None, root: str):
 
 
 # 类型注册表 / 组合准入实现分片：本门面按原模块面显式再导出（API 不变）。
-from core.trust._entity_types import (  # noqa: E402
-    ISSUER_KINDS,
-    MAX_COMPOSE_DEPTH,
-    REF_KINDS,
-    REASON_COMPOSE,
-    REASON_CYCLE,
-    REASON_DEPTH,
-    REASON_DUP_REF,
-    REASON_ISSUER_KIND,
-    REASON_ISSUER_NOT_AUTHORED,
-    REASON_ISSUER_NOT_REGISTERED,
-    REASON_REF_KIND,
-    REASON_REF_UNRESOLVED,
-    REASON_REFS_TOO_MANY,
-    REASON_SELF_REF,
-    REASON_TYPE_REGISTRY,
-    REASON_TYPE_UNKNOWN,
-    REASON_VALIDITY,
-    TYPE_REGISTRY_SCHEMA,
-    TYPE_REGISTRY_SCHEMA_REL,
-    AdmissibilityOptions,
-    composition_check,
-    load_type_registry,
-    load_type_schema,
-    typed_admissibility,
-    validate_type_registry,
-)

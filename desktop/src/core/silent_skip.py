@@ -98,7 +98,7 @@ def _silent_handler(node: ast.Try, h: ast.ExceptHandler, lines: list, doc: str) 
 def _handler_has_comment(node: ast.Try, body: list, lines: list) -> bool:
     """该 except/try/其上三行是否带注释（行内理由）。"""
     lo, hi = node.lineno - 1, body[0].lineno - 1
-    return not any("#" in ln for ln in lines[lo:hi + 1] + lines[max(0, lo - 3):lo])
+    return any("#" in ln for ln in lines[lo:hi + 1] + lines[max(0, lo - 3):lo])
 
 
 def silent_returns(text: str) -> list:

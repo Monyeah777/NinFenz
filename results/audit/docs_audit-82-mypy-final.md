@@ -6,15 +6,15 @@ scope: 作者指令「按 rivet 62 计划执行（除外部）」——62 计划
 verdict: pass
 auditor: 本轮执行者
 subjects:
-  - desktop/src/core/silent_skip.py:686f4b2a3604b482d096ecffd9793e41a4c668eb92666d5ab0037170b1759f18
+  - desktop/src/core/silent_skip.py:c1a8b2d237b652f57a38b7d57737b644e8f2d17ca0fba3aeeb9ec38d4eea985b
   - desktop/src/core/round_drill.py:274d36009a70469454520f94caebfb8a2c4677301d92f1a0e051bbeefbdf4e0d
   - desktop/src/core/quant_metrics.py:988069e28093e239dba65ef1efd5838ea3adba041e80cb07a8167c26648e2005
   - desktop/src/core/module_lifecycle.py:c0c9d6741a45980f70648f32680460ab0b46822ecdce4356bb0148a218f8cf11
-  - desktop/src/core/market_analyzer.py:4e407f1539330cf3ce68e6eb502839868b7e392fdab9dd439b715bd31e260cc1
+  - desktop/src/core/market_analyzer.py:c678b89489ea633012585f1ecc13a69f5f7a13d7eb59f75fe6822479b7f33f37
   - desktop/src/core/protocol_golden.py:4578ec263e8d89c3252d0d4fa8e7652e7e4e038ec0732801c454245156eabcbb
   - desktop/src/core/knowledge_sig.py:019b241a8f3f691b788e5b85b4040e5136a9a143568267e0169a4f401a06979a
   - desktop/src/core/output_forms.py:4190f3ab3caa4d5d2135cda49fefe88b38df8e19d0549d17226f97361fdd3954
-  - desktop/src/core/pipeline_loader.py:7b075f4159f500ee96b33b0e8031e10bd11030141460e0b2327b0f2975858ec1
+  - desktop/src/core/pipeline_loader.py:7f544b2b03a78b400d907c215cdc0edc1dca06ded7d8ce82011f179d6fa6e429
   - desktop/src/core/community_inventory.py:18e7683ebfb7e58c00888a0c58a0dcdf1508c4a2f197ae9e540ab78ff7634949
   - desktop/src/core/retriever.py:db7109e1b00a31a7cf85b2a6bab4f9b1e23f167053d0b8251a4fdd91ebde30e9
   - desktop/src/core/lazy_yaml.py:127a18733214df1a721ad9e2fad8c0bc8cc195a4ee2f7fc782a60f85eb24d641
@@ -27,11 +27,21 @@ subjects:
   - desktop/src/core/import_graph.py:12df85986c93d204eeb29e4344c443a1076f24f80b183bfa4b8c32b1658c01f1
   - desktop/src/core/bench.py:e31276263985dcc62a0e09a4e44124fd00de2e2325c1cfd3ad3af71e538d2441
   - desktop/src/core/import_adapter.py:31940e92841335fdec2c9d6d7dfe6f88f9981dfd1418ca15f58543b8ef6b5bc4
-  - desktop/src/core/daemon.py:5aa5532c006ed5d9f38dbd7ba4288db51dfc5975631eb1dfdaded1fdd8e89787
-  - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
+  - desktop/src/core/daemon.py:2499de61595fe9b1284bb5d07076bad97fc3cbd4f2bfcac14fd5ad46f02599cd
+  - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
   - desktop/src/core/exporter.py:7f8ee123b2d50318b526d08116c4d87003e47948165beb23d9cd90462939fafa
-  - protocol/code_metrics_baseline.json:d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7
+  - protocol/code_metrics_baseline.json:4e3442a6047b329f97cb8744c52dc1b4071b286dc30466aecdec8972782667ff
 ---
+> 重审（2026-12-14）：U-020：drill judge_lines、future import 归位、code_metrics 重冻、instruction 记录
+
+> 重审（2026-12-14）：U-017 收尾 R5：子代理修复与 ruff/导入修复落定后重绑
+
+> 重审（2026-12-14）：U-020：drill 真实语料改判执行输出行（judge_lines 37-41），允许集并 M90/M97/M98；正例对照再生
+
+> 重审（2026-12-14）：2026-12-14 收口重绑
+
+> 重审（2026-12-14）：U-019：trust CRLF 归一 + 并发基线/报告刷新
+
 > 重审（2026-12-14）：U-017：目标轮（能力补齐/验证/守门同步）后按当前状态重审
 
 > 重审（2026-12-13）：去小说化 W1-W3：删包/语料替换/文档与 CLI 中性化；payload 死注册与 TUI 投影修复；判据行为未变

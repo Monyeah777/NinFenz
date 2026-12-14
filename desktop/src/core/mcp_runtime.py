@@ -197,6 +197,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     `json_schema` 出边（Ce 5 → 5，I 保持 0.50）——既不新增架构债，也不静默降级（此前本入口
     照常启动但 `query:123` 冒成 -32603，是同一条参数在 `nf serve` 下回 -32602 的不一致）。
     """
+    # 本入口向 stderr 打印中文用法/启动行：Windows 管道默认按 locale（GBK）编码，
+    # 自钉 UTF-8 stdio，否则按 UTF-8 读的子进程消费方会解码失败（与 serve_stdio 同口径）。
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     args = list(argv) if argv is not None else sys.argv[1:]
     if not args:
         sys.stderr.write("用法: python -m core.mcp_runtime <mcp.json>  （stdio MCP 服务）\n")

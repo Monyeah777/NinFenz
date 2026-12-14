@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 REGISTRY_SCHEMA = "nf-contract-lifecycle/1"
 REGISTRY_REL = "protocol/contract_lifecycle.json"

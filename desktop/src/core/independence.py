@@ -130,7 +130,7 @@ def validate(doc: Dict[str, Any], root: str = ".") -> List[str]:
 def _deps(path: Path) -> Optional[Tuple[frozenset, bool]]:
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError:
+    except OSError:  # 不可读件 ⇒ 返回 None（调用方按缺失报，不冒充已解析）
         return None
     return import_graph.parse(text)
 

@@ -156,7 +156,7 @@ def _preset_modules(pkg: Optional[str]) -> List[str]:
         _y = _yaml_module()
         data = _y.safe_load(proto.read_text(encoding="utf-8")) if _y else {}
         return [str(x) for x in (data.get("package") or {}).get("module_id_range") or []]
-    except Exception:
+    except Exception:  # 源包 protocol.yaml 不可读/坏件 ⇒ 按无 module_id_range 处理（缺项另报）
         return []
 
 

@@ -58,5 +58,5 @@ def load_json(root: str, rel: str) -> Dict[str, Any]:
         return {}
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError):  # 报告件缺件或坏件 ⇒ 按缺失计（check 另行报出）
         return {}

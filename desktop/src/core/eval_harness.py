@@ -19,13 +19,6 @@ from typing import Any
 from core import json_doc
 
 from ._eval_harness._base import GUIDE
-from ._eval_harness._compare import (
-    COMPARE_SCHEMA,
-    _diffs,
-    _medians,
-    _value_table,
-    compare,
-)
 
 PROTOCOL_SCHEMA = "nf-eval-protocol/1"
 RUN_SCHEMA = "nf-eval-run/1"

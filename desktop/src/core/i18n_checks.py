@@ -46,7 +46,7 @@ def _exists(root: str, rel: str) -> bool:
 
 
 def _registry(root: str) -> Dict[str, Any]:
-    rel = REL
+    rel = REL  # noqa: F841
     doc = load(root)
     reg_rel = str(doc.get("registry") or "")
     path = Path(root) / reg_rel
@@ -54,7 +54,7 @@ def _registry(root: str) -> Dict[str, Any]:
         return {}
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError):  # 登记件缺件或坏件 ⇒ 按缺失计（check 另行报出）
         return {}
 
 

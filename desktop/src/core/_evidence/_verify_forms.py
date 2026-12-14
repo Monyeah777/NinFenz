@@ -7,14 +7,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from core import attest, json_doc
+from core import json_doc
 
 from ._const import (
     ATTEST_SCHEMA,
     ATTEST_SET_SCHEMA,
     BUNDLE_ENTRY,
     GUIDE,
-    LEVELS,
     PAYLOAD_DIR,
     RECEIPTS_SCHEMA,
 )
@@ -24,9 +23,7 @@ from ._freshness import (
     _apply_time_token,
 )
 from ._primitives import (
-    _leaf,
     _norm,
-    _sha256,
     check_anchor,
 )
 from ._reader import (
@@ -37,7 +34,6 @@ from ._reader import (
 )
 from ._revocation import (
     _apply_revocation,
-    _apply_revocation_doc,
 )
 from ._verify_core import (
     _check_attestations,
@@ -48,12 +44,10 @@ from ._verify_core import (
     _check_root,
 )
 from ._verify_forms_parts import (
+    _payload_find,  # noqa: F401  （门面再导出：evidence.py / _replay.py 从此处取）
     _attest_entries,
-    _attest_payload,
     _attest_tail,
     _attest_verdicts,
-    _payload_find,
-    _receipt_entry_issues,
     _receipt_leaves,
     _receipts_tail,
 )
@@ -119,15 +113,15 @@ def _verify_uncosted(bundle: str, opts: VerifyOptions | None = None) -> dict[str
     """
 
     opts = opts if opts is not None else VerifyOptions()
-    key = opts.key
+    key = opts.key  # noqa: F841
     revocations = opts.revocations
     at = opts.at
-    anchor = opts.anchor
-    expected_policy_digest = opts.expected_policy_digest
+    anchor = opts.anchor  # noqa: F841
+    expected_policy_digest = opts.expected_policy_digest  # noqa: F841
     require_fresh_revocations = opts.require_fresh_revocations
-    time_record = opts.time_record
-    time_ca = opts.time_ca
-    time_untrusted = opts.time_untrusted
+    time_record = opts.time_record  # noqa: F841
+    time_ca = opts.time_ca  # noqa: F841
+    time_untrusted = opts.time_untrusted  # noqa: F841
     res = _empty_result()
     rd = _Reader(bundle)
     try:
