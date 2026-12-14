@@ -14,11 +14,15 @@ subjects:
   - desktop/src/core/receipts.py:0c0a2a7f7127c42c3782e9fb2f3f3e83e2d8a2492ae555468f75a0bb6c97deb2
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
-  - scripts/nf.py:dda62d3dda0814aad93c76d88efcb9b2b87bbe455ea71c6a32095195bf0d39cb
+  - scripts/nf.py:808c52279cc3e8359dce20006780fa1608ff727658db7b3bbe8b880ddeac673d
   - scripts/pull_decision_model.py:477a77f3a2d8b0ce6c9e5985a7fd12c4678f7a33fa496d23abb28ab884dc3df1
   - docs/decision-layer.md:e00a008e3ac61d636f30a25c33b40cecdc98067855d0ff24201b7cabee1cb052
 
 ---
+> 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新
+
+> 重审（2026-12-14）：U-014：抽出 workloop 命令到 nf_commands
+
 > 重审（2026-12-14）：U-013：抽出 review 命令到 nf_commands
 
 > 重审（2026-12-14）：U-012：抽出 driver 命令到 nf_commands

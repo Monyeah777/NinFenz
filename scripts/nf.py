@@ -5846,40 +5846,15 @@ def _cmd_review(args):
 
 def _cmd_workloop(args):
     """nf workloop：决策模型挑活 → 工单（只落内部档案）→ 收口记档。"""
-    import json as _json
-
-    from core import workloop as wl
-    if args.close:
-        rel = wl.close(ROOT, args.close, args.outcome or "landed", args.gate or "unknown",
-                       args.note)
-        print("  ✓ 已收口：%s（结果 %s · 门禁 %s）"
-              % (rel, args.outcome or "landed", args.gate or "unknown"))
-        return 0
-    if args.list:
-        rows = wl.items(ROOT, limit=max(1, args.top), source=args.source)
-        if args.json:
-            print(_json.dumps({"kind": "workloop-ls", "count": len(rows),
-                               "rows": rows},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            for it in rows:
-                print("  %-28s %-16s %s" % (it["id"], it["kind"], it["title"]))
-            print("  （共 %d 项在册%s；这是决策层的候选面）"
-                  % (len(wl.items(ROOT, source=args.source)),
-                     "（来源限定 %s）" % args.source if args.source else ""))
-        return 0
-    doc = wl.plan(ROOT, adapter=args.adapter, top=max(1, args.top),
-                  endpoint=args.endpoint, timeout=args.timeout, source=args.source)
-    if args.json:
-        print(_json.dumps({"kind": "workloop", **doc},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print(wl.render_brief(doc))
-    if args.write and doc.get("status") == "ok":
-        rel = wl.write_order(ROOT, doc)
-        if not args.json:
-            print("\n  工单已落内部档案：%s（计划类产品内部消化，不入公开仓）" % rel)
-    return 0 if doc.get("status") == "ok" else 1
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.workloop import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/workloop.py（修复指引：恢复该分片）", file=sys.stderr)
+        return 2
+    return run(args, ROOT)
 
 
 def _cmd_decide(args):
@@ -6932,7 +6907,8 @@ _PATH_FLAG_DESTS = ("out", "dest", "build_dest", "save_path", "store", "trace", 
                     "compile",
                     # 认知工作台 / 桥 / 作业 / Ingress（2026-11-08 新增面）
                     "claim_file", "cc_result", "commitment", "obligation", "delta",
-                    "receipt", "job_id", "ledger", "ingress_policy", "evidence", "pairs")
+                    "receipt", "job_id", "ledger", "ingress_policy", "evidence", "pairs",
+                    "intent")
 
 
 def _path_writing_issue(args) -> str:
@@ -6991,7 +6967,7 @@ _UTF8_TEXT_DESTS = ("a", "action", "artifact", "b", "baseline", "check", "check_
                     "claim_file", "cc_result", "commitment", "obligation", "delta",
                     "receipt", "ingress_policy", "evidence", "pairs",
                     "delta_json", "payload_json", "payload", "witness", "kt_keys",
-                    "research_topic", "sheet", "pairs", "pack_checklist")
+                    "research_topic", "sheet", "pairs", "pack_checklist", "intent")
 
 
 def _utf8_text_issue(args) -> str:

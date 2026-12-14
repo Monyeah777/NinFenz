@@ -11,12 +11,16 @@ subjects:
   - desktop/src/core/decision_layer.py:2bb25bd8c7657b6fa88343004941d2907b6ce7f7a0d81f41dde69ca39ec49611
   - desktop/src/core/storage.py:cdd9a1ba35cf6dc5f3101c28b3fa781011d718ed2873c88df34d9c08effd0ff9
   - desktop/src/core/gap_review.py:486e3ca052e3639ddf0178302daf3515072348afa3c2fc4fb983b25c8ffa9952
-  - scripts/nf.py:dda62d3dda0814aad93c76d88efcb9b2b87bbe455ea71c6a32095195bf0d39cb
+  - scripts/nf.py:808c52279cc3e8359dce20006780fa1608ff727658db7b3bbe8b880ddeac673d
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - scripts/ai_domain_closure.py:583cb8ef79afe689df27a1b73885b314dda31e667c8f4f585c907828571356ad
 
 ---
+> 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新
+
+> 重审（2026-12-14）：U-014：抽出 workloop 命令到 nf_commands
+
 > 重审（2026-12-14）：U-013：抽出 review 命令到 nf_commands
 
 > 重审（2026-12-14）：U-012：抽出 driver 命令到 nf_commands

@@ -9,12 +9,16 @@ subjects:
   - desktop/src/core/contract_history.py:b11cb570d6acdda9c554ec085930fcc2c0b076f2c3c3016d8cc8271fe50d991e
   - desktop/src/core/contract_text.py:2d6102f49530d4eae897ed27ae0490a3ef613bf8220347c131e620f4d2d71c32
   - desktop/src/core/knowledge_sig.py:019b241a8f3f691b788e5b85b4040e5136a9a143568267e0169a4f401a06979a
-  - scripts/nf.py:dda62d3dda0814aad93c76d88efcb9b2b87bbe455ea71c6a32095195bf0d39cb
+  - scripts/nf.py:808c52279cc3e8359dce20006780fa1608ff727658db7b3bbe8b880ddeac673d
   - desktop/tests/test_knowledge_sig.py:4705091a139b4fc4da9a61bc816e30eeec3221688f3d923e43afc3b11609c17e
   - desktop/tests/test_nf_cli.py:1420e7ebcb57f52ab8931e1a604c6abbe2f50e7b40921e9cba5e7f5591da52ca
   - docs/迁移指南-基于nf-sig-diff.md:02115fdf6e19c01142bc8f2561613ca421318db755769dedbd11498b6149c7b8
   - changes/unreleased/20261030-contract-history.md:4aa6c0df999193ab102115105c450ddae136dfa32c47d07fdebfe271f1059398
 ---
+> 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新
+
+> 重审（2026-12-14）：U-014：抽出 workloop 命令到 nf_commands
+
 > 重审（2026-12-14）：U-013：review 抽出；nf_cli 旗标面纳入 nf_commands
 
 > 重审（2026-12-14）：U-013：抽出 review 命令到 nf_commands

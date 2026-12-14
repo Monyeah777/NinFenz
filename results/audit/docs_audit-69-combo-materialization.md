@@ -7,10 +7,14 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:dda62d3dda0814aad93c76d88efcb9b2b87bbe455ea71c6a32095195bf0d39cb
+  - scripts/nf.py:808c52279cc3e8359dce20006780fa1608ff727658db7b3bbe8b880ddeac673d
   - docs/combos.md:9668750f547e7b008d5c6723e653f3bbbd039828b40141e8fb0ccc780aa2af8e
 
 ---
+> 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新
+
+> 重审（2026-12-14）：U-014：抽出 workloop 命令到 nf_commands
+
 > 重审（2026-12-14）：U-013：抽出 review 命令到 nf_commands
 
 > 重审（2026-12-14）：U-012：抽出 driver 命令到 nf_commands
