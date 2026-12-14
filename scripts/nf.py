@@ -5974,71 +5974,31 @@ def _cmd_handover(args):
 
 
 def _cmd_decisions(args):
-    """nf decisions：决策记录（列表 / 单条 / 机检 / 投影重建）。"""
-    import json as _json
 
-    from core import decisions as dc
-    sub = getattr(args, "decisions_cmd", None) or "ls"
-    want_json = bool(getattr(args, "json", False))
-    if sub == "reindex":
-        out = dc.write_projection(ROOT)
-        if want_json:
-            # 机器面（2026-10-01 修）：同 `patterns reindex`——声明了 `--json` 却打散文。
-            print(_json.dumps({"kind": "decisions-reindex", "ok": True,
-                               "changed": out["changed"],
-                               "note": "decisions/INDEX 投影已重建（真源 = 各 ADR 头）"},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            print("  ✓ decisions/INDEX 投影已重建：%s"
-                  % ("有变化" if out["changed"] else "无变化"))
-        return 0
-    if sub == "show":
-        want = args.id.strip().upper()
-        hit = next((e for e in dc.entries(ROOT)
-                    if str(e["fm"].get("id")) == want), None)
-        if hit is None:
-            return _machine_fail(args, "未找到：%s（修复指引：nf decisions 可枚举）" % args.id, 1)
-        if want_json:
-            print(_json.dumps({"kind": "decisions-show", "id": want,
-                               "path": hit["path"], "frontmatter": hit["fm"]},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            print("== nf decisions show %s ==" % want)
-            for k in sorted(hit["fm"]):
-                print("  %-14s %s" % (k + ":", hit["fm"][k]))
-            print()
-            print(hit["body"].strip()[:1200])
-        return 0
-    issues, warns, stats = dc.scan(ROOT)
-    proj = dc.check_projection(ROOT)
-    if sub == "verify":
-        if want_json:
-            print(_json.dumps({"kind": "decisions-verify", "issues": issues,
-                               "warns": warns, "projection": proj,
-                               "stats": stats},
-                              ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            print("== nf decisions verify（%d 条 · accepted %d）=="
-                  % (stats.get("decisions", 0), stats.get("accepted", 0)))
-            for i in list(issues) + list(proj):
-                print("  [FAIL] %s" % i, file=sys.stderr)
-            if not issues and not proj:
-                print("  ✓ 编号/状态/取代链/证据可解析/三段齐/回执锚定 全部一致")
-        return 1 if (issues or proj) else 0
-    rows = dc.entries(ROOT)
-    if want_json:
-        print(_json.dumps({"kind": "decisions-ls", "count": len(rows),
-                           "rows": [{k: e["fm"].get(k) for k in
-                                     ("id", "title", "status", "date", "superseded_by")}
-                                    for e in rows]},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print("== nf decisions（%d 条）==" % len(rows))
-        for e in rows:
-            fm = e["fm"]
-            print("  %-9s %-11s %-10s %s" % (fm.get("id"), fm.get("status"),
-                                             fm.get("date"), fm.get("title")))
-    return 0
+    """nf decisions：决策记录（列表 / 单条 / 机检 / 投影重建）。"""
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
+    try:
+
+        from nf_commands.decisions import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/decisions.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, ROOT, _machine_fail)
+
+
+
+
+
 
 
 def _cmd_model(args):

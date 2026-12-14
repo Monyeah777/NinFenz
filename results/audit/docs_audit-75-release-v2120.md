@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:5d1c84cfe6a99c7b533ee33e3e1dd9020dca0b686de26b3201fc34fde06985fe
+  - scripts/nf.py:a0e0406c6d996de9dc33946103094bd76339c89a704720a7dbabf2d657eb6c55
 
 ---
+> 重审（2026-12-14）：U-049：抽出 decisions 命令到 nf_commands
+
 > 重审（2026-12-14）：U-048：抽出 receipts 命令到 nf_commands
 
 > 重审（2026-12-14）：U-047：抽出 spec 命令到 nf_commands
