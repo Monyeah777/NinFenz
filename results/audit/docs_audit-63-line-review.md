@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:7e4aea39d9303ae252d93d6764416dd6f2213798fd23e0a9a7385782d4464d6f
+  - scripts/nf.py:e7417d2eea84981a1761ecc786b3054d95c73d0a2d55d6f8d1b5fe91797987b0
 ---
+> 重审（2026-12-14）：U-061：抽出 lint 命令到 nf_commands
+
 > 重审（2026-12-14）：U-060：抽出 score 命令到 nf_commands
 
 > 重审（2026-12-14）：U-059：抽出 worldmodel 命令到 nf_commands

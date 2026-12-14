@@ -7,10 +7,12 @@ verdict: pass
 auditor: 本轮执行者
 subjects:
   - desktop/src/core/pack_combo.py:f7455ad1b592b72741a28a02eef7ad214ae67043773d08f8e1d4235683ba4655
-  - scripts/nf.py:7e4aea39d9303ae252d93d6764416dd6f2213798fd23e0a9a7385782d4464d6f
+  - scripts/nf.py:e7417d2eea84981a1761ecc786b3054d95c73d0a2d55d6f8d1b5fe91797987b0
   - docs/combos.md:7fa2f3885dad4d572aea00f0fc716b02df1a7757fd42d9bd2965267c3e5c9566
 
 ---
+> 重审（2026-12-14）：U-061：抽出 lint 命令到 nf_commands
+
 > 重审（2026-12-14）：U-060：抽出 score 命令到 nf_commands
 
 > 重审（2026-12-14）：U-059：抽出 worldmodel 命令到 nf_commands
