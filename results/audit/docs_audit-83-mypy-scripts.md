@@ -14,8 +14,10 @@ subjects:
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
   - scripts/nf.py:808c52279cc3e8359dce20006780fa1608ff727658db7b3bbe8b880ddeac673d
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
-  - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
+  - protocol/code_metrics_baseline.json:d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7
 ---
+> 重审（2026-12-14）：U-017：目标轮（能力补齐/验证/守门同步）后按当前状态重审
+
 > 重审（2026-12-14）：U-014：workloop 抽出 + 自扫描/跨实现报告刷新
 
 > 重审（2026-12-14）：U-014：抽出 workloop 命令到 nf_commands

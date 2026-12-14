@@ -1,5 +1,7 @@
 # NF Studio（app/desktop）
 
+> **状态（2026-12-14）**：Compose Multiplatform 历史设计参考与旧实现；**不是 0.4.0-preview 的发布 UI**，发布面以 WinUI 原生为准（见 `STRATEGY.md §〇`）。本文件记录的 MSI 构建证据只证明旧实现可构建，不代表当前发布口径。
+
 NF APP 的桌面作者台（Compose Multiplatform / JVM）。本地处理、无账号、无遥测；共享核心经 JNA 调
 nf_app_core.dll（app/core 的 Rust cdylib，ABI nf-app-core/1）。格式/语义/错误码按 app/docs/CONTRACT.md、
 app/docs/CLI.md 与 app/schema/error_codes.json。
@@ -77,6 +79,7 @@ cd app/desktop
 | 校验（ValidationPanel） | 打开既有 nf-validate-report/1；或 trio（markdown+spec+plan）调核心 validate L1 |
 | TUI（TuiTerminal） | ProcessBuilder 跑 python tui/nf.py --selftest / --list-actions --json / 自定义命令，回放输出与退出码 |
 | 打印（Print） | Markdown → MarkdownRenderer 纯文本预览；javax.print 分页打印；或生成 HTML 交系统打印 |
+| IADE · ADE 面板 | IADE 内嵌：artifact graph、粒度选择、确定性 ADE 计划/运行/typed diff/apply/rollback；复用当前 IADE 资料库；`--iade-ade-selftest` 可打包自检 |
 
 ## Author DSL（与图编辑等价）
 
@@ -127,3 +130,4 @@ app/desktop/src/test 下：
 3. **文件关联 OS 级验证**：nativeDistributions 已声明 .nfg 关联；实际注册效果需在安装后的 Windows 上验证。
 4. **评审写回项目文件**：Review 屏只回传核心判定，未改写 nf-project.json（项目写回属控制面 CLI 职责）。
 5. **真机/跨平台验证**：只在 Windows 本机构建与测试；Linux/macOS 打包未跑。
+6. **打包运行时**：jlink 已含 `java.sql`/`jdk.httpserver`/`jdk.crypto.ec`/`jdk.zipfs`；JNA/核心解包在受限 `%TEMP%` 下回退到工作区。

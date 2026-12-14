@@ -13,7 +13,7 @@ app/
   cli/         # Python 控制面 nf_app（用户流：quick/draft/import/assemble/export/agent/dev/selftest；
                #   内部调 core）
   android/     # Kotlin + Compose 移动端（共享模型经 core FFI）
-  desktop/     # Compose Multiplatform NF Studio（完整作者/Graph/DSL/Pack/评审/打印/TUI 集成）
+  desktop/     # Compose Multiplatform（历史设计参考/旧实现；**不是 0.4 发布 UI**，见 STRATEGY §〇）
   tests/       # pytest：schema/契约/安全负例/golden/E2E 首闭环
   fixtures/    # schema 正反样例 / sample-pack / golden
   gates/       # QA0–QA8 + S0–S15 自审计（机器门禁）

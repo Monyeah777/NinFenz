@@ -25,8 +25,10 @@ subjects:
   - desktop/tests/fixtures/execution/rounds/bad_r2.json:9498fba916ea03db23cd75fb9279335ad92127850aab54adb73f5032f6b20d24
   - desktop/tests/fixtures/execution/rounds/bad_r3.json:985bc52b5a755bb6ca33a94817cb706beb9bfe6d9d13f7933f7bbcfe0ca46e8a
   - desktop/tests/fixtures/execution/rounds/gap_ok.json:55d09b1102f7729f31439fd68cf8ad25c7e0db55e0a9064db713a0ee582d4914
-  - protocol/code_metrics_baseline.json:dc896ff4405d0919af209a09d899bd41fb42c4dbc5de1a502027baa63b15c29f
+  - protocol/code_metrics_baseline.json:d1a8d303235c680fb455d1f432cd5081f2adc40d80d430a6d88fa084804885b7
 ---
+> 重审（2026-12-14）：U-017：目标轮（能力补齐/验证/守门同步）后按当前状态重审
+
 > 重审（2026-12-14）：U-009 回退：engine.source 扩 glob 致 layers verify 38s，超预算
 
 > 重审（2026-12-14）：U-009：engine.source 增列 Rust/.NET/Go/tui 实现面
