@@ -5,7 +5,7 @@
     "floor": 5,
     "prod": 993,
     "projection": 607,
-    "support": 4084,
+    "support": 4085,
     "verify": 1589
   },
   "generated_by": "core.role_model.projection（nf layers --write）",
@@ -15534,10 +15534,10 @@
     }
   ],
   "note": "核内（floor/prod/verify）逐件；核外由规则批量覆盖。职能句取自件自述。",
-  "root_digest": "26f3818be491e1345bd43cb626fc9fc2048414ce89ae4aa4ae2cdad09ad3904b",
+  "root_digest": "358a026920ad09f48f9603ef3c74467d293d7c73a0ab711891ca56e2c7ac90b8",
   "rule_counts": {
     "R-app": 1498,
-    "R-catch": 3912,
+    "R-catch": 3913,
     "R-entry": 26,
     "R-floor": 5,
     "R-prod": 856,
