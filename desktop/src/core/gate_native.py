@@ -147,6 +147,31 @@ def check6(verify_text: str, root: Path) -> list[Any]:
     """check6：入口导航（DECLS 通用判定）。"""
     return _check_decl(verify_text, 6, root)
 
+
+
+def check49(verify_text: str, root: Path) -> list[Any]:
+    """check49：双平面边界（两个脚本模式：--json 与 --check）。"""
+    import re
+
+    from core import gate_inproc
+
+    m = re.search(r"^check49\(\)\{(.*?)^\}", verify_text, re.M | re.S)
+    body = m.group(1) if m else ""
+    oks = re.findall(r"\bok '([^']*)'", body)
+    out: list[Any] = []
+    script = root / "scripts" / "check_independence.py"
+    c1, o1 = gate_inproc.run_script(script, root, "check49", argv=["--json"])
+    if c1:
+        out.append((FAIL, "双平面边界校验异常——" + gate_inproc.tail(o1, 3)))
+    elif oks:
+        out.append((PASS, oks[0]))
+    c2, o2 = gate_inproc.run_script(script, root, "check49", argv=["--check"])
+    if c2:
+        out.append((FAIL, "边界报告不可复算——" + gate_inproc.tail(o2, 2)))
+    elif len(oks) > 1:
+        out.append((PASS, oks[1]))
+    return out
+
 def check3(verify_text: str, root: Path) -> list[Any]:
     """check3：五条不变式落点。对照 verify.sh:161-173。"""
     out: list[Any] = []
