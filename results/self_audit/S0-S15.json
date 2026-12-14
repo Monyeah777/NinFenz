@@ -104,7 +104,7 @@
       "status": "covered"
     },
     {
-      "detail": "workflow 问题：['.github/workflows/app-ci.yml:30 未钉提交 SHA：actions/checkout@v4（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）', '.github/workflows/app-ci.yml:33 未钉提交 SHA：dtolnay/rust-toolchain@stable（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）', '.github/workflows/app-ci.yml:42 未钉提交 SHA：actions/checkout@v4（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）']；BLOCKED 工具：dotnet,cosign,gitleaks",
+      "detail": "workflow 问题：['.github/workflows/app-ci.yml:30 未钉提交 SHA：actions/checkout@v4（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）', '.github/workflows/app-ci.yml:34 未钉提交 SHA：dtolnay/rust-toolchain@stable（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）', '.github/workflows/app-ci.yml:43 未钉提交 SHA：actions/checkout@v4（修复指引：钉 40 位 SHA——`@v4` 这类可变引用可被上游改写；改法见 ossf/scorecard docs/checks.md §Pinned-Dependencies）']；BLOCKED 工具：dotnet,cosign,gitleaks",
       "evidence": [
         ".github/workflows",
         "results/cq/toolchain.json"

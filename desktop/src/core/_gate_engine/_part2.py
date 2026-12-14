@@ -255,6 +255,40 @@ def _unittest_check(num: int, title: str, labels, modules):
 
 
 
+
+
+def _inproc_all(num: int, title: str, labels):
+    """跑 checkN 的全部 PYEOF heredoc（54/55/56 多段）；任一非零即 FAIL。"""
+    import re
+
+    def run(root: Path) -> Verdict:
+        refused = _trust_gate(num, title, root)
+        if refused is not None:
+            return refused
+        text = _verify_sh() or ""
+        m = re.search(r"^check%d\(\)\{(.*?)^\}" % num, text, re.M | re.S)
+        body = m.group(1) if m else ""
+        snippets = re.findall(r"<<'PYEOF'[^\n]*\n(.*?)\nPYEOF", body, re.S)
+        v = Verdict(name="check%d" % num, title=title, status=PASS)
+        last = ""
+        bad = False
+        for i, src in enumerate(snippets):
+            code, out = gate_inproc.run_inproc(src + "\n", root, "check%d_%d" % (num, i))
+            last = out
+            if code != 0:
+                bad = True
+                break
+        if bad:
+            v.verdicts.append((FAIL, labels.fail_prefix + gate_inproc.tail(last, 3)))
+            v.status = FAIL
+        else:
+            for msg in labels.pass_lines:
+                v.verdicts.append((PASS, _resolve_vars(msg, root)))
+            if not v.verdicts:
+                v.verdicts.append((PASS, "check%d 通过" % num))
+        return v
+    return run
+
 def _register_inproc() -> None:
     """登记全部「进程内」check（文案仍从 verify.sh 现读）。"""
     text = _verify_sh() or ""
@@ -349,6 +383,12 @@ def build_registry() -> None:
             num=num, title=gate_labels.banner(t, num), reads=(), kind="inproc",
             impl=_unittest_check(num, gate_labels.banner(t, num),
                                  gate_labels.parse_labels(t, num), mods),
+        )
+    for num in (55, 56):
+        REGISTRY[num] = CheckSpec(
+            num=num, title=gate_labels.banner(t, num), reads=(), kind="inproc",
+            impl=_inproc_all(num, gate_labels.banner(t, num),
+                             gate_labels.parse_labels(t, num)),
         )
     _register_delegated()
     _register_inproc()
