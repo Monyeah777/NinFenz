@@ -14,11 +14,15 @@ subjects:
   - desktop/src/core/receipts.py:0c0a2a7f7127c42c3782e9fb2f3f3e83e2d8a2492ae555468f75a0bb6c97deb2
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
-  - scripts/nf.py:e5fe6b95d5a54ba22b7e811bc8bc609e586d38510b3570c5ccac30ed30c788e9
+  - scripts/nf.py:d7996f9aed1f5c20805d8553d7392cf6133d5dbb2c42e2b9bac9cdf1e12e9ece
   - scripts/pull_decision_model.py:477a77f3a2d8b0ce6c9e5985a7fd12c4678f7a33fa496d23abb28ab884dc3df1
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
 
 ---
+> 重审（2026-12-14）：U-038：receipts 后重绑
+
+> 重审（2026-12-14）：U-038：抽出 events 命令到 nf_commands
+
 > 重审（2026-12-14）：U-037：抽出 changelog 命令到 nf_commands
 
 > 重审（2026-12-14）：U-036：抽出 telemetry 命令到 nf_commands

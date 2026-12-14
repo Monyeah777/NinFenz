@@ -6649,27 +6649,31 @@ def _cmd_receipts(args):
 
 
 def _cmd_events(args):
-    """nf events：全仓事件背书核对。"""
-    import json as _json
 
-    from core import registry_cross as rx
-    issues, warns, stats = rx.scan(ROOT)
-    if args.json:
-        print(_json.dumps({"kind": "events", "issues": issues, "warns": warns,
-                           "stats": stats},
-                          ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print("== nf events（全仓事件背书）==")
-        print("  事件 %d · 跨包 %d · 无发布方挂账 %d"
-              % (stats["events"], len(stats["cross_pkg"]),
-                 len(warns) - len(stats["cross_pkg"])))
-        for i in issues:
-            print("  [FAIL] %s" % i, file=sys.stderr)
-        for wmsg in warns[:10]:
-            print("  [note] %s" % wmsg)
-        if not issues:
-            print("  ✓ 每个被订阅的事件都有发布方（外部通道已显式挂账）")
-    return 1 if issues else 0
+    """nf events：全仓事件背书核对。"""
+
+    _here = os.path.dirname(os.path.abspath(__file__))
+
+    if _here not in sys.path:
+
+        sys.path.insert(0, _here)
+
+    try:
+
+        from nf_commands.events import run
+
+    except ImportError:
+
+        print("  ✗ 缺 scripts/nf_commands/events.py（修复指引：恢复该分片）", file=sys.stderr)
+
+        return 2
+
+    return run(args, ROOT)
+
+
+
+
+
 
 
 def _cmd_approve(args):
@@ -8512,7 +8516,9 @@ def _cmd_verify(args) -> int:
             "ok": fails == 0,
             "fails": fails,
             "checks": [{"check": int(v.name.replace("check", "")), "status": v.status,
-                        "seconds": round(float(getattr(v, "seconds", 0.0)), 4),
+                        # 静默口径（NF_VERIFY_QUIET_TIME=1）：耗时是直跑/守护必然不同的不确定面，
+                        # 必须从机器面剔除（否则 test_daemon_parity 逐字节对账必红）。
+                        "seconds": 0.0 if _os.environ.get("NF_VERIFY_QUIET_TIME") == "1" else round(float(getattr(v, "seconds", 0.0)), 4),
                         "verdicts": [s for s, _ in v.verdicts],
                         # `messages` 让机器面**自足**：并行子进程跑 `--only N --json` 之后，
                         # 人读面能按同一批数据重放出**逐字相同**的文案（否则并行态只剩

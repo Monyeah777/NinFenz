@@ -8,8 +8,12 @@ auditor: 本轮执行者
 subjects:
   - desktop/src/core/decisions.py:43d450bd083d3e971001667fb3afbdacbe5ad97c7ed9939a03c72296192870ea
   - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
-  - protocol/code_metrics_baseline.json:93c819048786cd4fab642db6044dd71230713b737b17844c1df08dd434ae1e55
+  - protocol/code_metrics_baseline.json:98a65034958ceb81b42d239e2dcbef47df46eced26f870746bec34fa8b8fd280
 ---
+> 重审（2026-12-14）：U-038：code_metrics 重冻 + receipts
+
+> 重审（2026-12-14）：U-038：events 抽出 + code_metrics 重冻
+
 > 重审（2026-12-14）：U-017 收尾 R7：Rust 快线 conformance 全绿后重绑
 
 > 重审（2026-12-14）：U-017 收尾 R6：Rust 快线 check_label 同步后重绑

@@ -12,10 +12,18 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:e5fe6b95d5a54ba22b7e811bc8bc609e586d38510b3570c5ccac30ed30c788e9
+  - scripts/nf.py:d7996f9aed1f5c20805d8553d7392cf6133d5dbb2c42e2b9bac9cdf1e12e9ece
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
-  - protocol/code_metrics_baseline.json:93c819048786cd4fab642db6044dd71230713b737b17844c1df08dd434ae1e55
+  - protocol/code_metrics_baseline.json:98a65034958ceb81b42d239e2dcbef47df46eced26f870746bec34fa8b8fd280
 ---
+> 重审（2026-12-14）：U-038：code_metrics 重冻 + receipts
+
+> 重审（2026-12-14）：U-038：receipts 后重绑
+
+> 重审（2026-12-14）：U-038：events 抽出 + code_metrics 重冻
+
+> 重审（2026-12-14）：U-038：抽出 events 命令到 nf_commands
+
 > 重审（2026-12-14）：U-017 收尾 R7：Rust 快线 conformance 全绿后重绑
 
 > 重审（2026-12-14）：U-037：抽出 changelog 命令到 nf_commands
