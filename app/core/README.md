@@ -1,10 +1,10 @@
 # nf-app-core（NF APP 共享核心 · Rust 参考实现）
 
-A0–A5 契约的 Rust 参考实现：canonical/摘要、schema 语义校验、导入/映射、协议、管线图、MD spec、装配/校验、导出、Pack 更新、CCOS 交接、项目校验；另出 C ABI 给 Android(JNA)/Desktop 复用。
+A0–A5 契约的 Rust 参考实现：canonical/摘要、schema 语义校验、导入/映射、协议、管线图、MD spec、装配/校验、导出、Pack 更新、CCOS 交接、项目校验；另出 C ABI 给 Windows（C# P/Invoke）、Android(JNA)、Desktop 复用。
 
 - 契约真源：`app/docs/CONTRACT.md`、`app/docs/CLI.md`、`app/schema/*.json`（全部编译期内嵌，运行时不在盘上读 schema/limits/error_codes）。
-- 提交物：`Cargo.toml` + `Cargo.lock` + 源码 + tests + golden 夹具；CLI 表 20 个 op 全部实现，无 TODO 桩。
-- 测试：`cargo test` 20 个测试二进制、165 条断言：每 op 正例 + 定位负例；canonical 与 Python 参考向量逐字节对拍；zip slip/bomb/symlink/重名/嵌套；YAML 别名；JSON 深度；同输入两遍一致；golden 逐字节回归；FFI。
+- 提交物：`Cargo.toml` + `Cargo.lock` + 源码 + tests + golden 夹具；dispatch 现为 167 个 op（含 `iade-workbench-graph | workbench-graph` 别名；权威清单 `app/nf-tools.json`），CLI 与 C ABI 同一实现。
+- 测试：`cargo test --offline` 覆盖每 op 正例 + 定位负例、canonical 与 Python 参考向量逐字节对拍、zip slip/bomb/symlink/重名/嵌套、YAML 别名、JSON 深度、同输入两遍一致、golden 逐字节回归、FFI。测试二进制与断言数随 op 增长，**不在文档写死计数**，以实跑为准。
 
 ## 构建与依赖
 
@@ -39,7 +39,7 @@ CI / 默认 crates.io：`.cargo/config.toml` 是本机离线镜像（source repl
 | canonical | 与 Python json.dumps(ensure_ascii=False, sort_keys=True, separators=(",",":"), allow_nan=False) 逐字节一致；禁 float（NF-E-006）；控制字符 \u00xx 小写、\b\f\n\r\t 短转义、U+2028/U+2029 与 DEL 不转义；键按 Unicode 码点序 |
 | pack-hash | 递归普通文件（拒 symlink/junction/硬链/设备）；items 按 path 码点序；tree = sha256(canonical([{path,sha256,size}]))；排除 root 的 nf-pack.json、nf-pack.json.sig、root 下 *.sig |
 | pack-verify | manifest schema → 逐 item sha/size → tree/count → requires（本机 root.parent()/<id>/<version> 探测；缺失=warn NF-PCK-005，越界=error）→ compat.min_app_version |
-| import-sniff | 魔数 → MIME/扩展 → 内容特征；置信度整数百分比 0–100；未实现适配器（html/docx/pdf/ocr）→ NF-IMP-004 exit3；无候选 → NF-IMP-001 |
+| import-sniff | 魔数 → MIME/扩展 → 内容特征；置信度整数百分比 0–100；`import` 适配器未覆盖的格式（html/docx/pdf/ocr/epub）→ NF-IMP-004 exit3；无候选 → NF-IMP-001。docx/pdf/epub/html 的导入走 IADE 专用 op `iade-import-file`，不经过 import/import-sniff |
 | import | 首版适配器 text/markdown/json/yaml/zip/nftpl/nfpack；结构抽取（标题/段落/代码块/表格）与原文保留；低置信 warn NF-IMP-002；超限 NF-IMP-003 |
 | map-suggest | 标题→section（精确标题 90 / 顺序 60 / 无 spec 50）、段落→slot（55/40）、代码块→example（70）、表格→structured（65）；无候选 warn NF-MAP-001 |
 | protocol-validate | schema → id 唯一 → 引用完整性 → 占位符声明 → compat/migrations → 规则 DSL 静态检查（未知 op NF-PRT-005） |
@@ -49,14 +49,13 @@ CI / 默认 crates.io：`.cargo/config.toml` 是本机离线镜像（source repl
 | spec-validate | section/slot id 唯一、order 从 1 连续、双向一致、acceptance 唯一与引用、约束合法（min≤max、pattern 可编译）、references 去重；**顶层 budget 可选**：给了 max_total_chars/max_total_tokens 才判 Σ slot 预算超出 → NF-SPC-004，未给不判 |
 | assemble | section.order 渲染；heading_level（默认 2）；槽位 kind=text/list/table/code/json；必填缺失 NF-ASM-002；plan digest 不符 NF-ASM-001；block 模式按 §base_markdown§ 只替换该节、其余字节保留（缺 base_markdown/节不存在 → NF-ASM-004）；meta 按 nf-assemble-result/1（slots 全槽位 [{id,section,chars}]，chars=本次写入字符数，未填 0）；out_dir 写 result.md + result.meta.json（canonical 字节） |
 | validate | L0 结构/标题在场；L1 约束逐条求值（path=result.sections[i].slots[j]）+ acceptance info；L2 需 NF_APP_L2_CMD，缺 → NF-VAL-005 exit4 |
-| export | md/zip/json；清单按 nf-export-manifest/1（files[{name,sha256,bytes}] + source{plan_digest,spec_digest,markdown_digest}）；来源摘要依次取请求显式 plan_digest/spec_digest → sources[{kind,ref,digest}] → result.meta → sha256(空串) 占位；zip entry 按 path 码点序、mtime 1980-01-01、权限 0644、无 extra field、deflate；重名 NF-EXP-003、越界 NF-EXP-002；docx/pdf → NF-EXP-004 exit4 |
+| export | md/zip/json/docx/html/epub/pdf/skill；pdf 为文本版式 + 预定义 CJK 字体（STSong-Light/UniGB-UCS2-H），不嵌字体；清单按 nf-export-manifest/1（files[{name,sha256,bytes}] + source{plan_digest,spec_digest,markdown_digest}）；来源摘要依次取请求显式 plan_digest/spec_digest → sources[{kind,ref,digest}] → result.meta → sha256(空串) 占位；zip entry 按 path 码点序、mtime 1980-01-01、权限 0644、无 extra field、deflate；重名 NF-EXP-003、越界 NF-EXP-002；pdf → NF-EXP-004 exit4（平台打印另存）；docx 由 `src/docx.rs` 内置 |
 | pack-diff | added/removed/modified（path 排序）+ impact（breaking/projects/overlay_keys）+ merge.actions + policy；conflicts 恒空（需要 overlay 内容，见 pack-merge） |
 | pack-merge | 校验 update 与 base/new tree；三类冲突（delete/rename/schema，id CFL-##，默认 defer）；未裁决 NF-PCK-006；按决策写出并重算清单（items/hashes 按写出实况）；result_tree 与 pack-hash 一致 |
 | overlay-apply | 校验 base 引用（tree/id/version）→ 复制 base → 应用 clauses.*.enabled（含 text_sha256 钉）→ 写 overlay/nf-overlay.json → 复制并校 custom_assets → 返回 tree（不含清单文件） |
 | ccos-build-task | 项目须 validated/exported/reviewed；pipeline 取 refs.assembly 的 id/version/digest，md_spec 取 refs.spec；禁密钥形状键/值、禁绝对路径（NF-CCOS-003） |
 | ccos-import-result | task_digest 回钉（NF-CCOS-002）、artifact 相对路径、密钥扫描；人审未 approved → warn NF-CCOS-004 exit0 |
 | project-validate | schema、artifactRef 五字段、状态机（assembled+ 需 assembly；exported 需 history op=export；reviewed 需 history op=review 且 review.state=approved）、评审绑定字段、history 不计 digest |
-| project-validate | schema、refs 形状（artifactRef 五字段）、状态机（assembled+ 需 assembly）、评审绑定（approved 需 reviewer/note/subject_digest）、history 不计入 digest |
 
 ## 确定性（NFR-DET）
 
@@ -70,12 +69,12 @@ CI / 默认 crates.io：`.cargo/config.toml` 是本机离线镜像（source repl
 - zip：拒绝绝对/../盘符/保留设备名/控制字符（NF-SEC-001）、symlink/junction（NF-SEC-002）、加密/未知压缩（NF-E-002）、超限与 bomb（NF-SEC-003）、嵌套（NF-SEC-003）、重名（NF-PCK-003；zip crate 会静默去重，故先在 raw 中央目录层扫）。解包只到内存，不落临时盘。
 - 文件系统：symlink/junction/设备/硬链一律 NF-SEC-002；路径判据同时用于 pack item、zip entry、export 文件（NF-EXP-002）与 CCOS artifact。
 - YAML：只做最小子集解析（块式 mapping/sequence/引号/裸标量/整行注释）；别名/锚点/merge key 一律拒绝（NF-SEC-004），不实现别名展开（比“限制展开”更强 fail-closed）。
-- XML：本版本不解析 XML（docx/pdf 未实现 → NF-EXP-004/NF-IMP-004），实体/DTD 攻击面无入口。
+- XML：不引入通用 XML 解析器；docx 导入只按正则抽 `<w:p>/<w:t>` 文本，docx 导出由 `docx.rs` 自写 OOXML。XML 实体/DTD 攻击面仍无入口（导入不展开实体）。
 
 ## 三个新 schema 的写出/校验
 
 - **nf-assemble-result/1**：assemble 的 `meta`（= result.meta.json）逐字段按 schema 生成并在返回前自检；`slots` 覆盖 spec 全部槽位 `[{id,section,chars}]`（chars=本次写入的字符数，未填 0），`missing` 为本次选中节里的可选缺槽位。
-- **nf-export-manifest/1**：export 返回/写出的清单逐字段按 schema 生成并自检；`files` 只列导出件（result.md/result.zip/result.json），`source` 三摘要按上表来源规则解析。
+- **nf-export-manifest/1**：export 返回/写出的清单逐字段按 schema 生成并自检；`files` 只列导出件（result.md/result.zip/result.json/result.docx），`source` 三摘要按上表来源规则解析。
 - **nf-backup/1**：`src/backup.rs` 提供 `build(root, created_at?)` / `validate` / `write(root, out_path, created_at?)`；tree 口径 = pack-hash tree（排除 manifest/签名），files 列全部文件（含 nf-pack.json）便于恢复；`created_at` 由调用方显式给（可缺）。CLI op 表无 backup op（备份属 APP 数据目录/控制面职责），故以库 API + 单测（tests/backup.rs）交付。
 
 ## golden 夹具
@@ -109,7 +108,7 @@ src/ext.rs 提供 8 个最小接口 + 默认实现（tests/ext.rs 9 条单测）
 
 1. **assemble --stage 的 section 可达性**：plan.steps 与 spec.sections 之间无映射字段，实现为“按 stage 过滤 plan steps；若 step.params.slots 声明则过滤 section，否则退回全部 section”。—— owner: A2 契约。
 2. **pack-merge 的三方合并策略**：内容级 merge 未实现（modified 默认 take_new，merge action 仅记录意图；keep_mine 取 base 文件）；三类冲突（delete/rename/schema）按稳定 ID 检测，不静默丢。—— owner: A4。
-3. **pdf 导出**不内置（平台打印另存为 PDF；核心 NF-EXP-004 exit4）与 **html/docx/pdf/ocr 导入**（NF-IMP-004 exit3）：按契约首版未实现，不冒充成功。**docx 导出已实现**（`src/docx.rs`：OOXML 确定性 zip，CJK 可用）。—— owner: A5/A3。
+3. **pdf 导出现在内置**（文本版式 + 预定义 CJK 字体 STSong-Light，不嵌字体；查看器需支持 Adobe CJK 预定义字体，Edge/Chrome/Acrobat 均可用）；通用 `import` 适配器不含 html/docx/pdf/ocr/epub（NF-IMP-004 exit3）。**docx/html/epub/pdf 导入走 IADE 专用 op**（`iade-import-file`，pdf 仅文本层、无 OCR）；**docx 导出已实现**（`src/docx.rs`：OOXML 确定性 zip，CJK 可用）。—— owner: A5/A3。
 4. **L2 校验**：需环境变量 NF_APP_L2_CMD 指向适配器（stdin 收 {op,level,markdown,spec,plan}、stdout 回 {issues:[...]}）；未配置 → NF-VAL-005 exit4。默认 nf CLI 适配器未接线。—— owner: A2/A5。
 5. **回滚（rollback）不是 CLI op**：核心提供确定性重算/覆盖写；apply→逆 update 再 pack-merge 已验证能回到 base tree（tests/ops_update.rs）；备份清单由 nf-backup/1 API 提供，备份目录指针（backups/<ts>）属 APP 数据目录职责。—— owner: APP 控制面。
 6. **加密 zip**：无专用错误码，按 NF-E-002（未知/不支持）拒绝。—— owner: Lead（如需专用码改 error_codes.json）。
