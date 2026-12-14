@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:d21a248b7db9165a15662fd503c27339d1d1bf1b36f79d3f9c73a54e5de2d8de
+  - scripts/nf.py:7ba62628fec4cd5aa7d9b07446f0781a8e84c5bb33a405b895dcfbd013f58db4
 
 ---
+> 重审（2026-12-14）：U-028：抽出 demo 命令到 nf_commands
+
 > 重审（2026-12-14）：U-027：抽出 pipeline 命令到 nf_commands
 
 > 重审（2026-12-14）：U-026：抽出 module 命令到 nf_commands

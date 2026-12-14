@@ -14,8 +14,10 @@ subjects:
   - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
-  - scripts/nf.py:d21a248b7db9165a15662fd503c27339d1d1bf1b36f79d3f9c73a54e5de2d8de
+  - scripts/nf.py:7ba62628fec4cd5aa7d9b07446f0781a8e84c5bb33a405b895dcfbd013f58db4
 ---
+> 重审（2026-12-14）：U-028：抽出 demo 命令到 nf_commands
+
 > 重审（2026-12-14）：U-027：抽出 pipeline 命令到 nf_commands
 
 > 重审（2026-12-14）：U-026：抽出 module 命令到 nf_commands

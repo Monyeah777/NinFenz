@@ -12,10 +12,12 @@ subjects:
   - scripts/interop_thirdparty_kit.py:4f967d3f29cd31deb79f1b97fdee5f59ae74fde0d378ced571d2896af2d275dc
   - scripts/build_verification_cards.py:370f465c17eb18e4ef928194351c759bf33af75e5c1cd5b85abfc2a4b1d39655
   - scripts/geo_export.py:7a4200761fb7d79f945a37b557882eb8de968081057068d26a7a144d11d1b527
-  - scripts/nf.py:d21a248b7db9165a15662fd503c27339d1d1bf1b36f79d3f9c73a54e5de2d8de
+  - scripts/nf.py:7ba62628fec4cd5aa7d9b07446f0781a8e84c5bb33a405b895dcfbd013f58db4
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - protocol/code_metrics_baseline.json:b953472aa07f7fa6d2b02b3243f812c232eed59ef5332bf06537de5767d49090
 ---
+> 重审（2026-12-14）：U-028：抽出 demo 命令到 nf_commands
+
 > 重审（2026-12-14）：U-027：抽出 pipeline 命令到 nf_commands
 
 > 重审（2026-12-14）：U-026：抽出 module 命令到 nf_commands

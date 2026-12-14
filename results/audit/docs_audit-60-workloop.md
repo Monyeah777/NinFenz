@@ -10,11 +10,13 @@ subjects:
   - protocol/decision_layer.json:9330d4057f07647d67f15daa6f37c84913834b7eed65f4e360bf5c7c413e5e06
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - desktop/src/core/decision_layer.py:e0064d6d6431fa378a82b4cea1017bb395dab6f1713aedd9af1122a6a30294cf
-  - scripts/nf.py:d21a248b7db9165a15662fd503c27339d1d1bf1b36f79d3f9c73a54e5de2d8de
+  - scripts/nf.py:7ba62628fec4cd5aa7d9b07446f0781a8e84c5bb33a405b895dcfbd013f58db4
   - desktop/tests/test_decision_layer.py:91e6fb67f0d8cbd6bd03ca021492f7fe4e657628d6cdb208b300e758d9b1bba4
   - docs/decision-layer.md:8c9b1f860f0af2e6d794d7ddf50a857c56b243dfd6780e1a3d1e406fe6bc26f9
 
 ---
+> 重审（2026-12-14）：U-028：抽出 demo 命令到 nf_commands
+
 > 重审（2026-12-14）：U-027：抽出 pipeline 命令到 nf_commands
 
 > 重审（2026-12-14）：U-026：抽出 module 命令到 nf_commands
