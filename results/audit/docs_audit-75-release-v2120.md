@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:e7417d2eea84981a1761ecc786b3054d95c73d0a2d55d6f8d1b5fe91797987b0
+  - scripts/nf.py:cbc3393770858c4654627523180c961e2601dbf8a340649de8c4d82094499f59
 
 ---
+> 重审（2026-12-14）：U-062：抽出 audit 命令到 nf_commands
+
 > 重审（2026-12-14）：U-061：抽出 lint 命令到 nf_commands
 
 > 重审（2026-12-14）：U-060：抽出 score 命令到 nf_commands
