@@ -26,6 +26,12 @@ OUT = ROOT / "app" / "capability-registry.json"
 CAPS = ROOT / "protocol" / "capabilities.json"
 VERSION = "cap-reg-2026-12-15.1"
 
+# V6-04 S5：examples 是契约（先给少数只读 op 一个能过 input_schema 的例子，其余留欠账）。
+EXAMPLES = {
+    "canonical": [{"name": "canonical-basic", "input": {"value": {"a": 1}}}],
+    "capability-get": [{"name": "capability-get-assemble-run", "input": {"name": "assemble-run"}}],
+}
+
 
 def build() -> dict:
     payload = nf_tools.build(ROOT)
@@ -69,7 +75,7 @@ def build() -> dict:
                 "tui": None,
                 "nf_tools": True,
             },
-            "examples": [],
+            "examples": EXAMPLES.get(name, []),
             "errors": [],
         })
     doc = {"schema": "nf-capability-registry/1", "version": VERSION, "entries": entries}
@@ -140,9 +146,6 @@ def main(argv: list[str] | None = None) -> int:
     errs = validate(doc)
     if errs:
         print("registry 自检失败：" + "; ".join(errs[:5])); return 3
-    derrs = drift(doc)
-    if derrs:
-        print("registry drift：" + "; ".join(derrs[:8])); return 1
     if a.show:
         for e in doc["entries"]:
             if e["name"] == a.show:
@@ -156,6 +159,9 @@ def main(argv: list[str] | None = None) -> int:
             print("missing %s; run --write" % OUT); return 1
         if OUT.read_text(encoding="utf-8") != render(doc):
             print("%s 与真源不一致；跑 --write" % OUT); return 1
+        derrs = drift(doc)
+        if derrs:
+            print("registry drift：" + "; ".join(derrs[:8])); return 1
         print("registry --check ok (%d entries, digest %s)" % (len(doc["entries"]), doc["registry_digest"][:16]))
         return 0
     if not a.write and not a.check:
