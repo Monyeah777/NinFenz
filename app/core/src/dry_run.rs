@@ -155,8 +155,15 @@ pub fn build_dry_run(order: &Value, plan: &Value) -> Result<Value, CoreError> {
 
         // 候选顺序固定：order.input（下标升序）→ plan.asset（升序）→ plan.step（升序）。
         // 同一数组内下标天然稳定（无排序随机/无 locale 依赖）。
+        // 已绑定（唯一同名输入 + digest 非 null）时，该输入是 source 而不是“还有谁”的候选；
+        // candidates 只列备选来源（order.input 仅在同槽多输入/未绑定时出现）。
+        let source_idx: Option<usize> = if input_idx.len() == 1 {
+            let d = inputs[input_idx[0]].get("digest").cloned().unwrap_or(Value::Null);
+            if digest_hex(&d).is_some() { Some(input_idx[0]) } else { None }
+        } else { None };
         let mut candidates: Vec<Value> = Vec::new();
         for &j in &input_idx {
+            if Some(j) == source_idx { continue; }
             candidates.push(json!({
                 "kind": "order.input",
                 "ref": format!("$.inputs[{j}]"),

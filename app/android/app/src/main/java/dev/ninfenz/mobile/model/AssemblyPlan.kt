@@ -64,7 +64,7 @@ object PlanModel {
     private val EXECUTORS = setOf("module", "operation", "gate")
     private val HEX64 = Regex("^[0-9a-f]{64}$")
     private val RANKER = Regex("^ranker-v[0-9]+$")
-    private val STEP_ID = Regex("^S[0-9]{2}$")
+    private val STEP_ID = Regex("^S[0-9]{2,4}$")
 
     fun parse(text: String): AssemblyPlan = parse(J.parseObject(text, "plan"))
 

@@ -51,7 +51,7 @@
       "additionalProperties": false,
       "required": ["id", "type", "required", "section", "label", "constraints"],
       "properties": {
-        "id": { "type": "string", "pattern": "^SLT-[0-9]{2,3}$" },
+        "id": { "type": "string", "pattern": "^SLT-[0-9]{2,5}$" },
         "type": { "enum": ["string", "int", "decimal", "date", "enum", "list", "table", "ref"] },
         "required": { "type": "boolean" },
         "section": { "type": "string", "pattern": "^SEC-[0-9]{2}$" },
@@ -68,7 +68,7 @@
         "default": { "type": "string" },
         "depends_on": {
           "type": "array",
-          "items": { "type": "string", "pattern": "^SLT-[0-9]{2,3}$" }
+          "items": { "type": "string", "pattern": "^SLT-[0-9]{2,5}$" }
         }
       }
     },

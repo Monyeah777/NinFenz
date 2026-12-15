@@ -22,13 +22,13 @@
           "id": { "type": "string", "minLength": 1 },
           "type": { "enum": ["heading", "paragraph", "table", "code", "quote", "slot"] },
           "text": { "type": "string" },
-          "slot": { "type": "string", "pattern": "^SLT-[0-9]{2,3}$" }
+          "slot": { "type": "string", "pattern": "^SLT-[0-9]{2,5}$" }
         }
       }
     },
     "slots": {
       "type": "array",
-      "items": { "type": "string", "pattern": "^SLT-[0-9]{2,3}$" }
+      "items": { "type": "string", "pattern": "^SLT-[0-9]{2,5}$" }
     },
     "tags": {
       "type": "array",

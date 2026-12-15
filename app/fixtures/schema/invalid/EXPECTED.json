@@ -299,7 +299,7 @@
         "NF-VAL-001"
       ],
       "schema": "nf-assembly-plan",
-      "violated": "step.id 必须 ^S[0-9]{2}$"
+      "violated": "step.id 必须 ^S[0-9]{2,4}$"
     },
     "invalid/nf-asset/inv-short-digest.json": {
       "codes": [

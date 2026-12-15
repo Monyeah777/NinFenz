@@ -1,11 +1,9 @@
 """V6-02 S5 工程预算（内部，不是外部 gate）。
 
 预算原文：1,000 步 plan 的干跑 p95 ≤ 1 s、内存峰值 ≤ 100 MB；10,000 个槽的摘要 p95 ≤ 2 s。
-实测发现的契约上限（先算缺陷，不对外吹）：
-- nf-assembly-plan/2 的 step.id 是 ^S[0-9]{2}$ → 合法计划最多 99 步；
-- plan.slots 是 ^SLT-[0-9]{2,3}$ → 合法计划最多 1,100 个不同槽名（「00」..「99」+「000」..「999」）。
-所以本测试在**当前合法上限**（99 步 / 1,000 槽）测 p95 与峰值内存；超出上限的
-1,000 步 / 10,000 槽无法构成合法 plan，缺口见方案 §10 S5 注记。
+缺口闭合（2026-12-15 二轮）：step.id 放宽 ^S[0-9]{2,4}$（1000 步合法）、plan.slots 放宽
+^SLT-[0-9]{2,5}$（10,000 槽合法）、limits.run.max_steps 200→2000、graph-compile 上限 99→9999。
+本测试直接按预算原文的 1,000 步 / 10,000 槽构造合法 plan 并测 p95 / 峰值内存。
 普通测试不跑（耗时数十秒，需显式 NF_RUN_DRY_RUN_PERF=1）。"""
 from __future__ import annotations
 
@@ -75,20 +73,20 @@ def _call(core: Path, op: str, req: dict):
 
 @pytest.mark.skipif(os.environ.get("NF_RUN_DRY_RUN_PERF") != "1",
                     reason="set NF_RUN_DRY_RUN_PERF=1")
-def test_dry_run_budget_at_legal_max(core, tmp_path: Path) -> None:
+def test_dry_run_budget_at_1000_steps_and_10000_slots(core, tmp_path: Path) -> None:
     _, o, _ = _call(core, "order-new", {"id": "po_perf-0001", "title": "perf", "at": AT})
     order = json.loads(o)["result"]["order"]
 
-    # 99 步 = 当前 schema 合法上限
+    # 1,000 步（缺口闭合后的预算原文）
     o1 = json.loads(json.dumps(order))
     o1["inputs"] = [{"slot": "SLT-001", "uri": "a", "digest": "1" * 64, "kind": "file"}]
-    p1 = _plan(99, ["SLT-001"])
+    p1 = _plan(1000, ["SLT-001"])
     ms1, peaks1 = [], []
     for _ in range(7):
         ms, out, peak = _call(core, "assemble-dry-run", {"order": o1, "plan": p1})
         env = json.loads(out)
         assert env["exit"] == 0 and env["result"]["verdict"] == "ready", env.get("error")
-        assert env["result"]["summary"]["steps_total"] == 99
+        assert env["result"]["summary"]["steps_total"] == 1000
         ms1.append(ms)
         peaks1.append(peak)
     ms1.sort()
@@ -98,8 +96,8 @@ def test_dry_run_budget_at_legal_max(core, tmp_path: Path) -> None:
     if psutil is not None:
         assert peak1 <= 100 * 1024 * 1024, peak1 / 1048576
 
-    # 1,000 个槽（000..999）= 当前三位数槽名上限
-    slots = [f"SLT-{i:03d}" for i in range(0, 1000)]
+    # 10,000 个槽（SLT-00000..SLT-09999）
+    slots = [f"SLT-{i:05d}" for i in range(0, 10000)]
     o2 = json.loads(json.dumps(order))
     o2["inputs"] = [{"slot": s, "uri": "a", "digest": "1" * 64, "kind": "file"} for s in slots]
     p2 = _plan(1, slots)
@@ -108,8 +106,8 @@ def test_dry_run_budget_at_legal_max(core, tmp_path: Path) -> None:
         ms, out, peak = _call(core, "assemble-dry-run", {"order": o2, "plan": p2})
         env = json.loads(out)
         assert env["exit"] == 0 and env["result"]["verdict"] == "ready", env.get("error")
-        assert env["result"]["summary"]["slots_total"] == 1000
-        assert env["result"]["summary"]["slots_bound"] == 1000
+        assert env["result"]["summary"]["slots_total"] == 10000
+        assert env["result"]["summary"]["slots_bound"] == 10000
         ms2.append(ms)
         peaks2.append(peak)
     ms2.sort()
@@ -118,5 +116,5 @@ def test_dry_run_budget_at_legal_max(core, tmp_path: Path) -> None:
     peak2 = max(peaks2)
     if psutil is not None:
         assert peak2 <= 100 * 1024 * 1024, peak2 / 1048576
-    print("DRY-RUN PERF 99step_p95_ms=%.1f peak_mb=%.1f | 1000slot_p95_ms=%.1f peak_mb=%.1f"
+    print("DRY-RUN PERF 1000step_p95_ms=%.1f peak_mb=%.1f | 10000slot_p95_ms=%.1f peak_mb=%.1f"
           % (p95_1, peak1 / 1048576, p95_2, peak2 / 1048576))

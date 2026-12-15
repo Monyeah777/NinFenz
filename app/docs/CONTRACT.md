@@ -212,7 +212,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   `NF-ASM-011`；`recompute=true` 才删产物重算。
 - 回滚：`assemble-rollback {run_dir, to?}` 按步逆序删产物、重置状态与 journal；`to` 缺省 = 全部回滚。
   验收口径：回滚后目录与该步检查点**逐字节一致**（测试 `ops_run::rollback_restores_checkpoint_bytes`）。
-- 上限：`app/schema/limits.json` 的 `run.max_steps`（当前 200）；`nf-assembly-plan/2` 的 step id 是 `S##`（两位），实际合法上限 99 步。
+- 上限：`app/schema/limits.json` 的 `run.max_steps`（当前 2000）；step.id 为 `^S[0-9]{2,4}$`（S 加 2–4 位数字，最多 9999 步）；slot id 为 `^SLT-[0-9]{2,5}$`（容纳 10,000 槽预算）。
 - `nf-run/1` 可选 `preflight_digest`：`order run --from-dry-run <digest>` 通过校验后写入，
   只是那次 run 携带的预报身份，不是第二份预报；不带则字段不出现（run.json 旧形状逐字节不变）。
 - 边界（W3 内不做）：真实模块装配/导出仍由 `assemble`/`export` 承担；本执行器先钉**状态机与可复算工件**，
@@ -227,6 +227,7 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   （同名输入 digest 为 null → NF-DRY-002）/`ambiguous`（多个同名输入 → NF-DRY-003，不悄悄取第一个）/
   `candidate`（无输入绑定但有候选来源）/`missing`（无绑定无候选，两者都是 NF-DRY-001）。
   候选顺序固定：order.input 下标升序 → plan.asset（key 同名）→ plan.step（outputs/produces 含槽名）。
+  已绑定的 source 不进 candidates（它是 source，不是「还有谁」的候选）；pending/ambiguous/无输入时才把 order.input 列进 candidates。
   v1 不读输入文件（`order stale` 才是文件级检查），所以 `stale/unverifiable` 枚举保留但不由本 op 产生；
   非 file 的已绑定输入会给 `NF-DRY-W02`（unverifiable）warning。
 - `steps[]` 按 plan 步顺序一对一：`decision=would_run|would_gate`（与 run 共用 `run::decision_for`/
@@ -239,6 +240,8 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   步骤顺序/executor、gate 位置/定义、已完成步的 artifact_digest、order_ref、preflight_digest。
 - 计划不合法 → `NF-DRY-006` (1) 带 JSON Pointer（fail-closed，不返回半份结果）；
   `assemble-run` 的 `mode=dry_run` 已删除（同口径只留一个干跑）。
+- 缺口闭合（2026-12-15 二轮）：`step.id` 位宽 `S` + 2–4 位、`slot.id` `SLT-` + 2–5 位；`limits.run.max_steps` 200→2000；
+  graph-compile 的 99 步上限→9999；Android `STEP_ID` 同步。1,000 步 plan 与 10,000 槽 plan 现为合法输入（见 §10 S5）。
 
 ### 5.14 召回与排序 v0（`module-recall`，C1/C2）
 

@@ -265,9 +265,9 @@ pub fn graph_compile(req: &Value) -> OpOutcome {
             continue;
         }
         step_no += 1;
-        if step_no > 99 {
+        if step_no > 9999 {
             return Err(CoreError::new("NF-GRF-005")
-                .with_message("module 节点数超过 99，S## 编号溢出")
+                .with_message("module 节点数超过 9999，S 加 4 位数字编号溢出")
                 .with_exit(3));
         }
         let module_id = node

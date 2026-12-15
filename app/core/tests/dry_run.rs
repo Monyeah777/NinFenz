@@ -287,7 +287,7 @@ fn dry_run_candidate_order_is_deterministic_and_explained() {
     assert_eq!(out["verdict"], "blocked");
     assert_eq!(dry(&order, &p), out, "候选顺序必须稳定可复算");
 
-    // 有绑定输入时候选顺序固定：order.input → plan.asset → plan.step。
+    // 有绑定输入时 source 单独进 source；候选按 plan.asset → plan.step 列出（不再重复自己）。
     let mut p2 = p.clone();
     p2["assets"] = json!([{"key": "SLT-01", "digest": "c".repeat(64)}]);
     let order2 = draft_with(json!([{"slot": "SLT-01", "uri": "a.md", "digest": D1, "kind": "file"}]));
@@ -296,5 +296,5 @@ fn dry_run_candidate_order_is_deterministic_and_explained() {
     assert_eq!(s2["status"], "bound");
     let kinds: Vec<&str> = s2["candidates"].as_array().unwrap().iter()
         .map(|c| c["kind"].as_str().unwrap()).collect();
-    assert_eq!(kinds, vec!["order.input", "plan.asset", "plan.step", "plan.step"]);
+    assert_eq!(kinds, vec!["plan.asset", "plan.step", "plan.step"], "已绑定源的输入不进 candidates（它是 source，不是“还有谁”）");
 }

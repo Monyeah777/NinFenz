@@ -126,7 +126,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^SLT-[0-9]{2,3}$"
+            "pattern": "^SLT-[0-9]{2,5}$"
           }
         },
         "level": {
@@ -154,7 +154,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^SLT-[0-9]{2,3}$"
+          "pattern": "^SLT-[0-9]{2,5}$"
         },
         "name": {
           "type": "string",
@@ -315,7 +315,7 @@
       "properties": {
         "slot": {
           "type": "string",
-          "pattern": "^SLT-[0-9]{2,3}$"
+          "pattern": "^SLT-[0-9]{2,5}$"
         },
         "equals": {
           "type": "string"

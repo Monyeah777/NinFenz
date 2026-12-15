@@ -153,9 +153,9 @@ fn check_plan_shape(plan: &Value) -> Result<(), CoreError> {
 /// 否则状态 schema 过不去、报出来的错却是「状态坏了」，指错了地方）。
 fn check_step_shape(step: &Value) -> Result<(), CoreError> {
     let id = step.get("id").and_then(|v| v.as_str()).unwrap_or("");
-    if !id_like(step.get("id"), b'S', 2, 2) {
+    if !id_like(step.get("id"), b'S', 2, 4) {
         return Err(asm_shape(format!(
-            "step.id 必是 S 加两位数字（收到 {id:?}）"
+            "step.id 必是 S 加 2–4 位数字（收到 {id:?}）"
         )));
     }
     if !id_like(step.get("node"), b'N', 2, 3) {

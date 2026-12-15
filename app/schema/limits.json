@@ -38,6 +38,6 @@
     "max_fence_lines": 100000
   },
   "run": {
-    "max_steps": 200
+    "max_steps": 2000
   }
 }

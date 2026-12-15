@@ -51,7 +51,7 @@ def invalid_docs(valid: dict[str, list[dict]]) -> list[tuple[str, str, dict, lis
     add("nf-md-spec", "inv-constraint-op-unknown.json", mutate(spec, lambda x: x["slots"][0]["constraints"][0].__setitem__("op", "equals")), ["NF-E-002"], "constraint.op enum")
     add("nf-md-spec", "inv-heading-level-range.json", mutate(spec, lambda x: x.__setitem__("heading_level", 7)), ["NF-SPC-001"], "heading_level 1..4")
 
-    add("nf-assembly-plan", "inv-step-id-pattern.json", mutate(plan, lambda x: x["steps"][0].__setitem__("id", "S1")), ["NF-VAL-001"], "step.id 必须 ^S[0-9]{2}$")
+    add("nf-assembly-plan", "inv-step-id-pattern.json", mutate(plan, lambda x: x["steps"][0].__setitem__("id", "S1")), ["NF-VAL-001"], "step.id 必须 ^S[0-9]{2,4}$")
     add("nf-assembly-plan", "inv-digest-uppercase.json", mutate(plan, lambda x: x.__setitem__("digest", d("13").upper())), ["NF-ASM-001"], "digest 必须小写 64hex")
 
     add("nf-validate-report", "inv-verdict-unknown.json", mutate(report, lambda x: x.__setitem__("verdict", "passed")), ["NF-VAL-001"], "verdict enum pass/warn/fail")

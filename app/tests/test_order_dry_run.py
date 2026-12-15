@@ -269,21 +269,39 @@ def test_dry_run_writes_nothing_when_blocked_too(tmp_path: Path):
     assert res["verdict"] == "blocked"
     assert before == _snapshot(home)
 
-def test_schema_id_widths_cap_legal_plan_sizes(tmp_path: Path):
-    """S5 预算缺口证据：step.id 只有 S##（最多 99 步）→ 100 步被 NF-DRY-006 拒；
-    plan.slots 只有 SLT-###（最多 1,100 个不同槽名）→ 4 位槽名被拒。1,000 步 / 10,000 槽
-    的预算在当前 schema 下无法构造合法计划（方案 §10 S5 已记账）。"""
+def test_schema_id_widths_allow_budget_plans_and_reject_out_of_range(tmp_path: Path):
+    """缺口闭合：step.id 放宽为 S 加 2–4 位数字、slot id 为 SLT- 加 2–5 位数字，
+    1,000 步 plan 与 10,000 槽 plan 是合法输入；越界（5 位 step / 6 位槽）仍被 NF-DRY-006 拒。"""
     home = tmp_path / "home"
     _create(home, tmp_path, [{"slot": "SLT-001", "uri": "a.md", "digest": D1, "kind": "file"}])
-    steps = [{"id": f"S{i:02d}", "node": "N02", "stage": "N01", "executor": "module",
+    steps = [{"id": f"S{i:04d}", "node": "N02", "stage": "N01", "executor": "module",
               "module": "m", "weight": 1, "inputs": ["x"], "outputs": [f"o{i}"]}
-             for i in range(1, 101)]
+             for i in range(1, 1001)]
     plan = _plan(["SLT-001"])
     plan["steps"] = steps
-    env = _dry(home, tmp_path, plan).json()
-    assert env["ok"] is False and env["error"]["code"] == "NF-DRY-006"
-    assert env["error"]["path"] == "$.steps[99].id"
-    plan2 = _plan(["SLT-1000"])
-    env2 = _dry(home, tmp_path, plan2).json()
-    assert env2["ok"] is False and env2["error"]["code"] == "NF-DRY-006"
-    assert env2["error"]["path"] == "$.slots[0]"
+    res = _dry(home, tmp_path, plan).json()["result"]
+    assert res["verdict"] == "ready" and res["summary"]["steps_total"] == 1000
+    assert res["steps"][-1]["id"] == "S1000"
+
+    # 5 位 step id 仍越界（^S[0-9]{2,4}$）
+    bad = _plan(["SLT-001"])
+    bad["steps"][0]["id"] = "S10000"
+    env_bad = _dry(home, tmp_path, bad).json()
+    assert env_bad["ok"] is False and env_bad["error"]["code"] == "NF-DRY-006"
+    assert env_bad["error"]["path"] == "$.steps[0].id"
+
+    # 10,000 槽（SLT-00000..SLT-09999）合法
+    home2 = tmp_path / "home2"
+    slots = [f"SLT-{i:05d}" for i in range(0, 10000)]
+    _create(home2, tmp_path, [{"slot": s, "uri": "a.md", "digest": D1, "kind": "file"} for s in slots],
+            order_id="po_dry-0002")
+    plan2 = _plan(slots)
+    res2 = _dry(home2, tmp_path, plan2, order_id="po_dry-0002").json()["result"]
+    assert res2["verdict"] == "ready"
+    assert res2["summary"]["slots_total"] == 10000 and res2["summary"]["slots_bound"] == 10000
+
+    # 6 位槽名越界（^SLT-[0-9]{2,5}$）
+    plan3 = _plan(["SLT-000000"])
+    env3 = _dry(home2, tmp_path, plan3, order_id="po_dry-0002").json()
+    assert env3["ok"] is False and env3["error"]["code"] == "NF-DRY-006"
+    assert env3["error"]["path"] == "$.slots[0]"

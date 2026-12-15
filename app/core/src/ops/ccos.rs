@@ -154,7 +154,7 @@ pub fn ccos_build_task(req: &Value) -> OpOutcome {
                 .get("slot")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| crate::ops::usage(format!("inputs[{i}].slot 缺失")))?;
-            if !regex::Regex::new(r"^SLT-[0-9]{2,3}$")
+            if !regex::Regex::new(r"^SLT-[0-9]{2,5}$")
                 .expect("slot 正则")
                 .is_match(slot)
             {

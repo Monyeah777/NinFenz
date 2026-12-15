@@ -61,7 +61,7 @@
         },
         "slot_id": {
           "type": "string",
-          "pattern": "^SLT-[0-9]{2,3}$"
+          "pattern": "^SLT-[0-9]{2,5}$"
         },
         "title": {
           "type": "string",
