@@ -82,3 +82,13 @@ def test_registry_schema_negative_and_manifest_link():
     # 读 op 出现在 MCP nf_op 白名单里；annotations 是机器可读的四个 bool
     for e in reg["entries"][:5]:
         assert set(e["annotations"]) == {"readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"}
+
+def test_drift_catches_view_mutation():
+    if str(REPO / "scripts") not in sys.path:
+        sys.path.insert(0, str(REPO / "scripts"))
+    import nf_capabilities  # noqa: E402
+    doc = nf_capabilities.build()
+    assert nf_capabilities.drift(doc) == []
+    bad = json.loads(json.dumps(doc))
+    bad["entries"][0]["input_schema"]["properties"]["zzz"] = {}
+    assert nf_capabilities.drift(bad)

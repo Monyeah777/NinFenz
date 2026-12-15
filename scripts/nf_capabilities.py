@@ -101,6 +101,35 @@ def validate(doc: dict) -> list[str]:
     return errs
 
 
+
+
+def drift(doc: dict) -> list[str]:
+    """V6-04：registry ↔ nf-tools 视图漂移检查（同 op 集、side_effect、request_fields、cli documented）。"""
+    errs: list[str] = []
+    nft_path = ROOT / "app" / "nf-tools.json"
+    if not nft_path.is_file():
+        return ["缺 app/nf-tools.json（先跑 scripts/nf_tools.py --write）"]
+    nft = json.loads(nft_path.read_text(encoding="utf-8"))
+    if nft.get("registry_digest") != doc.get("registry_digest"):
+        errs.append("nf-tools.registry_digest != registry_digest")
+    ops = {o["name"]: o for o in nft.get("ops", [])}
+    names = {e["name"] for e in doc.get("entries", [])}
+    for e in doc.get("entries", []):
+        name = e["name"]
+        o = ops.get(name)
+        if o is None:
+            errs.append("registry entry 无 nf-tools op 行：%s" % name); continue
+        if o.get("side_effect") != e.get("side_effect"):
+            errs.append("%s: side_effect drift" % name)
+        props = set((e.get("input_schema") or {}).get("properties", {}))
+        if props != set(o.get("request_fields") or []):
+            errs.append("%s: input_schema.properties != request_fields" % name)
+        if bool(e.get("surfaces", {}).get("cli")) != bool(o.get("documented")):
+            errs.append("%s: surfaces.cli drift vs documented" % name)
+    for name in sorted(set(ops) - names):
+        errs.append("nf-tools op 无 registry entry：%s" % name)
+    return errs
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
@@ -111,6 +140,9 @@ def main(argv: list[str] | None = None) -> int:
     errs = validate(doc)
     if errs:
         print("registry 自检失败：" + "; ".join(errs[:5])); return 3
+    derrs = drift(doc)
+    if derrs:
+        print("registry drift：" + "; ".join(derrs[:8])); return 1
     if a.show:
         for e in doc["entries"]:
             if e["name"] == a.show:
