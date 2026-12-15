@@ -1303,6 +1303,69 @@
       "exit": 0,
       "message": "生产单是 draft：干跑可用于开跑前查缺，但正式 run 前需要 release",
       "fix": "补齐 recipe/targets 并 release 后再 order run"
+    },
+    {
+      "code": "NF-EXPL-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "无源不产出：机器生成片段缺少可解析的来源",
+      "fix": "在 plan.steps[].outputs/produces 里声明产出该槽的 step（并绑定 order.inputs 的 digest）后重跑装配"
+    },
+    {
+      "code": "NF-EXPL-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "provenance_digest / text_digest / artifact_digest 不符（被篡改或损坏）",
+      "fix": "从真实 run 重新生成 provenance；不要手改 provenance.json"
+    },
+    {
+      "code": "NF-EXPL-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "provenance 已过期（order revision/frozen digest、plan digest 或 run_id 变了）",
+      "fix": "重跑 order run 生成新的 provenance；旧解释不能挂新源头"
+    },
+    {
+      "code": "NF-EXPL-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "provenance 引用闭包或覆盖损坏（悬空引用 / 缺边 / unexplained）",
+      "fix": "按 path 修 provenance 或重新生成"
+    },
+    {
+      "code": "NF-EXPL-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "provenance / source-card schema 不合法",
+      "fix": "按 path 修 schema 字段"
+    },
+    {
+      "code": "NF-EXPL-006",
+      "severity": "error",
+      "exit": 2,
+      "message": "fragment 不存在",
+      "fix": "用 order explain --list 看全部 fragment_id"
+    },
+    {
+      "code": "NF-EXPL-007",
+      "severity": "error",
+      "exit": 2,
+      "message": "该 run 没有 provenance（构建时未生成）",
+      "fix": "order run 时带 --spec/--inputs 生成带 provenance 的产物"
+    },
+    {
+      "code": "NF-EXPL-008",
+      "severity": "error",
+      "exit": 2,
+      "message": "找不到指定 run（run_id / latest）",
+      "fix": "用 order show 看 runs[] 里的 run_id"
+    },
+    {
+      "code": "NF-EXPL-W01",
+      "severity": "warn",
+      "exit": 0,
+      "message": "step 的 input 无法解析为已知 entity（记入 gaps，不冒充来源）",
+      "fix": "为该 input 绑定 order.inputs[].slot 或 plan.assets[].key，或不要把它当来源"
     }
   ]
 }

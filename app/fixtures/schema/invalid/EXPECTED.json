@@ -1630,6 +1630,34 @@
       ],
       "schema": "nf-dry-run",
       "violated": "steps[0].decision enum（done 不是 would_run/would_gate/would_skip）；summary 缺 required slots_total"
+    },
+    "invalid/nf-provenance/inv-missing-quote.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-provenance",
+      "violated": "fragments[0] 缺 required quote"
+    },
+    "invalid/nf-provenance/inv-bad-digest.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-provenance",
+      "violated": "provenance_digest 不是 64 位小写十六进制"
+    },
+    "invalid/nf-source-card/inv-missing-slots.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-source-card",
+      "violated": "缺 required slots"
+    },
+    "invalid/nf-source-card/inv-anchor-start-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-source-card",
+      "violated": "anchor.start 不是 integer"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

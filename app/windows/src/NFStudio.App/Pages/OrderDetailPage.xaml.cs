@@ -258,4 +258,115 @@ public sealed partial class OrderDetailPage : Page
         var i = DryRunSlotsList.SelectedIndex;
         DryRunSlotDetailText.Text = (i >= 0 && i < _drySlotDetails.Count) ? _drySlotDetails[i] : "";
     }
+
+    // ---- V6-03 装配解释：来源卡（只读；全键盘可达） ----
+    private readonly System.Collections.Generic.List<string> _explainFragmentIds = new();
+    private readonly System.Collections.Generic.List<string> _explainLinkKinds = new();
+    private readonly System.Collections.Generic.List<string> _explainLinkDocs = new();
+    private readonly System.Collections.Generic.List<string> _explainLinkRefs = new();
+    private readonly System.Collections.Generic.List<string> _explainLinkIds = new();
+
+    private void OnExplain(object sender, RoutedEventArgs e) => LoadExplain();
+
+    private void LoadExplain()
+    {
+        var svc = AppServices.Orders;
+        if (svc is null) { ExplainStatusText.Text = "解释不可用：核心尚未就绪"; return; }
+        if (string.IsNullOrWhiteSpace(_path)) { ExplainStatusText.Text = "解释不可用：没有生产单路径"; return; }
+        var res = svc.Explain(_path);
+        if (!res.Ok)
+        {
+            ExplainStatusText.Text = "解释不可用：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误");
+            ExplainFragmentsList.Items.Clear(); _explainFragmentIds.Clear();
+            ExplainCardText.Text = ""; ExplainLinksList.Items.Clear(); ExplainJumpText.Text = "";
+            return;
+        }
+        var cov = res.Result as JsonObject;
+        if (cov is null) { ExplainStatusText.Text = "解释结果缺失"; return; }
+        ExplainStatusText.Text = "fragments " + Number(cov["total"]) + " · explained " + Number(cov["explained"]) + "/" + Number(cov["total"])
+            + " · unexplained " + Number((cov["unexplained"] as JsonArray)?.Count)
+            + " · provenance_digest " + Short(Str(cov["provenance_digest"]));
+        ExplainFragmentsList.Items.Clear(); _explainFragmentIds.Clear();
+        ExplainCardText.Text = ""; ExplainLinksList.Items.Clear(); ExplainJumpText.Text = "";
+        if (cov["fragments"] is JsonArray frags)
+            foreach (var fo in frags.OfType<JsonObject>())
+            {
+                var fid = Str(fo["fragment_id"]);
+                _explainFragmentIds.Add(fid);
+                ExplainFragmentsList.Items.Add(fid + " · 槽 " + (Str(fo["slot"]).Length > 0 ? Str(fo["slot"]) : "—")
+                    + " · 生成者 " + Str(fo["generated_by"]) + " · [" + Number(fo["start"]) + "," + Number(fo["end"])
+                    + ") · text_digest " + Short(Str(fo["text_digest"])));
+            }
+    }
+
+    private void OnExplainFragmentSelected(object sender, SelectionChangedEventArgs e) => ShowExplainCardForIndex(ExplainFragmentsList.SelectedIndex);
+    private void OnExplainFragmentClick(object sender, ItemClickEventArgs e) => ShowExplainCardForIndex(ExplainFragmentsList.SelectedIndex);
+
+    private void OnExplainFragmentsKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; ShowExplainCardForIndex(ExplainFragmentsList.SelectedIndex); }
+    }
+
+    private void ShowExplainCardForIndex(int i)
+    {
+        if (i < 0 || i >= _explainFragmentIds.Count) return;
+        var svc = AppServices.Orders;
+        if (svc is null) return;
+        var res = svc.Explain(_path, _explainFragmentIds[i]);
+        if (!res.Ok)
+        {
+            ExplainCardText.Text = "来源卡不可用：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "");
+            return;
+        }
+        var card = res.Result as JsonObject;
+        if (card is null) return;
+        var a = card["anchor"] as JsonObject;
+        var slots = string.Join(",", (card["slots"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(x => Str(x["slot"]))) ;
+        var mod = card["module"] as JsonObject;
+        var modtxt = mod is null ? "—" : Str(mod["id"]) + "@" + Str(mod["version"]) + " digest=" + Short(Str(mod["digest"]));
+        var assets = string.Join(",", (card["assets"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(x => Str(x["key"])));
+        var vars = string.Join(",", (card["variables"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(x => Str(x["name"])));
+        var transforms = string.Join(",", (card["transforms"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(x => Str(x["step"]) + "/" + Str(x["executor"])));
+        var gate = card["gate"] as JsonObject;
+        var gtxt = gate is null ? "—" : Str(gate["step"]) + " " + Str(gate["prompt"]) + " block_on=" + Str(gate["block_on"]);
+        ExplainCardText.Text = "来源卡 " + Str(card["fragment_id"])
+            + " · 槽 " + (slots.Length > 0 ? slots : "—")
+            + " · 模块 " + modtxt
+            + " · 资产 " + (assets.Length > 0 ? assets : "—")
+            + " · 变量 " + (vars.Length > 0 ? vars : "—")
+            + " · 变换 " + (transforms.Length > 0 ? transforms : "—")
+            + " · 门 " + gtxt
+            + "\nquote: " + (a is null ? "" : Str(a["quote"]))
+            + "\nprovenance_digest: " + Str(card["provenance_digest"]);
+        ExplainLinksList.Items.Clear(); _explainLinkKinds.Clear(); _explainLinkDocs.Clear(); _explainLinkRefs.Clear(); _explainLinkIds.Clear();
+        if (card["links"] is JsonArray links)
+            foreach (var lo in links.OfType<JsonObject>())
+            {
+                _explainLinkKinds.Add(Str(lo["kind"]));
+                _explainLinkDocs.Add(Str(lo["doc"]));
+                _explainLinkRefs.Add(Str(lo["ref"]));
+                _explainLinkIds.Add(Str(lo["id"]));
+                ExplainLinksList.Items.Add(Str(lo["kind"]) + " → " + Str(lo["doc"]) + ":" + Str(lo["ref"]) + " · " + Str(lo["id"]));
+            }
+        ExplainJumpText.Text = "";
+    }
+
+    private void OnExplainLinkSelected(object sender, SelectionChangedEventArgs e) => ShowExplainJumpForIndex(ExplainLinksList.SelectedIndex);
+
+    private void OnExplainLinksKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; ShowExplainJumpForIndex(ExplainLinksList.SelectedIndex); }
+    }
+
+    private void ShowExplainJumpForIndex(int i)
+    {
+        if (i < 0 || i >= _explainLinkKinds.Count) return;
+        ExplainJumpText.Text = "跳到源对象 → " + _explainLinkKinds[i] + " · " + _explainLinkDocs[i] + ":" + _explainLinkRefs[i] + " · id=" + _explainLinkIds[i];
+    }
+
+    private void OnExplainBack(object sender, RoutedEventArgs e)
+    {
+        ExplainJumpText.Text = "";
+        ExplainFragmentsList.Focus(FocusState.Programmatic);
+    }
 }

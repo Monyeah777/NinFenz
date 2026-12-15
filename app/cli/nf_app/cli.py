@@ -175,6 +175,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mode", choices=["all", "step", "until"], default="all")
     p.add_argument("--until", help="mode=until 时要跑到哪个 step（Sxx）")
     p.add_argument("--from-dry-run", dest="from_dry_run", help="干跑 dry_run_digest 预检闸：与当前 order+plan 不符 → NF-DRY-004；blocked → NF-DRY-005")
+    p.add_argument("--spec", help="(V6-03) nf-md-spec/1 JSON：带它则构建时生成 markdown + provenance")
+    p.add_argument("--inputs", help="(V6-03) {slot: text} JSON（配合 --spec）")
     p.add_argument("--if-match-revision", type=int, dest="expected_revision")
     p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
     p.add_argument("--actor", default="user")
@@ -191,6 +193,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("order_id", metavar="po_id")
     p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
     p.add_argument("--actor", default="user")
+
+    p = _order_leaf("explain", "V6-03 装配解释：从 run_dir/provenance.json 取来源卡 / coverage / 状态解释（只读）", order_cmd.cmd_explain)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--run", default="latest", help="run_id 或 latest（默认）")
+    p.add_argument("--fragment", help="fragment_id：给则返回 nf-source-card/1")
+    p.add_argument("--list", action="store_true", help="返回 coverage（全部 fragment_id + unexplained=0）")
+    p.add_argument("--state", action="store_true", help="失败/门停状态解释（读 run state + plan）")
+
+    p = _order_leaf("explain-check", "V6-03 独立校验 provenance（覆盖/闭包/digest/stale）", order_cmd.cmd_explain_check)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--run", default="latest", help="run_id 或 latest（默认）")
 
     # ---------------------------------------------------------------- author
     author = sub.add_parser("author", help="受控编辑作者对象（编辑后跑核心校验，失败不落盘）")

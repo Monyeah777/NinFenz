@@ -265,8 +265,8 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
     from types import SimpleNamespace
 
     action = str(args.get("action") or "")
-    if action not in ("list", "show", "dry_run"):
-        raise ValueError("nf_order action 只支持 list/show/dry_run")
+    if action not in ("list", "show", "dry_run", "explain"):
+        raise ValueError("nf_order action 只支持 list/show/dry_run/explain")
     root = _repo_root()
     cli_dir = str(root / "app" / "cli")
     if cli_dir not in _sys.path:
@@ -289,6 +289,13 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
                 raise ValueError("nf_order dry_run 需要 plan 对象（nf-assembly-plan/2）")
             ns = SimpleNamespace(root=None, order_id=oid)
             return dict(order_cmd.dry_run_for_payload(ns, plan))
+        if action == "explain":
+            ns = SimpleNamespace(root=None, order_id=oid, run=(args.get("run_id") or "latest"),
+                                 fragment=args.get("fragment_id"), list=bool(args.get("list")),
+                                 state=bool(args.get("state")))
+            if args.get("explain_check"):
+                return dict(order_cmd.cmd_explain_check(ns).result)
+            return dict(order_cmd.cmd_explain(ns).result)
         ns = SimpleNamespace(root=None, order_id=oid, revision=args.get("revision"))
         return dict(order_cmd.cmd_show(ns).result)
     except AppError as exc:
@@ -451,18 +458,26 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
             "action=dry_run takes order_id + plan (nf-assembly-plan/2 object) and returns the "
             "nf-dry-run/1 forecast from the same core op as `nf_app order dry-run` (no writes, "
             "no lock, no run created; order_ref/plan_digest/dry_run_digest identical to CLI). "
+            "action=explain reads the run provenance via order_cmd.cmd_explain and returns the same "
+            "nf-source-card/1 / nf-explain-coverage/1 (same provenance_digest as the CLI); "
+            "run_id/fragment_id/list/state/explain_check map to the CLI order explain flags. "
             "Read-only; no write/run actions here (write tools still need the consent gate). "
             "Data root comes from NFSTUDIO_HOME / platform default, not an argument."),
         "inputSchema": {
             "type": "object", "additionalProperties": False,
             "properties": {
-                "action": {"enum": ["list", "show", "dry_run"]},
+                "action": {"enum": ["list", "show", "dry_run", "explain"]},
                 "order_id": {"type": "string",
                               "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"},
                 "revision": {"type": "integer", "minimum": 1},
                 "state": {"enum": ["draft", "released", "closed", "archived"]},
                 "plan": {"type": "object", "additionalProperties": True,
                           "description": "nf-assembly-plan/2 object (required for action=dry_run)."},
+                "run_id": {"type": "string", "description": "run_id or latest (action=explain)."},
+                "fragment_id": {"type": "string", "description": "fragment id for a source card (action=explain)."},
+                "list": {"type": "boolean", "description": "coverage list for action=explain."},
+                "state": {"type": "boolean", "description": "gate/failed state explanation for action=explain."},
+                "explain_check": {"type": "boolean", "description": "independent explain-check for action=explain."},
             },
             "required": ["action"]},
         "outputSchema": {"type": "object"},

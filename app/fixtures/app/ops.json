@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "d467fa63bd352133625fac6188e14276168437958a24171e34402b79fdce49ff",
+  "source_sha256": "07d199d6f11b0c94d8b2e6a822cd2cdff959af06c26afba56286471d82952f71",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -146,6 +146,7 @@
       "desktop_sites": [],
       "cli_sites": [
         "app/cli/nf_app/commands/flow_cmd.py",
+        "app/cli/nf_app/commands/order_cmd.py",
         "app/cli/nf_app/commands/selftest_cmd.py"
       ]
     },
@@ -1175,6 +1176,9 @@
     "agent-report-v2",
     "ai-run-verify",
     "assemble-dry-run",
+    "assemble-explain",
+    "assemble-explain-check",
+    "assemble-explain-state",
     "assemble-rollback",
     "audit-append",
     "audit-verify",
@@ -1287,6 +1291,9 @@
   "desktop_only": [],
   "cli_only": [
     "assemble-dry-run",
+    "assemble-explain",
+    "assemble-explain-check",
+    "assemble-explain-state",
     "ccos-build-task",
     "dry-run-compare",
     "edit-append",
@@ -1298,11 +1305,11 @@
     "sync-status"
   ],
   "summary": {
-    "total_ops": 179,
+    "total_ops": 182,
     "app_facing": 67,
-    "engine_only": 112,
+    "engine_only": 115,
     "desktop_static": 18,
-    "cli_static": 42,
+    "cli_static": 45,
     "unknown_documented": 25
   }
 }

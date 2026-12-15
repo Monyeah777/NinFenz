@@ -243,6 +243,16 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 - 缺口闭合（2026-12-15 二轮）：`step.id` 位宽 `S` + 2–4 位、`slot.id` `SLT-` + 2–5 位；`limits.run.max_steps` 200→2000；
   graph-compile 的 99 步上限→9999；Android `STEP_ID` 同步。1,000 步 plan 与 10,000 槽 plan 现为合法输入（见 §10 S5）。
 
+### 5.13.2 V6-03 装配解释（`nf-provenance/1` / `nf-source-card/1`）
+
+- `assemble with_provenance=true`（需 `order`: nf-production-order/1）在写 out_dir 之前构建 `nf-provenance/1`：fragments 用 UTF-16 锚（start/end/quote/prefix/suffix/text_digest），entities/activities/agents/edges/gaps；`provenance_digest` = 省略该字段的 canonical sha256。无源（槽没有 step outputs/produces 声明）→ NF-EXPL-001 exit 1 且 out_dir 不落半份产物；out_dir 同时写 provenance.json。
+- 实体：order/plan/recipe（Plan）、inputs（slot→digest）、assets、modules、gate（digest=canonical(gate)）、variables（step params + order parameters）；每 step 一个 activity（used 含 slot:/asset:/variable:/parameter:/gate:/module:/order/recipe；hadPlan；wasAttributedTo agent:module:*）；fragment wasGeneratedBy activity、wasDerivedFrom slot input。已绑定的 source 不进 candidates（那是 V6-02 的槽位预测词汇；V6-03 用 graph 的 used）。
+- `assemble-explain {provenance, fragment_id?, order?, plan?, run?, artifact?}`：有 fragment_id → `nf-source-card/1`（anchor/slots/module/assets/variables/transforms/gate/links/gaps/provenance_digest）；无 → `nf-explain-coverage/1`（fragments/unexplained[]）。上下文 stale → NF-EXPL-003 (3)；digest 不符 → NF-EXPL-002 (1)；fragment 不存在 → NF-EXPL-006 (2)。
+- `assemble-explain-check {provenance, order?, plan?, run?, artifact?}` → `nf-explain-check/1 {ok, verdict, issues, coverage}`：独立复算 schema/digest/text_digest/引用闭包/覆盖/上下文 stale；失败 verdict=fail ~ (CLI explain-check 按 issue code 抛错)。
+- `assemble-explain-state {run, plan}` → `nf-state-explanation/1`（blocked_step/gate/produced_steps/not_produced_steps；未产出片段不冒充存在）。
+- `order run --spec <nf-md-spec> --inputs <{slot:text}>`：构建时渲染 markdown+meta+provenance → run_dir/result.md,result.meta.json,provenance.json；`order explain [--run latest|<run_id>] --fragment|--list|--state`；`order explain-check`。MCP `nf_order action=explain` 同一 core 结果。
+- 设计偏差：方案提议的 `NF-EXP-*` 错误码已被 export 占用 → 解释用 `NF-EXPL-001..008` + `NF-EXPL-W01`；`order explain` 读路径只做廉价形状/上下文校验（单卡 p95 ≤200ms 预算），整图 schema+digest+闭包复算由 `assemble-explain-check` 负责。
+
 ### 5.14 召回与排序 v0（`module-recall`，C1/C2）
 
 - 输入：`need`（需求文本）+ `pipeline` + `assets[]`；模块来源二选一——内联 `modules[]`（`nf-module/1`）

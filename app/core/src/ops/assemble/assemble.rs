@@ -49,6 +49,12 @@ pub fn assemble(req: &Value) -> OpOutcome {
         .get("with_spans")
         .and_then(|v| v.as_bool())
         .unwrap_or(false);
+    // V6-03：with_provenance 需要 spans（UTF-16 锚）；同时把 spans 也放进输出（同一份锚）。
+    let with_provenance = req
+        .get("with_provenance")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let emit_spans = with_spans || with_provenance;
     if let Some(st) = stage {
         let exists = plan
             .get("steps")
@@ -195,7 +201,7 @@ pub fn assemble(req: &Value) -> OpOutcome {
             } else {
                 format!("{}\n\n{}", rendered.heading, body)
             };
-            if with_spans && !body.is_empty() {
+            if emit_spans && !body.is_empty() {
                 // 块内布局：标题行 + 空行 + 正文；正文由各槽位渲染结果以空行连接。
                 let body_start = cursor + rendered.heading.len() + 2;
                 for (slot_id, off, len) in &rendered.part_spans {
@@ -220,7 +226,7 @@ pub fn assemble(req: &Value) -> OpOutcome {
         };
     }
 
-    let spans = if with_spans {
+    let spans = if emit_spans {
         // Rust 侧偏移是 UTF-8 字节；Kotlin 的 String 索引是 UTF-16 code unit，这里换算一次，
         // 避免 Android 自己按字节切串（中文/emoji 会切坏）。
         let mut out: Vec<Value> = Vec::new();
@@ -261,15 +267,31 @@ pub fn assemble(req: &Value) -> OpOutcome {
             ))
             .with_exit(3));
     }
+    // V6-03：无源不产出——provenance 必须在任何 out_dir 写盘之前构建成功；失败 = 整体失败、不留半份。
+    let provenance = if with_provenance {
+        let order = req
+            .get("order")
+            .filter(|o| o.is_object())
+            .ok_or_else(|| usage("with_provenance 需要 order（nf-production-order/1）"))?;
+        Some(crate::provenance::build_for_assemble(order, plan, &markdown, &spans)?)
+    } else {
+        None
+    };
     if let Some(out) = opt_str(req, "out_dir")? {
         let dir = resolve_path(out);
         crate::fsutil::ensure_dir(&dir)?;
         crate::fsutil::write_bytes(&dir.join("result.md"), markdown.as_bytes())?;
         crate::fsutil::write_json_canonical(&dir.join("result.meta.json"), &meta)?;
+        if let Some(p) = &provenance {
+            crate::fsutil::write_json_canonical(&dir.join("provenance.json"), p)?;
+        }
     }
     let mut out = json!({"markdown": markdown, "meta": meta});
-    if with_spans {
+    if emit_spans {
         out["spans"] = Value::Array(spans);
+    }
+    if let Some(p) = provenance {
+        out["provenance"] = p;
     }
     Ok((0, out))
 }

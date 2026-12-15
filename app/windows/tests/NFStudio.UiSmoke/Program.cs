@@ -91,6 +91,17 @@ if (orderTitleBox is not null && orderNewButton is not null)
     Check(ById("RecipeText") is not null, "page:order-detail-recipe");
     Check(ById("LastErrorText") is not null, "page:order-detail-last-error");
 }
+// V6-03：在 App 数据根准备一张带 provenance 的解释样例单（updated_at=2999 → 列表排最前）。
+var dataRoot = Path.Combine(Path.GetDirectoryName(exe) ?? "", "NFStudioData");
+var fxScript = Path.Combine(repo, "app", "scripts", "ui_smoke_explain_fixture.py");
+try
+{
+    var fpsi = new ProcessStartInfo("python", "\"" + fxScript + "\" \"" + dataRoot + "\"") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+    using var fproc = Process.Start(fpsi);
+    fproc?.WaitForExit(120000);
+    Console.WriteLine("explain-fixture-exit=" + (fproc?.ExitCode ?? -1));
+}
+catch (Exception ex) { Console.WriteLine("explain-fixture-error=" + ex.Message); }
 if (ById("BackButton") is not null)
 {
     ById("BackButton")!.SetFocus();
@@ -128,7 +139,7 @@ if (ById("BackButton") is not null)
             Check(focusId == "DryRunButton", "kb:dry-run-tab");
             System.Windows.Forms.SendKeys.SendWait("{ENTER}");
             Thread.Sleep(800);
-            Check(Status("DryRunStatusText").Contains("blocked"), "kb:dry-run-enter-result");
+            Check(Status("DryRunStatusText").Contains("verdict=ready"), "kb:dry-run-enter-result");
             Check(Status("DryRunDigestText").Contains("dry_run_digest"), "dry-run:digest-readable");
             Check(Status("DryRunSummaryText").Contains("summary"), "dry-run:summary-readable");
             Check(ById("DryRunSlotsList") is not null && ById("DryRunStepsList") is not null && ById("DryRunIssuesList") is not null, "dry-run:lists");
@@ -140,6 +151,49 @@ if (ById("BackButton") is not null)
                 System.Windows.Forms.SendKeys.SendWait("{ENTER}");
                 Thread.Sleep(400);
                 Check(Status("DryRunSlotDetailText").Contains("槽 SLT-01"), "kb:dry-run-open-slot");
+            }
+        }
+
+        // V6-03 装配解释：加载 coverage → Enter 打开来源卡 → Enter 跳源对象 → 返回（全键盘）。
+        var explainBtn = ById("ExplainButton");
+        Check(explainBtn is not null, "page:order-explain");
+        if (explainBtn is not null)
+        {
+            try { explainBtn.SetFocus(); } catch { }
+            System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            Thread.Sleep(900);
+            Console.WriteLine("explain-status=" + Status("ExplainStatusText"));
+            Check(Status("ExplainStatusText").Contains("fragments 3"), "kb:explain-load");
+            Check(Status("ExplainStatusText").Contains("provenance_digest"), "explain:coverage-readable");
+            var fList = ById("ExplainFragmentsList");
+            var fItem = fList?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+            Check(fItem is not null, "explain:fragments-list");
+            if (fItem is not null)
+            {
+                try { fItem.SetFocus(); } catch { }
+                System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                Thread.Sleep(700);
+                Check(Status("ExplainCardText").Contains("来源卡"), "kb:explain-open-card");
+                Check(Status("ExplainCardText").Contains("provenance_digest"), "explain:card-digest");
+                Check(Status("ExplainCardText").Contains("槽 "), "explain:card-six-fields");
+                var lList = ById("ExplainLinksList");
+                var lItem = lList?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+                Check(lItem is not null, "explain:links-list");
+                if (lItem is not null)
+                {
+                    try { lItem.SetFocus(); } catch { }
+                    System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    Thread.Sleep(400);
+                    Check(Status("ExplainJumpText").Contains("跳到源对象"), "kb:explain-jump-source");
+                }
+                var explainBack = ById("ExplainBackButton");
+                if (explainBack is not null)
+                {
+                    try { explainBack.SetFocus(); } catch { }
+                    System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    Thread.Sleep(400);
+                    Check(Status("ExplainJumpText").Length == 0, "kb:explain-back");
+                }
             }
         }
     }

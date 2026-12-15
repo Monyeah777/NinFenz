@@ -573,6 +573,32 @@ def cmd_run(args) -> Outcome:
         plan = read_json(plan_path)
         if not isinstance(plan, dict):
             raise AppError("NF-E-003", message="--plan 顶层必须是 JSON object", fix="传 nf-assembly-plan/2 JSON")
+        # V6-03：--spec + --inputs 时在构建时生成 markdown + provenance（无源 → 核心 NF-EXPL-001，先于任何写盘）
+        spec_doc = None
+        inputs_doc = None
+        spec_path = getattr(args, "spec", None)
+        inputs_path = getattr(args, "inputs", None)
+        if spec_path:
+            sp = Path(spec_path)
+            if not sp.is_file():
+                raise AppError("NF-E-004", message=f"spec 文件不存在: {sp}", fix="给 --spec 指向 nf-md-spec/1 JSON")
+            spec_doc = read_json(sp)
+            if not inputs_path:
+                raise AppError("NF-E-004", message="带 --spec 时必须同时给 --inputs <json>（{slot: text}）", fix="--inputs 指向 {slot: text} JSON")
+            ip = Path(inputs_path)
+            if not ip.is_file():
+                raise AppError("NF-E-004", message=f"inputs 文件不存在: {ip}", fix="--inputs 指向 {slot: text} JSON")
+            inputs_doc = read_json(ip)
+            if not isinstance(inputs_doc, dict):
+                raise AppError("NF-E-003", message="--inputs 顶层必须是 JSON object（{slot: text}）", fix="传 {\"SLT-01\": \"...\"}")
+        elif inputs_path:
+            raise AppError("NF-E-003", message="--inputs 需要同时给 --spec", fix="加 --spec 指向 nf-md-spec/1 JSON")
+        rendered = None
+        if spec_doc is not None:
+            rendered = core.call_ok("assemble", {
+                "plan": plan, "spec": spec_doc, "inputs": inputs_doc or {},
+                "with_spans": True, "with_provenance": True, "order": doc,
+            })
         from_digest = getattr(args, "from_dry_run", None)
         if from_digest is not None:
             dry = core.call_ok("assemble-dry-run", {"order": doc, "plan": plan})
@@ -622,6 +648,12 @@ def cmd_run(args) -> Outcome:
             except Exception:
                 pass  # 记错失败不能遮住原始错误
             raise
+        if rendered is not None:
+            if not isinstance(rendered.get("provenance"), dict):
+                raise AppError("NF-EXPL-007", message="assemble 未返回 provenance（核心版本不同？）", fix="确认核心为 V6-03 版本")
+            write_bytes_atomic(run_dir / "result.md", str(rendered.get("markdown", "")).encode("utf-8"))
+            write_json_atomic(run_dir / "result.meta.json", rendered["meta"], canonical=True)
+            write_json_atomic(run_dir / "provenance.json", rendered["provenance"], canonical=True)
         rel = run_dir.relative_to(root).as_posix()
         run_ref = {"run_id": run_state.get("run_id"), "revision": rev, "run_dir": rel}
         rec = {"order": doc, "run_ref": run_ref, "at": _at(args), "actor": _actor(args)}
@@ -749,3 +781,133 @@ def cmd_resume(args) -> Outcome:
         result["run_ref"] = ref
         result["run_dir"] = str(run_dir)
         return _outcome(result)
+
+
+def _find_run_ref(doc: dict, run_arg: str | None) -> dict:
+    runs = [r for r in (doc.get("runs") or []) if isinstance(r, dict)]
+    if not runs:
+        raise AppError("NF-EXPL-008", message="生产单还没有 run 可解释；先 order run（带 --spec --inputs 生成 provenance）",
+                       fix="用 order run <id> --plan ... --spec ... --inputs ... 生成带 provenance 的 run", path="$.runs")
+    if not run_arg or run_arg == "latest":
+        return runs[-1]
+    if run_arg.isdigit():
+        cand = [r for r in runs if str(r.get("revision")) == run_arg]
+        if cand:
+            return cand[-1]
+    for r in runs:
+        if r.get("run_id") == run_arg:
+            return r
+    raise AppError("NF-EXPL-008", message=f"找不到 run_id={run_arg} 的 run", fix="用 order show 看 runs[] 里的 run_id", path="$.runs")
+
+
+def _source_card_human(card: dict) -> str:
+    a = card.get("anchor") or {}
+    mod = card.get("module")
+    modtxt = (str(mod.get("id")) + "@" + str(mod.get("version"))) if isinstance(mod, dict) else "—"
+    slots = ",".join(str(s.get("slot")) for s in (card.get("slots") or [])) or "—"
+    assets = ",".join(str(x.get("key")) for x in (card.get("assets") or [])) or "—"
+    variables = ",".join(str(v.get("name")) for v in (card.get("variables") or [])) or "—"
+    steps = ",".join(str(t.get("step")) for t in (card.get("transforms") or [])) or "—"
+    gate = card.get("gate")
+    gtxt = (str(gate.get("step")) + " " + str(gate.get("prompt"))) if isinstance(gate, dict) else "—"
+    lines = [
+        f"来源卡 {card.get('fragment_id')} · {card.get('artifact')} [{a.get('start')},{a.get('end')}) · text_digest={str(a.get('text_digest'))[:12]}…",
+        f"槽 {slots} · 模块 {modtxt} · 资产 {assets} · 变量 {variables} · 变换 {steps} · 门 {gtxt}",
+        "quote: " + str(a.get("quote", "")).replace("\n", "\\n")[:160],
+        f"provenance_digest: {card.get('provenance_digest')}",
+    ]
+    for g in (card.get("gaps") or []):
+        lines.append(f"gap {g.get('code')}: {g.get('message')}")
+    return "\n".join(lines)
+
+
+def _coverage_human(cov: dict) -> str:
+    total = cov.get("total", 0)
+    explained = cov.get("explained", 0)
+    pct = 100 if not total else round(100 * explained / total, 1)
+    lines = [f"覆盖 {explained}/{total}（{pct}%） · unexplained {len(cov.get('unexplained') or [])} · provenance_digest {cov.get('provenance_digest')}"]
+    for f in (cov.get("fragments") or []):
+        lines.append(f"{f.get('fragment_id')} · {f.get('artifact')} [{f.get('start')},{f.get('end')}) · {f.get('slot') or '-'} · {f.get('generated_by')}")
+    return "\n".join(lines)
+
+
+def _state_human(st: dict) -> str:
+    b = st.get("blocked_step") or {}
+    gt = st.get("gate") or {}
+    return "\n".join([
+        f"run {st.get('run_id')} · status={st.get('status')} · next={st.get('next')}",
+        f"卡在 {b.get('step') or '—'}（{b.get('executor') or '—'}） · gate prompt={b.get('prompt', gt.get('prompt'))} block_on={b.get('block_on', gt.get('block_on'))}",
+        f"已产出步 {st.get('produced_steps')} · 未产出步 {st.get('not_produced_steps')}",
+        str(st.get("note", "")),
+    ])
+
+
+def _run_dir_of(root: Path, ref: dict) -> Path:
+    return root / str(ref.get("run_dir"))
+
+
+def cmd_explain(args) -> Outcome:
+    """V6-03：读 run_dir 的 provenance.json → 来源卡/覆盖清单/状态解释（只读）。"""
+    root = _root(args)
+    doc, _check = _load_order(_order_path(root, args.order_id))
+    ref = _find_run_ref(doc, getattr(args, "run", None))
+    run_dir = _run_dir_of(root, ref)
+    run_json = run_dir / "run.json"
+    if not run_json.is_file():
+        raise AppError("NF-EXPL-008", message=f"run 的 run.json 不存在: {run_json}", fix="确认 run_dir 是否被移动；从备份恢复", path=str(run_json))
+    run_state = read_json(run_json)
+    plan_path = run_dir / "plan.json"
+    plan = read_json(plan_path) if plan_path.is_file() else None
+    if getattr(args, "state", False):
+        if plan is None:
+            raise AppError("NF-EXPL-007", message="run 目录缺 plan.json，无法解释状态", fix="确认 run_dir 完整", path=str(plan_path))
+        res = core.call_ok("assemble-explain-state", {"run": run_state, "plan": plan})
+        return Outcome(result=res, human=_state_human(res))
+    prov_path = run_dir / "provenance.json"
+    if not prov_path.is_file():
+        raise AppError("NF-EXPL-007", message=f"该 run 没有 provenance: {prov_path}",
+                       fix="order run 时带 --spec/--inputs 生成带 provenance 的产物（或用 --state 看门/失败解释）", path=str(prov_path))
+    prov = read_json(prov_path)
+    req: dict[str, Any] = {"provenance": prov, "order": doc, "run": run_state}
+    if plan is not None:
+        req["plan"] = plan
+    art = prov.get("artifact") if isinstance(prov, dict) else None
+    if isinstance(art, str) and (run_dir / art).is_file():
+        req["artifact"] = (run_dir / art).read_text(encoding="utf-8")
+    if getattr(args, "list", False):
+        res = core.call_ok("assemble-explain", req)
+        return Outcome(result=res, human=_coverage_human(res))
+    fid = getattr(args, "fragment", None)
+    if not fid:
+        raise AppError("NF-E-003", message="order explain 需要 --fragment <id> 或 --list / --state", fix="先 --list 看 fragment_id")
+    req["fragment_id"] = fid
+    res = core.call_ok("assemble-explain", req)
+    return Outcome(result=res, human=_source_card_human(res))
+
+
+def cmd_explain_check(args) -> Outcome:
+    root = _root(args)
+    doc, _check = _load_order(_order_path(root, args.order_id))
+    ref = _find_run_ref(doc, getattr(args, "run", None))
+    run_dir = _run_dir_of(root, ref)
+    prov_path = run_dir / "provenance.json"
+    if not prov_path.is_file():
+        raise AppError("NF-EXPL-007", message=f"该 run 没有 provenance: {prov_path}", fix="order run 时带 --spec/--inputs 生成", path=str(prov_path))
+    prov = read_json(prov_path)
+    req: dict[str, Any] = {"provenance": prov, "order": doc}
+    if (run_dir / "run.json").is_file(): req["run"] = read_json(run_dir / "run.json")
+    if (run_dir / "plan.json").is_file(): req["plan"] = read_json(run_dir / "plan.json")
+    art = prov.get("artifact") if isinstance(prov, dict) else None
+    if isinstance(art, str) and (run_dir / art).is_file():
+        req["artifact"] = (run_dir / art).read_text(encoding="utf-8")
+    res = core.call_ok("assemble-explain-check", req)
+    if not res.get("ok"):
+        issues = res.get("issues") or []
+        first = issues[0] if issues else {}
+        raise AppError(first.get("code") or "NF-EXPL-004",
+                       message=str(first.get("message") or "explain-check 失败"),
+                       fix=str(first.get("fix") or "按 path 修复 provenance 或重新生成"),
+                       path=first.get("path"),
+                       result=res)
+    human = f"explain-check verdict={res.get('verdict')} · issues {len(res.get('issues') or [])} · coverage {res.get('coverage')}"
+    return Outcome(result=res, human=human)

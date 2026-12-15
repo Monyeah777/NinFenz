@@ -26,6 +26,14 @@
             <ListView x:Name="DryRunStepsList" Height="140" AutomationProperties.Name="干跑步骤列表" />
             <TextBlock Text="干跑阻断与警告" FontWeight="Bold" />
             <ListView x:Name="DryRunIssuesList" Height="120" AutomationProperties.Name="干跑阻断列表" />
+            <TextBlock Text="来源卡（V6-03 装配解释：来自 run_dir/provenance.json）" FontWeight="Bold" />
+            <Button x:Name="ExplainButton" Content="读取解释" Click="OnExplain" AutomationProperties.Name="读取来源卡" />
+            <TextBlock x:Name="ExplainStatusText" TextWrapping="Wrap" />
+            <ListView x:Name="ExplainFragmentsList" Height="120" SelectionMode="Single" IsItemClickEnabled="True" SelectionChanged="OnExplainFragmentSelected" ItemClick="OnExplainFragmentClick" KeyDown="OnExplainFragmentsKeyDown" AutomationProperties.Name="来源片段列表" />
+            <TextBlock x:Name="ExplainCardText" TextWrapping="Wrap" />
+            <ListView x:Name="ExplainLinksList" Height="100" SelectionMode="Single" SelectionChanged="OnExplainLinkSelected" KeyDown="OnExplainLinksKeyDown" AutomationProperties.Name="来源链接列表" />
+            <TextBlock x:Name="ExplainJumpText" TextWrapping="Wrap" />
+            <Button x:Name="ExplainBackButton" Content="返回来源卡" Click="OnExplainBack" AutomationProperties.Name="返回来源卡" />
             <TextBlock Text="输入（槽位 → digest）" FontWeight="Bold" />
             <ListView x:Name="InputsList" Height="110" AutomationProperties.Name="生产单输入列表" />
             <TextBlock Text="做法锁（recipe）" FontWeight="Bold" />

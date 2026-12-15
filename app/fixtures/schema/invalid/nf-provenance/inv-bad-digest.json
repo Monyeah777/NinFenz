@@ -1,0 +1,67 @@
+{
+  "schema": "nf-provenance/1",
+  "order_ref": {
+    "order_id": "po_fixture-0001",
+    "revision": 1,
+    "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "run_id": "0123456789abcdef",
+  "artifact": "result.md",
+  "artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "fragments": [
+    {
+      "fragment_id": "frag_0000000000000001",
+      "artifact": "result.md",
+      "start": 0,
+      "end": 3,
+      "text_digest": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "quote": "abc",
+      "prefix": "",
+      "suffix": "",
+      "generated_by": "act:S01"
+    }
+  ],
+  "entities": [
+    {
+      "id": "entity:order",
+      "class": "Plan",
+      "kind": "order",
+      "ref": "order",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act:S01",
+      "class": "Activity",
+      "step": "S01",
+      "executor": "module",
+      "module": null,
+      "inputs_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "used": [
+        "entity:order"
+      ],
+      "generated": [
+        "frag_0000000000000001"
+      ]
+    }
+  ],
+  "agents": [],
+  "edges": [
+    {
+      "rel": "wasGeneratedBy",
+      "from": "frag_0000000000000001",
+      "to": "act:S01"
+    },
+    {
+      "rel": "used",
+      "from": "act:S01",
+      "to": "entity:order",
+      "role": "order"
+    }
+  ],
+  "gaps": [],
+  "provenance_digest": "xyz"
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-source-card.schema.json",
+  "title": "NF 输出片段来源卡（nf-source-card/1）",
+  "description": "V6-03：由 nf-provenance/1 图上的一条 fragment 投影出来的只读来源卡（不新增真相、不写 store）。六类来源：slots/module/assets/variables/transforms/gate；links 可跳回 order/input/plan/step/module/asset/gate。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "fragment_id",
+    "anchor",
+    "order_ref",
+    "plan_digest",
+    "run_id",
+    "artifact",
+    "slots",
+    "module",
+    "assets",
+    "variables",
+    "transforms",
+    "gate",
+    "links",
+    "gaps",
+    "provenance_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-source-card/1"
+    },
+    "fragment_id": {
+      "type": "string",
+      "pattern": "^frag_[0-9a-f]{16}$"
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "text_digest",
+        "quote",
+        "prefix",
+        "suffix"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "suffix": {
+          "type": "string"
+        }
+      }
+    },
+    "order_ref": {
+      "type": "object"
+    },
+    "plan_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "artifact": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "module": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "transforms": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "gate": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "provenance_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -193,4 +193,51 @@ public sealed class ProductionOrderService
             ["plan"] = planDoc.DeepClone(),
         });
     }
+
+    /// <summary>V6-03 解释：读最新 run 的 provenance.json → core assemble-explain（list 或来源卡）。
+    /// 只读；无 provenance → NF-EXPL-007；无 run → NF-EXPL-008。</summary>
+    public CoreResponse Explain(string orderPath, string? fragmentId = null)
+    {
+        if (!File.Exists(orderPath))
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + orderPath, "检查路径/刷新列表", 2));
+        JsonObject doc;
+        try
+        {
+            doc = JsonNode.Parse(File.ReadAllText(orderPath)) as JsonObject
+                ?? throw new InvalidOperationException("生产单顶层不是 JSON object");
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单文件损坏：" + ex.Message, "从备份恢复", 1));
+        }
+        var runs = doc["runs"] as JsonArray;
+        if (runs is null || runs.Count == 0)
+            return new CoreResponse(false, 2, null, new CoreError("NF-EXPL-008", "生产单还没有 run 可解释", "先 order run --spec --inputs 生成带 provenance 的 run", 2));
+        var rref = runs[^1] as JsonObject;
+        var ordersDir = Path.GetDirectoryName(orderPath) ?? "";
+        var root = Path.GetDirectoryName(ordersDir) ?? ordersDir;
+        var rel = (rref?["run_dir"]?.GetValue<string>() ?? "").Replace('/', Path.DirectorySeparatorChar);
+        var runDir = Path.Combine(root, rel);
+        var provPath = Path.Combine(runDir, "provenance.json");
+        if (!File.Exists(provPath))
+            return new CoreResponse(false, 2, null, new CoreError("NF-EXPL-007", "该 run 没有 provenance：" + provPath, "order run 时带 --spec/--inputs 生成 provenance", 2));
+        try
+        {
+            var prov = JsonNode.Parse(File.ReadAllText(provPath)) as JsonObject ?? throw new InvalidOperationException("provenance 顶层不是 object");
+            var runState = JsonNode.Parse(File.ReadAllText(Path.Combine(runDir, "run.json"))) as JsonObject ?? throw new InvalidOperationException("run.json 顶层不是 object");
+            var payload = new JsonObject { ["provenance"] = prov.DeepClone(), ["order"] = doc.DeepClone(), ["run"] = runState.DeepClone() };
+            var planPath = Path.Combine(runDir, "plan.json");
+            if (File.Exists(planPath)) payload["plan"] = JsonNode.Parse(File.ReadAllText(planPath))?.DeepClone();
+            var artRel = prov["artifact"]?.GetValue<string>() ?? "";
+            var artPath = Path.Combine(runDir, artRel.Replace('/', Path.DirectorySeparatorChar));
+            if (artRel.Length > 0 && File.Exists(artPath)) payload["artifact"] = File.ReadAllText(artPath);
+            if (!string.IsNullOrEmpty(fragmentId)) payload["fragment_id"] = fragmentId;
+            return _client.Call("assemble-explain", payload);
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 1, null, new CoreError("NF-EXPL-005", "provenance 读取失败：" + ex.Message, "重新生成 provenance", 1));
+        }
+    }
+
 }

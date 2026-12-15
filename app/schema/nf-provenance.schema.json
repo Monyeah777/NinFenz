@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-provenance.schema.json",
+  "title": "NF 装配解释 provenance 图（nf-provenance/1）",
+  "description": "V6-03：一次真实装配的 PROV 风格来源图（fragments/entities/activities/agents/edges + gaps）。fragment 用 UTF-16 范围锚定输出片段；provenance_digest 是除该字段外整个对象的 canonical sha256。ephemeral 记录，随 run_dir/provenance.json 落盘；不是 nf-run/1。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "order_ref",
+    "plan_digest",
+    "run_id",
+    "artifact",
+    "artifact_digest",
+    "fragments",
+    "entities",
+    "activities",
+    "agents",
+    "edges",
+    "gaps",
+    "provenance_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-provenance/1"
+    },
+    "order_ref": {
+      "$ref": "#/$defs/order_ref"
+    },
+    "plan_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "artifact": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "fragments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fragment"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "activities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/activity"
+      }
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/agent"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gap"
+      }
+    },
+    "provenance_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest",
+        "frozen_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "frozen_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "fragment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fragment_id",
+        "artifact",
+        "start",
+        "end",
+        "text_digest",
+        "quote",
+        "prefix",
+        "suffix",
+        "generated_by"
+      ],
+      "properties": {
+        "fragment_id": {
+          "type": "string",
+          "pattern": "^frag_[0-9a-f]{16}$"
+        },
+        "artifact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "suffix": {
+          "type": "string"
+        },
+        "generated_by": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": {},
+      "required": [
+        "id",
+        "class",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "enum": [
+            "Entity",
+            "Plan"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "version": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": {},
+      "required": [
+        "id",
+        "class",
+        "step",
+        "executor",
+        "inputs_digest",
+        "used",
+        "generated"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "const": "Activity"
+        },
+        "step": {
+          "type": "string",
+          "pattern": "^S[0-9]{2,4}$"
+        },
+        "executor": {
+          "enum": [
+            "module",
+            "operation",
+            "gate"
+          ]
+        },
+        "module": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inputs_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "used": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "generated": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": {},
+      "required": [
+        "id",
+        "class"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "enum": [
+            "SoftwareAgent",
+            "Person"
+          ]
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rel",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "rel": {
+          "enum": [
+            "wasGeneratedBy",
+            "used",
+            "wasDerivedFrom",
+            "wasAttributedTo",
+            "hadPlan"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

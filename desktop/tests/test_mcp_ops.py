@@ -256,6 +256,75 @@ class TestOrderSurface(unittest.TestCase):
         got = _call(_runtime(), "nf_order", {"action": "dry_run", "order_id": "po_mcp-0001"})
         self.assertEqual(got["error"]["code"], INVALID_PARAMS)
         self.assertIn("plan", got["error"]["message"])
+    def test_nf_order_explain_same_card_as_cli(self):
+        import os, tempfile, hashlib, subprocess
+        from unittest import mock
+        repo = Path(__file__).resolve().parents[2]
+        cli = str(repo / "app" / "cli")
+        env = dict(os.environ); env["PYTHONPATH"] = cli + os.pathsep + env.get("PYTHONPATH", "")
+        env["PYTHONIOENCODING"] = "utf-8"
+
+        def call(*a):
+            p = subprocess.run([sys.executable, "-m", "nf_app", *a], cwd=str(repo), env=env,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            return p.returncode, json.loads(p.stdout.decode("utf-8"))
+
+        texts = {"SLT-01": "法师", "SLT-02": "塔", "SLT-03": "正文内容。"}
+        plan = {"schema": "nf-assembly-plan/2", "pipeline": {"id": "demo", "version": "2.0.0", "digest": "4a" * 32},
+                "steps": [{"id": "S01", "node": "N02", "stage": "N01", "executor": "module", "module": "mod-a",
+                           "weight": 40, "inputs": ["SLT-01", "SLT-02"], "outputs": ["SLT-01", "SLT-02"]},
+                          {"id": "S02", "node": "N03", "stage": "N01", "executor": "module", "module": "mod-b",
+                           "weight": 30, "inputs": ["SLT-01"], "outputs": ["SLT-03"]}],
+                "modules": [{"id": "mod-a", "version": "1.0.0", "digest": "a" * 64},
+                            {"id": "mod-b", "version": "1.0.0", "digest": "c" * 64}],
+                "assets": [], "slots": ["SLT-01", "SLT-02", "SLT-03"],
+                "output": {"form": "md", "path": "result.md"},
+                "fallback": {"on_failure": "abort", "max_retries": 0}, "settings": {"seed": 42},
+                "provenance": {"graph_digest": "a" * 64, "parent_digest": "", "revision": 0, "author": "ai"}}
+        from nf_app.canonical import canonical_bytes
+        plan["digest"] = hashlib.sha256(canonical_bytes(plan)).hexdigest()
+        spec = {"schema": "nf-md-spec/1", "id": "demo-spec", "title": "演示规范", "domain": "demo",
+                "version": "1.0.0", "heading_level": 2,
+                "sections": [{"id": "SEC-01", "title": "开场", "order": 1, "required": True, "slots": ["SLT-01", "SLT-02"]},
+                             {"id": "SEC-02", "title": "正文", "order": 2, "required": True, "slots": ["SLT-03"]}],
+                "slots": [{"id": "SLT-01", "name": "角色", "section": "SEC-01", "kind": "text", "required": True,
+                           "constraints": [{"op": "min_chars", "value": 1}], "examples": [], "acceptance": [], "budget": {"max_chars": 200}},
+                          {"id": "SLT-02", "name": "地点", "section": "SEC-01", "kind": "text", "required": False,
+                           "constraints": [], "examples": [], "acceptance": [], "budget": {"max_chars": 200}},
+                          {"id": "SLT-03", "name": "正文", "section": "SEC-02", "kind": "code", "required": True,
+                           "lang": "text", "constraints": [{"op": "non_empty"}], "examples": [], "acceptance": [], "budget": {"max_chars": 2000}}],
+                "constraints": [], "acceptance": [], "references": []}
+        with tempfile.TemporaryDirectory() as td:
+            core_copy = Path(td) / "nf-app-core.exe"
+            shutil.copy2(repo / "app" / "core" / "target" / "release" / "nf-app-core.exe", core_copy)
+            env["NF_APP_CORE"] = str(core_copy)
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td, "NF_APP_CORE": str(core_copy)}, clear=False):
+                patch = Path(td, "patch.json")
+                patch.write_text(json.dumps({"inputs": [
+                    {"slot": k, "uri": k + ".md", "digest": hashlib.sha256(v.encode("utf-8")).hexdigest(), "kind": "text"}
+                    for k, v in texts.items()],
+                    "recipe": {"id": "r", "version": "1.0.0", "digest": "b" * 64},
+                    "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}]}), encoding="utf-8")
+                rc, env1 = call("order", "new", "--root", td, "--id", "po_mcp-exp-0001", "--title", "解释",
+                                "--from", str(patch), "--at", "2026-12-15T20:00:00+08:00", "--json")
+                self.assertEqual(rc, 0, env1)
+                rc, _ = call("order", "release", "po_mcp-exp-0001", "--root", td, "--at", "2026-12-15T20:00:00+08:00", "--json")
+                self.assertEqual(rc, 0)
+                pp = Path(td, "plan.json"); pp.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+                sp = Path(td, "spec.json"); sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+                ip = Path(td, "inputs.json"); ip.write_text(json.dumps(texts, ensure_ascii=False), encoding="utf-8")
+                rc, run = call("order", "run", "po_mcp-exp-0001", "--root", td, "--plan", str(pp),
+                               "--spec", str(sp), "--inputs", str(ip), "--at", "2026-12-15T20:00:00+08:00", "--json")
+                self.assertEqual(rc, 0, run)
+                prov = json.loads((Path(run["result"]["run_dir"]) / "provenance.json").read_text(encoding="utf-8"))
+                fid = prov["fragments"][0]["fragment_id"]
+                got = _call(_runtime(), "nf_order", {"action": "explain", "order_id": "po_mcp-exp-0001",
+                                                    "fragment_id": fid, "run_id": "latest"})["result"]["structuredContent"]
+                cli_card = call("order", "explain", "po_mcp-exp-0001", "--root", td, "--fragment", fid, "--json")[1]["result"]
+                self.assertEqual(got["schema"], "nf-source-card/1")
+                self.assertEqual(got, cli_card, "MCP 来源卡必须与 CLI 完全相同")
+                self.assertEqual(got["provenance_digest"], prov["provenance_digest"])
+
     def test_nf_order_rejects_unknown_action(self):
         got = _call(_runtime(), "nf_order", {"action": "delete"})
         self.assertEqual(got["error"]["code"], INVALID_PARAMS)

@@ -1,0 +1,44 @@
+{
+  "schema": "nf-source-card/1",
+  "fragment_id": "frag_0000000000000001",
+  "anchor": {
+    "start": "zero",
+    "end": 3,
+    "text_digest": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "quote": "abc",
+    "prefix": "",
+    "suffix": ""
+  },
+  "order_ref": {
+    "order_id": "po_fixture-0001",
+    "revision": 1,
+    "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "plan_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "run_id": "0123456789abcdef",
+  "artifact": "result.md",
+  "slots": [],
+  "module": null,
+  "assets": [],
+  "variables": [],
+  "transforms": [
+    {
+      "step": "S01",
+      "executor": "module",
+      "inputs_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "module": null
+    }
+  ],
+  "gate": null,
+  "links": [
+    {
+      "kind": "order",
+      "id": "entity:order",
+      "doc": "order",
+      "ref": "$"
+    }
+  ],
+  "gaps": [],
+  "provenance_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}

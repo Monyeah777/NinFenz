@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 179,
-  "documented_count": 154,
+  "count": 182,
+  "documented_count": 157,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -37,7 +37,7 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 110,
+    "none": 113,
     "fs_write": 69,
     "unknown": 0
   },
@@ -162,11 +162,14 @@
         "base_markdown",
         "out_dir",
         "lock",
-        "available"
+        "available",
+        "with_spans",
+        "with_provenance",
+        "order"
       ],
-      "request": "`plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`, `lock?` + `available?`（带锁则先过锁）",
-      "result": "`{markdown: str, meta: nf-assemble-result/1}`（`out_dir` 时写 `result.md` + `result.meta.json`）",
-      "exit": "必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1)；锁不符 → NF-PCK-008 (1)",
+      "request": "`plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`, `lock?` + `available?`, `with_spans?`, `with_provenance?` + `order?`: nf-production-order/1",
+      "result": "`{markdown: str, meta: nf-assemble-result/1, spans?, provenance?: nf-provenance/1}`（`out_dir` + with_provenance 时写 `result.md` + `result.meta.json` + `provenance.json`）",
+      "exit": "必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1)；锁不符 → NF-PCK-008 (1)；无源不产出 → NF-EXPL-001 (1)",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -184,6 +187,58 @@
       "request": "`order`: nf-production-order/1, `plan`: nf-assembly-plan/2",
       "result": "`nf-dry-run/1`（slots/steps/gates/blocking/warnings/summary/dry_run_digest；不写盘、不拿锁）",
       "exit": "订单不合法 → NF-ORD-001 (1)；计划不合法 → NF-DRY-006 (1) 带 JSON Pointer；blocked 是结果不是错误（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assemble-explain",
+      "documented": true,
+      "request_fields": [
+        "provenance",
+        "fragment_id",
+        "order",
+        "plan",
+        "run",
+        "artifact"
+      ],
+      "request": "`provenance`: nf-provenance/1, `fragment_id?`（无则 coverage）, `order?`, `plan?`, `run?`, `artifact?`（上下文用于 stale/digest 复算）",
+      "result": "有 `fragment_id` → `nf-source-card/1`；无 → `nf-explain-coverage/1`（fragments + unexplained[]）",
+      "exit": "无源/覆盖 → NF-EXPL-004 (1)；digest 不符 → NF-EXPL-002 (1)；过期 → NF-EXPL-003 (3)；fragment 不存在 → NF-EXPL-006 (2)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assemble-explain-check",
+      "documented": true,
+      "request_fields": [],
+      "request": "同 `assemble-explain` 的上下文（不含 fragment_id）",
+      "result": "`nf-explain-check/1` {ok, verdict, issues[], coverage, provenance_digest}",
+      "exit": "`verdict=fail` → exit 1（schema/digest/闭包/stale）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assemble-explain-state",
+      "documented": true,
+      "request_fields": [
+        "run",
+        "plan"
+      ],
+      "request": "`run`: nf-run/1, `plan`: nf-assembly-plan/2",
+      "result": "`nf-state-explanation/1`（blocked_step/gate/produced_steps/not_produced_steps）",
+      "exit": "门停/失败状态解释；未产出片段不冒充存在",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -3110,5 +3165,5 @@
       ]
     }
   ],
-  "digest": "ed9872660e51265dd813ba126a022746e345bcb0d25e440308f96b89e1616998"
+  "digest": "ae7367660b01f017ec771164cff2442f2c148e6d77a736fee6b69049fe014fa3"
 }

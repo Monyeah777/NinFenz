@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 215
+    "pro": 218
   },
   "daily": [
     {
@@ -576,6 +576,54 @@
         "export"
       ],
       "title": "assemble-dry-run"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "assemble-explain",
+      "ops": [
+        "assemble-explain"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assemble-explain"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "assemble-explain-check",
+      "ops": [
+        "assemble-explain-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assemble-explain-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "assemble-explain-state",
+      "ops": [
+        "assemble-explain-state"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assemble-explain-state"
     },
     {
       "default": "allow",

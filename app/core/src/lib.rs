@@ -39,6 +39,7 @@ pub mod pdf;
 pub mod portable;
 pub mod production_order;
 pub mod preset;
+pub mod provenance;
 pub mod prompt;
 pub mod repair;
 pub mod report;
