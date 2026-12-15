@@ -62,3 +62,20 @@ def cmd_check(args) -> Outcome:
         ("注册表", result.get("registry_version")),
     ]
     return Outcome(result=result, human=format_human("授权通过", rows))
+
+def cmd_show(args) -> Outcome:
+    """V6-04：单条能力卡（title/风险/参数/面/例子/弃用），来自 nf-capability-registry/1。"""
+    result = core.call_ok("capability-get", {"name": args.name})
+    e = result.get("entry") or {}
+    ann = e.get("annotations") or {}
+    surf = e.get("surfaces") or {}
+    lines = [
+        f"能力 {e.get('name')} · {e.get('title')}",
+        f"侧效 {e.get('side_effect')} · capability {e.get('capability')} · consent_required {e.get('consent_required')}",
+        f"readOnly {ann.get('readOnlyHint')} · destructive {ann.get('destructiveHint')} · idempotent {ann.get('idempotentHint')} · openWorld {ann.get('openWorldHint')}",
+        f"status {e.get('status')} · deprecated {e.get('deprecated')} · replaced_by {e.get('replaced_by')}",
+        "surfaces " + ", ".join(k for k in ("cli", "mcp", "ui", "tui") if surf.get(k)) + f" · nf_tools {surf.get('nf_tools')}",
+        "input fields: " + ", ".join((e.get("input_schema") or {}).get("properties", {}).keys()),
+        f"registry_digest {result.get('registry_digest')}",
+    ]
+    return Outcome(result=result, human="\n".join(lines))

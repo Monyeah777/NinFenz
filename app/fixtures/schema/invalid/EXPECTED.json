@@ -1658,6 +1658,20 @@
       ],
       "schema": "nf-source-card",
       "violated": "anchor.start 不是 integer"
+    },
+    "invalid/nf-capability-registry/inv-missing-summary.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-capability-registry",
+      "violated": "entries[0] 缺 required summary"
+    },
+    "invalid/nf-capability-registry/inv-annotation-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-capability-registry",
+      "violated": "annotations.readOnlyHint 不是 boolean"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

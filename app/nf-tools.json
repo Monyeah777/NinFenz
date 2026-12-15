@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 182,
-  "documented_count": 157,
+  "count": 184,
+  "documented_count": 159,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -37,7 +37,7 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 113,
+    "none": 115,
     "fs_write": 69,
     "unknown": 0
   },
@@ -519,12 +519,42 @@
       ]
     },
     {
+      "name": "capability-get",
+      "documented": true,
+      "request_fields": [
+        "name"
+      ],
+      "request": "`name`",
+      "result": "`nf-capability-card/1` {name, entry, registry_version, registry_digest}",
+      "exit": "未知 name → NF-E-003 (2)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "capability-list",
       "documented": true,
       "request_fields": [],
       "request": "—",
       "result": "`nf-capabilities/1`（version/digest/capabilities/ops）",
       "exit": "注册表缺失/非法 → NF-E-002 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "capability-registry",
+      "documented": true,
+      "request_fields": [],
+      "request": "—",
+      "result": "`nf-capability-registry/1`（entries 完整契约 + registry_digest）",
+      "exit": "只读；V6-04 统一能力注册表",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -3165,5 +3195,5 @@
       ]
     }
   ],
-  "digest": "ae7367660b01f017ec771164cff2442f2c148e6d77a736fee6b69049fe014fa3"
+  "digest": "5435d597119de01c5814cac53d65703788a2101b8e124fb96842000e5416fed7"
 }

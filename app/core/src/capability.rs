@@ -124,6 +124,11 @@ pub fn capability_list(_req: &Value) -> OpOutcome {
             "digest": r.digest,
             "capabilities": names,
             "ops": ops,
+            // V6-04：旧 cap list 薄视图也带同一 registry 身份（三面对照用）。
+            "registry_digest": serde_json::from_str::<Value>(CAPABILITY_REGISTRY_JSON).ok()
+                .and_then(|v| v.get("registry_digest").cloned()).unwrap_or(Value::Null),
+            "registry_version": serde_json::from_str::<Value>(CAPABILITY_REGISTRY_JSON).ok()
+                .and_then(|v| v.get("version").cloned()).unwrap_or(Value::Null),
         }),
     ))
 }
@@ -237,4 +242,32 @@ pub fn agent_policy_resolve(req: &Value) -> OpOutcome {
         "evidence": policy.get("evidence").cloned().unwrap_or(json!(false)),
         "effective_grant": grant
     })))
+}
+
+const CAPABILITY_REGISTRY_JSON: &str = include_str!("../../capability-registry.json");
+
+/// V6-04：统一能力注册表（只读）——返回 nf-capability-registry/1 原样（带 registry_digest）。
+pub fn capability_registry_op(_req: &Value) -> OpOutcome {
+    let v = crate::canonical::parse_json_bytes(CAPABILITY_REGISTRY_JSON.as_bytes())?;
+    Ok((0, v))
+}
+
+/// V6-04：单条能力卡（只读）——entry + registry_digest/version。
+pub fn capability_get_op(req: &Value) -> OpOutcome {
+    let name = req_str(req, "name")?;
+    let v = crate::canonical::parse_json_bytes(CAPABILITY_REGISTRY_JSON.as_bytes())?;
+    let entries = v.get("entries").and_then(Value::as_array).cloned().unwrap_or_default();
+    let entry = entries.iter().find(|e| e.get("name").and_then(Value::as_str) == Some(name));
+    match entry {
+        Some(e) => Ok((0, json!({
+            "schema": "nf-capability-card/1",
+            "name": name,
+            "entry": e,
+            "registry_version": v.get("version").cloned().unwrap_or(Value::Null),
+            "registry_digest": v.get("registry_digest").cloned().unwrap_or(Value::Null)
+        }))),
+        None => Err(CoreError::new("NF-E-003")
+            .with_message(format!("未知能力条目：{name}（用 capability-registry 看全部）"))
+            .at("$.name")),
+    }
 }

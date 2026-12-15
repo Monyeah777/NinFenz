@@ -338,6 +338,8 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "pack-resolve" => crate::packlock::pack_resolve(req),
         "pack-lock-verify" => crate::packlock::pack_lock_verify(req),
         "capability-list" => crate::capability::capability_list(req),
+        "capability-registry" => crate::capability::capability_registry_op(req),
+        "capability-get" => crate::capability::capability_get_op(req),
         "cap-check" => crate::capability::cap_check(req),
         "agent-policy-resolve" => crate::capability::agent_policy_resolve(req),
         "sync-status" => sync::sync_status(req),

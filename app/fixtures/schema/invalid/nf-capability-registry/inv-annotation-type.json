@@ -1,0 +1,46 @@
+{
+  "schema": "nf-capability-registry/1",
+  "version": "cap-reg-test.1",
+  "registry_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "entries": [
+    {
+      "name": "demo-op",
+      "title": "Demo",
+      "summary": "demo",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": null,
+      "annotations": {
+        "readOnlyHint": "yes",
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "side_effect": "none",
+      "capability": null,
+      "consent_required": false,
+      "status": "active",
+      "deprecated": false,
+      "replaced_by": null,
+      "surfaces": {
+        "cli": {
+          "command": "demo"
+        },
+        "mcp": {
+          "tool": "nf_op"
+        },
+        "ui": null,
+        "tui": null,
+        "nf_tools": true
+      },
+      "examples": [],
+      "errors": []
+    }
+  ]
+}

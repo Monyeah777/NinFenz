@@ -369,6 +369,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json_flag(cap)
     cap_sub = cap.add_subparsers(dest="cap_cmd", required=True, parser_class=NfParser)
     leaf(cap_sub, "list", "列出注册表（op → 能力）与版本/摘要", cap_cmd.cmd_list)
+    p = leaf(cap_sub, "show", "V6-04 单条能力卡：参数 schema / 风险 / 授权 / 出现面 / 弃用", cap_cmd.cmd_show)
+    p.add_argument("name", help="能力/op 名（capability-registry 的 entries[].name）")
     p = leaf(cap_sub, "check", "判定一个会话能否使用某能力（未授权 exit 1）", cap_cmd.cmd_check)
     p.add_argument("--grant", required=True, help="nf-capability-grant/1 文件")
     p.add_argument("--capability", required=True, help="能力名（cap list 里列出的）")
