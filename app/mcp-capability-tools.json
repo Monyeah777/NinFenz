@@ -1,5 +1,5 @@
 {
-  "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+  "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
   "registry_schema": "nf-capability-registry/1",
   "registry_version": "cap-reg-2026-12-15.2",
   "schema": "nf-mcp-capability-tools/1",
@@ -31,7 +31,7 @@
         "description": "`nf-agent-plan-check/1`（verdict + summary{steps,risky,irreversible,scopes} + issues；step 重复/工具空白/预算不足/scope 重复/R3 不可逆 都记为 issue）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "agent-plan-check"
     },
     {
@@ -71,7 +71,7 @@
         "description": "`nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "agent-plan-execute"
     },
     {
@@ -108,8 +108,65 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "agent-policy-resolve"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "agent-report-v2（） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "draft": {
+            "type": "object"
+          },
+          "inputs": {
+            "type": "object"
+          },
+          "module": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      },
+      "name": "agent-report-v2",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "agent-report-v2"
     },
     {
       "annotations": {
@@ -143,7 +200,7 @@
         "description": "`nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue；v2 只以 `tool_result` 计步骤覆盖，`step_start` 不算完成）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "agent-trace-check"
     },
     {
@@ -192,7 +249,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "ai-plan"
     },
     {
@@ -223,8 +280,86 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "ai-run-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "assemble（`plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`, `lock?` + `availab） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "base_markdown": {
+            "description": "（给 block 时必填）",
+            "type": "string"
+          },
+          "block": {
+            "type": "string"
+          },
+          "inputs": {
+            "description": "{slot: str}",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "array"
+            ]
+          },
+          "lock": {
+            "description": "+ `available?`",
+            "type": "object"
+          },
+          "order": {
+            "description": "nf-production-order/1",
+            "type": "object"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "spec": {
+            "type": "object"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "with_provenance": {
+            "description": "+ `order?`: nf-production-order/1",
+            "type": "boolean"
+          },
+          "with_spans": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "plan",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "assemble",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{markdown: str, meta: nf-assemble-result/1, spans?, provenance?: nf-provenance/1}`（`out_dir` + with_provenance 时写 `result.md` + `result.meta.json` + `provenance.json`）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "assemble"
     },
     {
       "annotations": {
@@ -258,7 +393,7 @@
         "description": "`nf-dry-run/1`（slots/steps/gates/blocking/warnings/summary/dry_run_digest；不写盘、不拿锁）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "assemble-dry-run"
     },
     {
@@ -308,7 +443,7 @@
         "description": "有 `fragment_id` → `nf-source-card/1`；无 → `nf-explain-coverage/1`（fragments + unexplained[]）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "assemble-explain"
     },
     {
@@ -354,7 +489,7 @@
         "description": "`nf-explain-check/1` {ok, verdict, issues[], coverage, provenance_digest}",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "assemble-explain-check"
     },
     {
@@ -389,7 +524,7 @@
         "description": "`nf-state-explanation/1`（blocked_step/gate/produced_steps/not_produced_steps）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "assemble-explain-state"
     },
     {
@@ -418,8 +553,187 @@
         "description": "`nf-run-inspect/1`（只读摘要）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "assemble-inspect"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "assemble-resume（`run_dir`, `plan`?, `confirm_gate`?, `recompute`?） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_gate": {
+            "type": "boolean"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "recompute": {
+            "type": "boolean"
+          },
+          "run_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_dir"
+        ],
+        "type": "object"
+      },
+      "name": "assemble-resume",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-run/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "assemble-resume"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "assemble-rollback（`run_dir`, `to`?） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "run_dir": {
+            "type": "string"
+          },
+          "to": {
+            "type": [
+              "object",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "run_dir"
+        ],
+        "type": "object"
+      },
+      "name": "assemble-rollback",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-run/1`（回滚后状态）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "assemble-rollback"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "assemble-run（`plan`: nf-assembly-plan/2, `mode`: step/until/all, `until`?, `run_dir`, `order_ref?`: {order_id,revision}, `preflight_d） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "description": "step/until/all",
+            "enum": [
+              "step",
+              "until",
+              "all"
+            ],
+            "type": "string"
+          },
+          "order_ref": {
+            "description": "{order_id,revision}",
+            "type": "object"
+          },
+          "plan": {
+            "description": "nf-assembly-plan/2",
+            "type": "object"
+          },
+          "preflight_digest": {
+            "description": "64hex（`--from-dry-run` 校验通过后写入）",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "run_dir": {
+            "type": "string"
+          },
+          "until": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "plan",
+          "run_dir"
+        ],
+        "type": "object"
+      },
+      "name": "assemble-run",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-run/1`（run.json：status/steps/next/gate/order_ref?/preflight_digest?，过 `nf-run-state` schema）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "assemble-run"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "audit-append（`audit?,at,actor,action,subject_sha256` / `audit`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "/ `audit`",
+            "type": "string"
+          },
+          "actor": {
+            "description": "/ `audit`",
+            "type": "string"
+          },
+          "at": {
+            "description": "/ `audit`",
+            "type": "string"
+          },
+          "audit": {
+            "description": "/ `audit`",
+            "type": "object"
+          },
+          "subject_sha256": {
+            "description": "/ `audit`",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "at",
+          "subject_sha256"
+        ],
+        "type": "object"
+      },
+      "name": "audit-append",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-audit/1` / `nf-audit-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "audit-append"
     },
     {
       "annotations": {
@@ -468,8 +782,44 @@
         "description": "`nf-audit/1` / `nf-audit-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "audit-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "block-incremental（`sdir`, `old_blocks`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "old_blocks": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sdir": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "old_blocks",
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "block-incremental",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-block-plan/1` + recompute/reuse/stale",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "block-incremental"
     },
     {
       "annotations": {
@@ -483,7 +833,7 @@
         "additionalProperties": false,
         "properties": {
           "sdir": {
-            "type": "string"
+            "type": "object"
           }
         },
         "required": [
@@ -497,7 +847,7 @@
         "description": "`nf-block-plan/1`（块 hash + 渲染摘要 + output）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "block-plan"
     },
     {
@@ -530,8 +880,88 @@
         "description": "`nf-budget/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "budget-check"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "build-incremental（`old_graph`, `new_graph`, `out_dir?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "new_graph": {
+            "type": "object"
+          },
+          "old_graph": {
+            "type": "object"
+          },
+          "out_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "new_graph",
+          "old_graph"
+        ],
+        "type": "object"
+      },
+      "name": "build-incremental",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-incremental-plan/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "build-incremental"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "build-journal（） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "journal"
+            ]
+          },
+          {
+            "required": [
+              "result"
+            ]
+          }
+        ],
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "journal": {
+            "type": "object"
+          },
+          "result": {
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      },
+      "name": "build-journal",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "build-journal"
     },
     {
       "annotations": {
@@ -555,7 +985,7 @@
           },
           "outputs": {
             "items": {
-              "type": "string"
+              "type": "object"
             },
             "type": "array"
           },
@@ -563,7 +993,7 @@
             "type": "string"
           },
           "sdir": {
-            "type": "string"
+            "type": "object"
           }
         },
         "required": [
@@ -578,8 +1008,50 @@
         "description": "`nf-build-graph/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "build-plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "build-run（`sdir`, `graph?`, `outputs?`, `out_dir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "type": "object"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "outputs": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sdir": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "out_dir",
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "build-run",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-build-result/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "build-run"
     },
     {
       "annotations": {
@@ -613,7 +1085,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "build-why"
     },
     {
@@ -655,7 +1127,7 @@
         ],
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "canonical"
     },
     {
@@ -689,7 +1161,7 @@
         "description": "`nf-cap-check/1`（allowed/reason/session/actor）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "cap-check"
     },
     {
@@ -718,7 +1190,7 @@
         "description": "`nf-capability-card/1` {name, entry, registry_version, registry_digest}",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "capability-get"
     },
     {
@@ -741,7 +1213,7 @@
         "description": "`nf-capabilities/1`（version/digest/capabilities/ops）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "capability-list"
     },
     {
@@ -764,8 +1236,138 @@
         "description": "`nf-capability-registry/1`（entries 完整契约 + registry_digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "capability-registry"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "ccos-build-task（`project`, `task_id`（调用方生成，确定性）, `created_at`（显式）, `budget`, `variables?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "type": [
+              "object",
+              "integer",
+              "number"
+            ]
+          },
+          "created_at": {
+            "description": "（显式）",
+            "type": "string"
+          },
+          "project": {
+            "type": "object"
+          },
+          "task_id": {
+            "description": "（调用方生成，确定性）",
+            "type": "string"
+          },
+          "variables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "budget",
+          "created_at",
+          "project",
+          "task_id"
+        ],
+        "type": "object"
+      },
+      "name": "ccos-build-task",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`ccos-task/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "ccos-build-task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "ccos-import-result（`task`, `result`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "type": "object"
+          },
+          "task": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "result",
+          "task"
+        ],
+        "type": "object"
+      },
+      "name": "ccos-import-result",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{status, review:{state}, issues}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "ccos-import-result"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "claim-add（`ledger?`, `claim` / `ledger`, `evidence_dir?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "claim": {
+            "type": "object"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "evidence_dir": {
+            "type": "string"
+          },
+          "ledger": {
+            "type": "object"
+          },
+          "ledger_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim",
+          "created_at"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "claim-add",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-claim-ledger/1` / `nf-claim-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "claim-add"
     },
     {
       "annotations": {
@@ -800,7 +1402,7 @@
         "description": "`nf-claim-ledger/1` / `nf-claim-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "claim-verify"
     },
     {
@@ -837,8 +1439,44 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "compose-render"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "compose-run（`out_dir`, `jobs:[{id,sdir,outputs}]`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "jobs": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "out_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobs",
+          "out_dir"
+        ],
+        "type": "object"
+      },
+      "name": "compose-run",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-compose-result/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "compose-run"
     },
     {
       "annotations": {
@@ -871,7 +1509,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "compose-validate"
     },
     {
@@ -905,7 +1543,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "contract-compile"
     },
     {
@@ -952,7 +1590,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "contract-explain"
     },
     {
@@ -986,7 +1624,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "contract-solve"
     },
     {
@@ -1038,7 +1676,7 @@
         "description": "`nf-draft/1`（新 digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "draft-block-op"
     },
     {
@@ -1080,7 +1718,7 @@
         "description": "`nf-draft/1`（正文投影；结构仍由 spec 承载）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "draft-create"
     },
     {
@@ -1120,7 +1758,7 @@
         "description": "`{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "draft-diff"
     },
     {
@@ -1167,7 +1805,7 @@
         "description": "`{schema:nf-draft-merge/1, draft:nf-draft/1, conflicts[], stats}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "draft-merge"
     },
     {
@@ -1203,7 +1841,7 @@
         "description": "`nf-md-spec/1`（按标题分节、按块建槽；不复制正文）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "draft-to-spec"
     },
     {
@@ -1238,7 +1876,7 @@
         "description": "`nf-dry-run-compare/1` {match, divergences[], dry_run_digest, run_plan_digest, steps_compared, gates_compared, artifacts_compared, pending_steps}",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "dry-run-compare"
     },
     {
@@ -1276,7 +1914,7 @@
         "description": "`nf-edit-log/1`（count/op_digest/log）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "edit-append"
     },
     {
@@ -1314,8 +1952,169 @@
         "description": "`nf-edit-replay/1`（doc/doc_digest/applied/log_digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "edit-replay"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "evidence-create（`artifact_path`, `sdir`, `graph`, `created_at`, `private_key`, `profile?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_path": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "graph": {
+            "type": "object"
+          },
+          "private_key": {
+            "type": "string"
+          },
+          "profile": {
+            "type": [
+              "string",
+              "object"
+            ]
+          },
+          "sdir": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "artifact_path",
+          "created_at",
+          "graph",
+          "private_key",
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "evidence-create",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-evidence/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "evidence-create"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "evidence-freeze（`package_path`, `trust_path`, `created_at?`, `allow_rollback?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_rollback": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "package_path": {
+            "type": "string"
+          },
+          "trust_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "package_path",
+          "trust_path"
+        ],
+        "type": "object"
+      },
+      "name": "evidence-freeze",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-trust-store/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "evidence-freeze"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "evidence-keygen（`seed`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "seed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "evidence-keygen",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-evidence-key/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "evidence-keygen"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "evidence-pack（`artifact_path`, `evidence`, `out_path`, `version?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_path": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "out_path": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_path",
+          "evidence",
+          "out_path"
+        ],
+        "type": "object"
+      },
+      "name": "evidence-pack",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-evidence-package/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "evidence-pack"
     },
     {
       "annotations": {
@@ -1346,7 +2145,7 @@
         "description": "`nf-evidence-verify/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "evidence-verify"
     },
     {
@@ -1378,8 +2177,94 @@
         "description": "`nf-evidence-verify/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "evidence-verify-package"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "export（`markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**html**/**） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "markdown"
+            ]
+          },
+          {
+            "required": [
+              "result"
+            ]
+          }
+        ],
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "format": {
+            "enum": [
+              "md",
+              "zip",
+              "json",
+              "docx",
+              "html",
+              "epub",
+              "pdf",
+              "skill"
+            ],
+            "type": "string"
+          },
+          "manifest": {
+            "type": "boolean"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "plan_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object"
+          },
+          "sources": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "spec_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "out_dir"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-export-manifest/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "export"
     },
     {
       "annotations": {
@@ -1402,7 +2287,7 @@
             "type": "string"
           },
           "sdir": {
-            "type": "string"
+            "type": "object"
           }
         },
         "required": [
@@ -1417,8 +2302,134 @@
         "description": "`nf-build-result/1` + `accessibility`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "export-accessible"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "export-preset（`draft`: nf-draft/1, `preset?`: longform/report/course, `out_dir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "preset": {
+            "description": "longform/report/course",
+            "enum": [
+              "longform",
+              "report",
+              "course"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft",
+          "out_dir"
+        ],
+        "type": "object"
+      },
+      "name": "export-preset",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{schema:nf-export-preset/1, preset, files[](format/status/files/sha256), platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform；每个成功格式带逐文件 sha256）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "export-preset"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "export-profile（`sdir`, `profile`, `formats?`, `out_dir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "profile": {
+            "type": [
+              "string",
+              "object"
+            ]
+          },
+          "sdir": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "out_dir",
+          "profile",
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "export-profile",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-build-result/1` + `profile`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "export-profile"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "extension-apply（`dir` / `manifest,strict?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "dir": {
+            "type": "string"
+          },
+          "manifest": {
+            "type": "object"
+          },
+          "strict": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "manifest"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "extension-apply",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-extension-list/1` / report",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "extension-apply"
     },
     {
       "annotations": {
@@ -1454,7 +2465,7 @@
         "description": "`nf-extension-list/1` / report",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "extension-list"
     },
     {
@@ -1491,7 +2502,7 @@
         "description": "`nf-extension-list/1` / report",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "extension-verify"
     },
     {
@@ -1522,7 +2533,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "fragment-validate"
     },
     {
@@ -1561,7 +2572,7 @@
         "description": "`nf-search/1`（AND 语义；中文按二元组；title 权重 2；snippet 首命中前后各 30 字）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "fulltext-search"
     },
     {
@@ -1603,7 +2614,7 @@
         "description": "`nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "graph-compile"
     },
     {
@@ -1632,7 +2643,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "graph-typecheck"
     },
     {
@@ -1662,8 +2673,58 @@
         "description": "`nf-validate-report/1`（L0+L1）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "graph-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-annotate（`home`, `document_id`, `block_id`, `text`, `kind?`, `id?`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "document_id",
+          "home",
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "iade-annotate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{annotation}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-annotate"
     },
     {
       "annotations": {
@@ -1676,6 +2737,9 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "created_at": {
+            "type": "string"
+          },
           "document_id": {
             "type": "string"
           },
@@ -1695,8 +2759,57 @@
         "description": "`{annotations}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-annotations"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-asset-create（`home`, `document_id`, `out_dir`, `block_ids?`, `kind?`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "block_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "home",
+          "out_dir"
+        ],
+        "type": "object"
+      },
+      "name": "iade-asset-create",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{manifest, path}`（nf-iade-asset/1，本机 Ed25519）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-asset-create"
     },
     {
       "annotations": {
@@ -1709,6 +2822,9 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "created_at": {
+            "type": "string"
+          },
           "home": {
             "type": "string"
           },
@@ -1728,8 +2844,80 @@
         "description": "`{verified, id}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-asset-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-backup（`home`, `out_path`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "out_path"
+        ],
+        "type": "object"
+      },
+      "name": "iade-backup",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{archive, tree, files, bytes}`（manifest=nf-backup/1）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-backup"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-catalog-export（`home`, `out_path`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "out_path"
+        ],
+        "type": "object"
+      },
+      "name": "iade-catalog-export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{path, assets, skipped, bytes}`（nf-iade-catalog/1；逐个校验签名）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-catalog-export"
     },
     {
       "annotations": {
@@ -1743,6 +2931,9 @@
         "additionalProperties": false,
         "properties": {
           "catalog_path": {
+            "type": "string"
+          },
+          "created_at": {
             "type": "string"
           },
           "home": {
@@ -1761,8 +2952,148 @@
         "description": "`{verified, assets}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-catalog-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-ccos-import-result（`home`, `path`（nf-iade-ccos-result/1）） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "path": {
+            "description": "（nf-iade-ccos-result/1）",
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "iade-ccos-import-result",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{imported, candidates, conflicts}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-ccos-import-result"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-ccos-task（`home`, `document_id`, `out_dir`, `block_ids?`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "block_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "home",
+          "out_dir"
+        ],
+        "type": "object"
+      },
+      "name": "iade-ccos-task",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{task, path, cache}`（nf-iade-ccos-task/1）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-ccos-task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-claim-create（） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "block_id": {
+            "type": "string"
+          },
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "home": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "document_id",
+          "block_id",
+          "text"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      },
+      "name": "iade-claim-create",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-claim-create"
     },
     {
       "annotations": {
@@ -1795,8 +3126,301 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-claim-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-claim-update（） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "home": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "supported",
+              "disputed",
+              "rejected"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "id"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      },
+      "name": "iade-claim-update",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-claim-update"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-delete-annotation（`home`, `id`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "iade-delete-annotation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{deleted}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-delete-annotation"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-delete-document（`home`, `document_id`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-delete-document",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{deleted, annotations}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-delete-document"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-export-annotations（`home`, `out_path`, `document_id?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "out_path"
+        ],
+        "type": "object"
+      },
+      "name": "iade-export-annotations",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{path, annotations, bytes}`（CSV，含 review_status）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-export-annotations"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-import-file（`home`, `path`, `name?`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "iade-import-file",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "同 `iade-import-text`；支持 md/txt/json/yaml/csv/html/docx/epub/pdf（文本抽取；无文本且配置 `NF_APP_OCR_CMD` 时交外部 OCR）与 png/jpg/jpeg（必须 `NF_APP_OCR_CMD`：可执行文件路径直 exec，或 shell 命令行，路径作为最后参数）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-import-file"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-import-folder（`home`, `dir`, `recursive?`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "recursive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dir",
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-import-folder",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{imported, skipped, errors}`（默认仅顶层，递归需显式）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-import-folder"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-import-text（`home`, `name`, `text`, `id?`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "name",
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "iade-import-text",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{document, blocks, source}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-import-text"
     },
     {
       "annotations": {
@@ -1809,6 +3433,9 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "created_at": {
+            "type": "string"
+          },
           "home": {
             "type": "string"
           }
@@ -1824,7 +3451,7 @@
         "description": "`{sources, documents, annotations}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-list"
     },
     {
@@ -1838,6 +3465,9 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "created_at": {
+            "type": "string"
+          },
           "document_id": {
             "type": "string"
           },
@@ -1857,8 +3487,54 @@
         "description": "`{document, source, blocks, annotations}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-open"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-receipt-create（`home`, `subject_digest`(64 hex), `operation`, `actor`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "subject_digest": {
+            "description": "(64 hex)",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "home",
+          "operation",
+          "subject_digest"
+        ],
+        "type": "object"
+      },
+      "name": "iade-receipt-create",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{receipt, path}`（nf-iade-receipt/1，本机 Ed25519）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-receipt-create"
     },
     {
       "annotations": {
@@ -1871,6 +3547,9 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "created_at": {
+            "type": "string"
+          },
           "home": {
             "type": "string"
           },
@@ -1890,8 +3569,170 @@
         "description": "`{verified, id}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-receipt-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-rename-document（） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "document_id",
+          "name"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      },
+      "name": "iade-rename-document",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-rename-document"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-repair（`home`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-repair",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{documents, rebuilt_blocks, missing_objects, orphan_annotations}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-repair"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-restore（`home`, `archive`, `confirm`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "archive": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "archive",
+          "confirm",
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-restore",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{restored, tree, files}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-restore"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-review-annotation（`home`, `id`, `decision`(accept/reject), `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "decision": {
+            "description": "(accept/reject)",
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "home",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "iade-review-annotation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{annotation}`（带 review_status）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-review-annotation"
     },
     {
       "annotations": {
@@ -1904,6 +3745,9 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "created_at": {
+            "type": "string"
+          },
           "field": {
             "description": "(all/title/text)",
             "enum": [
@@ -1948,7 +3792,7 @@
         "description": "`{query, hits, total, limit, offset}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-search"
     },
     {
@@ -1980,8 +3824,175 @@
         "description": "`{documents, blocks, annotations, candidates, accepted, rejected, assets, receipts}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-stats"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-sync-export（`home`, `out_path`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "out_path"
+        ],
+        "type": "object"
+      },
+      "name": "iade-sync-export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{path, documents, bytes, digest}`（nf-iade-sync/1）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-sync-export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-sync-import（`home`, `path`, `conflict?`(skip/overwrite), `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "conflict": {
+            "description": "(skip/overwrite)",
+            "enum": [
+              "skip",
+              "overwrite"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "iade-sync-import",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{imported, skipped, overwritten, conflicts}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-sync-import"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-update-annotation（`home`, `id`, `text?`/`kind?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "text": {
+            "description": "/`kind?`",
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "iade-update-annotation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{annotation}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-update-annotation"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "iade-update-block（`home`, `document_id`, `block_id`, `text`, `created_at?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "document_id",
+          "home",
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "iade-update-block",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{document_id, blocks}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "iade-update-block"
     },
     {
       "annotations": {
@@ -2017,8 +4028,41 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "iade-workbench-graph"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "import（`file`, `source:{kind,name,mime?,size?,sha256?}`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "file",
+          "source"
+        ],
+        "type": "object"
+      },
+      "name": "import",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-import/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "import"
     },
     {
       "annotations": {
@@ -2055,8 +4099,51 @@
         "description": "`{format, confidence, candidates:[{format,confidence}]}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "import-sniff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "layout-import（`source:{name,mime,bytes_sha,size}`, `created_at`, `pages:[{number,width,height,words}]`, `lang?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "pages": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "source": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "created_at",
+          "pages",
+          "source"
+        ],
+        "type": "object"
+      },
+      "name": "layout-import",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sdir/1`（page/bbox/fidelity）",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "layout-import"
     },
     {
       "annotations": {
@@ -2090,7 +4177,7 @@
         "description": "`nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "license-verify"
     },
     {
@@ -2121,7 +4208,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "macro-plan"
     },
     {
@@ -2152,7 +4239,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "macro-validate"
     },
     {
@@ -2186,8 +4273,55 @@
         "description": "`nf-import/1`（`suggested` 已填）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "map-suggest"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "migrate-apply（`from_schema,to_schema` / `plan,doc,created_at,confirm?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "doc": {
+            "type": "object"
+          },
+          "from_schema": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "to_schema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "doc"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "migrate-apply",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-migration/1` / `nf-migration-result/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "migrate-apply"
     },
     {
       "annotations": {
@@ -2199,6 +4333,7 @@
       "description": "migrate-plan（`from_schema,to_schema` / `plan,doc,created_at,confirm?`）",
       "inputSchema": {
         "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
         "properties": {
           "confirm": {
             "type": "boolean"
@@ -2207,28 +4342,24 @@
             "type": "string"
           },
           "doc": {
-            "type": "string"
+            "type": "object"
           },
           "from_schema": {
-            "description": "/ `plan,doc,created_at,confirm?`",
             "type": "string"
           },
           "plan": {
             "type": "object"
           },
           "to_schema": {
-            "description": "/ `plan,doc,created_at,confirm?`",
             "type": "string"
           }
         },
         "required": [
-          "created_at",
-          "doc",
           "from_schema",
-          "plan",
           "to_schema"
         ],
-        "type": "object"
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
       },
       "name": "migrate-plan",
       "outputSchema": {
@@ -2236,7 +4367,7 @@
         "description": "`nf-migration/1` / `nf-migration-result/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "migrate-plan"
     },
     {
@@ -2291,7 +4422,7 @@
         "description": "`nf-module-recall/1`（candidates[] 带 score/signals/reason + rejected[]）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "module-recall"
     },
     {
@@ -2330,7 +4461,7 @@
         "description": "同上（state=archived）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-archive"
     },
     {
@@ -2359,7 +4490,7 @@
         "description": "`{valid, state?, next_action?, latest_run?, canonical_digest?, frozen_digest?, summary?, issues?}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-check"
     },
     {
@@ -2402,7 +4533,7 @@
         "description": "同上（state=closed）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-close"
     },
     {
@@ -2445,7 +4576,7 @@
         "description": "同上（新 order/view/digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-edit"
     },
     {
@@ -2474,7 +4605,7 @@
         "description": "`{total, orders:[{id,title,state,revision,latest_run,next_action,updated_at,tag_count,file}], invalid:[{file,error}]}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-list"
     },
     {
@@ -2517,7 +4648,7 @@
         "description": "`{order, view, canonical_digest, frozen_digest}`（nf-production-order/1）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-new"
     },
     {
@@ -2561,7 +4692,7 @@
         "description": "同上（runs 追加；view.latest_run 指最后一项）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-record-run"
     },
     {
@@ -2600,7 +4731,7 @@
         "description": "同上（state=released，release_digest 已写）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-release"
     },
     {
@@ -2639,7 +4770,7 @@
         "description": "同上（revision+1，state=draft，parent_revision=旧）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "order-revise"
     },
     {
@@ -2682,7 +4813,7 @@
         "description": "`nf-draft/1`（outline 写入 + 按大纲重排块 + 新 digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "outline-apply"
     },
     {
@@ -2719,8 +4850,45 @@
         "description": "`{schema:nf-outline-suggest/1, source:rules, outline[], coverage:{blocks,covered,percent}}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "outline-suggest"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "overlay-apply（`base_root`, `overlay`, `out_dir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base_root": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "overlay": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "base_root",
+          "out_dir",
+          "overlay"
+        ],
+        "type": "object"
+      },
+      "name": "overlay-apply",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{tree: sha256, base: ref}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "overlay-apply"
     },
     {
       "annotations": {
@@ -2758,7 +4926,7 @@
         "description": "`nf-pack-update/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "pack-diff"
     },
     {
@@ -2788,7 +4956,7 @@
         "description": "`{items: [{path,kind,sha256,size}], hashes:{tree,count}}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "pack-hash"
     },
     {
@@ -2825,8 +4993,138 @@
         "description": "`nf-pack-lock-verify/1`（ok/checked/set_digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "pack-lock-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "pack-merge（`update`, `base_root`, `new_root`, `overlay?`, `decisions?: {conflict_id: option}`, `out_dir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base_root": {
+            "type": "string"
+          },
+          "decisions": {
+            "type": "object"
+          },
+          "new_root": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "overlay": {
+            "type": "object"
+          },
+          "update": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "base_root",
+          "new_root",
+          "out_dir",
+          "update"
+        ],
+        "type": "object"
+      },
+      "name": "pack-merge",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{applied: bool, conflicts:[...], result_tree: sha256}`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "pack-merge"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "pack-release-create（`pack_root`, `release_version`, `created_at`, `private_key`, `channel?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "pack_root": {
+            "type": "string"
+          },
+          "private_key": {
+            "type": "string"
+          },
+          "release_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created_at",
+          "pack_root",
+          "private_key",
+          "release_version"
+        ],
+        "type": "object"
+      },
+      "name": "pack-release-create",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-pack-release/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "pack-release-create"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "pack-release-freeze（`release`, `trust_path`, `created_at?`, `allow_rollback?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_rollback": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "release": {
+            "type": "object"
+          },
+          "trust_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "trust_path"
+        ],
+        "type": "object"
+      },
+      "name": "pack-release-freeze",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-trust-store/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "pack-release-freeze"
     },
     {
       "annotations": {
@@ -2860,7 +5158,7 @@
         "description": "`nf-pack-release-verify/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "pack-release-verify"
     },
     {
@@ -2897,8 +5195,67 @@
         "description": "`nf-pack-set-lock/1`（root/packs/set_digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "pack-resolve"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "pack-update（`release`, `trust_path?`, `pack_root?` + `pack-merge` 入参） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "base_root": {
+            "type": "string"
+          },
+          "decisions": {
+            "type": "object"
+          },
+          "new_root": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "overlay": {
+            "type": "object"
+          },
+          "pack_root": {
+            "type": "string"
+          },
+          "release": {
+            "type": "object"
+          },
+          "trust_path": {
+            "type": "string"
+          },
+          "update": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "release",
+          "base_root",
+          "new_root",
+          "out_dir",
+          "update"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "pack-update",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "同 `pack-merge`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "pack-update"
     },
     {
       "annotations": {
@@ -2927,7 +5284,7 @@
         "description": "`nf-validate-report/1`（target=manifest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "pack-verify"
     },
     {
@@ -2955,7 +5312,7 @@
         "description": "`nf-plan-explain/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "plan-explain"
     },
     {
@@ -3004,7 +5361,7 @@
         "description": "`nf-plan-replace/1`（合并计划 + adopted/kept/added/removed）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "plan-replace"
     },
     {
@@ -3054,7 +5411,7 @@
         "description": "`nf-plan-result/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "plan-solve"
     },
     {
@@ -3120,8 +5477,158 @@
         "description": "`nf-portable/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "portable-exit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "portable-export（`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contents": {
+            "description": "/ `zip_path?`",
+            "items": {},
+            "type": [
+              "object",
+              "array"
+            ]
+          },
+          "created_at": {
+            "description": "/ `zip_path?`",
+            "type": "string"
+          },
+          "out_path": {
+            "description": "/ `zip_path?`",
+            "type": "string"
+          },
+          "packs": {
+            "description": "/ `zip_path?`",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prefs": {
+            "description": "/ `zip_path?`",
+            "type": "object"
+          },
+          "projects": {
+            "description": "/ `zip_path?`",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "zip_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "packs",
+          "prefs",
+          "projects"
+        ],
+        "type": "object"
+      },
+      "name": "portable-export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-portable/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "portable-export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "portable-import（`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "portable"
+            ]
+          },
+          {
+            "required": [
+              "zip_path"
+            ]
+          }
+        ],
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "portable": {
+            "type": "object"
+          },
+          "zip_path": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "portable-import",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-portable/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "portable-import"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "preset-apply（`presets?` / `preset,prefs?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "prefs": {
+            "type": "object"
+          },
+          "preset": {
+            "type": "object"
+          },
+          "presets": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "preset"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "preset-apply",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-preset-list/1` / apply",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "preset-apply"
     },
     {
       "annotations": {
@@ -3159,7 +5666,7 @@
         "description": "`nf-preset-list/1` / apply",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "preset-list"
     },
     {
@@ -3188,7 +5695,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "project-validate"
     },
     {
@@ -3234,7 +5741,7 @@
         "description": "`nf-prompt-pack/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "prompt-compile"
     },
     {
@@ -3268,7 +5775,7 @@
         "description": "`{clauses:[{id, text}], warnings:[...]}`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "protocol-render"
     },
     {
@@ -3298,7 +5805,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "protocol-validate"
     },
     {
@@ -3332,7 +5839,7 @@
         "description": "`nf-quality-lite/1`（可读性/重复/术语/结构；blocking 恒 false）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "quality-lite"
     },
     {
@@ -3372,7 +5879,7 @@
         "description": "`{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "quick-assemble"
     },
     {
@@ -3402,7 +5909,7 @@
         "description": "`nf-reader/1`（目录+块+统计；只读）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "reader-render"
     },
     {
@@ -3441,7 +5948,7 @@
         "description": "`nf-assembly-plan/1` 或 /2（复用 graph-compile；overrides.weights 合并到 graph.weights）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "recipe-compile"
     },
     {
@@ -3478,7 +5985,7 @@
         "description": "`nf-validate-report/1`（target=recipe）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "recipe-validate"
     },
     {
@@ -3493,7 +6000,7 @@
         "additionalProperties": false,
         "properties": {
           "sdir": {
-            "type": "string"
+            "type": "object"
           }
         },
         "required": [
@@ -3507,7 +6014,7 @@
         "description": "`nf-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "report-a11y"
     },
     {
@@ -3522,7 +6029,7 @@
         "additionalProperties": false,
         "properties": {
           "sdir": {
-            "type": "string"
+            "type": "object"
           }
         },
         "required": [
@@ -3536,7 +6043,7 @@
         "description": "`nf-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "report-fidelity"
     },
     {
@@ -3575,7 +6082,7 @@
         "description": "`nf-reuse-impact/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "reuse-impact"
     },
     {
@@ -3607,7 +6114,7 @@
         "description": "`nf-reuse-index/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "reuse-index"
     },
     {
@@ -3648,7 +6155,7 @@
         "description": "`nf-md-spec/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "schema-induce"
     },
     {
@@ -3687,8 +6194,247 @@
         "description": "`nf-sdir-diff/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "sdir-diff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "sdir-export（`sdir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sdir": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "sdir-export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sdir/1` JSON",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "sdir-export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "sdir-fuse（`sources:[sdir]`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sources": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "type": "object"
+      },
+      "name": "sdir-fuse",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sdir-fusion/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "sdir-fuse"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "sdir-import（`markdown` / `doc` / `docx_path` / `epub_path`, `source:{name,mime,bytes_sha?}?`, `created_at`, `title?`, `lang?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "markdown"
+            ]
+          },
+          {
+            "required": [
+              "doc"
+            ]
+          },
+          {
+            "required": [
+              "docx_path"
+            ]
+          },
+          {
+            "required": [
+              "epub_path"
+            ]
+          }
+        ],
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "doc": {
+            "type": "object"
+          },
+          "docx_path": {
+            "type": "string"
+          },
+          "epub_path": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "sdir-import",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sdir/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "sdir-import"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "sdir-load（`sdir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sdir": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "sdir-load",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sdir/1` JSON",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "sdir-load"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "sdir-merge（`base`, `ours`, `theirs`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "ours": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "theirs": {
+            "type": [
+              "object",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "base",
+          "ours",
+          "theirs"
+        ],
+        "type": "object"
+      },
+      "name": "sdir-merge",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sdir-merge/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "sdir-merge"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "sdir-repair（`sdir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sdir": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "sdir-repair",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sdir-repair/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "sdir-repair"
     },
     {
       "annotations": {
@@ -3702,7 +6448,7 @@
         "additionalProperties": false,
         "properties": {
           "sdir": {
-            "type": "string"
+            "type": "object"
           }
         },
         "required": [
@@ -3716,7 +6462,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "sdir-validate"
     },
     {
@@ -3758,8 +6504,91 @@
         "description": "`nf-series/1`（jobs 全 queued；只产计划不执行）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "series-plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "source-add（） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "fetched_at": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      },
+      "name": "source-add",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "source-add"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "source-chain-build（） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "sources": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      },
+      "name": "source-chain-build",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "source-chain-build"
     },
     {
       "annotations": {
@@ -3789,7 +6618,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "source-chain-verify"
     },
     {
@@ -3820,7 +6649,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "source-verify"
     },
     {
@@ -3850,7 +6679,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "spec-validate"
     },
     {
@@ -3885,7 +6714,7 @@
         "description": "`nf-draft/1`（新 digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "suggestion-apply"
     },
     {
@@ -3940,7 +6769,7 @@
         "description": "`nf-sync-apply/1`（objects + 未解决 conflicts + applied）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "sync-apply"
     },
     {
@@ -3997,7 +6826,7 @@
         "description": "`nf-sync-bundle/1`（按 state 过滤；bundle_id/manifest_sha256 确定性）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "sync-export"
     },
     {
@@ -4045,7 +6874,7 @@
         "description": "`nf-sync-merge/1`（objects + conflicts；草稿块级合并）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "sync-merge"
     },
     {
@@ -4082,7 +6911,7 @@
         "description": "`nf-sync-status/1`（added/changed/removed + counts）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "sync-status"
     },
     {
@@ -4117,8 +6946,158 @@
         "description": "`nf-template-induction/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "template-induce"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "template-migrate（`template`, `sdir`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sdir": {
+            "type": "object"
+          },
+          "template": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "sdir",
+          "template"
+        ],
+        "type": "object"
+      },
+      "name": "template-migrate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-template-migration/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "template-migrate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "trust-root-add（`trust,root,fingerprint?,old_id?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "root": {
+            "type": "object"
+          },
+          "trust": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "trust-root-add",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-trust-root/1` / `nf-trust-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "trust-root-add"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "trust-root-revoke（`trust,root,fingerprint?,old_id?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "fingerprint": {
+            "type": "string"
+          },
+          "old_id": {
+            "type": "string"
+          },
+          "root": {
+            "type": "object"
+          },
+          "trust": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "trust",
+          "fingerprint"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "trust-root-revoke",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-trust-root/1` / `nf-trust-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "trust-root-revoke"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "trust-root-rotate（`trust,root,fingerprint?,old_id?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "fingerprint": {
+            "type": "string"
+          },
+          "old_id": {
+            "type": "string"
+          },
+          "root": {
+            "type": "object"
+          },
+          "trust": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "trust",
+          "root",
+          "old_id"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "trust-root-rotate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-trust-root/1` / `nf-trust-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "trust-root-rotate"
     },
     {
       "annotations": {
@@ -4130,6 +7109,7 @@
       "description": "trust-root-verify（`trust,root,fingerprint?,old_id?`）",
       "inputSchema": {
         "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
         "properties": {
           "fingerprint": {
             "type": "string"
@@ -4137,18 +7117,33 @@
           "old_id": {
             "type": "string"
           },
+          "payload": {
+            "description": "待验签 JSON 载荷",
+            "type": [
+              "object",
+              "string",
+              "array",
+              "integer",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
           "root": {
+            "type": "object"
+          },
+          "signature": {
             "type": "string"
           },
           "trust": {
-            "type": "string"
+            "type": "object"
           }
         },
         "required": [
-          "root",
           "trust"
         ],
-        "type": "object"
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
       },
       "name": "trust-root-verify",
       "outputSchema": {
@@ -4156,7 +7151,7 @@
         "description": "`nf-trust-root/1` / `nf-trust-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "trust-root-verify"
     },
     {
@@ -4203,7 +7198,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "validate"
     },
     {
@@ -4248,8 +7243,53 @@
         "description": "`nf-variant/1`（每个变体独立 digest；共享 base_digest）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "variant-build"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "workbench-assemble-v2（） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+        "properties": {
+          "draft": {
+            "type": "object"
+          },
+          "inputs": {
+            "type": "object"
+          },
+          "module": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "type": "object",
+        "x-schema-source": "core-handler"
+      },
+      "name": "workbench-assemble-v2",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+      "title": "workbench-assemble-v2"
     },
     {
       "annotations": {
@@ -4285,7 +7325,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "workbench-graph"
     },
     {
@@ -4317,7 +7357,7 @@
         "description": "`{title, sections, mappings, exceptions, coverage}`（0–100 整数）",
         "type": "object"
       },
-      "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+      "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
       "title": "zero-slice"
     }
   ]

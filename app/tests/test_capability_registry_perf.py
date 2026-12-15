@@ -25,3 +25,17 @@ def test_1000_capability_projection_budget_and_shape():
     # 单次 schema 校验不因生成器体积退化；1000 条 TUI 文件投影放宽到 1s。
     assert cases["validate_instance_once"]["p95_ms"] <= 100.0
     assert cases["tui_catalog_1000"]["p95_ms"] <= 1000.0
+
+
+def test_cli_cold_start_does_not_import_jsonschema_for_cap_projection():
+    """冷启动优化守卫：cap show/list 不需要 jsonschema（此前约 1s 导入成本）。"""
+    import os
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(REPO / "app" / "cli") + os.pathsep + env.get("PYTHONPATH", "")
+    p = subprocess.run(
+        [sys.executable, "-c",
+         "import nf_app.cli, sys; print('jsonschema' in sys.modules)"],
+        cwd=str(REPO), env=env, capture_output=True, text=True, timeout=60,
+    )
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.strip() == "False"

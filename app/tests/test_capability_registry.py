@@ -194,20 +194,19 @@ def test_mcp_capability_tools_are_registry_projection_with_same_schemas():
     assert tools["schema"] == "nf-mcp-capability-tools/1"
     assert tools["registry_digest"] == reg["registry_digest"]
     by = {t["name"]: t for t in tools["tools"]}
-    read_only = {e["name"] for e in reg["entries"] if e["annotations"]["readOnlyHint"]}
-    assert set(by) == read_only
+    assert set(by) == {e["name"] for e in reg["entries"]}
     for e in reg["entries"]:
+        tool = by[e["name"]]
+        assert tool["inputSchema"] == e["input_schema"]
+        assert tool["outputSchema"] == e["output_schema"]
+        assert tool["annotations"] == e["annotations"]
+        assert tool["registry_digest"] == reg["registry_digest"]
+        assert tool["description"].startswith(e["summary"])
         if e["annotations"]["readOnlyHint"]:
-            tool = by[e["name"]]
-            assert tool["inputSchema"] == e["input_schema"]
-            assert tool["outputSchema"] == e["output_schema"]
-            assert tool["annotations"] == e["annotations"]
-            assert tool["registry_digest"] == reg["registry_digest"]
             assert tool["description"] == e["summary"] or "deprecated" in tool["description"]
-            assert e["surfaces"]["mcp"] == {"tool": e["name"]}
         else:
-            assert e["surfaces"]["mcp"] is None, e["name"]
-            assert e["name"] not in by
+            assert "写能力" in tool["description"] and "consent" in tool["description"]
+        assert e["surfaces"]["mcp"] == {"tool": e["name"]}
 
 
 def test_surface_declarations_are_true_and_tui_catalog_has_same_digest():
@@ -270,7 +269,8 @@ def test_examples_are_executable_golden_for_canonical_and_capability_get(core):
     shape_only = sum(1 for e in reg["entries"] if e["examples"]
                      and all(x["name"].endswith("-input-shape") for x in e["examples"]))
     assert len(warns) == missing + shape_only
-    assert any("assemble-run：examples 仅 input-shape" in w for w in warns)
+    assert shape_only == 0, "写能力已实跑捕获，不应再有 shape-only examples"
+    assert not any("input-shape" in w for w in warns)
     assert any("agent-plan-check：无 examples" in w for w in warns)
 
 
@@ -278,19 +278,16 @@ def test_every_write_capability_has_a_schema_valid_example_contract():
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     writes = [e for e in reg["entries"] if not e["annotations"]["readOnlyHint"]]
     assert len(writes) == 69
-    shape_count = 0
     for e in writes:
         assert e["examples"], e["name"]
+        assert any("output" in ex for ex in e["examples"]), "写能力必须有实跑输出：" + e["name"]
         for ex in e["examples"]:
             jsonschema.Draft202012Validator(e["input_schema"]).validate(ex["input"])
             if "output" in ex:
                 jsonschema.Draft202012Validator(e["output_schema"]).validate(ex["output"])
             if ex["name"].endswith("-input-shape"):
-                shape_count += 1
                 assert "output" not in ex, "shape 例不得伪造成功回执"
-        if all(x["name"].endswith("-input-shape") for x in e["examples"]):
-            assert "input-shape" in e["examples"][0]["name"]
-    assert shape_count >= 1
+        assert not any(x["name"].endswith("-input-shape") for x in e["examples"]), e["name"]
     sys.path.insert(0, str(REPO / "scripts"))
     import nf_capabilities  # noqa: PLC0415
     bad = json.loads(json.dumps(reg))
@@ -299,6 +296,25 @@ def test_every_write_capability_has_a_schema_valid_example_contract():
     _redigest(bad)
     errs = nf_capabilities.validate(bad)
     assert any("写能力必须至少有 1 个 example" in x for x in errs)
+
+
+def test_captured_write_goldens_are_sanitized_and_cover_every_write_op():
+    fixture = json.loads((REPO / "app" / "fixtures" / "capability-golden" / "write-examples.json").read_text(encoding="utf-8"))
+    assert fixture["schema"] == "nf-capability-golden/1"
+    exs = fixture["examples"]
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    writes = {e["name"] for e in reg["entries"] if not e["annotations"]["readOnlyHint"]}
+    # export 由既有 golden 夹具覆盖；其余 68 个写能力由捕获文件覆盖至少一次实跑。
+    assert writes - set(exs) == {"export"}, sorted(writes - set(exs))
+    blob = json.dumps(fixture, ensure_ascii=False)
+    for leaked in ("C:\\Users", "C:/Users", "D:\\NinFenz", "D:/NinFenz", "AppData", "mon_7"):
+        assert leaked not in blob, leaked
+    for op, rows in exs.items():
+        entry = next(e for e in reg["entries"] if e["name"] == op)
+        for ex in rows:
+            assert "output" in ex
+            jsonschema.Draft202012Validator(entry["input_schema"]).validate(ex["input"])
+            jsonschema.Draft202012Validator(entry["output_schema"]).validate(ex["output"])
 
 
 def test_drift_catches_each_generated_face_mutation(monkeypatch, tmp_path):

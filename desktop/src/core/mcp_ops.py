@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -114,7 +115,7 @@ def _capability_tools_cached(root_s: str, mtime_ns: int, registry_mtime_ns: int)
 
 
 def _capability_tools(root: Path | None = None) -> List[Dict[str, Any]]:
-    """registry 生成的只读 MCP 工具（与 app/capability-registry.json 同 digest）。"""
+    """registry 导出的 MCP 工具（与 app/capability-registry.json 同 digest）。"""
     root = root or _repo_root()
     path = root / "app" / "mcp-capability-tools.json"
     registry_path = root / "app" / "capability-registry.json"
@@ -124,6 +125,59 @@ def _capability_tools(root: Path | None = None) -> List[Dict[str, Any]]:
     except OSError:
         return []
     return list(_capability_tools_cached(str(root), stamp, reg_stamp))
+
+
+def _capability_entry(name: str) -> Dict[str, Any] | None:
+    reg = _read_json(_repo_root() / "app" / "capability-registry.json")
+    for entry in reg.get("entries") or []:
+        if isinstance(entry, dict) and entry.get("name") == name:
+            return entry
+    return None
+
+
+def _capability_side_effects() -> Dict[str, str]:
+    """registry 里生成 MCP 工具的写能力 → ingress 的副作用表（启动时并入 Ops 面）。"""
+    reg = _read_json(_repo_root() / "app" / "capability-registry.json")
+    out: Dict[str, str] = {}
+    for e in reg.get("entries") or []:
+        if not isinstance(e, dict) or not e.get("name"):
+            continue
+        surf = e.get("surfaces") or {}
+        mcp = surf.get("mcp")
+        if isinstance(mcp, dict) and mcp.get("tool") == e.get("name") and e.get("side_effect") != "none":
+            out[str(e["name"])] = str(e.get("side_effect") or "fs_write")
+    return out
+
+
+def _require_capability_authorization(entry: Dict[str, Any]) -> None:
+    """写工具执行前走核心 `cap-check`（会话 grant 由 NF_CAPABILITY_GRANT 指定）。
+
+    与 CLI `dev run` 共用核心授权判定，不在 MCP 里另写一套布尔判断。
+    """
+    name = str(entry.get("name") or "")
+    cap = entry.get("capability")
+    if not isinstance(cap, str) or not cap:
+        raise ValueError("NF-AUTH-001 写能力 %s 缺 capability 桶（修复指引：登记 nf-capability-registry）" % name)
+    grant_path = str(os.environ.get("NF_CAPABILITY_GRANT") or "").strip()
+    if not grant_path:
+        raise ValueError(
+            "NF-AUTH-001 未授权能力 %s（修复指引：设置 NF_CAPABILITY_GRANT 指向 "
+            "nf-capability-grant/1 JSON；写能力还需 params._meta.consent=true）" % cap)
+    try:
+        grant = json.loads(Path(grant_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError("NF-AUTH-001 授权文件不可读或非 JSON：%s（修复指引：按 "
+                         "app/schema/nf-capability-grant.schema.json 写）" % exc) from exc
+    binary = _core_binary(_repo_root())
+    if binary is None:
+        raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "
+                         "--release，或设 NF_APP_CORE）")
+    env = _run_core(binary, "cap-check", {"grant": grant, "capability": cap})
+    if not env.get("ok"):
+        err = env.get("error") or {}
+        raise ValueError("%s %s（%s）" % (
+            err.get("code") or "NF-AUTH-001", err.get("message") or "cap-check 未通过",
+            err.get("fix") or "按 capability grant 授权"))
 
 
 def _validate_capability_args(name: str, args: Dict[str, Any]) -> None:
@@ -143,10 +197,10 @@ def _validate_capability_args(name: str, args: Dict[str, Any]) -> None:
 
 
 def _tool_capability_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
-    """执行 registry 发布的只读能力（tool name = op name）。"""
+    """执行 registry 发布的 MCP 工具（tool name = op name；写闸在调用方已判）。"""
     root = _repo_root()
-    if _manifest_ops(root).get(name) != "none":
-        raise ValueError("工具 %s 不是只读能力（修复指引：写能力走专用同意闸工具）" % name)
+    if _manifest_ops(root).get(name) not in ("none", "fs_write"):
+        raise ValueError("工具 %s 不在 registry/nf-tools 生成面（修复指引：先登记能力）" % name)
     binary = _core_binary(root)
     if binary is None:
         raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "
@@ -622,7 +676,17 @@ class OpsRuntime(McpRuntime):
         if self._ingress is not None:
             self._ingress.check_call(name, args, params)
         if generated:
-            # registry 生成的只读工具：参数由同一份 input_schema 校验（不套路径词法）。
+            # registry 生成的工具：参数由同一份 input_schema 校验（不套路径词法）。
+            entry = _capability_entry(name)
+            if entry is None:
+                raise ValueError("未知能力：%s（修复指引：按 capability-registry 的 entries）" % name)
+            if not (entry.get("annotations") or {}).get("readOnlyHint"):
+                meta = params.get("_meta") if isinstance(params, dict) else None
+                meta = meta if isinstance(meta, dict) else {}
+                if meta.get("consent") is not True:
+                    raise ValueError(
+                        "写能力 %s 需 params._meta.consent = true（修复指引：显式同意后重试）" % name)
+                _require_capability_authorization(entry)
             _validate_capability_args(name, args)
             result = _tool_capability_op(name, args)
         else:
@@ -658,3 +722,8 @@ class OpsRuntime(McpRuntime):
 def ops_tool_names() -> Sequence[str]:
     """对外面：本面发布的工具名（用于启动自检与测试）。"""
     return tuple(OPS_TOOL_HANDLERS)
+
+
+# ops 面的写工具现在也由 registry 生成；ingress 启动前把它们的副作用并入表，
+# 否则 require_consent_for_effects 会因查不到副作用而误放行（fail-open）。
+SIDE_EFFECTS.update(_capability_side_effects())

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from .. import core
@@ -57,12 +58,47 @@ def cmd_run(args) -> Outcome:
     if not isinstance(req, dict):
         raise AppError("NF-E-003", message="请求体必须是 JSON object", fix="按 op 的字段给 object")
     # V6-04：CLI 直调 op 也在执行前用 registry 的 input_schema 校验；与 MCP 同源。
-    from ..capability_contract import format_issues, load_registry, validate_request
+    from ..capability_contract import find_entry, format_issues, load_registry, validate_request
 
-    issues = validate_request(load_registry(), args.op, req)
+    registry = load_registry()
+    issues = validate_request(registry, args.op, req)
     if issues:
         raise AppError("NF-E-003", message=format_issues(args.op, issues),
                        fix="按 nf-app cap show %s --json 的 input_schema 传参" % args.op)
+    entry = find_entry(registry, args.op)
+    if entry is not None and not (entry.get("annotations") or {}).get("readOnlyHint"):
+        # 写能力：显式同意 + 核心 cap-check 授权（与 MCP 生成写工具同一判定）。
+        if not args.approve:
+            raise AppError(
+                "NF-E-003",
+                message="写能力 %s 需要显式同意：加 --approve（capability=%s）"
+                        % (args.op, entry.get("capability") or "?"),
+                fix="确认落点与影响后加 --approve，并设置 NF_CAPABILITY_GRANT 指向 nf-capability-grant/1 文件",
+            )
+        cap = entry.get("capability")
+        if not cap:
+            raise AppError("NF-AUTH-001",
+                           message="写能力 %s 缺 capability 桶" % args.op,
+                           fix="在 protocol/capabilities.json 登记后再调用")
+        grant_path = str(os.environ.get("NF_CAPABILITY_GRANT") or "").strip()
+        if not grant_path:
+            raise AppError(
+                "NF-AUTH-001",
+                message="未授权能力 %s：写能力需要 nf-capability-grant/1" % cap,
+                fix="设置 NF_CAPABILITY_GRANT=<grant.json>（或按 cap check 先生成会话授权）",
+            )
+        try:
+            grant = read_json(Path(grant_path))
+        except Exception as exc:  # noqa: BLE001 - 无效授权转成 CLI 错误，不静默降级
+            raise AppError(
+                "NF-AUTH-001",
+                message="授权文件不可读或非 JSON：%s" % exc,
+                fix="按 app/schema/nf-capability-grant.schema.json 写",
+            ) from exc
+        auth_env = core.call("cap-check", {"grant": grant, "capability": cap})
+        err = core.envelope_from_core(auth_env)
+        if err is not None:
+            raise err
     result = core.call_ok(args.op, req)
     human = format_human("Op 执行完成", [("op", args.op), ("keys", ",".join(sorted(result)[:8]))])
     return Outcome(result=result, human=human)

@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "354eaa62cc5781aab5a33b2ee064652ed336a243fff87ada102a44703dd3d2b8",
+  "source_sha256": "cdcce52e20cf9f70654487af3c3f6ccce7d7b23f38a43c8801364f5022af163a",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -253,7 +253,8 @@
       ],
       "desktop_sites": [],
       "cli_sites": [
-        "app/cli/nf_app/commands/cap_cmd.py"
+        "app/cli/nf_app/commands/cap_cmd.py",
+        "app/cli/nf_app/commands/dev_cmd.py"
       ]
     },
     {

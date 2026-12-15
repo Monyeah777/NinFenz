@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from conftest import run_cli
 
 
@@ -49,6 +52,34 @@ def test_dev_run_rejects_unknown_field_and_wrong_type_same_schema() -> None:
                     '{"name":123}', "--json").envelope()
     assert wrong["exit"] == 2 and "/name" in wrong["error"]["message"]
     assert "类型须为 string" in wrong["error"]["message"]
+
+
+def _grant(tmp_path: Path, granted: list[str]) -> Path:
+    path = tmp_path / "grant.json"
+    path.write_text(json.dumps({
+        "schema": "nf-capability-grant/1", "session": "dev-cli-test",
+        "actor": {"kind": "human", "id": "tester"},
+        "granted": granted, "denied": [],
+    }), encoding="utf-8")
+    return path
+
+
+def test_dev_run_write_requires_consent_grant_and_same_cap_check(tmp_path: Path) -> None:
+    req = '{"text":"来源摘录正文。"}'
+    no_consent = run_cli("dev", "run", "--op", "source-add", "--input", req, "--json").envelope()
+    assert no_consent["exit"] == 2 and no_consent["error"]["code"] == "NF-E-003"
+    assert "--approve" in no_consent["error"]["fix"]
+    no_grant = run_cli("dev", "run", "--op", "source-add", "--input", req,
+                       "--approve", "--json").envelope()
+    assert no_grant["exit"] == 1 and no_grant["error"]["code"] == "NF-AUTH-001"
+    wrong = _grant(tmp_path, ["export"])
+    denied = run_cli("dev", "run", "--op", "source-add", "--input", req, "--approve", "--json",
+                     env={"NF_CAPABILITY_GRANT": str(wrong)}).envelope()
+    assert denied["exit"] == 1 and denied["error"]["code"] == "NF-AUTH-001"
+    allowed = _grant(tmp_path, ["audit"])
+    ok = run_cli("dev", "run", "--op", "source-add", "--input", req, "--approve", "--json",
+                 env={"NF_CAPABILITY_GRANT": str(allowed)}).envelope()
+    assert ok["ok"] is True and ok["result"]["schema"] == "nf-source/1"
 
 
 def test_dev_audit_list() -> None:

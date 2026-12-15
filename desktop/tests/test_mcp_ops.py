@@ -12,8 +12,10 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -66,7 +68,7 @@ class TestOpsSurface(unittest.TestCase):
         self.assertTrue(OPS_NAMES <= names)
         repo = Path(__file__).resolve().parents[2]
         generated = json.loads((repo / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(names), 18 + len(generated["tools"]))  # 12 只读 + 6 ops + registry 只读投影
+        self.assertEqual(len(names), 18 + len(generated["tools"]))  # 12 只读 + 6 ops + registry 投影
 
     def test_generated_capability_tools_match_registry_and_digest(self):
         repo = Path(__file__).resolve().parents[2]
@@ -76,18 +78,17 @@ class TestOpsSurface(unittest.TestCase):
         tools = rt.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {}})["result"]["tools"]
         generated = {t["name"]: t for t in tools if t["name"] in by}
         self.assertTrue(generated)
+        self.assertEqual(set(generated), set(by))
         for name, tool in generated.items():
             e = by[name]
             self.assertEqual(tool["registry_digest"], reg["registry_digest"])
             self.assertEqual(tool["inputSchema"], e["input_schema"])
             self.assertEqual(tool["outputSchema"], e["output_schema"])
             self.assertEqual(tool["annotations"], e["annotations"])
-            self.assertTrue(e["annotations"]["readOnlyHint"], name)
-        write_names = {e["name"] for e in reg["entries"] if not e["annotations"]["readOnlyHint"]}
-        self.assertFalse(write_names & set(generated))
-        for e in reg["entries"]:
+            self.assertEqual(e["surfaces"]["mcp"], {"tool": name})
             if not e["annotations"]["readOnlyHint"]:
-                self.assertIsNone(e["surfaces"]["mcp"])
+                self.assertIn("写能力", tool["description"])
+                self.assertIn("consent", tool["description"])
 
     def test_generated_capability_tool_calls_same_core_op(self):
         binary = mcp_ops._core_binary(mcp_ops._repo_root())
@@ -122,6 +123,36 @@ class TestOpsSurface(unittest.TestCase):
             self.assertEqual(got["error"]["code"], INVALID_PARAMS)
             self.assertIn("/name", got["error"]["message"])
             self.assertIn("缺少必填字段 name", got["error"]["message"])
+
+    def test_generated_write_tool_requires_consent_and_same_cap_check(self):
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        args = {"text": "来源摘录正文。"}
+        no_consent = _call(_runtime(), "source-add", args)
+        self.assertEqual(no_consent["error"]["code"], INVALID_PARAMS)
+        self.assertIn("consent", no_consent["error"]["message"])
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "grant.json"
+            path.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                        "actor": {"kind": "human", "id": "tester"},
+                                        "granted": ["audit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(path)}):
+                ok = _call(_runtime(), "source-add", args, meta={"consent": True})
+                body = ok["result"]["structuredContent"]
+                self.assertEqual(body["schema"], "nf-source/1")
+            wrong = Path(td) / "wrong.json"
+            wrong.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["export"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(wrong)}):
+                denied = _call(_runtime(), "source-add", args, meta={"consent": True})
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-AUTH-001", denied["error"]["message"])
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                no_grant = _call(_runtime(), "source-add", args, meta={"consent": True})
+                self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
 
     def test_status_shape(self):
         got = _call(_runtime(), "nf_status", {})

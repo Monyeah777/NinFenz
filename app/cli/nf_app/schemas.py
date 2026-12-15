@@ -10,8 +10,6 @@ import json
 from functools import lru_cache
 from typing import Any
 
-from jsonschema import Draft202012Validator
-
 from .paths import schema_dir
 
 
@@ -33,7 +31,11 @@ def load_schema(stem: str) -> dict:
 
 
 @lru_cache(maxsize=128)
-def validator(stem: str) -> Draft202012Validator:
+def validator(stem: str) -> Any:
+    # 延迟导入：`nf cap show/list` 等不校验请求的命令不再为 CLI 启动付出
+    # jsonschema/format 依赖（rfc3987-syntax 等）约 1s 的导入成本。
+    from jsonschema import Draft202012Validator  # noqa: PLC0415
+
     return Draft202012Validator(load_schema(stem))
 
 

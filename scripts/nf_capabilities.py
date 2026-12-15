@@ -33,6 +33,7 @@ CAPS = ROOT / "protocol" / "capabilities.json"
 HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
+GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
 VERSION = "cap-reg-2026-12-15.2"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
@@ -178,6 +179,121 @@ EXTRA_REQUEST_SPECS = {
     },
 }
 
+#: 已登记 op 中，CLI.md 的简写（斜杠备选、对象字面量、+ 继承）不能由通用解析器
+#: 精确还原的：按 core handler 的实读补正。仍以 registry 为唯一输出源。
+DOCUMENTED_SCHEMA_OVERRIDES = {
+    "export": {
+        "required": ["format", "out_dir"],
+        "anyOf": [{"required": ["markdown"]}, {"required": ["result"]}],
+        "properties": {
+            "markdown": {"type": "string"}, "result": {"type": "object"},
+            "plan_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "spec_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "project_id": {"type": "string"}, "title": {"type": "string"},
+            "format": {"type": "string", "enum": ["md", "zip", "json", "docx", "html",
+                                                   "epub", "pdf", "skill"]},
+            "out_dir": {"type": "string"}, "manifest": {"type": "boolean"},
+            "sources": {"type": "array", "items": {"type": "object"}},
+        },
+    },
+    "sdir-import": {
+        "required": ["created_at"],
+        "anyOf": [{"required": ["markdown"]}, {"required": ["doc"]},
+                  {"required": ["docx_path"]}, {"required": ["epub_path"]}],
+        "properties": {
+            "markdown": {"type": "string"}, "doc": {"type": "object"},
+            "docx_path": {"type": "string"}, "epub_path": {"type": "string"},
+            "source": {"type": "object"}, "created_at": {"type": "string"},
+            "title": {"type": "string"}, "lang": {"type": "string"},
+        },
+    },
+    "claim-add": {
+        "required": ["claim", "created_at"],
+        "properties": {
+            "claim": {"type": "object"}, "created_at": {"type": "string"},
+            "ledger_id": {"type": "string"}, "ledger": {"type": "object"},
+            "evidence_dir": {"type": "string"},
+        },
+    },
+    "migrate-apply": {
+        "required": ["plan", "doc"],
+        "properties": {
+            "plan": {"type": "object"}, "doc": {"type": "object"},
+            "created_at": {"type": "string"}, "confirm": {"type": "boolean"},
+            "from_schema": {"type": "string"}, "to_schema": {"type": "string"},
+        },
+    },
+    "migrate-plan": {
+        "required": ["from_schema", "to_schema"],
+        "properties": {
+            "from_schema": {"type": "string"}, "to_schema": {"type": "string"},
+            "plan": {"type": "object"}, "doc": {"type": "object"},
+            "created_at": {"type": "string"}, "confirm": {"type": "boolean"},
+        },
+    },
+    "extension-apply": {
+        "required": ["manifest"],
+        "properties": {
+            "manifest": {"type": "object"}, "dir": {"type": "string"},
+            "strict": {"type": "boolean"},
+        },
+    },
+    "preset-apply": {
+        "required": ["preset"],
+        "properties": {
+            "preset": {"type": "object"}, "prefs": {"type": "object"},
+            "presets": {"type": "array", "items": {"type": "object"}},
+        },
+    },
+    "portable-import": {
+        "required": [],
+        "anyOf": [{"required": ["portable"]}, {"required": ["zip_path"]}],
+        "properties": {"portable": {"type": "object"}, "zip_path": {"type": "string"}},
+    },
+    "trust-root-add": {
+        "required": ["root"],
+        "properties": {"trust": {"type": "object"}, "root": {"type": "object"}},
+    },
+    "trust-root-revoke": {
+        "required": ["trust", "fingerprint"],
+        "properties": {
+            "trust": {"type": "object"}, "root": {"type": "object"},
+            "fingerprint": {"type": "string"}, "old_id": {"type": "string"},
+        },
+    },
+    "trust-root-rotate": {
+        "required": ["trust", "root", "old_id"],
+        "properties": {
+            "trust": {"type": "object"}, "root": {"type": "object"},
+            "fingerprint": {"type": "string"}, "old_id": {"type": "string"},
+        },
+    },
+    "trust-root-verify": {
+        "required": ["trust"],
+        "properties": {
+            "trust": {"type": "object"}, "root": {"type": "object"},
+            "fingerprint": {"type": "string"}, "old_id": {"type": "string"},
+            "payload": {"type": ["object", "string", "array", "integer", "number",
+                                  "boolean", "null"], "description": "待验签 JSON 载荷"},
+            "signature": {"type": "string"},
+        },
+    },
+    "evidence-keygen": {
+        "required": ["seed"],
+        "properties": {"seed": {"type": "string"}},
+    },
+    "pack-update": {
+        "required": ["release", "base_root", "new_root", "out_dir", "update"],
+        "properties": {
+            "release": {"type": "object"}, "trust_path": {"type": "string"},
+            "pack_root": {"type": "string"}, "base_root": {"type": "string"},
+            "new_root": {"type": "string"}, "out_dir": {"type": "string"},
+            "update": {"type": "object"}, "overlay": {"type": "object"},
+            "decisions": {"type": "object"},
+        },
+    },
+}
+
 #: 弃用传递：旧名保留，replaced_by 必须是真实 entry。当前只登记 dispatch 里已确认的别名。
 DEPRECATED = {
     # dispatch 的 `"iade-workbench-graph" | "workbench-graph"` 是同一实现的别名；
@@ -189,7 +305,7 @@ DEPRECATED = {
 #: 模糊字段用联合类型或留空，不把未知值猜成 string）。
 INT_FIELDS = frozenset({
     "app_major", "expected_revision", "limit", "max_sections", "max_steps",
-    "min_support", "offset", "seed", "start_at_ms",
+    "min_support", "offset", "release_version", "seed", "start_at_ms",
 })
 BOOL_FIELDS = frozenset({
     "allow_rollback", "confirm", "confirm_gate", "manifest", "recursive",
@@ -202,13 +318,13 @@ STRING_FIELDS = frozenset({
     "document_id", "docx_path", "epub_path", "evidence_dir", "field", "file",
     "fingerprint", "format", "fragment_id", "from_schema", "history", "home",
     "id", "kind", "lang", "level", "locale", "manifest_path", "markdown",
-    "mime", "mode", "name", "need", "new_graph", "new_root", "old_graph",
+    "mime", "mode", "name", "need", "new_root",
     "old_id", "old_root", "op", "operation", "out_dir", "out_path",
     "output_preset", "pack_root", "package_path", "path", "pipeline",
     "plan_digest", "plan_sha", "preflight_digest", "preset", "private_key",
     "project_id", "query", "ranker_version", "reason", "recipe_id",
-    "release_version", "root", "run_dir", "sdir", "sort", "spec_digest",
-    "stage", "subject_digest", "subject_sha256", "task_id", "template", "text",
+    "root", "run_dir", "sort", "spec_digest",
+    "stage", "subject_digest", "subject_sha256", "task_id", "text",
     "title", "to_schema", "trust", "trust_path", "until", "zip_path",
 })
 ARRAY_FIELDS = frozenset({
@@ -223,7 +339,7 @@ OBJECT_FIELDS = frozenset({
     "order_ref", "overlay", "pack", "patch", "plan", "prefs", "project",
     "provenance", "receipt", "recipe", "release", "result", "run", "run_ref",
     "spec", "state", "style", "suggestion", "task", "trace", "update", "values",
-    "source",
+    "source", "sdir", "new_graph", "old_graph", "template",
 })
 UNION_FIELDS = {
     "inputs": ["object", "array"],
@@ -244,11 +360,12 @@ UNION_FIELDS = {
 }
 STRING_ARRAY_FIELDS = frozenset({
     "available", "block_ids", "changed", "docs", "font_hashes", "formats", "local",
-    "log", "modules", "outputs", "packs", "presets", "projects", "remote",
-    "resolutions", "slots", "sources", "tombstones", "variables",
+    "log", "modules", "packs", "presets", "projects", "remote",
+    "resolutions", "slots", "tombstones", "variables",
 })
 OBJECT_ARRAY_FIELDS = frozenset({
-    "blocks", "documents", "jobs", "objects", "old_blocks", "outline", "pages",
+    "blocks", "documents", "jobs", "objects", "old_blocks", "outline", "outputs",
+    "pages", "sources",
 })
 ANY_FIELDS = frozenset({"value"})
 DIGEST_FIELDS = frozenset({
@@ -456,6 +573,22 @@ def _input_schema(o: dict, doc: dict) -> dict:
             specs.pop(key, None)
     props = {field: _property_schema(field, spec) for field, spec in sorted(specs.items())}
     required = sorted(field for field, spec in specs.items() if not spec.get("optional"))
+    if name.startswith("iade-"):
+        # core 里所有 iade-* 入口都走 now(req)，可接可选的确定性 created_at（CLI.md 个别行省略）。
+        props.setdefault("created_at", {"type": "string"})
+    override = DOCUMENTED_SCHEMA_OVERRIDES.get(name)
+    if override:
+        schema = {
+            "type": "object",
+            "properties": copy.deepcopy(override.get("properties") or {}),
+            "required": list(override.get("required") or []),
+            "additionalProperties": False,
+            "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+            "x-schema-source": "cli-doc+core-handler",
+        }
+        if override.get("anyOf"):
+            schema["anyOf"] = copy.deepcopy(override["anyOf"])
+        return schema
     # 已文档化 op 一律封闭（无字段即不接受额外字段）；未文档 op 在 build 开头已用开放对象。
     ap = False
     return {
@@ -558,7 +691,26 @@ def _golden_examples() -> dict[str, list[dict]]:
     return out
 
 
-def _examples_for(name: str, inp: dict, out: dict, golden: dict[str, list[dict]]) -> list[dict]:
+def _load_captured_write_examples() -> dict[str, list[dict]]:
+    """V6-04 S5：临时沙箱实跑 core 捕获的写能力 golden（输入/输出，路径已归一化）。
+
+    只在 curated/golden-fixture 没有 examples 时作为 fallback 使用；captured 是实跑结果，
+    不是 schema 骨架。
+    """
+    if not GOLDEN_WRITE_EXAMPLES.is_file():
+        return {}
+    try:
+        doc = json.loads(GOLDEN_WRITE_EXAMPLES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if doc.get("schema") != "nf-capability-golden/1":
+        return {}
+    out = doc.get("examples")
+    return out if isinstance(out, dict) else {}
+
+
+def _examples_for(name: str, inp: dict, out: dict, golden: dict[str, list[dict]],
+                  captured: dict[str, list[dict]] | None = None) -> list[dict]:
     result = copy.deepcopy(EXAMPLES.get(name, []))
     seen = {x.get("name") for x in result}
     for ex in golden.get(name, []):
@@ -570,6 +722,14 @@ def _examples_for(name: str, inp: dict, out: dict, golden: dict[str, list[dict]]
             continue
         result.append(ex)
         seen.add(ex.get("name"))
+    if not result:
+        for ex in (captured or {}).get(name, []):
+            if validate_instance(ex.get("input"), inp):
+                continue
+            if "output" in ex and validate_instance(ex["output"], out):
+                continue
+            result.append(copy.deepcopy(ex))
+            break
     return result
 
 
@@ -613,12 +773,16 @@ def _shape_example(name: str, schema: dict) -> dict:
     """
     props = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
     required = list(schema.get("required") or [])
-    if not required and isinstance(schema.get("anyOf"), list):
-        for alt in schema["anyOf"]:
-            if isinstance(alt, dict) and alt.get("required"):
-                required = list(alt["required"])
-                break
     payload = {field: _shape_value(field, props.get(field) or {}) for field in required}
+    if isinstance(schema.get("anyOf"), list):
+        for alt in schema["anyOf"]:
+            if not isinstance(alt, dict) or not alt.get("required"):
+                continue
+            need = list(alt["required"])
+            if not any(k in payload for k in need):
+                for field in need:
+                    payload.setdefault(field, _shape_value(field, props.get(field) or {}))
+                break
     return {"name": name + "-input-shape", "input": payload}
 
 
@@ -632,6 +796,7 @@ def build() -> dict:
     caps = json.loads(CAPS.read_text(encoding="utf-8")).get("capabilities", {})
     doc = nf_tools.parse_doc(ROOT)
     golden = _golden_examples()
+    captured = _load_captured_write_examples()
     entries = []
     for o in sorted(payload["ops"], key=lambda x: x["name"]):
         name = o["name"]
@@ -648,7 +813,7 @@ def build() -> dict:
         summary = "%s（%s）" % (name, (o.get("request") or "")[:120])
         inp = _input_schema(o, doc)
         out = _output_schema(o)
-        examples = _examples_for(name, inp, out, golden)
+        examples = _examples_for(name, inp, out, golden, captured)
         if not read_only and not examples:
             examples = [_shape_example(name, inp)]
         entries.append({
@@ -671,9 +836,9 @@ def build() -> dict:
             "replaced_by": dep.get("replaced_by"),
             "surfaces": {
                 "cli": {"command": name} if o.get("documented") else None,
-                # 只读能力直接发布为独立只读工具（名字 = op 名，参数 = input_schema）；
-                # 写能力留给专用同意闸工具，nf_op 仍只走只读 allowlist。
-                "mcp": {"tool": name} if read_only else None,
+                # 每个能力发布独立 MCP 工具（名字 = op 名，参数 = input_schema）；
+                # 写工具的 ingress consent + capability grant 闸在 OpsRuntime 执行前判。
+                "mcp": {"tool": name},
                 "ui": {"catalog": "studio-command-palette", "kind": "inspect"},
                 "tui": {"catalog": "nf-tui --capabilities", "kind": "inspect"},
                 "nf_tools": True,
@@ -724,10 +889,9 @@ def mcp_tool_defs(doc: dict) -> list[dict]:
         mcp = surf.get("mcp")
         if not isinstance(mcp, dict) or not mcp.get("tool"):
             continue
-        if not e["annotations"]["readOnlyHint"]:
-            # 生成面只发布只读工具；写能力走各自的 ingress 同意闸，不放宽。
-            continue
         desc = e["summary"]
+        if not e["annotations"]["readOnlyHint"]:
+            desc += " [写能力：需 params._meta.consent=true + 会话 capability 授权]"
         if e.get("deprecated"):
             desc += " [deprecated%s]" % ("，替代：" + str(e["replaced_by"]) if e.get("replaced_by") else "")
         tools.append({
@@ -862,10 +1026,8 @@ def validate(doc: dict) -> list[str]:
         surf = e.get("surfaces") or {}
         if not any(surf.get(k) for k in ("cli", "mcp", "ui", "tui", "nf_tools")):
             errs.append("%s：每个能力至少有一个面" % name)
-        if not read_only and surf.get("mcp") is not None:
-            errs.append("%s：写能力不得由只读 MCP 生成面发布（应走专用同意闸工具）" % name)
-        if read_only and not (surf.get("mcp") or {}).get("tool") == name:
-            errs.append("%s：只读能力 MCP tool 名必须等于能力名（同参同 id）" % name)
+        if not (surf.get("mcp") or {}).get("tool") == name:
+            errs.append("%s：MCP tool 名必须等于能力名（同参同 id）" % name)
         for i, ex in enumerate(e.get("examples") or []):
             if not isinstance(ex, dict) or "input" not in ex:
                 errs.append("%s：examples[%d] 缺 input" % (name, i)); continue

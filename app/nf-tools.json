@@ -645,8 +645,10 @@
       "documented": true,
       "request_fields": [
         "claim",
+        "created_at",
         "evidence_dir",
-        "ledger"
+        "ledger",
+        "ledger_id"
       ],
       "request": "`ledger?`, `claim` / `ledger`, `evidence_dir?`",
       "result": "`nf-claim-ledger/1` / `nf-claim-report/1`",
@@ -1044,6 +1046,7 @@
         "plan_digest",
         "project_id",
         "result",
+        "sources",
         "spec_digest",
         "title"
       ],
@@ -1277,6 +1280,7 @@
       "name": "iade-annotations",
       "documented": true,
       "request_fields": [
+        "created_at",
         "document_id",
         "home"
       ],
@@ -1315,6 +1319,7 @@
       "name": "iade-asset-verify",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
         "manifest_path"
       ],
@@ -1369,6 +1374,7 @@
       "documented": true,
       "request_fields": [
         "catalog_path",
+        "created_at",
         "home"
       ],
       "request": "`home`, `catalog_path`",
@@ -1385,6 +1391,7 @@
       "name": "iade-ccos-import-result",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
         "path"
       ],
@@ -1483,6 +1490,7 @@
       "name": "iade-delete-annotation",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
         "id"
       ],
@@ -1518,6 +1526,7 @@
       "name": "iade-export-annotations",
       "documented": true,
       "request_fields": [
+        "created_at",
         "document_id",
         "home",
         "out_path"
@@ -1594,6 +1603,7 @@
       "name": "iade-list",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home"
       ],
       "request": "`home`",
@@ -1610,6 +1620,7 @@
       "name": "iade-open",
       "documented": true,
       "request_fields": [
+        "created_at",
         "document_id",
         "home"
       ],
@@ -1647,6 +1658,7 @@
       "name": "iade-receipt-verify",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
         "receipt"
       ],
@@ -1702,6 +1714,7 @@
       "request_fields": [
         "archive",
         "confirm",
+        "created_at",
         "home"
       ],
       "request": "`home`, `archive`, `confirm`",
@@ -1737,6 +1750,7 @@
       "name": "iade-search",
       "documented": true,
       "request_fields": [
+        "created_at",
         "field",
         "home",
         "limit",
@@ -1812,6 +1826,7 @@
       "name": "iade-update-annotation",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
         "id",
         "kind",
@@ -2422,9 +2437,15 @@
       "name": "pack-update",
       "documented": true,
       "request_fields": [
+        "base_root",
+        "decisions",
+        "new_root",
+        "out_dir",
+        "overlay",
         "pack_root",
         "release",
-        "trust_path"
+        "trust_path",
+        "update"
       ],
       "request": "`release`, `trust_path?`, `pack_root?` + `pack-merge` 入参",
       "result": "同 `pack-merge`",
@@ -2554,12 +2575,7 @@
       "name": "portable-import",
       "documented": true,
       "request_fields": [
-        "contents",
-        "created_at",
-        "out_path",
-        "packs",
-        "prefs",
-        "projects",
+        "portable",
         "zip_path"
       ],
       "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
@@ -3222,8 +3238,6 @@
       "name": "trust-root-add",
       "documented": true,
       "request_fields": [
-        "fingerprint",
-        "old_id",
         "root",
         "trust"
       ],
@@ -3281,7 +3295,9 @@
       "request_fields": [
         "fingerprint",
         "old_id",
+        "payload",
         "root",
+        "signature",
         "trust"
       ],
       "request": "`trust,root,fingerprint?,old_id?`",
@@ -3384,7 +3400,7 @@
       ]
     }
   ],
-  "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
+  "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
   "registry_version": "cap-reg-2026-12-15.2",
-  "digest": "afa36899ce6f44a648ea4ce93f466b5b560b60f833d967addc87a709eca25d4d"
+  "digest": "8bcb73a797b3f9997b7c66577151417f607e7fd3fb3b022fbfa2e06e615299f2"
 }

@@ -1036,7 +1036,12 @@ pub fn iade_claim_create(req: &Value) -> OpOutcome {
     }
     let evidence_refs = req.get("evidence_refs").cloned().unwrap_or_else(|| json!([block_id]));
     if !evidence_refs.is_array() { return Err(usage("evidence_refs 必须是数组")); }
-    let confidence = req.get("confidence").and_then(|v| v.as_f64()).unwrap_or(0.5);
+    // NF canonical JSON 禁止浮点；nf-iade-claim 的 confidence 是 0/1 数值，落盘用整数
+    //（否则信封序列化会失败，claim-create 永远拿不到结果）。
+    let confidence = req.get("confidence")
+        .and_then(|v| v.as_i64().or_else(|| v.as_f64().map(|f| f.round() as i64)))
+        .unwrap_or(0)
+        .clamp(0, 1);
     let id = format!("c_{}", &sha256_hex(format!("{doc_id}\0{block_id}\0{text}\0{at}").as_bytes())[..16]);
     let mut claim = json!({
         "schema": "nf-iade-claim/1",
@@ -1045,7 +1050,7 @@ pub fn iade_claim_create(req: &Value) -> OpOutcome {
         "block_id": block_id,
         "text": text,
         "evidence_refs": evidence_refs,
-        "confidence": confidence.clamp(0.0, 1.0),
+        "confidence": confidence,
         "status": "candidate",
         "created_at": at
     });
@@ -1111,8 +1116,8 @@ pub fn iade_claim_update(req: &Value) -> OpOutcome {
         if !refs.is_array() { return Err(usage("evidence_refs 必须是数组")); }
         claim["evidence_refs"] = refs.clone();
     }
-    if let Some(conf) = req.get("confidence").and_then(|v| v.as_f64()) {
-        claim["confidence"] = json!(conf.clamp(0.0, 1.0));
+    if let Some(conf) = req.get("confidence").and_then(|v| v.as_i64().or_else(|| v.as_f64().map(|f| f.round() as i64))) {
+        claim["confidence"] = json!(conf.clamp(0, 1));
     }
     let issues = validate("nf-iade-claim", claim);
     if !issues.is_empty() {
