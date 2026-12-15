@@ -24,6 +24,7 @@ from .commands import (
     flow_cmd,
     import_cmd,
     meta_cmd,
+    order_cmd,
     pack_cmd,
     project_cmd,
     quick_cmd,
@@ -94,6 +95,96 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--status", required=True, choices=STATE_ORDER)
     p.add_argument("--force", action="store_true", help="允许状态回退（写 history）")
     p.add_argument("--at", help="history 时间（确定性测试用；默认当前 UTC）")
+
+    # ---------------------------------------------------------------- order (V6-01)
+    order = sub.add_parser("order", help="跨域生产单 nf-production-order/1（new/show/list/edit/release/revise/close/archive）")
+    _add_json_flag(order)
+    order.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根：--root > NFSTUDIO_HOME > LOCALAPPDATA/NFStudio")
+    order_sub = order.add_subparsers(dest="order_cmd", required=True, parser_class=NfParser)
+
+    def _order_leaf(name: str, help_text: str, func):
+        p = leaf(order_sub, name, help_text, func)
+        # 允许 --root 放在子命令后；SUPPRESS 不覆盖父命令已解析的值。
+        p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return p
+
+    p = _order_leaf("new", "新建生产单（draft）；可 --from 给初始字段", order_cmd.cmd_new)
+    p.add_argument("--id", dest="order_id", help="po_...（缺省自动生成）")
+    p.add_argument("--title", help="标题（--from 里已有 title 时可省）")
+    p.add_argument("--from", dest="from_file", help="初始字段 JSON：inputs/recipe/parameters/targets/gates/tags/intent")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user", help="操作者（默认 user）")
+
+    p = _order_leaf("show", "查看一个生产单：order + view + digest", order_cmd.cmd_show)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--revision", type=int, help="看被 revise 留档的旧 revision 快照（orders/revisions/<id>/rN.json）")
+
+    p = _order_leaf("list", "列出生产单（含坏文件报告，不静默跳过）", order_cmd.cmd_list)
+    p.add_argument("--state", choices=["draft", "released", "closed", "archived"])
+
+    p = _order_leaf("stale", "检查绑定输入文件 sha256 是否变化（派生，不自动重跑）", order_cmd.cmd_stale)
+    p.add_argument("order_id", metavar="po_id")
+
+    p = _order_leaf("export", "导出一张生产单的 canonical JSON", order_cmd.cmd_export)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--out", required=True, help="导出文件路径（canonical JSON）")
+
+    p = _order_leaf("import", "导入一张生产单；id 已存在则 NF-ORD-009", order_cmd.cmd_import)
+    p.add_argument("file", help="order export 产生的 JSON 文件")
+
+    p = _order_leaf("edit", "改 draft 字段（released 后先 revise）", order_cmd.cmd_edit)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--from", dest="from_file", required=True, help="字段补丁 JSON")
+    p.add_argument("--if-match-revision", type=int, dest="expected_revision", help="若 revision 不符则 NF-ORD-004")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user")
+
+    p = _order_leaf("release", "draft→released：前置不满足 NF-ORD-003，释放即冻结", order_cmd.cmd_release)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--if-match-revision", type=int, dest="expected_revision")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user")
+
+    p = _order_leaf("revise", "released→draft：revision+1（旧 revision 留在旧文件，后续 S3 接快照）", order_cmd.cmd_revise)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--if-match-revision", type=int, dest="expected_revision")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user")
+
+    p = _order_leaf("close", "released→closed：必须给 --reason", order_cmd.cmd_close)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--reason", required=True, help="关闭理由（显式记录）")
+    p.add_argument("--if-match-revision", type=int, dest="expected_revision")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user")
+
+    p = _order_leaf("archive", "closed→archived（或 draft→archived）；不删除内容", order_cmd.cmd_archive)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--if-match-revision", type=int, dest="expected_revision")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user")
+
+    p = _order_leaf("run", "released 单跑一次装配：order_ref → nf-run/1；成功后登记 run_ref", order_cmd.cmd_run)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--plan", required=True, help="nf-assembly-plan/2 JSON 文件")
+    p.add_argument("--mode", choices=["all", "step", "until"], default="all")
+    p.add_argument("--until", help="mode=until 时要跑到哪个 step（Sxx）")
+    p.add_argument("--if-match-revision", type=int, dest="expected_revision")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user")
+
+    p = _order_leaf("resume", "按最新 run 引用继续 nf-run/1（含 gate 确认）", order_cmd.cmd_resume)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--confirm-gate", action="store_true", help="人工确认 gate（显式 true，端壳不得自动置）")
+    p.add_argument("--recompute", action="store_true", help="计划变更时确认重算 stale 步")
+    p.add_argument("--if-match-revision", type=int, dest="expected_revision")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user")
+
+    p = _order_leaf("recover-runs", "扫 runs/<id>/*/run.json，将已落盘未入单的 run 对账回当前 released revision", order_cmd.cmd_recover_runs)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--actor", default="user")
 
     # ---------------------------------------------------------------- author
     author = sub.add_parser("author", help="受控编辑作者对象（编辑后跑核心校验，失败不落盘）")

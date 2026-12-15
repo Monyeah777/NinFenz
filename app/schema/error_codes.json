@@ -934,6 +934,69 @@
       "fix": "查看任务 error 字段，修复输入后重试该 job"
     },
     {
+      "code": "NF-ORD-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单结构或不变量不合法",
+      "fix": "按 path 修 nf-production-order/1（schema 与不变量）"
+    },
+    {
+      "code": "NF-ORD-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产单当前状态不允许该动作",
+      "fix": "按 state 允许迁移走：draft→released→closed→archived；修改已释放的单先 revise"
+    },
+    {
+      "code": "NF-ORD-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单释放前置条件不满足",
+      "fix": "补齐 inputs 的 digest、recipe 锁与至少一个 required target 后再 release"
+    },
+    {
+      "code": "NF-ORD-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产单修订号与预期不符（并发修改）",
+      "fix": "重新读最新 revision；确认后 reload 或对最新版再 revise"
+    },
+    {
+      "code": "NF-ORD-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单关闭缺少显式理由或交付结果",
+      "fix": "给 close 传非空 reason（或先接上交付结果）"
+    },
+    {
+      "code": "NF-ORD-006",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单不存在",
+      "fix": "检查 id，或运行 nf_app order list 看已有生产单"
+    },
+    {
+      "code": "NF-ORD-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单文件损坏（不是合法 JSON 或不合法生产单）",
+      "fix": "从备份恢复；不要在坏文件上手改后假装通过"
+    },
+    {
+      "code": "NF-ORD-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产单正被另一个写入者锁住",
+      "fix": "等它完成；若确认无进程占用，删除 orders/<id>.lock 后重试"
+    },
+    {
+      "code": "NF-ORD-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产单已存在（拒绝覆盖）",
+      "fix": "换一个 id，或 show/release/revise 已有单（不要覆盖）"
+    },
+    {
       "code": "NF-AG-001",
       "severity": "error",
       "exit": 1,

@@ -1,0 +1,168 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+using NFStudio.CoreClient;
+using CoreNative = NFStudio.CoreClient.CoreClient;
+
+namespace NFStudio.App.Core;
+
+/// <summary>生产单列表里的一行（只读摘要；状态/下一步由核心 order-check 派生）。</summary>
+public sealed record ProductionOrderSummary(
+    string Id,
+    string Title,
+    string State,
+    long Revision,
+    string NextAction,
+    string UpdatedAt,
+    string LatestRun,
+    string Path);
+
+public sealed record ProductionOrderIssue(string File, string Message);
+
+public sealed record ProductionOrderList(
+    IReadOnlyList<ProductionOrderSummary> Items,
+    IReadOnlyList<ProductionOrderIssue> Invalid);
+
+/// <summary>V6-01 Studio 面：读 &lt;data_root&gt;/orders/*.json，经核心 order-check 取派生值；新建走 order-new + canonical + 原子写。</summary>
+public sealed class ProductionOrderService
+{
+    private readonly CoreNative _client;
+    private readonly string _root;
+
+    public ProductionOrderService(CoreNative client, string? home = null)
+    {
+        _client = client;
+        _root = Path.Combine(home ?? HomePaths.DataHome(), "orders");
+    }
+
+    public string Root => _root;
+
+    private static string Str(JsonNode? node)
+    {
+        if (node is null) return "";
+        try { return node.GetValue<string>() ?? ""; } catch { return ""; }
+    }
+
+    private static long Long(JsonNode? node, long fallback = 0)
+    {
+        if (node is null) return fallback;
+        try { return node.GetValue<long>(); } catch { return fallback; }
+    }
+
+    public ProductionOrderList List()
+    {
+        var items = new List<ProductionOrderSummary>();
+        var invalid = new List<ProductionOrderIssue>();
+        if (!Directory.Exists(_root)) return new ProductionOrderList(items, invalid);
+        foreach (var file in Directory.EnumerateFiles(_root, "*.json").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var doc = JsonNode.Parse(File.ReadAllText(file)) as JsonObject
+                    ?? throw new InvalidOperationException("顶层不是 JSON object");
+                var check = _client.Call("order-check", new JsonObject { ["order"] = doc.DeepClone() });
+                if (!check.Ok)
+                {
+                    invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), check.Error?.Message ?? "order-check 失败"));
+                    continue;
+                }
+                if (check.Result?["valid"]?.GetValue<bool>() != true)
+                {
+                    var issue = (check.Result?["issues"] as JsonArray)?.FirstOrDefault();
+                    invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), Str(issue?["message"])));
+                    continue;
+                }
+                var summary = check.Result?["summary"] as JsonObject;
+                if (summary is null)
+                {
+                    invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), "order-check 没有 summary"));
+                    continue;
+                }
+                items.Add(new ProductionOrderSummary(
+                    Str(summary["id"]), Str(summary["title"]), Str(summary["state"]),
+                    Long(summary["revision"]), Str(summary["next_action"]),
+                    Str(summary["updated_at"]), Str(summary["latest_run"]), file));
+            }
+            catch (Exception ex)
+            {
+                invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), ex.Message));
+            }
+        }
+        return new ProductionOrderList(items, invalid);
+    }
+
+    /// <summary>读一个生产单：成功时 Result={valid,...order-check..., order:doc}；非法时 Ok=false + NF-ORD-007。</summary>
+    public CoreResponse Read(string path)
+    {
+        if (!File.Exists(path))
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + path, "检查路径/刷新列表", 2));
+        JsonObject doc;
+        try
+        {
+            doc = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
+                ?? throw new InvalidOperationException("顶层不是 JSON object");
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单文件损坏：" + ex.Message, "从备份恢复", 1));
+        }
+        var check = _client.Call("order-check", new JsonObject { ["order"] = doc.DeepClone() });
+        if (!check.Ok) return check;
+        if (check.Result?["valid"]?.GetValue<bool>() != true)
+        {
+            var issue = (check.Result?["issues"] as JsonArray)?.FirstOrDefault();
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单不变量不合法：" + Str(issue?["message"]), "按 path 修复或从备份恢复", 1));
+        }
+        var detail = check.Result!.DeepClone() as JsonObject ?? new JsonObject();
+        detail["order"] = doc.DeepClone();
+        return new CoreResponse(true, 0, detail, null);
+    }
+
+    /// <summary>新建空白 draft：order-new → canonical → 同目录临时文件 → File.Move 替换。</summary>
+    public CoreResponse CreateDraft(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "标题不能为空", "填写生产单标题", 2));
+        try { Directory.CreateDirectory(_root); }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "创建 orders 目录失败：" + ex.Message, "检查数据根权限", 2));
+        }
+        string id = "";
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss");
+            var hex = Convert.ToHexString(RandomNumberGenerator.GetBytes(3)).ToLowerInvariant();
+            id = $"po_{stamp}-{hex}";
+            if (!File.Exists(Path.Combine(_root, id + ".json"))) break;
+        }
+        if (id.Length == 0 || File.Exists(Path.Combine(_root, id + ".json")))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "无法生成唯一生产单 id", "稍后重试", 2));
+        var at = DateTimeOffset.UtcNow.ToString("O");
+        var made = _client.Call("order-new", new JsonObject { ["id"] = id, ["title"] = title, ["at"] = at, ["actor"] = "user" });
+        if (!made.Ok) return made;
+        var order = made.Result?["order"] as JsonObject;
+        if (order is null)
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "order-new 未返回 order", "检查核心版本", 4));
+        var canonical = _client.Call("canonical", new JsonObject { ["value"] = order.DeepClone() });
+        if (!canonical.Ok) return canonical;
+        var text = Str(canonical.Result?["canonical"]);
+        if (text.Length == 0)
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
+        var path = Path.Combine(_root, id + ".json");
+        var temp = Path.Combine(_root, ".nf-order-" + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            File.WriteAllText(temp, text, new UTF8Encoding(false));
+            File.Move(temp, path, true);
+        }
+        catch (Exception ex)
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
+        }
+        var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
+        result["path"] = path;
+        return new CoreResponse(true, 0, result, null);
+    }
+}

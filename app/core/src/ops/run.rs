@@ -365,7 +365,7 @@ fn persist(state: &Value, run_dir: &Path) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn new_state(plan: &Value, steps: &[Value], mode: &str) -> Value {
+fn new_state(plan: &Value, steps: &[Value], mode: &str, order_ref: Option<&Value>) -> Value {
     let plan_digest = digest_value(plan).unwrap_or_default();
     let rows: Vec<Value> = steps
         .iter()
@@ -382,7 +382,7 @@ fn new_state(plan: &Value, steps: &[Value], mode: &str) -> Value {
         })
         .collect();
     let next = next_pending(&rows);
-    json!({
+    let mut state = json!({
         "schema": RUN_SCHEMA,
         "run_id": &plan_digest[..16.min(plan_digest.len())],
         "plan_digest": plan_digest,
@@ -393,7 +393,13 @@ fn new_state(plan: &Value, steps: &[Value], mode: &str) -> Value {
         "next": next,
         "gate": Value::Null,
         "stale": [],
-    })
+    });
+    if let Some(oref) = order_ref {
+        if !oref.is_null() {
+            state["order_ref"] = oref.clone();
+        }
+    }
+    state
 }
 
 /// 执行一步；gate 步由调用方拦截，这里只处理可执行步。
@@ -525,7 +531,8 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
             write_json(&d.join("plan.json"), plan)?;
         }
     }
-    let mut state = new_state(plan, &steps, mode);
+    let order_ref = req.get("order_ref");
+    let mut state = new_state(plan, &steps, mode, order_ref);
     state["status"] = Value::String("stopped".into());
     advance(&mut state, &steps, 0, mode, until, run_dir.as_deref(), dry)?;
     if !dry {

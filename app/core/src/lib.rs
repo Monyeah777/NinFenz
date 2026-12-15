@@ -36,6 +36,7 @@ pub mod pack_release;
 pub mod packlock;
 pub mod pdf;
 pub mod portable;
+pub mod production_order;
 pub mod preset;
 pub mod prompt;
 pub mod repair;

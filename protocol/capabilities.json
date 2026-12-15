@@ -70,6 +70,7 @@
     "iade-backup": "export",
     "iade-receipt-create": "evidence",
     "iade-ccos-task": "ccos",
-    "iade-ccos-import-result": "ccos"
+    "iade-ccos-import-result": "ccos",
+    "iade-rename-document": "edit"
   }
 }

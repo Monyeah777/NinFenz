@@ -26,6 +26,7 @@ SCHEMA_CODE = {
     "nf-assembly-plan": "NF-VAL-001",
     "nf-validate-report": "NF-VAL-001",
     "nf-project": "NF-VAL-001",
+    "nf-production-order": "NF-ORD-001",
     "ccos-task": "NF-CCOS-001",
     "ccos-result": "NF-CCOS-001",
     "nf-assemble-result": "NF-ASM-003",

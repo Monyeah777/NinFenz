@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ninfenz.dev/app/schema/nf-run-state.schema.json",
   "title": "NF 执行器状态（nf-run/1）",
-  "description": "assemble-run / assemble-resume / assemble-rollback 落盘到 <run_dir>/run.json 的状态机快照；四个 op 在写盘与读取两侧按本 schema 校验。状态是输入的确定性函数：无时间戳、无绝对路径、无随机——因此字段集合里刻意不含 timing；若后续版本要记录时间，必须升版为 nf-run-state/2，并在实例里声明 x-digest-exclude 把该字段剔除出摘要。",
+  "description": "assemble-run / assemble-resume / assemble-rollback 落盘到 <run_dir>/run.json 的状态机快照；四个 op 在写盘与读取两侧按本 schema 校验。状态是输入（含可选 order_ref）的确定性函数：无时间戳、无绝对路径、无随机——因此字段集合里刻意不含 timing；若后续版本要记录时间，必须升版为 nf-run-state/2，并在实例里声明 x-digest-exclude 把该字段剔除出摘要。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -100,6 +100,9 @@
         "type": "string",
         "pattern": "^S[0-9]{2}$"
       }
+    },
+    "order_ref": {
+      "$ref": "#/$defs/order_ref"
     }
   },
   "$defs": {
@@ -192,6 +195,24 @@
             "fail",
             null
           ]
+        }
+      }
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

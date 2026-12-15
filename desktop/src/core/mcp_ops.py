@@ -255,6 +255,39 @@ def _tool_assemble_build(args: Dict[str, Any]) -> Dict[str, Any]:
             "segments": stats.get("segments"), "issues": list(issues)[:10]}
 
 
+def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
+    """V6-01 生产单只读 MCP 面：list/show（与 CLI 共用 order_cmd；同一 order-check 内核）。
+
+    数据根沿用 NFSTUDIO_HOME / 平台默认（不接受绝对 root 参数）。写操作不经 MCP，
+    避免绕过 order_cmd 的锁/if-match 与同意闸；只读面的 canonical_digest 可和 CLI 对照。
+    """
+    import sys as _sys
+    from types import SimpleNamespace
+
+    action = str(args.get("action") or "")
+    if action not in ("list", "show"):
+        raise ValueError("nf_order action 只支持 list/show")
+    root = _repo_root()
+    cli_dir = str(root / "app" / "cli")
+    if cli_dir not in _sys.path:
+        _sys.path.insert(0, cli_dir)
+    try:
+        from nf_app.commands import order_cmd
+        from nf_app.errors import AppError
+    except Exception as exc:  # noqa: BLE001 - 控制面不可用要转成 MCP 参数错误，不伪造成功
+        raise ValueError("nf_app.order 不可用：%s" % exc) from exc
+    try:
+        if action == "list":
+            ns = SimpleNamespace(root=None, state=args.get("state"))
+            return dict(order_cmd.cmd_list(ns).result)
+        oid = str(args.get("order_id") or "")
+        if not oid:
+            raise ValueError("nf_order show 需要 order_id")
+        ns = SimpleNamespace(root=None, order_id=oid, revision=args.get("revision"))
+        return dict(order_cmd.cmd_show(ns).result)
+    except AppError as exc:
+        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+
 # ---- 工具声明（inputSchema 与处理器一一对应）-----------------------------------
 
 OPS_TOOL_DEFS: List[Dict[str, Any]] = [
@@ -399,10 +432,35 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
             "issues": {"type": "array", "items": {"type": "string"}}},
             "required": ["ok", "path"], "additionalProperties": False},
     },
+    {
+        "name": "nf_order",
+        "title": "Read production orders (V6-01)",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": (
+            "Read the local production-order store (nf-production-order/1) through the same "
+            "order_cmd + order-check path as the CLI: action=list returns summaries "
+            "(with invalid files reported, never silently skipped); action=show returns "
+            "one order with next_action, latest_run, canonical_digest and frozen_digest. "
+            "Read-only; no write/run actions here (write tools still need the consent gate). "
+            "Data root comes from NFSTUDIO_HOME / platform default, not an argument."),
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "properties": {
+                "action": {"enum": ["list", "show"]},
+                "order_id": {"type": "string",
+                              "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"},
+                "revision": {"type": "integer", "minimum": 1},
+                "state": {"enum": ["draft", "released", "closed", "archived"]},
+            },
+            "required": ["action"]},
+        "outputSchema": {"type": "object"},
+    },
 ]
 
 OPS_TOOL_HANDLERS = {
     "nf_op": _tool_op,
+    "nf_order": _tool_order,
     "nf_status": _tool_status,
     "nf_verify": _tool_verify,
     "nf_assemble_plan": _tool_assemble_plan,

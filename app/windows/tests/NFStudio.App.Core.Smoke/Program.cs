@@ -108,6 +108,18 @@ if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
 {
     using var client = CoreNative.Load(library);
     var service = new ProductionService(client);
+    var orderHome = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "orders-smoke-" + Guid.NewGuid().ToString("N"));
+    var orderService = new ProductionOrderService(client, orderHome);
+    var orderMade = orderService.CreateDraft("Smoke 生产单");
+    var orderPath = orderMade.Result?["path"]?.GetValue<string>() ?? "";
+    if (!orderMade.Ok || orderPath.Length == 0 || !File.Exists(orderPath)) return 240;
+    var orderList = orderService.List();
+    if (orderList.Items.Count != 1 || orderList.Items[0].State != "draft" || orderList.Items[0].NextAction != "bind_inputs") return 241;
+    var orderRead = orderService.Read(orderPath);
+    if (!orderRead.Ok || orderRead.Result?["order"] is null) return 242;
+    File.WriteAllText(Path.Combine(orderHome, "orders", "po_broken.json"), "{oops");
+    var orderList2 = orderService.List();
+    if (orderList2.Items.Count != 1 || orderList2.Invalid.Count != 1) return 243;
     var incDir = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "inc-smoke-" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(incDir);
     File.WriteAllText(Path.Combine(incDir, "old.json"), "{\"outputs\":[]}");

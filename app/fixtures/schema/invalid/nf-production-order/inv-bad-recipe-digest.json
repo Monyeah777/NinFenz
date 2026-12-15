@@ -1,0 +1,75 @@
+{
+  "schema": "nf-production-order/1",
+  "id": "po_fixture-0001",
+  "revision": 2,
+  "title": "示例生产单",
+  "state": "released",
+  "intent": "示例",
+  "inputs": [
+    {
+      "slot": "brief",
+      "uri": "brief.md",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "file"
+    }
+  ],
+  "recipe": {
+    "id": "creator-pack",
+    "version": "1.2.0",
+    "digest": "abc"
+  },
+  "parameters": {
+    "language": "zh-CN"
+  },
+  "targets": [
+    {
+      "form": "longform",
+      "format": "docx",
+      "profile": "default",
+      "required": true
+    }
+  ],
+  "gates": [
+    {
+      "id": "preflight",
+      "mode": "block"
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "0123456789abcdef",
+      "revision": 2,
+      "run_dir": "runs/po_fixture-0001/r2-01"
+    }
+  ],
+  "tags": [
+    "sample"
+  ],
+  "parent_revision": 1,
+  "release_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "created_at": "2026-12-15T13:00:00+08:00",
+  "updated_at": "2026-12-15T13:01:00+08:00",
+  "history": [
+    {
+      "at": "2026-12-15T13:00:00+08:00",
+      "actor": "user",
+      "action": "created",
+      "detail": "",
+      "revision": 1
+    },
+    {
+      "at": "2026-12-15T13:00:00+08:00",
+      "actor": "user",
+      "action": "released",
+      "detail": "revision 1",
+      "revision": 1
+    },
+    {
+      "at": "2026-12-15T13:01:00+08:00",
+      "actor": "user",
+      "action": "revised",
+      "detail": "revision 1 → 2",
+      "revision": 2
+    }
+  ]
+}

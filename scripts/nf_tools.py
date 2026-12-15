@@ -50,7 +50,7 @@ READ_OPS = frozenset({
     "import-sniff", "license-verify", "macro-plan", "macro-validate",
     "map-suggest", "migrate-plan", "pack-diff", "pack-hash", "pack-release-verify",
     "pack-verify", "plan-explain", "plan-solve", "portable-exit", "preset-list",
-    "project-validate",
+    "project-validate", "order-check", "order-list", "order-new", "order-edit", "order-release", "order-revise", "order-close", "order-archive", "order-record-run",
     "prompt-compile", "protocol-render", "protocol-validate",
     "report-a11y", "report-fidelity", "reuse-impact", "reuse-index",
     "schema-induce", "sdir-diff", "sdir-validate", "export-accessible", "compose-render",
@@ -84,7 +84,7 @@ WRITE_OPS = frozenset({
     "iade-delete-annotation", "iade-delete-document", "iade-export-annotations",
     "iade-import-file", "iade-import-folder", "iade-import-text", "iade-receipt-create",
     "iade-repair", "iade-restore", "iade-review-annotation", "iade-sync-export",
-    "iade-sync-import", "iade-update-annotation", "iade-update-block",
+    "iade-sync-import", "iade-update-annotation", "iade-update-block", "iade-rename-document",
     "agent-report-v2", "workbench-assemble-v2",
 })
 

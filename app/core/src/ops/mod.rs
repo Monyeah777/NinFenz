@@ -10,6 +10,7 @@ pub mod export;
 pub mod graph;
 pub mod import_ops;
 pub mod license;
+pub mod order;
 pub mod pack;
 pub mod plan_replace;
 pub mod production;
@@ -218,6 +219,15 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "ccos-build-task" => ccos::ccos_build_task(req),
         "ccos-import-result" => ccos::ccos_import_result(req),
         "project-validate" => maybe_fail(project::project_validate(req)),
+        "order-new" => order::order_new(req),
+        "order-edit" => order::order_edit(req),
+        "order-release" => order::order_release(req),
+        "order-revise" => order::order_revise(req),
+        "order-close" => order::order_close(req),
+        "order-archive" => order::order_archive(req),
+        "order-record-run" => order::order_record_run(req),
+        "order-check" => order::order_check(req),
+        "order-list" => order::order_list(req),
         "iade-import-text" => crate::iade::iade_import_text(req),
         "iade-import-file" => crate::iade::iade_import_file(req),
         "iade-import-folder" => crate::iade::iade_import_folder(req),

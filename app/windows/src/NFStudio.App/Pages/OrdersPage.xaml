@@ -1,0 +1,23 @@
+<Page
+    x:Class="NFStudio.App.Pages.OrdersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Spacing="8">
+            <TextBlock Text="生产单" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock Text="一次生产的稳定封套：输入 × 做法锁 × 交付形态 × 输出目标。" Foreground="Gray" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="NewTitleBox" Width="320" PlaceholderText="生产单标题（例如 产品 X 标准说明书）" AutomationProperties.Name="新生产单标题" />
+                <Button x:Name="NewOrderButton" Content="新建生产单" Click="OnNewOrder" AutomationProperties.Name="新建生产单" />
+                <Button x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="InvalidText" Foreground="OrangeRed" TextWrapping="Wrap" />
+        </StackPanel>
+        <ListView x:Name="OrderList" Grid.Row="1" IsItemClickEnabled="True" ItemClick="OnOrderClick" SelectionMode="Single" KeyDown="OnOrderKeyDown" AutomationProperties.Name="生产单列表" />
+    </Grid>
+</Page>

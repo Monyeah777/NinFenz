@@ -30,6 +30,7 @@
             <Button x:Name="SearchNav" Content="Search" HorizontalAlignment="Stretch" Click="OnSearch" />
             <Button x:Name="CommandsNav" Content="Commands" HorizontalAlignment="Stretch" Click="OnCommands" />
             <Button Content="Library" HorizontalAlignment="Stretch" Click="OnLibrary" />
+            <Button x:Name="OrdersNav" Content="Orders" HorizontalAlignment="Stretch" Click="OnOrders" />
             <Button Content="Import" HorizontalAlignment="Stretch" Click="OnImport" />
             <Button Content="Editor" HorizontalAlignment="Stretch" Click="OnEditor" />
             <Button Content="Reader" HorizontalAlignment="Stretch" Click="OnReader" />

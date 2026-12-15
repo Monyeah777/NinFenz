@@ -1,0 +1,226 @@
+//! V6-01 S2：生产单的纯变换 op。
+//!
+//! 这里不碰文件系统：store、锁、冲突检测属于控制面层（Python `order_cmd`）。
+//! 每个 op 只接收 `order`（nf-production-order/1），经 `crate::production_order` 变换后
+//! 返回 `{order, view, canonical_digest, frozen_digest}`；副作用 = none。
+
+use crate::error::{CoreError, OpOutcome};
+use crate::ops::{opt_str, req_str, req_value, usage};
+use crate::production_order as po;
+use serde_json::{json, Value};
+use std::fs;
+use std::path::Path;
+
+fn req_order(req: &Value) -> Result<Value, CoreError> {
+    Ok(req_value(req, "order")?.clone())
+}
+
+fn req_at(req: &Value) -> Result<&str, CoreError> {
+    req_str(req, "at")
+}
+
+fn actor_of(req: &Value) -> Result<&str, CoreError> {
+    Ok(opt_str(req, "actor")?.unwrap_or("user"))
+}
+
+fn opt_i64(req: &Value, key: &str) -> Result<Option<i64>, CoreError> {
+    match req.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => v
+            .as_i64()
+            .map(Some)
+            .ok_or_else(|| usage(format!("请求字段 {key} 必须是整数"))),
+    }
+}
+
+fn check_expected(order: &Value, req: &Value) -> Result<(), CoreError> {
+    if let Some(exp) = opt_i64(req, "expected_revision")? {
+        let actual = order.get("revision").and_then(Value::as_i64).unwrap_or(0);
+        if exp != actual {
+            return Err(CoreError::new("NF-ORD-004")
+                .with_message(format!("expected revision={exp}，实际 revision={actual}"))
+                .at("$.revision"));
+        }
+    }
+    Ok(())
+}
+
+fn outcome(order: Value) -> OpOutcome {
+    let digest = po::canonical_digest(&order)?;
+    let frozen = po::frozen_digest(&order)?;
+    let view = po::view(&order);
+    Ok((
+        0,
+        json!({
+            "order": order,
+            "view": view,
+            "canonical_digest": digest,
+            "frozen_digest": frozen
+        }),
+    ))
+}
+
+/// order-new：`title`, `id`, `at`, `patch?`, `actor?`。
+pub fn order_new(req: &Value) -> OpOutcome {
+    let title = req_str(req, "title")?;
+    let id = req_str(req, "id")?;
+    let at = req_at(req)?;
+    let actor = actor_of(req)?;
+    let mut order = po::new_draft(id, title, at)?;
+    if let Some(patch) = req.get("patch") {
+        if !patch.is_null() {
+            order = po::edit_draft(order, patch, at, actor)?;
+        }
+    }
+    outcome(order)
+}
+
+/// order-edit：只允许 draft。`order`, `patch`, `at`, `actor?`, `expected_revision?`。
+pub fn order_edit(req: &Value) -> OpOutcome {
+    let order = req_order(req)?;
+    check_expected(&order, req)?;
+    let patch = req_value(req, "patch")?;
+    let at = req_at(req)?;
+    let actor = actor_of(req)?;
+    outcome(po::edit_draft(order, patch, at, actor)?)
+}
+
+pub fn order_release(req: &Value) -> OpOutcome {
+    let order = req_order(req)?;
+    check_expected(&order, req)?;
+    let at = req_at(req)?;
+    let actor = actor_of(req)?;
+    outcome(po::release(order, at, actor)?)
+}
+
+/// order-revise：只允许 released。`expected_revision?` 可选（不传=不比对）。
+pub fn order_revise(req: &Value) -> OpOutcome {
+    let order = req_order(req)?;
+    let at = req_at(req)?;
+    let actor = actor_of(req)?;
+    let expected = opt_i64(req, "expected_revision")?;
+    outcome(po::revise(order, expected, at, actor)?)
+}
+
+pub fn order_close(req: &Value) -> OpOutcome {
+    let order = req_order(req)?;
+    check_expected(&order, req)?;
+    let at = req_at(req)?;
+    let actor = actor_of(req)?;
+    let reason = req_str(req, "reason")?;
+    outcome(po::close(order, at, actor, reason)?)
+}
+
+/// order-record-run：released 单追加一条 run 引用（append-only；run 状态由 nf-run/1 自己持有）。
+pub fn order_record_run(req: &Value) -> OpOutcome {
+    let order = req_order(req)?;
+    check_expected(&order, req)?;
+    let run_ref = req_value(req, "run_ref")?;
+    let at = req_at(req)?;
+    let actor = actor_of(req)?;
+    outcome(po::record_run(order, run_ref, at, actor)?)
+}
+
+pub fn order_archive(req: &Value) -> OpOutcome {
+    let order = req_order(req)?;
+    check_expected(&order, req)?;
+    let at = req_at(req)?;
+    let actor = actor_of(req)?;
+    outcome(po::archive(order, at, actor)?)
+}
+
+fn summary(order: &Value) -> Value {
+    let view = po::view(order);
+    json!({
+        "id": order.get("id").cloned().unwrap_or(Value::Null),
+        "title": order.get("title").cloned().unwrap_or(Value::Null),
+        "state": order.get("state").cloned().unwrap_or(Value::Null),
+        "revision": order.get("revision").cloned().unwrap_or(Value::Null),
+        "latest_run": view.get("latest_run").cloned().unwrap_or(Value::Null),
+        "next_action": view.get("next_action").cloned().unwrap_or(Value::Null),
+        "updated_at": order.get("updated_at").cloned().unwrap_or(Value::Null),
+        "tag_count": order.get("tags").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0),
+    })
+}
+
+/// order-check：schema + 不变量 + 派生摘要。永远 exit 0；`valid:false` 带 issues（供 list/show 处理）。
+pub fn order_check(req: &Value) -> OpOutcome {
+    let order = req_order(req)?;
+    let issues = po::check_invariants(&order);
+    if !issues.is_empty() {
+        let rows: Vec<Value> = issues
+            .iter()
+            .map(|i| json!({"path": i.path, "message": i.message}))
+            .collect();
+        return Ok((0, json!({"valid": false, "issues": rows})));
+    }
+    let state = po::state_of(&order).map(|s| s.as_str()).unwrap_or("");
+    let next = po::next_action(&order);
+    let latest = order
+        .get("runs")
+        .and_then(Value::as_array)
+        .and_then(|a| a.last())
+        .cloned()
+        .unwrap_or(Value::Null);
+    Ok((
+        0,
+        json!({
+            "valid": true,
+            "state": state,
+            "next_action": next,
+            "latest_run": latest,
+            "canonical_digest": po::canonical_digest(&order)?,
+            "frozen_digest": po::frozen_digest(&order)?,
+            "summary": summary(&order)
+        }),
+    ))
+}
+
+/// order-list：一次读取目录（仅顶层 *.json），逐条 check_invariants + 摘要，排序 desc。
+/// 返回 {total, orders:[{id,title,state,revision,latest_run,next_action,updated_at,tag_count,file}], invalid:[{file,error}]}。
+/// 10k 列表只付一次进程启动；不再 per-file 调 order-check。
+pub fn order_list(req: &Value) -> OpOutcome {
+    let dir = req_str(req, "dir")?;
+    let p = Path::new(dir);
+    let mut valid: Vec<Value> = Vec::new();
+    let mut invalid: Vec<Value> = Vec::new();
+    if p.is_dir() {
+        let entries = fs::read_dir(p).map_err(|e| {
+            CoreError::new("NF-E-004").with_message(format!("读 orders 目录失败：{dir}: {e}"))
+        })?;
+        for ent in entries.flatten() {
+            let path = ent.path();
+            if !path.is_file() { continue; }
+            let fname = path.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
+            if !fname.ends_with(".json") { continue; }
+            let check: Result<Value, String> = (|| {
+                let bytes = fs::read(&path).map_err(|e| format!("读取失败：{e}"))?;
+                let doc = crate::canonical::parse_json_bytes(&bytes).map_err(|e| e.message)?;
+                if !doc.is_object() { return Err("顶层不是 JSON object".to_string()); }
+                let issues = po::check_invariants(&doc);
+                if let Some(i) = issues.first() {
+                    return Err(format!("{}（path={}）", i.message, i.path));
+                }
+                let mut s = summary(&doc);
+                s["file"] = json!(fname);
+                Ok(s)
+            })();
+            match check {
+                Ok(s) => valid.push(s),
+                Err(msg) => invalid.push(json!({"file": fname, "error": {"code": "NF-ORD-007", "message": msg}})),
+            }
+        }
+    }
+    valid.sort_by(|a, b| {
+        let ka = (
+            a["updated_at"].as_str().unwrap_or(""),
+            a["id"].as_str().unwrap_or(""),
+        );
+        let kb = (
+            b["updated_at"].as_str().unwrap_or(""),
+            b["id"].as_str().unwrap_or(""),
+        );
+        kb.cmp(&ka)
+    });
+    Ok((0, json!({"total": valid.len(), "orders": valid, "invalid": invalid})))
+}

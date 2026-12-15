@@ -21,6 +21,7 @@ public static class AppServices
     public static MigrationService? Migration { get; private set; }
     public static DeliveryService? Delivery { get; private set; }
     public static ProjectValidator? Validator { get; private set; }
+    public static ProductionOrderService? Orders { get; private set; }
     public static AiProviderConfig AiConfig { get; } = new();
     public static string? Error { get; private set; }
     /// <summary>哪一步失败：missing / abi_mismatch / exception / null on success。</summary>
@@ -98,10 +99,12 @@ public static class AppServices
             var migration = new MigrationService(client);
             var delivery = new DeliveryService(new ProductionService(client));
             var validator = new ProjectValidator(client);
+            var orders = new ProductionOrderService(client, home);
             // 一次性发布（读者要么看到全部为 null，要么看到完整服务图）。
             Production = production; Workbench = workbench; ProjectEditor = editor; PackInstaller = installer;
             Iade = iade; IadeWorkspace = iadeWorkspace; Ccos = ccos; Agent = agent;
             Incremental = incremental; Migration = migration; Delivery = delivery; Validator = validator;
+            Orders = orders;
             Error = null; ErrorStage = null;
             StartupDiag.Mark("core_services_ready", new() { ["ms"] = total.ElapsedMilliseconds });
             return true;

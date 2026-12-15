@@ -1,4 +1,6 @@
 use super::*;
+use std::collections::HashMap;
+use std::sync::Mutex;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SchemaIssue {
@@ -318,10 +320,22 @@ pub fn regex_matches(pattern: &str, s: &str) -> Result<bool, String> {
     if pattern.contains("(?!") {
         return special_pattern(pattern, s);
     }
-    match Regex::new(pattern) {
-        Ok(re) => Ok(re.is_match(s)),
-        Err(e) => Err(format!("{e}")),
+    let re = cached_regex(pattern)?;
+    Ok(re.is_match(s))
+}
+
+/// 编译缓存：10k 生产单列表里同一 id/digest pattern 不再每个值重编译一次 Regex。
+/// 结果被全局 Mutex 保护；命中后 clone Regex（内部 Arc 克隆，便宜）。
+fn cached_regex(pattern: &str) -> Result<Regex, String> {
+    static CACHE: OnceLock<Mutex<HashMap<String, Result<Regex, String>>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    let mut guard = cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(hit) = guard.get(pattern) {
+        return hit.clone();
     }
+    let compiled = Regex::new(pattern).map_err(|e| format!("{e}"));
+    let _ = guard.insert(pattern.to_string(), compiled.clone());
+    compiled
 }
 
 pub(crate) fn special_pattern(pattern: &str, s: &str) -> Result<bool, String> {

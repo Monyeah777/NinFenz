@@ -209,6 +209,7 @@ public sealed partial class MainWindow : Window
         args.Handled = true;
     }
     private void OnLibrary(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LibraryPage));
+    private void OnOrders(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(OrdersPage));
     private void OnNewWindow(object sender, RoutedEventArgs e) => App.OpenWindow();
 
     private void OnImport(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ImportPage));

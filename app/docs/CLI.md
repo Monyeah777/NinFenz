@@ -67,7 +67,7 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `assemble` | `plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`, `lock?` + `available?`（带锁则先过锁） | `{markdown: str, meta: nf-assemble-result/1}`（`out_dir` 时写 `result.md` + `result.meta.json`） | 必填缺失 → NF-ASM-002 (1)；digest 不匹配 → NF-ASM-001 (1)；锁不符 → NF-PCK-008 (1) |
 | `validate` | `markdown`, `spec`, `plan`, `level`: L0/L1/L2 | `nf-validate-report/1` | fail → 1；L2 不可用 → NF-VAL-005 (4) |
 | `export` | `markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**html**/**epub**/**pdf**/**skill**, `out_dir`, `manifest?: bool` | `nf-export-manifest/1` | 越界 → NF-EXP-002 (3)；重名 → NF-EXP-003 (1)；pdf → NF-EXP-004 (4，平台打印) |
-| `assemble-run` | `plan`: nf-assembly-plan/2, `mode`: dry_run/step/until/all, `until`?, `run_dir`（dry_run 可省） | `nf-run/1`（run.json：status/steps/next/gate，过 `nf-run-state` schema） | 计划非 /2 / 形状不合规 → NF-ASM-008 (1)；粒度未实现 → NF-ASM-013 (3)；非 dry_run 缺 run_dir → NF-E-003 (2) |
+| `assemble-run` | `plan`: nf-assembly-plan/2, `mode`: dry_run/step/until/all, `until`?, `run_dir`（dry_run 可省）, `order_ref?`: {order_id,revision} | `nf-run/1`（run.json：status/steps/next/gate/order_ref?，过 `nf-run-state` schema） | 计划非 /2 / 形状不合规 → NF-ASM-008 (1)；粒度未实现 → NF-ASM-013 (3)；非 dry_run 缺 run_dir → NF-E-003 (2) |
 | `assemble-resume` | `run_dir`, `plan`?, `confirm_gate`?, `recompute`? | `nf-run/1` | gate 未确认 → NF-ASM-009 (1)；计划变更下游过期 → NF-ASM-011 (1)；run.json 不合 schema → NF-E-002 (3) |
 | `assemble-rollback` | `run_dir`, `to`? | `nf-run/1`（回滚后状态） | 目标步不存在 → NF-E-003 (2) |
 | `assemble-inspect` | `run_dir` | `nf-run-inspect/1`（只读摘要） | run.json 缺失 → NF-E-004 (2)；schema 自检不过（含版本不符） → NF-E-002 (3) |
@@ -160,6 +160,15 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `sync-apply` | `project_id`, `base[]`, `local[]`, `remote[]`, `resolutions[]` | `nf-sync-apply/1`（objects + 未解决 conflicts + applied） | 未知 resolution/对象不存在 → 2 |
 | `portable-export/import/exit` | `created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?` | `nf-portable/1` | 清单/冲突 → 1 |
 | `sdir-export` / `sdir-load` | `sdir` | `nf-sdir/1` JSON | 非法 → 1 |
+| `order-new` | `id`, `title`, `at`, `patch?`, `actor?` | `{order, view, canonical_digest, frozen_digest}`（nf-production-order/1） | id/title/at/patch 非法 → NF-ORD-001 (1) |
+| `order-edit` | `order`, `patch`, `at`, `actor?`, `expected_revision?` | 同上（新 order/view/digest） | 非 draft → NF-ORD-002 (3)；revision 冲突 → NF-ORD-004 (3) |
+| `order-release` | `order`, `at`, `actor?`, `expected_revision?` | 同上（state=released，release_digest 已写） | 前置不满足 → NF-ORD-003 (1)；非 draft → NF-ORD-002 (3) |
+| `order-revise` | `order`, `at`, `actor?`, `expected_revision?` | 同上（revision+1，state=draft，parent_revision=旧） | 非 released → NF-ORD-002 (3)；revision 冲突 → NF-ORD-004 (3) |
+| `order-close` | `order`, `at`, `actor?`, `reason`, `expected_revision?` | 同上（state=closed） | reason 空 → NF-ORD-005 (1)；非 released → NF-ORD-002 (3) |
+| `order-archive` | `order`, `at`, `actor?`, `expected_revision?` | 同上（state=archived） | 只允许 draft/closed → 否则 NF-ORD-002 (3) |
+| `order-record-run` | `order`, `run_ref`: {run_id,revision,run_dir}, `at`, `actor?`, `expected_revision?` | 同上（runs 追加；view.latest_run 指最后一项） | 非 released → NF-ORD-002 (3)；revision 不符/重复 run_dir → NF-ORD-001 (1) |
+| `order-check` | `order` | `{valid, state?, next_action?, latest_run?, canonical_digest?, frozen_digest?, summary?, issues?}` | 始终 exit 0（valid:false 给 issues） |
+| `order-list` | `dir` | `{total, orders:[{id,title,state,revision,latest_run,next_action,updated_at,tag_count,file}], invalid:[{file,error}]}` | 只读；坏文件放 invalid；目录不存在→空 |
 
 > 硬技术 op 是**加法**：ABI 仍为 `nf-app-core/1`，旧 op 语义不变；新消费者按 op 名探测能力。
 

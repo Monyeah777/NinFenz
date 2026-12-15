@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-production-order.schema.json",
+  "title": "NF 跨域生产单（nf-production-order/1）",
+  "description": "一次生产的稳定封套：输入（槽位+digest）× 做法锁 × 交付形态 × 输出目标。生产单不是运行；运行见 nf-run/1 与 nf-job/1。状态机语义与不变量见 production_order::check_invariants。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "title",
+    "state",
+    "inputs",
+    "recipe",
+    "targets",
+    "runs",
+    "created_at",
+    "updated_at",
+    "history"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-production-order/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$",
+      "description": "稳定身份；创建后永不变。"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "修订号；只增不减；旧 revision 不可变。"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "released",
+        "closed",
+        "archived"
+      ],
+      "description": "意图/承诺的生命周期；不是运行状态。"
+    },
+    "intent": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "recipe": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/target"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gate"
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run_ref"
+      },
+      "description": "有序 run 引用对象（latest_run = 最后一项，派生）；不是运行状态副本。"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "parent_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "release_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "release 时冻结内容的 canonical digest；只有 released 必须等于当前冻结内容的 digest。"
+    },
+    "last_error": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "minLength": 1},
+        "fix": {"type": "string"},
+        "at": {"type": "string", "minLength": 1}
+      },
+      "description": "最近一次运行/执行失败的派生可读记录（由控制面在失败时写；不参与 frozen digest）。"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "uri",
+        "digest",
+        "kind"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/digest"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "text",
+            "dataset",
+            "url"
+          ]
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "format",
+        "profile",
+        "required"
+      ],
+      "properties": {
+        "form": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "mode"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "enum": [
+            "warn",
+            "block"
+          ]
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "actor",
+        "action",
+        "detail",
+        "revision"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "run_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "revision",
+        "run_dir"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$",
+          "description": "nf-run/1 的 run_id（plan_digest 前 16 位）"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "该 run 所属的 order revision"
+        },
+        "run_dir": {
+          "type": "string",
+          "minLength": 1,
+          "description": "相对 data_root 的 run 目录（POSIX）"
+        }
+      }
+    }
+  }
+}

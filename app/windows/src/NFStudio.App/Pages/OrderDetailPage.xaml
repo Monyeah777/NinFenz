@@ -1,0 +1,30 @@
+<Page
+    x:Class="NFStudio.App.Pages.OrderDetailPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="生产单详情" Style="{StaticResource TitleTextBlockStyle}" />
+            <Button x:Name="BackButton" Content="← 返回列表" Click="OnBack" AutomationProperties.Name="返回生产单列表" />
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock x:Name="MetaText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="NextActionText" TextWrapping="Wrap" />
+            <TextBlock x:Name="LastErrorText" TextWrapping="Wrap" Foreground="DarkOrange" />
+            <TextBlock x:Name="DigestText" Foreground="Gray" TextWrapping="Wrap" />
+            <Button x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单详情" />
+            <TextBlock Text="输入（槽位 → digest）" FontWeight="Bold" />
+            <ListView x:Name="InputsList" Height="110" AutomationProperties.Name="生产单输入列表" />
+            <TextBlock Text="做法锁（recipe）" FontWeight="Bold" />
+            <TextBlock x:Name="RecipeText" TextWrapping="Wrap" />
+            <TextBlock Text="交付形态 × 输出目标" FontWeight="Bold" />
+            <ListView x:Name="TargetsList" Height="100" AutomationProperties.Name="生产单目标列表" />
+            <TextBlock Text="门（gates）" FontWeight="Bold" />
+            <ListView x:Name="GatesList" Height="80" AutomationProperties.Name="生产单门列表" />
+            <TextBlock Text="运行（runs，只读引用）" FontWeight="Bold" />
+            <ListView x:Name="RunsList" Height="110" AutomationProperties.Name="生产单运行列表" />
+            <TextBlock Text="历史（append-only）" FontWeight="Bold" />
+            <ListView x:Name="HistoryList" Height="140" AutomationProperties.Name="生产单历史列表" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

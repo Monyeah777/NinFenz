@@ -45,7 +45,7 @@ Check(ById("ModeBox") is not null, "shell:modeBox");
 Check(ByName("New Window") is not null, "shell:newWindow");
 
 // Expert 模式下应可见的导航（Validate 由审计面开关控制，默认必须不可见）。
-foreach (var nav in new[] { "Search", "Commands", "Library", "Import", "Editor", "Reader", "Outline", "Blocks", "Export", "Batch", "Recipes", "Packs", "工作台", "IADE", "Merge", "Incremental", "AI", "Translate", "Agent", "CCOS", "Board", "Perf", "Style", "Share", "Backup", "Settings" })
+foreach (var nav in new[] { "Search", "Commands", "Library", "Orders", "Import", "Editor", "Reader", "Outline", "Blocks", "Export", "Batch", "Recipes", "Packs", "工作台", "IADE", "Merge", "Incremental", "AI", "Translate", "Agent", "CCOS", "Board", "Perf", "Style", "Share", "Backup", "Settings" })
     Check(ByName(nav) is not null, "nav:" + nav);
 Check(ByName("Validate") is null, "nav:Validate hidden by default");
 
@@ -79,6 +79,39 @@ void Page(string nav, string? id, string? name, string label)
 Page("Search", "QueryBox", null, "page:search");
 Page("Commands", "StatusText", null, "page:commands");
 Page("Library", "StatusText", null, "page:library");
+Page("Orders", "StatusText", null, "page:orders");
+Check(ById("NewOrderButton") is not null, "page:orders-new");
+var orderTitleBox = ById("NewTitleBox");
+var orderNewButton = ById("NewOrderButton");
+if (orderTitleBox is not null && orderNewButton is not null)
+{
+    ((ValuePattern)orderTitleBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("Smoke 生产单");
+    Invoke(orderNewButton, "order New");
+    Check(ById("NextActionText") is not null, "page:order-detail");
+    Check(ById("RecipeText") is not null, "page:order-detail-recipe");
+    Check(ById("LastErrorText") is not null, "page:order-detail-last-error");
+}
+if (ById("BackButton") is not null)
+{
+    ById("BackButton")!.SetFocus();
+    System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+    Thread.Sleep(700);
+    Check(ById("OrderList") is not null, "kb:back-to-list");
+    var kbList = ById("OrderList");
+    var kbItem = kbList?.FindFirst(TreeScope.Descendants,
+        new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+    var kbFocused = false;
+    try { kbItem?.SetFocus(); kbFocused = kbItem is not null; } catch { }
+    Check(kbFocused, "kb:list-item-focus");
+    if (kbFocused)
+    {
+        System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+        Thread.Sleep(700);
+        Check(ById("NextActionText") is not null, "kb:list-open-detail");
+        Check((ById("StatusText")?.Current.Name ?? "").Contains("状态"), "kb:state-readable");
+        Check((ById("TitleText")?.Current.Name ?? "").Length > 0, "kb:title-readable");
+    }
+}
 Page("Reader", "BodyText", null, "page:reader");
 Page("Reader", "BodyText", null, "page:reader-body");
 Page("Outline", "StatusText", null, "page:outline");

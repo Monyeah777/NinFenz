@@ -24,7 +24,7 @@ from core import mcp_ops  # noqa: E402
 from core._mcp._tool_defs import TOOL_DEFS  # noqa: E402
 from core.mcp_runtime import INVALID_PARAMS, McpRuntime  # noqa: E402
 
-OPS_NAMES = {"nf_status", "nf_verify", "nf_assemble_plan", "nf_assemble_build", "nf_op"}
+OPS_NAMES = {"nf_status", "nf_verify", "nf_assemble_plan", "nf_assemble_build", "nf_op", "nf_order"}
 
 
 def _runtime(consent: bool = False) -> mcp_ops.OpsRuntime:
@@ -63,14 +63,14 @@ class TestOpsSurface(unittest.TestCase):
     def test_ops_tools_listed(self):
         names = set(_tools(_runtime()))
         self.assertTrue(OPS_NAMES <= names)
-        self.assertEqual(len(names), 17)  # 12 只读 + 5 ops
+        self.assertEqual(len(names), 18)  # 12 只读 + 6 ops
 
     def test_status_shape(self):
         got = _call(_runtime(), "nf_status", {})
         body = got["result"]["structuredContent"]
         self.assertIsInstance(body["version"], str)
         self.assertIn("verdict", body["conformance"])
-        self.assertEqual(body["mcp"]["ops_tools"], 5)
+        self.assertEqual(body["mcp"]["ops_tools"], 6)
 
     def test_verify_subset(self):
         got = _call(_runtime(), "nf_verify", {"only": "1"})
@@ -165,3 +165,53 @@ class TestNfOp(unittest.TestCase):
         self.assertEqual(body["exit"], 0)
         self.assertEqual(body["result"]["canonical"], '{"a":1,"b":2}')
         self.assertEqual(len(body["result"]["digest"]), 64)
+
+
+class TestOrderSurface(unittest.TestCase):
+    """V6-01 nf_order：只读 MCP 生产单面，与 CLI 共用 order_cmd/order-check。"""
+
+    def _make(self, home: str):
+        import os
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from types import SimpleNamespace
+        from nf_app.commands import order_cmd
+        os.environ["NFSTUDIO_HOME"] = home
+        res = order_cmd.cmd_new(SimpleNamespace(root=None, order_id="po_mcp-0001", title="MCP 单",
+                                                 from_file=None, at="2026-12-15T14:00:00+08:00", actor="user")).result
+        return res
+
+    def test_nf_order_list_and_show_same_canonical_digest_as_cli(self):
+        import os, tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
+                made = self._make(td)
+                rt = _runtime()
+                got = _call(rt, "nf_order", {"action": "list"})
+                body = got["result"]["structuredContent"]
+                self.assertEqual(body["total"], 1)
+                self.assertEqual(body["orders"][0]["id"], "po_mcp-0001")
+                self.assertEqual(body["orders"][0]["next_action"], "bind_inputs")
+
+                got = _call(rt, "nf_order", {"action": "show", "order_id": "po_mcp-0001"})
+                body = got["result"]["structuredContent"]
+                self.assertEqual(body["canonical_digest"], made["canonical_digest"])
+                self.assertEqual(body["view"]["next_action"], "bind_inputs")
+                self.assertEqual(body["order"]["id"], "po_mcp-0001")
+                Path(td, "orders", "po_broken.json").write_text("{oops", encoding="utf-8")
+                bad = _call(_runtime(), "nf_order", {"action": "list"})["result"]["structuredContent"]
+                self.assertEqual(bad["total"], 1)
+                self.assertEqual(len(bad["invalid"]), 1)
+
+    def test_nf_order_show_missing_is_error(self):
+        import os, tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
+                got = _call(_runtime(), "nf_order", {"action": "show", "order_id": "po_nope-0001"})
+                self.assertEqual(got.get("error", {}).get("code"), INVALID_PARAMS)
+                self.assertIn("NF-ORD-006", got["error"]["message"])
+
+    def test_nf_order_rejects_unknown_action(self):
+        got = _call(_runtime(), "nf_order", {"action": "delete"})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
