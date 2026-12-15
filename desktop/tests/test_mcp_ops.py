@@ -16,6 +16,7 @@ import shutil
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
@@ -63,7 +64,64 @@ class TestOpsSurface(unittest.TestCase):
     def test_ops_tools_listed(self):
         names = set(_tools(_runtime()))
         self.assertTrue(OPS_NAMES <= names)
-        self.assertEqual(len(names), 18)  # 12 只读 + 6 ops
+        repo = Path(__file__).resolve().parents[2]
+        generated = json.loads((repo / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(names), 18 + len(generated["tools"]))  # 12 只读 + 6 ops + registry 只读投影
+
+    def test_generated_capability_tools_match_registry_and_digest(self):
+        repo = Path(__file__).resolve().parents[2]
+        reg = json.loads((repo / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+        by = {e["name"]: e for e in reg["entries"]}
+        rt = _runtime()
+        tools = rt.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {}})["result"]["tools"]
+        generated = {t["name"]: t for t in tools if t["name"] in by}
+        self.assertTrue(generated)
+        for name, tool in generated.items():
+            e = by[name]
+            self.assertEqual(tool["registry_digest"], reg["registry_digest"])
+            self.assertEqual(tool["inputSchema"], e["input_schema"])
+            self.assertEqual(tool["outputSchema"], e["output_schema"])
+            self.assertEqual(tool["annotations"], e["annotations"])
+            self.assertTrue(e["annotations"]["readOnlyHint"], name)
+        write_names = {e["name"] for e in reg["entries"] if not e["annotations"]["readOnlyHint"]}
+        self.assertFalse(write_names & set(generated))
+        for e in reg["entries"]:
+            if not e["annotations"]["readOnlyHint"]:
+                self.assertIsNone(e["surfaces"]["mcp"])
+
+    def test_generated_capability_tool_calls_same_core_op(self):
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        got = _call(_runtime(), "capability-get", {"name": "canonical"})
+        body = got["result"]["structuredContent"]
+        self.assertEqual(body["entry"]["name"], "canonical")
+        self.assertEqual(body["registry_digest"],
+                         json.loads((mcp_ops._repo_root() / "app" / "capability-registry.json")
+                                    .read_text(encoding="utf-8"))["registry_digest"])
+
+    def test_generated_tool_invalid_args_rejected_before_execution(self):
+        rt = _runtime()
+        with mock.patch.object(mcp_ops, "_tool_capability_op",
+                               side_effect=AssertionError("executor should not be called")):
+            missing = _call(rt, "capability-get", {})
+            extra = _call(rt, "canonical", {"value": {}, "zzz": 1})
+            wrong_type = _call(rt, "capability-get", {"name": 123})
+        for got in (missing, extra, wrong_type):
+            self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+            self.assertIn("/", got["error"]["message"])
+            self.assertIn("修复指引", got["error"]["message"])
+        self.assertIn("/name", missing["error"]["message"])
+        self.assertIn("/zzz", extra["error"]["message"])
+
+    def test_nf_op_and_generated_tool_use_same_schema_validation(self):
+        rt = _runtime()
+        for call in (lambda: _call(rt, "nf_op", {"op": "capability-get", "payload": {}}),
+                     lambda: _call(rt, "capability-get", {})):
+            got = call()
+            self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+            self.assertIn("/name", got["error"]["message"])
+            self.assertIn("缺少必填字段 name", got["error"]["message"])
 
     def test_status_shape(self):
         got = _call(_runtime(), "nf_status", {})

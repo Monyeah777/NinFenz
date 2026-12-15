@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/NFStudio.App.Core/NFStudio.App.Core.csproj" />
+    <Content Include="../../../../app/capability-registry.json" Link="capability-registry.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

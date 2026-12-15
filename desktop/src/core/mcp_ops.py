@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Sequence
 
@@ -92,6 +93,76 @@ def _manifest_ops(root: Path) -> Dict[str, str]:
     return out
 
 
+@lru_cache(maxsize=8)
+def _capability_tools_cached(root_s: str, mtime_ns: int, registry_mtime_ns: int) -> tuple[dict, ...]:
+    root = Path(root_s)
+    tools_doc = _read_json(root / "app" / "mcp-capability-tools.json")
+    registry = _read_json(root / "app" / "capability-registry.json")
+    if tools_doc.get("schema") != "nf-mcp-capability-tools/1":
+        return ()
+    digest = registry.get("registry_digest")
+    if not digest or tools_doc.get("registry_digest") != digest:
+        return ()
+    out = []
+    for tool in tools_doc.get("tools") or []:
+        if not isinstance(tool, dict) or not tool.get("name"):
+            continue
+        if tool.get("registry_digest") != digest:
+            continue
+        out.append(tool)
+    return tuple(out)
+
+
+def _capability_tools(root: Path | None = None) -> List[Dict[str, Any]]:
+    """registry 生成的只读 MCP 工具（与 app/capability-registry.json 同 digest）。"""
+    root = root or _repo_root()
+    path = root / "app" / "mcp-capability-tools.json"
+    registry_path = root / "app" / "capability-registry.json"
+    try:
+        stamp = path.stat().st_mtime_ns
+        reg_stamp = registry_path.stat().st_mtime_ns
+    except OSError:
+        return []
+    return list(_capability_tools_cached(str(root), stamp, reg_stamp))
+
+
+def _validate_capability_args(name: str, args: Dict[str, Any]) -> None:
+    """执行前按 registry input_schema 校验（与 CLI dev run 共用同一实现）。"""
+    app_cli = str(_repo_root() / "app" / "cli")
+    import sys as _sys
+    if app_cli not in _sys.path:
+        _sys.path.insert(0, app_cli)
+    from nf_app.capability_contract import (  # noqa: PLC0415
+        format_issues,
+        load_registry,
+        validate_request,
+    )
+    issues = validate_request(load_registry(), name, args)
+    if issues:
+        raise ValueError(format_issues(name, issues, source="input_schema"))
+
+
+def _tool_capability_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    """执行 registry 发布的只读能力（tool name = op name）。"""
+    root = _repo_root()
+    if _manifest_ops(root).get(name) != "none":
+        raise ValueError("工具 %s 不是只读能力（修复指引：写能力走专用同意闸工具）" % name)
+    binary = _core_binary(root)
+    if binary is None:
+        raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "
+                         "--release，或设 NF_APP_CORE）")
+    env = _run_core(binary, name, args)
+    if not env.get("ok"):
+        err = env.get("error") or {}
+        raise ValueError("core op %s 失败：%s %s（%s）" % (
+            name, err.get("code") or "core-error", err.get("message") or "",
+            err.get("fix") or "按核心错误码修复"))
+    result = env.get("result")
+    if not isinstance(result, dict):
+        return {"value": result}
+    return result
+
+
 def _core_binary(root: Path) -> Path | None:
     """核心二进制：`NF_APP_CORE` 优先，其次 target/{release,debug}。"""
     import os
@@ -154,6 +225,8 @@ def _tool_op(args: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError("nf_op 只放行 side_effect=none 的只读 op：%s 是 %s"
                          "（修复指引：写 op 用专门工具并带 consent；清单见 app/nf-tools.json）"
                          % (name, effect))
+    # 兼容面与 registry 生成工具共用同一 input_schema（同一能力同参数判定）。
+    _validate_capability_args(name, payload)
     binary = _core_binary(root)
     if binary is None:
         raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "
@@ -171,7 +244,9 @@ def _tool_status(args: Dict[str, Any]) -> Dict[str, Any]:
         "conformance": {"schema": conf.get("schema"), "verdict": conf.get("verdict"),
                         "passed": conf.get("passed"), "total": conf.get("total")},
         "mcp": {"published_tools": len(TOOL_DEFS), "ops_tools": len(OPS_TOOL_DEFS),
-                "ops_surface": OPS_SURFACE},
+                "capability_tools": len(_capability_tools(root)),
+                "ops_surface": OPS_SURFACE,
+                "registry_digest": _read_json(root / "app" / "capability-registry.json").get("registry_digest")},
     }
 
 
@@ -522,10 +597,13 @@ class OpsRuntime(McpRuntime):
 
     def _dispatch(self, method: str, params: dict) -> Any:
         if method == "tools/list":
-            return self._cacheable({"tools": list(TOOL_DEFS) + list(OPS_TOOL_DEFS)})
+            return self._cacheable({"tools": list(TOOL_DEFS) + list(OPS_TOOL_DEFS)
+                                            + _capability_tools()})
         if method == "tools/call":
             name = params.get("name") if isinstance(params, dict) else None
-            if isinstance(name, str) and name in OPS_TOOL_HANDLERS:
+            if isinstance(name, str) and (
+                    name in OPS_TOOL_HANDLERS
+                    or any(t.get("name") == name for t in _capability_tools())):
                 return self._call_ops_tool(params)
             return super()._dispatch(method, params)
         return super()._dispatch(method, params)
@@ -540,18 +618,24 @@ class OpsRuntime(McpRuntime):
         else:
             raise ValueError("arguments 须为对象（收到 %s；修复指引：按 inputSchema 用 "
                              "{name: value} 形式）" % type(raw_args).__name__)
+        generated = name not in OPS_TOOL_HANDLERS
         if self._ingress is not None:
             self._ingress.check_call(name, args, params)
-        _check_ops_arguments(name, args)
-        schema = next((t["inputSchema"] for t in OPS_TOOL_DEFS if t["name"] == name), None)
-        if isinstance(schema, dict) and self._schema_check is not None:
-            unsup: List[str] = []
-            errs = self._schema_check(args, schema, unsupported=unsup)
-            if errs or unsup:
-                raise ValueError(
-                    "工具 %s 参数不合 inputSchema：%s（修复指引：按 tools/list 的 inputSchema "
-                    "传参——键名/类型须一致，勿夹带多余键）" % (name, "；".join((errs + unsup)[:4])))
-        result = OPS_TOOL_HANDLERS[name](args)
+        if generated:
+            # registry 生成的只读工具：参数由同一份 input_schema 校验（不套路径词法）。
+            _validate_capability_args(name, args)
+            result = _tool_capability_op(name, args)
+        else:
+            _check_ops_arguments(name, args)
+            schema = next((t["inputSchema"] for t in OPS_TOOL_DEFS if t["name"] == name), None)
+            if isinstance(schema, dict) and self._schema_check is not None:
+                unsup: List[str] = []
+                errs = self._schema_check(args, schema, unsupported=unsup)
+                if errs or unsup:
+                    raise ValueError(
+                        "工具 %s 参数不合 inputSchema：%s（修复指引：按 tools/list 的 inputSchema "
+                        "传参——键名/类型须一致，勿夹带多余键）" % (name, "；".join((errs + unsup)[:4])))
+            result = OPS_TOOL_HANDLERS[name](args)
         if self._ingress is not None:
             self._ingress.record_call(name, args, result)
         structured = result if isinstance(result, dict) else {"items": result}

@@ -137,6 +137,34 @@ try
 }
 finally { try { Directory.Delete(assetHome, true); } catch { } }
 
+// V6-04：Studio 能力目录直接读取 registry；digest 对不上必须拒绝，搜索按风险/能力/面可命中。
+try
+{
+    var catalog = CapabilityCatalog.LoadDefault();
+    Check(catalog.Entries.Count >= 150, "capability catalog loads entries");
+    Check(catalog.RegistryDigest.Length == 64, "capability catalog digest length");
+    Check(catalog.Search("canonical").Any(e => e.Name == "canonical"), "capability search by name");
+    Check(catalog.Search("写").Any(e => e.Risk == "写"), "capability search by risk text");
+    Check(catalog.Search("asset").Any(e => e.Name.Contains("asset", StringComparison.OrdinalIgnoreCase)),
+        "capability search by capability/name");
+    var can = catalog.Entries.First(e => e.Name == "canonical");
+    Check(can.RequiredFields.SequenceEqual(new[] { "value" }), "canonical required fields from registry");
+    var raw = File.ReadAllText(CapabilityCatalog.DefaultPath);
+    var tampered = raw.Replace("\"title\":\"canonical\"", "\"title\":\"tampered\"");
+    Check(tampered != raw, "catalog tamper fixture changes registry");
+    var badPath = Path.Combine(AppContext.BaseDirectory, "capability-tampered-" + Guid.NewGuid().ToString("N") + ".json");
+    File.WriteAllText(badPath, tampered);
+    var refused = false;
+    try { CapabilityCatalog.Load(badPath); }
+    catch (InvalidDataException) { refused = true; }
+    finally { try { File.Delete(badPath); } catch { } }
+    Check(refused, "capability catalog refuses digest mismatch");
+}
+catch (Exception ex)
+{
+    failures.Add("capability catalog smoke crashed: " + ex.Message);
+}
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

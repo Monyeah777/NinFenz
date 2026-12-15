@@ -218,7 +218,13 @@
     {
       "name": "assemble-explain-check",
       "documented": true,
-      "request_fields": [],
+      "request_fields": [
+        "provenance",
+        "order",
+        "plan",
+        "run",
+        "artifact"
+      ],
       "request": "同 `assemble-explain` 的上下文（不含 fragment_id）",
       "result": "`nf-explain-check/1` {ok, verdict, issues[], coverage, provenance_digest}",
       "exit": "`verdict=fail` → exit 1（schema/digest/闭包/stale）",
@@ -323,7 +329,11 @@
       "name": "audit-append",
       "documented": true,
       "request_fields": [
-        "audit"
+        "audit",
+        "at",
+        "actor",
+        "action",
+        "subject_sha256"
       ],
       "request": "`audit?,at,actor,action,subject_sha256` / `audit`",
       "result": "`nf-audit/1` / `nf-audit-report/1`",
@@ -339,7 +349,11 @@
       "name": "audit-verify",
       "documented": true,
       "request_fields": [
-        "audit"
+        "audit",
+        "at",
+        "actor",
+        "action",
+        "subject_sha256"
       ],
       "request": "`audit?,at,actor,action,subject_sha256` / `audit`",
       "result": "`nf-audit/1` / `nf-audit-report/1`",
@@ -1058,7 +1072,9 @@
       "name": "extension-apply",
       "documented": true,
       "request_fields": [
-        "dir"
+        "dir",
+        "manifest",
+        "strict"
       ],
       "request": "`dir` / `manifest,strict?`",
       "result": "`nf-extension-list/1` / report",
@@ -1074,7 +1090,9 @@
       "name": "extension-list",
       "documented": true,
       "request_fields": [
-        "dir"
+        "dir",
+        "manifest",
+        "strict"
       ],
       "request": "`dir` / `manifest,strict?`",
       "result": "`nf-extension-list/1` / report",
@@ -1090,7 +1108,9 @@
       "name": "extension-verify",
       "documented": true,
       "request_fields": [
-        "dir"
+        "dir",
+        "manifest",
+        "strict"
       ],
       "request": "`dir` / `manifest,strict?`",
       "result": "`nf-extension-list/1` / report",
@@ -1120,6 +1140,7 @@
       "name": "fulltext-search",
       "documented": true,
       "request_fields": [
+        "documents",
         "query",
         "limit"
       ],
@@ -1890,7 +1911,14 @@
     {
       "name": "migrate-apply",
       "documented": true,
-      "request_fields": [],
+      "request_fields": [
+        "from_schema",
+        "to_schema",
+        "plan",
+        "doc",
+        "created_at",
+        "confirm"
+      ],
       "request": "`from_schema,to_schema` / `plan,doc,created_at,confirm?`",
       "result": "`nf-migration/1` / `nf-migration-result/1`",
       "exit": "不可逆未确认 → 1",
@@ -1904,7 +1932,14 @@
     {
       "name": "migrate-plan",
       "documented": true,
-      "request_fields": [],
+      "request_fields": [
+        "from_schema",
+        "to_schema",
+        "plan",
+        "doc",
+        "created_at",
+        "confirm"
+      ],
       "request": "`from_schema,to_schema` / `plan,doc,created_at,confirm?`",
       "result": "`nf-migration/1` / `nf-migration-result/1`",
       "exit": "不可逆未确认 → 1",
@@ -2111,6 +2146,7 @@
       "documented": true,
       "request_fields": [
         "draft",
+        "outline",
         "reorder"
       ],
       "request": "`draft`: nf-draft/1, `outline[]`（`{title, level?, block_ids[]}`）, `reorder?`: bool（默认 true）",
@@ -2396,6 +2432,12 @@
       "name": "portable-exit",
       "documented": true,
       "request_fields": [
+        "created_at",
+        "projects",
+        "prefs",
+        "packs",
+        "contents",
+        "out_path",
         "zip_path"
       ],
       "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
@@ -2412,6 +2454,12 @@
       "name": "portable-export",
       "documented": true,
       "request_fields": [
+        "created_at",
+        "projects",
+        "prefs",
+        "packs",
+        "contents",
+        "out_path",
         "zip_path"
       ],
       "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
@@ -2428,6 +2476,12 @@
       "name": "portable-import",
       "documented": true,
       "request_fields": [
+        "created_at",
+        "projects",
+        "prefs",
+        "packs",
+        "contents",
+        "out_path",
         "zip_path"
       ],
       "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
@@ -2444,7 +2498,9 @@
       "name": "preset-apply",
       "documented": true,
       "request_fields": [
-        "presets"
+        "presets",
+        "preset",
+        "prefs"
       ],
       "request": "`presets?` / `preset,prefs?`",
       "result": "`nf-preset-list/1` / apply",
@@ -2460,7 +2516,9 @@
       "name": "preset-list",
       "documented": true,
       "request_fields": [
-        "presets"
+        "presets",
+        "preset",
+        "prefs"
       ],
       "request": "`presets?` / `preset,prefs?`",
       "result": "`nf-preset-list/1` / apply",
@@ -2854,7 +2912,8 @@
       "request_fields": [
         "title",
         "recipe_id",
-        "output_preset"
+        "output_preset",
+        "inputs"
       ],
       "request": "`title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`）",
       "result": "`nf-series/1`（jobs 全 queued；只产计划不执行）",
@@ -2959,7 +3018,11 @@
       "name": "sync-apply",
       "documented": true,
       "request_fields": [
-        "project_id"
+        "project_id",
+        "base",
+        "local",
+        "remote",
+        "resolutions"
       ],
       "request": "`project_id`, `base[]`, `local[]`, `remote[]`, `resolutions[]`",
       "result": "`nf-sync-apply/1`（objects + 未解决 conflicts + applied）",
@@ -2979,7 +3042,9 @@
         "device_id",
         "created_at",
         "base_digest",
-        "state"
+        "state",
+        "objects",
+        "tombstones"
       ],
       "request": "`project_id`, `device_id`, `created_at`, `base_digest?`, `state?`, `objects[]`, `tombstones[]?`",
       "result": "`nf-sync-bundle/1`（按 state 过滤；bundle_id/manifest_sha256 确定性）",
@@ -2995,7 +3060,10 @@
       "name": "sync-merge",
       "documented": true,
       "request_fields": [
-        "project_id"
+        "project_id",
+        "base",
+        "local",
+        "remote"
       ],
       "request": "`project_id`, `base[]`, `local[]`, `remote[]`",
       "result": "`nf-sync-merge/1`（objects + conflicts；草稿块级合并）",
@@ -3011,7 +3079,8 @@
       "name": "sync-status",
       "documented": true,
       "request_fields": [
-        "state"
+        "state",
+        "objects"
       ],
       "request": "`state?`: nf-sync-state/1, `objects[]`: `{kind,id,digest,deleted?}`",
       "result": "`nf-sync-status/1`（added/changed/removed + counts）",
@@ -3060,7 +3129,12 @@
     {
       "name": "trust-root-add",
       "documented": true,
-      "request_fields": [],
+      "request_fields": [
+        "trust",
+        "root",
+        "fingerprint",
+        "old_id"
+      ],
       "request": "`trust,root,fingerprint?,old_id?`",
       "result": "`nf-trust-root/1` / `nf-trust-report/1`",
       "exit": "签名/吊销 → 1",
@@ -3074,7 +3148,12 @@
     {
       "name": "trust-root-revoke",
       "documented": true,
-      "request_fields": [],
+      "request_fields": [
+        "trust",
+        "root",
+        "fingerprint",
+        "old_id"
+      ],
       "request": "`trust,root,fingerprint?,old_id?`",
       "result": "`nf-trust-root/1` / `nf-trust-report/1`",
       "exit": "签名/吊销 → 1",
@@ -3088,7 +3167,12 @@
     {
       "name": "trust-root-rotate",
       "documented": true,
-      "request_fields": [],
+      "request_fields": [
+        "trust",
+        "root",
+        "fingerprint",
+        "old_id"
+      ],
       "request": "`trust,root,fingerprint?,old_id?`",
       "result": "`nf-trust-root/1` / `nf-trust-report/1`",
       "exit": "签名/吊销 → 1",
@@ -3102,7 +3186,12 @@
     {
       "name": "trust-root-verify",
       "documented": true,
-      "request_fields": [],
+      "request_fields": [
+        "trust",
+        "root",
+        "fingerprint",
+        "old_id"
+      ],
       "request": "`trust,root,fingerprint?,old_id?`",
       "result": "`nf-trust-root/1` / `nf-trust-report/1`",
       "exit": "签名/吊销 → 1",
@@ -3195,7 +3284,7 @@
       ]
     }
   ],
-  "registry_digest": "8b2be568743ca0cb4a847da021646fe818b0c62b2eb296ae705f50b47ad991d4",
-  "registry_version": "cap-reg-2026-12-15.1",
-  "digest": "5435d597119de01c5814cac53d65703788a2101b8e124fb96842000e5416fed7"
+  "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+  "registry_version": "cap-reg-2026-12-15.2",
+  "digest": "d92bbe218d7b106ff92ac9264efc9387ff0e9dcfd29599f18de813f6742e7cf2"
 }

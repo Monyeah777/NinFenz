@@ -32,6 +32,12 @@ def test_cap_list_reports_registry(core) -> None:
     assert result["version"].startswith("cap-v")
     assert "run" in result["capabilities"] and "export" in result["capabilities"]
     assert any(o["op"] == "assemble-run" and o["capability"] == "run" for o in result["ops"])
+    assert result["registry_digest"] and result["registry_version"]
+    assert result["entries"]
+    assert "assemble-run" in result["risk_views"]["write"]
+    assert "assemble-run" in result["risk_views"]["authorization_required"]
+    assert "assemble-run" in result["risk_views"]["consent_required"]
+    assert "canonical" in result["risk_views"]["read"]
 
 
 def test_cap_check_allows_when_granted(core, tmp_path) -> None:

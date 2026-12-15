@@ -1,0 +1,4114 @@
+{
+  "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+  "registry_schema": "nf-capability-registry/1",
+  "registry_version": "cap-reg-2026-12-15.2",
+  "schema": "nf-mcp-capability-tools/1",
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "agent-plan-check（`plan`（`nf-agent-plan/1`））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "description": "（`nf-agent-plan/1`）",
+            "type": "object"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "type": "object"
+      },
+      "name": "agent-plan-check",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-agent-plan-check/1`（verdict + summary{steps,risky,irreversible,scopes} + issues；step 重复/工具空白/预算不足/scope 重复/R3 不可逆 都记为 issue）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "agent-plan-check"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "agent-plan-execute（`plan`（`nf-agent-plan/1`）, `max_steps?`, `start_at_ms?`, `grant?`（`nf-capability-grant/1`，写工具授权））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "grant": {
+            "description": "（`nf-capability-grant/1`，写工具授权）",
+            "type": "object"
+          },
+          "max_steps": {
+            "type": "integer"
+          },
+          "plan": {
+            "description": "（`nf-agent-plan/1`）",
+            "type": "object"
+          },
+          "start_at_ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "type": "object"
+      },
+      "name": "agent-plan-execute",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "agent-plan-execute"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "agent-policy-resolve（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "agent-policy-resolve",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "agent-policy-resolve"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "agent-trace-check（`plan`（`nf-agent-plan/1`）, `trace`（`nf-agent-trace/1` 或 `nf-agent-trace/2`））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "description": "（`nf-agent-plan/1`）",
+            "type": "object"
+          },
+          "trace": {
+            "description": "（`nf-agent-trace/1` 或 `nf-agent-trace/2`）",
+            "type": "object"
+          }
+        },
+        "required": [
+          "plan",
+          "trace"
+        ],
+        "type": "object"
+      },
+      "name": "agent-trace-check",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue；v2 只以 `tool_result` 计步骤覆盖，`step_start` 不算完成）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "agent-trace-check"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "ai-plan（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "ai-plan",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "ai-plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "ai-run-verify（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "ai-run-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "ai-run-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "assemble-dry-run（`order`: nf-production-order/1, `plan`: nf-assembly-plan/2）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "description": "nf-production-order/1",
+            "type": "object"
+          },
+          "plan": {
+            "description": "nf-assembly-plan/2",
+            "type": "object"
+          }
+        },
+        "required": [
+          "order",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "name": "assemble-dry-run",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-dry-run/1`（slots/steps/gates/blocking/warnings/summary/dry_run_digest；不写盘、不拿锁）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "assemble-dry-run"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "assemble-explain（`provenance`: nf-provenance/1, `fragment_id?`（无则 coverage）, `order?`, `plan?`, `run?`, `artifact?`（上下文用于 stale/digest 复算）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "description": "（上下文用于 stale/digest 复算）",
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "fragment_id": {
+            "description": "（无则 coverage）",
+            "type": "string"
+          },
+          "order": {
+            "type": "object"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "provenance": {
+            "description": "nf-provenance/1",
+            "type": "object"
+          },
+          "run": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "provenance"
+        ],
+        "type": "object"
+      },
+      "name": "assemble-explain",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "有 `fragment_id` → `nf-source-card/1`；无 → `nf-explain-coverage/1`（fragments + unexplained[]）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "assemble-explain"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "assemble-explain-check（同 `assemble-explain` 的上下文（不含 fragment_id））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "description": "（上下文用于 stale/digest 复算）",
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "order": {
+            "type": "object"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "provenance": {
+            "description": "nf-provenance/1",
+            "type": "object"
+          },
+          "run": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "provenance"
+        ],
+        "type": "object"
+      },
+      "name": "assemble-explain-check",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-explain-check/1` {ok, verdict, issues[], coverage, provenance_digest}",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "assemble-explain-check"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "assemble-explain-state（`run`: nf-run/1, `plan`: nf-assembly-plan/2）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "description": "nf-assembly-plan/2",
+            "type": "object"
+          },
+          "run": {
+            "description": "nf-run/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "plan",
+          "run"
+        ],
+        "type": "object"
+      },
+      "name": "assemble-explain-state",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-state-explanation/1`（blocked_step/gate/produced_steps/not_produced_steps）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "assemble-explain-state"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "assemble-inspect（`run_dir`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "run_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_dir"
+        ],
+        "type": "object"
+      },
+      "name": "assemble-inspect",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-run-inspect/1`（只读摘要）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "assemble-inspect"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "audit-verify（`audit?,at,actor,action,subject_sha256` / `audit`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "/ `audit`",
+            "type": "string"
+          },
+          "actor": {
+            "description": "/ `audit`",
+            "type": "string"
+          },
+          "at": {
+            "description": "/ `audit`",
+            "type": "string"
+          },
+          "audit": {
+            "description": "/ `audit`",
+            "type": "object"
+          },
+          "subject_sha256": {
+            "description": "/ `audit`",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "at",
+          "subject_sha256"
+        ],
+        "type": "object"
+      },
+      "name": "audit-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-audit/1` / `nf-audit-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "audit-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "block-plan（`sdir`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sdir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "block-plan",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-block-plan/1`（块 hash + 渲染摘要 + output）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "block-plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "budget-check（`budget`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "type": [
+              "object",
+              "integer",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "budget"
+        ],
+        "type": "object"
+      },
+      "name": "budget-check",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-budget/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "budget-check"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "build-plan（`sdir`, `outputs:[{path,format,profile?}]`, `plan_sha?`, `locale?`, `font_hashes?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "font_hashes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "outputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "plan_sha": {
+            "type": "string"
+          },
+          "sdir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "outputs",
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "build-plan",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-build-graph/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "build-plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "build-why（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "build-why",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "build-why"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "canonical（`value`: 任意 JSON）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "description": "任意 JSON"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
+      "name": "canonical",
+      "outputSchema": {
+        "additionalProperties": false,
+        "description": "规范 JSON 文本与其 sha256 digest",
+        "properties": {
+          "canonical": {
+            "type": "string"
+          },
+          "digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "canonical",
+          "digest"
+        ],
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "canonical"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "cap-check（`grant`: nf-capability-grant/1, `capability`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "grant": {
+            "description": "nf-capability-grant/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "capability",
+          "grant"
+        ],
+        "type": "object"
+      },
+      "name": "cap-check",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-cap-check/1`（allowed/reason/session/actor）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "cap-check"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "capability-get（`name`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "capability-get",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-capability-card/1` {name, entry, registry_version, registry_digest}",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "capability-get"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "capability-list（—）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "capability-list",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-capabilities/1`（version/digest/capabilities/ops）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "capability-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "capability-registry（—）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "capability-registry",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-capability-registry/1`（entries 完整契约 + registry_digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "capability-registry"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "claim-verify（`ledger?`, `claim` / `ledger`, `evidence_dir?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "description": "/ `ledger`",
+            "type": "object"
+          },
+          "evidence_dir": {
+            "type": "string"
+          },
+          "ledger": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "claim"
+        ],
+        "type": "object"
+      },
+      "name": "claim-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-claim-ledger/1` / `nf-claim-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "claim-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "compose-render（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "compose-render",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "compose-render"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "compose-validate（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "compose-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "compose-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "contract-compile（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "contract-compile",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "contract-compile"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "contract-explain（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "contract-explain",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "contract-explain"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "contract-solve（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "contract-solve",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "contract-solve"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "draft-block-op（`draft`, `op`（insert/update/delete/move）, `block?`, `block_id?`, `index?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "type": "string"
+          },
+          "block_id": {
+            "type": "string"
+          },
+          "draft": {
+            "type": "object"
+          },
+          "index": {
+            "type": [
+              "integer",
+              "object"
+            ]
+          },
+          "op": {
+            "description": "（insert/update/delete/move）",
+            "enum": [
+              "insert",
+              "update",
+              "delete",
+              "move"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft",
+          "op"
+        ],
+        "type": "object"
+      },
+      "name": "draft-block-op",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-draft/1`（新 digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "draft-block-op"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "draft-create（`title?`, `project_id?`, `lang?`, `text?`, `blocks?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "draft-create",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-draft/1`（正文投影；结构仍由 spec 承载）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "draft-create"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "draft-diff（`from`, `to`（均 nf-draft/1））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "to": {
+            "description": "（均 nf-draft/1）",
+            "type": [
+              "object",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "draft-diff",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "draft-diff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "draft-merge（`base`, `ours`, `theirs`（均 nf-draft/1））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "ours": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "theirs": {
+            "description": "（均 nf-draft/1）",
+            "type": [
+              "object",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "base",
+          "ours",
+          "theirs"
+        ],
+        "type": "object"
+      },
+      "name": "draft-merge",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{schema:nf-draft-merge/1, draft:nf-draft/1, conflicts[], stats}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "draft-merge"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "draft-to-spec（`draft`: nf-draft/1, `id?`, `title?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "type": "object"
+      },
+      "name": "draft-to-spec",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-md-spec/1`（按标题分节、按块建槽；不复制正文）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "draft-to-spec"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "dry-run-compare（`dry_run`: nf-dry-run/1, `run`: nf-run/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dry_run": {
+            "description": "nf-dry-run/1",
+            "type": "object"
+          },
+          "run": {
+            "description": "nf-run/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "dry_run",
+          "run"
+        ],
+        "type": "object"
+      },
+      "name": "dry-run-compare",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-dry-run-compare/1` {match, divergences[], dry_run_digest, run_plan_digest, steps_compared, gates_compared, artifacts_compared, pending_steps}",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "dry-run-compare"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "edit-append（`log`: [nf-edit/1], `edit`: nf-edit/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "edit": {
+            "description": "nf-edit/1",
+            "type": "object"
+          },
+          "log": {
+            "description": "[nf-edit/1]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "edit",
+          "log"
+        ],
+        "type": "object"
+      },
+      "name": "edit-append",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-edit-log/1`（count/op_digest/log）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "edit-append"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "edit-replay（`doc`: nf-sdir/1, `log`: [nf-edit/1]）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "doc": {
+            "description": "nf-sdir/1",
+            "type": "string"
+          },
+          "log": {
+            "description": "[nf-edit/1]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "doc",
+          "log"
+        ],
+        "type": "object"
+      },
+      "name": "edit-replay",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-edit-replay/1`（doc/doc_digest/applied/log_digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "edit-replay"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "evidence-verify（`evidence`, `artifact_path?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_path": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "name": "evidence-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-evidence-verify/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "evidence-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "evidence-verify-package（`package_path`, `trust_path?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "package_path": {
+            "type": "string"
+          },
+          "trust_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "package_path"
+        ],
+        "type": "object"
+      },
+      "name": "evidence-verify-package",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-evidence-verify/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "evidence-verify-package"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "export-accessible（`sdir`, `formats?`, `out_dir`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "sdir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "out_dir",
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "export-accessible",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-build-result/1` + `accessibility`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "export-accessible"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "extension-list（`dir` / `manifest,strict?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dir": {
+            "description": "/ `manifest,strict?`",
+            "type": "string"
+          },
+          "manifest": {
+            "type": "boolean"
+          },
+          "strict": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dir",
+          "manifest"
+        ],
+        "type": "object"
+      },
+      "name": "extension-list",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-extension-list/1` / report",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "extension-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "extension-verify（`dir` / `manifest,strict?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dir": {
+            "description": "/ `manifest,strict?`",
+            "type": "string"
+          },
+          "manifest": {
+            "type": "boolean"
+          },
+          "strict": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dir",
+          "manifest"
+        ],
+        "type": "object"
+      },
+      "name": "extension-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-extension-list/1` / report",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "extension-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "fragment-validate（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "fragment-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "fragment-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "fulltext-search（`documents[]`（`{id,title?,text?}`）, `query?`, `limit?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "documents": {
+            "description": "（`{id,title?,text?}`）",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "documents"
+        ],
+        "type": "object"
+      },
+      "name": "fulltext-search",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-search/1`（AND 语义；中文按二元组；title 权重 2；snippet 首命中前后各 30 字）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "fulltext-search"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "graph-compile（`graph`（/1 或 /2）, `spec?`（用于 slots 推导）, `granularity?`（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`）, `ranker）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "granularity": {
+            "description": "（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`）",
+            "type": "object"
+          },
+          "graph": {
+            "description": "（/1 或 /2）",
+            "type": "object"
+          },
+          "ranker_version": {
+            "description": "（/2 专用：`ranker-v<数字>`，写进 settings 并入摘要）",
+            "type": "string"
+          },
+          "spec": {
+            "description": "（用于 slots 推导）",
+            "type": "object"
+          }
+        },
+        "required": [
+          "graph"
+        ],
+        "type": "object"
+      },
+      "name": "graph-compile",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "graph-compile"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "graph-typecheck（`graph`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "graph"
+        ],
+        "type": "object"
+      },
+      "name": "graph-typecheck",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "graph-typecheck"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "graph-validate（`graph`: nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "description": "nf-pipeline-graph/1 或 /2（/2 校验 operation/gate 节点）",
+            "type": "object"
+          }
+        },
+        "required": [
+          "graph"
+        ],
+        "type": "object"
+      },
+      "name": "graph-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`（L0+L1）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "graph-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-annotations（`home`, `document_id`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-annotations",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{annotations}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-annotations"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-asset-verify（`home`, `manifest_path`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "home": {
+            "type": "string"
+          },
+          "manifest_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "manifest_path"
+        ],
+        "type": "object"
+      },
+      "name": "iade-asset-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{verified, id}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-asset-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-catalog-verify（`home`, `catalog_path`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "catalog_path": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_path",
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-catalog-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{verified, assets}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-catalog-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-claim-list（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "iade-claim-list",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-claim-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-list（`home`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "home": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-list",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{sources, documents, annotations}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-open（`home`, `document_id`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-open",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{document, source, blocks, annotations}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-open"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-receipt-verify（`home`, `receipt`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "home": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "home",
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "name": "iade-receipt-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{verified, id}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-receipt-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-search（`home`, `query`, `limit?`(≤1000), `offset?`, `field?`(all/title/text), `sort?`(default/title)）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "description": "(all/title/text)",
+            "enum": [
+              "all",
+              "title",
+              "text"
+            ],
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "limit": {
+            "description": "(≤1000)",
+            "maximum": 1000,
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          },
+          "sort": {
+            "description": "(default/title)",
+            "enum": [
+              "default",
+              "title"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "iade-search",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{query, hits, total, limit, offset}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-search"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-stats（`home`, `created_at?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home"
+        ],
+        "type": "object"
+      },
+      "name": "iade-stats",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{documents, blocks, annotations, candidates, accepted, rejected, assets, receipts}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-stats"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "iade-workbench-graph（） [deprecated，替代：workbench-graph]",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "iade-workbench-graph",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "iade-workbench-graph"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "import-sniff（`name`, `mime?`, `file?/bytes_path?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes_path": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "import-sniff",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{format, confidence, candidates:[{format,confidence}]}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "import-sniff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "license-verify（`code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "app_major": {
+            "default": 0,
+            "description": "int（默认 0）",
+            "type": "integer"
+          },
+          "code": {
+            "description": "str（`NF1.<payload>.<sig>`）",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "name": "license-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "license-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "macro-plan（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "macro-plan",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "macro-plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "macro-validate（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "macro-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "macro-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "map-suggest（`import`: nf-import/1, `spec?`: nf-md-spec/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "import": {
+            "description": "nf-import/1",
+            "type": "object"
+          },
+          "spec": {
+            "description": "nf-md-spec/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "import"
+        ],
+        "type": "object"
+      },
+      "name": "map-suggest",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-import/1`（`suggested` 已填）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "map-suggest"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "migrate-plan（`from_schema,to_schema` / `plan,doc,created_at,confirm?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "doc": {
+            "type": "string"
+          },
+          "from_schema": {
+            "description": "/ `plan,doc,created_at,confirm?`",
+            "type": "string"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "to_schema": {
+            "description": "/ `plan,doc,created_at,confirm?`",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "doc",
+          "from_schema",
+          "plan",
+          "to_schema"
+        ],
+        "type": "object"
+      },
+      "name": "migrate-plan",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-migration/1` / `nf-migration-result/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "migrate-plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "module-recall（`need`, `pipeline`, `assets`?, `modules`? 或 `pack_root`?, `history`?, `limit`?（默认 20，上限 20））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assets": {
+            "items": {},
+            "type": "array"
+          },
+          "history": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "（默认 20，上限 20）",
+            "type": "integer"
+          },
+          "modules": {
+            "description": "或 `pack_root`?",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "need": {
+            "type": "string"
+          },
+          "pack_root": {
+            "type": "string"
+          },
+          "pipeline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "need",
+          "pipeline"
+        ],
+        "type": "object"
+      },
+      "name": "module-recall",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-module-recall/1`（candidates[] 带 score/signals/reason + rejected[]）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "module-recall"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-archive（`order`, `at`, `actor?`, `expected_revision?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "order": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "at",
+          "order"
+        ],
+        "type": "object"
+      },
+      "name": "order-archive",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "同上（state=archived）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-archive"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-check（`order`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "type": "object"
+      },
+      "name": "order-check",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{valid, state?, next_action?, latest_run?, canonical_digest?, frozen_digest?, summary?, issues?}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-check"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-close（`order`, `at`, `actor?`, `reason`, `expected_revision?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "order": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "order",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "name": "order-close",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "同上（state=closed）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-close"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-edit（`order`, `patch`, `at`, `actor?`, `expected_revision?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "order": {
+            "type": "object"
+          },
+          "patch": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "at",
+          "order",
+          "patch"
+        ],
+        "type": "object"
+      },
+      "name": "order-edit",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "同上（新 order/view/digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-edit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-list（`dir`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dir"
+        ],
+        "type": "object"
+      },
+      "name": "order-list",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{total, orders:[{id,title,state,revision,latest_run,next_action,updated_at,tag_count,file}], invalid:[{file,error}]}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-new（`id`, `title`, `at`, `patch?`, `actor?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "id",
+          "title"
+        ],
+        "type": "object"
+      },
+      "name": "order-new",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{order, view, canonical_digest, frozen_digest}`（nf-production-order/1）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-new"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-record-run（`order`, `run_ref`: {run_id,revision,run_dir}, `at`, `actor?`, `expected_revision?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "order": {
+            "type": "object"
+          },
+          "run_ref": {
+            "description": "{run_id,revision,run_dir}",
+            "type": "object"
+          }
+        },
+        "required": [
+          "at",
+          "order",
+          "run_ref"
+        ],
+        "type": "object"
+      },
+      "name": "order-record-run",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "同上（runs 追加；view.latest_run 指最后一项）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-record-run"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-release（`order`, `at`, `actor?`, `expected_revision?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "order": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "at",
+          "order"
+        ],
+        "type": "object"
+      },
+      "name": "order-release",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "同上（state=released，release_digest 已写）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-release"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "order-revise（`order`, `at`, `actor?`, `expected_revision?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "order": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "at",
+          "order"
+        ],
+        "type": "object"
+      },
+      "name": "order-revise",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "同上（revision+1，state=draft，parent_revision=旧）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "order-revise"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "outline-apply（`draft`: nf-draft/1, `outline[]`（`{title, level?, block_ids[]}`）, `reorder?`: bool（默认 true））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          },
+          "outline": {
+            "description": "（`{title, level?, block_ids[]}`）",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "reorder": {
+            "default": true,
+            "description": "bool（默认 true）",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "draft",
+          "outline"
+        ],
+        "type": "object"
+      },
+      "name": "outline-apply",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-draft/1`（outline 写入 + 按大纲重排块 + 新 digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "outline-apply"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "outline-suggest（`draft`: nf-draft/1, `max_sections?`: int（默认 8，截断 1–20））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          },
+          "max_sections": {
+            "default": 8,
+            "description": "int（默认 8，截断 1–20）",
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "type": "object"
+      },
+      "name": "outline-suggest",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{schema:nf-outline-suggest/1, source:rules, outline[], coverage:{blocks,covered,percent}}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "outline-suggest"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "pack-diff（`old_root`, `new_root`, `projects?: [nf-project/1]`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "new_root": {
+            "type": "string"
+          },
+          "old_root": {
+            "type": "string"
+          },
+          "projects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "new_root",
+          "old_root"
+        ],
+        "type": "object"
+      },
+      "name": "pack-diff",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-pack-update/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "pack-diff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "pack-hash（`root`: dir）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "description": "dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "name": "pack-hash",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{items: [{path,kind,sha256,size}], hashes:{tree,count}}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "pack-hash"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "pack-lock-verify（`lock`: nf-pack-set-lock/1, `available`?: [nf-pack/1]）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "description": "[nf-pack/1]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lock": {
+            "description": "nf-pack-set-lock/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "lock"
+        ],
+        "type": "object"
+      },
+      "name": "pack-lock-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-pack-lock-verify/1`（ok/checked/set_digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "pack-lock-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "pack-release-verify（`release`, `pack_root?`, `trust_path?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pack_root": {
+            "type": "string"
+          },
+          "release": {
+            "type": "object"
+          },
+          "trust_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "release"
+        ],
+        "type": "object"
+      },
+      "name": "pack-release-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-pack-release-verify/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "pack-release-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "pack-resolve（`root`: nf-pack/1, `available`?: [nf-pack/1]）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "description": "[nf-pack/1]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "root": {
+            "description": "nf-pack/1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "name": "pack-resolve",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-pack-set-lock/1`（root/packs/set_digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "pack-resolve"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "pack-verify（`root`: dir）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "description": "dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "name": "pack-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`（target=manifest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "pack-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "plan-explain（`result?` 或 solve 入参）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "description": "或 solve 入参",
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "plan-explain",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-plan-explain/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "plan-explain"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "plan-replace（`old`, `new`（均 plan/2）, `edited`?, `decisions`?）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "decisions": {
+            "type": "object"
+          },
+          "edited": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "new": {
+            "description": "（均 plan/2）",
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "old": {
+            "type": [
+              "object",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "new",
+          "old"
+        ],
+        "type": "object"
+      },
+      "name": "plan-replace",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-plan-replace/1`（合并计划 + adopted/kept/added/removed）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "plan-replace"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "plan-solve（`slots`, `modules:[{id,provides,requires?,cost?,conflicts?}]`, `budget?`, `assets?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assets": {
+            "items": {},
+            "type": "array"
+          },
+          "budget": {
+            "type": [
+              "object",
+              "integer",
+              "number"
+            ]
+          },
+          "modules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "slots": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "modules",
+          "slots"
+        ],
+        "type": "object"
+      },
+      "name": "plan-solve",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-plan-result/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "plan-solve"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "portable-exit（`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contents": {
+            "description": "/ `zip_path?`",
+            "items": {},
+            "type": [
+              "object",
+              "array"
+            ]
+          },
+          "created_at": {
+            "description": "/ `zip_path?`",
+            "type": "string"
+          },
+          "out_path": {
+            "description": "/ `zip_path?`",
+            "type": "string"
+          },
+          "packs": {
+            "description": "/ `zip_path?`",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prefs": {
+            "description": "/ `zip_path?`",
+            "type": "object"
+          },
+          "projects": {
+            "description": "/ `zip_path?`",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "zip_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "packs",
+          "prefs",
+          "projects"
+        ],
+        "type": "object"
+      },
+      "name": "portable-exit",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-portable/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "portable-exit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "preset-list（`presets?` / `preset,prefs?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "prefs": {
+            "type": "object"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "presets": {
+            "description": "/ `preset,prefs?`",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "preset"
+        ],
+        "type": "object"
+      },
+      "name": "preset-list",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-preset-list/1` / apply",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "preset-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "project-validate（`project`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "project": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "type": "object"
+      },
+      "name": "project-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "project-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "prompt-compile（`spec`: nf-md-spec/1, `inputs?`: {slot: str}, `style?`, `lang?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "description": "{slot: str}",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "array"
+            ]
+          },
+          "lang": {
+            "type": "string"
+          },
+          "spec": {
+            "description": "nf-md-spec/1",
+            "type": "object"
+          },
+          "style": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "prompt-compile",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-prompt-pack/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "prompt-compile"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "protocol-render（`pack`, `values`: {field_id: value}）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pack": {
+            "type": "object"
+          },
+          "values": {
+            "description": "{field_id: value}",
+            "type": "object"
+          }
+        },
+        "required": [
+          "pack",
+          "values"
+        ],
+        "type": "object"
+      },
+      "name": "protocol-render",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{clauses:[{id, text}], warnings:[...]}`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "protocol-render"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "protocol-validate（`pack`: nf-protocol-pack/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pack": {
+            "description": "nf-protocol-pack/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "pack"
+        ],
+        "type": "object"
+      },
+      "name": "protocol-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "protocol-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "quality-lite（`draft`: nf-draft/1, `style?`: nf-style/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          },
+          "style": {
+            "description": "nf-style/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "type": "object"
+      },
+      "name": "quality-lite",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-quality-lite/1`（可读性/重复/术语/结构；blocking 恒 false）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "quality-lite"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "quick-assemble（`draft`: nf-draft/1, `inputs?`: {slot: str}（覆盖按块直填；未知槽位 → 2））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          },
+          "inputs": {
+            "description": "{slot: str}（覆盖按块直填；未知槽位 → 2）",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "type": "object"
+      },
+      "name": "quick-assemble",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "quick-assemble"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "reader-render（`draft`: nf-draft/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "type": "object"
+      },
+      "name": "reader-render",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-reader/1`（目录+块+统计；只读）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "reader-render"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "recipe-compile（`recipe`: nf-recipe/1, `graph`: nf-pipeline-graph/1 或 /2, `spec?`: nf-md-spec/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "description": "nf-pipeline-graph/1 或 /2",
+            "type": "object"
+          },
+          "recipe": {
+            "description": "nf-recipe/1",
+            "type": "object"
+          },
+          "spec": {
+            "description": "nf-md-spec/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "graph",
+          "recipe"
+        ],
+        "type": "object"
+      },
+      "name": "recipe-compile",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-assembly-plan/1` 或 /2（复用 graph-compile；overrides.weights 合并到 graph.weights）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "recipe-compile"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "recipe-validate（`recipe`: nf-recipe/1, `graph?`, `spec?`（可选引用对齐））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "graph": {
+            "type": "object"
+          },
+          "recipe": {
+            "description": "nf-recipe/1",
+            "type": "object"
+          },
+          "spec": {
+            "description": "（可选引用对齐）",
+            "type": "object"
+          }
+        },
+        "required": [
+          "recipe"
+        ],
+        "type": "object"
+      },
+      "name": "recipe-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`（target=recipe）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "recipe-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "report-a11y（`sdir`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sdir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "report-a11y",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "report-a11y"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "report-fidelity（`sdir`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sdir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "report-fidelity",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "report-fidelity"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "reuse-impact（`index`, `changed:[hash]`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "index": {
+            "type": [
+              "integer",
+              "object"
+            ]
+          }
+        },
+        "required": [
+          "changed",
+          "index"
+        ],
+        "type": "object"
+      },
+      "name": "reuse-impact",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-reuse-impact/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "reuse-impact"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "reuse-index（`projects:[{id,sdir}]`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "projects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "projects"
+        ],
+        "type": "object"
+      },
+      "name": "reuse-index",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-reuse-index/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "reuse-index"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "schema-induce（`docs:[sdir]`, `min_support?`, `id?`, `title?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "docs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "min_support": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "docs"
+        ],
+        "type": "object"
+      },
+      "name": "schema-induce",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-md-spec/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "schema-induce"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "sdir-diff（`from`, `to`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "to": {
+            "type": [
+              "object",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "sdir-diff",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sdir-diff/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "sdir-diff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "sdir-validate（`sdir`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sdir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sdir"
+        ],
+        "type": "object"
+      },
+      "name": "sdir-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "sdir-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "series-plan（`title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "description": "（字符串或 `{label,values}`）",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output_preset": {
+            "type": "string"
+          },
+          "recipe_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inputs"
+        ],
+        "type": "object"
+      },
+      "name": "series-plan",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-series/1`（jobs 全 queued；只产计划不执行）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "series-plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "source-chain-verify（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "source-chain-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "source-chain-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "source-verify（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "source-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "source-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "spec-validate（`spec`: nf-md-spec/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "spec": {
+            "description": "nf-md-spec/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "spec-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "spec-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "suggestion-apply（`draft`: nf-draft/1, `suggestion`: nf-suggestion/1）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          },
+          "suggestion": {
+            "description": "nf-suggestion/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "draft",
+          "suggestion"
+        ],
+        "type": "object"
+      },
+      "name": "suggestion-apply",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-draft/1`（新 digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "suggestion-apply"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "sync-apply（`project_id`, `base[]`, `local[]`, `remote[]`, `resolutions[]`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "items": {},
+            "type": "array"
+          },
+          "local": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "remote": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "resolutions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "base",
+          "local",
+          "project_id",
+          "remote",
+          "resolutions"
+        ],
+        "type": "object"
+      },
+      "name": "sync-apply",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sync-apply/1`（objects + 未解决 conflicts + applied）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "sync-apply"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "sync-export（`project_id`, `device_id`, `created_at`, `base_digest?`, `state?`, `objects[]`, `tombstones[]?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "device_id": {
+            "type": "string"
+          },
+          "objects": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "object"
+          },
+          "tombstones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "created_at",
+          "device_id",
+          "objects",
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "name": "sync-export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sync-bundle/1`（按 state 过滤；bundle_id/manifest_sha256 确定性）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "sync-export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "sync-merge（`project_id`, `base[]`, `local[]`, `remote[]`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "items": {},
+            "type": "array"
+          },
+          "local": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "remote": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "base",
+          "local",
+          "project_id",
+          "remote"
+        ],
+        "type": "object"
+      },
+      "name": "sync-merge",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sync-merge/1`（objects + conflicts；草稿块级合并）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "sync-merge"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "sync-status（`state?`: nf-sync-state/1, `objects[]`: `{kind,id,digest,deleted?}`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "objects": {
+            "description": "`{kind,id,digest,deleted?}`",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "state": {
+            "description": "nf-sync-state/1",
+            "type": "object"
+          }
+        },
+        "required": [
+          "objects"
+        ],
+        "type": "object"
+      },
+      "name": "sync-status",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-sync-status/1`（added/changed/removed + counts）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "sync-status"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "template-induce（`docs:[sdir]`, `min_support?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "docs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "min_support": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "docs"
+        ],
+        "type": "object"
+      },
+      "name": "template-induce",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-template-induction/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "template-induce"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "trust-root-verify（`trust,root,fingerprint?,old_id?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "type": "string"
+          },
+          "old_id": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "trust": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "trust"
+        ],
+        "type": "object"
+      },
+      "name": "trust-root-verify",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-trust-root/1` / `nf-trust-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "trust-root-verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "validate（`markdown`, `spec`, `plan`, `level`: L0/L1/L2）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "description": "L0/L1/L2",
+            "enum": [
+              "L0",
+              "L1",
+              "L2"
+            ],
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "object"
+          },
+          "spec": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "level",
+          "markdown",
+          "plan",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-validate-report/1`",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "variant-build（`draft`: nf-draft/1, `forms?`: [summary/qa/cards/report/outline/long]）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "description": "nf-draft/1",
+            "type": "object"
+          },
+          "forms": {
+            "description": "[summary/qa/cards/report/outline/long]",
+            "items": {
+              "enum": [
+                "summary",
+                "qa",
+                "cards",
+                "report",
+                "outline",
+                "long"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "type": "object"
+      },
+      "name": "variant-build",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-variant/1`（每个变体独立 digest；共享 base_digest）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "variant-build"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "workbench-graph（）",
+      "inputSchema": {
+        "additionalProperties": true,
+        "description": "未文档化 op：字段尚未从 CLI.md §3 取得，按核心实现校验",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "workbench-graph",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "输出以核心信封 result 为准",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "workbench-graph"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "zero-slice（`text`, `spec?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "spec": {
+            "type": "object"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "zero-slice",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`{title, sections, mappings, exceptions, coverage}`（0–100 整数）",
+        "type": "object"
+      },
+      "registry_digest": "31193a8160cd5748f129bc90d35615731c8deb5b0598aff1272a1cb80ab9b813",
+      "title": "zero-slice"
+    }
+  ]
+}

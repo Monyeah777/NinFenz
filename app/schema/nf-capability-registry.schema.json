@@ -68,17 +68,38 @@
           "type": "string"
         },
         "input_schema": {
-          "type": "object"
+          "type": "object",
+          "required": [
+            "type",
+            "properties"
+          ],
+          "properties": {
+            "type": {
+              "const": "object"
+            },
+            "properties": {
+              "type": "object"
+            },
+            "required": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            }
+          }
         },
         "output_schema": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "object"
-            }
-          ]
+          "type": "object"
         },
         "annotations": {
           "$ref": "#/$defs/annotations"
@@ -90,9 +111,23 @@
           ]
         },
         "capability": {
-          "type": [
-            "string",
-            "null"
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "run",
+                "export",
+                "import",
+                "pack",
+                "trust",
+                "evidence",
+                "audit",
+                "edit",
+                "ccos"
+              ]
+            }
           ]
         },
         "consent_required": {

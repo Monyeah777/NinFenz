@@ -31,6 +31,26 @@ def test_dev_run_unknown_denied() -> None:
     assert env["exit"] == 2
 
 
+def test_dev_run_rejects_missing_required_before_core_with_pointer() -> None:
+    env = run_cli("dev", "run", "--op", "capability-get", "--input", "{}", "--json").envelope()
+    assert env["ok"] is False and env["exit"] == 2
+    assert env["error"]["code"] == "NF-E-003"
+    assert "/name" in env["error"]["message"]
+    assert "缺少必填字段 name" in env["error"]["message"]
+    assert "修复指引" in env["error"]["message"]
+
+
+def test_dev_run_rejects_unknown_field_and_wrong_type_same_schema() -> None:
+    extra = run_cli("dev", "run", "--op", "canonical", "--input",
+                    '{"value":{"a":1},"zzz":2}', "--json").envelope()
+    assert extra["exit"] == 2 and "/zzz" in extra["error"]["message"]
+    assert "未登记的字段 zzz" in extra["error"]["message"]
+    wrong = run_cli("dev", "run", "--op", "capability-get", "--input",
+                    '{"name":123}', "--json").envelope()
+    assert wrong["exit"] == 2 and "/name" in wrong["error"]["message"]
+    assert "类型须为 string" in wrong["error"]["message"]
+
+
 def test_dev_audit_list() -> None:
     env = run_cli("dev", "audit", "list", "--json").envelope()
     assert env["ok"] is True

@@ -13,6 +13,11 @@ import sys
 
 from . import __version__
 from .canonical import canonical_text
+from .capability_help_generated import (
+    REGISTRY_DIGEST as CAPABILITY_HELP_DIGEST,
+    REGISTRY_VERSION as CAPABILITY_HELP_VERSION,
+    TEXT as CAPABILITY_HELP_TEXT,
+)
 from .commands import (
     author_cmd,
     cap_cmd,
@@ -365,7 +370,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out")
 
     # ---------------------------------------------------------------- cap
-    cap = sub.add_parser("cap", help="能力注册表与会话授权判定（D3）；不含隐式默认授权")
+    cap = sub.add_parser(
+        "cap",
+        help="能力注册表与会话授权判定（D3）；不含隐式默认授权",
+        description="能力注册表（nf-capability-registry/1）与会话授权判定",
+        epilog=(
+            "能力目录（CLI help 由 registry 生成 · %s · digest %s）:\n%s\n"
+            "用 nf-app cap show <name> --json 取单条契约。"
+            % (CAPABILITY_HELP_VERSION, CAPABILITY_HELP_DIGEST[:16], CAPABILITY_HELP_TEXT)
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     _add_json_flag(cap)
     cap_sub = cap.add_subparsers(dest="cap_cmd", required=True, parser_class=NfParser)
     leaf(cap_sub, "list", "列出注册表（op → 能力）与版本/摘要", cap_cmd.cmd_list)

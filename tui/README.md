@@ -26,6 +26,7 @@ python tui/nf.py                 # 全屏 TUI（TTY 下）
 python tui/nf.py --selftest      # 内建安全判据（退出码即结论）
 python tui/nf.py --demo          # 打印一帧演示画面（确定性，不需仓库）
 python tui/nf.py --list-actions  # 列出全部动作与其 argv
+python tui/nf.py --capabilities  # 列出 registry 能力目录（--filter / NAME 可筛可查）
 python tui/nf.py --exec "nf doctor"   # 非交互执行一条命令（脚本面）
 ```
 
@@ -52,7 +53,8 @@ python tui/nf.py --exec "nf doctor"   # 非交互执行一条命令（脚本面�
 
 | 面 | 用途 | 输出契约 |
 |---|---|---|
-| `python tui/nf.py --list-actions --json` | 发现全部动作、argv 模板与参数名 | 对象，顶层 `kind=nf-tui-actions` + `actions` / `exit_codes` / `surfaces` / `surface`（投影 schema·摘要·命令区数·重生命令） |
+| `python tui/nf.py --list-actions --json` | 发现全部动作、argv 模板与参数名 | 对象，顶层 `kind=nf-tui-actions` + `actions` / `exit_codes` / `surfaces` / `surface`（投影 schema·摘要·命令区数·重生命令）+ `registry_digest` / `capabilities` |
+| `python tui/nf.py --capabilities [NAME] [--filter Q] --json` | 读 registry 能力目录/单条能力卡 | 对象，顶层 `kind=nf-tui-capabilities` + `registry_version` / `registry_digest` / `entries`（含风险、参数 schema、面、弃用） |
 | `python tui/nf.py --exec "nf doctor"` | 跑一条命令并透传其退出码 | stdout/stderr 即子命令原样；退出码 = 子命令退出码 |
 | `python tui/nf.py --selftest --json` | 安全底线自检 | 对象，顶层 `kind=nf-tui-selftest` + `ok` + 逐条 `rows` |
 | `python tui/nf.py --demo` | 取一帧确定性演示画面 | 纯文本帧，无 ANSI，任何环境可渲染 |

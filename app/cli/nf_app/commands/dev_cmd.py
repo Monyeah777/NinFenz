@@ -56,6 +56,13 @@ def cmd_run(args) -> Outcome:
         raise AppError("NF-E-003", message=f"--input 不是合法 JSON: {exc}", fix="给 JSON object") from exc
     if not isinstance(req, dict):
         raise AppError("NF-E-003", message="请求体必须是 JSON object", fix="按 op 的字段给 object")
+    # V6-04：CLI 直调 op 也在执行前用 registry 的 input_schema 校验；与 MCP 同源。
+    from ..capability_contract import format_issues, load_registry, validate_request
+
+    issues = validate_request(load_registry(), args.op, req)
+    if issues:
+        raise AppError("NF-E-003", message=format_issues(args.op, issues),
+                       fix="按 nf-app cap show %s --json 的 input_schema 传参" % args.op)
     result = core.call_ok(args.op, req)
     human = format_human("Op 执行完成", [("op", args.op), ("keys", ",".join(sorted(result)[:8]))])
     return Outcome(result=result, human=human)

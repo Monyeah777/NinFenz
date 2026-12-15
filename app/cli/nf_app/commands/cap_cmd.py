@@ -36,10 +36,43 @@ def _load_grant(path: str) -> dict:
 
 def cmd_list(args) -> Outcome:
     result = core.call_ok("capability-list", {})
+    from ..capability_contract import load_registry
+
+    registry = load_registry()
+    if registry.get("registry_digest") != result.get("registry_digest"):
+        raise AppError(
+            "NF-E-005",
+            message="核心 capability-list 的 registry_digest 与本机 registry 不一致",
+            fix="重建 nf-app-core 或运行 python scripts/nf_capabilities.py --write",
+        )
+    entries = registry.get("entries") or []
+    read_ops = sorted(e["name"] for e in entries if (e.get("annotations") or {}).get("readOnlyHint"))
+    write_ops = sorted(e["name"] for e in entries if not (e.get("annotations") or {}).get("readOnlyHint"))
+    result = dict(result)
+    result["entries"] = [
+        {"name": e.get("name"), "title": e.get("title"),
+         "side_effect": e.get("side_effect"), "capability": e.get("capability"),
+         "consent_required": e.get("consent_required"),
+         "read_only": bool((e.get("annotations") or {}).get("readOnlyHint")),
+         "deprecated": e.get("deprecated"), "replaced_by": e.get("replaced_by")}
+        for e in entries
+    ]
+    result["risk_views"] = {
+        "read": read_ops,
+        "write": write_ops,
+        "authorization_required": sorted(
+            {e["name"] for e in entries if e.get("capability") or e.get("side_effect") == "fs_write"}),
+        "consent_required": sorted(e["name"] for e in entries if e.get("consent_required")),
+    }
     caps = result.get("capabilities") or []
     rows = [
         ("version", result.get("version")),
         ("digest", str(result.get("digest"))[:16] + "…"),
+        ("registry", "%s · %s" % (result.get("registry_version"),
+                                   str(result.get("registry_digest"))[:16] + "…")),
+        ("风险", "读 %d · 写 %d · 需 capability 授权 %d · 需 consent %d"
+         % (len(read_ops), len(write_ops), len(result["risk_views"]["authorization_required"]),
+            len(result["risk_views"]["consent_required"]))),
         ("能力", ", ".join(caps)),
         ("op 数", len(result.get("ops") or [])),
     ]
@@ -76,6 +109,9 @@ def cmd_show(args) -> Outcome:
         f"status {e.get('status')} · deprecated {e.get('deprecated')} · replaced_by {e.get('replaced_by')}",
         "surfaces " + ", ".join(k for k in ("cli", "mcp", "ui", "tui") if surf.get(k)) + f" · nf_tools {surf.get('nf_tools')}",
         "input fields: " + ", ".join((e.get("input_schema") or {}).get("properties", {}).keys()),
+        "required: " + ", ".join((e.get("input_schema") or {}).get("required") or []),
         f"registry_digest {result.get('registry_digest')}",
     ]
+    if e.get("examples"):
+        lines.append(f"examples: {len(e.get('examples') or [])}（见 --json）")
     return Outcome(result=result, human="\n".join(lines))

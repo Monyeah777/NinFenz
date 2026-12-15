@@ -69,6 +69,7 @@ _SURFACE_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SURFACE_DIR not in sys.path:
     sys.path.insert(0, _SURFACE_DIR)
 import _surface  # noqa: E402  （生成件：终端面投影；真源见件内抬头）
+import _capability_catalog  # noqa: E402  （生成件：registry 的 TUI 能力目录投影）
 
 # 控制台编码钉 UTF-8：Windows 默认按本地代码页落盘，中文框线与诊断会直接抛
 # UnicodeEncodeError（本模块的渲染面全是中文 + 框线字符）。
@@ -1619,6 +1620,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--demo", action="store_true", help="打印一帧演示画面后退出（确定性，不需仓库）")
     p.add_argument("--selftest", action="store_true", help="跑内建安全判据（退出码即结论）")
     p.add_argument("--list-actions", action="store_true", help="列出动作目录")
+    p.add_argument("--capabilities", nargs="?", const="", default=None, metavar="NAME",
+                   help="列出 registry 能力目录（可选 NAME 看单条能力卡）")
+    p.add_argument("--filter", default="", help="能力目录筛选关键字（与 --capabilities 连用）")
     p.add_argument("--exec", dest="exec_line", default="", help="非交互执行一条命令（脚本面）")
     p.add_argument("--plain", action="store_true", help="逐行模式（非全屏）")
     p.add_argument("--no-color", action="store_true", help="禁用 ANSI 颜色")
@@ -1645,6 +1649,63 @@ def main(argv=None) -> int:
             return EXIT_ENV
 
     try:
+        if args.capabilities is not None:
+            items = list(_capability_catalog.CAPABILITIES)
+            name = args.capabilities.strip()
+            if name:
+                matches = [x for x in items if x.get("name") == name]
+                if not matches:
+                    if args.json:
+                        return _emit_json({"ok": False, "exit": EXIT_USAGE,
+                                           "error": "未知能力：" + name}, EXIT_USAGE)
+                    sys.stderr.write("未知能力：%s\n" % name)
+                    return EXIT_USAGE
+                items = matches
+            q = args.filter.strip().lower()
+            if q and not name:
+                items = [x for x in items if q in " ".join([
+                    str(x.get("name", "")), str(x.get("title", "")),
+                    str(x.get("summary", "")), str(x.get("risk", "")),
+                    str(x.get("capability") or ""), str(x.get("side_effect") or ""),
+                    " ".join(str(k) for k, v in (x.get("surfaces") or {}).items() if v),
+                ]).lower()]
+            if args.json:
+                return _emit_json({
+                    "kind": "nf-tui-capabilities",
+                    "ok": True,
+                    "registry_version": _capability_catalog.REGISTRY_VERSION,
+                    "registry_digest": _capability_catalog.REGISTRY_DIGEST,
+                    "count": len(items),
+                    "entries": items,
+                }, EXIT_OK)
+            if name and items:
+                x = items[0]
+                sys.stdout.write(
+                    "能力 %s · %s\n风险 %s · 侧效 %s · capability %s · consent_required %s\n"
+                    "状态 %s · deprecated %s · replaced_by %s\n面 %s\n必填 %s\n字段 %s\n"
+                    "输出字段 %s · examples %s · errors %s\n摘要 %s\n"
+                    % (x.get("name"), x.get("title"),
+                       "只读" if x.get("read_only") else "写/需授权",
+                       x.get("side_effect"), x.get("capability") or "-",
+                       x.get("consent_required"), x.get("status"), x.get("deprecated"),
+                       x.get("replaced_by") or "-",
+                       ", ".join(k for k in ("cli", "mcp", "ui", "tui")
+                                 if (x.get("surfaces") or {}).get(k)),
+                       ", ".join(x.get("required") or []) or "-",
+                       ", ".join(x.get("input_fields") or []) or "-",
+                       ", ".join(x.get("output_fields") or []) or "-",
+                       x.get("examples"), ", ".join(x.get("errors") or []) or "-",
+                       x.get("summary") or ""))
+                return EXIT_OK
+            for x in items:
+                risk = "读" if x.get("risk") == "read" else "写"
+                cap = x.get("capability") or "-"
+                dep = ""
+                if x.get("deprecated"):
+                    dep = " [deprecated→%s]" % (x.get("replaced_by") or "-")
+                sys.stdout.write("[%s/%s] %-28s%s %s\n" % (
+                    risk, cap, x.get("name"), dep, (x.get("summary") or "")[:100]))
+            return EXIT_OK
         if args.selftest:
             ok, rows = selftest(root, python)
             if args.json:
@@ -1661,6 +1722,17 @@ def main(argv=None) -> int:
             if args.json:
                 return _emit_json({"kind": "nf-tui-actions", "ok": True,
                                    "app": APP, "version": VERSION,
+                                   "registry_version": _capability_catalog.REGISTRY_VERSION,
+                                   "registry_digest": _capability_catalog.REGISTRY_DIGEST,
+                                   "capabilities": [
+                                       {"name": x.get("name"), "title": x.get("title"),
+                                        "risk": x.get("risk"), "capability": x.get("capability"),
+                                        "side_effect": x.get("side_effect"),
+                                        "deprecated": x.get("deprecated"),
+                                        "replaced_by": x.get("replaced_by"),
+                                        "surfaces": x.get("surfaces")}
+                                       for x in _capability_catalog.CAPABILITIES
+                                   ],
                                    "exit_codes": {"ok": EXIT_OK, "failure": EXIT_FAILURE,
                                                   "usage": EXIT_USAGE, "refused": EXIT_REFUSED,
                                                   "env": EXIT_ENV, "interrupt": EXIT_INTERRUPT},

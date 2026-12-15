@@ -15,7 +15,9 @@
           }
         }
       },
-      "output_schema": null,
+      "output_schema": {
+        "type": "object"
+      },
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,

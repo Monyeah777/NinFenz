@@ -90,6 +90,10 @@ WRITE_OPS = frozenset({
 
 SIDE_EFFECTS = ("none", "fs_write", "unknown")
 GUIDE = "修复指引："
+#: CLI.md 里以「同 X」继承字段说明的行（只继承登记字段，不猜）。值为 (目标, 排除字段)。
+REQUEST_ALIASES = {
+    "assemble-explain-check": ("assemble-explain", frozenset({"fragment_id"})),
+}
 
 
 def _rel(root: Path, rel: str) -> Path:
@@ -147,12 +151,21 @@ def parse_doc(root: Path) -> dict[str, dict]:
 
 
 def parse_fields(request_cell: str) -> list[str]:
-    """从请求字段说明里取字段名（`name` / `name?` / `a?/b?`）。"""
+    """从请求字段说明里取字段名（`name` / `name?` / `a?/b?` / `items[]`）。
+
+    同一反引号里用 `/`、`,`、`+` 并列字段（如 `trust,root,fingerprint?`）时逐个取；
+    `[]` 只是数组标记，登记字段名本身（`outline`）。嵌套对象字面量（含 `{}`）跳过，
+    其中的键属于另一个对象，不冒充顶层请求字段。
+    """
     names: list[str] = []
     for span in re.findall(r"`([^`]+)`", request_cell):
+        if "{" in span.split(":", 1)[0] or "}" in span.split(":", 1)[0]:
+            continue
         head = span.split(":", 1)[0]
-        for part in head.split("/"):
+        for part in re.split(r"[/,+]", head):
             part = part.strip().rstrip("?").strip()
+            if part.endswith("[]"):
+                part = part[:-2]
             if re.fullmatch(r"[a-z_][a-z0-9_]*", part) and part not in names:
                 names.append(part)
     return names
@@ -174,10 +187,15 @@ def build(root: Path) -> dict:
     rows = []
     for name in ops:
         d = doc.get(name)
+        fields = parse_fields(d["request"]) if d else []
+        if d and not fields and name in REQUEST_ALIASES:
+            target, omit = REQUEST_ALIASES[name]
+            td = doc.get(target) or {}
+            fields = [f for f in parse_fields(td.get("request", "")) if f not in omit]
         rows.append({
             "name": name,
             "documented": bool(d),
-            "request_fields": parse_fields(d["request"]) if d else [],
+            "request_fields": fields,
             "request": d["request"] if d else "",
             "result": d["result"] if d else "",
             "exit": d["exit"] if d else "",

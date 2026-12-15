@@ -15,5 +15,13 @@
         <ListView x:Name="CommandList" Height="420" IsItemClickEnabled="True" ItemClick="OnOpen" />
         <TextBlock x:Name="StatusText" />
         <TextBlock Text="命令面板只做路由导航；未接的功能不伪造。" Foreground="Gray" />
+        <TextBlock Text="能力目录（registry）" Style="{StaticResource SubtitleTextBlockStyle}" />
+        <AutoSuggestBox x:Name="CapabilityQueryBox" PlaceholderText="搜索能力名 / 标题 / 风险 / capability / 面（键盘输入即筛）"
+                        TextChanged="OnCapabilityQueryChanged" AutomationProperties.Name="搜索能力目录" />
+        <TextBlock x:Name="CapabilityMetaText" Foreground="Gray" TextWrapping="Wrap" />
+        <ListView x:Name="CapabilityList" Height="300" SelectionMode="Single"
+                  SelectionChanged="OnCapabilitySelectionChanged" AutomationProperties.Name="能力目录" />
+        <TextBox x:Name="CapabilityDetailBox" Header="能力详情（标题 / 风险 / 参数 / 面 / 弃用）"
+                 AcceptsReturn="True" Height="160" IsReadOnly="True" TextWrapping="Wrap" />
     </StackPanel>
 </Page>

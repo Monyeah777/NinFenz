@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "3cbec4755437d4dc4810718dd1433bca690bb3c2a1fd3bc28e09ef938878fa37",
+  "source_sha256": "29aa1eeca56ea944810dd5b24560ade1061fcbb42c95af6e03b77e7543e8f8b0",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",

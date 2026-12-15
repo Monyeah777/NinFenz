@@ -24,5 +24,6 @@
   </Target>
   <ItemGroup>
     <EmbeddedResource Include="../../../version.properties" Link="version.properties" LogicalName="NFStudio.App.version.properties" />
+    <Content Include="../../../capability-registry.json" Link="capability-registry.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

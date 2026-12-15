@@ -68,6 +68,27 @@ def test_capability_get_and_cli_cap_show_same_digest(core):
     assert lst["registry_version"] == card["registry_version"]
 
 
+def test_cli_core_and_mcp_expose_same_params_risk_and_digest(core):
+    disk = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    by = {e["name"]: e for e in disk["entries"]}
+    env = _call(core, "capability-registry")
+    assert env["result"]["registry_digest"] == disk["registry_digest"]
+    cli = run_cli("cap", "show", "canonical", "--json").envelope()["result"]
+    card = _call(core, "capability-get", {"name": "canonical"})["result"]
+    assert cli["entry"]["input_schema"] == by["canonical"]["input_schema"]
+    assert card["entry"]["input_schema"] == by["canonical"]["input_schema"]
+    assert cli["registry_digest"] == card["registry_digest"] == disk["registry_digest"]
+    assert card["entry"]["annotations"] == by["canonical"]["annotations"]
+    mcp = json.loads((REPO / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
+    tool = next(t for t in mcp["tools"] if t["name"] == "canonical")
+    assert tool["inputSchema"] == by["canonical"]["input_schema"]
+    assert tool["annotations"] == by["canonical"]["annotations"]
+    assert mcp["registry_digest"] == disk["registry_digest"]
+    human = run_cli("cap", "show", "capability-get").stdout
+    assert "侧效 none" in human and "consent_required False" in human
+    assert "required: name" in human and "examples:" in human
+
+
 def test_registry_generator_check_is_clean():
     p = subprocess.run([sys.executable, str(REPO / "scripts" / "nf_capabilities.py"), "--check"],
                        cwd=str(REPO), capture_output=True, text=True)
@@ -92,3 +113,237 @@ def test_drift_catches_view_mutation():
     bad = json.loads(json.dumps(doc))
     bad["entries"][0]["input_schema"]["properties"]["zzz"] = {}
     assert nf_capabilities.drift(bad)
+
+
+def _redigest(doc: dict) -> dict:
+    body = {k: v for k, v in doc.items() if k != "registry_digest"}
+    doc["registry_digest"] = hashlib.sha256(canonical_bytes(body)).hexdigest()
+    return doc
+
+
+def test_registry_self_schema_and_all_subschemas_are_valid_2020_12():
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator(REG_SCHEMA).validate(reg)
+    for e in reg["entries"]:
+        jsonschema.Draft202012Validator.check_schema(e["input_schema"])
+        jsonschema.Draft202012Validator.check_schema(e["output_schema"])
+    sys.path.insert(0, str(REPO / "scripts"))
+    import nf_capabilities  # noqa: PLC0415
+    assert nf_capabilities.validate(reg) == []
+    assert nf_capabilities.validate(nf_capabilities.build()) == []
+    # 例子必须同时过 input_schema / output_schema（若给了 output）
+    for e in reg["entries"]:
+        for ex in e["examples"]:
+            jsonschema.Draft202012Validator(e["input_schema"]).validate(ex["input"])
+            if "output" in ex:
+                jsonschema.Draft202012Validator(e["output_schema"]).validate(ex["output"])
+
+
+def test_registry_input_schemas_are_typed_and_closed_on_documented_ops():
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    typed = 0
+    total = 0
+    for e in reg["entries"]:
+        inp = e["input_schema"]
+        if e["surfaces"]["cli"] is not None:
+            assert inp.get("additionalProperties") is False, e["name"]
+        for name, prop in (inp.get("properties") or {}).items():
+            total += 1
+            if prop.get("type") or prop.get("enum") or prop.get("$ref"):
+                typed += 1
+            else:
+                # 唯一允许的任意 JSON 字段（canonical.value）：必须有说明，不是静默欠账。
+                assert name == "value" and prop.get("description"), (e["name"], name)
+        for field in inp.get("required") or []:
+            assert field in inp["properties"], (e["name"], field)
+    assert total >= 400 and typed >= total - 3, (typed, total)
+    by = {e["name"]: e for e in reg["entries"]}
+    assert by["capability-get"]["input_schema"]["required"] == ["name"]
+    assert by["iade-search"]["input_schema"]["properties"]["field"]["enum"] == [
+        "all", "title", "text"]
+    assert by["assemble-run"]["input_schema"]["properties"]["mode"]["enum"] == [
+        "step", "until", "all"]
+
+
+def test_cli_help_is_generated_from_registry_and_has_deprecation():
+    sys.path.insert(0, str(REPO / "app" / "cli"))
+    from nf_app import capability_help_generated as h  # noqa: PLC0415
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    assert h.REGISTRY_DIGEST == reg["registry_digest"]
+    assert h.REGISTRY_VERSION == reg["version"]
+    for e in reg["entries"]:
+        assert e["name"] in h.TEXT
+    assert "deprecated→workbench-graph" in h.TEXT
+    p = subprocess.run([sys.executable, "-m", "nf_app", "cap", "--help"],
+                       cwd=str(REPO), env={**__import__("os").environ,
+                                           "PYTHONPATH": str(REPO / "app" / "cli")},
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert p.returncode == 0
+    assert reg["registry_digest"][:16] in p.stdout
+    assert "能力目录（CLI help 由 registry 生成" in p.stdout
+    assert "agent-plan-check" in p.stdout
+
+
+def test_mcp_capability_tools_are_registry_projection_with_same_schemas():
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    tools = json.loads((REPO / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
+    assert tools["schema"] == "nf-mcp-capability-tools/1"
+    assert tools["registry_digest"] == reg["registry_digest"]
+    by = {t["name"]: t for t in tools["tools"]}
+    read_only = {e["name"] for e in reg["entries"] if e["annotations"]["readOnlyHint"]}
+    assert set(by) == read_only
+    for e in reg["entries"]:
+        if e["annotations"]["readOnlyHint"]:
+            tool = by[e["name"]]
+            assert tool["inputSchema"] == e["input_schema"]
+            assert tool["outputSchema"] == e["output_schema"]
+            assert tool["annotations"] == e["annotations"]
+            assert tool["registry_digest"] == reg["registry_digest"]
+            assert tool["description"] == e["summary"] or "deprecated" in tool["description"]
+            assert e["surfaces"]["mcp"] == {"tool": e["name"]}
+        else:
+            assert e["surfaces"]["mcp"] is None, e["name"]
+            assert e["name"] not in by
+
+
+def test_surface_declarations_are_true_and_tui_catalog_has_same_digest():
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    mcp = json.loads((REPO / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
+    nft = json.loads((REPO / "app" / "nf-tools.json").read_text(encoding="utf-8"))
+    nft_doc = {o["name"]: bool(o.get("documented")) for o in nft["ops"]}
+    names = {t["name"] for t in mcp["tools"]}
+    for e in reg["entries"]:
+        surf = e["surfaces"]
+        assert surf["nf_tools"] is True
+        assert bool(surf["cli"]) == nft_doc[e["name"]]
+        assert bool(surf["mcp"]) == (e["name"] in names)
+        assert surf["ui"] and surf["tui"], e["name"]
+    p = subprocess.run([sys.executable, "tui/nf.py", "--capabilities", "--json"],
+                       cwd=str(REPO), capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 0, p.stderr
+    tui = json.loads(p.stdout)
+    assert tui["kind"] == "nf-tui-capabilities"
+    assert tui["registry_digest"] == reg["registry_digest"]
+    assert tui["count"] == len(reg["entries"])
+    assert any(x["name"] == "iade-workbench-graph" and x["deprecated"] for x in tui["entries"])
+
+
+def test_deprecation_is_transmitted_to_cli_mcp_tui_and_capability_get():
+    sys.path.insert(0, str(REPO / "app" / "cli"))
+    from nf_app import capability_help_generated as h  # noqa: PLC0415
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    e = next(x for x in reg["entries"] if x["name"] == "iade-workbench-graph")
+    assert e["status"] == "deprecated" and e["deprecated"] is True
+    assert e["replaced_by"] == "workbench-graph"
+    assert "workbench-graph" in h.TEXT
+    mcp = json.loads((REPO / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
+    t = next(x for x in mcp["tools"] if x["name"] == "iade-workbench-graph")
+    assert "deprecated" in t["description"] and "workbench-graph" in t["description"]
+    env = run_cli("cap", "show", "iade-workbench-graph", "--json").envelope()
+    assert env["ok"] and env["result"]["entry"]["replaced_by"] == "workbench-graph"
+    human = run_cli("cap", "show", "iade-workbench-graph")
+    assert "replaced_by workbench-graph" in human.stdout
+    tui = subprocess.run([sys.executable, "tui/nf.py", "--capabilities", "iade-workbench-graph"],
+                         cwd=str(REPO), capture_output=True, text=True, encoding="utf-8")
+    assert tui.returncode == 0, tui.stderr
+    assert "deprecated True" in tui.stdout and "replaced_by workbench-graph" in tui.stdout
+
+
+def test_examples_are_executable_golden_for_canonical_and_capability_get(core):
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    by = {e["name"]: e for e in reg["entries"]}
+    ex = by["canonical"]["examples"][0]
+    env = _call(core, "canonical", ex["input"])
+    assert env["result"] == ex["output"]
+    ex2 = by["capability-get"]["examples"][0]
+    env2 = _call(core, "capability-get", ex2["input"])
+    assert env2["result"]["entry"]["name"] == "assemble-run"
+    # 无可执行例子的条目必须显式计欠账，不静默通过
+    sys.path.insert(0, str(REPO / "scripts"))
+    import nf_capabilities  # noqa: PLC0415
+    warns = nf_capabilities.warnings(reg)
+    assert len(warns) == sum(1 for e in reg["entries"] if not e["examples"])
+    assert any("assemble-run：无 examples" in w for w in warns)
+
+
+def test_drift_catches_each_generated_face_mutation(monkeypatch, tmp_path):
+    sys.path.insert(0, str(REPO / "scripts"))
+    import nf_capabilities  # noqa: PLC0415
+    doc = nf_capabilities.build()
+    assert nf_capabilities.drift(doc) == []
+    for attr, expected in (("MCP_OUT", nf_capabilities.mcp_text(doc)),
+                           ("HELP_OUT", nf_capabilities.help_module_text(doc)),
+                           ("TUI_OUT", nf_capabilities.tui_catalog_text(doc))):
+        bad = tmp_path / (attr.lower() + ".txt")
+        bad.write_text(expected.replace("canonical", "canonical-x", 1), encoding="utf-8")
+        monkeypatch.setattr(nf_capabilities, attr, bad)
+        assert nf_capabilities.drift(doc), attr
+
+
+def test_validate_rejects_ghost_entry_without_handler():
+    sys.path.insert(0, str(REPO / "scripts"))
+    import nf_capabilities  # noqa: PLC0415
+    doc = nf_capabilities.build()
+    ghost = json.loads(json.dumps(doc["entries"][0]))
+    ghost["name"] = "ghost-op"
+    ghost["surfaces"]["cli"] = None
+    ghost["surfaces"]["mcp"] = None
+    doc["entries"].append(ghost)
+    _redigest(doc)
+    errs = nf_capabilities.validate(doc)
+    assert any("无 dispatch handler" in x and "ghost-op" in x for x in errs)
+
+
+def test_new_registry_entry_propagates_to_all_generated_views_without_second_list():
+    sys.path.insert(0, str(REPO / "scripts"))
+    import nf_capabilities  # noqa: PLC0415
+    doc = nf_capabilities.build()
+    demo = json.loads(json.dumps(doc["entries"][0]))
+    demo["name"] = "demo-op"
+    demo["title"] = "Demo Op"
+    demo["input_schema"] = {
+        "type": "object", "properties": {"x": {"type": "string"}},
+        "required": ["x"], "additionalProperties": False,
+    }
+    demo["surfaces"] = {
+        "cli": {"command": "demo-op"},
+        "mcp": {"tool": "demo-op"},
+        "ui": {"catalog": "demo"},
+        "tui": {"catalog": "demo"},
+        "nf_tools": True,
+    }
+    doc["entries"].append(demo)
+    _redigest(doc)
+    assert "demo-op" in nf_capabilities.help_module_text(doc)
+    assert any(t["name"] == "demo-op" for t in nf_capabilities.mcp_tool_defs(doc))
+    assert "demo-op" in nf_capabilities.tui_catalog_text(doc)
+
+
+def test_studio_consumes_registry_with_digest_and_keyboard_catalog():
+    csproj = (REPO / "app" / "windows" / "src" / "NFStudio.App" / "NFStudio.App.csproj").read_text(encoding="utf-8")
+    assert "capability-registry.json" in csproj
+    assert "CopyToOutputDirectory" in csproj
+    xaml = (REPO / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "CommandPalettePage.xaml").read_text(encoding="utf-8")
+    assert "CapabilityQueryBox" in xaml and "CapabilityList" in xaml
+    assert 'AutomationProperties.Name="搜索能力目录"' in xaml
+    assert 'AutomationProperties.Name="能力目录"' in xaml
+    assert "CapabilityDetailBox" in xaml and "TextWrapping" in xaml
+    code = (REPO / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "CommandPalettePage.xaml.cs").read_text(encoding="utf-8")
+    assert "CapabilityCatalog.LoadDefault()" in code
+    assert "Describe()" in code
+    assert "RegistryDigest" in code
+    catalog = (REPO / "app" / "windows" / "src" / "NFStudio.App.Core" / "CapabilityCatalog.cs").read_text(encoding="utf-8")
+    assert "CanonicalDigest" in catalog and "digest 校验失败" in catalog
+    assert "Search(string? query)" in catalog
+
+
+def test_shared_request_validator_reports_pointer_for_enum_and_bounds():
+    sys.path.insert(0, str(REPO / "app" / "cli"))
+    from nf_app.capability_contract import validate_request  # noqa: PLC0415
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    issues = validate_request(reg, "iade-search", {
+        "home": ".", "query": "x", "field": "bogus", "limit": 1001,
+    })
+    by = {x["path"]: x for x in issues}
+    assert "/field" in by and "enum" in by["/field"]["fix"]
+    assert "/limit" in by and "maximum" in by["/limit"]["fix"]

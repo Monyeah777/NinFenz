@@ -7,12 +7,75 @@ namespace NFStudio.App.Pages;
 public sealed partial class CommandPalettePage : Page
 {
     private readonly StudioWorkspace _workspace = new();
+    private CapabilityCatalog? _catalog;
+    private IReadOnlyList<StudioCapability> _shownCapabilities = Array.Empty<StudioCapability>();
+    private bool _fillingCapabilities;
 
     public CommandPalettePage()
     {
         InitializeComponent();
         Show(_workspace.Commands(""));
         RecentText.Text = CommandHistory.Recent().Count == 0 ? "" : "最近：" + string.Join(" · ", CommandHistory.Recent());
+        LoadCapabilityCatalog();
+    }
+
+    private void LoadCapabilityCatalog()
+    {
+        try
+        {
+            _catalog = CapabilityCatalog.LoadDefault();
+            CapabilityMetaText.Text = _catalog.Entries.Count + " 个能力 · " + _catalog.RegistryVersion
+                + " · digest " + _catalog.RegistryDigest[..16] + "…";
+            ShowCapabilities("");
+        }
+        catch (Exception ex)
+        {
+            _catalog = null;
+            _shownCapabilities = Array.Empty<StudioCapability>();
+            CapabilityList.Items.Clear();
+            CapabilityMetaText.Text = "能力目录不可用（digest/文件校验失败）：" + ex.Message;
+            CapabilityDetailBox.Text = "未加载任何能力；不会展示可能过期的菜单。";
+        }
+    }
+
+    private void OnCapabilityQueryChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+            ShowCapabilities(sender.Text);
+    }
+
+    private void ShowCapabilities(string query)
+    {
+        _fillingCapabilities = true;
+        try
+        {
+            CapabilityList.Items.Clear();
+            CapabilityDetailBox.Text = "";
+            if (_catalog is null) return;
+            _shownCapabilities = _catalog.Search(query);
+            foreach (var cap in _shownCapabilities)
+            {
+                var capability = cap.Capability ?? "只读/无桶";
+                var dep = cap.Deprecated ? " [deprecated→" + (cap.ReplacedBy ?? "-") + "]" : "";
+                CapabilityList.Items.Add("[" + cap.Risk + "] " + cap.Name + dep + " · " + capability
+                    + " · " + string.Join("/", cap.Surfaces));
+            }
+            CapabilityMetaText.Text = _shownCapabilities.Count + "/" + _catalog.Entries.Count
+                + " 个能力匹配 · " + _catalog.RegistryVersion + " · digest "
+                + _catalog.RegistryDigest[..16] + "…";
+        }
+        finally
+        {
+            _fillingCapabilities = false;
+        }
+    }
+
+    private void OnCapabilitySelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_fillingCapabilities) return;
+        var index = CapabilityList.SelectedIndex;
+        if (index < 0 || index >= _shownCapabilities.Count) return;
+        CapabilityDetailBox.Text = _shownCapabilities[index].Describe();
     }
 
     private void OnQuery(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
