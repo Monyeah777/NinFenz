@@ -57,6 +57,127 @@ EXAMPLES = {
 #: CLI 文档里的 "同 X" 继承说明（生成侧只复用登记过的字段，不凭想象补字段）。
 REQUEST_ALIASES = nf_tools.REQUEST_ALIASES
 
+#: CLI.md §3 未登记、但 core handler 所需的请求字段（逐条读 Rust 入口得到）。
+#: 这里只补字段/必填/类型；不把内部 schema 展开成第二份业务定义。
+EXTRA_REQUEST_SPECS = {
+    "agent-policy-resolve": {
+        "required": ["policy"],
+        "properties": {"policy": {"type": "object"}, "profile": {"type": "string"},
+                       "session": {"type": "string"}},
+    },
+    "agent-report-v2": {
+        "required": ["draft"],
+        "properties": {"draft": {"type": "object"}, "policy": {"type": "object"},
+                       "profile": {"type": "string"}, "out_dir": {"type": "string"},
+                       "title": {"type": "string"},
+                       "module": {"type": "object",
+                                  "properties": {"id": {"type": "string"},
+                                                 "version": {"type": "string"}}},
+                       "inputs": {"type": "object"}},
+    },
+    "ai-plan": {
+        "required": ["project_id", "sections"],
+        "properties": {"project_id": {"type": "string"},
+                       "sections": {"type": "array", "minItems": 1, "items": {}},
+                       "id": {"type": "string"}, "model": {"type": "string"},
+                       "params": {"type": "object"}, "seed": {"type": "integer"}},
+    },
+    "ai-run-verify": {"required": ["run"], "properties": {"run": {"type": "object"}}},
+    "build-journal": {
+        "required": [],
+        "anyOf": [{"required": ["journal"]}, {"required": ["result"]}],
+        "properties": {"journal": {"type": "object"}, "result": {"type": "object"}},
+    },
+    "build-why": {
+        "required": ["old_graph", "new_graph"],
+        "properties": {"old_graph": {"type": "object"}, "new_graph": {"type": "object"}},
+    },
+    "compose-render": {
+        "required": ["composition"],
+        "properties": {"composition": {"type": "object"}, "fragments": {"type": "array"},
+                       "values": {"type": "object"}},
+    },
+    "compose-validate": {
+        "required": ["composition"],
+        "properties": {"composition": {"type": "object"}, "fragments": {"type": "array"}},
+    },
+    "contract-compile": {
+        "required": ["spec"],
+        "properties": {"spec": {"type": "object"}, "protocol": {"type": "object"}},
+    },
+    "contract-explain": {
+        "required": [],
+        "anyOf": [{"required": ["result"]}, {"required": ["contract"]}],
+        "properties": {"result": {"type": "object"}, "contract": {"type": "object"},
+                       "values": {"type": "object"}},
+    },
+    "contract-solve": {
+        "required": ["contract"],
+        "properties": {"contract": {"type": "object"}, "values": {"type": "object"}},
+    },
+    "fragment-validate": {"required": ["fragment"], "properties": {"fragment": {"type": "object"}}},
+    "iade-claim-create": {
+        "required": ["home", "document_id", "block_id", "text"],
+        "properties": {"home": {"type": "string"}, "document_id": {"type": "string"},
+                       "block_id": {"type": "string"}, "text": {"type": "string"},
+                       "evidence_refs": {"type": "array", "items": {"type": "string"}},
+                       "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                       "created_at": {"type": "string"}},
+    },
+    "iade-claim-list": {
+        "required": ["home"],
+        "properties": {"home": {"type": "string"}, "document_id": {"type": "string"}},
+    },
+    "iade-claim-update": {
+        "required": ["home", "id"],
+        "properties": {"home": {"type": "string"}, "id": {"type": "string"},
+                       "text": {"type": "string"},
+                       "status": {"type": "string", "enum": ["candidate", "supported",
+                                                              "disputed", "rejected"]},
+                       "evidence_refs": {"type": "array", "items": {"type": "string"}},
+                       "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                       "created_at": {"type": "string"}},
+    },
+    "iade-rename-document": {
+        "required": ["home", "document_id", "name"],
+        "properties": {"home": {"type": "string"}, "document_id": {"type": "string"},
+                       "name": {"type": "string"}, "created_at": {"type": "string"}},
+    },
+    "iade-workbench-graph": {
+        "required": ["home"],
+        "properties": {"home": {"type": "string"}, "created_at": {"type": "string"},
+                       "include_evidence": {"type": "boolean"}},
+    },
+    "macro-plan": {"required": ["macro"], "properties": {"macro": {"type": "object"}}},
+    "macro-validate": {"required": ["macro"], "properties": {"macro": {"type": "object"}}},
+    "source-add": {
+        "required": ["text"],
+        "properties": {"text": {"type": "string"}, "id": {"type": "string"},
+                       "title": {"type": "string"}, "fetched_at": {"type": "integer"},
+                       "status": {"type": "string"}, "url": {"type": "string"},
+                       "license": {"type": "string"}},
+    },
+    "source-chain-build": {
+        "required": ["sources"],
+        "properties": {"sources": {"type": "array", "items": {"type": "object"}}},
+    },
+    "source-chain-verify": {"required": ["chain"], "properties": {"chain": {"type": "object"}}},
+    "source-verify": {"required": ["source"], "properties": {"source": {"type": "object"}}},
+    "workbench-assemble-v2": {
+        "required": ["draft"],
+        "properties": {"draft": {"type": "object"},
+                       "module": {"type": "object",
+                                  "properties": {"id": {"type": "string"},
+                                                 "version": {"type": "string"}}},
+                       "inputs": {"type": "object"}},
+    },
+    "workbench-graph": {
+        "required": ["home"],
+        "properties": {"home": {"type": "string"}, "created_at": {"type": "string"},
+                       "include_evidence": {"type": "boolean"}},
+    },
+}
+
 #: 弃用传递：旧名保留，replaced_by 必须是真实 entry。当前只登记 dispatch 里已确认的别名。
 DEPRECATED = {
     # dispatch 的 `"iade-workbench-graph" | "workbench-graph"` 是同一实现的别名；
@@ -307,6 +428,19 @@ def _property_schema(name: str, spec: dict) -> dict:
 def _input_schema(o: dict, doc: dict) -> dict:
     name = o["name"]
     if not o.get("documented"):
+        extra = EXTRA_REQUEST_SPECS.get(name)
+        if extra:
+            schema = {
+                "type": "object",
+                "properties": copy.deepcopy(extra.get("properties") or {}),
+                "required": list(extra.get("required") or []),
+                "additionalProperties": False,
+                "description": "CLI.md §3 未登记；字段按 core handler 静态核对补录",
+                "x-schema-source": "core-handler",
+            }
+            if extra.get("anyOf"):
+                schema["anyOf"] = copy.deepcopy(extra["anyOf"])
+            return schema
         return {
             "type": "object",
             "properties": {},
@@ -479,6 +613,11 @@ def _shape_example(name: str, schema: dict) -> dict:
     """
     props = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
     required = list(schema.get("required") or [])
+    if not required and isinstance(schema.get("anyOf"), list):
+        for alt in schema["anyOf"]:
+            if isinstance(alt, dict) and alt.get("required"):
+                required = list(alt["required"])
+                break
     payload = {field: _shape_value(field, props.get(field) or {}) for field in required}
     return {"name": name + "-input-shape", "input": payload}
 

@@ -62,10 +62,10 @@
       "name": "agent-plan-execute",
       "documented": true,
       "request_fields": [
-        "plan",
+        "grant",
         "max_steps",
-        "start_at_ms",
-        "grant"
+        "plan",
+        "start_at_ms"
       ],
       "request": "`plan`（`nf-agent-plan/1`）, `max_steps?`, `start_at_ms?`, `grant?`（`nf-capability-grant/1`，写工具授权）",
       "result": "`nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50）",
@@ -80,7 +80,11 @@
     {
       "name": "agent-policy-resolve",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "policy",
+        "profile",
+        "session"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -94,7 +98,15 @@
     {
       "name": "agent-report-v2",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "draft",
+        "inputs",
+        "module",
+        "out_dir",
+        "policy",
+        "profile",
+        "title"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -125,7 +137,14 @@
     {
       "name": "ai-plan",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "id",
+        "model",
+        "params",
+        "project_id",
+        "sections",
+        "seed"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -139,7 +158,9 @@
     {
       "name": "ai-run-verify",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "run"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -154,18 +175,18 @@
       "name": "assemble",
       "documented": true,
       "request_fields": [
+        "available",
+        "base_markdown",
+        "block",
+        "inputs",
+        "lock",
+        "order",
+        "out_dir",
         "plan",
         "spec",
-        "inputs",
         "stage",
-        "block",
-        "base_markdown",
-        "out_dir",
-        "lock",
-        "available",
-        "with_spans",
         "with_provenance",
-        "order"
+        "with_spans"
       ],
       "request": "`plan`, `spec`, `inputs`: {slot: str}, `stage?`, `block?`, `base_markdown?`（给 block 时必填）, `out_dir?`, `lock?` + `available?`, `with_spans?`, `with_provenance?` + `order?`: nf-production-order/1",
       "result": "`{markdown: str, meta: nf-assemble-result/1, spans?, provenance?: nf-provenance/1}`（`out_dir` + with_provenance 时写 `result.md` + `result.meta.json` + `provenance.json`）",
@@ -198,12 +219,12 @@
       "name": "assemble-explain",
       "documented": true,
       "request_fields": [
-        "provenance",
+        "artifact",
         "fragment_id",
         "order",
         "plan",
-        "run",
-        "artifact"
+        "provenance",
+        "run"
       ],
       "request": "`provenance`: nf-provenance/1, `fragment_id?`（无则 coverage）, `order?`, `plan?`, `run?`, `artifact?`（上下文用于 stale/digest 复算）",
       "result": "有 `fragment_id` → `nf-source-card/1`；无 → `nf-explain-coverage/1`（fragments + unexplained[]）",
@@ -219,11 +240,11 @@
       "name": "assemble-explain-check",
       "documented": true,
       "request_fields": [
-        "provenance",
+        "artifact",
         "order",
         "plan",
-        "run",
-        "artifact"
+        "provenance",
+        "run"
       ],
       "request": "同 `assemble-explain` 的上下文（不含 fragment_id）",
       "result": "`nf-explain-check/1` {ok, verdict, issues[], coverage, provenance_digest}",
@@ -239,8 +260,8 @@
       "name": "assemble-explain-state",
       "documented": true,
       "request_fields": [
-        "run",
-        "plan"
+        "plan",
+        "run"
       ],
       "request": "`run`: nf-run/1, `plan`: nf-assembly-plan/2",
       "result": "`nf-state-explanation/1`（blocked_step/gate/produced_steps/not_produced_steps）",
@@ -272,10 +293,10 @@
       "name": "assemble-resume",
       "documented": true,
       "request_fields": [
-        "run_dir",
-        "plan",
         "confirm_gate",
-        "recompute"
+        "plan",
+        "recompute",
+        "run_dir"
       ],
       "request": "`run_dir`, `plan`?, `confirm_gate`?, `recompute`?",
       "result": "`nf-run/1`",
@@ -308,12 +329,12 @@
       "name": "assemble-run",
       "documented": true,
       "request_fields": [
-        "plan",
         "mode",
-        "until",
-        "run_dir",
         "order_ref",
-        "preflight_digest"
+        "plan",
+        "preflight_digest",
+        "run_dir",
+        "until"
       ],
       "request": "`plan`: nf-assembly-plan/2, `mode`: step/until/all, `until`?, `run_dir`, `order_ref?`: {order_id,revision}, `preflight_digest?`: 64hex（`--from-dry-run` 校验通过后写入）",
       "result": "`nf-run/1`（run.json：status/steps/next/gate/order_ref?/preflight_digest?，过 `nf-run-state` schema）",
@@ -329,10 +350,10 @@
       "name": "audit-append",
       "documented": true,
       "request_fields": [
-        "audit",
-        "at",
-        "actor",
         "action",
+        "actor",
+        "at",
+        "audit",
         "subject_sha256"
       ],
       "request": "`audit?,at,actor,action,subject_sha256` / `audit`",
@@ -349,10 +370,10 @@
       "name": "audit-verify",
       "documented": true,
       "request_fields": [
-        "audit",
-        "at",
-        "actor",
         "action",
+        "actor",
+        "at",
+        "audit",
         "subject_sha256"
       ],
       "request": "`audit?,at,actor,action,subject_sha256` / `audit`",
@@ -369,8 +390,8 @@
       "name": "block-incremental",
       "documented": true,
       "request_fields": [
-        "sdir",
-        "old_blocks"
+        "old_blocks",
+        "sdir"
       ],
       "request": "`sdir`, `old_blocks`",
       "result": "`nf-block-plan/1` + recompute/reuse/stale",
@@ -418,8 +439,8 @@
       "name": "build-incremental",
       "documented": true,
       "request_fields": [
-        "old_graph",
         "new_graph",
+        "old_graph",
         "out_dir"
       ],
       "request": "`old_graph`, `new_graph`, `out_dir?`",
@@ -435,7 +456,10 @@
     {
       "name": "build-journal",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "journal",
+        "result"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -450,11 +474,11 @@
       "name": "build-plan",
       "documented": true,
       "request_fields": [
-        "sdir",
+        "font_hashes",
+        "locale",
         "outputs",
         "plan_sha",
-        "locale",
-        "font_hashes"
+        "sdir"
       ],
       "request": "`sdir`, `outputs:[{path,format,profile?}]`, `plan_sha?`, `locale?`, `font_hashes?`",
       "result": "`nf-build-graph/1`",
@@ -470,10 +494,10 @@
       "name": "build-run",
       "documented": true,
       "request_fields": [
-        "sdir",
         "graph",
+        "out_dir",
         "outputs",
-        "out_dir"
+        "sdir"
       ],
       "request": "`sdir`, `graph?`, `outputs?`, `out_dir`",
       "result": "`nf-build-result/1`",
@@ -488,7 +512,10 @@
     {
       "name": "build-why",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "new_graph",
+        "old_graph"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -519,8 +546,8 @@
       "name": "cap-check",
       "documented": true,
       "request_fields": [
-        "grant",
-        "capability"
+        "capability",
+        "grant"
       ],
       "request": "`grant`: nf-capability-grant/1, `capability`",
       "result": "`nf-cap-check/1`（allowed/reason/session/actor）",
@@ -580,10 +607,10 @@
       "name": "ccos-build-task",
       "documented": true,
       "request_fields": [
+        "budget",
+        "created_at",
         "project",
         "task_id",
-        "created_at",
-        "budget",
         "variables"
       ],
       "request": "`project`, `task_id`（调用方生成，确定性）, `created_at`（显式）, `budget`, `variables?`",
@@ -600,8 +627,8 @@
       "name": "ccos-import-result",
       "documented": true,
       "request_fields": [
-        "task",
-        "result"
+        "result",
+        "task"
       ],
       "request": "`task`, `result`",
       "result": "`{status, review:{state}, issues}`",
@@ -617,9 +644,9 @@
       "name": "claim-add",
       "documented": true,
       "request_fields": [
-        "ledger",
         "claim",
-        "evidence_dir"
+        "evidence_dir",
+        "ledger"
       ],
       "request": "`ledger?`, `claim` / `ledger`, `evidence_dir?`",
       "result": "`nf-claim-ledger/1` / `nf-claim-report/1`",
@@ -635,9 +662,9 @@
       "name": "claim-verify",
       "documented": true,
       "request_fields": [
-        "ledger",
         "claim",
-        "evidence_dir"
+        "evidence_dir",
+        "ledger"
       ],
       "request": "`ledger?`, `claim` / `ledger`, `evidence_dir?`",
       "result": "`nf-claim-ledger/1` / `nf-claim-report/1`",
@@ -652,7 +679,11 @@
     {
       "name": "compose-render",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "composition",
+        "fragments",
+        "values"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -667,8 +698,8 @@
       "name": "compose-run",
       "documented": true,
       "request_fields": [
-        "out_dir",
-        "jobs"
+        "jobs",
+        "out_dir"
       ],
       "request": "`out_dir`, `jobs:[{id,sdir,outputs}]`",
       "result": "`nf-compose-result/1`",
@@ -683,7 +714,10 @@
     {
       "name": "compose-validate",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "composition",
+        "fragments"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -697,7 +731,10 @@
     {
       "name": "contract-compile",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "protocol",
+        "spec"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -711,7 +748,11 @@
     {
       "name": "contract-explain",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "contract",
+        "result",
+        "values"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -725,7 +766,10 @@
     {
       "name": "contract-solve",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "contract",
+        "values"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -740,11 +784,11 @@
       "name": "draft-block-op",
       "documented": true,
       "request_fields": [
-        "draft",
-        "op",
         "block",
         "block_id",
-        "index"
+        "draft",
+        "index",
+        "op"
       ],
       "request": "`draft`, `op`（insert/update/delete/move）, `block?`, `block_id?`, `index?`",
       "result": "`nf-draft/1`（新 digest）",
@@ -760,11 +804,11 @@
       "name": "draft-create",
       "documented": true,
       "request_fields": [
-        "title",
-        "project_id",
+        "blocks",
         "lang",
+        "project_id",
         "text",
-        "blocks"
+        "title"
       ],
       "request": "`title?`, `project_id?`, `lang?`, `text?`, `blocks?`",
       "result": "`nf-draft/1`（正文投影；结构仍由 spec 承载）",
@@ -850,8 +894,8 @@
       "name": "edit-append",
       "documented": true,
       "request_fields": [
-        "log",
-        "edit"
+        "edit",
+        "log"
       ],
       "request": "`log`: [nf-edit/1], `edit`: nf-edit/1",
       "result": "`nf-edit-log/1`（count/op_digest/log）",
@@ -885,11 +929,11 @@
       "documented": true,
       "request_fields": [
         "artifact_path",
-        "sdir",
-        "graph",
         "created_at",
+        "graph",
         "private_key",
-        "profile"
+        "profile",
+        "sdir"
       ],
       "request": "`artifact_path`, `sdir`, `graph`, `created_at`, `private_key`, `profile?`",
       "result": "`nf-evidence/1`",
@@ -905,10 +949,10 @@
       "name": "evidence-freeze",
       "documented": true,
       "request_fields": [
-        "package_path",
-        "trust_path",
+        "allow_rollback",
         "created_at",
-        "allow_rollback"
+        "package_path",
+        "trust_path"
       ],
       "request": "`package_path`, `trust_path`, `created_at?`, `allow_rollback?`",
       "result": "`nf-trust-store/1`",
@@ -959,8 +1003,8 @@
       "name": "evidence-verify",
       "documented": true,
       "request_fields": [
-        "evidence",
-        "artifact_path"
+        "artifact_path",
+        "evidence"
       ],
       "request": "`evidence`, `artifact_path?`",
       "result": "`nf-evidence-verify/1`",
@@ -993,15 +1037,15 @@
       "name": "export",
       "documented": true,
       "request_fields": [
-        "markdown",
-        "result",
-        "plan_digest",
-        "spec_digest",
-        "project_id",
-        "title",
         "format",
+        "manifest",
+        "markdown",
         "out_dir",
-        "manifest"
+        "plan_digest",
+        "project_id",
+        "result",
+        "spec_digest",
+        "title"
       ],
       "request": "`markdown`/`result`, `plan_digest?`, `spec_digest?`, `project_id?`, `title?`, `format`: md/zip/json/**docx**/**html**/**epub**/**pdf**/**skill**, `out_dir`, `manifest?: bool`",
       "result": "`nf-export-manifest/1`",
@@ -1017,9 +1061,9 @@
       "name": "export-accessible",
       "documented": true,
       "request_fields": [
-        "sdir",
         "formats",
-        "out_dir"
+        "out_dir",
+        "sdir"
       ],
       "request": "`sdir`, `formats?`, `out_dir`",
       "result": "`nf-build-result/1` + `accessibility`",
@@ -1036,8 +1080,8 @@
       "documented": true,
       "request_fields": [
         "draft",
-        "preset",
-        "out_dir"
+        "out_dir",
+        "preset"
       ],
       "request": "`draft`: nf-draft/1, `preset?`: longform/report/course, `out_dir`",
       "result": "`{schema:nf-export-preset/1, preset, files[](format/status/files/sha256), platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform；每个成功格式带逐文件 sha256）",
@@ -1053,10 +1097,10 @@
       "name": "export-profile",
       "documented": true,
       "request_fields": [
-        "sdir",
-        "profile",
         "formats",
-        "out_dir"
+        "out_dir",
+        "profile",
+        "sdir"
       ],
       "request": "`sdir`, `profile`, `formats?`, `out_dir`",
       "result": "`nf-build-result/1` + `profile`",
@@ -1125,7 +1169,9 @@
     {
       "name": "fragment-validate",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "fragment"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -1141,8 +1187,8 @@
       "documented": true,
       "request_fields": [
         "documents",
-        "query",
-        "limit"
+        "limit",
+        "query"
       ],
       "request": "`documents[]`（`{id,title?,text?}`）, `query?`, `limit?`",
       "result": "`nf-search/1`（AND 语义；中文按二元组；title 权重 2；snippet 首命中前后各 30 字）",
@@ -1158,10 +1204,10 @@
       "name": "graph-compile",
       "documented": true,
       "request_fields": [
-        "graph",
-        "spec",
         "granularity",
-        "ranker_version"
+        "graph",
+        "ranker_version",
+        "spec"
       ],
       "request": "`graph`（/1 或 /2）, `spec?`（用于 slots 推导）, `granularity?`（/2 专用：`{module,paragraph,slot}`，缺省 `{true,false,false}`）, `ranker_version?`（/2 专用：`ranker-v<数字>`，写进 settings 并入摘要）",
       "result": "`nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity）",
@@ -1209,13 +1255,13 @@
       "name": "iade-annotate",
       "documented": true,
       "request_fields": [
-        "home",
-        "document_id",
         "block_id",
-        "text",
-        "kind",
+        "created_at",
+        "document_id",
+        "home",
         "id",
-        "created_at"
+        "kind",
+        "text"
       ],
       "request": "`home`, `document_id`, `block_id`, `text`, `kind?`, `id?`, `created_at?`",
       "result": "`{annotation}`",
@@ -1231,8 +1277,8 @@
       "name": "iade-annotations",
       "documented": true,
       "request_fields": [
-        "home",
-        "document_id"
+        "document_id",
+        "home"
       ],
       "request": "`home`, `document_id`",
       "result": "`{annotations}`",
@@ -1248,12 +1294,12 @@
       "name": "iade-asset-create",
       "documented": true,
       "request_fields": [
-        "home",
-        "document_id",
-        "out_dir",
         "block_ids",
+        "created_at",
+        "document_id",
+        "home",
         "kind",
-        "created_at"
+        "out_dir"
       ],
       "request": "`home`, `document_id`, `out_dir`, `block_ids?`, `kind?`, `created_at?`",
       "result": "`{manifest, path}`（nf-iade-asset/1，本机 Ed25519）",
@@ -1286,9 +1332,9 @@
       "name": "iade-backup",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
-        "out_path",
-        "created_at"
+        "out_path"
       ],
       "request": "`home`, `out_path`, `created_at?`",
       "result": "`{archive, tree, files, bytes}`（manifest=nf-backup/1）",
@@ -1304,9 +1350,9 @@
       "name": "iade-catalog-export",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
-        "out_path",
-        "created_at"
+        "out_path"
       ],
       "request": "`home`, `out_path`, `created_at?`",
       "result": "`{path, assets, skipped, bytes}`（nf-iade-catalog/1；逐个校验签名）",
@@ -1322,8 +1368,8 @@
       "name": "iade-catalog-verify",
       "documented": true,
       "request_fields": [
-        "home",
-        "catalog_path"
+        "catalog_path",
+        "home"
       ],
       "request": "`home`, `catalog_path`",
       "result": "`{verified, assets}`",
@@ -1356,11 +1402,11 @@
       "name": "iade-ccos-task",
       "documented": true,
       "request_fields": [
-        "home",
-        "document_id",
-        "out_dir",
         "block_ids",
-        "created_at"
+        "created_at",
+        "document_id",
+        "home",
+        "out_dir"
       ],
       "request": "`home`, `document_id`, `out_dir`, `block_ids?`, `created_at?`",
       "result": "`{task, path, cache}`（nf-iade-ccos-task/1）",
@@ -1375,7 +1421,15 @@
     {
       "name": "iade-claim-create",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "block_id",
+        "confidence",
+        "created_at",
+        "document_id",
+        "evidence_refs",
+        "home",
+        "text"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -1389,7 +1443,10 @@
     {
       "name": "iade-claim-list",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "document_id",
+        "home"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -1403,7 +1460,15 @@
     {
       "name": "iade-claim-update",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "confidence",
+        "created_at",
+        "evidence_refs",
+        "home",
+        "id",
+        "status",
+        "text"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -1435,9 +1500,9 @@
       "name": "iade-delete-document",
       "documented": true,
       "request_fields": [
-        "home",
+        "created_at",
         "document_id",
-        "created_at"
+        "home"
       ],
       "request": "`home`, `document_id`, `created_at?`",
       "result": "`{deleted, annotations}`",
@@ -1453,9 +1518,9 @@
       "name": "iade-export-annotations",
       "documented": true,
       "request_fields": [
+        "document_id",
         "home",
-        "out_path",
-        "document_id"
+        "out_path"
       ],
       "request": "`home`, `out_path`, `document_id?`",
       "result": "`{path, annotations, bytes}`（CSV，含 review_status）",
@@ -1471,10 +1536,10 @@
       "name": "iade-import-file",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
-        "path",
         "name",
-        "created_at"
+        "path"
       ],
       "request": "`home`, `path`, `name?`, `created_at?`",
       "result": "同 `iade-import-text`；支持 md/txt/json/yaml/csv/html/docx/epub/pdf（文本抽取；无文本且配置 `NF_APP_OCR_CMD` 时交外部 OCR）与 png/jpg/jpeg（必须 `NF_APP_OCR_CMD`：可执行文件路径直 exec，或 shell 命令行，路径作为最后参数）",
@@ -1490,10 +1555,10 @@
       "name": "iade-import-folder",
       "documented": true,
       "request_fields": [
-        "home",
+        "created_at",
         "dir",
-        "recursive",
-        "created_at"
+        "home",
+        "recursive"
       ],
       "request": "`home`, `dir`, `recursive?`, `created_at?`",
       "result": "`{imported, skipped, errors}`（默认仅顶层，递归需显式）",
@@ -1509,11 +1574,11 @@
       "name": "iade-import-text",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
-        "name",
-        "text",
         "id",
-        "created_at"
+        "name",
+        "text"
       ],
       "request": "`home`, `name`, `text`, `id?`, `created_at?`",
       "result": "`{document, blocks, source}`",
@@ -1545,8 +1610,8 @@
       "name": "iade-open",
       "documented": true,
       "request_fields": [
-        "home",
-        "document_id"
+        "document_id",
+        "home"
       ],
       "request": "`home`, `document_id`",
       "result": "`{document, source, blocks, annotations}`",
@@ -1562,11 +1627,11 @@
       "name": "iade-receipt-create",
       "documented": true,
       "request_fields": [
-        "home",
-        "subject_digest",
-        "operation",
         "actor",
-        "created_at"
+        "created_at",
+        "home",
+        "operation",
+        "subject_digest"
       ],
       "request": "`home`, `subject_digest`(64 hex), `operation`, `actor`, `created_at?`",
       "result": "`{receipt, path}`（nf-iade-receipt/1，本机 Ed25519）",
@@ -1598,7 +1663,12 @@
     {
       "name": "iade-rename-document",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "created_at",
+        "document_id",
+        "home",
+        "name"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -1613,8 +1683,8 @@
       "name": "iade-repair",
       "documented": true,
       "request_fields": [
-        "home",
-        "created_at"
+        "created_at",
+        "home"
       ],
       "request": "`home`, `created_at?`",
       "result": "`{documents, rebuilt_blocks, missing_objects, orphan_annotations}`",
@@ -1630,9 +1700,9 @@
       "name": "iade-restore",
       "documented": true,
       "request_fields": [
-        "home",
         "archive",
-        "confirm"
+        "confirm",
+        "home"
       ],
       "request": "`home`, `archive`, `confirm`",
       "result": "`{restored, tree, files}`",
@@ -1648,10 +1718,10 @@
       "name": "iade-review-annotation",
       "documented": true,
       "request_fields": [
-        "home",
-        "id",
+        "created_at",
         "decision",
-        "created_at"
+        "home",
+        "id"
       ],
       "request": "`home`, `id`, `decision`(accept/reject), `created_at?`",
       "result": "`{annotation}`（带 review_status）",
@@ -1667,11 +1737,11 @@
       "name": "iade-search",
       "documented": true,
       "request_fields": [
+        "field",
         "home",
-        "query",
         "limit",
         "offset",
-        "field",
+        "query",
         "sort"
       ],
       "request": "`home`, `query`, `limit?`(≤1000), `offset?`, `field?`(all/title/text), `sort?`(default/title)",
@@ -1688,8 +1758,8 @@
       "name": "iade-stats",
       "documented": true,
       "request_fields": [
-        "home",
-        "created_at"
+        "created_at",
+        "home"
       ],
       "request": "`home`, `created_at?`",
       "result": "`{documents, blocks, annotations, candidates, accepted, rejected, assets, receipts}`",
@@ -1705,9 +1775,9 @@
       "name": "iade-sync-export",
       "documented": true,
       "request_fields": [
+        "created_at",
         "home",
-        "out_path",
-        "created_at"
+        "out_path"
       ],
       "request": "`home`, `out_path`, `created_at?`",
       "result": "`{path, documents, bytes, digest}`（nf-iade-sync/1）",
@@ -1723,10 +1793,10 @@
       "name": "iade-sync-import",
       "documented": true,
       "request_fields": [
-        "home",
-        "path",
         "conflict",
-        "created_at"
+        "created_at",
+        "home",
+        "path"
       ],
       "request": "`home`, `path`, `conflict?`(skip/overwrite), `created_at?`",
       "result": "`{imported, skipped, overwritten, conflicts}`",
@@ -1744,8 +1814,8 @@
       "request_fields": [
         "home",
         "id",
-        "text",
-        "kind"
+        "kind",
+        "text"
       ],
       "request": "`home`, `id`, `text?`/`kind?`",
       "result": "`{annotation}`",
@@ -1761,11 +1831,11 @@
       "name": "iade-update-block",
       "documented": true,
       "request_fields": [
-        "home",
-        "document_id",
         "block_id",
-        "text",
-        "created_at"
+        "created_at",
+        "document_id",
+        "home",
+        "text"
       ],
       "request": "`home`, `document_id`, `block_id`, `text`, `created_at?`",
       "result": "`{document_id, blocks}`",
@@ -1780,7 +1850,11 @@
     {
       "name": "iade-workbench-graph",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "created_at",
+        "home",
+        "include_evidence"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -1812,10 +1886,10 @@
       "name": "import-sniff",
       "documented": true,
       "request_fields": [
-        "name",
-        "mime",
+        "bytes_path",
         "file",
-        "bytes_path"
+        "mime",
+        "name"
       ],
       "request": "`name`, `mime?`, `file?/bytes_path?`",
       "result": "`{format, confidence, candidates:[{format,confidence}]}`",
@@ -1831,10 +1905,10 @@
       "name": "layout-import",
       "documented": true,
       "request_fields": [
-        "source",
         "created_at",
+        "lang",
         "pages",
-        "lang"
+        "source"
       ],
       "request": "`source:{name,mime,bytes_sha,size}`, `created_at`, `pages:[{number,width,height,words}]`, `lang?`",
       "result": "`nf-sdir/1`（page/bbox/fidelity）",
@@ -1850,8 +1924,8 @@
       "name": "license-verify",
       "documented": true,
       "request_fields": [
-        "code",
-        "app_major"
+        "app_major",
+        "code"
       ],
       "request": "`code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0）",
       "result": "`nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`）",
@@ -1866,7 +1940,9 @@
     {
       "name": "macro-plan",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "macro"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -1880,7 +1956,9 @@
     {
       "name": "macro-validate",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "macro"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -1912,12 +1990,12 @@
       "name": "migrate-apply",
       "documented": true,
       "request_fields": [
-        "from_schema",
-        "to_schema",
-        "plan",
-        "doc",
+        "confirm",
         "created_at",
-        "confirm"
+        "doc",
+        "from_schema",
+        "plan",
+        "to_schema"
       ],
       "request": "`from_schema,to_schema` / `plan,doc,created_at,confirm?`",
       "result": "`nf-migration/1` / `nf-migration-result/1`",
@@ -1933,12 +2011,12 @@
       "name": "migrate-plan",
       "documented": true,
       "request_fields": [
-        "from_schema",
-        "to_schema",
-        "plan",
-        "doc",
+        "confirm",
         "created_at",
-        "confirm"
+        "doc",
+        "from_schema",
+        "plan",
+        "to_schema"
       ],
       "request": "`from_schema,to_schema` / `plan,doc,created_at,confirm?`",
       "result": "`nf-migration/1` / `nf-migration-result/1`",
@@ -1954,13 +2032,13 @@
       "name": "module-recall",
       "documented": true,
       "request_fields": [
-        "need",
-        "pipeline",
         "assets",
-        "modules",
-        "pack_root",
         "history",
-        "limit"
+        "limit",
+        "modules",
+        "need",
+        "pack_root",
+        "pipeline"
       ],
       "request": "`need`, `pipeline`, `assets`?, `modules`? 或 `pack_root`?, `history`?, `limit`?（默认 20，上限 20）",
       "result": "`nf-module-recall/1`（candidates[] 带 score/signals/reason + rejected[]）",
@@ -1976,10 +2054,10 @@
       "name": "order-archive",
       "documented": true,
       "request_fields": [
-        "order",
-        "at",
         "actor",
-        "expected_revision"
+        "at",
+        "expected_revision",
+        "order"
       ],
       "request": "`order`, `at`, `actor?`, `expected_revision?`",
       "result": "同上（state=archived）",
@@ -2011,11 +2089,11 @@
       "name": "order-close",
       "documented": true,
       "request_fields": [
-        "order",
-        "at",
         "actor",
-        "reason",
-        "expected_revision"
+        "at",
+        "expected_revision",
+        "order",
+        "reason"
       ],
       "request": "`order`, `at`, `actor?`, `reason`, `expected_revision?`",
       "result": "同上（state=closed）",
@@ -2031,11 +2109,11 @@
       "name": "order-edit",
       "documented": true,
       "request_fields": [
-        "order",
-        "patch",
-        "at",
         "actor",
-        "expected_revision"
+        "at",
+        "expected_revision",
+        "order",
+        "patch"
       ],
       "request": "`order`, `patch`, `at`, `actor?`, `expected_revision?`",
       "result": "同上（新 order/view/digest）",
@@ -2067,11 +2145,11 @@
       "name": "order-new",
       "documented": true,
       "request_fields": [
-        "id",
-        "title",
+        "actor",
         "at",
+        "id",
         "patch",
-        "actor"
+        "title"
       ],
       "request": "`id`, `title`, `at`, `patch?`, `actor?`",
       "result": "`{order, view, canonical_digest, frozen_digest}`（nf-production-order/1）",
@@ -2087,11 +2165,11 @@
       "name": "order-record-run",
       "documented": true,
       "request_fields": [
-        "order",
-        "run_ref",
-        "at",
         "actor",
-        "expected_revision"
+        "at",
+        "expected_revision",
+        "order",
+        "run_ref"
       ],
       "request": "`order`, `run_ref`: {run_id,revision,run_dir}, `at`, `actor?`, `expected_revision?`",
       "result": "同上（runs 追加；view.latest_run 指最后一项）",
@@ -2107,10 +2185,10 @@
       "name": "order-release",
       "documented": true,
       "request_fields": [
-        "order",
-        "at",
         "actor",
-        "expected_revision"
+        "at",
+        "expected_revision",
+        "order"
       ],
       "request": "`order`, `at`, `actor?`, `expected_revision?`",
       "result": "同上（state=released，release_digest 已写）",
@@ -2126,10 +2204,10 @@
       "name": "order-revise",
       "documented": true,
       "request_fields": [
-        "order",
-        "at",
         "actor",
-        "expected_revision"
+        "at",
+        "expected_revision",
+        "order"
       ],
       "request": "`order`, `at`, `actor?`, `expected_revision?`",
       "result": "同上（revision+1，state=draft，parent_revision=旧）",
@@ -2181,8 +2259,8 @@
       "documented": true,
       "request_fields": [
         "base_root",
-        "overlay",
-        "out_dir"
+        "out_dir",
+        "overlay"
       ],
       "request": "`base_root`, `overlay`, `out_dir`",
       "result": "`{tree: sha256, base: ref}`",
@@ -2198,8 +2276,8 @@
       "name": "pack-diff",
       "documented": true,
       "request_fields": [
-        "old_root",
         "new_root",
+        "old_root",
         "projects"
       ],
       "request": "`old_root`, `new_root`, `projects?: [nf-project/1]`",
@@ -2232,8 +2310,8 @@
       "name": "pack-lock-verify",
       "documented": true,
       "request_fields": [
-        "lock",
-        "available"
+        "available",
+        "lock"
       ],
       "request": "`lock`: nf-pack-set-lock/1, `available`?: [nf-pack/1]",
       "result": "`nf-pack-lock-verify/1`（ok/checked/set_digest）",
@@ -2249,12 +2327,12 @@
       "name": "pack-merge",
       "documented": true,
       "request_fields": [
-        "update",
         "base_root",
-        "new_root",
-        "overlay",
         "decisions",
-        "out_dir"
+        "new_root",
+        "out_dir",
+        "overlay",
+        "update"
       ],
       "request": "`update`, `base_root`, `new_root`, `overlay?`, `decisions?: {conflict_id: option}`, `out_dir`",
       "result": "`{applied: bool, conflicts:[...], result_tree: sha256}`",
@@ -2270,11 +2348,11 @@
       "name": "pack-release-create",
       "documented": true,
       "request_fields": [
-        "pack_root",
-        "release_version",
+        "channel",
         "created_at",
+        "pack_root",
         "private_key",
-        "channel"
+        "release_version"
       ],
       "request": "`pack_root`, `release_version`, `created_at`, `private_key`, `channel?`",
       "result": "`nf-pack-release/1`",
@@ -2290,10 +2368,10 @@
       "name": "pack-release-freeze",
       "documented": true,
       "request_fields": [
-        "release",
-        "trust_path",
+        "allow_rollback",
         "created_at",
-        "allow_rollback"
+        "release",
+        "trust_path"
       ],
       "request": "`release`, `trust_path`, `created_at?`, `allow_rollback?`",
       "result": "`nf-trust-store/1`",
@@ -2309,8 +2387,8 @@
       "name": "pack-release-verify",
       "documented": true,
       "request_fields": [
-        "release",
         "pack_root",
+        "release",
         "trust_path"
       ],
       "request": "`release`, `pack_root?`, `trust_path?`",
@@ -2327,8 +2405,8 @@
       "name": "pack-resolve",
       "documented": true,
       "request_fields": [
-        "root",
-        "available"
+        "available",
+        "root"
       ],
       "request": "`root`: nf-pack/1, `available`?: [nf-pack/1]",
       "result": "`nf-pack-set-lock/1`（root/packs/set_digest）",
@@ -2344,9 +2422,9 @@
       "name": "pack-update",
       "documented": true,
       "request_fields": [
+        "pack_root",
         "release",
-        "trust_path",
-        "pack_root"
+        "trust_path"
       ],
       "request": "`release`, `trust_path?`, `pack_root?` + `pack-merge` 入参",
       "result": "同 `pack-merge`",
@@ -2394,10 +2472,10 @@
       "name": "plan-replace",
       "documented": true,
       "request_fields": [
-        "old",
-        "new",
+        "decisions",
         "edited",
-        "decisions"
+        "new",
+        "old"
       ],
       "request": "`old`, `new`（均 plan/2）, `edited`?, `decisions`?",
       "result": "`nf-plan-replace/1`（合并计划 + adopted/kept/added/removed）",
@@ -2413,10 +2491,10 @@
       "name": "plan-solve",
       "documented": true,
       "request_fields": [
-        "slots",
-        "modules",
+        "assets",
         "budget",
-        "assets"
+        "modules",
+        "slots"
       ],
       "request": "`slots`, `modules:[{id,provides,requires?,cost?,conflicts?}]`, `budget?`, `assets?`",
       "result": "`nf-plan-result/1`",
@@ -2432,12 +2510,12 @@
       "name": "portable-exit",
       "documented": true,
       "request_fields": [
-        "created_at",
-        "projects",
-        "prefs",
-        "packs",
         "contents",
+        "created_at",
         "out_path",
+        "packs",
+        "prefs",
+        "projects",
         "zip_path"
       ],
       "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
@@ -2454,12 +2532,12 @@
       "name": "portable-export",
       "documented": true,
       "request_fields": [
-        "created_at",
-        "projects",
-        "prefs",
-        "packs",
         "contents",
+        "created_at",
         "out_path",
+        "packs",
+        "prefs",
+        "projects",
         "zip_path"
       ],
       "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
@@ -2476,12 +2554,12 @@
       "name": "portable-import",
       "documented": true,
       "request_fields": [
-        "created_at",
-        "projects",
-        "prefs",
-        "packs",
         "contents",
+        "created_at",
         "out_path",
+        "packs",
+        "prefs",
+        "projects",
         "zip_path"
       ],
       "request": "`created_at,projects,prefs,packs,contents?,out_path?` / `zip_path?`",
@@ -2498,9 +2576,9 @@
       "name": "preset-apply",
       "documented": true,
       "request_fields": [
-        "presets",
+        "prefs",
         "preset",
-        "prefs"
+        "presets"
       ],
       "request": "`presets?` / `preset,prefs?`",
       "result": "`nf-preset-list/1` / apply",
@@ -2516,9 +2594,9 @@
       "name": "preset-list",
       "documented": true,
       "request_fields": [
-        "presets",
+        "prefs",
         "preset",
-        "prefs"
+        "presets"
       ],
       "request": "`presets?` / `preset,prefs?`",
       "result": "`nf-preset-list/1` / apply",
@@ -2550,10 +2628,10 @@
       "name": "prompt-compile",
       "documented": true,
       "request_fields": [
-        "spec",
         "inputs",
-        "style",
-        "lang"
+        "lang",
+        "spec",
+        "style"
       ],
       "request": "`spec`: nf-md-spec/1, `inputs?`: {slot: str}, `style?`, `lang?`",
       "result": "`nf-prompt-pack/1`",
@@ -2652,8 +2730,8 @@
       "name": "recipe-compile",
       "documented": true,
       "request_fields": [
-        "recipe",
         "graph",
+        "recipe",
         "spec"
       ],
       "request": "`recipe`: nf-recipe/1, `graph`: nf-pipeline-graph/1 或 /2, `spec?`: nf-md-spec/1",
@@ -2670,8 +2748,8 @@
       "name": "recipe-validate",
       "documented": true,
       "request_fields": [
-        "recipe",
         "graph",
+        "recipe",
         "spec"
       ],
       "request": "`recipe`: nf-recipe/1, `graph?`, `spec?`（可选引用对齐）",
@@ -2720,8 +2798,8 @@
       "name": "reuse-impact",
       "documented": true,
       "request_fields": [
-        "index",
-        "changed"
+        "changed",
+        "index"
       ],
       "request": "`index`, `changed:[hash]`",
       "result": "`nf-reuse-impact/1`",
@@ -2754,8 +2832,8 @@
       "documented": true,
       "request_fields": [
         "docs",
-        "min_support",
         "id",
+        "min_support",
         "title"
       ],
       "request": "`docs:[sdir]`, `min_support?`, `id?`, `title?`",
@@ -2821,14 +2899,14 @@
       "name": "sdir-import",
       "documented": true,
       "request_fields": [
-        "markdown",
+        "created_at",
         "doc",
         "docx_path",
         "epub_path",
+        "lang",
+        "markdown",
         "source",
-        "created_at",
-        "title",
-        "lang"
+        "title"
       ],
       "request": "`markdown` / `doc` / `docx_path` / `epub_path`, `source:{name,mime,bytes_sha?}?`, `created_at`, `title?`, `lang?`",
       "result": "`nf-sdir/1`",
@@ -2910,10 +2988,10 @@
       "name": "series-plan",
       "documented": true,
       "request_fields": [
-        "title",
-        "recipe_id",
+        "inputs",
         "output_preset",
-        "inputs"
+        "recipe_id",
+        "title"
       ],
       "request": "`title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`）",
       "result": "`nf-series/1`（jobs 全 queued；只产计划不执行）",
@@ -2928,7 +3006,15 @@
     {
       "name": "source-add",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "fetched_at",
+        "id",
+        "license",
+        "status",
+        "text",
+        "title",
+        "url"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -2942,7 +3028,9 @@
     {
       "name": "source-chain-build",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "sources"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -2956,7 +3044,9 @@
     {
       "name": "source-chain-verify",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "chain"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -2970,7 +3060,9 @@
     {
       "name": "source-verify",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "source"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -3018,9 +3110,9 @@
       "name": "sync-apply",
       "documented": true,
       "request_fields": [
-        "project_id",
         "base",
         "local",
+        "project_id",
         "remote",
         "resolutions"
       ],
@@ -3038,12 +3130,12 @@
       "name": "sync-export",
       "documented": true,
       "request_fields": [
-        "project_id",
-        "device_id",
-        "created_at",
         "base_digest",
-        "state",
+        "created_at",
+        "device_id",
         "objects",
+        "project_id",
+        "state",
         "tombstones"
       ],
       "request": "`project_id`, `device_id`, `created_at`, `base_digest?`, `state?`, `objects[]`, `tombstones[]?`",
@@ -3060,9 +3152,9 @@
       "name": "sync-merge",
       "documented": true,
       "request_fields": [
-        "project_id",
         "base",
         "local",
+        "project_id",
         "remote"
       ],
       "request": "`project_id`, `base[]`, `local[]`, `remote[]`",
@@ -3079,8 +3171,8 @@
       "name": "sync-status",
       "documented": true,
       "request_fields": [
-        "state",
-        "objects"
+        "objects",
+        "state"
       ],
       "request": "`state?`: nf-sync-state/1, `objects[]`: `{kind,id,digest,deleted?}`",
       "result": "`nf-sync-status/1`（added/changed/removed + counts）",
@@ -3113,8 +3205,8 @@
       "name": "template-migrate",
       "documented": true,
       "request_fields": [
-        "template",
-        "sdir"
+        "sdir",
+        "template"
       ],
       "request": "`template`, `sdir`",
       "result": "`nf-template-migration/1`",
@@ -3130,10 +3222,10 @@
       "name": "trust-root-add",
       "documented": true,
       "request_fields": [
-        "trust",
-        "root",
         "fingerprint",
-        "old_id"
+        "old_id",
+        "root",
+        "trust"
       ],
       "request": "`trust,root,fingerprint?,old_id?`",
       "result": "`nf-trust-root/1` / `nf-trust-report/1`",
@@ -3149,10 +3241,10 @@
       "name": "trust-root-revoke",
       "documented": true,
       "request_fields": [
-        "trust",
-        "root",
         "fingerprint",
-        "old_id"
+        "old_id",
+        "root",
+        "trust"
       ],
       "request": "`trust,root,fingerprint?,old_id?`",
       "result": "`nf-trust-root/1` / `nf-trust-report/1`",
@@ -3168,10 +3260,10 @@
       "name": "trust-root-rotate",
       "documented": true,
       "request_fields": [
-        "trust",
-        "root",
         "fingerprint",
-        "old_id"
+        "old_id",
+        "root",
+        "trust"
       ],
       "request": "`trust,root,fingerprint?,old_id?`",
       "result": "`nf-trust-root/1` / `nf-trust-report/1`",
@@ -3187,10 +3279,10 @@
       "name": "trust-root-verify",
       "documented": true,
       "request_fields": [
-        "trust",
-        "root",
         "fingerprint",
-        "old_id"
+        "old_id",
+        "root",
+        "trust"
       ],
       "request": "`trust,root,fingerprint?,old_id?`",
       "result": "`nf-trust-root/1` / `nf-trust-report/1`",
@@ -3206,10 +3298,10 @@
       "name": "validate",
       "documented": true,
       "request_fields": [
+        "level",
         "markdown",
-        "spec",
         "plan",
-        "level"
+        "spec"
       ],
       "request": "`markdown`, `spec`, `plan`, `level`: L0/L1/L2",
       "result": "`nf-validate-report/1`",
@@ -3241,7 +3333,11 @@
     {
       "name": "workbench-assemble-v2",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "draft",
+        "inputs",
+        "module"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -3255,7 +3351,11 @@
     {
       "name": "workbench-graph",
       "documented": false,
-      "request_fields": [],
+      "request_fields": [
+        "created_at",
+        "home",
+        "include_evidence"
+      ],
       "request": "",
       "result": "",
       "exit": "",
@@ -3270,8 +3370,8 @@
       "name": "zero-slice",
       "documented": true,
       "request_fields": [
-        "text",
-        "spec"
+        "spec",
+        "text"
       ],
       "request": "`text`, `spec?`",
       "result": "`{title, sections, mappings, exceptions, coverage}`（0–100 整数）",
@@ -3284,7 +3384,7 @@
       ]
     }
   ],
-  "registry_digest": "a3e3219c2a9d9de0ed3c50321060347148fb539f4606dd260b68483a972f43ef",
+  "registry_digest": "83a3c10fa4909093682cb6e3465775b3521ecbbc4e2cca91853593f0fb102ab0",
   "registry_version": "cap-reg-2026-12-15.2",
-  "digest": "d92bbe218d7b106ff92ac9264efc9387ff0e9dcfd29599f18de813f6742e7cf2"
+  "digest": "afa36899ce6f44a648ea4ce93f466b5b560b60f833d967addc87a709eca25d4d"
 }

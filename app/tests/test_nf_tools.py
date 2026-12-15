@@ -78,9 +78,18 @@ def test_undocumented_ops_reported_not_invented() -> None:
     undocumented = [o["name"] for o in payload["ops"] if not o["documented"]]
     assert undocumented == payload["undocumented"]
     assert set(undocumented) == set(nf_tools.parse_dispatch(ROOT)) - set(doc)
+    reg = json.loads((ROOT / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    reg_by = {e["name"]: e for e in reg["entries"]}
     for op in payload["ops"]:
         if not op["documented"]:
-            assert op["request_fields"] == [], "未文档 op 不得凭空补请求字段"
+            entry = reg_by[op["name"]]
+            fields = op["request_fields"]
+            if fields:
+                # 不是凭空补：必须来自 core handler 静态补录，并与 registry 投影一致。
+                assert entry["input_schema"].get("x-schema-source") == "core-handler"
+                assert fields == list(entry["input_schema"]["properties"].keys())
+            else:
+                assert not entry["input_schema"].get("properties")
 
 
 def test_digest_matches_ops() -> None:

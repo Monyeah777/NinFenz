@@ -143,10 +143,13 @@ def test_registry_input_schemas_are_typed_and_closed_on_documented_ops():
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     typed = 0
     total = 0
+    core_handler = 0
     for e in reg["entries"]:
         inp = e["input_schema"]
-        if e["surfaces"]["cli"] is not None:
-            assert inp.get("additionalProperties") is False, e["name"]
+        assert inp.get("additionalProperties") is False, e["name"]
+        if inp.get("x-schema-source") == "core-handler":
+            core_handler += 1
+            assert inp.get("properties"), "core-handler 补录也必须有字段：%s" % e["name"]
         for name, prop in (inp.get("properties") or {}).items():
             total += 1
             if prop.get("type") or prop.get("enum") or prop.get("$ref"):
@@ -157,6 +160,7 @@ def test_registry_input_schemas_are_typed_and_closed_on_documented_ops():
         for field in inp.get("required") or []:
             assert field in inp["properties"], (e["name"], field)
     assert total >= 400 and typed >= total - 3, (typed, total)
+    assert core_handler == 25, "CLI.md 未登记的 25 个 op 必须由 core handler 字段补录"
     by = {e["name"]: e for e in reg["entries"]}
     assert by["capability-get"]["input_schema"]["required"] == ["name"]
     assert by["iade-search"]["input_schema"]["properties"]["field"]["enum"] == [
@@ -378,3 +382,8 @@ def test_shared_request_validator_reports_pointer_for_enum_and_bounds():
     by = {x["path"]: x for x in issues}
     assert "/field" in by and "enum" in by["/field"]["fix"]
     assert "/limit" in by and "maximum" in by["/limit"]["fix"]
+    # CLI.md 未登记的 op 也从 core handler 字段补录，不再 open object 静默放过。
+    for op, expected in (("build-why", "/old_graph"), ("source-add", "/text"),
+                         ("agent-report-v2", "/draft"), ("iade-claim-create", "/home")):
+        got = {x["path"] for x in validate_request(reg, op, {})}
+        assert expected in got, (op, got)

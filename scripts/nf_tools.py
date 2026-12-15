@@ -182,6 +182,15 @@ def classify(name: str) -> str:
 def build(root: Path) -> dict:
     ops = parse_dispatch(root)
     doc = parse_doc(root)
+    reg = root / "app" / "capability-registry.json"
+    reg_entries: dict[str, dict] = {}
+    if reg.is_file():
+        try:
+            reg_doc = json.loads(reg.read_text(encoding="utf-8"))
+            reg_entries = {e.get("name"): e for e in reg_doc.get("entries", [])
+                           if isinstance(e, dict)}
+        except Exception:
+            reg_entries = {}
     all_ops = READ_OPS | WRITE_OPS
     extra = sorted(all_ops - set(ops))
     rows = []
@@ -192,6 +201,13 @@ def build(root: Path) -> dict:
             target, omit = REQUEST_ALIASES[name]
             td = doc.get(target) or {}
             fields = [f for f in parse_fields(td.get("request", "")) if f not in omit]
+        # V6-04：registry 是能力契约源。CLI.md 未登记的 op 已由 core-handler 静态补录时，
+        # nf-tools 的 request_fields 投影它（不再假装未文档 = 无字段）。
+        re_ = reg_entries.get(name)
+        if isinstance(re_, dict):
+            props = (re_.get("input_schema") or {}).get("properties")
+            if isinstance(props, dict) and props:
+                fields = list(props.keys())
         rows.append({
             "name": name,
             "documented": bool(d),
@@ -214,7 +230,6 @@ def build(root: Path) -> dict:
         "ops": rows,
     }
     # V6-04：nf-tools 是 registry 的 op 台账视图——顶部带同一 registry 身份（可在 --check 里对照）。
-    reg = root / "app" / "capability-registry.json"
     if reg.is_file():
         try:
             r = json.loads(reg.read_text(encoding="utf-8"))
