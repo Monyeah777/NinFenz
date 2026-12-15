@@ -195,6 +195,15 @@ def build(root: Path) -> dict:
                          for k in SIDE_EFFECTS},
         "ops": rows,
     }
+    # V6-04：nf-tools 是 registry 的 op 台账视图——顶部带同一 registry 身份（可在 --check 里对照）。
+    reg = root / "app" / "capability-registry.json"
+    if reg.is_file():
+        try:
+            r = json.loads(reg.read_text(encoding="utf-8"))
+            payload["registry_digest"] = r.get("registry_digest")
+            payload["registry_version"] = r.get("version")
+        except Exception:
+            pass
     if extra:
         payload["stale_annotations"] = extra
     payload["digest"] = hashlib.sha256(

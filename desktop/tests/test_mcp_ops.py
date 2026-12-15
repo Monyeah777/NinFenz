@@ -167,6 +167,25 @@ class TestNfOp(unittest.TestCase):
         self.assertEqual(len(body["result"]["digest"]), 64)
 
 
+    def test_registry_introspection_via_nf_op_same_digest(self):
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        got = _call(_runtime(), "nf_op", {"op": "capability-registry", "payload": {}})
+        body = got["result"]["structuredContent"]
+        self.assertTrue(body["ok"], body)
+        reg = body["result"]
+        self.assertEqual(reg["schema"], "nf-capability-registry/1")
+        self.assertGreater(len(reg["entries"]), 150)
+        import json as _json
+        disk = _json.loads((Path(__file__).resolve().parents[2] / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["registry_digest"], disk["registry_digest"])
+        got2 = _call(_runtime(), "nf_op", {"op": "capability-get", "payload": {"name": "assemble-run"}})
+        card = got2["result"]["structuredContent"]["result"]
+        self.assertEqual(card["entry"]["capability"], "run")
+        self.assertEqual(card["registry_digest"], reg["registry_digest"])
+
+
 class TestOrderSurface(unittest.TestCase):
     """V6-01 nf_order：只读 MCP 生产单面，与 CLI 共用 order_cmd/order-check。"""
 

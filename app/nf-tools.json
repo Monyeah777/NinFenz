@@ -3195,5 +3195,7 @@
       ]
     }
   ],
+  "registry_digest": "0e9c93a44983b518d0d9768ff9293c3c4221729005add4c7dcd1012b72a132fd",
+  "registry_version": "cap-reg-2026-12-15.1",
   "digest": "5435d597119de01c5814cac53d65703788a2101b8e124fb96842000e5416fed7"
 }
