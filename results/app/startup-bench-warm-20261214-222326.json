@@ -1,0 +1,68 @@
+{
+    "schema":  "nf-startup-bench/1",
+    "at":  "2026-12-14T22:23:29.3436439+08:00",
+    "exe":  "D:\\NinFenz\\app\\windows\\src\\NFStudio.App\\bin\\x64\\Release\\net8.0-windows10.0.19041.0\\NFStudio.App.exe",
+    "summary":  {
+                    "mode":  "warm",
+                    "runs":  5,
+                    "ok":  5,
+                    "t1_p50":  212,
+                    "t1_p95":  212,
+                    "t2_p50":  260,
+                    "t2_p95":  260,
+                    "t4_p50":  319,
+                    "t4_p95":  319
+                },
+    "rows":  [
+                 {
+                     "run":  0,
+                     "ok":  true,
+                     "title":  "NF Studio",
+                     "t1_ms":  212,
+                     "t2_ms":  260,
+                     "core_ms":  45,
+                     "t4_ms":  319,
+                     "stages":  "on_launched,app_ctor_begin,warmup_begin,window_activated,app_ctor_end,ready,orchestrator_begin,core_ready,warmup_done,single_instance_primary,window_created,first_frame,window_ctor_end"
+                 },
+                 {
+                     "run":  1,
+                     "ok":  true,
+                     "title":  "",
+                     "t1_ms":  212,
+                     "t2_ms":  260,
+                     "core_ms":  45,
+                     "t4_ms":  319,
+                     "stages":  "on_launched,app_ctor_begin,warmup_begin,window_activated,app_ctor_end,ready,orchestrator_begin,core_ready,warmup_done,single_instance_primary,window_created,first_frame,window_ctor_end"
+                 },
+                 {
+                     "run":  2,
+                     "ok":  true,
+                     "title":  "",
+                     "t1_ms":  212,
+                     "t2_ms":  260,
+                     "core_ms":  45,
+                     "t4_ms":  319,
+                     "stages":  "on_launched,app_ctor_begin,warmup_begin,window_activated,app_ctor_end,ready,orchestrator_begin,core_ready,warmup_done,single_instance_primary,window_created,first_frame,window_ctor_end"
+                 },
+                 {
+                     "run":  3,
+                     "ok":  true,
+                     "title":  "",
+                     "t1_ms":  212,
+                     "t2_ms":  260,
+                     "core_ms":  45,
+                     "t4_ms":  319,
+                     "stages":  "on_launched,app_ctor_begin,warmup_begin,window_activated,app_ctor_end,ready,orchestrator_begin,core_ready,warmup_done,single_instance_primary,window_created,first_frame,window_ctor_end"
+                 },
+                 {
+                     "run":  4,
+                     "ok":  true,
+                     "title":  "",
+                     "t1_ms":  212,
+                     "t2_ms":  260,
+                     "core_ms":  45,
+                     "t4_ms":  319,
+                     "stages":  "on_launched,app_ctor_begin,warmup_begin,window_activated,app_ctor_end,ready,orchestrator_begin,core_ready,warmup_done,single_instance_primary,window_created,first_frame,window_ctor_end"
+                 }
+             ]
+}

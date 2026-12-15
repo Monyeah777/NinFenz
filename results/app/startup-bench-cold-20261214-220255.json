@@ -1,0 +1,68 @@
+{
+    "schema":  "nf-startup-bench/1",
+    "at":  "2026-12-14T22:05:25.7325316+08:00",
+    "exe":  "D:\\NinFenz\\app\\windows\\src\\NFStudio.App\\bin\\x64\\Release\\net8.0-windows10.0.19041.0\\NFStudio.App.exe",
+    "summary":  {
+                    "mode":  "cold",
+                    "runs":  5,
+                    "ok":  0,
+                    "t1_p50":  null,
+                    "t1_p95":  null,
+                    "t2_p50":  null,
+                    "t2_p95":  null,
+                    "t4_p50":  null,
+                    "t4_p95":  null
+                },
+    "rows":  [
+                 {
+                     "run":  0,
+                     "ok":  false,
+                     "title":  "NF Studio",
+                     "t1_ms":  null,
+                     "t2_ms":  null,
+                     "core_ms":  null,
+                     "t4_ms":  null,
+                     "stages":  ""
+                 },
+                 {
+                     "run":  1,
+                     "ok":  false,
+                     "title":  "NF Studio",
+                     "t1_ms":  null,
+                     "t2_ms":  null,
+                     "core_ms":  null,
+                     "t4_ms":  null,
+                     "stages":  ""
+                 },
+                 {
+                     "run":  2,
+                     "ok":  false,
+                     "title":  "NF Studio",
+                     "t1_ms":  null,
+                     "t2_ms":  null,
+                     "core_ms":  null,
+                     "t4_ms":  null,
+                     "stages":  ""
+                 },
+                 {
+                     "run":  3,
+                     "ok":  false,
+                     "title":  "NF Studio",
+                     "t1_ms":  null,
+                     "t2_ms":  null,
+                     "core_ms":  null,
+                     "t4_ms":  null,
+                     "stages":  ""
+                 },
+                 {
+                     "run":  4,
+                     "ok":  false,
+                     "title":  "NF Studio",
+                     "t1_ms":  null,
+                     "t2_ms":  null,
+                     "core_ms":  null,
+                     "t4_ms":  null,
+                     "stages":  ""
+                 }
+             ]
+}

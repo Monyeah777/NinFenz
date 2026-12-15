@@ -22,7 +22,7 @@
           "hits": 0
         },
         "import_residue": [],
-        "imports": 100,
+        "imports": 105,
         "layers": {
           "asset_levels": 5,
           "crosscut": 6,
@@ -296,7 +296,7 @@
       "stats": {
         "contracts": 27,
         "passed": 27,
-        "root": "c7d9a0a7f5a94a3423b136925f70d8789a1ee7479eab9a8396d50252a18a0da8",
+        "root": "bc46b78858c7acf3d2415371abfbf726edb8178af50050f7dafb8b605125c164",
         "verdict": "conformant"
       },
       "status": "pass",
@@ -369,9 +369,9 @@
       "stats": {
         "baseline": 432,
         "files": 432,
-        "max_fn_cc": 132,
-        "max_fn_lines": 443,
-        "max_lines": 6605
+        "max_fn_cc": 78,
+        "max_fn_lines": 335,
+        "max_lines": 5353
       },
       "status": "pass",
       "warns": 0
@@ -524,7 +524,7 @@
       "sample": [],
       "source": "role_model.scan",
       "stats": {
-        "files": 8835,
+        "files": 8891,
         "kernel": 2587,
         "kernel_no_self": 397,
         "rules": 9,
@@ -553,7 +553,7 @@
       "warns": 0
     }
   ],
-  "root_digest": "a7ac681e747e3e3cef0276034b49afccbb63f2d73814cb9c2894f0c9bc8507f2",
+  "root_digest": "8e95e1cb2748eb2dbb3a9331c331ba29e86cceed9d34dbf94ac8dcac15e52d42",
   "schema": "nf-verify-report/1",
   "summary": {
     "error": 0,
