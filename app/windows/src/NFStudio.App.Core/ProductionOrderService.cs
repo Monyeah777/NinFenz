@@ -165,4 +165,32 @@ public sealed class ProductionOrderService
         result["path"] = path;
         return new CoreResponse(true, 0, result, null);
     }
+
+    /// <summary>V6-02 干跑：生产单 × nf-assembly-plan/2 → 核心 assemble-dry-run（nf-dry-run/1）。
+    /// 只读：不建 run、不写产物、不拿锁；失败时返回核心的 NF-DRY-* 错误（带 fix）。</summary>
+    public CoreResponse DryRun(string orderPath, string planPath)
+    {
+        if (!File.Exists(orderPath))
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + orderPath, "检查路径/刷新列表", 2));
+        if (string.IsNullOrWhiteSpace(planPath) || !File.Exists(planPath))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "计划文件不存在：" + planPath, "填写 nf-assembly-plan/2 JSON 的路径", 2));
+        JsonObject orderDoc;
+        JsonObject planDoc;
+        try
+        {
+            orderDoc = JsonNode.Parse(File.ReadAllText(orderPath)) as JsonObject
+                ?? throw new InvalidOperationException("生产单顶层不是 JSON object");
+            planDoc = JsonNode.Parse(File.ReadAllText(planPath)) as JsonObject
+                ?? throw new InvalidOperationException("计划顶层不是 JSON object");
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 1, null, new CoreError("NF-DRY-006", "干跑输入不是合法 JSON：" + ex.Message, "按 path 修 nf-assembly-plan/2 或生产单文件", 1));
+        }
+        return _client.Call("assemble-dry-run", new JsonObject
+        {
+            ["order"] = orderDoc.DeepClone(),
+            ["plan"] = planDoc.DeepClone(),
+        });
+    }
 }

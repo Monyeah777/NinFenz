@@ -326,6 +326,8 @@ pub fn dispatch(op: &str, req: &Value) -> Envelope {
         "assemble-resume" => run::assemble_resume(req),
         "assemble-rollback" => run::assemble_rollback(req),
         "assemble-inspect" => run::assemble_inspect(req),
+        "assemble-dry-run" => crate::dry_run::assemble_dry_run(req),
+        "dry-run-compare" => crate::dry_run::dry_run_compare(req),
         "module-recall" => recall::module_recall(req),
         "plan-replace" => plan_replace::plan_replace(req),
         "edit-append" => crate::edit::edit_append(req),

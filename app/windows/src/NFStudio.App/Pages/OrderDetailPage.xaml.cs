@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
 
@@ -130,5 +131,131 @@ public sealed partial class OrderDetailPage : Page
         if (history is not null)
             foreach (var h in history.OfType<JsonObject>())
                 HistoryList.Items.Add(Str(h["at"]) + " · " + Str(h["actor"]) + " · " + Str(h["action"]) + " · r" + Number(h["revision"]) + (Str(h["detail"]).Length > 0 ? " · " + Str(h["detail"]) : ""));
+    }
+
+    // ---- V6-02 干跑（只读预演）：只改 DryRun* 控件，失败/成功都不动原页面 state ----
+    private readonly System.Collections.Generic.List<string> _drySlotDetails = new();
+
+    private void OnDryRunPlanKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter)
+        {
+            e.Handled = true;
+            RunDryRun();
+        }
+    }
+
+    private void OnDryRun(object sender, RoutedEventArgs e) => RunDryRun();
+
+    private void ClearDryRun()
+    {
+        DryRunStatusText.Text = "";
+        DryRunDigestText.Text = "";
+        DryRunSummaryText.Text = "";
+        DryRunSlotDetailText.Text = "";
+        DryRunSlotsList.Items.Clear();
+        DryRunStepsList.Items.Clear();
+        DryRunIssuesList.Items.Clear();
+        _drySlotDetails.Clear();
+    }
+
+    private void RunDryRun()
+    {
+        var svc = AppServices.Orders;
+        if (svc is null) { DryRunStatusText.Text = "干跑不可用：核心尚未就绪"; return; }
+        if (string.IsNullOrWhiteSpace(_path)) { DryRunStatusText.Text = "干跑不可用：没有生产单路径"; return; }
+        var planPath = (DryRunPlanPathBox.Text ?? "").Trim();
+        if (planPath.Length == 0)
+        {
+            DryRunStatusText.Text = "干跑未执行：先填 nf-assembly-plan/2 JSON 路径（原页面状态未变）";
+            return;
+        }
+        var res = svc.DryRun(_path, planPath);
+        if (!res.Ok)
+        {
+            DryRunStatusText.Text = "干跑被拒：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误") + " · 修复：" + (res.Error?.Fix ?? "");
+            DryRunDigestText.Text = "";
+            DryRunSummaryText.Text = "";
+            DryRunSlotDetailText.Text = "";
+            DryRunSlotsList.Items.Clear();
+            DryRunStepsList.Items.Clear();
+            DryRunIssuesList.Items.Clear();
+            _drySlotDetails.Clear();
+            return;
+        }
+        var dry = res.Result as JsonObject;
+        if (dry is null) { DryRunStatusText.Text = "干跑结果缺失（result 不是对象）"; return; }
+        RenderDryRun(dry);
+    }
+
+    private void RenderDryRun(JsonObject dry)
+    {
+        ClearDryRun();
+        var verdict = Str(dry["verdict"]);
+        var blocking = dry["blocking"] as JsonArray ?? new JsonArray();
+        var warnings = dry["warnings"] as JsonArray ?? new JsonArray();
+        DryRunStatusText.Text = verdict == "ready"
+            ? "verdict=ready · 可开跑（这是预报，不是已成功）"
+            : "verdict=" + verdict + " · blocked：" + blocking.Count + " 条硬阻断";
+        var oref = dry["order_ref"] as JsonObject;
+        DryRunDigestText.Text = "dry_run_digest: " + Str(dry["dry_run_digest"]) + " · plan_digest: " + Str(dry["plan_digest"])
+            + " · order_ref: " + Str(oref?["order_id"]) + " r" + Number(oref?["revision"]);
+        var sum = dry["summary"] as JsonObject;
+        if (sum is not null)
+            DryRunSummaryText.Text = "summary: steps " + Number(sum["steps_total"]) + "（would_run " + Number(sum["would_run"]) + " / would_gate " + Number(sum["would_gate"])
+                + "） · slots " + Number(sum["slots_total"]) + "（bound " + Number(sum["slots_bound"]) + " / missing " + Number(sum["slots_missing"]) + "）";
+
+        var slots = dry["slots"] as JsonArray;
+        if (slots is not null)
+        {
+            for (var i = 0; i < slots.Count; i++)
+            {
+                if (slots[i] is not JsonObject slot) continue;
+                var slotName = Str(slot["slot"]);
+                var status = Str(slot["status"]);
+                var src = slot["source"] as JsonObject;
+                string srcText = src is null ? "—" : Str(src["kind"]) + " " + Str(src["ref"]) + " digest=" + Short(Str(src["digest"]));
+                var cands = slot["candidates"] as JsonArray ?? new JsonArray();
+                var prod = slot["producers"] as JsonArray ?? new JsonArray();
+                var codes = string.Join(",", blocking.OfType<JsonObject>().Where(b => Str(b["path"]) == "$.slots[" + i + "]").Select(b => Str(b["code"])));
+                DryRunSlotsList.Items.Add(slotName + " · [" + status + "] · 来源 " + srcText + " · 候选 " + cands.Count + " · 生产 " + string.Join(",", prod.Select(p => Str(p))) + (codes.Length > 0 ? " · 阻断 " + codes : ""));
+                var detail = "槽 " + slotName + " [" + status + "] reason: " + Str(slot["reason"]) + "\n来源: " + (src is null ? "无" : src.ToJsonString())
+                    + "\n候选: " + cands.ToJsonString() + "\nproducers: " + prod.ToJsonString();
+                _drySlotDetails.Add(detail);
+            }
+        }
+        if (slots is null || slots.Count == 0) DryRunSlotsList.Items.Add("（plan.slots 为空）");
+
+        var steps = dry["steps"] as JsonArray;
+        if (steps is not null)
+            foreach (var s in steps.OfType<JsonObject>())
+            {
+                var g = s["gate"] as JsonObject;
+                var gateText = g is null ? "" : " · gate: " + Str(g["prompt"]) + " block_on=" + Str(g["block_on"]);
+                DryRunStepsList.Items.Add(Str(s["id"]) + " · " + Str(s["decision"]) + " · " + Str(s["executor"]) + gateText + " · would_digest=" + Short(Str(s["would_artifact_digest"])));
+            }
+        foreach (var b in blocking.OfType<JsonObject>())
+            DryRunIssuesList.Items.Add("阻断 " + Str(b["code"]) + " " + Str(b["path"]) + " · " + Str(b["message"]) + " → " + Str(b["fix"]));
+        foreach (var w in warnings.OfType<JsonObject>())
+            DryRunIssuesList.Items.Add("警告 " + Str(w["code"]) + " " + Str(w["path"]) + " · " + Str(w["message"]));
+        if (blocking.Count == 0 && warnings.Count == 0) DryRunIssuesList.Items.Add("（没有阻断，也没有警告）");
+    }
+
+    private void OnDryRunSlotSelected(object sender, SelectionChangedEventArgs e) => ShowDryRunSlotDetail();
+    private void OnDryRunSlotClick(object sender, ItemClickEventArgs e) => ShowDryRunSlotDetail();
+
+    private void OnDryRunSlotsKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter)
+        {
+            e.Handled = true;
+            ShowDryRunSlotDetail();
+        }
+    }
+
+    private void ShowDryRunSlotDetail()
+    {
+        var i = DryRunSlotsList.SelectedIndex;
+        DryRunSlotDetailText.Text = (i >= 0 && i < _drySlotDetails.Count) ? _drySlotDetails[i] : "";
     }
 }

@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 203
+    "pro": 215
   },
   "daily": [
     {
@@ -560,6 +560,22 @@
         "export"
       ],
       "title": "装配"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "assemble-dry-run",
+      "ops": [
+        "assemble-dry-run"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assemble-dry-run"
     },
     {
       "default": "allow",
@@ -1141,6 +1157,22 @@
         "draft"
       ],
       "title": "生成结构"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "dry-run-compare",
+      "ops": [
+        "dry-run-compare"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "dry-run-compare"
     },
     {
       "default": "allow",
@@ -1843,6 +1875,22 @@
     {
       "default": "ask",
       "effect": "write",
+      "name": "iade-rename-document",
+      "ops": [
+        "iade-rename-document"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "iade-rename-document"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
       "name": "iade-repair",
       "ops": [
         "iade-repair"
@@ -2227,6 +2275,150 @@
         "export"
       ],
       "title": "module-recall"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-archive",
+      "ops": [
+        "order-archive"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-archive"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-check",
+      "ops": [
+        "order-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-close",
+      "ops": [
+        "order-close"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-close"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-edit",
+      "ops": [
+        "order-edit"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-edit"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-list",
+      "ops": [
+        "order-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-new",
+      "ops": [
+        "order-new"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-new"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-record-run",
+      "ops": [
+        "order-record-run"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-record-run"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-release",
+      "ops": [
+        "order-release"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-release"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-revise",
+      "ops": [
+        "order-revise"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-revise"
     },
     {
       "default": "allow",

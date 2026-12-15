@@ -212,6 +212,50 @@ class TestOrderSurface(unittest.TestCase):
                 self.assertEqual(got.get("error", {}).get("code"), INVALID_PARAMS)
                 self.assertIn("NF-ORD-006", got["error"]["message"])
 
+    def test_nf_order_dry_run_same_result_as_cli(self):
+        import os, tempfile
+        from types import SimpleNamespace
+        from unittest import mock
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from nf_app.commands import order_cmd
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
+                self._make(td)
+                patch_path = Path(td, "patch.json")
+                patch_path.write_text(json.dumps({"inputs": [
+                    {"slot": "SLT-01", "uri": "a.md", "digest": "1" * 64, "kind": "file"}]}), encoding="utf-8")
+                order_cmd.cmd_edit(SimpleNamespace(root=None, order_id="po_mcp-0001",
+                                                  from_file=str(patch_path), at="2026-12-15T14:00:00+08:00",
+                                                  actor="user", expected_revision=None))
+                plan = {"schema": "nf-assembly-plan/2",
+                        "pipeline": {"id": "demo", "version": "2.0.0", "digest": "4a" * 32},
+                        "steps": [{"id": "S01", "node": "N02", "stage": "N01", "executor": "module",
+                                   "module": "m", "weight": 1, "inputs": ["SLT-01"], "outputs": ["out"]}],
+                        "modules": [{"id": "m"}], "assets": [], "slots": ["SLT-01"],
+                        "output": {"form": "md", "path": "result.md"},
+                        "fallback": {"on_failure": "abort", "max_retries": 0},
+                        "settings": {"seed": 1},
+                        "provenance": {"graph_digest": "a" * 64, "parent_digest": "", "revision": 0, "author": "ai"},
+                        "digest": "3f" * 32}
+                plan_path = Path(td, "plan.json")
+                plan_path.write_text(json.dumps(plan), encoding="utf-8")
+                cli = order_cmd.cmd_dry_run(SimpleNamespace(root=None, order_id="po_mcp-0001",
+                                                         plan=str(plan_path), compare=None)).result
+                got = _call(_runtime(), "nf_order", {"action": "dry_run",
+                                                     "order_id": "po_mcp-0001", "plan": plan})
+                body = got["result"]["structuredContent"]
+                self.assertEqual(body["schema"], "nf-dry-run/1")
+                self.assertEqual(body["verdict"], "ready")
+                self.assertEqual(body["dry_run_digest"], cli["dry_run_digest"])
+                self.assertEqual(body["plan_digest"], cli["plan_digest"])
+                self.assertEqual(body["order_ref"], cli["order_ref"])
+                self.assertEqual(body, cli, "MCP 与 CLI 必须同一结果（同一 core op）")
+                self.assertFalse(os.path.exists(os.path.join(td, "runs")), "干跑不建 runs 目录")
+
+    def test_nf_order_dry_run_requires_plan_object(self):
+        got = _call(_runtime(), "nf_order", {"action": "dry_run", "order_id": "po_mcp-0001"})
+        self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+        self.assertIn("plan", got["error"]["message"])
     def test_nf_order_rejects_unknown_action(self):
         got = _call(_runtime(), "nf_order", {"action": "delete"})
         self.assertEqual(got["error"]["code"], INVALID_PARAMS)

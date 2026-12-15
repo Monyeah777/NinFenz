@@ -203,8 +203,8 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   step `status` 只有 `pending|done`）、`next`、`gate`、`stale`。无时间戳、无绝对路径，键序固定（canonical）。
   要记时间必须升版 `nf-run-state/2` 并在实例里声明 `x-digest-exclude`，不许在原地加字段。
 - `.journal` **由状态派生**（不是追加日志）：回滚后重写即一致，杜绝「删了产物、日志还留着」的脏态。
-- `mode`：`dry_run`（零写盘、不建 run_dir，`run_dir` 可省；但仍按状态 schema 自检内存态）/`step`（跑一步）/
-  `until`（跑到 `until` 步）/`all`（跑到 gate 或结束）。
+- `mode`：`step`（跑一步）/`until`（跑到 `until` 步）/`all`（跑到 gate 或结束）。V6-02 起旧 `dry_run`
+  模式已删除（不再返回看起来已完成的 `nf-run/1`）；零写盘预报走 `assemble-dry-run`（`nf-dry-run/1`）。
 - gate 步不执行：`status=awaiting_gate`，`next` 指向 gate 步；`assemble-resume` 必须显式
   `confirm_gate=true`（`NF-ASM-009`），确认后写 `Sxx/gate.json`（`{confirmed:true, by:"human"}`）。
   端壳/脚本都不得自动置真。
@@ -212,9 +212,33 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
   `NF-ASM-011`；`recompute=true` 才删产物重算。
 - 回滚：`assemble-rollback {run_dir, to?}` 按步逆序删产物、重置状态与 journal；`to` 缺省 = 全部回滚。
   验收口径：回滚后目录与该步检查点**逐字节一致**（测试 `ops_run::rollback_restores_checkpoint_bytes`）。
-- 上限：`app/schema/limits.json` 的 `run.max_steps`（当前 200）。
+- 上限：`app/schema/limits.json` 的 `run.max_steps`（当前 200）；`nf-assembly-plan/2` 的 step id 是 `S##`（两位），实际合法上限 99 步。
+- `nf-run/1` 可选 `preflight_digest`：`order run --from-dry-run <digest>` 通过校验后写入，
+  只是那次 run 携带的预报身份，不是第二份预报；不带则字段不出现（run.json 旧形状逐字节不变）。
 - 边界（W3 内不做）：真实模块装配/导出仍由 `assemble`/`export` 承担；本执行器先钉**状态机与可复算工件**，
   内容执行面在后续版本接入。
+
+### 5.13.1 V6-02 装配干跑（`assemble-dry-run` / `dry-run-compare` / `nf-dry-run/1`）
+
+- `assemble-dry-run {order, plan}` 是纯函数：`nf-production-order/1` × `nf-assembly-plan/2` → `nf-dry-run/1`，
+  不读文件、不写盘、不拿锁。`verdict=ready|blocked`；blocked ⇔ `blocking[]` 非空（一次性列全）。
+- `plan_digest` = `canonical(plan)` 的 sha256（与 run.json 同口径，不是 plan 自报的 digest 字段）。
+- `slots[]` 按 plan.slots 顺序一槽一条：`bound`（同名 order.input 且 digest 非 null）/`pending`
+  （同名输入 digest 为 null → NF-DRY-002）/`ambiguous`（多个同名输入 → NF-DRY-003，不悄悄取第一个）/
+  `candidate`（无输入绑定但有候选来源）/`missing`（无绑定无候选，两者都是 NF-DRY-001）。
+  候选顺序固定：order.input 下标升序 → plan.asset（key 同名）→ plan.step（outputs/produces 含槽名）。
+  v1 不读输入文件（`order stale` 才是文件级检查），所以 `stale/unverifiable` 枚举保留但不由本 op 产生；
+  非 file 的已绑定输入会给 `NF-DRY-W02`（unverifiable）warning。
+- `steps[]` 按 plan 步顺序一对一：`decision=would_run|would_gate`（与 run 共用 `run::decision_for`/
+  `is_gate`/`plan_steps`），没有 `status=done`；`would_artifact_digest` 与 run 的 `artifact_digest` 用同一个
+  `artifact_for` 投影（gate 为 null）。**干跑不是成功保证**：非 gate 步各带 `NF-DRY-W01` warning。
+- `dry_run_digest` = 除该字段外整个对象的 canonical sha256；`order_ref` = {order_id, revision,
+  canonical_digest}，改 order/plan/输入 digest 都会换 digest。`order run --from-dry-run <digest>` 必须与
+  当前 order+plan 重算出的 digest 相同且 verdict=ready，否则 NF-DRY-004 / NF-DRY-005（旧预报不能授权新执行）。
+- `dry-run-compare {dry_run, run}` → `nf-dry-run-compare/1 {match, divergences[]}`：比 plan_digest、
+  步骤顺序/executor、gate 位置/定义、已完成步的 artifact_digest、order_ref、preflight_digest。
+- 计划不合法 → `NF-DRY-006` (1) 带 JSON Pointer（fail-closed，不返回半份结果）；
+  `assemble-run` 的 `mode=dry_run` 已删除（同口径只留一个干跑）。
 
 ### 5.14 召回与排序 v0（`module-recall`，C1/C2）
 

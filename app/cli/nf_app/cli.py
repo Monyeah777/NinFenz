@@ -122,6 +122,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = _order_leaf("list", "列出生产单（含坏文件报告，不静默跳过）", order_cmd.cmd_list)
     p.add_argument("--state", choices=["draft", "released", "closed", "archived"])
 
+    p = _order_leaf("dry-run", "只读干跑：逐槽来源/候选/缺失 + 步骤/gate + 可复算 digest（不写盘）", order_cmd.cmd_dry_run)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--plan", required=True, help="nf-assembly-plan/2 JSON 文件")
+    p.add_argument("--compare", help="和正式 run_dir（含 run.json）对照 plan_digest/步骤/gate/产物 digest")
+
     p = _order_leaf("stale", "检查绑定输入文件 sha256 是否变化（派生，不自动重跑）", order_cmd.cmd_stale)
     p.add_argument("order_id", metavar="po_id")
 
@@ -169,6 +174,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--plan", required=True, help="nf-assembly-plan/2 JSON 文件")
     p.add_argument("--mode", choices=["all", "step", "until"], default="all")
     p.add_argument("--until", help="mode=until 时要跑到哪个 step（Sxx）")
+    p.add_argument("--from-dry-run", dest="from_dry_run", help="干跑 dry_run_digest 预检闸：与当前 order+plan 不符 → NF-DRY-004；blocked → NF-DRY-005")
     p.add_argument("--if-match-revision", type=int, dest="expected_revision")
     p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
     p.add_argument("--actor", default="user")

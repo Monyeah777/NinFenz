@@ -31,10 +31,12 @@ WRITE_WORDS = ("import", "export", "apply", "merge", "append", "write", "create"
 # 名字里像写、实际不落盘的 op：
 # - ai-run-verify / migrate-plan：只算计划与校验，不写文件；
 # - edit-append：追加的是「返回的日志数组」，写盘由调用方决定（核心不碰 FS）。
+# - assemble-dry-run / dry-run-compare：V6-02 干跑是纯预报（nf-dry-run/1），不写盘、不建 run；
+#   名字里的 assemble/run 是「装配计划」不是「执行」。
 READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-sniff",
                                   "migrate-plan", "edit-append", "draft-create", "suggestion-apply",
                                   "draft-merge", "outline-apply", "sync-export", "sync-merge", "sync-apply",
-                                  "order-record-run"})  # 只在传入 order JSON 内追加 run 引用；落盘由 order_cmd 控制面做
+                                  "order-record-run", "assemble-dry-run", "dry-run-compare"})  # order-record-run 只在传入 order JSON 内追加 run 引用；落盘由 order_cmd 控制面做
 
 
 def _payload() -> dict:

@@ -79,10 +79,15 @@ def test_gate_requires_explicit_confirm(core, tmp_path):
 
 
 def test_dry_run_leaves_no_run_dir(core, tmp_path):
+    # V6-02：零写盘预演改走 assemble-dry-run（nf-dry-run/1）；旧 assemble-run mode=dry_run 已删除。
     target = tmp_path / "dry"
-    code, env = _call(core, "assemble-run", {"plan": _plan(False), "mode": "dry_run",
-                                             "run_dir": str(target)})
+    code, made = _call(core, "order-new", {"id": "po_dry-0001", "title": "dry",
+                                           "at": "2026-12-15T16:00:00+08:00"})
+    assert code == 0, made
+    code, env = _call(core, "assemble-dry-run", {"order": made["result"]["order"],
+                                                "plan": _plan(False)})
     assert code == 0
+    assert env["result"]["schema"] == "nf-dry-run/1"
     assert not target.exists()
 
 

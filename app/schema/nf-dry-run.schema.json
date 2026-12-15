@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-dry-run.schema.json",
+  "title": "NF 装配干跑预报（nf-dry-run/1）",
+  "description": "V6-02：拿生产单 × 已编译 nf-assembly-plan/2 做的只读计划预报。ephemeral（命令输出/可重定向）——不是 nf-run/1、不是 nf-job/1，不含 status=done、不产生 run_id/run_dir；dry_run_digest 是除该字段外整个对象的 canonical sha256，供正式运行前后对照。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "order_ref",
+    "plan_digest",
+    "pipeline",
+    "verdict",
+    "slots",
+    "steps",
+    "gates",
+    "blocking",
+    "warnings",
+    "summary",
+    "dry_run_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-dry-run/1"
+    },
+    "order_ref": {
+      "$ref": "#/$defs/order_ref"
+    },
+    "plan_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "ready",
+        "blocked"
+      ],
+      "description": "ready=可开跑（不是已成功）；blocked ⇔ blocking 非空"
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slot"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gate_row"
+      }
+    },
+    "blocking": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "dry_run_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "slot",
+        "uri",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "const": "order.input"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^\\$\\.inputs\\[[0-9]+\\]$"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "slot",
+        "digest",
+        "why"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "order.input",
+            "plan.step",
+            "plan.asset"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/digest"
+            }
+          ]
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "required",
+        "status",
+        "source",
+        "candidates",
+        "producers",
+        "reason"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "pattern": "^SLT-[0-9]{2,3}$"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "bound",
+            "candidate",
+            "missing",
+            "ambiguous",
+            "stale",
+            "unverifiable",
+            "pending"
+          ]
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/source"
+            }
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        },
+        "producers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]{2}$"
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "gate_def": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt",
+        "block_on"
+      ],
+      "properties": {
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "block_on": {
+          "enum": [
+            "always",
+            "fail",
+            null
+          ]
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "node",
+        "executor",
+        "decision",
+        "consumes",
+        "produces",
+        "would_artifact_digest",
+        "gate",
+        "unknowns"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^S[0-9]{2}$"
+        },
+        "node": {
+          "type": "string",
+          "pattern": "^N[0-9]{2,3}$"
+        },
+        "executor": {
+          "enum": [
+            "module",
+            "operation",
+            "gate"
+          ]
+        },
+        "decision": {
+          "enum": [
+            "would_run",
+            "would_gate",
+            "would_skip"
+          ]
+        },
+        "consumes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "produces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "would_artifact_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/digest"
+            }
+          ]
+        },
+        "gate": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/gate_def"
+            }
+          ]
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gate_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "prompt",
+        "block_on"
+      ],
+      "properties": {
+        "step": {
+          "type": "string",
+          "pattern": "^S[0-9]{2}$"
+        },
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "block_on": {
+          "enum": [
+            "always",
+            "fail",
+            null
+          ]
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-DRY-(W[0-9]{2}|[0-9]{3})$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps_total",
+        "would_run",
+        "would_gate",
+        "slots_total",
+        "slots_bound",
+        "slots_missing"
+      ],
+      "properties": {
+        "steps_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "would_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "would_gate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "slots_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "slots_bound": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "slots_missing": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

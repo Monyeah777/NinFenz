@@ -31,7 +31,7 @@ FREE_TEXT_FIELDS = frozenset({("nf_assemble_plan", "requirement"),
                               ("nf_assemble_build", "requirement")})
 MAX_FREE_TEXT = 500
 #: `nf_op` 的 payload 是结构化对象（上游 core op 的请求），单独一档校验。
-STRUCTURED_FIELDS = frozenset({("nf_op", "payload")})
+STRUCTURED_FIELDS = frozenset({("nf_op", "payload"), ("nf_order", "plan")})
 MAX_OP_PAYLOAD = 262144
 #: 工具名 → 副作用等级（ingress 同意闸按此判；none 免同意）。
 SIDE_EFFECTS = {"nf_assemble_build": "fs_write"}
@@ -265,8 +265,8 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
     from types import SimpleNamespace
 
     action = str(args.get("action") or "")
-    if action not in ("list", "show"):
-        raise ValueError("nf_order action 只支持 list/show")
+    if action not in ("list", "show", "dry_run"):
+        raise ValueError("nf_order action 只支持 list/show/dry_run")
     root = _repo_root()
     cli_dir = str(root / "app" / "cli")
     if cli_dir not in _sys.path:
@@ -282,7 +282,13 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
             return dict(order_cmd.cmd_list(ns).result)
         oid = str(args.get("order_id") or "")
         if not oid:
-            raise ValueError("nf_order show 需要 order_id")
+            raise ValueError("nf_order %s 需要 order_id" % action)
+        if action == "dry_run":
+            plan = args.get("plan")
+            if not isinstance(plan, dict):
+                raise ValueError("nf_order dry_run 需要 plan 对象（nf-assembly-plan/2）")
+            ns = SimpleNamespace(root=None, order_id=oid)
+            return dict(order_cmd.dry_run_for_payload(ns, plan))
         ns = SimpleNamespace(root=None, order_id=oid, revision=args.get("revision"))
         return dict(order_cmd.cmd_show(ns).result)
     except AppError as exc:
@@ -442,16 +448,21 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
             "order_cmd + order-check path as the CLI: action=list returns summaries "
             "(with invalid files reported, never silently skipped); action=show returns "
             "one order with next_action, latest_run, canonical_digest and frozen_digest. "
+            "action=dry_run takes order_id + plan (nf-assembly-plan/2 object) and returns the "
+            "nf-dry-run/1 forecast from the same core op as `nf_app order dry-run` (no writes, "
+            "no lock, no run created; order_ref/plan_digest/dry_run_digest identical to CLI). "
             "Read-only; no write/run actions here (write tools still need the consent gate). "
             "Data root comes from NFSTUDIO_HOME / platform default, not an argument."),
         "inputSchema": {
             "type": "object", "additionalProperties": False,
             "properties": {
-                "action": {"enum": ["list", "show"]},
+                "action": {"enum": ["list", "show", "dry_run"]},
                 "order_id": {"type": "string",
                               "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"},
                 "revision": {"type": "integer", "minimum": 1},
                 "state": {"enum": ["draft", "released", "closed", "archived"]},
+                "plan": {"type": "object", "additionalProperties": True,
+                          "description": "nf-assembly-plan/2 object (required for action=dry_run)."},
             },
             "required": ["action"]},
         "outputSchema": {"type": "object"},

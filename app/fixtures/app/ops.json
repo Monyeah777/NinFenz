@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "ca6824e7663246dc8ab0d3f310c2a30d70ddaeac4f6c0f4154ab25da9dcf59fd",
+  "source_sha256": "d467fa63bd352133625fac6188e14276168437958a24171e34402b79fdce49ff",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -167,26 +167,32 @@
       "side_effect": "fs_write",
       "documented": true,
       "surfaces": [
-        "android"
+        "android",
+        "cli"
       ],
       "android_sites": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/AssemblyRun.kt"
       ],
       "desktop_sites": [],
-      "cli_sites": []
+      "cli_sites": [
+        "app/cli/nf_app/commands/order_cmd.py"
+      ]
     },
     {
       "name": "assemble-run",
       "side_effect": "fs_write",
       "documented": true,
       "surfaces": [
-        "android"
+        "android",
+        "cli"
       ],
       "android_sites": [
         "app/android/app/src/main/java/dev/ninfenz/mobile/data/AssemblyRun.kt"
       ],
       "desktop_sites": [],
-      "cli_sites": []
+      "cli_sites": [
+        "app/cli/nf_app/commands/order_cmd.py"
+      ]
     },
     {
       "name": "build-plan",
@@ -1168,6 +1174,7 @@
     "agent-policy-resolve",
     "agent-report-v2",
     "ai-run-verify",
+    "assemble-dry-run",
     "assemble-rollback",
     "audit-append",
     "audit-verify",
@@ -1184,6 +1191,7 @@
     "compose-render",
     "compose-run",
     "compose-validate",
+    "dry-run-compare",
     "edit-append",
     "edit-replay",
     "evidence-freeze",
@@ -1217,6 +1225,7 @@
     "iade-open",
     "iade-receipt-create",
     "iade-receipt-verify",
+    "iade-rename-document",
     "iade-repair",
     "iade-restore",
     "iade-review-annotation",
@@ -1232,6 +1241,15 @@
     "macro-validate",
     "migrate-apply",
     "migrate-plan",
+    "order-archive",
+    "order-check",
+    "order-close",
+    "order-edit",
+    "order-list",
+    "order-new",
+    "order-record-run",
+    "order-release",
+    "order-revise",
     "overlay-apply",
     "pack-lock-verify",
     "pack-update",
@@ -1268,17 +1286,23 @@
   ],
   "desktop_only": [],
   "cli_only": [
+    "assemble-dry-run",
     "ccos-build-task",
+    "dry-run-compare",
     "edit-append",
     "edit-replay",
+    "order-check",
+    "order-list",
+    "order-new",
+    "order-record-run",
     "sync-status"
   ],
   "summary": {
-    "total_ops": 167,
+    "total_ops": 179,
     "app_facing": 67,
-    "engine_only": 100,
+    "engine_only": 112,
     "desktop_static": 18,
-    "cli_static": 34,
-    "unknown_documented": 24
+    "cli_static": 42,
+    "unknown_documented": 25
   }
 }

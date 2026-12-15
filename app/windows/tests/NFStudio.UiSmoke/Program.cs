@@ -110,6 +110,38 @@ if (ById("BackButton") is not null)
         Check(ById("NextActionText") is not null, "kb:list-open-detail");
         Check((ById("StatusText")?.Current.Name ?? "").Contains("状态"), "kb:state-readable");
         Check((ById("TitleText")?.Current.Name ?? "").Length > 0, "kb:title-readable");
+
+        // V6-02 干跑：填计划路径 → Tab 到干跑按钮 → Enter 出结果 → Enter 打开槽（全键盘）。
+        var dryPlanBox = ById("DryRunPlanPathBox");
+        var dryButton = ById("DryRunButton");
+        Check(dryPlanBox is not null && dryButton is not null, "page:order-dry-run");
+        if (dryPlanBox is not null && dryButton is not null)
+        {
+            var planPath = Path.Combine(repo, "app", "fixtures", "schema", "valid", "nf-assembly-plan-v2", "minimal.json");
+            ((ValuePattern)dryPlanBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(planPath);
+            try { dryPlanBox.SetFocus(); } catch { }
+            Thread.Sleep(250);
+            System.Windows.Forms.SendKeys.SendWait("{TAB}");
+            Thread.Sleep(300);
+            var focusId = "";
+            try { focusId = AutomationElement.FocusedElement?.Current.AutomationId ?? ""; } catch { }
+            Check(focusId == "DryRunButton", "kb:dry-run-tab");
+            System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            Thread.Sleep(800);
+            Check(Status("DryRunStatusText").Contains("blocked"), "kb:dry-run-enter-result");
+            Check(Status("DryRunDigestText").Contains("dry_run_digest"), "dry-run:digest-readable");
+            Check(Status("DryRunSummaryText").Contains("summary"), "dry-run:summary-readable");
+            Check(ById("DryRunSlotsList") is not null && ById("DryRunStepsList") is not null && ById("DryRunIssuesList") is not null, "dry-run:lists");
+            var slotItem = ById("DryRunSlotsList")?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+            Check(slotItem is not null, "dry-run:slot-item");
+            if (slotItem is not null)
+            {
+                try { slotItem.SetFocus(); } catch { }
+                System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                Thread.Sleep(400);
+                Check(Status("DryRunSlotDetailText").Contains("槽 SLT-01"), "kb:dry-run-open-slot");
+            }
+        }
     }
 }
 Page("Reader", "BodyText", null, "page:reader");

@@ -1226,6 +1226,83 @@
       "exit": 3,
       "message": "IADE 资产目录签名/指纹不匹配",
       "fix": "重新导出目录或检查文件"
+    },
+    {
+      "code": "NF-DRY-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "干跑阻断：槽位没有来源（missing/candidate）",
+      "fix": "在 production order 的 inputs[] 里为槽位绑定同名输入（slot 名必须等于 plan.slots 的 SLT-###），或改成带来源的计划"
+    },
+    {
+      "code": "NF-DRY-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "干跑阻断：绑定输入的 digest 为 null（pending）",
+      "fix": "为 inputs[].digest 填上 64 位 sha256 后再干跑"
+    },
+    {
+      "code": "NF-DRY-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "干跑阻断：同一槽位有多个同名绑定（ambiguous）",
+      "fix": "删除重复的同名 inputs[]，一个槽只留一条绑定；干跑不会悄悄取第一个"
+    },
+    {
+      "code": "NF-DRY-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "干跑预报已过期或与当前 order/plan 不符（preflight digest 不匹配）",
+      "fix": "重跑 nf_app order dry-run 取得新的 dry_run_digest；旧预报不能授权执行"
+    },
+    {
+      "code": "NF-DRY-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "干跑 verdict=blocked 不能授权执行（--from-dry-run）",
+      "fix": "按 blocking[] 的 fix 逐条补齐，重跑干跑得到 ready 后再用新 digest"
+    },
+    {
+      "code": "NF-DRY-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "装配计划不合法，干跑 fail-closed 拒绝（不返回半份结果）",
+      "fix": "按 path 修 nf-assembly-plan/2 后重试"
+    },
+    {
+      "code": "NF-DRY-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "干跑阻断：生产单状态不允许运行（closed/archived）",
+      "fix": "只对 draft 或 released 的生产单做干跑；closed/archived 请新建或 revise 当前单"
+    },
+    {
+      "code": "NF-DRY-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "干跑对照输入不合法（dry_run / run state 形状不对）",
+      "fix": "传 nf-dry-run/1 与真实 run_dir 的 run.json（nf-run/1）再对照"
+    },
+    {
+      "code": "NF-DRY-W01",
+      "severity": "warn",
+      "exit": 0,
+      "message": "该 executor 的输出只有在真实运行后才能验证（干跑只给预测 digest，不保证执行成功）",
+      "fix": "把干跑当预报：真实结果以 order run 的 run.json/artifact 为准"
+    },
+    {
+      "code": "NF-DRY-W02",
+      "severity": "warn",
+      "exit": 0,
+      "message": "输入 kind 不是 file，无法在本地重算 sha256（unverifiable）",
+      "fix": "如要本地可验，改 kind=file 并给本地 uri；否则以声明的 digest 作为绑定声明"
+    },
+    {
+      "code": "NF-DRY-W03",
+      "severity": "warn",
+      "exit": 0,
+      "message": "生产单是 draft：干跑可用于开跑前查缺，但正式 run 前需要 release",
+      "fix": "补齐 recipe/targets 并 release 后再 order run"
     }
   ]
 }

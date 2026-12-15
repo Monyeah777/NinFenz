@@ -104,6 +104,15 @@ fn run_dir_str(dir: &Path) -> String {
     dir.to_string_lossy().to_string()
 }
 
+fn draft_order() -> Value {
+    nf_app_core::production_order::new_draft(
+        "po_test-0001",
+        "run test order",
+        "2026-12-15T16:00:00+08:00",
+    )
+    .expect("draft")
+}
+
 #[test]
 fn run_all_completes_and_writes_checkpoints() {
     let dir = tmpdir("run_all");
@@ -126,12 +135,13 @@ fn dry_run_writes_nothing() {
     let dir = tmpdir("run_dry");
     let target = dir.join("would-be-run");
     let before = snapshot(&dir);
-    let r = run_ok(
+    run_err(
         "assemble-run",
         &json!({"plan": plan(false), "mode": "dry_run",
                                            "run_dir": run_dir_str(&target)}),
+        2,
+        "NF-E-003",
     );
-    assert_eq!(r["status"], "completed");
     let after = snapshot(&dir);
     assert_eq!(before, after, "dry_run 不得写任何文件");
     assert!(!target.exists(), "dry_run 不得创建 run_dir");
@@ -301,8 +311,8 @@ fn assemble_run_rejects_unimplemented_granularity() {
     let mut p = plan(false);
     p["granularity"] = json!({"module": true, "paragraph": true, "slot": false});
     run_err(
-        "assemble-run",
-        &json!({"plan": p, "mode": "dry_run"}),
+        "assemble-dry-run",
+        &json!({"order": draft_order(), "plan": p}),
         3,
         "NF-ASM-013",
     );
@@ -310,8 +320,8 @@ fn assemble_run_rejects_unimplemented_granularity() {
     let mut p2 = plan(false);
     p2["granularity"] = json!({"module": true, "paragraph": false, "slot": true});
     run_err(
-        "assemble-run",
-        &json!({"plan": p2, "mode": "dry_run"}),
+        "assemble-dry-run",
+        &json!({"order": draft_order(), "plan": p2}),
         3,
         "NF-ASM-013",
     );
@@ -321,10 +331,9 @@ fn assemble_run_rejects_unimplemented_granularity() {
 fn assemble_run_accepts_module_only_granularity() {
     let mut p = plan(false);
     p["granularity"] = json!({"module": true, "paragraph": false, "slot": false});
-    let dir = tmpdir("gr_module_only");
     run_ok(
-        "assemble-run",
-        &json!({"plan": p, "mode": "dry_run", "run_dir": pstr(&dir)}),
+        "assemble-dry-run",
+        &json!({"order": draft_order(), "plan": p}),
     );
 }
 
@@ -404,14 +413,13 @@ fn run_json_is_byte_identical_across_dirs() {
 
 #[test]
 fn dry_run_needs_no_run_dir() {
-    // 契约写的是「dry_run 可省 run_dir」：省了也要真跑完，而不是报用法错误。
-    let r = run_ok(
+    // V6-02：旧 assemble-run --mode dry_run 已删除（干跑走 assemble-dry-run）；不能再拿它当预演。
+    run_err(
         "assemble-run",
         &json!({"plan": plan(false), "mode": "dry_run"}),
+        2,
+        "NF-E-003",
     );
-    assert_eq!(r["status"], "completed");
-    assert_eq!(r["mode"], "dry_run");
-    assert_eq!(r["steps"][1]["status"], "done");
 }
 
 #[test]
@@ -420,7 +428,7 @@ fn plan_shape_violations_are_nf_asm_008() {
     no_pipeline.as_object_mut().unwrap().remove("pipeline");
     run_err(
         "assemble-run",
-        &json!({"plan": no_pipeline, "mode": "dry_run"}),
+        &json!({"plan": no_pipeline, "mode": "all"}),
         1,
         "NF-ASM-008",
     );
@@ -432,7 +440,7 @@ fn plan_shape_violations_are_nf_asm_008() {
         .remove("executor");
     run_err(
         "assemble-run",
-        &json!({"plan": no_executor, "mode": "dry_run"}),
+        &json!({"plan": no_executor, "mode": "all"}),
         1,
         "NF-ASM-008",
     );
@@ -441,7 +449,7 @@ fn plan_shape_violations_are_nf_asm_008() {
     bad_id["steps"][0]["id"] = json!("step-1");
     run_err(
         "assemble-run",
-        &json!({"plan": bad_id, "mode": "dry_run"}),
+        &json!({"plan": bad_id, "mode": "all"}),
         1,
         "NF-ASM-008",
     );

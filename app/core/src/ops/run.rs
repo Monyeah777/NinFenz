@@ -3,7 +3,9 @@
 //! 契约（`app/docs/CONTRACT.md` §5.13）：
 //! - 计划只接受 `nf-assembly-plan/2`（v1 没有 executor，不可执行）；
 //! - 检查点目录：`run.json`（`nf-run/1`）+ `.journal` + `plan.json` + 每步 `Sxx/artifact.json`；
-//! - `mode`：`dry_run`（零写盘）/ `step`（跑一步）/ `until`（跑到指定步）/ `all`；
+//! - `mode`：`step`（跑一步）/ `until`（跑到指定步）/ `all`；
+//!   V6-02 起旧 `dry_run` 模式已删除：零写盘的装配预报改走 `assemble-dry-run`（nf-dry-run/1），
+//!   不再返回看起来已完成的 nf-run/1；本文件只保留真实执行路径；
 //! - gate 步不执行，`status=awaiting_gate`；`assemble-resume` 必须显式 `confirm_gate=true`
 //!   （`NF-ASM-009`），端壳不得自动置真；
 //! - 计划变更后 resume：首个 `inputs_digest` 变化的步及其下游标 stale 并报 `NF-ASM-011`；
@@ -23,7 +25,7 @@ use std::path::{Path, PathBuf};
 
 const RUN_SCHEMA: &str = "nf-run/1";
 const ARTIFACT_SCHEMA: &str = "nf-step-artifact/1";
-const MODES: [&str; 4] = ["dry_run", "step", "until", "all"];
+const MODES: [&str; 3] = ["step", "until", "all"];
 
 fn io_err(ctx: &str, path: &Path, e: std::io::Error) -> CoreError {
     CoreError::new("NF-E-004")
@@ -184,7 +186,7 @@ fn check_step_shape(step: &Value) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn plan_steps(plan: &Value) -> Result<Vec<Value>, CoreError> {
+pub(crate) fn plan_steps(plan: &Value) -> Result<Vec<Value>, CoreError> {
     let kind = plan.get("schema").and_then(|v| v.as_str()).unwrap_or("");
     if kind != "nf-assembly-plan/2" {
         return Err(CoreError::new("NF-ASM-008")
@@ -238,14 +240,14 @@ fn plan_steps(plan: &Value) -> Result<Vec<Value>, CoreError> {
     Ok(steps)
 }
 
-fn step_id(step: &Value) -> String {
+pub(crate) fn step_id(step: &Value) -> String {
     step.get("id")
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string()
 }
 
-fn step_inputs_digest(step: &Value) -> String {
+pub(crate) fn step_inputs_digest(step: &Value) -> String {
     if let Some(d) = step.get("inputs_digest").and_then(|v| v.as_str()) {
         if !d.is_empty() {
             return d.to_string();
@@ -262,7 +264,7 @@ fn step_inputs_digest(step: &Value) -> String {
     digest_value(&base).unwrap_or_default()
 }
 
-fn artifact_for(plan_digest: &str, step: &Value) -> Value {
+pub(crate) fn artifact_for(plan_digest: &str, step: &Value) -> Value {
     let inputs_digest = step_inputs_digest(step);
     let params = step.get("params").cloned().unwrap_or(json!({}));
     let params_digest = digest_value(&params).unwrap_or_default();
@@ -408,16 +410,13 @@ fn execute_step(
     idx: usize,
     plan_digest: &str,
     run_dir: &Path,
-    dry: bool,
 ) -> Result<(), CoreError> {
     let steps = state_steps(state);
     let step = steps[idx].clone();
     let artifact = artifact_for(plan_digest, &step);
     let artifact_digest = digest_value(&artifact)?;
-    if !dry {
-        let dir = run_dir.join(step_id(&step));
-        write_json(&dir.join("artifact.json"), &artifact)?;
-    }
+    let dir = run_dir.join(step_id(&step));
+    write_json(&dir.join("artifact.json"), &artifact)?;
     let mut rows = state_steps(state);
     rows[idx]["status"] = Value::String("done".into());
     rows[idx]["artifact"] = Value::String(format!("{}/artifact.json", step_id(&step)));
@@ -426,8 +425,18 @@ fn execute_step(
     Ok(())
 }
 
-fn is_gate(step: &Value) -> bool {
+pub(crate) fn is_gate(step: &Value) -> bool {
     step.get("executor").and_then(|v| v.as_str()) == Some("gate")
+}
+
+/// 干跑与真实执行共用同一 gate 分类：module/operation → would_run，gate → would_gate。
+/// 真实执行路径也用它决定是否停门（is_gate），避免两处分叉。
+pub(crate) fn decision_for(step: &Value) -> &'static str {
+    if is_gate(step) {
+        "would_gate"
+    } else {
+        "would_run"
+    }
 }
 
 /// 从 idx 起按 mode 推进；返回停下的原因（completed / stop / gate）。
@@ -437,8 +446,7 @@ fn advance(
     start: usize,
     mode: &str,
     until: Option<&str>,
-    run_dir: Option<&Path>,
-    dry: bool,
+    run_dir: &Path,
 ) -> Result<(), CoreError> {
     let plan_digest = state
         .get("plan_digest")
@@ -459,21 +467,13 @@ fn advance(
             });
             return Ok(());
         }
-        // dry_run 零写盘：不要求 run_dir（契约口径「dry_run 可省」），给一个不会被写的占位路径。
-        let dir = match run_dir {
-            Some(d) => d,
-            None if dry => Path::new("."),
-            None => return Err(usage("assemble-run 需要 run_dir（dry_run 除外）")),
-        };
-        execute_step(state, idx, &plan_digest, dir, dry)?;
+        let dir = run_dir;
+        execute_step(state, idx, &plan_digest, dir)?;
         state["gate"] = Value::Null;
         // 每步落检查点：进程被杀后 resume 只依赖 run.json 已记录的状态（不靠内存）。
-        // next 不依赖落盘，dry_run 也照样推进——否则 dry_run 返回的状态里 next 会指向已完成的步。
         let rows = state_steps(state);
         state["next"] = next_pending(&rows);
-        if !dry {
-            persist(state, dir)?;
-        }
+        persist(state, dir)?;
         let reached_until = until.map(|u| u == step_id(&step)).unwrap_or(false);
         if mode == "step" || (mode == "until" && reached_until) {
             let rows = state_steps(state);
@@ -493,7 +493,10 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
     let steps = plan_steps(plan)?;
     let mode = opt_str(req, "mode")?.unwrap_or("all");
     if !MODES.contains(&mode) {
-        return Err(usage(format!("mode 必须是 {}", MODES.join("/"))));
+        return Err(usage(format!(
+            "mode 必须是 {}；零写盘干跑已收敛到 assemble-dry-run（返回 nf-dry-run/1）",
+            MODES.join("/")
+        )));
     }
     let until = opt_str(req, "until")?;
     if mode == "until" && until.is_none() {
@@ -504,7 +507,12 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
             return Err(usage(format!("until 指向不存在的 step：{u}")));
         }
     }
-    let dry = mode == "dry_run";
+    let preflight = opt_str(req, "preflight_digest")?.map(|s| s.to_string());
+    if let Some(p) = &preflight {
+        if !is_digest(p) {
+            return Err(usage("preflight_digest 必须是 64 位小写十六进制"));
+        }
+    }
     let run_dir = match opt_str(req, "run_dir")? {
         Some(d) => {
             if d.is_empty() {
@@ -514,35 +522,22 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
         }
         None => None,
     };
-    let run_dir = if dry {
-        // dry_run 零写盘：run_dir 可省，给了也不创建（占位目录只在 advance 里当占位路径）。
-        run_dir
-    } else {
-        match run_dir {
-            Some(d) => {
-                fs::create_dir_all(&d).map_err(|e| io_err("run_dir 创建失败", &d, e))?;
-                Some(d)
-            }
-            None => return Err(usage("assemble-run 需要 run_dir（dry_run 除外）")),
+    let run_dir = match run_dir {
+        Some(d) => {
+            fs::create_dir_all(&d).map_err(|e| io_err("run_dir 创建失败", &d, e))?;
+            d
         }
+        None => return Err(usage("assemble-run 需要 run_dir（干跑请用 assemble-dry-run）")),
     };
-    if !dry {
-        if let Some(d) = &run_dir {
-            write_json(&d.join("plan.json"), plan)?;
-        }
-    }
+    write_json(&run_dir.join("plan.json"), plan)?;
     let order_ref = req.get("order_ref");
     let mut state = new_state(plan, &steps, mode, order_ref);
     state["status"] = Value::String("stopped".into());
-    advance(&mut state, &steps, 0, mode, until, run_dir.as_deref(), dry)?;
-    if !dry {
-        if let Some(d) = &run_dir {
-            persist(&state, d)?;
-        }
-    } else {
-        // dry_run 不落盘，但产出的状态同样是对外契约：内存态也过一遍。
-        check_state(&state, "dry_run 状态")?;
+    if let Some(p) = preflight {
+        state["preflight_digest"] = Value::String(p);
     }
+    advance(&mut state, &steps, 0, mode, until, &run_dir)?;
+    persist(&state, &run_dir)?;
     Ok((0, state))
 }
 
@@ -668,8 +663,7 @@ pub fn assemble_resume(req: &Value) -> OpOutcome {
             start,
             "all",
             None,
-            Some(&run_dir),
-            false,
+            &run_dir,
         )?;
         persist(&state, &run_dir)?;
         return Ok((0, state));
@@ -733,8 +727,7 @@ pub fn assemble_resume(req: &Value) -> OpOutcome {
         start,
         "all",
         None,
-        Some(&run_dir),
-        false,
+        &run_dir,
     )?;
     persist(&state2, &run_dir)?;
     Ok((0, state2))

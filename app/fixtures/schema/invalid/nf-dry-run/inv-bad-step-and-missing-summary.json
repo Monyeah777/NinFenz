@@ -1,0 +1,103 @@
+{
+  "schema": "nf-dry-run/1",
+  "order_ref": {
+    "order_id": "po_fixture-0001",
+    "revision": 1,
+    "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "plan_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "pipeline": {
+    "id": "demo",
+    "version": "2.0.0",
+    "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "verdict": "ready",
+  "slots": [
+    {
+      "slot": "SLT-01",
+      "required": true,
+      "status": "bound",
+      "source": {
+        "kind": "order.input",
+        "ref": "$.inputs[0]",
+        "slot": "SLT-01",
+        "uri": "brief.md",
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "candidates": [
+        {
+          "kind": "order.input",
+          "ref": "$.inputs[0]",
+          "slot": "SLT-01",
+          "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "why": "same slot"
+        }
+      ],
+      "producers": [
+        "S01"
+      ],
+      "reason": ""
+    }
+  ],
+  "steps": [
+    {
+      "id": "S01",
+      "node": "N02",
+      "executor": "module",
+      "decision": "done",
+      "consumes": [
+        "SLT-01"
+      ],
+      "produces": [
+        "outline"
+      ],
+      "would_artifact_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "gate": null,
+      "unknowns": [
+        "runtime_output_unverified"
+      ]
+    },
+    {
+      "id": "S02",
+      "node": "N03",
+      "executor": "gate",
+      "decision": "would_gate",
+      "consumes": [
+        "outline"
+      ],
+      "produces": [
+        "outline"
+      ],
+      "would_artifact_digest": null,
+      "gate": {
+        "prompt": "确认？",
+        "block_on": "always"
+      },
+      "unknowns": []
+    }
+  ],
+  "gates": [
+    {
+      "step": "S02",
+      "prompt": "确认？",
+      "block_on": "always"
+    }
+  ],
+  "blocking": [],
+  "warnings": [
+    {
+      "code": "NF-DRY-W01",
+      "path": "$.steps[0]",
+      "message": "该 executor 的输出只能运行时验证",
+      "fix": "以真实 run 为准"
+    }
+  ],
+  "summary": {
+    "steps_total": 2,
+    "would_run": 1,
+    "would_gate": 1,
+    "slots_bound": 1,
+    "slots_missing": 0
+  },
+  "dry_run_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}

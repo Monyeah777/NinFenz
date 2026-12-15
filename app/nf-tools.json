@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 177,
-  "documented_count": 152,
+  "count": 179,
+  "documented_count": 154,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -37,7 +37,7 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 108,
+    "none": 110,
     "fs_write": 69,
     "unknown": 0
   },
@@ -175,6 +175,23 @@
       ]
     },
     {
+      "name": "assemble-dry-run",
+      "documented": true,
+      "request_fields": [
+        "order",
+        "plan"
+      ],
+      "request": "`order`: nf-production-order/1, `plan`: nf-assembly-plan/2",
+      "result": "`nf-dry-run/1`（slots/steps/gates/blocking/warnings/summary/dry_run_digest；不写盘、不拿锁）",
+      "exit": "订单不合法 → NF-ORD-001 (1)；计划不合法 → NF-DRY-006 (1) 带 JSON Pointer；blocked 是结果不是错误（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "assemble-inspect",
       "documented": true,
       "request_fields": [
@@ -234,11 +251,12 @@
         "mode",
         "until",
         "run_dir",
-        "order_ref"
+        "order_ref",
+        "preflight_digest"
       ],
-      "request": "`plan`: nf-assembly-plan/2, `mode`: dry_run/step/until/all, `until`?, `run_dir`（dry_run 可省）, `order_ref?`: {order_id,revision}",
-      "result": "`nf-run/1`（run.json：status/steps/next/gate/order_ref?，过 `nf-run-state` schema）",
-      "exit": "计划非 /2 / 形状不合规 → NF-ASM-008 (1)；粒度未实现 → NF-ASM-013 (3)；非 dry_run 缺 run_dir → NF-E-003 (2)",
+      "request": "`plan`: nf-assembly-plan/2, `mode`: step/until/all, `until`?, `run_dir`, `order_ref?`: {order_id,revision}, `preflight_digest?`: 64hex（`--from-dry-run` 校验通过后写入）",
+      "result": "`nf-run/1`（run.json：status/steps/next/gate/order_ref?/preflight_digest?，过 `nf-run-state` schema）",
+      "exit": "计划非 /2 / 形状不合规 → NF-ASM-008 (1)；粒度未实现 → NF-ASM-013 (3)；缺 run_dir → NF-E-003 (2)；旧 mode=dry_run 已删除（改用 assemble-dry-run）",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -705,6 +723,23 @@
       "request": "`draft`: nf-draft/1, `id?`, `title?`",
       "result": "`nf-md-spec/1`（按标题分节、按块建槽；不复制正文）",
       "exit": "草稿非法 → 3；投影非法 → 3（NF-E-002）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "dry-run-compare",
+      "documented": true,
+      "request_fields": [
+        "dry_run",
+        "run"
+      ],
+      "request": "`dry_run`: nf-dry-run/1, `run`: nf-run/1",
+      "result": "`nf-dry-run-compare/1` {match, divergences[], dry_run_digest, run_plan_digest, steps_compared, gates_compared, artifacts_compared, pending_steps}",
+      "exit": "任一输入形状不对 → NF-DRY-008 (3)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -3075,5 +3110,5 @@
       ]
     }
   ],
-  "digest": "9887b5b122ffa0dedc193fce18816a3c06c2960e4f71b867e464545fe376f518"
+  "digest": "ed9872660e51265dd813ba126a022746e345bcb0d25e440308f96b89e1616998"
 }

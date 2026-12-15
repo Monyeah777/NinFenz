@@ -13,6 +13,19 @@
             <TextBlock x:Name="LastErrorText" TextWrapping="Wrap" Foreground="DarkOrange" />
             <TextBlock x:Name="DigestText" Foreground="Gray" TextWrapping="Wrap" />
             <Button x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单详情" />
+            <TextBlock Text="干跑（只读预演：不建 run、不写产物、不改单）" FontWeight="Bold" />
+            <TextBox x:Name="DryRunPlanPathBox" PlaceholderText="nf-assembly-plan/2 JSON 路径" AutomationProperties.Name="装配计划 JSON 路径" KeyDown="OnDryRunPlanKeyDown" />
+            <Button x:Name="DryRunButton" Content="干跑" Click="OnDryRun" AutomationProperties.Name="干跑（只读预演）" />
+            <TextBlock x:Name="DryRunStatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="DryRunDigestText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="DryRunSummaryText" TextWrapping="Wrap" />
+            <TextBlock Text="槽（槽 / 状态 / 来源 / 候选 / 阻断）" FontWeight="Bold" />
+            <ListView x:Name="DryRunSlotsList" Height="140" SelectionMode="Single" IsItemClickEnabled="True" SelectionChanged="OnDryRunSlotSelected" ItemClick="OnDryRunSlotClick" KeyDown="OnDryRunSlotsKeyDown" AutomationProperties.Name="干跑槽位列表" />
+            <TextBlock x:Name="DryRunSlotDetailText" TextWrapping="Wrap" />
+            <TextBlock Text="步骤（步 / 决策 / gate）" FontWeight="Bold" />
+            <ListView x:Name="DryRunStepsList" Height="140" AutomationProperties.Name="干跑步骤列表" />
+            <TextBlock Text="干跑阻断与警告" FontWeight="Bold" />
+            <ListView x:Name="DryRunIssuesList" Height="120" AutomationProperties.Name="干跑阻断列表" />
             <TextBlock Text="输入（槽位 → digest）" FontWeight="Bold" />
             <ListView x:Name="InputsList" Height="110" AutomationProperties.Name="生产单输入列表" />
             <TextBlock Text="做法锁（recipe）" FontWeight="Bold" />

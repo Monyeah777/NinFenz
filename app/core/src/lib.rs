@@ -14,6 +14,7 @@ pub mod compose;
 pub mod composition;
 pub mod contract;
 pub mod docx;
+pub mod dry_run;
 pub mod edit;
 pub mod error;
 pub mod evidence;

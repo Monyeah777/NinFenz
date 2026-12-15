@@ -443,6 +443,102 @@ def cmd_close(args) -> Outcome:
 def cmd_archive(args) -> Outcome:
     return _transition(args, "order-archive")
 
+
+def dry_run_for_payload(args, plan: Any) -> dict:
+    """读当前生产单（不拿锁、不写盘）并调纯核心 assemble-dry-run。MCP 复用本函数保持同一真相。"""
+    root = _root(args)
+    doc, _check = _load_order(_order_path(root, args.order_id))
+    if not isinstance(plan, dict):
+        raise AppError(
+            "NF-DRY-006",
+            message="装配计划顶层必须是 JSON object（nf-assembly-plan/2）",
+            fix="给 --plan 指向 nf-assembly-plan/2 JSON（或 MCP 传 plan 对象）",
+            path="$",
+        )
+    return core.call_ok("assemble-dry-run", {"order": doc, "plan": plan})
+
+
+def _compare_with_run(dry: dict, run_dir: Path) -> dict:
+    run_json = run_dir / "run.json"
+    if not run_json.is_file():
+        raise AppError(
+            "NF-DRY-008",
+            message=f"run_dir 里没有 run.json: {run_json}",
+            fix="给 --compare 指向 order run 产生的 run 目录（里面有 run.json）",
+            path=str(run_json),
+        )
+    try:
+        state = read_json(run_json)
+    except AppError as exc:
+        raise AppError("NF-DRY-008", message=f"run.json 不是合法 JSON: {exc.message}",
+                       fix="给真实 run 的 run.json；不要手改", path=str(run_json)) from exc
+    return core.call_ok("dry-run-compare", {"dry_run": dry, "run": state})
+
+
+def _dry_run_human(dry: dict, compare: dict | None = None) -> str:
+    oref = dry.get("order_ref") or {}
+    summary = dry.get("summary") or {}
+    verdict = dry.get("verdict")
+    lines = [
+        f"装配干跑 {oref.get('order_id')} · revision {oref.get('revision')} → {verdict}"
+        + ("（可开跑：这是预报，不是已成功）" if verdict == "ready" else "（有硬阻断：先按 blocking.fix 补齐）"),
+        f"plan_digest: {dry.get('plan_digest')}",
+        f"dry_run_digest: {dry.get('dry_run_digest')}",
+        f"steps: {summary.get('steps_total')}（would_run {summary.get('would_run')} / would_gate {summary.get('would_gate')}）"
+        f" · slots: {summary.get('slots_total')}（bound {summary.get('slots_bound')} / missing {summary.get('slots_missing')}）",
+    ]
+    for slot in dry.get("slots") or []:
+        src = slot.get("source")
+        src_desc = (f"来源 {src.get('kind')} {src.get('ref')} digest={str(src.get('digest'))[:12]}…"
+                    if isinstance(src, dict) else "来源 —")
+        prod = ",".join(slot.get("producers") or []) or "-"
+        line = (f"槽 {slot.get('slot')} [{slot.get('status')}] {src_desc}"
+                f" · 候选 {len(slot.get('candidates') or [])} · producers {prod}")
+        if slot.get("reason"):
+            line += " · " + str(slot.get("reason"))
+        lines.append(line)
+    for step in dry.get("steps") or []:
+        gate = step.get("gate")
+        gtxt = (f" gate: {gate.get('prompt')} block_on={gate.get('block_on')}" if isinstance(gate, dict) else "")
+        lines.append(f"步 {step.get('id')} {step.get('executor')} → {step.get('decision')}{gtxt}")
+    for b in dry.get("blocking") or []:
+        lines.append(f"阻断 {b.get('code')} {b.get('path')} · {b.get('message')} → {b.get('fix')}")
+    warnings = dry.get("warnings") or []
+    if warnings:
+        lines.append(f"警告 {len(warnings)} 条（不阻断，但不当已验证）：")
+        for w in warnings[:5]:
+            lines.append(f"  {w.get('code')} {w.get('path')} · {w.get('message')}")
+        if len(warnings) > 5:
+            lines.append(f"  … 另有 {len(warnings) - 5} 条")
+    if compare is not None:
+        lines.append(f"对照正式 run：match={compare.get('match')} · 比了 {compare.get('steps_compared')} 步 / "
+                     f"{compare.get('gates_compared')} gate / {compare.get('artifacts_compared')} artifact"
+                     + (f" · run_status={compare.get('run_status')}" if compare.get('run_status') else ""))
+        for d in compare.get("divergences") or []:
+            lines.append(f"  分歧 {d.get('kind')} {d.get('path')} · {d.get('message')}")
+    return "\n".join(lines)
+
+
+def cmd_dry_run(args) -> Outcome:
+    """V6-02：只读计划预演——不拿锁、不建 run、不写产物、不改生产单。"""
+    plan_path = Path(args.plan)
+    if not plan_path.is_file():
+        raise AppError("NF-E-004", message=f"计划文件不存在: {plan_path}",
+                       fix="给 --plan 指向 nf-assembly-plan/2 JSON", path=str(plan_path))
+    try:
+        plan = read_json(plan_path)
+    except AppError as exc:
+        raise AppError("NF-DRY-006", message=f"计划文件不是合法 JSON: {exc.message}",
+                       fix="按 path 修 nf-assembly-plan/2 后重试", path="$") from exc
+    dry = dry_run_for_payload(args, plan)
+    compare = _compare_with_run(dry, Path(args.compare)) if getattr(args, "compare", None) else None
+    if compare is not None:
+        result = {"schema": "nf-dry-run-compare-view/1", "dry_run": dry, "compare": compare}
+    else:
+        result = dry
+    return Outcome(result=result, human=_dry_run_human(dry, compare))
+
+
 def _next_run_dir(root: Path, order_id: str, revision: int) -> Path:
     base = root / "runs" / order_id
     ensure_dir(base)
@@ -477,6 +573,27 @@ def cmd_run(args) -> Outcome:
         plan = read_json(plan_path)
         if not isinstance(plan, dict):
             raise AppError("NF-E-003", message="--plan 顶层必须是 JSON object", fix="传 nf-assembly-plan/2 JSON")
+        from_digest = getattr(args, "from_dry_run", None)
+        if from_digest is not None:
+            dry = core.call_ok("assemble-dry-run", {"order": doc, "plan": plan})
+            if dry.get("dry_run_digest") != from_digest:
+                raise AppError(
+                    "NF-DRY-004",
+                    message=(f"干跑预报已过期/不符：from_dry_run={from_digest}，当前 "
+                             f"dry_run_digest={dry.get('dry_run_digest')}"),
+                    fix="重跑 order dry-run <id> --plan <plan> 拿新 digest；旧预报不能授权新执行",
+                    path="$.dry_run_digest",
+                )
+            if dry.get("verdict") != "ready":
+                blocking = dry.get("blocking") or []
+                raise AppError(
+                    "NF-DRY-005",
+                    message=(f"干跑 verdict={dry.get('verdict')}，有 {len(blocking)} 条阻断"
+                             f"（{', '.join(str(b.get('code')) for b in blocking[:5])}）；"
+                             "blocked 预报不能授权 run"),
+                    fix="按 blocking[].fix 逐条补齐，重跑 order dry-run 得到 ready 的新 digest",
+                    path="$.verdict",
+                )
         run_dir = _next_run_dir(root, args.order_id, rev)
         req = {
             "plan": plan,
@@ -484,6 +601,8 @@ def cmd_run(args) -> Outcome:
             "run_dir": str(run_dir),
             "order_ref": {"order_id": args.order_id, "revision": rev},
         }
+        if from_digest is not None:
+            req["preflight_digest"] = from_digest
         if getattr(args, "until", None) is not None:
             req["until"] = args.until
         try:

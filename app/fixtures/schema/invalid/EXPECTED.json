@@ -1616,6 +1616,20 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-dry-run/inv-bad-verdict.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-dry-run",
+      "violated": "verdict enum: passed 不在 ready/blocked"
+    },
+    "invalid/nf-dry-run/inv-bad-step-and-missing-summary.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-dry-run",
+      "violated": "steps[0].decision enum（done 不是 would_run/would_gate/would_skip）；summary 缺 required slots_total"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",
