@@ -439,6 +439,50 @@ def _examples_for(name: str, inp: dict, out: dict, golden: dict[str, list[dict]]
     return result
 
 
+def _shape_value(name: str, schema: dict) -> object:
+    """为一个 input_schema 字段造最小的合法占位值（只用于 input-shape 例，不声称可执行成功）。"""
+    if not isinstance(schema, dict):
+        return {}
+    if "enum" in schema and schema["enum"]:
+        return copy.deepcopy(schema["enum"][0])
+    if "default" in schema:
+        return copy.deepcopy(schema["default"])
+    typ = schema.get("type")
+    if isinstance(typ, list):
+        typ = next((t for t in typ if t != "null"), None)
+    if typ == "string":
+        if name in DIGEST_FIELDS or schema.get("pattern") == "^[0-9a-f]{64}$":
+            return "0" * 64
+        return "example-" + name
+    if typ in ("integer", "number"):
+        return int(schema.get("minimum", 1))
+    if typ == "boolean":
+        return False
+    if typ == "array":
+        min_items = int(schema.get("minItems", 0))
+        if min_items <= 0:
+            return []
+        item = schema.get("items") if isinstance(schema.get("items"), dict) else {}
+        return [_shape_value(name, item) for _ in range(min_items)]
+    if typ == "object":
+        return {}
+    if isinstance(schema.get("allOf"), list):
+        return {}
+    return {}
+
+
+def _shape_example(name: str, schema: dict) -> dict:
+    """写能力缺 golden 示例时的最小 input-shape（无 output，不是成功回执）。
+
+    名称固定带 `-input-shape` 后缀，warnings() 会把它单列为「契约通过、未实跑」的
+    欠账；validate() 只按 input_schema 验证，不伪造 output。
+    """
+    props = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
+    required = list(schema.get("required") or [])
+    payload = {field: _shape_value(field, props.get(field) or {}) for field in required}
+    return {"name": name + "-input-shape", "input": payload}
+
+
 def _bucket_names() -> set[str]:
     caps = json.loads(CAPS.read_text(encoding="utf-8")).get("capabilities", {})
     return {v for v in caps.values() if isinstance(v, str)}
@@ -465,6 +509,9 @@ def build() -> dict:
         summary = "%s（%s）" % (name, (o.get("request") or "")[:120])
         inp = _input_schema(o, doc)
         out = _output_schema(o)
+        examples = _examples_for(name, inp, out, golden)
+        if not read_only and not examples:
+            examples = [_shape_example(name, inp)]
         entries.append({
             "name": name,
             "title": name,
@@ -492,7 +539,7 @@ def build() -> dict:
                 "tui": {"catalog": "nf-tui --capabilities", "kind": "inspect"},
                 "nf_tools": True,
             },
-            "examples": _examples_for(name, inp, out, golden),
+            "examples": examples,
             "errors": _errors(o),
         })
     doc = {"schema": "nf-capability-registry/1", "version": VERSION, "entries": entries}
@@ -646,6 +693,8 @@ def validate(doc: dict) -> list[str]:
                 errs.append("%s：只读能力不得要求 consent" % name)
             if ann.get("idempotentHint") is not True:
                 errs.append("%s：只读能力 idempotentHint 必须 true" % name)
+        if not read_only and not e.get("examples"):
+            errs.append("%s：写能力必须至少有 1 个 example" % name)
         if ann.get("destructiveHint") is not False or ann.get("openWorldHint") is not False:
             errs.append("%s：destructive/openWorld 必须按当前本地能力标 false" % name)
         if e.get("deprecated") != (e.get("status") == "deprecated"):
@@ -691,11 +740,14 @@ def validate(doc: dict) -> list[str]:
 
 
 def warnings(doc: dict) -> list[str]:
-    """不阻断 --check 的契约欠账：examples 缺失（写入能力标 warn；留空不伪造成功）。"""
+    """不阻断 --check 的契约欠账：缺失 examples，或只有未实跑的 input-shape。"""
     out = []
     for e in doc.get("entries", []):
-        if not e.get("examples"):
+        exs = e.get("examples") or []
+        if not exs:
             out.append("%s：无 examples" % e.get("name"))
+        elif all(str(x.get("name", "")).endswith("-input-shape") for x in exs):
+            out.append("%s：examples 仅 input-shape（契约通过、未实跑）" % e.get("name"))
     return out
 
 

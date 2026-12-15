@@ -262,8 +262,39 @@ def test_examples_are_executable_golden_for_canonical_and_capability_get(core):
     sys.path.insert(0, str(REPO / "scripts"))
     import nf_capabilities  # noqa: PLC0415
     warns = nf_capabilities.warnings(reg)
-    assert len(warns) == sum(1 for e in reg["entries"] if not e["examples"])
-    assert any("assemble-run：无 examples" in w for w in warns)
+    missing = sum(1 for e in reg["entries"] if not e["examples"])
+    shape_only = sum(1 for e in reg["entries"] if e["examples"]
+                     and all(x["name"].endswith("-input-shape") for x in e["examples"]))
+    assert len(warns) == missing + shape_only
+    assert any("assemble-run：examples 仅 input-shape" in w for w in warns)
+    assert any("agent-plan-check：无 examples" in w for w in warns)
+
+
+def test_every_write_capability_has_a_schema_valid_example_contract():
+    reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    writes = [e for e in reg["entries"] if not e["annotations"]["readOnlyHint"]]
+    assert len(writes) == 69
+    shape_count = 0
+    for e in writes:
+        assert e["examples"], e["name"]
+        for ex in e["examples"]:
+            jsonschema.Draft202012Validator(e["input_schema"]).validate(ex["input"])
+            if "output" in ex:
+                jsonschema.Draft202012Validator(e["output_schema"]).validate(ex["output"])
+            if ex["name"].endswith("-input-shape"):
+                shape_count += 1
+                assert "output" not in ex, "shape 例不得伪造成功回执"
+        if all(x["name"].endswith("-input-shape") for x in e["examples"]):
+            assert "input-shape" in e["examples"][0]["name"]
+    assert shape_count >= 1
+    sys.path.insert(0, str(REPO / "scripts"))
+    import nf_capabilities  # noqa: PLC0415
+    bad = json.loads(json.dumps(reg))
+    w = next(x for x in bad["entries"] if not x["annotations"]["readOnlyHint"])
+    w["examples"] = []
+    _redigest(bad)
+    errs = nf_capabilities.validate(bad)
+    assert any("写能力必须至少有 1 个 example" in x for x in errs)
 
 
 def test_drift_catches_each_generated_face_mutation(monkeypatch, tmp_path):
