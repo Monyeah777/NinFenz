@@ -1,0 +1,16 @@
+{
+  "schema": "nf-object-address/1",
+  "uri": "http://order/po_alpha",
+  "kind": "order",
+  "id": "po_alpha",
+  "pin": {
+    "kind": "revision",
+    "value": 1
+  },
+  "subpath": [
+    {
+      "kind": "slot",
+      "id": "SLT-01"
+    }
+  ]
+}

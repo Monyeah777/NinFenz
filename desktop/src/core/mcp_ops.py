@@ -498,6 +498,30 @@ def _tool_order_from_proposal(args: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
     return dict(out)
 
+
+def _tool_address_resolve(args: Dict[str, Any]) -> Dict[str, Any]:
+    """V6-07 只读地址解析：nf:// 地址 + 数据根 store → nf-address-result/1（六态，同一 resolver）。"""
+    import sys as _sys
+    from types import SimpleNamespace
+
+    root = _repo_root()
+    cli_dir = str(root / "app" / "cli")
+    if cli_dir not in _sys.path:
+        _sys.path.insert(0, cli_dir)
+    try:
+        from nf_app.commands import address_cmd
+        from nf_app.errors import AppError
+    except Exception as exc:  # noqa: BLE001
+        raise ValueError("nf_app.address 不可用：%s" % exc) from exc
+    address = args.get("address")
+    if not isinstance(address, str) or not address:
+        raise ValueError("nf_address_resolve 需要 address 字符串（nf://…）")
+    try:
+        store_root = address_cmd._root(SimpleNamespace(root=None))
+        return dict(address_cmd.resolve_for_store(store_root, address))
+    except AppError as exc:
+        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+
 # ---- 工具声明（inputSchema 与处理器一一对应）-----------------------------------
 
 OPS_TOOL_DEFS: List[Dict[str, Any]] = [
@@ -720,12 +744,31 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
         },
         "outputSchema": {"type": "object"},
     },
+    {
+        "name": "nf_address_resolve",
+        "title": "Resolve an nf:// object address (V6-07)",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": (
+            "V6-07 read-only address resolver: nf://order/<id>[@rev][/slot/<s>|/run/<key>], "
+            "nf://document/<id>[/block/<b>], nf://module/<id>[@ver], nf://asset/<id>. "
+            "Returns nf-address-result/1 (state resolved|moved|missing|retired|forbidden|invalid, "
+            "object, successor, message, fix, code) from the same core op as `nf_app address resolve`. "
+            "Never falls back from a missing pin to head; alias returns moved + successor."),
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "required": ["address"],
+            "properties": {"address": {"type": "string", "minLength": 1}},
+        },
+        "outputSchema": {"type": "object"},
+    },
 ]
 
 OPS_TOOL_HANDLERS = {
     "nf_op": _tool_op,
     "nf_order": _tool_order,
     "nf_order_from_proposal": _tool_order_from_proposal,
+    "nf_address_resolve": _tool_address_resolve,
     "nf_status": _tool_status,
     "nf_verify": _tool_verify,
     "nf_assemble_plan": _tool_assemble_plan,

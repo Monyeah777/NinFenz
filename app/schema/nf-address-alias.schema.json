@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-address-alias.schema.json",
+  "title": "NF 地址别名（nf-address-alias/1）",
+  "description": "V6-07：只增不删的地址迁移记录。真身份改变时才用；旧地址经 alias 永久给 moved + successor。from/to 必须是 canonical nf:// 地址；不允许覆盖已有 from、不允许成环、目标必须可解析（提供 store 时）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "from",
+    "to",
+    "reason",
+    "at",
+    "by"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-address-alias/1"
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^nf://"
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^nf://"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

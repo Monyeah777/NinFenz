@@ -22,6 +22,7 @@ from .commands import (
     author_cmd,
     cap_cmd,
     agent_cmd,
+    address_cmd,
     ccos_cmd,
     dev_cmd,
     draft_cmd,
@@ -702,6 +703,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--title", help="草稿标题")
     p.add_argument("--out", help="Markdown 输出文件")
 
+    # ---------------------------------------------------------------- address (V6-07)
+    address = sub.add_parser("address", help="V6-07 对象地址：resolve / alias-add / index（只读；nf://…）")
+    _add_json_flag(address)
+    address.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根：--root > NFSTUDIO_HOME > LOCALAPPDATA/NFStudio")
+    address_sub = address.add_subparsers(dest="address_cmd", required=True, parser_class=NfParser)
+    p = leaf(address_sub, "resolve", "按 nf:// 地址解析对象（只读；state 六态 result）", address_cmd.cmd_address_resolve)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("address", metavar="nf_uri")
+    p = leaf(address_sub, "alias-add", "登记地址别名（只增不删；旧→新 moved successor）", address_cmd.cmd_address_alias_add)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--from", dest="from_address", required=True, metavar="NF_URI")
+    p.add_argument("--to", dest="to_address", required=True, metavar="NF_URI")
+    p.add_argument("--reason", default="identity moved")
+    p.add_argument("--at", default=None)
+    p.add_argument("--by", default="user")
+    p = leaf(address_sub, "index", "列出 store 中全部可寻址地址（只读）", address_cmd.cmd_address_index)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)
 
@@ -722,6 +741,8 @@ def _emit_error(exc: AppError, json_mode: bool) -> int:
             sys.stderr.write(f"修复: {exc.fix}\n")
         if exc.path:
             sys.stderr.write(f"位置: {exc.path}\n")
+        if getattr(exc, "address", None):
+            sys.stderr.write(f"地址: {exc.address}\n")
         if exc.result is not None:
             sys.stdout.write(json_pretty(exc.result) + "\n")
     return int(exc.exit or 0)
@@ -738,6 +759,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         outcome = args.func(args)
     except AppError as exc:
+        if getattr(exc, "address", None) is None:
+            oid = getattr(args, "order_id", None)
+            if isinstance(oid, str) and oid:
+                exc.address = f"nf://order/{oid}"
         return _emit_error(exc, bool(args.json))
     envelope = ok_envelope(outcome.result, int(outcome.exit or 0))
     if args.json:

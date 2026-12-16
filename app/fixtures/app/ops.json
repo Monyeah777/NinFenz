@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "772881799df1de6cefbf2f407ab770660170c469ae8d5781e595881ab86d33a8",
+  "source_sha256": "c56eb9f88dface284dd71cbeadd0aae345899f0dffa60f2c84db2cb89e159962",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1173,6 +1173,10 @@
     }
   ],
   "engine_only": [
+    "address-alias-add",
+    "address-index",
+    "address-parse",
+    "address-resolve",
     "agent-policy-resolve",
     "agent-report-v2",
     "ai-run-verify",
@@ -1298,6 +1302,9 @@
   ],
   "desktop_only": [],
   "cli_only": [
+    "address-alias-add",
+    "address-index",
+    "address-resolve",
     "assemble-dry-run",
     "assemble-explain",
     "assemble-explain-check",
@@ -1318,11 +1325,11 @@
     "sync-status"
   ],
   "summary": {
-    "total_ops": 189,
+    "total_ops": 193,
     "app_facing": 67,
-    "engine_only": 122,
+    "engine_only": 126,
     "desktop_static": 18,
-    "cli_static": 50,
+    "cli_static": 53,
     "unknown_documented": 25
   }
 }

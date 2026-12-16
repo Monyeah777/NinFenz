@@ -68,7 +68,7 @@ class TestOpsSurface(unittest.TestCase):
         self.assertTrue(OPS_NAMES <= names)
         repo = Path(__file__).resolve().parents[2]
         generated = json.loads((repo / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(names), 19 + len(generated["tools"]))  # 12 只读 + 7 ops + registry 投影
+        self.assertEqual(len(names), 20 + len(generated["tools"]))  # 12 只读 + 8 ops + registry 投影
 
     def test_generated_capability_tools_match_registry_and_digest(self):
         repo = Path(__file__).resolve().parents[2]
@@ -159,7 +159,7 @@ class TestOpsSurface(unittest.TestCase):
         body = got["result"]["structuredContent"]
         self.assertIsInstance(body["version"], str)
         self.assertIn("verdict", body["conformance"])
-        self.assertEqual(body["mcp"]["ops_tools"], 7)
+        self.assertEqual(body["mcp"]["ops_tools"], 8)
 
     def test_verify_subset(self):
         got = _call(_runtime(), "nf_verify", {"only": "1"})
@@ -552,3 +552,34 @@ class TestOrderSurface(unittest.TestCase):
                 bad = _call(_runtime(), "nf_order", {"action": "can_build", "order_id": "po_mcp-0001"})
                 self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
                 self.assertIn("plan", bad["error"]["message"])
+
+class TestAddressSurface(unittest.TestCase):
+    """V6-07 nf_address_resolve：与 CLI address resolve 同一 resolver/同一 result。"""
+
+    def test_nf_address_resolve_same_result_as_cli(self):
+        import os, tempfile
+        from types import SimpleNamespace
+        from unittest import mock
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from nf_app.commands import order_cmd, address_cmd
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
+                order_cmd.cmd_new(SimpleNamespace(root=None, order_id="po_mcp-addr-0001", title="地址 MCP 单",
+                                                  from_file=None, at="2026-12-16T14:00:00+08:00",
+                                                  actor="user"))
+                uri = "nf://order/po_mcp-addr-0001"
+                cli = address_cmd.resolve_for_store(Path(td), uri)
+                got = _call(_runtime(), "nf_address_resolve", {"address": uri})["result"]["structuredContent"]
+                self.assertEqual(got, cli, "MCP nf_address_resolve 必须与 CLI 同一结果")
+                self.assertEqual(got["state"], "resolved")
+                self.assertEqual(got["address"], uri)
+                self.assertEqual(got["object"]["id"], "po_mcp-addr-0001")
+                bad = _call(_runtime(), "nf_address_resolve", {"address": "nf://order"})["result"]["structuredContent"]
+                self.assertEqual(bad["state"], "invalid")
+                self.assertEqual(bad["code"], "NF-ADDR-001")
+                # 路径逃逸式地址在 MCP 参数准入就被拒（fail-closed）
+                esc = _call(_runtime(), "nf_address_resolve", {"address": "nf://order/.."})
+                self.assertIn("error", esc)
+                miss = _call(_runtime(), "nf_address_resolve", {"address": "nf://order/po_nope-0009"})["result"]["structuredContent"]
+                self.assertEqual(miss["state"], "missing")
+

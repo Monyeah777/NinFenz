@@ -43,6 +43,7 @@ class AppError(Exception):
     path: str | None = None
     exit: int | None = None
     result: Any = None
+    address: str | None = None
 
     def __post_init__(self) -> None:
         info = error_info(self.code)
@@ -58,6 +59,8 @@ class AppError(Exception):
         err: dict[str, Any] = {"code": self.code, "message": self.message, "fix": self.fix}
         if self.path is not None:
             err["path"] = self.path
+        if self.address is not None:
+            err["address"] = self.address
         return err
 
     def to_envelope(self) -> dict:
@@ -89,4 +92,5 @@ def envelope_from_core(env: dict) -> AppError | None:
         path=err.get("path"),
         exit=int(env.get("exit", exit_for(code))),
         result=env.get("result"),
+        address=err.get("address") if isinstance(err.get("address"), str) else None,
     )

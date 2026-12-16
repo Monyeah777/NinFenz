@@ -1714,6 +1714,48 @@
       ],
       "schema": "nf-order-proposal",
       "violated": "proposal_digest 不是 64hex；source.kind enum；缺 required assumptions"
+    },
+    "invalid/nf-object-address/inv-bad-kind-and-missing-subpath.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-object-address",
+      "violated": "kind enum thing；缺 required subpath"
+    },
+    "invalid/nf-object-address/inv-bad-uri-and-pin-value-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-object-address",
+      "violated": "uri 不是 nf:// 前缀；pin.value 不是 string"
+    },
+    "invalid/nf-address-result/inv-bad-state.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-address-result",
+      "violated": "state enum: ok 不是六态之一"
+    },
+    "invalid/nf-address-result/inv-missing-successor-code-object-kind.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-address-result",
+      "violated": "缺 required successor/code；object 缺 required kind"
+    },
+    "invalid/nf-address-alias/inv-bad-from-pattern.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-address-alias",
+      "violated": "from 不是 nf:// 地址"
+    },
+    "invalid/nf-address-alias/inv-missing-reason-by-and-bad-to.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-address-alias",
+      "violated": "缺 required reason/by；to 不是 nf:// 地址"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

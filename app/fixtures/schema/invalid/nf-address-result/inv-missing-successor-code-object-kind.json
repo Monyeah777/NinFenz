@@ -1,0 +1,16 @@
+{
+  "schema": "nf-address-result/1",
+  "address": "nf://order/po_alpha@1",
+  "state": "resolved",
+  "kind": "order",
+  "id": "po_alpha",
+  "pin": {
+    "kind": "revision",
+    "value": "1"
+  },
+  "object": {
+    "id": "no-kind"
+  },
+  "message": "",
+  "fix": ""
+}

@@ -281,6 +281,23 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 - MCP：`nf_order action=from_goal`（sample + spec → 同一 proposal/digest）；写 draft 走独立写工具 `nf_order_from_proposal`（fs_write，ingress 同意闸，只建 draft，与 CLI 同 result）。
 - 错误码：NF-GOAL-001..007 + NF-GOAL-W01；schema：`nf-order-proposal.schema.json`。`order-proposal-check` 返回 `nf-order-proposal-check/1 {ok, issues[], digest_ok, status, buildable, build_blockers[]}`（只读报告）。
 
+### 5.13.5 V6-07 对象地址（`nf-object-address/1` / `nf-address-result/1` / `nf-address-alias/1`）
+
+- canonical 语法：`nf://{kind}/{id}[@{pin}][/{subkind}/{subid}]`；kind ∈ order/document/module/asset；子路径 order→slot|run，document→block；pin：order→revision（正整数）、module→version、asset/document→digest(64hex)；无 query/fragment/尾斜线/空段。
+- 规范化：scheme/kind 小写；id 段 RFC3986 percent-encoding（unreserved 保持；其余 %XX 大写）；%XX 解码后过安全检验：非空、≤256 字符、不为 . / ..、不以 / 开头、无反斜杠/盘符/控制字符、段内不得 . 或 ..；总长 ≤2048。同一逻辑地址的不同 encoding 变体解析为同一 canonical；非法 → NF-ADDR-001。
+- `address-parse {address}` → nf-object-address/1（uri canonical/kind/id/pin/subpath）；非法 → NF-ADDR-001 (1)。
+- `address-resolve {address, store?}` → nf-address-result/1：{address, state, kind, id, pin, object, successor, message, fix, code}。state 六态 resolved|moved|missing|retired|forbidden|invalid。只读纯函数：store 是调用方给的读时快照（orders/revisions/runs/documents/modules/assets/aliases/forbidden）。
+- store 快照：orders[{id,revision,title,state,canonical_digest,slots[]}]、revisions[…]、runs[{order_id,revision,run_key,run_id,run_dir,plan_digest,canonical_digest}]、documents[{id,digest,title,blocks[{id,digest}]}]、modules[{id,version,digest}]、assets[{id,digest}]、aliases[]、forbidden[]。CLI 从 data_root 构：orders/*.json、orders/revisions/<id>/rN.json、runs/**/run.json；可选 address-store.json 提供 documents/modules/assets/forbidden；address-aliases.json 为别名表。
+- 语义：unpinned order 取当前 head 并在 object.revision 标注；@revision 只在 revisions 快照/同修订存在时 resolved；不存在→invalid NF-ADDR-003，绝不回退 head；archived→retired NF-ADDR-006；缺 id / slot 不在 slots / run 不在该修订 / block 不在文档 → missing NF-ADDR-002。run 地址 = 修订下的 run_key（run_dir 尾段）；同一 plan 两次 run（run_id 相同）用 run_key 区分。asset 可按 id 或 64hex digest 查。module 无 pin 取最高版本。
+- alias：`address-alias-add {aliases, alias:{from,to,reason,at,by}, store?}` 纯函数返回 nf-address-alias-table/1；只增不删，不允许覆盖已有 from、成环、kind 不一致；提供 store 时 to 必须可解析；非法 → NF-ADDR-004 (1)。解析 old → state=moved + successor（并附 object），旧地址永久保留。
+- forbidden：store.forbidden 里的 canonical 地址 → state=forbidden NF-ADDR-005（object=null，不泄露存在性）；地址不含凭据，受保护对象仍走 capability/consent。
+- `address-index {store}` → nf-address-index/1 {count,digest,addresses[]}（排序去重的全量可寻址地址）。
+- provenance：V6-03 source-card links[] 在原有 kind/id/doc/ref 之外附加 address（order→nf://order/<id>@<rev>；input→…/slot/<slot>；module→nf://module/<id>@<ver>；asset→nf://asset/<key>），兼容旧字段。
+- CLI：`nf_app address resolve <nf_uri> [--json]`；`nf_app address alias-add --from <uri> --to <uri> [--reason --at --by]`；`nf_app address index`；`--root` 同 order。CLI 错误信封 error 增可选 address（order 相关错误自动填 nf://order/<order_id>）。
+- MCP：`nf_address_resolve {address}` 只读工具，与 CLI 同一 result。
+- Studio：OrderDetailPage 显示对象地址 + 复制地址；OrdersPage 地址框按地址打开（resolved→OrderDetailPage；moved→successor；missing/invalid→可读 message/fix）。UI smoke 机检。
+- perf：100,000 地址 index 421.6 ms（≤2s）；单地址 resolve p95 1.276 ms（≤20ms）；失败 0.006 ms（≤5ms）。
+
 ### 5.14 召回与排序 v0（`module-recall`，C1/C2）
 
 - 输入：`need`（需求文本）+ `pipeline` + `assets[]`；模块来源二选一——内联 `modules[]`（`nf-module/1`）

@@ -132,6 +132,11 @@ fn source_card_has_six_categories_and_links() {
     }
     // 每个 link 的 ref 能在对应文档解析（这里验证非空 / 以 $ 开头的路径或 order/plan）
     for l in links { assert!(!l["ref"].as_str().unwrap().is_empty()); }
+    // V6-07：links[] 附加统一地址（V6-03 原字段保留）
+    assert!(links.iter().any(|l| l["kind"] == "order" && l["address"].as_str().unwrap_or("").starts_with("nf://order/po_explain-0001@1")), "{links:?}");
+    assert!(links.iter().any(|l| l["kind"] == "input" && l["address"].as_str().unwrap_or("").contains("/slot/SLT-01")));
+    assert!(links.iter().any(|l| l["kind"] == "module" && l["address"].as_str().unwrap_or("").starts_with("nf://module/mod-a@1.0.0")));
+    assert!(links.iter().any(|l| l["kind"] == "asset" && l["address"] == "nf://asset/tone"));
     // 无源：改坏 rule，缺 producer → NF-EXPL-001 并且不落 out_dir
     let bad = { let mut p = plan(); p["steps"][0]["outputs"] = json!(["outline"]);
         p["steps"][0]["produces"] = json!(["outline"]);

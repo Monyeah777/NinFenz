@@ -44,6 +44,20 @@ public sealed partial class OrderDetailPage : Page
 
     private void OnRefresh(object sender, RoutedEventArgs e) => Load();
 
+    private void OnCopyAddress(object sender, RoutedEventArgs e)
+    {
+        var text = (AddressText.Text ?? "").Replace("对象地址: ", "").Trim();
+        if (text.Length == 0) { CopyAddressStatusText.Text = "没有地址可复制"; return; }
+        try
+        {
+            var pkg = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            pkg.SetText(text);
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(pkg);
+            CopyAddressStatusText.Text = "已复制: " + text;
+        }
+        catch (Exception ex) { CopyAddressStatusText.Text = "复制失败: " + ex.Message; }
+    }
+
     private void OnBack(object sender, RoutedEventArgs e)
     {
         if (Frame.CanGoBack) Frame.GoBack();
@@ -96,6 +110,7 @@ public sealed partial class OrderDetailPage : Page
             : "last_error: " + Str(le["code"]) + " · " + Str(le["message"]) + " · fix: " + Str(le["fix"]) + " · at " + Str(le["at"]);
         var releaseDigest = Str(doc["release_digest"]);
         DigestText.Text = "release_digest: " + Short(releaseDigest) + " · canonical_digest: " + Short(Str(res.Result?["canonical_digest"]));
+        AddressText.Text = "对象地址: nf://order/" + Str(doc["id"]);
 
         var inputs = doc["inputs"] as JsonArray;
         if (inputs is not null)

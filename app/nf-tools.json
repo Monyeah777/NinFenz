@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 189,
-  "documented_count": 164,
+  "count": 193,
+  "documented_count": 168,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -37,11 +37,78 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 120,
+    "none": 124,
     "fs_write": 69,
     "unknown": 0
   },
   "ops": [
+    {
+      "name": "address-alias-add",
+      "documented": true,
+      "request_fields": [
+        "alias",
+        "aliases",
+        "store"
+      ],
+      "request": "`aliases`: array, `alias`: object（from/to/reason/at/by）, `store?`: object",
+      "result": "`nf-address-alias-table/1` {count, aliases}",
+      "exit": "非法/覆盖已有 from/成环/kind 不一致/目标不可解析 → NF-ADDR-004 (1)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "address-index",
+      "documented": true,
+      "request_fields": [
+        "store"
+      ],
+      "request": "`store`: object",
+      "result": "`nf-address-index/1` {count, digest, addresses[]}",
+      "exit": "只读（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "address-parse",
+      "documented": true,
+      "request_fields": [
+        "address"
+      ],
+      "request": "`address`: str（nf://…）",
+      "result": "`nf-object-address/1`（uri canonical / kind / id / pin / subpath）",
+      "exit": "语法/编码/pin 非法 → NF-ADDR-001 (1)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "address-resolve",
+      "documented": true,
+      "request_fields": [
+        "address",
+        "store"
+      ],
+      "request": "`address`: str, `store?`: object（orders/revisions/runs/documents/modules/assets/aliases/forbidden 快照）",
+      "result": "`nf-address-result/1`（state=resolved",
+      "exit": "moved",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
     {
       "name": "agent-plan-check",
       "documented": true,
@@ -3497,7 +3564,7 @@
       ]
     }
   ],
-  "registry_digest": "73c2929a45fdcf71889052d823709d1a5bffc64209e6cc4dee7c2749c3583b8a",
+  "registry_digest": "394ff066c1bab2c1ae0c89b2fba1fee53a604d08914f56aa51a89c425585fa87",
   "registry_version": "cap-reg-2026-12-15.2",
-  "digest": "830ef3917cbac7fda4e12f9a4e7d3f1ff35437fadbdd88afe35dba0e16223ef7"
+  "digest": "a45a8e26f01e3e3d66f5312d88fc5df5758cbdc55b839b1b00b4ac0ec32d1e9c"
 }

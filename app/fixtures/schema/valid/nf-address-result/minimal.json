@@ -1,0 +1,21 @@
+{
+  "schema": "nf-address-result/1",
+  "address": "nf://order/po_alpha@1",
+  "state": "resolved",
+  "kind": "order",
+  "id": "po_alpha",
+  "pin": {
+    "kind": "revision",
+    "value": "1"
+  },
+  "object": {
+    "kind": "order",
+    "id": "po_alpha",
+    "revision": 1,
+    "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "successor": null,
+  "message": "",
+  "fix": "",
+  "code": ""
+}

@@ -36,7 +36,9 @@ WRITE_WORDS = ("import", "export", "apply", "merge", "append", "write", "create"
 READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-sniff",
                                   "migrate-plan", "edit-append", "draft-create", "suggestion-apply",
                                   "draft-merge", "outline-apply", "sync-export", "sync-merge", "sync-apply",
-                                  "order-record-run", "assemble-dry-run", "dry-run-compare"})  # order-record-run 只在传入 order JSON 内追加 run 引用；落盘由 order_cmd 控制面做
+                                  "order-record-run", "assemble-dry-run", "dry-run-compare",
+                                  "address-parse", "address-resolve", "address-index", "address-alias-add"})
+# address-* 是 V6-07 只读地址解析/索引（address 含 add 被词法误伤）；address-alias-add 只在返回的别名表里追加记录，写盘由 address_cmd 控制面做。
 
 
 def _payload() -> dict:

@@ -606,6 +606,39 @@ pub fn source_card(prov: &Value, fragment_id: &str) -> Result<Value, CoreError> 
             _ => {}
         }
     }
+    // V6-07：links[] 附加统一地址（原 kind/id/doc/ref 字段保留，兼容 V6-03）。
+    {
+        let oref_v = prov.get("order_ref").cloned().unwrap_or(Value::Null);
+        let oid = oref_v.get("order_id").and_then(Value::as_str).unwrap_or("");
+        let rev = oref_v.get("revision").and_then(Value::as_i64);
+        for l in links.iter_mut() {
+            let kind = l.get("kind").and_then(Value::as_str).unwrap_or("").to_string();
+            let id = l.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+            let addr: Option<String> = match kind.as_str() {
+                "order" => crate::address::order_uri(oid, rev),
+                "input" => {
+                    let slot = id.strip_prefix("entity:input:").unwrap_or(id.as_str());
+                    crate::address::order_slot_uri(oid, rev, slot)
+                }
+                "module" => {
+                    let label = id.strip_prefix("entity:module:").unwrap_or(id.as_str());
+                    match label.rsplit_once('@') {
+                        Some((mid, ver)) => crate::address::module_uri(mid, ver),
+                        None => crate::address::module_uri(label, ""),
+                    }
+                }
+                "asset" => {
+                    let key = id.strip_prefix("entity:asset:").unwrap_or(id.as_str());
+                    crate::address::asset_uri(key)
+                }
+                _ => None,
+            };
+            if let Some(x) = addr {
+                l["address"] = json!(x);
+            }
+        }
+    }
+
     let module_label = a.get("module").and_then(Value::as_str).map(String::from);
     let module = match &module_label {
         None => Value::Null,

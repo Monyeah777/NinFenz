@@ -378,4 +378,117 @@ public sealed class ProductionOrderService
         return new CoreResponse(true, 0, result, null);
     }
 
+
+    /// <summary>V6-07：只读地址解析 → core address-resolve（nf-address-result/1）。store 由数据根构造。</summary>
+    public CoreResponse AddressResolve(string address)
+    {
+        var store = BuildAddressStore();
+        return _client.Call("address-resolve", new JsonObject { ["address"] = address, ["store"] = store });
+    }
+
+    private JsonObject OrderAddrEntry(JsonObject doc)
+    {
+        var chk = _client.Call("order-check", new JsonObject { ["order"] = doc.DeepClone() });
+        var ent = new JsonObject
+        {
+            ["id"] = Str(doc["id"]),
+            ["revision"] = Long(doc["revision"], 1),
+            ["title"] = Str(doc["title"]),
+            ["state"] = Str(doc["state"]),
+            ["canonical_digest"] = chk.Ok ? Str(chk.Result?["canonical_digest"]) : "",
+        };
+        var slots = new JsonArray();
+        if (doc["inputs"] is JsonArray arr)
+            foreach (var inp in arr) slots.Add(Str(inp?["slot"]));
+        ent["slots"] = slots;
+        return ent;
+    }
+
+    private JsonObject BuildAddressStore()
+    {
+        var store = new JsonObject
+        {
+            ["orders"] = new JsonArray(), ["revisions"] = new JsonArray(), ["runs"] = new JsonArray(),
+            ["documents"] = new JsonArray(), ["modules"] = new JsonArray(), ["assets"] = new JsonArray(),
+            ["aliases"] = new JsonArray(), ["forbidden"] = new JsonArray(),
+        };
+        var dataRoot = Path.GetDirectoryName(_root) ?? _root;
+        try
+        {
+            if (Directory.Exists(_root))
+            {
+                foreach (var f in Directory.EnumerateFiles(_root, "*.json").OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                {
+                    try
+                    {
+                        var doc = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
+                        if (doc is null || Str(doc["schema"]) != "nf-production-order/1") continue;
+                        ((JsonArray)store["orders"]!).Add(OrderAddrEntry(doc));
+                    }
+                    catch { }
+                }
+                var revRoot = Path.Combine(_root, "revisions");
+                if (Directory.Exists(revRoot))
+                    foreach (var d in Directory.EnumerateDirectories(revRoot))
+                        foreach (var f in Directory.EnumerateFiles(d, "r*.json"))
+                            try
+                            {
+                                var doc = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
+                                if (doc is null) continue;
+                                ((JsonArray)store["revisions"]!).Add(OrderAddrEntry(doc));
+                            }
+                            catch { }
+            }
+            var runsRoot = Path.Combine(dataRoot, "runs");
+            if (Directory.Exists(runsRoot))
+                foreach (var f in Directory.EnumerateFiles(runsRoot, "run.json", SearchOption.AllDirectories))
+                    try
+                    {
+                        var st = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
+                        if (st is null || Str(st["schema"]) != "nf-run/1") continue;
+                        var oref = st["order_ref"] as JsonObject;
+                        var oid = oref is null ? "" : Str(oref["order_id"]);
+                        if (oid.Length == 0) continue;
+                        var chk = _client.Call("canonical", new JsonObject { ["value"] = st.DeepClone() });
+                        var dirName = new DirectoryInfo(Path.GetDirectoryName(f)!).Name;
+                        ((JsonArray)store["runs"]!).Add(new JsonObject
+                        {
+                            ["order_id"] = oid,
+                            ["revision"] = oref?["revision"]?.DeepClone(),
+                            ["run_key"] = dirName,
+                            ["run_dir"] = Path.GetRelativePath(dataRoot, Path.GetDirectoryName(f)!).Replace('\\', '/'),
+                            ["run_id"] = Str(st["run_id"]),
+                            ["plan_digest"] = Str(st["plan_digest"]),
+                            ["canonical_digest"] = chk.Ok ? Str(chk.Result?["canonical_digest"]) : "",
+                        });
+                    }
+                    catch { }
+            var extraPath = Path.Combine(dataRoot, "address-store.json");
+            if (File.Exists(extraPath))
+            {
+                try
+                {
+                    var ex = JsonNode.Parse(File.ReadAllText(extraPath)) as JsonObject;
+                    if (ex is not null)
+                        foreach (var key in new[] { "documents", "modules", "assets", "forbidden" })
+                            if (ex[key] is JsonArray a) store[key] = a.DeepClone();
+                }
+                catch { }
+            }
+            var alPath = Path.Combine(dataRoot, "address-aliases.json");
+            if (File.Exists(alPath))
+            {
+                try
+                {
+                    var al = JsonNode.Parse(File.ReadAllText(alPath));
+                    if (al is JsonArray aa) store["aliases"] = aa.DeepClone();
+                    else if (al is JsonObject ao && ao["aliases"] is JsonArray aaa) store["aliases"] = aaa.DeepClone();
+                }
+                catch { }
+            }
+        }
+        catch { }
+        return store;
+    }
+
 }

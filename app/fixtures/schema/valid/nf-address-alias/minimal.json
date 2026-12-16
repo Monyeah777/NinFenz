@@ -1,0 +1,8 @@
+{
+  "schema": "nf-address-alias/1",
+  "from": "nf://order/po_legacy",
+  "to": "nf://order/po_alpha@2",
+  "reason": "identity moved",
+  "at": "2026-12-16T00:00:00Z",
+  "by": "user"
+}

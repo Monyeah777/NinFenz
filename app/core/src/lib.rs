@@ -2,6 +2,7 @@
 //! 规范：app/docs/CONTRACT.md、app/docs/CLI.md；schema/limits/错误码均在编译期内嵌。
 
 pub mod ai;
+pub mod address;
 pub mod audit;
 pub mod backup;
 pub mod budget;

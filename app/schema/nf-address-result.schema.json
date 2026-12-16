@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-address-result.schema.json",
+  "title": "NF 地址解析结果（nf-address-result/1）",
+  "description": "V6-07：address-resolve 的只读结果。state 六态：resolved|moved|missing|retired|forbidden|invalid。resolved 必有 object；moved 必有 successor；其余必需 code/message/fix。unpinned 地址解析到 head 时 object.revision 说明解析到了哪个 revision；pin 不存在/不符绝不回退到 head。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "address",
+    "state",
+    "kind",
+    "id",
+    "pin",
+    "object",
+    "successor",
+    "message",
+    "fix",
+    "code"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-address-result/1"
+    },
+    "address": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "resolved",
+        "moved",
+        "missing",
+        "retired",
+        "forbidden",
+        "invalid"
+      ]
+    },
+    "kind": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pin": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "revision",
+                "version",
+                "digest"
+              ]
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "object": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "kind",
+            "id"
+          ]
+        }
+      ]
+    },
+    "successor": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "message": {
+      "type": "string"
+    },
+    "fix": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    }
+  }
+}

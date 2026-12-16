@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-object-address.schema.json",
+  "title": "NF 对象地址（nf-object-address/1）",
+  "description": "V6-07：规范化的对象地址（uri=nf://{kind}/{id}[@{pin}][/{subkind}/{subid}]…）。kind/id 是身份，不含标题/路径/下标；pin 可选（order→revision integer；module→version；asset/document→digest）。地址字符串是长期承诺：改名不改址，真迁移走 alias。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "uri",
+    "kind",
+    "id",
+    "pin",
+    "subpath"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-object-address/1"
+    },
+    "uri": {
+      "type": "string",
+      "pattern": "^nf://"
+    },
+    "kind": {
+      "enum": [
+        "order",
+        "document",
+        "module",
+        "asset",
+        "block",
+        "slot",
+        "run"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pin": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/pin"
+        }
+      ]
+    },
+    "subpath": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sub"
+      }
+    }
+  },
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "revision",
+            "version",
+            "digest"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sub": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "run",
+            "block"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 225
+    "pro": 229
   },
   "daily": [
     {
@@ -406,6 +406,70 @@
     }
   ],
   "pro": [
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "address-alias-add",
+      "ops": [
+        "address-alias-add"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "address-alias-add"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "address-index",
+      "ops": [
+        "address-index"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "address-index"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "address-parse",
+      "ops": [
+        "address-parse"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "address-parse"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "address-resolve",
+      "ops": [
+        "address-resolve"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "address-resolve"
+    },
     {
       "default": "allow",
       "effect": "read",

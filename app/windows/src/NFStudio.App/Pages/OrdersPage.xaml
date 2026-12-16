@@ -17,6 +17,11 @@
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
             <TextBlock x:Name="InvalidText" Foreground="OrangeRed" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="AddressBox" Width="420" PlaceholderText="粘贴 nf:// 对象地址（如 nf://order/po_...）" AutomationProperties.Name="对象地址输入" />
+                <Button x:Name="AddressOpenButton" Content="按地址打开" Click="OnAddressOpen" AutomationProperties.Name="按地址打开对象" />
+            </StackPanel>
+            <TextBlock x:Name="AddressOpenStatusText" TextWrapping="Wrap" />
             <Button x:Name="FromGoalToggleButton" Content="展开「从目标倒推」(V6-06)" Click="OnFromGoalToggle" AutomationProperties.Name="展开或收起从目标倒推" />
             <StackPanel x:Name="FromGoalPanel" Spacing="6" Visibility="Collapsed">
                 <TextBlock Text="从目标倒推（V6-06：样张 / nf-md-spec → 可编辑提案 → 确认后建 draft；只读分析，不自动 release）" FontWeight="Bold" TextWrapping="Wrap" />

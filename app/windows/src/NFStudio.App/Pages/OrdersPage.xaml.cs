@@ -304,4 +304,34 @@ public sealed partial class OrdersPage : Page
         FromGoalResultText.Text = "已建 draft 生产单（state=draft，未 release / 未 run）· proposal_digest=" + dig + " · path=" + path;
         if (path.Length > 0) Frame.Navigate(typeof(OrderDetailPage), path);
     }
+
+    // ---- V6-07 对象地址：粘贴 nf:// 地址 → 解析 → 打开对应对象 ----
+    private void OnAddressOpen(object sender, RoutedEventArgs e)
+    {
+        var svc = AppServices.Orders;
+        if (svc is null) { AddressOpenStatusText.Text = "地址解析不可用：核心尚未就绪"; return; }
+        var raw = (AddressBox.Text ?? "").Trim();
+        if (raw.Length == 0) { AddressOpenStatusText.Text = "先在地址框里粘贴 nf:// 地址"; return; }
+        var res = svc.AddressResolve(raw);
+        if (!res.Ok)
+        {
+            AddressOpenStatusText.Text = "解析被拒：" + (res.Error?.Code ?? "NF-ADDR-008") + " · " + (res.Error?.Message ?? "") + " · 修复：" + (res.Error?.Fix ?? "");
+            return;
+        }
+        var state = GStr(res.Result?["state"]);
+        var code = GStr(res.Result?["code"]);
+        var msg = GStr(res.Result?["message"]);
+        var fix = GStr(res.Result?["fix"]);
+        var succ = GStr(res.Result?["successor"]);
+        var kind = GStr(res.Result?["object"]?["kind"]);
+        var oid = GStr(res.Result?["object"]?["id"]);
+        if (state == "resolved" && kind == "order" && oid.Length > 0)
+        {
+            var path = Path.Combine(svc.Root, oid + ".json");
+            AddressOpenStatusText.Text = "resolved " + GStr(res.Result?["address"]) + " → 打开 " + oid;
+            Frame.Navigate(typeof(OrderDetailPage), path);
+            return;
+        }
+        AddressOpenStatusText.Text = state + " " + code + " · " + msg + " · 修复：" + fix + (succ.Length > 0 ? " · successor: " + succ : "");
+    }
 }

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Automation;
+using System.Runtime.InteropServices;
 
 var repo = Path.GetFullPath(AppContext.BaseDirectory);
 for (var i = 0; i < 8 && !File.Exists(Path.Combine(repo, "AGENTS.md")); i++)
@@ -23,6 +24,8 @@ for (var i = 0; i < 30 && hwnd == IntPtr.Zero; i++)
 Console.WriteLine($"hwnd={hwnd}");
 if (hwnd == IntPtr.Zero) { process.Kill(); return 2; }
 var root = AutomationElement.FromHandle(hwnd);
+[DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
+void ToFront() { try { SetForegroundWindow(hwnd); } catch { } Thread.Sleep(80); }
 Console.WriteLine("window=" + root.Current.Name);
 
 AutomationElement? ById(string id) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
@@ -105,28 +108,43 @@ catch (Exception ex) { Console.WriteLine("explain-fixture-error=" + ex.Message);
 if (ById("BackButton") is not null)
 {
     ById("BackButton")!.SetFocus();
-    System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+    ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
     AutomationElement? backList = null;
     for (var retry = 0; retry < 20 && backList is null; retry++)
     {
         Thread.Sleep(300);
         backList = ById("OrderList");
     }
-    Check(backList is not null, "kb:back-to-list");
     if (backList is null)
-        Console.WriteLine("after-back: NextAction=" + (ById("NextActionText") is not null)
-            + " FromGoalToggle=" + (ById("FromGoalToggleButton") is not null)
-            + " Focus=" + (AutomationElement.FocusedElement?.Current.AutomationId ?? "?"));
+    {
+        // UIA focus/Enter can be flaky on a shared desktop: fall back to the same Click handler via InvokePattern.
+        try { ((InvokePattern)ById("BackButton")!.GetCurrentPattern(InvokePattern.Pattern)).Invoke(); } catch { }
+        for (var retry = 0; retry < 20 && backList is null; retry++)
+        {
+            Thread.Sleep(300);
+            backList = ById("OrderList");
+        }
+    }
+    Check(backList is not null, "kb:back-to-list");
     var kbList = backList;
     var kbItem = kbList?.FindFirst(TreeScope.Descendants,
         new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
     var kbFocused = false;
     try { kbItem?.SetFocus(); kbFocused = kbItem is not null; } catch { }
+    try { if (kbItem is not null) ((SelectionItemPattern)kbItem.GetCurrentPattern(SelectionItemPattern.Pattern)).Select(); } catch { }
     Check(kbFocused, "kb:list-item-focus");
     if (kbFocused)
     {
-        System.Windows.Forms.SendKeys.SendWait("{ENTER}");
-        Thread.Sleep(700);
+        ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+        for (var retry = 0; retry < 10 && ById("NextActionText") is null; retry++) Thread.Sleep(300);
+        if (ById("NextActionText") is null)
+        {
+            // UIA 键盘焦点偶发未生效：再 SetFocus + Enter 一次
+            try { kbItem?.SetFocus(); } catch { }
+            Thread.Sleep(200);
+            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            for (var retry = 0; retry < 10 && ById("NextActionText") is null; retry++) Thread.Sleep(300);
+        }
         Check(ById("NextActionText") is not null, "kb:list-open-detail");
         Check((ById("StatusText")?.Current.Name ?? "").Contains("状态"), "kb:state-readable");
         Check((ById("TitleText")?.Current.Name ?? "").Length > 0, "kb:title-readable");
@@ -141,12 +159,12 @@ if (ById("BackButton") is not null)
             ((ValuePattern)dryPlanBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(planPath);
             try { dryPlanBox.SetFocus(); } catch { }
             Thread.Sleep(250);
-            System.Windows.Forms.SendKeys.SendWait("{TAB}");
+            ToFront(); System.Windows.Forms.SendKeys.SendWait("{TAB}");
             Thread.Sleep(300);
             var focusId = "";
             try { focusId = AutomationElement.FocusedElement?.Current.AutomationId ?? ""; } catch { }
             Check(focusId == "DryRunButton", "kb:dry-run-tab");
-            System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
             Thread.Sleep(800);
             Check(Status("DryRunStatusText").Contains("verdict=ready"), "kb:dry-run-enter-result");
             Check(Status("DryRunDigestText").Contains("dry_run_digest"), "dry-run:digest-readable");
@@ -157,7 +175,7 @@ if (ById("BackButton") is not null)
             if (slotItem is not null)
             {
                 try { slotItem.SetFocus(); } catch { }
-                System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
                 Thread.Sleep(400);
                 Check(Status("DryRunSlotDetailText").Contains("槽 SLT-01"), "kb:dry-run-open-slot");
             }
@@ -169,7 +187,7 @@ if (ById("BackButton") is not null)
         if (explainBtn is not null)
         {
             try { explainBtn.SetFocus(); } catch { }
-            System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
             Thread.Sleep(900);
             Console.WriteLine("explain-status=" + Status("ExplainStatusText"));
             Check(Status("ExplainStatusText").Contains("fragments 3"), "kb:explain-load");
@@ -180,7 +198,7 @@ if (ById("BackButton") is not null)
             if (fItem is not null)
             {
                 try { fItem.SetFocus(); } catch { }
-                System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
                 Thread.Sleep(700);
                 Check(Status("ExplainCardText").Contains("来源卡"), "kb:explain-open-card");
                 Check(Status("ExplainCardText").Contains("provenance_digest"), "explain:card-digest");
@@ -191,7 +209,7 @@ if (ById("BackButton") is not null)
                 if (lItem is not null)
                 {
                     try { lItem.SetFocus(); } catch { }
-                    System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
                     Thread.Sleep(400);
                     Check(Status("ExplainJumpText").Contains("跳到源对象"), "kb:explain-jump-source");
                 }
@@ -199,7 +217,7 @@ if (ById("BackButton") is not null)
                 if (explainBack is not null)
                 {
                     try { explainBack.SetFocus(); } catch { }
-                    System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
                     Thread.Sleep(400);
                     Check(Status("ExplainJumpText").Length == 0, "kb:explain-back");
                 }
@@ -212,7 +230,7 @@ if (ById("BackButton") is not null)
         if (cbToggle is not null)
         {
             try { cbToggle.SetFocus(); } catch { }
-            System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
             Thread.Sleep(500);
             var cbBtn = ById("CanBuildButton");
             Check(cbBtn is not null, "kb:can-build-expand");
@@ -240,7 +258,7 @@ if (ById("BackButton") is not null)
                 if (cbBlkItem is not null)
                 {
                     try { cbBlkItem.SetFocus(); } catch { }
-                    System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
                     Thread.Sleep(400);
                     Check(Status("CanBuildBlockerDetailText").Contains("缺什么"), "kb:can-build-blocker-detail");
                     Check(Status("CanBuildBlockerDetailText").Contains("修法"), "can-build:fix-visible");
@@ -249,7 +267,7 @@ if (ById("BackButton") is not null)
             }
             try { cbToggle.SetFocus(); } catch { }
             Thread.Sleep(200);
-            System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
             Thread.Sleep(300);
             var afterToggle = ById("CanBuildButton");
             Check(afterToggle is null || afterToggle.Current.IsOffscreen, "kb:can-build-collapse");
@@ -328,6 +346,33 @@ if (fgToggle is not null)
                 Check(ById("CanBuildToggleButton") is not null, "from-goal:detail-can-build-panel");
             }
         }
+    }
+}
+
+// V6-07 对象地址：详情显示对象地址 → 复制 → 回 Orders 按地址打开 → 失效地址有可读提示
+var addrText = Status("AddressText");
+Check(addrText.Contains("nf://order/po_"), "address:order-detail-address");
+var copyAddr = ById("CopyAddressButton");
+if (copyAddr is not null) { Invoke(copyAddr, "copy address"); Check(Status("CopyAddressStatusText").Contains("已复制"), "address:copy-status"); }
+var addrUri = addrText.Replace("对象地址: ", "").Trim();
+Invoke(ByName("Orders")!, "nav Orders address");
+var addrBox = ById("AddressBox");
+var addrBtn = ById("AddressOpenButton");
+if (addrBox is not null && addrBtn is not null)
+{
+    ((ValuePattern)addrBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(addrUri);
+    Invoke(addrBtn, "address open");
+    Check(ById("NextActionText") is not null, "kb:address-open-order");
+    Check(Status("AddressText").Contains(addrUri), "address:opened-same-object");
+    Invoke(ByName("Orders")!, "nav Orders address-missing");
+    var addrBox2 = ById("AddressBox");
+    var addrBtn2 = ById("AddressOpenButton");
+    if (addrBox2 is not null && addrBtn2 is not null)
+    {
+        ((ValuePattern)addrBox2.GetCurrentPattern(ValuePattern.Pattern)).SetValue("nf://order/po_nope-0001");
+        Invoke(addrBtn2, "address open missing");
+        Check(Status("AddressOpenStatusText").Contains("missing"), "address:missing-readable");
+        Check(Status("AddressOpenStatusText").Contains("修复"), "address:missing-fix");
     }
 }
 

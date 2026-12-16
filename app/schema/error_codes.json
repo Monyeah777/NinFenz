@@ -1417,6 +1417,62 @@
       "fix": "看 gaps[].fix；补齐后可从 order can-build 再验"
     },
     {
+      "code": "NF-ADDR-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象地址语法不合法（scheme 必须 nf://；kind/id/pin/subpath 形状或 percent-encoding 非法）",
+      "fix": "地址形如 nf://order/po_xxx@1、nf://order/po_xxx@1/slot/SLT-01、nf://document/doc/block/b1、nf://module/m@1.0.0、nf://asset/<id>；id 段用 RFC3986 percent-encoding，不要 query/fragment 或尾斜线"
+    },
+    {
+      "code": "NF-ADDR-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "地址指向的对象不存在（missing）：id 未命中或 subpath（slot/run/block）不在父对象里",
+      "fix": "确认 id 与 subpath；用 nf order list / 对应 list 查看可用 id；不要改地址猜测"
+    },
+    {
+      "code": "NF-ADDR-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "地址的 pin（revision/version/digest）不存在或与对象摘要不符（invalid pin）",
+      "fix": "改 pin 为可用 revision/version/digest，或去掉 pin 打开当前 head；pin 绝不回退"
+    },
+    {
+      "code": "NF-ADDR-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "别名非法：from 已存在不可覆盖 / 成环 / kind 不一致 / 目标不可解析",
+      "fix": "alias 只增不删：换一个新 from，或检查 to 是否存在；不要覆盖/删除旧别名"
+    },
+    {
+      "code": "NF-ADDR-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "地址解析 forbidden：无权访问该对象（地址不携带凭据，仍走 capability 授权）",
+      "fix": "申请对应 capability 授权后重试；不要通过地址绕过授权"
+    },
+    {
+      "code": "NF-ADDR-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象已 retired（归档）：地址仍指向同一对象，只读",
+      "fix": "如需继续编辑，revise 或新建；不要复用旧 id"
+    },
+    {
+      "code": "NF-ADDR-007",
+      "severity": "warn",
+      "exit": 0,
+      "message": "地址已迁移（moved）：按 alias 指向 successor",
+      "fix": "使用 successor 地址；旧地址作为永久别名保留"
+    },
+    {
+      "code": "NF-ADDR-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "地址解析结果未过 nf-address-result/1 schema 自检",
+      "fix": "核心产物与内嵌 schema 不一致（回归缺陷）；不要把它当解析成功"
+    },
+    {
       "code": "NF-EXPL-001",
       "severity": "error",
       "exit": 1,
