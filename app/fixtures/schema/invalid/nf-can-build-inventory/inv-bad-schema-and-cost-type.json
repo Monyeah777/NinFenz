@@ -1,0 +1,46 @@
+{
+  "schema": "nf-inventory/1",
+  "source": "fixture",
+  "packs": [],
+  "modules": [
+    {
+      "id": "mod-a",
+      "version": "1.0.0",
+      "provides": [
+        "SLT-01"
+      ],
+      "cost": "cheap"
+    }
+  ],
+  "assets": [
+    {
+      "key": "asset-1"
+    }
+  ],
+  "gates": [
+    {
+      "id": "gate-01",
+      "version": "1.0.0"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "rcp",
+      "version": "1.0.0",
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "budget": 5,
+  "candidates": {
+    "modules": [
+      {
+        "id": "mod-b",
+        "version": "1.0.0",
+        "provides": [
+          "SLT-01"
+        ],
+        "cost": 2
+      }
+    ]
+  }
+}

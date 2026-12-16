@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 220
+    "pro": 225
   },
   "daily": [
     {
@@ -2375,6 +2375,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "order-can-build",
+      "ops": [
+        "order-can-build"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-can-build"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "order-check",
       "ops": [
         "order-check"
@@ -2423,6 +2439,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "order-from-goal",
+      "ops": [
+        "order-from-goal"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-from-goal"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-from-proposal",
+      "ops": [
+        "order-from-proposal"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-from-proposal"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "order-list",
       "ops": [
         "order-list"
@@ -2451,6 +2499,38 @@
         "export"
       ],
       "title": "order-new"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-proposal-check",
+      "ops": [
+        "order-proposal-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-proposal-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-proposal-edit",
+      "ops": [
+        "order-proposal-edit"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-proposal-edit"
     },
     {
       "default": "allow",

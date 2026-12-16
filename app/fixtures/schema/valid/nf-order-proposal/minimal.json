@@ -1,0 +1,230 @@
+{
+  "assumptions": [
+    "结构规则只来自样张的 Markdown 标题观测与 nf-md-spec/1 的声明；未推断隐藏章节",
+    "缺失输入的 uri/digest 保持 null（不编造文件、digest 或内容）",
+    "v1 只做确定性规则（无 LLM）；不确定一律标 unknown / gap"
+  ],
+  "candidate_paths": [],
+  "gaps": [
+    {
+      "fix": "提供候选 recipe/pipeline（--candidates）后重新分析；建单时 recipe 保持 null（不假装已锁做法）",
+      "id": "gap:1",
+      "kind": "missing_recipe",
+      "message": "没有候选 recipe/pipeline：未提供 candidates，且 spec.references 里没有 pipeline",
+      "path": "$.candidate_paths"
+    },
+    {
+      "fix": "准备好 SLT-01 的内容后用 order edit 绑定 inputs[].uri/digest（本提案不编造）",
+      "id": "gap:2",
+      "kind": "missing_input",
+      "message": "槽位 SLT-01 尚未绑定输入（uri/digest=null）：这是「要准备什么」的一项，不是已就绪",
+      "path": "$.inputs_needed[0]"
+    }
+  ],
+  "goal": {
+    "origin": "declared",
+    "statement": "产品 X 标准说明书"
+  },
+  "inputs_needed": [
+    {
+      "digest": null,
+      "hint": "产品摘要（text）；约束：min_chars=1；最多 200 字；示例：X 是一款…",
+      "kind": "text",
+      "required": true,
+      "slot": "SLT-01",
+      "source": "declared",
+      "why": "对应需求 req:7：章节 SEC-01「产品概览」的槽位 SLT-01（产品摘要）"
+    },
+    {
+      "digest": null,
+      "hint": "功能列表（list）；最多 600 字",
+      "kind": "text",
+      "required": false,
+      "slot": "SLT-02",
+      "source": "declared",
+      "why": "对应需求 req:8：章节 SEC-02「功能清单」的槽位 SLT-02（功能列表）"
+    }
+  ],
+  "proposal_digest": "e2e5795c6c1326ef66298ee1e585d2b52de0eee9fa24d052f370e075625dd8d9",
+  "proposal_digest_meta": {
+    "engine": "nf-app-core/1",
+    "policy": "goal-infer-v1"
+  },
+  "requirements": [
+    {
+      "evidence": [
+        {
+          "count": 2,
+          "kind": "quote",
+          "quote": "# 产品概览",
+          "ref": "sample:sample.md:headings"
+        }
+      ],
+      "id": "req:1",
+      "kind": "structure",
+      "origin": "observed",
+      "path": "$sample.headings",
+      "statement": "目标样张包含 2 个 H1 标题",
+      "status": "proposed",
+      "verification": "重新解析样张 Markdown 的 H1 标题，数量应等于 2"
+    },
+    {
+      "evidence": [
+        {
+          "count": 1,
+          "kind": "quote",
+          "quote": "产品概览",
+          "ref": "sample:sample.md:headings[0]"
+        }
+      ],
+      "id": "req:2",
+      "kind": "structure",
+      "origin": "observed",
+      "path": "$sample.headings[0]",
+      "statement": "样张第 1 个 H1 标题是「产品概览」",
+      "status": "proposed",
+      "verification": "重读样张该位置的标题，文本应一致"
+    },
+    {
+      "evidence": [
+        {
+          "count": 1,
+          "kind": "quote",
+          "quote": "功能清单",
+          "ref": "sample:sample.md:headings[1]"
+        }
+      ],
+      "id": "req:3",
+      "kind": "structure",
+      "origin": "observed",
+      "path": "$sample.headings[1]",
+      "statement": "样张第 2 个 H1 标题是「功能清单」",
+      "status": "proposed",
+      "verification": "重读样张该位置的标题，文本应一致"
+    },
+    {
+      "evidence": [
+        {
+          "count": 41,
+          "kind": "measure",
+          "ref": "sample:sample.md:chars"
+        }
+      ],
+      "id": "req:4",
+      "kind": "structure",
+      "origin": "observed",
+      "path": "$sample",
+      "statement": "目标样张正文共 41 字符 / 8 行",
+      "status": "proposed",
+      "verification": "统计样张字符数应等于 41（用于量级对照，不是硬性字数目标）"
+    },
+    {
+      "evidence": [
+        {
+          "kind": "spec_pointer",
+          "quote": "产品概览",
+          "ref": "$spec.sections[0]"
+        }
+      ],
+      "id": "req:5",
+      "kind": "structure",
+      "origin": "declared",
+      "path": "$spec.sections[0]",
+      "statement": "交付规格章节 SEC-01「产品概览」存在（order=1，必填）",
+      "status": "proposed",
+      "verification": "产出应包含章节 SEC-01 且标题「产品概览」一致"
+    },
+    {
+      "evidence": [
+        {
+          "kind": "spec_pointer",
+          "quote": "功能清单",
+          "ref": "$spec.sections[1]"
+        }
+      ],
+      "id": "req:6",
+      "kind": "structure",
+      "origin": "declared",
+      "path": "$spec.sections[1]",
+      "statement": "交付规格章节 SEC-02「功能清单」存在（order=2，必填）",
+      "status": "proposed",
+      "verification": "产出应包含章节 SEC-02 且标题「功能清单」一致"
+    },
+    {
+      "evidence": [
+        {
+          "kind": "spec_pointer",
+          "quote": "产品摘要",
+          "ref": "$spec.slots[0]"
+        }
+      ],
+      "id": "req:7",
+      "kind": "slot",
+      "origin": "declared",
+      "path": "$spec.slots[0]",
+      "statement": "槽位 SLT-01「产品摘要」需要必填内容（text）",
+      "status": "proposed",
+      "verification": "槽位 SLT-01 需要填值并通过约束与验收检查"
+    },
+    {
+      "evidence": [
+        {
+          "kind": "spec_pointer",
+          "quote": "功能列表",
+          "ref": "$spec.slots[1]"
+        }
+      ],
+      "id": "req:8",
+      "kind": "slot",
+      "origin": "declared",
+      "path": "$spec.slots[1]",
+      "statement": "槽位 SLT-02「功能列表」需要可选内容（list）",
+      "status": "proposed",
+      "verification": "槽位 SLT-02 需要填值并通过约束与验收检查"
+    },
+    {
+      "evidence": [
+        {
+          "kind": "spec_pointer",
+          "quote": "每章至少一段",
+          "ref": "$spec.acceptance[0]"
+        }
+      ],
+      "id": "req:9",
+      "kind": "acceptance",
+      "origin": "declared",
+      "path": "$spec.acceptance[0]",
+      "statement": "验收 A-01（error）：每章至少一段",
+      "status": "proposed",
+      "verification": "按验收 A-01（error）核对产出"
+    }
+  ],
+  "schema": "nf-order-proposal/1",
+  "slots": [
+    {
+      "need": "required",
+      "origin": "declared",
+      "slot": "SLT-01",
+      "why": "章节 SEC-01「产品概览」的槽位 SLT-01（产品摘要）"
+    },
+    {
+      "need": "optional",
+      "origin": "declared",
+      "slot": "SLT-02",
+      "why": "章节 SEC-02「功能清单」的槽位 SLT-02（功能列表）"
+    }
+  ],
+  "source": {
+    "digest": "b0c20067d80d4bd75b1850836be4a3d9ba727b71ca43ba4080cb1535b7d1c1ca",
+    "form": "longform",
+    "kind": "target_sample",
+    "spec_digest": "b2617579a5d48dc497437c2aebbd953a742507e7bdf58cfbe6e255a49ab0c3fd",
+    "uri": "sample.md"
+  },
+  "target": {
+    "form": "longform",
+    "format": "md",
+    "profile": "standard",
+    "required": true
+  }
+}

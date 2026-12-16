@@ -212,13 +212,37 @@ fn solve_value(req: &Value) -> Result<Value, crate::error::CoreError> {
         Ok(json!({
             "schema": "nf-plan-result/1",
             "satisfiable": true,
+            "verdict": "satisfiable",
             "selected": ids,
             "fills": fills,
             "cost": cost,
             "nodes": s.nodes,
-            "unsat_core": []
+            "unsat_core": [],
+            "limit": s.limit,
+            "hit_limit": s.timed_out,
+            "timed_out": s.timed_out,
+            "search_exhausted": false
         }))
     } else {
+        // V6-05：节点触顶但没找到解 → 决不能说「不可满足」。返回 verdict=unknown，
+        // 不发 unsat_core（部分 core 不是证明）。
+        if s.timed_out {
+            return Ok(json!({
+                "schema": "nf-plan-result/1",
+                "satisfiable": null,
+                "verdict": "unknown",
+                "selected": [],
+                "fills": {},
+                "cost": 0,
+                "nodes": s.nodes,
+                "unsat_core": [],
+                "reasons": [format!("搜索在 max_nodes={} 处未穷尽：不能判为不可满足", s.limit)],
+                "limit": s.limit,
+                "hit_limit": true,
+                "timed_out": true,
+                "search_exhausted": false
+            }));
+        }
         // unsat core：逐个移除必需槽位，若变为可满足则该槽位在核里。
         let mut core: Vec<String> = Vec::new();
         let mut reasons: Vec<String> = Vec::new();
@@ -248,12 +272,17 @@ fn solve_value(req: &Value) -> Result<Value, crate::error::CoreError> {
         Ok(json!({
             "schema": "nf-plan-result/1",
             "satisfiable": false,
+            "verdict": "unsatisfiable",
             "selected": [],
             "fills": {},
             "cost": 0,
             "nodes": s.nodes,
             "unsat_core": core,
-            "reasons": reasons
+            "reasons": reasons,
+            "limit": s.limit,
+            "hit_limit": false,
+            "timed_out": false,
+            "search_exhausted": true
         }))
     }
 }

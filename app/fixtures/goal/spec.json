@@ -1,0 +1,74 @@
+{
+  "schema": "nf-md-spec/1",
+  "id": "goal-ui-demo",
+  "title": "产品 X 标准说明书",
+  "domain": "demo",
+  "version": "1.0.0",
+  "heading_level": 1,
+  "sections": [
+    {
+      "id": "SEC-01",
+      "title": "产品概览",
+      "order": 1,
+      "required": true,
+      "slots": [
+        "SLT-01"
+      ]
+    },
+    {
+      "id": "SEC-02",
+      "title": "功能清单",
+      "order": 2,
+      "required": true,
+      "slots": [
+        "SLT-02"
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "id": "SLT-01",
+      "name": "产品摘要",
+      "section": "SEC-01",
+      "kind": "text",
+      "required": true,
+      "constraints": [
+        {
+          "op": "min_chars",
+          "value": 1
+        }
+      ],
+      "examples": [
+        "X 是一款…"
+      ],
+      "acceptance": [
+        "A-01"
+      ],
+      "budget": {
+        "max_chars": 200
+      }
+    },
+    {
+      "id": "SLT-02",
+      "name": "功能列表",
+      "section": "SEC-02",
+      "kind": "list",
+      "required": false,
+      "constraints": [],
+      "examples": [],
+      "acceptance": [],
+      "budget": {
+        "max_chars": 600
+      }
+    }
+  ],
+  "constraints": [],
+  "acceptance": [
+    {
+      "id": "A-01",
+      "description": "每章至少一段",
+      "severity": "error"
+    }
+  ],
+  "references": []
+}

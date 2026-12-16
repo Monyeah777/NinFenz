@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "cdcce52e20cf9f70654487af3c3f6ccce7d7b23f38a43c8801364f5022af163a",
+  "source_sha256": "772881799df1de6cefbf2f407ab770660170c469ae8d5781e595881ab86d33a8",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1249,11 +1249,16 @@
     "migrate-apply",
     "migrate-plan",
     "order-archive",
+    "order-can-build",
     "order-check",
     "order-close",
     "order-edit",
+    "order-from-goal",
+    "order-from-proposal",
     "order-list",
     "order-new",
+    "order-proposal-check",
+    "order-proposal-edit",
     "order-record-run",
     "order-release",
     "order-revise",
@@ -1302,18 +1307,22 @@
     "dry-run-compare",
     "edit-append",
     "edit-replay",
+    "order-can-build",
     "order-check",
+    "order-from-goal",
+    "order-from-proposal",
     "order-list",
     "order-new",
+    "order-proposal-edit",
     "order-record-run",
     "sync-status"
   ],
   "summary": {
-    "total_ops": 184,
+    "total_ops": 189,
     "app_facing": 67,
-    "engine_only": 117,
+    "engine_only": 122,
     "desktop_static": 18,
-    "cli_static": 46,
+    "cli_static": 50,
     "unknown_documented": 25
   }
 }

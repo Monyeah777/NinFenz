@@ -259,6 +259,163 @@ public sealed partial class OrderDetailPage : Page
         DryRunSlotDetailText.Text = (i >= 0 && i < _drySlotDetails.Count) ? _drySlotDetails[i] : "";
     }
 
+    // ---- V6-05 可满足性预检（只读）：只改 CanBuild* 控件；不建 run、不写盘 ----
+    private readonly System.Collections.Generic.List<string> _canBuildBlockerDetails = new();
+    private readonly System.Collections.Generic.List<string> _canBuildBlockerPaths = new();
+
+    private void OnCanBuildToggle(object sender, RoutedEventArgs e)
+    {
+        var show = CanBuildPanel.Visibility != Visibility.Visible;
+        CanBuildPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        CanBuildToggleButton.Content = show ? "收起可满足性预检（V6-05）" : "展开可满足性预检（V6-05）";
+    }
+
+    private void OnCanBuild(object sender, RoutedEventArgs e) => RunCanBuild();
+
+    private void ClearCanBuild()
+    {
+        CanBuildVerdictText.Text = "";
+        CanBuildDigestText.Text = "";
+        CanBuildSummaryText.Text = "";
+        CanBuildRequirementsList.Items.Clear();
+        CanBuildBlockersList.Items.Clear();
+        CanBuildBlockerDetailText.Text = "";
+        CanBuildJumpText.Text = "";
+        _canBuildBlockerDetails.Clear();
+        _canBuildBlockerPaths.Clear();
+    }
+
+    private void RunCanBuild()
+    {
+        var svc = AppServices.Orders;
+        if (svc is null) { CanBuildVerdictText.Text = "预检不可用：核心尚未就绪"; return; }
+        if (string.IsNullOrWhiteSpace(_path)) { CanBuildVerdictText.Text = "预检不可用：没有生产单路径"; return; }
+        var planPath = (DryRunPlanPathBox.Text ?? "").Trim();
+        if (planPath.Length == 0)
+        {
+            CanBuildVerdictText.Text = "预检未执行：先在上方填 nf-assembly-plan/2 JSON 路径（原页面状态未变）";
+            return;
+        }
+        var invPath = (CanBuildInventoryPathBox.Text ?? "").Trim();
+        var res = svc.CanBuild(_path, planPath, invPath);
+        if (!res.Ok)
+        {
+            ClearCanBuild();
+            CanBuildVerdictText.Text = "预检被拒：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误") + " · 修复：" + (res.Error?.Fix ?? "");
+            return;
+        }
+        var cb = res.Result as JsonObject;
+        if (cb is null) { CanBuildVerdictText.Text = "预检结果缺失（result 不是对象）"; return; }
+        RenderCanBuild(cb);
+    }
+
+    private void RenderCanBuild(JsonObject cb)
+    {
+        ClearCanBuild();
+        var verdict = Str(cb["verdict"]);
+        var verdictZh = verdict switch
+        {
+            "can_build" => "可满足：给了 witness（存在性，不是已成功）",
+            "cannot_build" => "不可满足：按下面 blockers 的修法补齐",
+            "unknown" => "未知：搜索未穷尽或缺 inventory —— 不能当可跑",
+            _ => verdict
+        };
+        CanBuildVerdictText.Text = "verdict=" + verdict + " · " + verdictZh;
+        var oref = cb["order_ref"] as JsonObject;
+        CanBuildDigestText.Text = "can_build_digest: " + Str(cb["can_build_digest"])
+            + " · plan_digest: " + Str(cb["plan_digest"]) + " · inventory_digest: " + Str(cb["inventory_digest"])
+            + " · order " + Str(oref?["order_id"]) + " r" + Number(oref?["revision"]);
+        var sum = cb["summary"] as JsonObject;
+        var sr = cb["search"] as JsonObject;
+        if (sum is not null)
+            CanBuildSummaryText.Text = "summary: requirements " + Number(sum["requirements_total"])
+                + "（met " + Number(sum["met"]) + " / unmet " + Number(sum["unmet"]) + " / unknown " + Number(sum["unknown"])
+                + "） · blockers " + Number(sum["blockers"]) + " · node " + Number(sr?["nodes"]) + "/" + Number(sr?["limit"])
+                + " hit_limit=" + Str(sr?["hit_limit"]) + " exhausted=" + Str(sr?["exhausted"]);
+        var reqs = cb["requirements"] as JsonArray;
+        if (reqs is not null)
+            foreach (var r in reqs.OfType<JsonObject>())
+            {
+                var ev = r["evidence"] as JsonObject;
+                var evText = ev is null ? "" : (Str(ev["producer"]).Length > 0 ? "producer " + Str(ev["producer"]) : Str(ev["detail"]));
+                CanBuildRequirementsList.Items.Add(Str(r["id"]) + " · [" + Str(r["status"]) + "] · " + Str(r["path"]) + " · " + evText);
+            }
+        var blockers = cb["blockers"] as JsonArray ?? new JsonArray();
+        foreach (var b in blockers.OfType<JsonObject>())
+        {
+            var fixes = b["fix_options"] as JsonArray ?? new JsonArray();
+            var detail = "阻断 " + Str(b["id"]) + " [" + Str(b["kind"]) + "] " + Str(b["path"]) + "\n"
+                + "缺什么：" + Str(b["message"]) + "\n"
+                + "为什么：" + Str(b["reason"]) + "（" + Str(b["reason_code"]) + "）\n";
+            foreach (var f in fixes.OfType<JsonObject>())
+                detail += "修法：" + Str(f["action"]) + " → " + Str(f["target"]) + " · " + Str(f["why"]) + "\n";
+            if (Str(b["fix_note"]).Length > 0) detail += "说明：" + Str(b["fix_note"]) + "\n";
+            detail += "条件：" + string.Join(",", (b["requirements"] as JsonArray ?? new JsonArray()).Select(x => Str(x)));
+            _canBuildBlockerDetails.Add(detail);
+            _canBuildBlockerPaths.Add(Str(b["path"]));
+            CanBuildBlockersList.Items.Add(Str(b["id"]) + " · [" + Str(b["kind"]) + "] " + Str(b["path"]) + " · " + Str(b["message"]) + " · 修法 " + fixes.Count + " 条");
+        }
+        if (blockers.Count == 0)
+            CanBuildBlockersList.Items.Add(verdict == "unknown" ? "（unknown：没有可判定的阻断；见 gap）" : "（没有阻断）");
+    }
+
+    private void OnCanBuildBlockerSelected(object sender, SelectionChangedEventArgs e) => ShowCanBuildBlockerDetail(false);
+    private void OnCanBuildBlockerClick(object sender, ItemClickEventArgs e) => ShowCanBuildBlockerDetail(true);
+
+    private void OnCanBuildBlockersKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter)
+        {
+            e.Handled = true;
+            ShowCanBuildBlockerDetail(true);
+        }
+    }
+
+    private static int PtrIndex(string p, int start)
+    {
+        if (start < 0 || start >= p.Length) return -1;
+        var end = p.IndexOf(']', start);
+        if (end <= start) return -1;
+        return int.TryParse(p.Substring(start, end - start), out var x) ? x : -1;
+    }
+
+    private static string JumpLabel(string p)
+    {
+        if (p.StartsWith("$.plan.slots[")) return "槽位 plan.slots[" + PtrIndex(p, "$.plan.slots[".Length) + "]";
+        if (p.StartsWith("$.plan.steps[")) return "步骤 plan.steps[" + PtrIndex(p, "$.plan.steps[".Length) + "]";
+        if (p.StartsWith("$.plan.assets[")) return "资产 plan.assets[" + PtrIndex(p, "$.plan.assets[".Length) + "]";
+        if (p.StartsWith("$.plan.modules[")) return "模块 plan.modules[" + PtrIndex(p, "$.plan.modules[".Length) + "]";
+        if (p.StartsWith("$.order.gates[")) return "门 order.gates[" + PtrIndex(p, "$.order.gates[".Length) + "]";
+        if (p.StartsWith("$.order.inputs[")) return "输入 order.inputs[" + PtrIndex(p, "$.order.inputs[".Length) + "]";
+        return "相关字段 " + p;
+    }
+
+    private void ShowCanBuildBlockerDetail(bool jump)
+    {
+        var i = CanBuildBlockersList.SelectedIndex;
+        CanBuildBlockerDetailText.Text = (i >= 0 && i < _canBuildBlockerDetails.Count) ? _canBuildBlockerDetails[i] : "";
+        if (i < 0 || i >= _canBuildBlockerPaths.Count) { CanBuildJumpText.Text = ""; return; }
+        var p = _canBuildBlockerPaths[i];
+        if (!jump) { CanBuildJumpText.Text = "跳到：" + JumpLabel(p) + "（Enter 定位）"; return; }
+        // 跳到相关槽/step：干跑列表已有结果时直接选中对应项；资产/模块/门按 pointer 文案定位。
+        var idx = -1;
+        if (p.StartsWith("$.plan.slots[")) idx = PtrIndex(p, "$.plan.slots[".Length);
+        if (p.StartsWith("$.plan.slots[") && idx >= 0 && idx < DryRunSlotsList.Items.Count)
+        {
+            DryRunSlotsList.SelectedIndex = idx;
+            ShowDryRunSlotDetail();
+            CanBuildJumpText.Text = "跳到：槽位 plan.slots[" + idx + "] · 已在干跑槽列表定位（" + DryRunSlotsList.Items[idx] + "）";
+            return;
+        }
+        if (p.StartsWith("$.plan.steps[") && idx >= 0 && idx < DryRunStepsList.Items.Count)
+        {
+            DryRunStepsList.SelectedIndex = idx;
+            CanBuildJumpText.Text = "跳到：步骤 plan.steps[" + idx + "] · 已在干跑步骤列表定位";
+            return;
+        }
+        CanBuildJumpText.Text = "跳到：" + JumpLabel(p) + "（按 path 定位；干跑列表未加载时先点「干跑」）";
+    }
+
     // ---- V6-03 装配解释：来源卡（只读；全键盘可达） ----
     private readonly System.Collections.Generic.List<string> _explainFragmentIds = new();
     private readonly System.Collections.Generic.List<string> _explainLinkKinds = new();

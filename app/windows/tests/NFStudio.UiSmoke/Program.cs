@@ -106,9 +106,18 @@ if (ById("BackButton") is not null)
 {
     ById("BackButton")!.SetFocus();
     System.Windows.Forms.SendKeys.SendWait("{ENTER}");
-    Thread.Sleep(700);
-    Check(ById("OrderList") is not null, "kb:back-to-list");
-    var kbList = ById("OrderList");
+    AutomationElement? backList = null;
+    for (var retry = 0; retry < 20 && backList is null; retry++)
+    {
+        Thread.Sleep(300);
+        backList = ById("OrderList");
+    }
+    Check(backList is not null, "kb:back-to-list");
+    if (backList is null)
+        Console.WriteLine("after-back: NextAction=" + (ById("NextActionText") is not null)
+            + " FromGoalToggle=" + (ById("FromGoalToggleButton") is not null)
+            + " Focus=" + (AutomationElement.FocusedElement?.Current.AutomationId ?? "?"));
+    var kbList = backList;
     var kbItem = kbList?.FindFirst(TreeScope.Descendants,
         new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
     var kbFocused = false;
@@ -196,8 +205,132 @@ if (ById("BackButton") is not null)
                 }
             }
         }
+
+        // V6-05 可满足性预检：键盘展开 → 预检 can_build → 换缺模块 inventory → cannot_build → Enter 看修法/跳转 → 收起。
+        var cbToggle = ById("CanBuildToggleButton");
+        Check(cbToggle is not null, "page:order-can-build");
+        if (cbToggle is not null)
+        {
+            try { cbToggle.SetFocus(); } catch { }
+            System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            Thread.Sleep(500);
+            var cbBtn = ById("CanBuildButton");
+            Check(cbBtn is not null, "kb:can-build-expand");
+            var cbInvBox = ById("CanBuildInventoryPathBox");
+            var cbPlanBox = ById("DryRunPlanPathBox");
+            Check(cbInvBox is not null && cbPlanBox is not null, "page:can-build-inputs");
+            if (cbBtn is not null && cbInvBox is not null && cbPlanBox is not null)
+            {
+                var explainPlan = Path.Combine(dataRoot, "_explain_fixture", "plan.json");
+                ((ValuePattern)cbPlanBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(explainPlan);
+                ((ValuePattern)cbInvBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("");
+                Invoke(cbBtn, "can-build can_build");
+                Check(Status("CanBuildVerdictText").Contains("verdict=can_build"), "kb:can-build-can-build");
+                Check(Status("CanBuildDigestText").Contains("can_build_digest"), "can-build:digest-readable");
+                Check(Status("CanBuildSummaryText").Contains("requirements"), "can-build:summary-readable");
+                var cbReqList = ById("CanBuildRequirementsList");
+                var cbReqItem = cbReqList?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+                Check(cbReqItem is not null, "can-build:requirements-list");
+                ((ValuePattern)cbInvBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(Path.Combine(dataRoot, "inventory_missing.json"));
+                Invoke(cbBtn, "can-build cannot_build");
+                Check(Status("CanBuildVerdictText").Contains("verdict=cannot_build"), "kb:can-build-cannot-build");
+                var cbBlkList = ById("CanBuildBlockersList");
+                var cbBlkItem = cbBlkList?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+                Check(cbBlkItem is not null, "can-build:blockers-list");
+                if (cbBlkItem is not null)
+                {
+                    try { cbBlkItem.SetFocus(); } catch { }
+                    System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    Thread.Sleep(400);
+                    Check(Status("CanBuildBlockerDetailText").Contains("缺什么"), "kb:can-build-blocker-detail");
+                    Check(Status("CanBuildBlockerDetailText").Contains("修法"), "can-build:fix-visible");
+                    Check(Status("CanBuildJumpText").Contains("跳到"), "can-build:jump");
+                }
+            }
+            try { cbToggle.SetFocus(); } catch { }
+            Thread.Sleep(200);
+            System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            Thread.Sleep(300);
+            var afterToggle = ById("CanBuildButton");
+            Check(afterToggle is null || afterToggle.Current.IsOffscreen, "kb:can-build-collapse");
+        }    }
+}
+
+// V6-06 从目标倒推：Orders 页 → 展开 → 填样张/spec/候选 → 分析 → 看 requirements / 要准备什么 → 改一条 → 确认全部 → 选路径 → 建单 → 详情 draft
+var fgOrdersNav = ByName("Orders");
+if (fgOrdersNav is not null) Invoke(fgOrdersNav, "nav Orders from-goal");
+var fgToggle = ById("FromGoalToggleButton");
+Check(fgToggle is not null, "page:order-from-goal");
+if (fgToggle is not null)
+{
+    Invoke(fgToggle, "from-goal expand");
+    Check(ById("FromGoalAnalyzeButton") is not null, "kb:from-goal-expand");
+    var fgSample = ById("FromGoalSamplePathBox");
+    var fgSpec = ById("FromGoalSpecPathBox");
+    var fgCand = ById("FromGoalCandidatesPathBox");
+    var fgAnalyze = ById("FromGoalAnalyzeButton");
+    if (fgSample is not null && fgSpec is not null && fgCand is not null && fgAnalyze is not null)
+    {
+        ((ValuePattern)fgSample.GetCurrentPattern(ValuePattern.Pattern)).SetValue(Path.Combine(repo, "app", "fixtures", "goal", "sample.md"));
+        ((ValuePattern)fgSpec.GetCurrentPattern(ValuePattern.Pattern)).SetValue(Path.Combine(repo, "app", "fixtures", "goal", "spec.json"));
+        ((ValuePattern)fgCand.GetCurrentPattern(ValuePattern.Pattern)).SetValue(Path.Combine(repo, "app", "fixtures", "goal", "candidates.json"));
+        Invoke(fgAnalyze, "from-goal analyze");
+        Check(Status("FromGoalStatusText").Contains("proposal"), "kb:from-goal-analyze");
+        Check(Status("FromGoalDigestText").Contains("proposal_digest"), "from-goal:digest");
+        Check(Status("FromGoalSummaryText").Contains("requirements"), "from-goal:summary");
+        var fgDigBefore = Status("FromGoalDigestText");
+        var fgReqList = ById("FromGoalRequirementsList");
+        var fgReqItem = fgReqList?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+        Check(fgReqItem is not null, "from-goal:requirements-list");
+        if (fgReqItem is not null)
+        {
+            try { ((SelectionItemPattern)fgReqItem.GetCurrentPattern(SelectionItemPattern.Pattern)).Select(); } catch { }
+            Thread.Sleep(300);
+            Check(Status("FromGoalRequirementDetailText").Contains("evidence"), "kb:from-goal-requirement-evidence");
+            var fgEditBox = ById("FromGoalEditStatementBox");
+            var fgSave = ById("FromGoalSaveStatementButton");
+            if (fgEditBox is not null && fgSave is not null)
+            {
+                ((ValuePattern)fgEditBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue("改过的陈述（UI smoke）");
+                Invoke(fgSave, "from-goal save statement");
+                Check(Status("FromGoalDigestText") != fgDigBefore, "kb:from-goal-edit-changes-digest");
+            }
+        }
+        var fgInputs = ById("FromGoalInputsList");
+        var fgInputItem = fgInputs?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+        Check(fgInputItem is not null, "from-goal:what-to-prepare");
+        var fgBuildBtn0 = ById("FromGoalBuildButton");
+        Check(fgBuildBtn0 is not null && !fgBuildBtn0.Current.IsEnabled, "from-goal:unconfirmed-build-disabled");
+        Check(Status("FromGoalBuildHintText").Length > 0, "from-goal:build-hint");
+        var fgConfirm = ById("FromGoalConfirmAllButton");
+        if (fgConfirm is not null)
+        {
+            Invoke(fgConfirm, "from-goal confirm all");
+            Check(Status("FromGoalSummaryText").Contains("confirmed 9"), "kb:from-goal-confirm-all");
+            var fgPaths = ById("FromGoalPathsList");
+            var fgPathItem = fgPaths?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+            Check(fgPathItem is not null, "from-goal:candidate-paths");
+            if (fgPathItem is not null)
+            {
+                try { ((SelectionItemPattern)fgPathItem.GetCurrentPattern(SelectionItemPattern.Pattern)).Select(); } catch { }
+                Thread.Sleep(200);
+                var fgPick = ById("FromGoalSelectPathButton");
+                if (fgPick is not null) Invoke(fgPick, "from-goal select path");
+                Check(Status("FromGoalDigestText").Length > 0, "from-goal:path-selected");
+            }
+            var fgBuild = ById("FromGoalBuildButton");
+            Check(fgBuild is not null && fgBuild.Current.IsEnabled, "from-goal:build-enabled");
+            if (fgBuild is not null && fgBuild.Current.IsEnabled)
+            {
+                Invoke(fgBuild, "from-goal build draft");
+                Check(ById("NextActionText") is not null, "kb:from-goal-built-detail");
+                Check(Status("StatusText").Contains("draft"), "from-goal:draft-state-visible");
+                Check(ById("CanBuildToggleButton") is not null, "from-goal:detail-can-build-panel");
+            }
+        }
     }
 }
+
 Page("Reader", "BodyText", null, "page:reader");
 Page("Reader", "BodyText", null, "page:reader-body");
 Page("Outline", "StatusText", null, "page:outline");

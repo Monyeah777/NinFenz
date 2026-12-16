@@ -52,11 +52,25 @@ def plan() -> dict:
     return p
 
 
+
+
+def inventory(provide_mod_b: bool = True) -> dict:
+    """V6-05 UI smoke 的 inventory 快照：provide_mod_b=False → 缺 SLT-03 提供者（cannot_build）。"""
+    mods = [{"id": "mod-a", "version": "1.0.0", "provides": ["SLT-01", "SLT-02"], "cost": 1}]
+    if provide_mod_b:
+        mods.append({"id": "mod-b", "version": "1.0.0", "provides": ["SLT-03"], "cost": 1})
+    return {"schema": "nf-can-build-inventory/1", "source": "ui-smoke", "packs": [],
+            "modules": mods, "assets": [{"key": "tone"}], "gates": [],
+            "recipes": [{"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64}], "budget": 10}
+
+
 def main() -> int:
     root = Path(sys.argv[1]).resolve()
     root.mkdir(parents=True, exist_ok=True)
     tmp = root / "_explain_fixture"
     tmp.mkdir(parents=True, exist_ok=True)
+    (root / "inventory.json").write_text(json.dumps(inventory(True), ensure_ascii=False), encoding="utf-8")
+    (root / "inventory_missing.json").write_text(json.dumps(inventory(False), ensure_ascii=False), encoding="utf-8")
     order_path = root / "orders" / (OID + ".json")
     if order_path.exists():
         print("exists")

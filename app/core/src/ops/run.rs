@@ -536,6 +536,12 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
     if let Some(p) = preflight {
         state["preflight_digest"] = Value::String(p);
     }
+    if let Some(cb) = opt_str(req, "can_build_digest")? {
+        if !is_digest(cb) {
+            return Err(usage("can_build_digest 必须是 64 位小写十六进制"));
+        }
+        state["can_build_digest"] = Value::String(cb.to_string());
+    }
     advance(&mut state, &steps, 0, mode, until, &run_dir)?;
     persist(&state, &run_dir)?;
     Ok((0, state))

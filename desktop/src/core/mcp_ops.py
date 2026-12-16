@@ -32,11 +32,16 @@ OPS_SURFACE = "nf-mcp-ops/1"
 FREE_TEXT_FIELDS = frozenset({("nf_assemble_plan", "requirement"),
                               ("nf_assemble_build", "requirement")})
 MAX_FREE_TEXT = 500
+#: 样张 markdown 文本（V6-06）：允许换行，长度上限单独放宽。
+LARGE_TEXT_FIELDS = frozenset({("nf_order", "sample")})
+MAX_SAMPLE_CHARS = 300000
 #: `nf_op` 的 payload 是结构化对象（上游 core op 的请求），单独一档校验。
-STRUCTURED_FIELDS = frozenset({("nf_op", "payload"), ("nf_order", "plan")})
+STRUCTURED_FIELDS = frozenset({("nf_op", "payload"), ("nf_order", "plan"), ("nf_order", "inventory"),
+                                ("nf_order", "spec"), ("nf_order", "candidates"),
+                                ("nf_order_from_proposal", "proposal"), ("nf_order_from_proposal", "spec")})
 MAX_OP_PAYLOAD = 262144
 #: 工具名 → 副作用等级（ingress 同意闸按此判；none 免同意）。
-SIDE_EFFECTS = {"nf_assemble_build": "fs_write"}
+SIDE_EFFECTS = {"nf_assemble_build": "fs_write", "nf_order_from_proposal": "fs_write"}
 
 
 def _repo_root() -> Path:
@@ -186,11 +191,14 @@ def _validate_capability_args(name: str, args: Dict[str, Any]) -> None:
     import sys as _sys
     if app_cli not in _sys.path:
         _sys.path.insert(0, app_cli)
-    from nf_app.capability_contract import (  # noqa: PLC0415
-        format_issues,
-        load_registry,
-        validate_request,
-    )
+    try:
+        from nf_app.capability_contract import (  # noqa: PLC0415
+            format_issues,
+            load_registry,
+            validate_request,
+        )
+    except ImportError as exc:
+        raise ValueError("nf_app 控制面不可用：%s（修复指引：确认 app/cli 在场并可用）" % exc)
     issues = validate_request(load_registry(), name, args)
     if issues:
         raise ValueError(format_issues(name, issues, source="input_schema"))
@@ -394,8 +402,9 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
     from types import SimpleNamespace
 
     action = str(args.get("action") or "")
-    if action not in ("list", "show", "dry_run", "explain"):
-        raise ValueError("nf_order action 只支持 list/show/dry_run/explain")
+    if action not in ("list", "show", "dry_run", "explain", "can_build", "from_goal"):
+        raise ValueError("nf_order action 只支持 list/show/dry_run/explain/can_build/from_goal"
+                         "（修复指引：action 传 list/show/dry_run/explain/can_build/from_goal 之一）")
     root = _repo_root()
     cli_dir = str(root / "app" / "cli")
     if cli_dir not in _sys.path:
@@ -409,6 +418,21 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
         if action == "list":
             ns = SimpleNamespace(root=None, state=args.get("state"))
             return dict(order_cmd.cmd_list(ns).result)
+        if action == "from_goal":
+            sample = args.get("sample")
+            if sample is not None and not isinstance(sample, str):
+                raise ValueError("nf_order from_goal 的 sample 须为 markdown 文本")
+            spec = args.get("spec")
+            if spec is not None and not isinstance(spec, dict):
+                raise ValueError("nf_order from_goal 的 spec 须为 nf-md-spec/1 对象")
+            candidates = args.get("candidates")
+            if candidates is not None and not isinstance(candidates, list):
+                raise ValueError("nf_order from_goal 的 candidates 须为数组")
+            return dict(order_cmd.from_goal_for_payload(
+                sample=sample, spec=spec,
+                sample_name=str(args.get("sample_name") or "sample.md"),
+                form=args.get("form"), format=args.get("format"), profile=args.get("profile"),
+                candidates=candidates, title=args.get("title")))
         oid = str(args.get("order_id") or "")
         if not oid:
             raise ValueError("nf_order %s 需要 order_id" % action)
@@ -418,6 +442,18 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
                 raise ValueError("nf_order dry_run 需要 plan 对象（nf-assembly-plan/2）")
             ns = SimpleNamespace(root=None, order_id=oid)
             return dict(order_cmd.dry_run_for_payload(ns, plan))
+        if action == "can_build":
+            plan = args.get("plan")
+            if not isinstance(plan, dict):
+                raise ValueError("nf_order can_build 需要 plan 对象（nf-assembly-plan/2）")
+            inventory = args.get("inventory")
+            if inventory is not None and not isinstance(inventory, dict):
+                raise ValueError("nf_order can_build 的 inventory 须为 nf-can-build-inventory/1 对象")
+            max_nodes = args.get("max_nodes")
+            if max_nodes is not None and (not isinstance(max_nodes, int) or isinstance(max_nodes, bool)):
+                raise ValueError("nf_order can_build 的 max_nodes 须为整数")
+            ns = SimpleNamespace(root=None, order_id=oid)
+            return dict(order_cmd.can_build_for_payload(ns, plan, inventory, max_nodes))
         if action == "explain":
             ns = SimpleNamespace(root=None, order_id=oid, run=(args.get("run_id") or "latest"),
                                  fragment=args.get("fragment_id"), list=bool(args.get("list")),
@@ -429,6 +465,38 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
         return dict(order_cmd.cmd_show(ns).result)
     except AppError as exc:
         raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+
+
+def _tool_order_from_proposal(args: Dict[str, Any]) -> Dict[str, Any]:
+    """V6-06 写工具：已确认 nf-order-proposal/1 → 本地 order store 的 draft（只建 draft，不 release/run）。"""
+    import sys as _sys
+    from types import SimpleNamespace
+
+    root = _repo_root()
+    cli_dir = str(root / "app" / "cli")
+    if cli_dir not in _sys.path:
+        _sys.path.insert(0, cli_dir)
+    try:
+        from nf_app.commands import order_cmd
+        from nf_app.errors import AppError
+    except Exception as exc:  # noqa: BLE001
+        raise ValueError("nf_app.order 不可用：%s" % exc) from exc
+    proposal = args.get("proposal")
+    if not isinstance(proposal, dict):
+        raise ValueError("nf_order_from_proposal 需要 proposal 对象（nf-order-proposal/1）")
+    spec = args.get("spec")
+    if spec is not None and not isinstance(spec, dict):
+        raise ValueError("nf_order_from_proposal 的 spec 须为 nf-md-spec/1 对象")
+    try:
+        out = order_cmd.create_draft_from_proposal(
+            order_cmd._root(SimpleNamespace(root=None)), proposal,
+            order_id=args.get("order_id"), title=args.get("title"),
+            at=args.get("at"), actor=args.get("actor") or "user",
+            sample=args.get("sample"), spec=spec,
+        )
+    except AppError as exc:
+        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+    return dict(out)
 
 # ---- 工具声明（inputSchema 与处理器一一对应）-----------------------------------
 
@@ -595,7 +663,7 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
         "inputSchema": {
             "type": "object", "additionalProperties": False,
             "properties": {
-                "action": {"enum": ["list", "show", "dry_run", "explain"]},
+                "action": {"enum": ["list", "show", "dry_run", "explain", "can_build", "from_goal"]},
                 "order_id": {"type": "string",
                               "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"},
                 "revision": {"type": "integer", "minimum": 1},
@@ -607,8 +675,49 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
                 "list": {"type": "boolean", "description": "coverage list for action=explain."},
                 "state": {"type": "boolean", "description": "gate/failed state explanation for action=explain."},
                 "explain_check": {"type": "boolean", "description": "independent explain-check for action=explain."},
+                "inventory": {"type": "object", "additionalProperties": True,
+                              "description": "nf-can-build-inventory/1 snapshot for action=can_build; omit → verdict=unknown."},
+                "max_nodes": {"type": "integer", "minimum": 1,
+                              "description": "search node limit for action=can_build (default 200000; hit → verdict=unknown)."},
+                "sample": {"type": "string",
+                           "description": "markdown sample text for action=from_goal (V6-06)."},
+                "sample_name": {"type": "string"},
+                "spec": {"type": "object", "additionalProperties": True,
+                          "description": "nf-md-spec/1 delivery spec for action=from_goal."},
+                "candidates": {"type": "array", "items": {"type": "object"}},
+                "form": {"enum": ["longform", "cards", "qa", "custom"]},
+                "format": {"type": "string"},
+                "profile": {"type": "string"},
+                "title": {"type": "string"},
             },
             "required": ["action"]},
+        "outputSchema": {"type": "object"},
+    },
+    {
+        "name": "nf_order_from_proposal",
+        "title": "Create a draft production order from a confirmed goal proposal (V6-06)",
+        "annotations": {"readOnlyHint": False, "destructiveHint": False,
+                        "idempotentHint": False, "openWorldHint": False},
+        "description": (
+            "V6-06 write tool: create ONE nf-production-order/1 DRAFT in the local order store "
+            "from a confirmed nf-order-proposal/1 (same order-from-proposal core op + store write "
+            "as `nf_app order from-proposal`). Only builds a draft: never releases, never runs. "
+            "Requires ingress consent (side_effect=fs_write) and explicit consent; the ingress "
+            "policy must allow the call. Returns {order, view, canonical_digest, frozen_digest, "
+            "proposal_digest, path} identical to the CLI result. Data root comes from NFSTUDIO_HOME."),
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "required": ["proposal"],
+            "properties": {
+                "proposal": {"type": "object", "additionalProperties": True},
+                "order_id": {"type": "string", "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"},
+                "title": {"type": "string"},
+                "at": {"type": "string"},
+                "actor": {"type": "string"},
+                "sample": {"type": "string"},
+                "spec": {"type": "object", "additionalProperties": True},
+            },
+        },
         "outputSchema": {"type": "object"},
     },
 ]
@@ -616,6 +725,7 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
 OPS_TOOL_HANDLERS = {
     "nf_op": _tool_op,
     "nf_order": _tool_order,
+    "nf_order_from_proposal": _tool_order_from_proposal,
     "nf_status": _tool_status,
     "nf_verify": _tool_verify,
     "nf_assemble_plan": _tool_assemble_plan,
@@ -634,6 +744,11 @@ def _check_ops_arguments(name: str, args: Dict[str, Any]) -> None:
         if (name, key) in STRUCTURED_FIELDS:
             if not isinstance(val, dict):
                 raise ValueError("工具 %s 参数 %s 须为对象" % (name, key))
+            continue
+        if (name, key) in LARGE_TEXT_FIELDS and isinstance(val, str):
+            if len(val) > MAX_SAMPLE_CHARS:
+                raise ValueError("工具 %s 参数 %s 超长（%d > %d）（修复指引：样张太大，截断或换文件路径面）"
+                                 % (name, key, len(val), MAX_SAMPLE_CHARS))
             continue
         if (name, key) in FREE_TEXT_FIELDS and isinstance(val, str):
             if len(val) > MAX_FREE_TEXT:

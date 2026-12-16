@@ -68,7 +68,7 @@ class TestOpsSurface(unittest.TestCase):
         self.assertTrue(OPS_NAMES <= names)
         repo = Path(__file__).resolve().parents[2]
         generated = json.loads((repo / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(names), 18 + len(generated["tools"]))  # 12 只读 + 6 ops + registry 投影
+        self.assertEqual(len(names), 19 + len(generated["tools"]))  # 12 只读 + 7 ops + registry 投影
 
     def test_generated_capability_tools_match_registry_and_digest(self):
         repo = Path(__file__).resolve().parents[2]
@@ -159,7 +159,7 @@ class TestOpsSurface(unittest.TestCase):
         body = got["result"]["structuredContent"]
         self.assertIsInstance(body["version"], str)
         self.assertIn("verdict", body["conformance"])
-        self.assertEqual(body["mcp"]["ops_tools"], 6)
+        self.assertEqual(body["mcp"]["ops_tools"], 7)
 
     def test_verify_subset(self):
         got = _call(_runtime(), "nf_verify", {"only": "1"})
@@ -436,3 +436,119 @@ class TestOrderSurface(unittest.TestCase):
     def test_nf_order_rejects_unknown_action(self):
         got = _call(_runtime(), "nf_order", {"action": "delete"})
         self.assertEqual(got["error"]["code"], INVALID_PARAMS)
+
+
+    def test_nf_order_from_goal_same_result_as_cli(self):
+        import os, tempfile
+        from unittest import mock
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from nf_app.commands import order_cmd
+        repo = Path(__file__).resolve().parents[2]
+        spec = json.loads((repo / "app" / "fixtures" / "schema" / "valid" / "nf-md-spec" / "minimal.json")
+                          .read_text(encoding="utf-8"))
+        lvl = int(spec.get("heading_level") or 1)
+        sample = "\n\n".join(("#" * lvl) + " " + s["title"] for s in spec["sections"]) + "\n"
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
+                cli = order_cmd.from_goal_for_payload(sample=sample, spec=spec, sample_name="sample.md")
+                got = _call(_runtime(), "nf_order", {"action": "from_goal", "sample": sample,
+                                                    "spec": spec})["result"]["structuredContent"]
+                self.assertEqual(got, cli, "MCP from_goal 必须与 CLI 同一 nf-order-proposal/1")
+                self.assertEqual(got["schema"], "nf-order-proposal/1")
+                self.assertEqual(got["proposal_digest"], cli["proposal_digest"])
+                self.assertTrue(got["requirements"])
+                self.assertTrue(all(r["status"] == "proposed" for r in got["requirements"]))
+                bad = _call(_runtime(), "nf_order", {"action": "from_goal", "spec": "nope"})
+                self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
+
+    def test_nf_order_from_proposal_tool_writes_only_draft(self):
+        import os, tempfile
+        from unittest import mock
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from nf_app.commands import order_cmd
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        spec = json.loads((repo / "app" / "fixtures" / "schema" / "valid" / "nf-md-spec" / "minimal.json")
+                          .read_text(encoding="utf-8"))
+        lvl = int(spec.get("heading_level") or 1)
+        sample = "\n\n".join(("#" * lvl) + " " + s["title"] for s in spec["sections"]) + "\n"
+        proposal = order_cmd.from_goal_for_payload(sample=sample, spec=spec, sample_name="sample.md")
+        env = mcp_ops._run_core(binary, "order-proposal-edit",
+                                {"proposal": proposal, "edits": [{"op": "confirm_all"}]})
+        self.assertTrue(env["ok"], env)
+        confirmed = env["result"]
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
+                # 无 consent → ingress 拦（fs_write）
+                no = _call(_runtime(), "nf_order_from_proposal",
+                           {"proposal": confirmed, "order_id": "po_mcp-goal-0001",
+                            "at": "2026-12-16T12:00:00+08:00"})
+                self.assertEqual(no["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", no["error"]["message"])
+                ok = _call(_runtime(True), "nf_order_from_proposal",
+                           {"proposal": confirmed, "order_id": "po_mcp-goal-0001",
+                            "at": "2026-12-16T12:00:00+08:00"}, meta={"consent": True})
+                body = ok["result"]["structuredContent"]
+                self.assertEqual(body["order"]["id"], "po_mcp-goal-0001")
+                self.assertEqual(body["order"]["state"], "draft")
+                self.assertEqual(body["order"]["runs"], [])
+                self.assertEqual(body["proposal_digest"], confirmed["proposal_digest"])
+                self.assertTrue((Path(td) / "orders" / "po_mcp-goal-0001.json").is_file())
+                self.assertFalse((Path(td) / "runs").exists())
+
+
+    def test_nf_order_can_build_same_result_as_cli(self):
+        import os, tempfile
+        from types import SimpleNamespace
+        from unittest import mock
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from nf_app.commands import order_cmd
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
+                self._make(td)
+                patch_path = Path(td, "patch.json")
+                patch = {
+                    "inputs": [{"slot": "SLT-01", "uri": "a.md", "digest": "1" * 64, "kind": "file"}],
+                    "recipe": {"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64},
+                    "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}],
+                }
+                patch_path.write_text(json.dumps(patch), encoding="utf-8")
+                order_cmd.cmd_edit(SimpleNamespace(root=None, order_id="po_mcp-0001",
+                                                  from_file=str(patch_path), at="2026-12-15T14:00:00+08:00",
+                                                  actor="user", expected_revision=None))
+                order_cmd.cmd_release(SimpleNamespace(root=None, order_id="po_mcp-0001",
+                                                      at="2026-12-15T14:00:00+08:00", actor="user",
+                                                      expected_revision=None))
+                plan = {"schema": "nf-assembly-plan/2",
+                        "pipeline": {"id": "demo", "version": "2.0.0", "digest": "4a" * 32},
+                        "steps": [{"id": "S01", "node": "N02", "stage": "N01", "executor": "module",
+                                   "module": "mod-outline", "weight": 1, "inputs": ["SLT-01"], "outputs": ["out"]}],
+                        "modules": [{"id": "mod-outline", "version": "1.0.0"}], "assets": [],
+                        "slots": ["SLT-01"], "output": {"form": "md", "path": "result.md"},
+                        "fallback": {"on_failure": "abort", "max_retries": 0}, "settings": {"seed": 1},
+                        "provenance": {"graph_digest": "a" * 64, "parent_digest": "", "revision": 0, "author": "ai"},
+                        "digest": "3f" * 32}
+                inv = {"schema": "nf-can-build-inventory/1", "packs": [],
+                       "modules": [{"id": "mod-outline", "version": "1.0.0",
+                                    "provides": ["SLT-01"], "cost": 1}],
+                       "assets": [], "gates": [],
+                       "recipes": [{"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64}]}
+                cli = order_cmd.can_build_for_payload(SimpleNamespace(root=None, order_id="po_mcp-0001"), plan, inv)
+                got = _call(_runtime(), "nf_order", {"action": "can_build", "order_id": "po_mcp-0001",
+                                                   "plan": plan, "inventory": inv})
+                body = got["result"]["structuredContent"]
+                self.assertEqual(body, cli, "MCP can_build 必须与 CLI 同一 nf-can-build/1 结果")
+                self.assertEqual(body["schema"], "nf-can-build/1")
+                self.assertEqual(body["verdict"], "can_build")
+                self.assertEqual(body["can_build_digest"], cli["can_build_digest"])
+                self.assertEqual(body["witness"]["fills"], {"SLT-01": "mod-outline@1.0.0"})
+                # 不给 inventory → unknown（不把候选当已装）
+                got2 = _call(_runtime(), "nf_order", {"action": "can_build", "order_id": "po_mcp-0001",
+                                                    "plan": plan})["result"]["structuredContent"]
+                self.assertEqual(got2["verdict"], "unknown")
+                # 缺 plan → INVALID_PARAMS
+                bad = _call(_runtime(), "nf_order", {"action": "can_build", "order_id": "po_mcp-0001"})
+                self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
+                self.assertIn("plan", bad["error"]["message"])

@@ -1,0 +1,18 @@
+[
+  {
+    "kind": "recipe",
+    "id": "rcp-longform",
+    "version": "1.2.0",
+    "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "form": "longform",
+    "format": "md"
+  },
+  {
+    "kind": "recipe",
+    "id": "rcp-cards",
+    "version": "1.0.0",
+    "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "form": "cards",
+    "format": "md"
+  }
+]

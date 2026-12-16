@@ -1,0 +1,485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-order-proposal.schema.json",
+  "title": "NF 从目标倒推的订单提案（nf-order-proposal/1）",
+  "description": "V6-06：把目标样张 / nf-md-spec/1 交付规格当作需求证据，推出的可改、可溯源的提案。draft（ephemeral）——用户确认后由 order-from-proposal 变成 nf-production-order/1 的 draft；不是 order 的第二真相，不等于 release/run。proposal_digest = 除该字段外整个对象的 canonical sha256。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "proposal_digest",
+    "source",
+    "goal",
+    "target",
+    "requirements",
+    "slots",
+    "inputs_needed",
+    "candidate_paths",
+    "gaps",
+    "assumptions",
+    "proposal_digest_meta"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-order-proposal/1"
+    },
+    "proposal_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "goal": {
+      "$ref": "#/$defs/goal"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirement"
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slot"
+      }
+    },
+    "inputs_needed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/input_needed"
+      }
+    },
+    "candidate_paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gap"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "proposal_digest_meta": {
+      "$ref": "#/$defs/meta"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "uri",
+        "digest",
+        "form",
+        "spec_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "target_sample",
+            "delivery_spec",
+            "custom_pack"
+          ]
+        },
+        "uri": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "form": {
+          "enum": [
+            "longform",
+            "cards",
+            "qa",
+            "custom"
+          ]
+        },
+        "spec_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/digest"
+            }
+          ]
+        }
+      }
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "origin"
+      ],
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "enum": [
+            "declared",
+            "observed",
+            "inferred"
+          ]
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "format",
+        "profile",
+        "required"
+      ],
+      "properties": {
+        "form": {
+          "enum": [
+            "longform",
+            "cards",
+            "qa",
+            "custom"
+          ]
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "quote",
+            "spec_pointer",
+            "measure"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quote": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement",
+        "kind",
+        "origin",
+        "path",
+        "evidence",
+        "status",
+        "verification"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^req:[0-9]+$"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "structure",
+            "slot",
+            "acceptance",
+            "budget",
+            "constraint",
+            "input",
+            "path",
+            "form"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "observed",
+            "declared",
+            "inferred"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "confirmed",
+            "rejected",
+            "unknown"
+          ]
+        },
+        "verification": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "need",
+        "why",
+        "origin"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "need": {
+          "enum": [
+            "required",
+            "optional"
+          ]
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "enum": [
+            "observed",
+            "declared",
+            "inferred"
+          ]
+        }
+      }
+    },
+    "input_needed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "kind",
+        "hint",
+        "source",
+        "digest",
+        "why",
+        "required"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "text",
+            "dataset",
+            "url"
+          ]
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "enum": [
+            "declared",
+            "observed",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/digest"
+            }
+          ]
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "fit",
+        "why",
+        "missing",
+        "selected"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "recipe",
+            "pipeline",
+            "template"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "fit": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "selected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gap:[0-9]+$"
+        },
+        "kind": {
+          "enum": [
+            "missing_input",
+            "missing_recipe",
+            "ambiguous",
+            "conflict",
+            "malformed",
+            "unknown"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "policy"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 184,
-  "documented_count": 159,
+  "count": 189,
+  "documented_count": 164,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -37,7 +37,7 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 115,
+    "none": 120,
     "fs_write": 69,
     "unknown": 0
   },
@@ -2085,6 +2085,25 @@
       ]
     },
     {
+      "name": "order-can-build",
+      "documented": true,
+      "request_fields": [
+        "inventory",
+        "max_nodes",
+        "order",
+        "plan"
+      ],
+      "request": "`order`: nf-production-order/1, `plan`: nf-assembly-plan/2, `inventory?`: object（nf-can-build-inventory/1 快照；缺 → unknown，不猜已装）, `max_nodes?`: integer（缺省 200000）",
+      "result": "`nf-can-build/1`（verdict=can_build/cannot_build/unknown；requirements/blockers/fix_options/witness/unsat_core/search/can_build_digest；不写盘、不拿锁）",
+      "exit": "inventory 不合法 → NF-CAN-001 (1)；计划不合法 → NF-CAN-002 (1)；自检失败 → NF-CAN-003 (3)；cannot_build/unknown 是结果不是错误（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "order-check",
       "documented": true,
       "request_fields": [
@@ -2141,6 +2160,51 @@
       ]
     },
     {
+      "name": "order-from-goal",
+      "documented": true,
+      "request_fields": [
+        "candidates",
+        "form",
+        "format",
+        "profile",
+        "sample",
+        "sample_name",
+        "spec",
+        "title"
+      ],
+      "request": "`sample?`: str（markdown 文本）, `sample_name?`: str, `spec?`: object（nf-md-spec/1）, `form?`: longform/cards/qa/custom, `format?`: str, `profile?`: str, `candidates?`: array, `title?`: str",
+      "result": "`nf-order-proposal/1`（proposal_digest/source/goal/target/requirements/slots/inputs_needed/candidate_paths/gaps/assumptions；只读，不写 store）",
+      "exit": "sample 与 spec 都缺 → NF-GOAL-002 (1)；spec/输入非法 → NF-GOAL-001 (1)；提案自检不过 → NF-GOAL-003 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "order-from-proposal",
+      "documented": true,
+      "request_fields": [
+        "actor",
+        "at",
+        "id",
+        "proposal",
+        "sample",
+        "spec",
+        "title"
+      ],
+      "request": "`proposal`: object（nf-order-proposal/1）, `id`: str（po_...）, `at`: str, `actor?`: str, `title?`: str, `sample?`: str, `spec?`: object",
+      "result": "`{order, view, canonical_digest, frozen_digest, proposal_digest}` → nf-production-order/1 draft（不 release、不 run）",
+      "exit": "未确认 → NF-GOAL-005 (1)；过期 → NF-GOAL-004 (3)；冲突/歧义 gap 未解决 → NF-GOAL-007 (1)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "order-list",
       "documented": true,
       "request_fields": [
@@ -2169,6 +2233,39 @@
       "request": "`id`, `title`, `at`, `patch?`, `actor?`",
       "result": "`{order, view, canonical_digest, frozen_digest}`（nf-production-order/1）",
       "exit": "id/title/at/patch 非法 → NF-ORD-001 (1)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "order-proposal-check",
+      "documented": true,
+      "request_fields": [
+        "proposal"
+      ],
+      "request": "`proposal`: object（nf-order-proposal/1）",
+      "result": "`nf-order-proposal-check/1` {ok, issues[], digest_ok, status, buildable, build_blockers[]}",
+      "exit": "只看报告（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "order-proposal-edit",
+      "documented": true,
+      "request_fields": [
+        "edits",
+        "proposal"
+      ],
+      "request": "`proposal`: object（nf-order-proposal/1）, `edits`: array（op: accept/reject/reopen/set_requirement/set_evidence/set_input/set_slot/select_path/remove_gap/confirm_all/set_goal/set_target）",
+      "result": "新的 `nf-order-proposal/1`（proposal_digest 重算）",
+      "exit": "非法 edit → NF-GOAL-006 (1)；digest 不符 → NF-GOAL-004 (3)；无 evidence 不能 confirmed → NF-GOAL-005 (1)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -3400,7 +3497,7 @@
       ]
     }
   ],
-  "registry_digest": "7c4a858bab038dbc6e7bd34947eecea5f7f0f9a0b9c3e8f64cb8f3cda265c270",
+  "registry_digest": "73c2929a45fdcf71889052d823709d1a5bffc64209e6cc4dee7c2749c3583b8a",
   "registry_version": "cap-reg-2026-12-15.2",
-  "digest": "8bcb73a797b3f9997b7c66577151417f607e7fd3fb3b022fbfa2e06e615299f2"
+  "digest": "830ef3917cbac7fda4e12f9a4e7d3f1ff35437fadbdd88afe35dba0e16223ef7"
 }

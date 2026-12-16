@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-can-build.schema.json",
+  "title": "NF 可满足性预检报告（nf-can-build/1）",
+  "description": "V6-05：开跑前的只读可满足性预检。一次报告 requirements（条件→证据）、blockers（缺件→修法）、witness（有解的存在性见证）或 unsat_core/reasons（反证）或 unknown（界限未决）。ephemeral（命令输出/可重定向）：不是 nf-run/1、不是 nf-dry-run/1。can_build_digest = 除该字段外整个对象的 canonical sha256；witness_digest = witness 除自身外 canonical sha256。path 为以 $ 为根的 JSON Pointer（$.order… / $.plan… / $.inventory…）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verdict",
+    "order_ref",
+    "plan_digest",
+    "inventory_digest",
+    "policy_version",
+    "requirements",
+    "blockers",
+    "witness",
+    "unsat_core",
+    "reasons",
+    "search",
+    "assumptions",
+    "summary",
+    "gaps",
+    "can_build_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-can-build/1"
+    },
+    "verdict": {
+      "enum": [
+        "can_build",
+        "cannot_build",
+        "unknown"
+      ]
+    },
+    "order_ref": {
+      "$ref": "#/$defs/order_ref"
+    },
+    "plan_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "inventory_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirement"
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/blocker"
+      }
+    },
+    "witness": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/witness"
+        }
+      ]
+    },
+    "unsat_core": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "search": {
+      "$ref": "#/$defs/search"
+    },
+    "assumptions": {
+      "$ref": "#/$defs/assumptions"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gap"
+      }
+    },
+    "can_build_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^\\$(\\.[A-Za-z_][A-Za-z0-9_]*|\\[[0-9]+\\])*$"
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "witness",
+            "blocker",
+            "order",
+            "plan",
+            "inventory",
+            "none"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "producer": {
+          "type": "string"
+        }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "text",
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^req:[a-z][a-z0-9_-]*(:.+)?$"
+        },
+        "kind": {
+          "enum": [
+            "slot",
+            "input",
+            "module",
+            "asset",
+            "gate",
+            "recipe",
+            "target",
+            "budget"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "met",
+            "unmet",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "fix_option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "target",
+        "why"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "install_pack",
+            "install_module",
+            "install_asset",
+            "install_gate",
+            "install_recipe",
+            "use_alternative",
+            "bind_input",
+            "add_gate",
+            "add_target",
+            "bind_recipe",
+            "raise_budget",
+            "change_version",
+            "none"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "message",
+        "reason",
+        "reason_code",
+        "requirements",
+        "fix_options"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^blk:[1-9][0-9]*$"
+        },
+        "kind": {
+          "enum": [
+            "missing_module",
+            "missing_pack",
+            "missing_asset",
+            "missing_input",
+            "missing_gate",
+            "missing_recipe",
+            "missing_target",
+            "budget",
+            "conflict",
+            "version",
+            "recursion",
+            "malformed",
+            "dependency",
+            "inventory"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fix_options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fix_option"
+          }
+        },
+        "fix_note": {
+          "type": "string"
+        }
+      }
+    },
+    "witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selection",
+        "fills",
+        "cost",
+        "covered_requirements",
+        "witness_digest"
+      ],
+      "properties": {
+        "selection": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fills": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "covered_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "witness_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "nodes",
+        "limit",
+        "hit_limit",
+        "timed_out",
+        "exhausted"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hit_limit": {
+          "type": "boolean"
+        },
+        "timed_out": {
+          "type": "boolean"
+        },
+        "exhausted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_engine",
+        "inventory_source"
+      ],
+      "properties": {
+        "plan_engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inventory_source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirements_total",
+        "met",
+        "unmet",
+        "unknown",
+        "blockers",
+        "blockers_with_fix"
+      ],
+      "properties": {
+        "requirements_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "met": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmet": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blockers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blockers_with_fix": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message"
+      ],
+      "properties": {
+        "requirement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

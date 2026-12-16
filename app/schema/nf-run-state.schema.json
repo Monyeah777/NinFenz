@@ -106,6 +106,10 @@
     "preflight_digest": {
       "$ref": "#/$defs/digest",
       "description": "V6-02 可选：正式 run 通过 --from-dry-run 携带的 nf-dry-run/1 dry_run_digest；只记录，不是第二份预报。"
+    },
+    "can_build_digest": {
+      "$ref": "#/$defs/digest",
+      "description": "V6-05 可选：正式 run 通过 --from-can-build / --require-can-build 携带的 nf-can-build/1 can_build_digest；只记录，过期由重算校验，不是第二份预检。"
     }
   },
   "$defs": {

@@ -531,6 +531,10 @@ def cmd_dry_run(args) -> Outcome:
         raise AppError("NF-DRY-006", message=f"计划文件不是合法 JSON: {exc.message}",
                        fix="按 path 修 nf-assembly-plan/2 后重试", path="$") from exc
     dry = dry_run_for_payload(args, plan)
+    from_cb = getattr(args, "from_can_build", None)
+    if from_cb is not None:
+        cb = can_build_for_payload(args, plan, _load_inventory(args))
+        _can_build_gate(cb, from_cb)
     compare = _compare_with_run(dry, Path(args.compare)) if getattr(args, "compare", None) else None
     if compare is not None:
         result = {"schema": "nf-dry-run-compare-view/1", "dry_run": dry, "compare": compare}
@@ -538,6 +542,154 @@ def cmd_dry_run(args) -> Outcome:
         result = dry
     return Outcome(result=result, human=_dry_run_human(dry, compare))
 
+
+def _load_inventory(args) -> dict | None:
+    """读 inventory 快照：--inventory 显式路径，否则 <root>/inventory.json；都没有 → None（预检 unknown）。"""
+    root = _root(args)
+    explicit = getattr(args, "inventory", None)
+    if explicit:
+        p = Path(explicit)
+        if not p.is_file():
+            raise AppError(
+                "NF-CAN-007",
+                message=f"inventory 快照文件不存在: {p}",
+                fix="给 --inventory 指向存在的 nf-can-build-inventory/1 JSON；或省略它得到 verdict=unknown（不猜已装）",
+                path=str(p),
+            )
+    else:
+        p = root / "inventory.json"
+        if not p.is_file():
+            return None
+    try:
+        inv = read_json(p)
+    except AppError as exc:
+        raise AppError(
+            "NF-CAN-001",
+            message=f"inventory 快照不是合法 JSON: {exc.message}",
+            fix="按 path 修 nf-can-build-inventory/1 后重试 order can-build",
+            path="$",
+        ) from exc
+    if not isinstance(inv, dict):
+        raise AppError(
+            "NF-CAN-001",
+            message="inventory 快照顶层必须是 JSON object",
+            fix="按 nf-can-build-inventory/1 给 {schema,packs,modules,assets,gates,recipes}（candidates 可选）",
+            path="$",
+        )
+    return inv
+
+
+def can_build_for_payload(
+    args, plan: Any, inventory: dict | None = None, max_nodes: int | None = None
+) -> dict:
+    """读当前生产单（不拿锁、不写盘）并调纯核心 order-can-build。MCP 复用本函数保持同一真相。"""
+    root = _root(args)
+    doc, _check = _load_order(_order_path(root, args.order_id))
+    if not isinstance(plan, dict):
+        raise AppError(
+            "NF-CAN-002",
+            message="装配计划顶层必须是 JSON object（nf-assembly-plan/2）",
+            fix="给 --plan 指向 nf-assembly-plan/2 JSON（或 MCP 传 plan 对象）",
+            path="$",
+        )
+    req: dict[str, Any] = {"order": doc, "plan": plan}
+    if inventory is not None:
+        req["inventory"] = inventory
+    n = max_nodes if max_nodes is not None else getattr(args, "max_nodes", None)
+    if n is not None:
+        req["max_nodes"] = int(n)
+    return core.call_ok("order-can-build", req)
+
+
+def _can_build_human(cb: dict) -> str:
+    verdict = cb.get("verdict")
+    desc = {
+        "can_build": "可满足：给了 witness（存在性，不是已成功，也不等于 dry-run ready）",
+        "cannot_build": "不可满足：下面一次列出全部阻断与修法",
+        "unknown": "未知：搜索未穷尽或缺 inventory —— 不能当可跑",
+    }.get(str(verdict), str(verdict))
+    oref = cb.get("order_ref") or {}
+    sm = cb.get("summary") or {}
+    sr = cb.get("search") or {}
+    lines = [
+        f"可满足性预检 {oref.get('order_id')} · revision {oref.get('revision')} → {verdict} · {desc}",
+        f"can_build_digest: {cb.get('can_build_digest')}",
+        f"plan_digest: {cb.get('plan_digest')} · inventory_digest: {cb.get('inventory_digest')}",
+        f"requirements: {sm.get('met', 0)} met / {sm.get('unmet', 0)} unmet / {sm.get('unknown', 0)} unknown"
+        f" · blockers: {sm.get('blockers', 0)}（可修 {sm.get('blockers_with_fix', 0)}）",
+        f"search: engine={sr.get('engine')} nodes={sr.get('nodes')} limit={sr.get('limit')}"
+        f" hit_limit={sr.get('hit_limit')} exhausted={sr.get('exhausted')}",
+    ]
+    w = cb.get("witness")
+    if isinstance(w, dict):
+        fills = w.get("fills") or {}
+        lines.append(
+            f"witness: cost={w.get('cost')} · selection={w.get('selection')} · fills="
+            + ", ".join(f"{k}→{v}" for k, v in fills.items())
+        )
+    for b in cb.get("blockers") or []:
+        fixes = b.get("fix_options") or []
+        fix_txt = "; ".join(f"{f.get('action')}→{f.get('target')}" for f in fixes[:4])
+        if not fix_txt:
+            fix_txt = b.get("fix_note") or "（无可行修法）"
+        lines.append(
+            f"阻断 {b.get('id')} [{b.get('kind')}] {b.get('path')} · {b.get('message')} · 修: {fix_txt}"
+        )
+    core_ids = cb.get("unsat_core") or []
+    if core_ids:
+        lines.append("unsat_core: " + ", ".join(str(x) for x in core_ids))
+    for g in (cb.get("gaps") or [])[:6]:
+        lines.append("gap: " + str(g.get("message")))
+    return "\n".join(lines)
+
+
+def cmd_can_build(args) -> Outcome:
+    """V6-05 可满足性预检：只读（不拿锁/不建 run/不写盘）；不因已知缺件跑到中途才失败。"""
+    plan_path = Path(args.plan)
+    if not plan_path.is_file():
+        raise AppError(
+            "NF-E-004",
+            message=f"计划文件不存在: {plan_path}",
+            fix="给 --plan 指向 nf-assembly-plan/2 JSON",
+            path=str(plan_path),
+        )
+    try:
+        plan = read_json(plan_path)
+    except AppError as exc:
+        raise AppError(
+            "NF-CAN-002",
+            message=f"计划文件不是合法 JSON: {exc.message}",
+            fix="按 path 修 nf-assembly-plan/2 后重试",
+            path="$",
+        ) from exc
+    inventory = _load_inventory(args)
+    cb = can_build_for_payload(args, plan, inventory)
+    return Outcome(result=cb, human=_can_build_human(cb))
+
+
+def _can_build_gate(cb: dict, digest: str | None) -> None:
+    """V6-05 过期闸：重算当前预检后比对 digest（NF-CAN-004）与 verdict（NF-CAN-005）。"""
+    if digest is not None and cb.get("can_build_digest") != digest:
+        raise AppError(
+            "NF-CAN-004",
+            message=(
+                f"可满足性预检已过期/不符：from_can_build={digest}，当前 "
+                f"can_build_digest={cb.get('can_build_digest')}"
+            ),
+            fix="重跑 order can-build <id> --plan <plan> --inventory <file> 拿新 can_build_digest；旧预检不能授权 run/dry-run",
+            path="$.can_build_digest",
+        )
+    if cb.get("verdict") != "can_build":
+        blockers = cb.get("blockers") or []
+        raise AppError(
+            "NF-CAN-005",
+            message=(
+                f"可满足性预检 verdict={cb.get('verdict')}，有 {len(blockers)} 条阻断；"
+                "不是 can_build 不能授权 run/dry-run"
+            ),
+            fix="按 blockers[].fix_options 补齐/换候选，重跑 order can-build 得到 can_build 的新 digest",
+            path="$.verdict",
+        )
 
 def _next_run_dir(root: Path, order_id: str, revision: int) -> Path:
     base = root / "runs" / order_id
@@ -620,6 +772,24 @@ def cmd_run(args) -> Outcome:
                     fix="按 blocking[].fix 逐条补齐，重跑 order dry-run 得到 ready 的新 digest",
                     path="$.verdict",
                 )
+        from_cb = getattr(args, "from_can_build", None)
+        require_cb = bool(getattr(args, "require_can_build", False))
+        run_cb_digest = None
+        if from_cb is not None or require_cb:
+            inv = _load_inventory(args)
+            cb = can_build_for_payload(args, plan, inv)
+            if from_cb is not None:
+                _can_build_gate(cb, from_cb)
+            elif cb.get("verdict") != "can_build":
+                blockers = cb.get("blockers") or []
+                raise AppError(
+                    "NF-CAN-006",
+                    message=(f"order run --require-can-build：预检 verdict={cb.get('verdict')}，"
+                             f"有 {len(blockers)} 条阻断，拒绝开跑"),
+                    fix="按 blockers[].fix_options 补齐并重跑 order can-build；unknown 时先补 inventory 或提高 max_nodes",
+                    path="$.verdict",
+                )
+            run_cb_digest = cb.get("can_build_digest")
         run_dir = _next_run_dir(root, args.order_id, rev)
         req = {
             "plan": plan,
@@ -629,6 +799,8 @@ def cmd_run(args) -> Outcome:
         }
         if from_digest is not None:
             req["preflight_digest"] = from_digest
+        if run_cb_digest is not None:
+            req["can_build_digest"] = run_cb_digest
         if getattr(args, "until", None) is not None:
             req["until"] = args.until
         try:
@@ -911,3 +1083,241 @@ def cmd_explain_check(args) -> Outcome:
                        result=res)
     human = f"explain-check verdict={res.get('verdict')} · issues {len(res.get('issues') or [])} · coverage {res.get('coverage')}"
     return Outcome(result=res, human=human)
+
+
+# ---- V6-06 从目标倒推：nf-order-proposal/1 ----
+
+def _read_file_text(path_arg: str, what: str) -> str:
+    p = Path(path_arg)
+    if not p.is_file():
+        raise AppError("NF-E-004", message=f"{what}文件不存在: {p}",
+                       fix="给存在的文件路径", path=str(p))
+    try:
+        return p.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise AppError("NF-E-004", message=f"{what}读不到: {p}: {exc}",
+                       fix="检查文件权限/编码（UTF-8）", path=str(p)) from exc
+
+
+def _read_file_json(path_arg: str, what: str, code: str = "NF-GOAL-001") -> Any:
+    p = Path(path_arg)
+    if not p.is_file():
+        raise AppError("NF-E-004", message=f"{what}文件不存在: {p}",
+                       fix="给存在的文件路径", path=str(p))
+    try:
+        return read_json(p)
+    except AppError as exc:
+        raise AppError(code, message=f"{what}不是合法 JSON: {exc.message}",
+                       fix="按 path 修 JSON 后重试", path=str(p)) from exc
+
+
+def from_goal_for_payload(*, sample: str | None, spec: Any | None = None,
+                          sample_name: str = "sample.md",
+                          form: str | None = None, format: str | None = None,
+                          profile: str | None = None, candidates: Any | None = None,
+                          title: str | None = None) -> dict:
+    """V6-06：sample/spec → nf-order-proposal/1（纯核心 op；不写 store）。MCP 复用本函数。"""
+    req: dict[str, Any] = {"sample_name": sample_name}
+    if sample is not None:
+        req["sample"] = sample
+    if spec is not None:
+        req["spec"] = spec
+    if form:
+        req["form"] = form
+    if format:
+        req["format"] = format
+    if profile:
+        req["profile"] = profile
+    if candidates is not None:
+        req["candidates"] = candidates
+    if title:
+        req["title"] = title
+    return core.call_ok("order-from-goal", req)
+
+
+def _proposal_human(p: dict) -> str:
+    goal = p.get("goal") or {}
+    reqs = p.get("requirements") or []
+    st = {"proposed": 0, "confirmed": 0, "rejected": 0, "unknown": 0}
+    for r in reqs:
+        k = str(r.get("status") or "")
+        if k in st:
+            st[k] += 1
+    confirmed = st["confirmed"]
+    head = "已确认，可建单" if confirmed and st["proposed"] == 0 and st["unknown"] == 0 else "未确认（还不能建单）"
+    lines = [
+        f"从目标倒推提案 · {head} · proposed {st['proposed']} / confirmed {st['confirmed']} / rejected {st['rejected']} / unknown {st['unknown']}",
+        f"proposal_digest: {p.get('proposal_digest')}",
+        f"目标：{goal.get('statement')}（origin={goal.get('origin')}）",
+    ]
+    inputs = p.get("inputs_needed") or []
+    req_inputs = [i for i in inputs if i.get("required")]
+    lines.append(f"要准备什么（{len(inputs)} 项；必填 {len(req_inputs)} 项）:")
+    for i in inputs[:12]:
+        flag = "必填" if i.get("required") else "可选"
+        lines.append(f"  - [{flag}] {i.get('slot')} · {i.get('hint')} · digest={i.get('digest')} · 为什么：{i.get('why')}")
+    if len(inputs) > 12:
+        lines.append(f"  … 另有 {len(inputs) - 12} 项（看 --json）")
+    for r in reqs[:12]:
+        ev = r.get("evidence") or []
+        lines.append(f"需求 {r.get('id')} [{r.get('status')}/{r.get('origin')}/{r.get('kind')}] {r.get('statement')} · evidence {len(ev)} · 怎么验：{r.get('verification')}")
+    if len(reqs) > 12:
+        lines.append(f"  … 另有 {len(reqs) - 12} 条 requirement（看 --json）")
+    for c in p.get("candidate_paths") or []:
+        lines.append(f"候选路径 {c.get('kind')}:{c.get('id')} fit={c.get('fit')} selected={c.get('selected')} · {c.get('why')} · 缺 {c.get('missing')}")
+    for g in p.get("gaps") or []:
+        lines.append(f"gap {g.get('id')} [{g.get('kind')}] {g.get('path')} · {g.get('message')} → {g.get('fix')}")
+    lines.append("下一步：order proposal-edit <proposal.json> --accept <req> … / --confirm-all；再 order from-proposal <proposal.json> --id po_…")
+    return "\n".join(lines)
+
+
+def _write_json_out(path_arg: str, value: Any) -> str:
+    p = Path(path_arg)
+    try:
+        write_bytes_atomic(p, (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    except OSError as exc:
+        raise AppError("NF-E-004", message=f"写不出 --out 文件: {p}: {exc}",
+                       fix="给可写路径", path=str(p)) from exc
+    return str(p)
+
+
+def cmd_from_goal(args) -> Outcome:
+    """V6-06 只读分析：目标样张 / nf-md-spec → nf-order-proposal/1（不写 store）。"""
+    sample_path = getattr(args, "sample", None)
+    spec_path = getattr(args, "spec", None)
+    sample = None
+    sample_name = "sample.md"
+    if sample_path:
+        sample = _read_file_text(sample_path, "样张")
+        sample_name = Path(sample_path).name or "sample.md"
+    spec = _read_file_json(spec_path, "交付规格 spec") if spec_path else None
+    candidates = None
+    candidates_path = getattr(args, "candidates", None)
+    if candidates_path:
+        candidates = _read_file_json(candidates_path, "候选路径 candidates")
+        if not isinstance(candidates, list):
+            raise AppError("NF-GOAL-001", message="candidates 文件必须是 JSON 数组",
+                           fix="给 [{kind,id,version?,digest?,form?,why?,missing?}, …]", path="$")
+    proposal = from_goal_for_payload(
+        sample=sample, spec=spec, sample_name=sample_name,
+        form=getattr(args, "form", None), format=getattr(args, "format", None),
+        profile=getattr(args, "profile", None), candidates=candidates,
+        title=getattr(args, "title", None),
+    )
+    out = getattr(args, "out", None)
+    if out:
+        _write_json_out(out, proposal)
+    return Outcome(result=proposal, human=_proposal_human(proposal))
+
+
+def cmd_proposal_edit(args) -> Outcome:
+    """V6-06 逐条改/确认：读 proposal → edits → 重算 proposal_digest 的新 proposal。"""
+    proposal = _read_file_json(args.proposal, "提案 proposal", "NF-GOAL-003")
+    if not isinstance(proposal, dict):
+        raise AppError("NF-GOAL-003", message="提案顶层必须是 JSON object", path="$")
+    edits: list[dict] = []
+    edits_path = getattr(args, "edits", None)
+    if edits_path:
+        more = _read_file_json(edits_path, "edits")
+        if not isinstance(more, list):
+            raise AppError("NF-GOAL-006", message="edits 文件必须是 JSON 数组", path="$")
+        edits.extend(more)
+    for rid in getattr(args, "accept", None) or []:
+        edits.append({"op": "accept", "id": rid})
+    for rid in getattr(args, "reject", None) or []:
+        edits.append({"op": "reject", "id": rid})
+    if getattr(args, "confirm_all", False):
+        edits.append({"op": "confirm_all"})
+    if getattr(args, "select_path", None) is not None:
+        edits.append({"op": "select_path", "index": args.select_path})
+    if getattr(args, "clear_path", False):
+        edits.append({"op": "select_path", "index": None})
+    if not edits:
+        raise AppError("NF-E-003", message="没有编辑指令：至少给 --edits/--accept/--reject/--confirm-all/--select-path 之一",
+                       fix="例：order proposal-edit p.json --confirm-all --out p.confirmed.json", path="$")
+    new = core.call_ok("order-proposal-edit", {"proposal": proposal, "edits": edits})
+    out = getattr(args, "out", None)
+    if out:
+        _write_json_out(out, new)
+    return Outcome(result=new, human=_proposal_human(new))
+
+
+def create_draft_from_proposal(root: Path, proposal: dict, *, order_id: str | None = None,
+                               title: str | None = None, at: str | None = None,
+                               actor: str = "user", sample: str | None = None,
+                               spec: dict | None = None) -> dict:
+    """由已确认提案落一份 draft 到 order store（不 release、不 run）。CLI 与 MCP 共用。"""
+    if not isinstance(proposal, dict):
+        raise AppError("NF-GOAL-003", message="提案顶层必须是 JSON object", path="$")
+    oid = order_id or _new_order_id(root)
+    _check_id(oid)
+    req: dict[str, Any] = {
+        "proposal": proposal, "id": oid, "at": at or now_iso(), "actor": actor,
+    }
+    if title:
+        req["title"] = title
+    if sample is not None:
+        req["sample"] = sample
+    if spec is not None:
+        req["spec"] = spec
+    result = core.call_ok("order-from-proposal", req)
+    doc = result.get("order")
+    if not isinstance(doc, dict):
+        raise AppError("NF-GOAL-007", message="order-from-proposal 未返回 order", fix="核对核心版本")
+    path = _order_path(root, oid)
+    orders_dir = _orders_dir(root)
+    ensure_dir(orders_dir)
+    with _locked(orders_dir, oid):
+        if path.exists():
+            raise AppError("NF-ORD-009", message=f"生产单已存在: {path}",
+                           fix="换一个 --id，或用 order show 查看已有单", path=str(path))
+        write_json_atomic(path, doc, canonical=True)
+    check = _check_order(doc)
+    if not check.get("valid"):
+        first = (check.get("issues") or [{}])[0]
+        raise AppError("NF-GOAL-007", message=f"建单结果不合法: {first.get('message')}",
+                       fix="按 path 修 proposal 后重试", path=first.get("path"))
+    out = _result(doc, check, path)
+    out["proposal_digest"] = result.get("proposal_digest") or proposal.get("proposal_digest")
+    return out
+
+
+def cmd_from_proposal(args) -> Outcome:
+    """V6-06 一键建单：已确认 proposal → nf-production-order/1 draft（不 release、不 run）。"""
+    root = _root(args)
+    proposal = _read_file_json(args.proposal, "提案 proposal", "NF-GOAL-003")
+    if not isinstance(proposal, dict):
+        raise AppError("NF-GOAL-003", message="提案顶层必须是 JSON object", path="$")
+    sample = _read_file_text(args.sample, "样张") if getattr(args, "sample", None) else None
+    spec = _read_file_json(args.spec, "交付规格 spec") if getattr(args, "spec", None) else None
+    out = create_draft_from_proposal(
+        root, proposal,
+        order_id=getattr(args, "order_id", None),
+        title=getattr(args, "title", None),
+        at=_at(args), actor=_actor(args), sample=sample, spec=spec,
+    )
+    oid = out["order"]["id"]
+    doc = out["order"]
+    preflight_line = ""
+    plan_arg = getattr(args, "plan", None)
+    if plan_arg:
+        plan_doc = _read_file_json(plan_arg, "装配计划 plan", "NF-CAN-002")
+        if not isinstance(plan_doc, dict):
+            raise AppError("NF-CAN-002", message="装配计划顶层必须是 JSON object", path="$")
+        args.order_id = oid
+        cb = can_build_for_payload(args, plan_doc, _load_inventory(args))
+        dry = dry_run_for_payload(args, plan_doc)
+        out["preflight"] = {"can_build": cb, "dry_run": dry}
+        preflight_line = (f"\npreflight: can_build verdict={cb.get('verdict')} "
+                          f"· dry_run verdict={dry.get('verdict')}（草稿预检，不授权 run）")
+    human = "\n".join([
+        f"已从提案建出 draft 生产单 {oid}（state=draft，未 release / 未 run）",
+        f"path: {out.get('path')}",
+        f"proposal_digest: {out['proposal_digest']}",
+        f"inputs: {len(doc.get('inputs') or [])}（digest 均为 null：按「要准备什么」补）",
+        f"recipe: {doc.get('recipe')}",
+        "下一步：order edit 绑输入/digest → order release → order can-build / dry-run → order run",
+    ]) + preflight_line
+    return Outcome(result=out, human=human)
+
+

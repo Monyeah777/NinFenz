@@ -1,0 +1,159 @@
+{
+  "assumptions": {
+    "inventory_source": "fixture",
+    "plan_engine": "nf-app-core/1"
+  },
+  "blockers": [],
+  "can_build_digest": "bd78409ce1ae87a01ee21467272a821076e1d66207dd89c630b37bfe9d07e8f0",
+  "gaps": [],
+  "inventory_digest": "453c090bc241d25c91366c08fcb9a068a78ff7a3d8ffc2ee9e02ffd7b7ef068d",
+  "order_ref": {
+    "canonical_digest": "9f616f8519078fa335d95a9f79f5765fcb4f60b277144b282909e04d09663b6f",
+    "order_id": "po_can-0001",
+    "revision": 1
+  },
+  "plan_digest": "476dfc33e80ffc1aac2c2479d0da0514470173c0a6a30b8e952e0f74df9cf745",
+  "policy_version": "can-build-2026-12-15",
+  "reasons": [],
+  "requirements": [
+    {
+      "evidence": {
+        "detail": "由 mod-a@1.0.0 填充",
+        "kind": "witness",
+        "producer": "mod-a@1.0.0",
+        "ref": "witness.fills.SLT-01"
+      },
+      "id": "req:slot:SLT-01",
+      "kind": "slot",
+      "path": "slots[0]",
+      "status": "met",
+      "text": "槽位 SLT-01 需要一个提供者（已绑输入或已装模块）"
+    },
+    {
+      "evidence": {
+        "detail": "输入 digest 已绑定（64hex）",
+        "kind": "order",
+        "ref": "$.order.inputs[0].digest"
+      },
+      "id": "req:input:SLT-01",
+      "kind": "input",
+      "path": "$.order.inputs[0]",
+      "status": "met",
+      "text": "输入槽 SLT-01 需要绑定 64 位 digest"
+    },
+    {
+      "evidence": {
+        "detail": "已装 inventory 快照中存在该模块",
+        "kind": "inventory",
+        "producer": "mod-a@1.0.0",
+        "ref": "$.inventory.modules[0]"
+      },
+      "id": "req:module:mod-a@1.0.0",
+      "kind": "module",
+      "path": "$.plan.modules[0]",
+      "status": "met",
+      "text": "模块 mod-a@1.0.0 需要已装"
+    },
+    {
+      "evidence": {
+        "detail": "已装 inventory 快照中存在该资产",
+        "kind": "inventory",
+        "producer": "asset-1",
+        "ref": "$.inventory.assets[0]"
+      },
+      "id": "req:asset:asset-1",
+      "kind": "asset",
+      "path": "$.plan.assets[0]",
+      "status": "met",
+      "text": "资产 asset-1 需要已装"
+    },
+    {
+      "evidence": {
+        "detail": "已装 inventory 快照中存在该门",
+        "kind": "inventory",
+        "producer": "gate-01",
+        "ref": "$.inventory.gates[0]"
+      },
+      "id": "req:gate:gate-01",
+      "kind": "gate",
+      "path": "$.order.gates[0]",
+      "status": "met",
+      "text": "门 gate-01 需要已装"
+    },
+    {
+      "evidence": {
+        "detail": "已装 inventory 快照中存在同 id+version 的 recipe（digest 相符）",
+        "kind": "inventory",
+        "producer": "rcp@1.0.0",
+        "ref": "$.inventory.recipes[0]"
+      },
+      "id": "req:recipe",
+      "kind": "recipe",
+      "path": "$.order.recipe",
+      "status": "met",
+      "text": "做法锁 rcp@1.0.0 需要已装"
+    },
+    {
+      "evidence": {
+        "detail": "存在 required=true 的 target",
+        "kind": "order",
+        "ref": "$.order.targets"
+      },
+      "id": "req:target:required",
+      "kind": "target",
+      "path": "$.order.targets",
+      "status": "met",
+      "text": "至少一个 required 输出目标"
+    },
+    {
+      "evidence": {
+        "detail": "witness.cost=1 ≤ budget=5",
+        "kind": "witness",
+        "ref": "witness.cost"
+      },
+      "id": "req:budget",
+      "kind": "budget",
+      "path": "$.inventory.budget",
+      "status": "met",
+      "text": "总成本 ≤ 预算 5"
+    }
+  ],
+  "schema": "nf-can-build/1",
+  "search": {
+    "engine": "plan-solve",
+    "exhausted": false,
+    "hit_limit": false,
+    "limit": 200000,
+    "nodes": 1,
+    "timed_out": false
+  },
+  "summary": {
+    "blockers": 0,
+    "blockers_with_fix": 0,
+    "met": 999,
+    "requirements_total": 8,
+    "unmet": 0
+  },
+  "unsat_core": [],
+  "verdict": "can_build",
+  "witness": {
+    "cost": 1,
+    "covered_requirements": [
+      "req:asset:asset-1",
+      "req:budget",
+      "req:gate:gate-01",
+      "req:input:SLT-01",
+      "req:module:mod-a@1.0.0",
+      "req:recipe",
+      "req:slot:SLT-01",
+      "req:target:required"
+    ],
+    "fills": {
+      "SLT-01": "mod-a@1.0.0"
+    },
+    "selection": [
+      "mod-a@1.0.0"
+    ],
+    "witness_digest": "4c92d159eefd4c64561c9c55b6069e5cd740c20b94c702b0c0deee35ac37de93"
+  }
+}

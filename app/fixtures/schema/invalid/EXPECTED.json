@@ -1672,6 +1672,48 @@
       ],
       "schema": "nf-capability-registry",
       "violated": "annotations.readOnlyHint 不是 boolean"
+    },
+    "invalid/nf-can-build/inv-bad-verdict.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-can-build",
+      "violated": "verdict enum: maybe 不是 can_build/cannot_build/unknown"
+    },
+    "invalid/nf-can-build/inv-bad-pointer-and-missing-summary.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-can-build",
+      "violated": "requirements[0].path 不是 $ 根 JSON Pointer；summary 缺 required unknown；met=999 越界无约束"
+    },
+    "invalid/nf-can-build-inventory/inv-bad-schema-and-cost-type.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-can-build-inventory",
+      "violated": "schema const 不是 nf-can-build-inventory/1；modules[0].cost 不是 integer"
+    },
+    "invalid/nf-can-build-inventory/inv-missing-version-and-extra-prop.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-can-build-inventory",
+      "violated": "modules[0] 缺 required version；顶层 extra 是 additionalProperties:false 之外的字段"
+    },
+    "invalid/nf-order-proposal/inv-bad-status.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-order-proposal",
+      "violated": "requirements[0].status enum: maybe 不是 proposed/confirmed/rejected/unknown"
+    },
+    "invalid/nf-order-proposal/inv-bad-digest-source-and-missing-assumptions.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-order-proposal",
+      "violated": "proposal_digest 不是 64hex；source.kind enum；缺 required assumptions"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

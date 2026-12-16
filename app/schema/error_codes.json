@@ -1305,6 +1305,118 @@
       "fix": "补齐 recipe/targets 并 release 后再 order run"
     },
     {
+      "code": "NF-CAN-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "可满足性预检的 inventory 快照不合法（nf-can-build-inventory/1 schema 不过）",
+      "fix": "按 path 修 inventory 快照（已装 packs/modules/assets/gates/recipes 与 candidates 分栏）后重跑 order can-build"
+    },
+    {
+      "code": "NF-CAN-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "装配计划不合法，可满足性预检 fail-closed 拒绝（不返回半份报告）",
+      "fix": "按 path 修 nf-assembly-plan/2 后重试 order can-build"
+    },
+    {
+      "code": "NF-CAN-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "可满足性预检结果未过 nf-can-build/1 schema 自检",
+      "fix": "核心产物与内嵌 schema 不一致（回归缺陷）；不要把它当 can_build 用，报 owner 修 core"
+    },
+    {
+      "code": "NF-CAN-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "can_build_digest 已过期或与当前 order/plan/inventory 不符（预检过期闸）",
+      "fix": "重跑 order can-build <id> --plan <plan> --inventory <file> 拿新 can_build_digest；旧预检不能授权 run/dry-run"
+    },
+    {
+      "code": "NF-CAN-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "可满足性预检 verdict 不是 can_build（cannot_build / unknown）不能授权 run 或 dry-run",
+      "fix": "按 blockers[].fix_options 补齐/换候选，或先给 inventory 后重跑 order can-build 得到 can_build 的新 digest"
+    },
+    {
+      "code": "NF-CAN-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "order run --require-can-build：当前预检未通过，拒绝开跑",
+      "fix": "按 blockers[] 修缺件并重跑 order can-build；verdict=unknown 时先补 inventory 或提高 max_nodes"
+    },
+    {
+      "code": "NF-CAN-007",
+      "severity": "error",
+      "exit": 2,
+      "message": "inventory 快照文件不存在或读不到",
+      "fix": "给 --inventory 指向存在的 nf-can-build-inventory/1 JSON；或省略它得到 verdict=unknown（不猜已装）"
+    },
+    {
+      "code": "NF-CAN-W01",
+      "severity": "warn",
+      "exit": 0,
+      "message": "生产单是 draft：可做开跑前预检，但正式 run 前仍需 release",
+      "fix": "补齐输入/recipe/target 并 release 后再 order run"
+    },
+    {
+      "code": "NF-GOAL-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "目标/规格输入不合法（sample 空 / spec 不过 nf-md-spec/1 / candidates 形状不对）",
+      "fix": "按 path 修 sample/spec/candidates 后重跑 order from-goal"
+    },
+    {
+      "code": "NF-GOAL-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "没有目标证据：sample 与 spec 都没给",
+      "fix": "给 --sample <markdown> 或 --spec <nf-md-spec/1 JSON> 之一（至少一个）"
+    },
+    {
+      "code": "NF-GOAL-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "提案不是合法 nf-order-proposal/1（schema 自检不过）",
+      "fix": "按 path 修提案；或重新 order from-goal 生成"
+    },
+    {
+      "code": "NF-GOAL-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "提案已过期：proposal_digest 不符，或 sample/spec 的 digest 与提案不一致",
+      "fix": "重新跑 order from-goal --sample ... --spec ... 拿新 proposal；旧提案不能建单"
+    },
+    {
+      "code": "NF-GOAL-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "提案未确认：还有 proposed/unknown 的 requirement，或没有 confirmed 的 requirement",
+      "fix": "逐条 order proposal-edit ... --accept/--reject（或 --confirm-all）确认后再建单"
+    },
+    {
+      "code": "NF-GOAL-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "提案编辑非法（未知 edit op / 未知 requirement id / 越界 index）",
+      "fix": "按 edits 的 op 集合（accept/reject/reopen/set_requirement/set_evidence/set_input/set_slot/select_path/remove_gap/confirm_all）修"
+    },
+    {
+      "code": "NF-GOAL-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "从提案建单被阻断：有 conflict/ambiguous/unknown 未解决的 gap，或映射出的 order 不合法",
+      "fix": "按 gaps[].fix 解决（可 proposal-edit remove_gap 声明已解决），或重新 order from-goal 分析"
+    },
+    {
+      "code": "NF-GOAL-W01",
+      "severity": "warn",
+      "exit": 0,
+      "message": "提案里仍有 gaps（如缺输入 digest / 缺候选路径）：不影响草稿，但开跑前需补",
+      "fix": "看 gaps[].fix；补齐后可从 order can-build 再验"
+    },
+    {
       "code": "NF-EXPL-001",
       "severity": "error",
       "exit": 1,

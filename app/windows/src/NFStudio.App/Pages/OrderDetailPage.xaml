@@ -26,6 +26,21 @@
             <ListView x:Name="DryRunStepsList" Height="140" AutomationProperties.Name="干跑步骤列表" />
             <TextBlock Text="干跑阻断与警告" FontWeight="Bold" />
             <ListView x:Name="DryRunIssuesList" Height="120" AutomationProperties.Name="干跑阻断列表" />
+            <Button x:Name="CanBuildToggleButton" Content="展开可满足性预检（V6-05）" Click="OnCanBuildToggle" AutomationProperties.Name="展开或收起可满足性预检" />
+            <StackPanel x:Name="CanBuildPanel" Spacing="6" Visibility="Collapsed">
+                <TextBlock Text="可满足性预检（V6-05 只读：开跑前回答有没有可行方案；不建 run、不写盘）" FontWeight="Bold" />
+                <TextBox x:Name="CanBuildInventoryPathBox" PlaceholderText="nf-can-build-inventory/1 快照 JSON 路径（留空 → 数据根 inventory.json，或 verdict=unknown）" AutomationProperties.Name="预检 inventory 快照路径" />
+                <Button x:Name="CanBuildButton" Content="可满足性预检" Click="OnCanBuild" AutomationProperties.Name="可满足性预检（只读）" />
+                <TextBlock x:Name="CanBuildVerdictText" TextWrapping="Wrap" />
+                <TextBlock x:Name="CanBuildDigestText" Foreground="Gray" TextWrapping="Wrap" />
+                <TextBlock x:Name="CanBuildSummaryText" TextWrapping="Wrap" />
+                <TextBlock Text="条件（requirement / 状态 / 证据）" FontWeight="Bold" />
+                <ListView x:Name="CanBuildRequirementsList" Height="120" AutomationProperties.Name="预检条件列表" />
+                <TextBlock Text="阻断（选中一条 → 缺什么 / 怎么补 / 跳到相关项）" FontWeight="Bold" />
+                <ListView x:Name="CanBuildBlockersList" Height="140" SelectionMode="Single" IsItemClickEnabled="True" SelectionChanged="OnCanBuildBlockerSelected" ItemClick="OnCanBuildBlockerClick" KeyDown="OnCanBuildBlockersKeyDown" AutomationProperties.Name="预检阻断列表" />
+                <TextBlock x:Name="CanBuildBlockerDetailText" TextWrapping="Wrap" />
+                <TextBlock x:Name="CanBuildJumpText" TextWrapping="Wrap" />
+            </StackPanel>
             <TextBlock Text="来源卡（V6-03 装配解释：来自 run_dir/provenance.json）" FontWeight="Bold" />
             <Button x:Name="ExplainButton" Content="读取解释" Click="OnExplain" AutomationProperties.Name="读取来源卡" />
             <TextBlock x:Name="ExplainStatusText" TextWrapping="Wrap" />

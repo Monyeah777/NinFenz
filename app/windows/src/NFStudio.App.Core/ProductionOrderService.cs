@@ -240,4 +240,142 @@ public sealed class ProductionOrderService
         }
     }
 
+    /// <summary>V6-05 可满足性预检：order × plan × inventory 快照 → core order-can-build（nf-can-build/1）。
+    /// 只读：不写盘、不拿锁、不建 run；inventoryPath 为空时读数据根的 inventory.json（没有 → verdict=unknown）。</summary>
+    public CoreResponse CanBuild(string orderPath, string planPath, string inventoryPath = "")
+    {
+        if (!File.Exists(orderPath))
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-006", "生产单不存在：" + orderPath, "检查路径/刷新列表", 2));
+        if (string.IsNullOrWhiteSpace(planPath) || !File.Exists(planPath))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "计划文件不存在：" + planPath, "填写 nf-assembly-plan/2 JSON 的路径", 2));
+        JsonObject orderDoc;
+        JsonObject planDoc;
+        try
+        {
+            orderDoc = JsonNode.Parse(File.ReadAllText(orderPath)) as JsonObject
+                ?? throw new InvalidOperationException("生产单顶层不是 JSON object");
+            planDoc = JsonNode.Parse(File.ReadAllText(planPath)) as JsonObject
+                ?? throw new InvalidOperationException("计划顶层不是 JSON object");
+        }
+        catch (Exception ex)
+        {
+            return new CoreResponse(false, 1, null, new CoreError("NF-CAN-002", "可满足性预检输入不是合法 JSON：" + ex.Message, "按 path 修 nf-assembly-plan/2 或生产单文件", 1));
+        }
+        var req = new JsonObject
+        {
+            ["order"] = orderDoc.DeepClone(),
+            ["plan"] = planDoc.DeepClone(),
+        };
+        var invPath = inventoryPath;
+        if (string.IsNullOrWhiteSpace(invPath))
+        {
+            var ordersDir = Path.GetDirectoryName(Path.GetFullPath(orderPath)) ?? "";
+            var dataRoot = Path.GetDirectoryName(ordersDir) ?? ordersDir;
+            var def = Path.Combine(dataRoot, "inventory.json");
+            if (File.Exists(def)) invPath = def;
+        }
+        if (!string.IsNullOrWhiteSpace(invPath))
+        {
+            if (!File.Exists(invPath))
+                return new CoreResponse(false, 2, null, new CoreError("NF-CAN-007", "inventory 快照不存在：" + invPath, "填写 nf-can-build-inventory/1 JSON 的路径或留空", 2));
+            try
+            {
+                var invDoc = JsonNode.Parse(File.ReadAllText(invPath)) as JsonObject
+                    ?? throw new InvalidOperationException("inventory 顶层不是 JSON object");
+                req["inventory"] = invDoc.DeepClone();
+            }
+            catch (Exception ex)
+            {
+                return new CoreResponse(false, 1, null, new CoreError("NF-CAN-001", "inventory 快照不是合法 JSON：" + ex.Message, "按 nf-can-build-inventory/1 修快照", 1));
+            }
+        }
+        return _client.Call("order-can-build", req);
+    }
+
+    /// <summary>V6-06：样张 markdown + nf-md-spec/1 → core order-from-goal（nf-order-proposal/1）。只读。</summary>
+    public CoreResponse GoalProposal(string samplePath, string specPath, string candidatesPath = "")
+    {
+        var req = new JsonObject();
+        if (!string.IsNullOrWhiteSpace(samplePath))
+        {
+            if (!File.Exists(samplePath))
+                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "样张文件不存在：" + samplePath, "填写目标样张 markdown 的路径", 2));
+            req["sample"] = File.ReadAllText(samplePath);
+            req["sample_name"] = Path.GetFileName(samplePath);
+        }
+        if (!string.IsNullOrWhiteSpace(specPath))
+        {
+            if (!File.Exists(specPath))
+                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "spec 文件不存在：" + specPath, "填写 nf-md-spec/1 JSON 的路径", 2));
+            try { req["spec"] = JsonNode.Parse(File.ReadAllText(specPath))?.DeepClone(); }
+            catch (Exception ex) { return new CoreResponse(false, 1, null, new CoreError("NF-GOAL-001", "spec 不是合法 JSON：" + ex.Message, "按 nf-md-spec/1 修 spec", 1)); }
+        }
+        if (!string.IsNullOrWhiteSpace(candidatesPath))
+        {
+            if (!File.Exists(candidatesPath))
+                return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "候选路径文件不存在：" + candidatesPath, "填写候选路径 JSON 数组的路径", 2));
+            try { req["candidates"] = JsonNode.Parse(File.ReadAllText(candidatesPath))?.DeepClone(); }
+            catch (Exception ex) { return new CoreResponse(false, 1, null, new CoreError("NF-GOAL-001", "候选路径不是合法 JSON：" + ex.Message, "按候选路径数组修", 1)); }
+        }
+        return _client.Call("order-from-goal", req);
+    }
+
+    /// <summary>V6-06：proposal + edits → core order-proposal-edit（新 proposal_digest）。</summary>
+    public CoreResponse GoalProposalEdit(JsonObject proposal, JsonArray edits)
+    {
+        return _client.Call("order-proposal-edit", new JsonObject
+        {
+            ["proposal"] = proposal.DeepClone(),
+            ["edits"] = edits.DeepClone(),
+        });
+    }
+
+    /// <summary>V6-06：已确认 proposal → core order-from-proposal → 落一份 draft（不 release / 不 run）。</summary>
+    public CoreResponse GoalProposalCreate(JsonObject proposal, string? title = null, string? at = null)
+    {
+        string id = "";
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss");
+            var hex = Convert.ToHexString(RandomNumberGenerator.GetBytes(3)).ToLowerInvariant();
+            id = $"po_{stamp}-{hex}";
+            if (!File.Exists(Path.Combine(_root, id + ".json"))) break;
+        }
+        if (id.Length == 0 || File.Exists(Path.Combine(_root, id + ".json")))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "无法生成唯一生产单 id", "稍后重试", 2));
+        var req = new JsonObject
+        {
+            ["proposal"] = proposal.DeepClone(),
+            ["id"] = id,
+            ["at"] = at ?? DateTimeOffset.UtcNow.ToString("O"),
+        };
+        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title;
+        var made = _client.Call("order-from-proposal", req);
+        if (!made.Ok) return made;
+        var order = made.Result?["order"] as JsonObject;
+        if (order is null)
+            return new CoreResponse(false, 4, null, new CoreError("NF-GOAL-007", "order-from-proposal 未返回 order", "检查核心版本", 4));
+        var canonical = _client.Call("canonical", new JsonObject { ["value"] = order.DeepClone() });
+        if (!canonical.Ok) return canonical;
+        var text = Str(canonical.Result?["canonical"]);
+        if (text.Length == 0)
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
+        var path = Path.Combine(_root, id + ".json");
+        var temp = Path.Combine(_root, ".nf-goal-" + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            Directory.CreateDirectory(_root);
+            File.WriteAllText(temp, text, new UTF8Encoding(false));
+            File.Move(temp, path, true);
+        }
+        catch (Exception ex)
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
+        }
+        var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
+        result["path"] = path;
+        return new CoreResponse(true, 0, result, null);
+    }
+
 }
