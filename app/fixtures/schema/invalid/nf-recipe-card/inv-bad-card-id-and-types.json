@@ -1,0 +1,116 @@
+{
+  "schema": "nf-recipe-card/1",
+  "card_id": "rcpt_xyz",
+  "source_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "card_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recipe_ref": {
+    "id": "rcp-demo",
+    "version": "1.0.0",
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "title": "演示做法",
+  "form": "longform",
+  "purpose": "演示规范",
+  "purpose_from": "spec.title",
+  "when_to_use": [
+    "需要「演示规范」（form=longform）时"
+  ],
+  "not_for": [],
+  "inputs": [
+    {
+      "slot": "SLT-01",
+      "name": "角色",
+      "required": "yes",
+      "kind": "text",
+      "description": "角色",
+      "example": null,
+      "from": "spec.slots[0]"
+    }
+  ],
+  "outputs": [
+    {
+      "form": "longform",
+      "preset": "md-default",
+      "label": "md-default",
+      "from": "recipe.output_presets[0]"
+    }
+  ],
+  "constraints": [
+    {
+      "text": "min_chars: 1",
+      "source": "spec.slots[0].constraints[0]"
+    }
+  ],
+  "gates": [
+    {
+      "step": "N06",
+      "prompt": "确认可交付？",
+      "block_on": "always",
+      "title": "交付前确认"
+    }
+  ],
+  "steps": [
+    {
+      "id": "N01",
+      "title": "准备",
+      "from": "graph.nodes[0]",
+      "kind": "stage"
+    }
+  ],
+  "example": {
+    "name": "standard",
+    "input": {
+      "SLT_01": "法师"
+    },
+    "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "expected_output_digest": null,
+    "last_result": "unverified",
+    "run_ref": null
+  },
+  "cost_hint": {
+    "basis": "unknown",
+    "note": "无运行数据（no_data）"
+  },
+  "signals": {
+    "window": "last_20_runs",
+    "as_of": "",
+    "runs": 0,
+    "latency": {
+      "p50_ms": "slow",
+      "p95_ms": null
+    },
+    "traffic": {
+      "runs": 0
+    },
+    "errors": {
+      "failed": 0,
+      "total": 0,
+      "rate_ppm": null,
+      "by_code": {}
+    },
+    "saturation": {
+      "basis": "none",
+      "value": null
+    }
+  },
+  "owner": {
+    "team": null,
+    "contact": null
+  },
+  "when_to_stop": [
+    "can-build blocked 时停"
+  ],
+  "source_versions": [
+    {
+      "kind": "spec",
+      "id": "demo-spec",
+      "version": "1.0.0",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "from": "recipe.refs.spec"
+    }
+  ],
+  "gaps": [],
+  "status": "blocked",
+  "runnable": false,
+  "as_of": ""
+}

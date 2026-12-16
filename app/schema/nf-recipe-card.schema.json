@@ -1,0 +1,604 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-card.schema.json",
+  "title": "NF 做法卡（nf-recipe-card/1）",
+  "description": "V6-08：由 nf-recipe/1 + 已解析 refs 派生的只读一页操作卡（derived view，不是第二份 recipe 状态）。source_digest 覆盖 recipe+refs 源内容；card_digest 为除 card_id/card_digest 外的 canonical digest；signals 带窗口/as_of。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "card_id",
+    "source_digest",
+    "recipe_ref",
+    "title",
+    "form",
+    "purpose",
+    "purpose_from",
+    "when_to_use",
+    "not_for",
+    "inputs",
+    "outputs",
+    "constraints",
+    "gates",
+    "steps",
+    "example",
+    "cost_hint",
+    "signals",
+    "owner",
+    "when_to_stop",
+    "source_versions",
+    "gaps",
+    "status",
+    "runnable",
+    "as_of",
+    "card_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-card/1"
+    },
+    "card_id": {
+      "type": "string",
+      "pattern": "^rcpt_[0-9a-f]{16}$"
+    },
+    "source_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "card_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "recipe_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "form": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose_from": {
+      "type": "string",
+      "minLength": 1
+    },
+    "when_to_use": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "not_for": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/output"
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/constraint"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gate"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "example": {
+      "$ref": "#/$defs/example"
+    },
+    "cost_hint": {
+      "$ref": "#/$defs/cost_hint"
+    },
+    "signals": {
+      "$ref": "#/$defs/signals"
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "team",
+        "contact"
+      ],
+      "properties": {
+        "team": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contact": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "when_to_stop": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_versions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source_version"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gap"
+      }
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "blocked",
+        "stale"
+      ]
+    },
+    "runnable": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "digest",
+        "from"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "pack",
+            "protocol",
+            "graph",
+            "spec",
+            "module",
+            "asset"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "string",
+              "const": ""
+            }
+          ]
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "name",
+        "required",
+        "kind",
+        "description",
+        "from"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "preset",
+        "label",
+        "from"
+      ],
+      "properties": {
+        "form": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preset": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "source"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn",
+            "info"
+          ]
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "prompt",
+        "block_on",
+        "title"
+      ],
+      "properties": {
+        "step": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "block_on": {
+          "enum": [
+            "always",
+            "fail"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "from"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string"
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "input",
+        "input_digest",
+        "expected_output_digest",
+        "last_result",
+        "run_ref"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "input": {
+          "type": "object"
+        },
+        "input_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "expected_output_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/digest"
+            }
+          ]
+        },
+        "last_result": {
+          "enum": [
+            "verified",
+            "failed",
+            "unverified"
+          ]
+        },
+        "run_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "cost_hint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "note"
+      ],
+      "properties": {
+        "basis": {
+          "enum": [
+            "estimated",
+            "measured",
+            "unknown"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window",
+        "as_of",
+        "runs",
+        "latency",
+        "traffic",
+        "errors",
+        "saturation"
+      ],
+      "properties": {
+        "window": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "latency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "p50_ms",
+            "p95_ms"
+          ],
+          "properties": {
+            "p50_ms": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "p95_ms": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "traffic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runs"
+          ],
+          "properties": {
+            "runs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "errors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "failed",
+            "total",
+            "rate_ppm",
+            "by_code"
+          ],
+          "properties": {
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rate_ppm": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "by_code": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "saturation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "value"
+          ],
+          "properties": {
+            "basis": {
+              "enum": [
+                "none",
+                "budget",
+                "slots",
+                "queue"
+              ]
+            },
+            "value": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "path",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

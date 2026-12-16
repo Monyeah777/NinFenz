@@ -1,0 +1,65 @@
+{
+  "schema": "nf-md-spec/1",
+  "id": "demo-spec",
+  "title": "演示规范",
+  "domain": "demo",
+  "version": "1.0.0",
+  "heading_level": 2,
+  "sections": [
+    {
+      "id": "SEC-01",
+      "title": "开场",
+      "order": 1,
+      "required": true,
+      "slots": [
+        "SLT-01",
+        "SLT-02"
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "id": "SLT-01",
+      "name": "角色",
+      "section": "SEC-01",
+      "kind": "text",
+      "required": true,
+      "constraints": [
+        {
+          "op": "min_chars",
+          "value": 1
+        }
+      ],
+      "examples": [
+        "法师"
+      ],
+      "acceptance": [],
+      "budget": {
+        "max_chars": 200
+      }
+    },
+    {
+      "id": "SLT-02",
+      "name": "地点",
+      "section": "SEC-01",
+      "kind": "text",
+      "required": false,
+      "constraints": [],
+      "examples": [
+        "塔"
+      ],
+      "acceptance": [],
+      "budget": {
+        "max_chars": 200
+      }
+    }
+  ],
+  "constraints": [],
+  "acceptance": [
+    {
+      "id": "A-01",
+      "description": "角色名非空",
+      "severity": "error"
+    }
+  ]
+}

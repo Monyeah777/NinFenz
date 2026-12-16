@@ -56,8 +56,9 @@ READ_OPS = frozenset({
     "schema-induce", "sdir-diff", "sdir-validate", "export-accessible", "compose-render",
     "source-chain-verify", "source-verify", "spec-validate",
     "template-induce", "trust-root-verify", "validate", "zero-slice",
-    "assemble-dry-run", "order-can-build", "order-from-goal", "order-proposal-edit", "order-proposal-check", "order-from-proposal", "address-parse", "address-resolve", "address-alias-add", "address-index", "dry-run-compare", "assemble-explain", "assemble-explain-check", "assemble-explain-state", "assemble-inspect", "module-recall", "plan-replace", "edit-append", "edit-replay", "pack-resolve", "pack-lock-verify", "capability-list", "capability-registry", "capability-get", "cap-check",
+    "assemble-dry-run", "order-can-build", "order-from-goal", "order-proposal-edit", "order-proposal-check", "order-from-proposal", "address-parse", "address-resolve", "address-alias-add", "address-index", "recipe-card", "param-validate", "param-table", "param-diff", "dry-run-compare", "assemble-explain", "assemble-explain-check", "assemble-explain-state", "assemble-inspect", "module-recall", "plan-replace", "edit-append", "edit-replay", "pack-resolve", "pack-lock-verify", "capability-list", "capability-registry", "capability-get", "cap-check",
     "sync-status", "sync-export", "sync-merge", "sync-apply",
+    "repro-verify",
     # IADE 工作台只读面（app/core/src/ops/mod.rs 的 iade-*；逐条读过实现不落盘）
     "iade-annotations", "iade-asset-verify", "iade-catalog-verify", "iade-claim-list",
     "iade-list", "iade-open", "iade-receipt-verify", "iade-search", "iade-stats",
@@ -86,6 +87,7 @@ WRITE_OPS = frozenset({
     "iade-repair", "iade-restore", "iade-review-annotation", "iade-sync-export",
     "iade-sync-import", "iade-update-annotation", "iade-update-block", "iade-rename-document",
     "agent-report-v2", "workbench-assemble-v2",
+    "repro-export", "repro-import", "repro-rebuild",
 })
 
 SIDE_EFFECTS = ("none", "fs_write", "unknown")

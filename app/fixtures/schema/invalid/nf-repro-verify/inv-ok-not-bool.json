@@ -1,0 +1,24 @@
+{
+  "schema": "nf-repro-verify/1",
+  "ok": "yes",
+  "verdict": "pass",
+  "bag_valid": true,
+  "crate_valid": true,
+  "bundle_valid": true,
+  "bundle_id": "rb_0123456789abcdef",
+  "repro_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+  "state": "complete",
+  "missing": [],
+  "outputs": [
+    {
+      "path": "outputs/result.md",
+      "state": "matched",
+      "expected_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "expected_bytes": 12,
+      "actual_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "actual_bytes": 12,
+      "compare_rule": "exact_bytes"
+    }
+  ],
+  "divergences": []
+}

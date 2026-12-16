@@ -20,10 +20,13 @@ from .capability_help_generated import (
 )
 from .commands import (
     author_cmd,
+    bundle_cmd,
     cap_cmd,
     agent_cmd,
     address_cmd,
     ccos_cmd,
+    param_cmd,
+    recipe_card_cmd,
     dev_cmd,
     draft_cmd,
     edit_cmd,
@@ -188,6 +191,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--if-match-revision", type=int, dest="expected_revision", help="若 revision 不符则 NF-ORD-004")
     p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
     p.add_argument("--actor", default="user")
+
+    oparams = order_sub.add_parser("params", help="V6-09 装配参数：show / set / diff（按 recipe.parameter_schema 校验）")
+    _add_json_flag(oparams)
+    oparams.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    oparams_sub = oparams.add_subparsers(dest="params_cmd", required=True, parser_class=NfParser)
+    p = leaf(oparams_sub, "show", "显示显式/effective 参数、参数表、digest（只读）", param_cmd.cmd_params_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_id")
+    p = leaf(oparams_sub, "set", "设 draft 的参数（按 schema 校验后写 order.parameters）", param_cmd.cmd_params_set)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--file", help="完整 parameters JSON 对象文件")
+    p.add_argument("--set", dest="set_pairs", action="append", default=[], metavar="KEY=VALUE", help="逐项设（VALUE 先按 JSON 解析，否则字符串）")
+    p.add_argument("--if-match-revision", type=int, dest="expected_revision")
+    p.add_argument("--at", help="ISO8601 时间（确定性测试用）")
+    p.add_argument("--actor", default="user")
+    p = leaf(oparams_sub, "diff", "两单/两 revision 的 effective 参数差异（nf-param-diff/1）", param_cmd.cmd_params_diff)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("left", metavar="po_id")
+    p.add_argument("right", nargs="?", default=None, metavar="po_id")
+    p.add_argument("--left-revision", type=int, dest="left_revision", default=None)
+    p.add_argument("--right-revision", type=int, dest="right_revision", default=None)
 
     p = _order_leaf("release", "draft→released：前置不满足 NF-ORD-003，释放即冻结", order_cmd.cmd_release)
     p.add_argument("order_id", metavar="po_id")
@@ -720,6 +745,60 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", default="user")
     p = leaf(address_sub, "index", "列出 store 中全部可寻址地址（只读）", address_cmd.cmd_address_index)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    # ---------------------------------------------------------------- recipe card (V6-08)
+    recipe = sub.add_parser("recipe", help="V6-08 做法卡：recipe card（只读派生）/ recipe start（走 order-new 建 draft）")
+    _add_json_flag(recipe)
+    recipe.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root）")
+    recipe_sub = recipe.add_subparsers(dest="recipe_cmd", required=True, parser_class=NfParser)
+    p = leaf(recipe_sub, "card", "只读做法卡（nf-recipe-card/1，含 digest/gaps/signals）", recipe_card_cmd.cmd_recipe_card)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("recipe", metavar="recipe.json|recipe_id")
+    p.add_argument("--spec", help="nf-md-spec/1 路径（解析 refs.spec）")
+    p.add_argument("--graph", help="nf-pipeline-graph/2 路径（解析 refs.graph）")
+    p.add_argument("--runs", help="运行记录 JSON 数组 [{run_id, ok, duration_ms, error_code}]")
+    p.add_argument("--example", help="example JSON {name, input:{slot:text}, expected_output_digest}")
+    p.add_argument("--example-results", dest="example_results", help="example 结果证据 JSON 数组")
+    p.add_argument("--owner", help="owner JSON {team, contact}")
+    p.add_argument("--now", default=None)
+    p.add_argument("--expected-source-digest", dest="expected_source_digest", default=None)
+    p = leaf(recipe_sub, "start", "「跑这个」正门：recipe → order-new 建 draft（不 release/run）", recipe_card_cmd.cmd_recipe_start)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("recipe", metavar="recipe.json|recipe_id")
+    p.add_argument("--spec", help="nf-md-spec/1（带上则按 slots 预填 inputs，digest=null 待准备）")
+    p.add_argument("--title")
+    p.add_argument("--order-id", dest="order_id")
+    p.add_argument("--at")
+    p.add_argument("--actor", default="user")
+
+    # ---------------------------------------------------------------- bundle (V6-10)
+    bundle = sub.add_parser("bundle", help="V6-10 一键复现包：export / verify / import / rebuild（BagIt + RO-Crate + 声明式比对）")
+    _add_json_flag(bundle)
+    bundle.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root）")
+    bundle_sub = bundle.add_subparsers(dest="bundle_cmd", required=True, parser_class=NfParser)
+    p = leaf(bundle_sub, "export", "把 released 单的最新 completed run 打成 BagIt 复现包（确定性、缺件列清）", bundle_cmd.cmd_export)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--out", required=True, help="新包目录（必须为空或不存在；不覆盖）")
+    p.add_argument("--run", default="latest", help="latest | run_id | run_dir | r1-01（v1 只支持最新 run）")
+    p.add_argument("--recipe", help="显式 recipe JSON（缺省 <root>/recipes/*.json 按 order.recipe 查找）")
+    p.add_argument("--spec", help="显式 nf-md-spec/1（缺省 <root>/specs/*.json 按 digest 查找）")
+    p.add_argument("--graph", help="可选 nf-pipeline-graph/2（按 recipe.refs.graph.digest 核对）")
+    p.add_argument("--inputs", help="order run --inputs 用过的 {slot:text} JSON")
+    p.add_argument("--inventory", help="nf-can-build-inventory/1 快照（依赖闭包核对 + can_build_digest 复核）")
+    p.add_argument("--include-inputs", dest="include_inputs", action="store_true", help="带上可解析的输入内容（默认行为）")
+    p.add_argument("--digest-only", dest="digest_only", action="store_true", help="只记输入 digest、不装输入（进 missing[] → incomplete）")
+    p.add_argument("--source-date-epoch", dest="source_date_epoch", type=int, default=None, help="R38 统一时间源（秒）；缺省取 order.updated_at 的 logical 时间")
+    p = leaf(bundle_sub, "verify", "只读校验 bagit/manifest/tagmanifest/bag-info + RO-Crate + nf-repro 引用与摘要", bundle_cmd.cmd_verify)
+    p.add_argument("dir", metavar="bundle_dir")
+    p = leaf(bundle_sub, "import", "校验后把一单快照导入全新 data_root（幂等、冲突拒绝、绝不改包）", bundle_cmd.cmd_import)
+    p.add_argument("bundle_dir", metavar="bundle_dir")
+    p.add_argument("--root", required=True, help="新鲜 data_root（与包目录互不包含）")
+    p = leaf(bundle_sub, "rebuild", "另一台干净 root 上一键重建：真实 assemble + assemble-run，逐输出按规则比对 digest", bundle_cmd.cmd_rebuild)
+    p.add_argument("bundle_dir", metavar="bundle_dir")
+    p.add_argument("--out", required=True, help="新鲜 data_root（与包目录互不包含）")
+    p.add_argument("--root", dest="out", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--confirm-gates", dest="confirm_gates", action="store_true", help="人显式确认计划里的 gate 步（不确认则停在 awaiting_gate 并失败）")
 
     # ---------------------------------------------------------------- selftest
     leaf(sub, "selftest", "核心 op 冒烟（输出 nf-app-selftest/1；exit 0/1）", selftest_cmd.cmd_selftest)

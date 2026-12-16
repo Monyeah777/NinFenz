@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-repro-verify.schema.json",
+  "title": "NF 复现包校验报告（nf-repro-verify/1）",
+  "description": "V6-10：只读验证一份 BagIt 形状的复现包。bag_valid / crate_valid / bundle_valid 分别给出三层判定；missing 非空或任一 divergences 都使 ok=false、verdict=fail。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "verdict",
+    "bag_valid",
+    "crate_valid",
+    "bundle_valid",
+    "bundle_id",
+    "repro_digest",
+    "state",
+    "missing",
+    "outputs",
+    "divergences"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repro-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "bag_valid": {
+      "type": "boolean"
+    },
+    "crate_valid": {
+      "type": "boolean"
+    },
+    "bundle_valid": {
+      "type": "boolean"
+    },
+    "bundle_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^rb_[0-9a-f]{16}$"
+        }
+      ]
+    },
+    "repro_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "state": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "complete",
+            "incomplete"
+          ]
+        }
+      ]
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/missing"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "state",
+          "expected_sha256",
+          "expected_bytes",
+          "actual_sha256",
+          "actual_bytes",
+          "compare_rule"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "matched",
+              "differs",
+              "missing",
+              "extra"
+            ]
+          },
+          "expected_sha256": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "expected_bytes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ]
+          },
+          "actual_sha256": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "actual_bytes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ]
+          },
+          "compare_rule": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "enum": [
+                  "exact_bytes",
+                  "canonical_json"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "divergences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/divergence"
+      }
+    }
+  },
+  "$defs": {
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "slot",
+        "reason",
+        "expected_digest",
+        "digest",
+        "where",
+        "fix"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "input",
+            "recipe",
+            "spec",
+            "plan",
+            "graph",
+            "asset",
+            "module",
+            "pack",
+            "gate",
+            "inventory",
+            "capability",
+            "run",
+            "provenance",
+            "other"
+          ]
+        },
+        "slot": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "divergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+        },
+        "stage": {
+          "enum": [
+            "bag",
+            "crate",
+            "bundle",
+            "rebuild"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected": {},
+        "actual": {}
+      }
+    }
+  }
+}

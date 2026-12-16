@@ -82,6 +82,14 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 | `address-resolve` | `address`: str, `store?`: object（orders/revisions/runs/documents/modules/assets/aliases/forbidden 快照） | `nf-address-result/1`（state=resolved|moved|missing|retired|forbidden|invalid + object/successor/message/fix/code；只读） | 结果未过 schema → NF-ADDR-008 (3)；state=invalid/missing 是结果不是错误（exit 0） |
 | `address-alias-add` | `aliases`: array, `alias`: object（from/to/reason/at/by）, `store?`: object | `nf-address-alias-table/1` {count, aliases} | 非法/覆盖已有 from/成环/kind 不一致/目标不可解析 → NF-ADDR-004 (1) |
 | `address-index` | `store`: object | `nf-address-index/1` {count, digest, addresses[]} | 只读（exit 0） |
+| `recipe-card` | `recipe`: object, `spec?`: object, `graph?`: object, `runs?`: array, `example?`: object, `example_results?`: array, `owner?`: object, `now?`: string, `expected_source_digest?`: string | `nf-recipe-card/1`（只读派生：source_digest/card_digest、inputs/outputs/constraints/gates、example.last_result、signals、gaps、status） | 缺 ref → gaps NF-CARD-002/003 且 status=blocked（exit 0 结果）；结果 schema 自检失败 NF-CARD-001 (3) |
+| `param-validate` | `schema`: object（nf-recipe.parameter_schema 的 JSON Schema 子集）, `values`: object | `nf-param-check/1`（ok, issues[], explicit, effective, defaulted[], overridden[], parameters_digest, schema_digest） | 校验失败是结果 ok=false（exit 0）；schema 自检失败 NF-PARAM-011 (3) |
+| `param-table` | `recipe`: object（含 parameter_schema） | `nf-param-table/1`（recipe_ref, has_schema, schema_digest, rows[], issues[]） | 只读（exit 0）；无 schema → has_schema=false |
+| `param-diff` | `left`: object, `right`: object, `left_defaulted?`: array, `right_defaulted?`: array | `nf-param-diff/1`（same, changes[], counts, left/right_digest） | 只读（exit 0） |
+| `repro-export` | `root`, `order_id`, `out_dir`, `run?`, `recipe_path?`, `spec_path?`, `graph_path?`, `inputs_path?`, `inventory_path?`, `include_inputs?`, `digest_only?`, `source_date_epoch?` | `nf-repro-bundle/1`（data/nf-repro.json + BagIt + RO-Crate；导出结果为该对象 + `bundle_dir`/`ok`/`written`） | 源运行不可打包/缺硬快照 → NF-REPRO-007/006 (1)；目标非空 → NF-REPRO-008 (3)；含本机绝对路径 → NF-REPRO-010 (3)；缺件写入 missing[] 且 state=incomplete（CLI exit 1，NF-REPRO-004） |
+| `repro-verify` | `dir` | `nf-repro-verify/1`（ok/verdict, bag_valid, crate_valid, bundle_valid, bundle_id, repro_digest, state, missing[], outputs[], divergences[]） | 只读结果（op exit 0）；CLI `bundle verify` 在 ok=false 时抛首条 divergence 码（通常 NF-REPRO-001，exit 1）；路径不安全 → NF-REPRO-005 (3) |
+| `repro-import` | `bundle_dir`, `root` | `nf-repro-import/1`（order/recipe/spec/run/bundle_store/files） | 包校验失败 → NF-REPRO-001 (1)；缺件 → NF-REPRO-004 (1)；目标冲突/与包重叠 → NF-REPRO-008 (3)；路径不安全 → NF-REPRO-005 (3) |
+| `repro-rebuild` | `bundle_dir`, `out`, `confirm_gates?` | `nf-repro-rebuild/1`（ok/verdict/state, outputs[matched|differs|missing|extra], divergences, missing, summary, capability_registry_match, dry_run_verdict） | 输出不一致 → NF-REPRO-002 (1)；gate/干跑/预检不符 → NF-REPRO-003 (1)；能力/依赖不符 → NF-REPRO-006 (1)；缺件先于任何写盘拒绝 → NF-REPRO-004 (1)；目标与包重叠 → NF-REPRO-008 (3) |
 | `assemble-explain` | `provenance`: nf-provenance/1, `fragment_id?`（无则 coverage）, `order?`, `plan?`, `run?`, `artifact?`（上下文用于 stale/digest 复算） | 有 `fragment_id` → `nf-source-card/1`；无 → `nf-explain-coverage/1`（fragments + unexplained[]） | 无源/覆盖 → NF-EXPL-004 (1)；digest 不符 → NF-EXPL-002 (1)；过期 → NF-EXPL-003 (3)；fragment 不存在 → NF-EXPL-006 (2) |
 | `assemble-explain-check` | 同 `assemble-explain` 的上下文（不含 fragment_id） | `nf-explain-check/1` {ok, verdict, issues[], coverage, provenance_digest} | `verdict=fail` → exit 1（schema/digest/闭包/stale） |
 | `assemble-explain-state` | `run`: nf-run/1, `plan`: nf-assembly-plan/2 | `nf-state-explanation/1`（blocked_step/gate/produced_steps/not_produced_steps） | 门停/失败状态解释；未产出片段不冒充存在 |
@@ -212,3 +220,15 @@ void        nf_app_core_free(char* ptr);            // 释放 call 返回值
 - `app/tests/test_cli_contract.py`：每个 op 的请求/响应字段与退出码逐条断言（含负例）。
 - `app/tests/test_golden.py`：golden 夹具逐 op 逐字节比对（Rust 生成，Python 复核）。
 - Kotlin 侧 `app/android/.../CoreBridgeTest.kt`（设备/单测）与 Desktop 同名测试：同一请求 → 同一响应字节。
+
+## 7. `nf bundle` 子命令（V6-10 一键复现包）
+
+> 核心 op 是 `repro-export/verify/import/rebuild`（见 §3）；该子命令是面向操作者的薄控制面（同参、同结果、同错误码）。
+
+- `nf bundle export <po_id> --out <dir> [--root <data_root>] [--run latest|run_id|run_dir] [--recipe F --spec F --graph F --inputs F --inventory F] [--include-inputs | --digest-only] [--source-date-epoch N] [--json]`
+  —— 把 released 单的**最新 completed run** 打成 BagIt 目录：`bagit.txt` / `bag-info.txt` / `manifest-sha256.txt` / `tagmanifest-sha256.txt` + `data/`（RO-Crate metadata、`nf-repro.json`、order/recipe/spec/plan/inputs/capability snapshot、run 全目录 `outputs/`）；`--out` 必须为空或不存在（绝不覆盖）。
+- `nf bundle verify <bundle-dir> [--json]` —— 只读校验 BagIt 清单/标签/RO-Crate 实体闭包/`nf-repro.json` 自摘要与各快照引用；ok=false 时 exit 1 并在 `result.divergences[]` 给出 code/path/message/fix/expected/actual，`missing[]` 逐项给出 slot/reason/expected_digest/where/fix。
+- `nf bundle import <bundle-dir> --root <fresh-root> [--json]` —— 校验 + 完整检查后把 order/recipe/spec/graph/inventory/run 快照与整包（`<root>/repro/<bundle_id>/`）装入全新 root；幂等，已有不同内容 → NF-REPRO-008，绝不改包。
+- `nf bundle rebuild <bundle-dir> --out <fresh-root> [--confirm-gates] [--json]` —— 仅用包内 order/recipe/spec/plan/inputs/params，在全新 root 走真实 `assemble` + `assemble-run` 入口（dry-run 必须 ready；记录过 preflight/can-build digest 时重算核对；计划含 gate 步且未传 `--confirm-gates` 时在写任何重建产物之前 fail-closed：NF-REPRO-003、divergences 报 awaiting_gate、声明 outputs 逐项 missing、out 不创建；`--confirm-gates` 才是人显式确认），再按 `outputs[].compare_rule`（`exact_bytes` / `canonical_json`）逐项比对，多出/缺少/不同都失败（NF-REPRO-002）。
+
+缺件/未知/版本不符一律 fail-closed：`missing[]` 非空 → `state=incomplete`，`export` exit 1；`verify` ok=false；`import`/`rebuild` 拒绝且不写出任何重建产物。包内路径只允许相对 POSIX，拒绝绝对路径、`..`、反斜杠、symlink/硬链接、大小写冲突与超限。

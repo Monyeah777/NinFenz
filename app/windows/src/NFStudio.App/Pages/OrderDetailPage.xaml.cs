@@ -99,6 +99,8 @@ public sealed partial class OrderDetailPage : Page
             StatusText.Text = "读取失败：order 字段缺失";
             return;
         }
+        _reproOrderId = Str(doc["id"]);
+        ClearRepro();
         var state = Str(doc["state"]);
         TitleText.Text = Str(doc["title"]);
         StatusText.Text = "状态：" + StateLabel(state) + "（" + state + "）· revision " + Number(doc["revision"]);
@@ -111,6 +113,7 @@ public sealed partial class OrderDetailPage : Page
         var releaseDigest = Str(doc["release_digest"]);
         DigestText.Text = "release_digest: " + Short(releaseDigest) + " · canonical_digest: " + Short(Str(res.Result?["canonical_digest"]));
         AddressText.Text = "对象地址: nf://order/" + Str(doc["id"]);
+        BuildParamForm(doc);
 
         var inputs = doc["inputs"] as JsonArray;
         if (inputs is not null)
@@ -541,4 +544,198 @@ public sealed partial class OrderDetailPage : Page
         ExplainJumpText.Text = "";
         ExplainFragmentsList.Focus(FocusState.Programmatic);
     }
+
+
+    // ---------------- V6-09 装配参数：从 param-table 自动生成控件（不手写字段清单）
+    private readonly Dictionary<string, Control> _paramControls = new();
+    private string _paramOrderId = "";
+
+    private void BuildParamForm(JsonObject doc)
+    {
+        _paramControls.Clear();
+        ParamFormPanel.Children.Clear();
+        ParamStatusText.Text = "";
+        _paramOrderId = Str(doc["id"]);
+        var svc = AppServices.Orders;
+        if (svc is null) return;
+        var res = svc.ParamsView(doc);
+        if (!res.Ok) { ParamStatusText.Text = "参数表不可用：" + (res.Error?.Message ?? ""); ParamSaveButton.IsEnabled = false; return; }
+        var root = res.Result as JsonObject;
+        if (root?["has_schema"]?.GetValue<bool>() != true)
+        {
+            ParamStatusText.Text = "该 recipe 未声明 parameter_schema（无参数字段）";
+            ParamSaveButton.IsEnabled = false;
+            return;
+        }
+        var table = root?["table"] as JsonObject;
+        var rows = table?["rows"] as JsonArray ?? new JsonArray();
+        var check = root?["check"] as JsonObject;
+        var eff = check?["effective"] as JsonObject;
+        foreach (var rn in rows)
+        {
+            if (rn is not JsonObject rr) continue;
+            var name = Str(rr["name"]);
+            if (name.Length == 0) continue;
+            var title = Str(rr["title"]);
+            if (title.Length == 0) title = name;
+            var ty = Str(rr["type"]);
+            var req = rr["required"]?.GetValue<bool>() == true;
+            var label = new TextBlock
+            {
+                Text = title + " (" + name + ") · " + ty + (req ? " · 必填" : " · 可选")
+                    + (Str(rr["description"]).Length > 0 ? " · " + Str(rr["description"]) : ""),
+                TextWrapping = TextWrapping.Wrap,
+            };
+            Control ctl;
+            var en = rr["enum"] as JsonArray;
+            if (en is not null && en.Count > 0)
+            {
+                var cb = new ComboBox();
+                foreach (var e in en) cb.Items.Add(Str(e));
+                cb.SelectedItem = eff?[name] is null ? (en.Count > 0 ? Str(en[0]) : null) : Str(eff?[name]);
+                ctl = cb;
+            }
+            else if (ty == "boolean")
+            {
+                ctl = new CheckBox { IsChecked = eff?[name]?.GetValue<bool>() == true };
+            }
+            else
+            {
+                ctl = new TextBox { Text = eff?[name] is null ? "" : RawText(eff![name]) };
+            }
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ctl, name);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(ctl, "ParamField_" + name);
+            _paramControls[name] = ctl;
+            ParamFormPanel.Children.Add(label);
+            ParamFormPanel.Children.Add(ctl);
+        }
+        ParamStatusText.Text = "参数表: " + rows.Count + " 行 · schema_digest=" + Str(table?["schema_digest"]);
+        ParamSaveButton.IsEnabled = Str(doc["state"]) == "draft";
+    }
+
+    private static string RawText(JsonNode? n)
+    {
+        if (n is null) return "";
+        try { return n.GetValue<string>() ?? n.ToJsonString(); } catch { return n.ToJsonString(); }
+    }
+
+    private void OnParamSave(object sender, RoutedEventArgs e)
+    {
+        var svc = AppServices.Orders;
+        if (svc is null) { ParamStatusText.Text = "核心尚未就绪"; return; }
+        var vals = new JsonObject();
+        foreach (var kv in _paramControls)
+        {
+            if (kv.Value is ComboBox cb) vals[kv.Key] = Str(cb.SelectedItem as string);
+            else if (kv.Value is CheckBox ck) vals[kv.Key] = ck.IsChecked == true;
+            else if (kv.Value is TextBox tb)
+            {
+                var raw = tb.Text ?? "";
+                JsonNode? parsed = null;
+                try { parsed = JsonNode.Parse(raw); } catch { }
+                vals[kv.Key] = parsed is JsonValue ? parsed : JsonValue.Create(raw);
+            }
+        }
+        var res = svc.SetParams(_paramOrderId, vals);
+        if (!res.Ok)
+        {
+            ParamStatusText.Text = "保存被拒：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · " + (res.Error?.Fix ?? "");
+            return;
+        }
+        ParamStatusText.Text = "已保存 parameters（draft）";
+        Load();
+    }
+
+    // ---------------- V6-10 一键复现包：导出 / 只读校验 / 全新 root 重建（同一 core op，同一报告/摘要）
+    private string _reproOrderId = "";
+
+    private void ClearRepro()
+    {
+        ReproOutputsList.Items.Clear();
+        ReproMissingList.Items.Clear();
+        ReproDivergenceList.Items.Clear();
+        ReproDigestText.Text = "";
+        ReproStatusText.Text = "";
+    }
+
+    private void AddReproMissing(JsonNode? root)
+    {
+        var missing = root?["missing"] as JsonArray;
+        if (missing is not null)
+            foreach (var m in missing.OfType<JsonObject>())
+                ReproMissingList.Items.Add("缺件 " + Str(m["kind"]) + " · slot=" + Str(m["slot"]) + " · " + Str(m["reason"]) + " · expected=" + Short(Str(m["expected_digest"])) + " · where=" + Str(m["where"]) + " · fix: " + Str(m["fix"]));
+        if (missing is null || missing.Count == 0) ReproMissingList.Items.Add("（无缺件）");
+    }
+
+    private void AddReproDivergences(JsonNode? root)
+    {
+        var divs = root?["divergences"] as JsonArray;
+        if (divs is not null)
+            foreach (var d in divs.OfType<JsonObject>())
+                ReproDivergenceList.Items.Add(Str(d["code"]) + " · " + Str(d["path"]) + " · " + Str(d["message"]) + " · fix: " + Str(d["fix"]));
+        if (divs is null || divs.Count == 0) ReproDivergenceList.Items.Add("（无分歧）");
+    }
+
+    private void OnReproExport(object sender, RoutedEventArgs e)
+    {
+        ClearRepro();
+        var svc = AppServices.Orders;
+        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        var outDir = (ReproOutDirBox.Text ?? "").Trim();
+        var res = svc.ExportReproBundle(_reproOrderId, outDir);
+        if (!res.Ok) { ReproStatusText.Text = "导出失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
+        var r = res.Result as JsonObject;
+        var ok = r?["ok"]?.GetValue<bool>() == true;
+        ReproDigestText.Text = "bundle_id=" + Str(r?["bundle_id"]) + " · repro_digest=" + Str(r?["repro_digest"]) + " · state=" + Str(r?["state"]);
+        ReproBundlePathBox.Text = Str(r?["bundle_dir"]);
+        ReproStatusText.Text = (ok ? "复现包已导出（complete）" : "复现包不完整（incomplete；已 fail-closed，不产近似结果）") + " · outputs=" + ((r?["outputs"] as JsonArray)?.Count ?? 0) + " · " + Str(r?["bundle_dir"]);
+        AddReproMissing(r);
+        AddReproDivergences(r);
+    }
+
+    private void OnReproVerify(object sender, RoutedEventArgs e)
+    {
+        ClearRepro();
+        var svc = AppServices.Orders;
+        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        var dir = (ReproBundlePathBox.Text ?? "").Trim();
+        var res = svc.VerifyReproBundle(dir);
+        if (!res.Ok) { ReproStatusText.Text = "校验失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
+        var r = res.Result as JsonObject;
+        var ok = r?["ok"]?.GetValue<bool>() == true;
+        ReproDigestText.Text = "bundle_id=" + Str(r?["bundle_id"]) + " · repro_digest=" + Str(r?["repro_digest"]) + " · state=" + Str(r?["state"]);
+        ReproStatusText.Text = (ok ? "校验通过（pass）" : "校验未通过（fail）") + " · bag_valid=" + Number(r?["bag_valid"]) + " · crate_valid=" + Number(r?["crate_valid"]) + " · bundle_valid=" + Number(r?["bundle_valid"]);
+        var outs = r?["outputs"] as JsonArray;
+        if (outs is not null)
+            foreach (var o in outs.OfType<JsonObject>())
+                ReproOutputsList.Items.Add(Str(o["path"]) + " [" + Str(o["state"]) + "] rule=" + Str(o["compare_rule"]));
+        if (outs is null || outs.Count == 0) ReproOutputsList.Items.Add("（无输出声明）");
+        AddReproMissing(r);
+        AddReproDivergences(r);
+    }
+
+    private void OnReproRebuild(object sender, RoutedEventArgs e)
+    {
+        ClearRepro();
+        var svc = AppServices.Orders;
+        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        var dir = (ReproBundlePathBox.Text ?? "").Trim();
+        var outRoot = (ReproOutDirBox.Text ?? "").Trim();
+        var confirm = ReproConfirmGatesCheck.IsChecked == true;
+        var res = svc.RebuildReproBundle(dir, outRoot, confirm);
+        if (!res.Ok) { ReproStatusText.Text = "重建失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
+        var r = res.Result as JsonObject;
+        var ok = r?["ok"]?.GetValue<bool>() == true;
+        var sm = r?["summary"] as JsonObject;
+        ReproDigestText.Text = "bundle_id=" + Str(r?["bundle_id"]) + " · repro_digest=" + Str(r?["repro_digest"]) + " · state=" + Str(r?["state"]);
+        ReproStatusText.Text = (ok ? "重建通过（逐输出按声明规则一致）" : "重建未通过（fail-closed，不产近似结果）") + " · matched=" + Number(sm?["matched"]) + " differs=" + Number(sm?["differs"]) + " missing=" + Number(sm?["missing"]) + " extra=" + Number(sm?["extra"]) + " · run_dir=" + Str(r?["run_dir"]);
+        var outs = r?["outputs"] as JsonArray;
+        if (outs is not null)
+            foreach (var o in outs.OfType<JsonObject>())
+                ReproOutputsList.Items.Add(Str(o["path"]) + " [" + Str(o["state"]) + "] rule=" + Str(o["rule"]) + " expected=" + Short(Str(o["expected_sha256"])) + " actual=" + Short(Str(o["actual_sha256"])));
+        if (outs is null || outs.Count == 0) ReproOutputsList.Items.Add("（无输出比对）");
+        AddReproMissing(r);
+        AddReproDivergences(r);
+    }
+
 }

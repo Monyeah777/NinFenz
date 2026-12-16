@@ -1,0 +1,19 @@
+{
+  "example": {
+    "name": "standard",
+    "input": {
+      "SLT-01": "法师",
+      "SLT-02": "塔"
+    },
+    "expected_output_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "example_results": [
+    {
+      "name": "standard",
+      "input_digest": "d3619d8d1d9ee7ca2ab24192bdefc7a23afb79ecee2ae7376b06c5bdc33bb2ef",
+      "output_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "ok": true,
+      "run_ref": "nf://order/po_x@1/run/r1-01"
+    }
+  ]
+}

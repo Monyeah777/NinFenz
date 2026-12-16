@@ -1,12 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="NFStudio.App.Pages.RecipePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Spacing="12" Padding="24">
-        <TextBlock Text="Recipes" Style="{StaticResource TitleTextBlockStyle}" />
-        <TextBlock x:Name="RootText" Foreground="Gray" />
-        <ListView x:Name="RecipeList" Height="420" />
-        <TextBlock x:Name="StatusText" />
-        <TextBlock Text="只读列表；不执行配方。" Foreground="Gray" />
-    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="10" Padding="24">
+            <TextBlock Text="Recipes" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Name="RootText" Foreground="Gray" />
+            <ListView x:Name="RecipeList" Height="220" SelectionMode="Single" SelectionChanged="OnRecipeSelectionChanged" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="LoadCardButton" Content="看做法卡" Click="OnLoadCard" AutomationProperties.Name="看做法卡" />
+                <Button x:Name="RecipeStartButton" Content="跑这个（建 draft 单）" Click="OnRecipeStart" IsEnabled="False" AutomationProperties.Name="跑这个：用做法建 draft 生产单" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" />
+            <TextBlock x:Name="RecipeCardStatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardTitleText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardPurposeText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardDigestText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardInputsText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardOutputsText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardConstraintsText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardGatesText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardExampleText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardCostText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardSignalsText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeCardGapsText" TextWrapping="Wrap" />
+            <TextBlock x:Name="RecipeStartStatusText" TextWrapping="Wrap" />
+            <TextBlock Text="做法卡是只读派生视图（nf-recipe-card/1）；「跑这个」只建 draft 生产单，不 release / 不 run。" Foreground="Gray" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
 </Page>

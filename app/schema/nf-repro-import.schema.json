@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-repro-import.schema.json",
+  "title": "NF 复现包导入结果（nf-repro-import/1）",
+  "description": "V6-10：校验通过且完整的复现包安装进新鲜 data_root 的结果；幂等，已有不同内容时拒绝（NF-REPRO-008），绝不覆盖包或原数据。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "bundle_id",
+    "repro_digest",
+    "order_id",
+    "revision",
+    "root",
+    "order_path",
+    "recipe_path",
+    "spec_path",
+    "run_dir",
+    "bundle_store",
+    "files"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repro-import/1"
+    },
+    "ok": {
+      "const": true
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^rb_[0-9a-f]{16}$"
+    },
+    "repro_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recipe_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spec_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bundle_store": {
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

@@ -240,6 +240,13 @@ def _mutate(root: Path, order_id: str, op: str, extra: dict[str, Any]) -> dict:
         raise AppError("NF-ORD-006", message=f"生产单不存在: {path}", fix="用 nf_app order list 查看已有 id", path=str(path))
     with _locked(orders_dir, order_id):
         doc, _check = _load_order(path)
+        from . import param_cmd
+        if op == "order-release":
+            param_cmd.require_order_params(root, doc)
+        elif op == "order-edit":
+            patch = extra.get("patch")
+            if isinstance(patch, dict) and "parameters" in patch:
+                param_cmd.require_parameters_value(root, doc.get("recipe"), patch.get("parameters") or {})
         req = {"order": doc, **extra}
         result = core.call_ok(op, req)
         if op == "order-revise":
@@ -448,6 +455,8 @@ def dry_run_for_payload(args, plan: Any) -> dict:
     """读当前生产单（不拿锁、不写盘）并调纯核心 assemble-dry-run。MCP 复用本函数保持同一真相。"""
     root = _root(args)
     doc, _check = _load_order(_order_path(root, args.order_id))
+    from . import param_cmd
+    param_cmd.require_order_params(root, doc)
     if not isinstance(plan, dict):
         raise AppError(
             "NF-DRY-006",
@@ -585,6 +594,8 @@ def can_build_for_payload(
     """读当前生产单（不拿锁、不写盘）并调纯核心 order-can-build。MCP 复用本函数保持同一真相。"""
     root = _root(args)
     doc, _check = _load_order(_order_path(root, args.order_id))
+    from . import param_cmd
+    param_cmd.require_order_params(root, doc)
     if not isinstance(plan, dict):
         raise AppError(
             "NF-CAN-002",
@@ -716,6 +727,8 @@ def cmd_run(args) -> Outcome:
         state = check.get("state")
         if state != "released":
             raise AppError("NF-ORD-002", message=f"state={state} 不允许 run；先 release", fix="先 release，或在 draft 改完后 release 再 run", path="$.state")
+        from . import param_cmd
+        param_cmd.require_order_params(root, doc)
         rev = int(doc.get("revision", 1))
         if expected is not None and expected != rev:
             raise AppError("NF-ORD-004", message=f"expected revision={expected}，实际 revision={rev}", path="$.revision")

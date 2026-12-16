@@ -1,0 +1,35 @@
+{
+  "schema": "nf-recipe/1",
+  "id": "rcp-demo-card",
+  "version": "1.0.0",
+  "title": "演示做法",
+  "form": "longform",
+  "refs": {
+    "pack": {
+      "id": "demo-pack",
+      "version": "1.0.0",
+      "tree": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "graph": {
+      "id": "demo-graph",
+      "version": "1.0.0",
+      "digest": "db7dcab0be7784a2533bf4c809d5c77b4f063fcc43131f86072a1da968e18fd2"
+    },
+    "spec": {
+      "id": "demo-spec",
+      "version": "1.0.0",
+      "digest": "cf7bdba0f7cd691bf6e4d1e1e5460c1ede575206796e885e0b919728f51e4b3e"
+    },
+    "modules": [
+      {
+        "id": "mod-setting",
+        "version": "1.0.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "assets": []
+  },
+  "output_presets": [
+    "md-default"
+  ]
+}

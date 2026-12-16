@@ -1,0 +1,60 @@
+{
+  "has_schema": true,
+  "issues": [],
+  "recipe_ref": {
+    "digest": "c909d9c2136757c9b5dbaac9192f895741d6b795ed99f763cc1220f5c2e0dd5a",
+    "id": "rcp-demo",
+    "version": "1.0.0"
+  },
+  "rows": [
+    {
+      "constraints": {
+        "maximum": 5000,
+        "minimum": 300
+      },
+      "default": 1200,
+      "deprecated": false,
+      "description": "",
+      "enum": [],
+      "examples": [],
+      "has_default": true,
+      "name": "max_words",
+      "required": false,
+      "title": "字数上限",
+      "type": "integer"
+    },
+    {
+      "constraints": {},
+      "default": false,
+      "deprecated": false,
+      "description": "",
+      "enum": [],
+      "examples": [],
+      "has_default": true,
+      "name": "strict",
+      "required": false,
+      "title": "",
+      "type": "boolean"
+    },
+    {
+      "constraints": {},
+      "default": "formal",
+      "deprecated": false,
+      "description": "成文的正式程度",
+      "enum": [
+        "formal",
+        "friendly"
+      ],
+      "examples": [
+        "formal"
+      ],
+      "has_default": true,
+      "name": "tone",
+      "required": true,
+      "title": "语气",
+      "type": "string"
+    }
+  ],
+  "schema": "nf-param-table/1",
+  "schema_digest": "24609f5d1e2ba25619ecb996f98d42fb183fd067b88fd99841c4ddb71a9a2fce"
+}

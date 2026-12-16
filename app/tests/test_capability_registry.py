@@ -277,7 +277,7 @@ def test_examples_are_executable_golden_for_canonical_and_capability_get(core):
 def test_every_write_capability_has_a_schema_valid_example_contract():
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     writes = [e for e in reg["entries"] if not e["annotations"]["readOnlyHint"]]
-    assert len(writes) == 69
+    assert len(writes) == 72
     for e in writes:
         assert e["examples"], e["name"]
         assert any("output" in ex for ex in e["examples"]), "写能力必须有实跑输出：" + e["name"]
@@ -304,7 +304,7 @@ def test_captured_write_goldens_are_sanitized_and_cover_every_write_op():
     exs = fixture["examples"]
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     writes = {e["name"] for e in reg["entries"] if not e["annotations"]["readOnlyHint"]}
-    # export 由既有 golden 夹具覆盖；其余 68 个写能力由捕获文件覆盖至少一次实跑。
+    # export 由既有 golden 夹具覆盖；其余 71 个写能力由捕获文件覆盖至少一次实跑。
     assert writes - set(exs) == {"export"}, sorted(writes - set(exs))
     blob = json.dumps(fixture, ensure_ascii=False)
     for leaked in ("C:\\Users", "C:/Users", "D:\\NinFenz", "D:/NinFenz", "AppData", "mon_7"):

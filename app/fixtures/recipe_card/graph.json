@@ -1,0 +1,80 @@
+{
+  "schema": "nf-pipeline-graph/2",
+  "id": "demo-graph",
+  "version": "1.0.0",
+  "title": "演示管线",
+  "mode": "pro",
+  "nodes": [
+    {
+      "id": "N01",
+      "kind": "stage",
+      "title": "准备",
+      "ports": {
+        "in": [],
+        "out": [
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "N02",
+      "kind": "module",
+      "title": "设定",
+      "module_ref": {
+        "id": "mod-setting",
+        "version": "1.0.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ports": {
+        "in": [
+          "i"
+        ],
+        "out": [
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "N03",
+      "kind": "gate",
+      "title": "交付确认",
+      "ports": {
+        "in": [
+          "i"
+        ],
+        "out": [
+          "o"
+        ]
+      },
+      "gate": {
+        "prompt": "确认可交付？",
+        "block_on": "always"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E01",
+      "from": "N01",
+      "to": "N02",
+      "from_port": "o",
+      "to_port": "i",
+      "type": "control"
+    },
+    {
+      "id": "E02",
+      "from": "N02",
+      "to": "N03",
+      "from_port": "o",
+      "to_port": "i",
+      "type": "data"
+    }
+  ],
+  "weights": {
+    "N02": 30
+  },
+  "params": {},
+  "settings": {
+    "seed": 7
+  }
+}

@@ -67,7 +67,7 @@
       }
     },
     "order_ref": {
-      "type": "object"
+      "$ref": "#/$defs/order_ref"
     },
     "plan_digest": {
       "$ref": "#/$defs/digest"
@@ -144,6 +144,32 @@
     "digest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest",
+        "frozen_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "frozen_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
     }
   }
 }

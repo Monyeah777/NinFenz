@@ -408,18 +408,20 @@ fn new_state(plan: &Value, steps: &[Value], mode: &str, order_ref: Option<&Value
 fn execute_step(
     state: &mut Value,
     idx: usize,
+    step: &Value,
     plan_digest: &str,
     run_dir: &Path,
 ) -> Result<(), CoreError> {
-    let steps = state_steps(state);
-    let step = steps[idx].clone();
-    let artifact = artifact_for(plan_digest, &step);
+    // 用计划里的 step（不是 state 行）做 artifact 投影：state 行不含 params/outputs/module，
+    // 拿它算会漏掉 step.params（V6-02 would_artifact_digest 与真实 artifact_digest 分叉）。
+    let artifact = artifact_for(plan_digest, step);
     let artifact_digest = digest_value(&artifact)?;
-    let dir = run_dir.join(step_id(&step));
+    let sid = step_id(step);
+    let dir = run_dir.join(&sid);
     write_json(&dir.join("artifact.json"), &artifact)?;
     let mut rows = state_steps(state);
     rows[idx]["status"] = Value::String("done".into());
-    rows[idx]["artifact"] = Value::String(format!("{}/artifact.json", step_id(&step)));
+    rows[idx]["artifact"] = Value::String(format!("{}/artifact.json", sid));
     rows[idx]["artifact_digest"] = Value::String(artifact_digest);
     set_steps(state, rows);
     Ok(())
@@ -468,7 +470,7 @@ fn advance(
             return Ok(());
         }
         let dir = run_dir;
-        execute_step(state, idx, &plan_digest, dir)?;
+        execute_step(state, idx, &step, &plan_digest, dir)?;
         state["gate"] = Value::Null;
         // 每步落检查点：进程被杀后 resume 只依赖 run.json 已记录的状态（不靠内存）。
         let rows = state_steps(state);

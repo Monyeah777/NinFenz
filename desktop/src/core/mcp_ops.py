@@ -34,11 +34,19 @@ FREE_TEXT_FIELDS = frozenset({("nf_assemble_plan", "requirement"),
 MAX_FREE_TEXT = 500
 #: 样张 markdown 文本（V6-06）：允许换行，长度上限单独放宽。
 LARGE_TEXT_FIELDS = frozenset({("nf_order", "sample")})
+#: V6-10 只读复现包校验的目录参数：可为绝对路径（只读 core walker；不写盘、不执行包内命令）。
+#: 仅此一个字段豁免相对路径词法，其余参数仍由 trust_boundary 兜底。
+READONLY_PATH_FIELDS = frozenset({("nf_repro_verify", "dir")})
 MAX_SAMPLE_CHARS = 300000
 #: `nf_op` 的 payload 是结构化对象（上游 core op 的请求），单独一档校验。
 STRUCTURED_FIELDS = frozenset({("nf_op", "payload"), ("nf_order", "plan"), ("nf_order", "inventory"),
-                                ("nf_order", "spec"), ("nf_order", "candidates"),
-                                ("nf_order_from_proposal", "proposal"), ("nf_order_from_proposal", "spec")})
+                                ("nf_order", "spec"),
+                                ("nf_order_from_proposal", "proposal"), ("nf_order_from_proposal", "spec"),
+                                ("nf_recipe_card", "recipe"), ("nf_recipe_card", "spec"),
+                                ("nf_recipe_card", "graph"), ("nf_recipe_card", "example"),
+                                ("nf_recipe_card", "owner"), ("nf_param_table", "recipe")})
+STRUCTURED_LIST_FIELDS = frozenset({("nf_recipe_card", "runs"), ("nf_recipe_card", "example_results"),
+                                       ("nf_order", "candidates")})
 MAX_OP_PAYLOAD = 262144
 #: 工具名 → 副作用等级（ingress 同意闸按此判；none 免同意）。
 SIDE_EFFECTS = {"nf_assemble_build": "fs_write", "nf_order_from_proposal": "fs_write"}
@@ -522,6 +530,81 @@ def _tool_address_resolve(args: Dict[str, Any]) -> Dict[str, Any]:
     except AppError as exc:
         raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
 
+
+def _tool_recipe_card(args: Dict[str, Any]) -> Dict[str, Any]:
+    """V6-08 只读做法卡：与 CLI recipe card 同一 core recipe-card 派生（不写 store，不跑）。"""
+    import sys as _sys
+
+    root = _repo_root()
+    cli_dir = str(root / "app" / "cli")
+    if cli_dir not in _sys.path:
+        _sys.path.insert(0, cli_dir)
+    from nf_app import core
+    from nf_app.errors import AppError
+
+    recipe = args.get("recipe")
+    if not isinstance(recipe, dict):
+        raise ValueError("nf_recipe_card 需要 recipe 对象（nf-recipe/1）")
+    req: Dict[str, Any] = {"recipe": recipe}
+    for _k in ("spec", "graph", "runs", "example", "example_results", "owner"):
+        if args.get(_k) is not None:
+            req[_k] = args[_k]
+    if args.get("now"):
+        req["now"] = args["now"]
+    if args.get("expected_source_digest"):
+        req["expected_source_digest"] = args["expected_source_digest"]
+    try:
+        return dict(core.call_ok("recipe-card", req))
+    except AppError as exc:
+        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+
+
+def _tool_param_table(args: Dict[str, Any]) -> Dict[str, Any]:
+    """V6-09 只读参数表：recipe.parameter_schema → nf-param-table/1（同一 core op）。"""
+    import sys as _sys
+
+    root = _repo_root()
+    cli_dir = str(root / "app" / "cli")
+    if cli_dir not in _sys.path:
+        _sys.path.insert(0, cli_dir)
+    from nf_app import core
+    from nf_app.errors import AppError
+
+    recipe = args.get("recipe")
+    if not isinstance(recipe, dict):
+        raise ValueError("nf_param_table 需要 recipe 对象（nf-recipe/1，含 parameter_schema）")
+    try:
+        return dict(core.call_ok("param-table", {"recipe": recipe}))
+    except AppError as exc:
+        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+
+def _tool_repro_verify(args: Dict[str, Any]) -> Dict[str, Any]:
+    """V6-10 只读复现包校验：与 CLI bundle verify / core repro-verify 同一 nf-repro-verify/1 报告。"""
+    import sys as _sys
+
+    root = _repo_root()
+    cli_dir = str(root / "app" / "cli")
+    if cli_dir not in _sys.path:
+        _sys.path.insert(0, cli_dir)
+    from nf_app import core
+    from nf_app.errors import AppError, envelope_from_core
+
+    dir_ = args.get("dir")
+    if not isinstance(dir_, str) or not dir_:
+        raise ValueError("nf_repro_verify 需要 dir 字符串（复现包目录）")
+    try:
+        env = core.call("repro-verify", {"dir": dir_})
+    except AppError as exc:
+        raise ValueError("%s: %s（%s）" % (exc.code, exc.message, exc.fix or "")) from exc
+    err = envelope_from_core(env)
+    if err is not None:
+        raise ValueError("%s: %s（%s）" % (err.code, err.message, err.fix or ""))
+    result = env.get("result")
+    if not isinstance(result, dict):
+        raise ValueError("repro-verify 未返回对象结果")
+    # ok=false 是校验结果（exit 0 的 report），不是协议错误：原样返回给 agent 读 missing/fix。
+    return dict(result)
+
 # ---- 工具声明（inputSchema 与处理器一一对应）-----------------------------------
 
 OPS_TOOL_DEFS: List[Dict[str, Any]] = [
@@ -762,10 +845,64 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
         },
         "outputSchema": {"type": "object"},
     },
+    {
+        "name": "nf_recipe_card",
+        "title": "Derive an nf-recipe-card/1 view (V6-08)",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": (
+            "V6-08 read-only recipe card: nf-recipe/1 + resolved refs (spec/graph) -> nf-recipe-card/1 "
+            "with source_digest/card_digest, inputs/outputs/constraints/gates, example status, "
+            "signals (or no_data) and gaps. Same core op and same result as `nf_app recipe card`; "
+            "does not write store, does not run. A blocked/stale card is never runnable."),
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "required": ["recipe"],
+            "properties": {
+                "recipe": {"type": "object"},
+                "spec": {"type": "object"}, "graph": {"type": "object"},
+                "runs": {"type": "array"}, "example": {"type": "object"},
+                "example_results": {"type": "array"}, "owner": {"type": "object"},
+                "now": {"type": "string"}, "expected_source_digest": {"type": "string"},
+            },
+        },
+        "outputSchema": {"type": "object"},
+    },
+    {
+        "name": "nf_param_table",
+        "title": "Derive an nf-param-table/1 from a recipe parameter_schema (V6-09)",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": ("V6-09 read-only parameter table: recipe.parameter_schema -> nf-param-table/1 "
+            "(schema_digest, rows with type/required/default/enum/constraints/title/description). "
+            "Same core op as `nf-app-core param-table`; does not write state. Use param-validate via nf_op for values."),
+        "inputSchema": {"type": "object", "additionalProperties": False, "required": ["recipe"],
+            "properties": {"recipe": {"type": "object"}}},
+        "outputSchema": {"type": "object"},
+    },
+    {
+        "name": "nf_repro_verify",
+        "title": "Verify an nf-repro-bundle/1 bag (V6-10, read-only)",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "description": ("V6-10 read-only repro-bundle verification: BagIt manifests/tagmanifest/bag-info + "
+            "RO-Crate metadata closure + nf-repro.json digests/references -> nf-repro-verify/1 "
+            "{ok, verdict, bag_valid, crate_valid, bundle_valid, bundle_id, repro_digest, state, "
+            "missing[], outputs[], divergences[]}. Same core op and same report as nf_app bundle verify; "
+            "ok=false is returned as a result (never a fake pass). Does not write, import, or rebuild; "
+            "write/rebuild stay behind the consent-gated repro-export/import/rebuild tools."),
+        "inputSchema": {"type": "object", "additionalProperties": False, "required": ["dir"],
+            "properties": {"dir": {"type": "string", "minLength": 1,
+                "description": "Repro bundle directory (validated by the read-only core walker)."}}},
+        "outputSchema": {"type": "object"},
+    },
 ]
 
 OPS_TOOL_HANDLERS = {
     "nf_op": _tool_op,
+    "nf_recipe_card": _tool_recipe_card,
+    "nf_param_table": _tool_param_table,
+    "nf_repro_verify": _tool_repro_verify,
     "nf_order": _tool_order,
     "nf_order_from_proposal": _tool_order_from_proposal,
     "nf_address_resolve": _tool_address_resolve,
@@ -784,6 +921,16 @@ def _check_ops_arguments(name: str, args: Dict[str, Any]) -> None:
     只拦控制字符与超长，其余字段仍由 `trust_boundary` 兜底（fail-closed）。
     """
     for key, val in args.items():
+        if (name, key) in READONLY_PATH_FIELDS:
+            if not isinstance(val, str) or not val:
+                raise ValueError("工具 %s 参数 %s 须为非空字符串路径" % (name, key))
+            if any(ord(ch) < 0x20 for ch in val):
+                raise ValueError("工具 %s 参数 %s 含控制字符（修复指引：去掉不可见字符）" % (name, key))
+            continue
+        if (name, key) in STRUCTURED_LIST_FIELDS:
+            if not isinstance(val, list):
+                raise ValueError("工具 %s 参数 %s 须为数组" % (name, key))
+            continue
         if (name, key) in STRUCTURED_FIELDS:
             if not isinstance(val, dict):
                 raise ValueError("工具 %s 参数 %s 须为对象" % (name, key))

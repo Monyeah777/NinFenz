@@ -1,0 +1,34 @@
+{
+  "schema": "nf-repro-rebuild/1",
+  "ok": true,
+  "verdict": "pass",
+  "state": "complete",
+  "bundle_id": "rb_0123456789abcdef",
+  "repro_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+  "out": "fresh-root",
+  "run_dir": "fresh-root/runs/po_fixture-0001/r1-01",
+  "order_id": "po_fixture-0001",
+  "revision": 1,
+  "outputs": [
+    {
+      "path": "outputs/result.md",
+      "rule": "exact_bytes",
+      "state": "matched",
+      "expected_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "expected_bytes": 12,
+      "actual_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "actual_bytes": 12
+    }
+  ],
+  "divergences": [],
+  "missing": [],
+  "summary": {
+    "total": 1,
+    "matched": 1,
+    "differs": 0,
+    "missing": 0,
+    "extra": 0
+  },
+  "capability_registry_match": true,
+  "dry_run_verdict": "ready"
+}

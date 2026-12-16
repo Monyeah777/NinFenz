@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-param-check.schema.json",
+  "title": "NF 参数校验结果（nf-param-check/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "issues",
+    "explicit",
+    "effective",
+    "defaulted",
+    "overridden",
+    "parameters_digest",
+    "schema_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-param-check/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "explicit": {
+      "type": "object"
+    },
+    "effective": {
+      "type": "object"
+    },
+    "defaulted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "overridden": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "parameters_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "schema_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

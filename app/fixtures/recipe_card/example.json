@@ -1,0 +1,8 @@
+{
+  "name": "standard",
+  "input": {
+    "SLT-01": "法师",
+    "SLT-02": "塔"
+  },
+  "expected_output_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+}

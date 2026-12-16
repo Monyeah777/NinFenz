@@ -23,6 +23,7 @@ pub const EDITABLE_FIELDS: &[&str] = &[
     "inputs",
     "recipe",
     "parameters",
+    "parameter_schema_digest",
     "targets",
     "gates",
     "tags",

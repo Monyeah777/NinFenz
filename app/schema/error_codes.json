@@ -1473,6 +1473,139 @@
       "fix": "核心产物与内嵌 schema 不一致（回归缺陷）；不要把它当解析成功"
     },
     {
+      "code": "NF-CARD-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "recipe-card 结果未过 nf-recipe-card/1 schema 自检（派生视图不一致）",
+      "fix": "这是核心回归缺陷；不要把它当做法卡使用"
+    },
+    {
+      "code": "NF-CARD-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法卡引用的 spec/graph 未解析（blocked：卡片不完整，不假装可跑）",
+      "fix": "提供与 recipe.refs 一致的已解析 spec/graph（id/version/digest）后重新生成卡"
+    },
+    {
+      "code": "NF-CARD-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法卡 ref 不一致：id/version/digest 与 recipe.refs 不符（源已变/stale，blocked）",
+      "fix": "按 recipe 钉的 id/version/digest 解析源；修好或升级 recipe 后重新生成卡"
+    },
+    {
+      "code": "NF-CARD-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法卡 example 运行失败或 output digest 与 expected_output_digest 不一致（不得标 verified）",
+      "fix": "看 run_ref 的失败原因并修输入/源后重跑；或更新 expected_output_digest 并留下新证据"
+    },
+    {
+      "code": "NF-CARD-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法卡 example 未验证（unverified）：没有与输入匹配的成功运行证据",
+      "fix": "按 example 输入跑一次既有 dry-run/order 流程，得到匹配的 output_digest 后重新生成卡"
+    },
+    {
+      "code": "NF-CARD-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法卡 stale：expected_source_digest 与当前 source_digest 不一致（源已变）",
+      "fix": "重新生成卡（recipe-card），不要拿旧卡继续跑"
+    },
+    {
+      "code": "NF-CARD-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法卡缺 output_presets：不知道会产出什么（blocked）",
+      "fix": "在 recipe 里声明 output_presets（如 md-default）后重新生成卡"
+    },
+    {
+      "code": "NF-CARD-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "找不到 recipe（按 id 或路径）",
+      "fix": "用数据根的 recipes/*.json 或直接给 recipe.json 路径；nf recipe list 看可用 id"
+    },
+    {
+      "code": "NF-PARAM-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数类型不符（不做隐式类型转换：「5」 ≠ 5，「true」 ≠ true）",
+      "fix": "按 schema 的 type 给正确类型的值"
+    },
+    {
+      "code": "NF-PARAM-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "缺少必填参数（required，且 schema 无 default）",
+      "fix": "给该参数一个值；或由 recipe 作者补 default"
+    },
+    {
+      "code": "NF-PARAM-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数值不在 enum / 不等于 const",
+      "fix": "改用 enum 允许的值"
+    },
+    {
+      "code": "NF-PARAM-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数值不满足数值/长度/pattern 约束（minimum/maximum/minLength/maxLength/pattern）",
+      "fix": "按约束修改该参数值"
+    },
+    {
+      "code": "NF-PARAM-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "未知参数（additionalProperties:false）",
+      "fix": "删掉未知 key，或把它加进 recipe.parameter_schema.properties"
+    },
+    {
+      "code": "NF-PARAM-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "parameter_schema 用了不支持的 schema keyword（v1 fail-closed，不静默忽略）",
+      "fix": "删掉或用 v1 支持的关键字；if/then、array/嵌套 object 当前不支持"
+    },
+    {
+      "code": "NF-PARAM-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "parameter_schema 根或属性的形状不合法（根必须 type:object + additionalProperties:false）",
+      "fix": "按 nf-recipe 参数 schema 约定修 schema"
+    },
+    {
+      "code": "NF-PARAM-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "schema.default 自身不满足该参数 schema 的约束",
+      "fix": "修 default 或放宽约束"
+    },
+    {
+      "code": "NF-PARAM-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "order.parameters 不是 JSON object",
+      "fix": "parameters 写成对象：name → value"
+    },
+    {
+      "code": "NF-PARAM-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数 schema 已变（stale）：order 记录的 schema_digest 与当前 recipe.parameter_schema 不符",
+      "fix": "重新确认参数并按新 schema 校验；旧值不静默重写"
+    },
+    {
+      "code": "NF-PARAM-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "param-* 结果未过 schema 自检",
+      "fix": "这是核心回归缺陷；不要当作可用结果"
+    },
+    {
       "code": "NF-EXPL-001",
       "severity": "error",
       "exit": 1,
@@ -1527,6 +1660,83 @@
       "exit": 2,
       "message": "找不到指定 run（run_id / latest）",
       "fix": "用 order show 看 runs[] 里的 run_id"
+    },
+    {
+      "code": "NF-REPRO-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "复现包校验失败（BagIt 清单 / RO-Crate / nf-repro 任一不符）",
+      "fix": "按 divergences[].path 定位并修复；从原单重新导出，不要手改 manifest"
+    },
+    {
+      "code": "NF-REPRO-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "复现包重建输出与声明不一致（differs/missing/extra）",
+      "fix": "按 divergences[] 的 path/expected/actual 核对输出；不要接受近似结果"
+    },
+    {
+      "code": "NF-REPRO-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "复现包重建被 gate/干跑/预检阻断（未就绪、gate 未确认或 preflight/can-build 过期）",
+      "fix": "按 divergences[] 修复；gate 需要显式 --confirm-gates，或重新导出与当前一致的包"
+    },
+    {
+      "code": "NF-REPRO-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "复现包不完整：missing[] 非空，已 fail-closed 拒绝重建",
+      "fix": "按 missing[].fix 补齐（含 digest 的输入/资产/依赖）后重新导出完整包"
+    },
+    {
+      "code": "NF-REPRO-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "复现包路径不安全（绝对路径/../反斜杠/symlink/硬链接/大小写冲突/超限）",
+      "fix": "只接受标准 BagIt 形状的普通文件与相对 POSIX 路径；重新导出，不要解包或补链接"
+    },
+    {
+      "code": "NF-REPRO-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "复现包依赖或快照不一致（order/recipe/spec/plan/params/run/capability 对不上）",
+      "fix": "不要用相近版本替代；用同一 recipe/参数/计划/能力重新导出或重建"
+    },
+    {
+      "code": "NF-REPRO-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "复现包源运行不可打包（订单未释放、run 不存在/非最新/未完成，或缺 spec/provenance）",
+      "fix": "只对 released 单的最新 completed 运行打包；该运行需带 --spec/--inputs 生成 result.md/provenance.json"
+    },
+    {
+      "code": "NF-REPRO-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "复现包导出/导入目标冲突或非空（拒绝覆盖已有内容）",
+      "fix": "换一个空目录作为 --out/--root；导入已存在内容时先核对是否属于同一包"
+    },
+    {
+      "code": "NF-REPRO-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "复现包参数校验失败或参数 schema 已过期",
+      "fix": "按 recipe.parameter_schema 修正 order.parameters 后重新 release/导出；不要静默重写旧值"
+    },
+    {
+      "code": "NF-REPRO-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "复现包遇到本机绝对路径/临时路径泄漏（拒绝写入包）",
+      "fix": "把 order.inputs[].uri / recipe.refs[].path 改为相对 POSIX 路径后再导出；包内不得带本机路径"
+    },
+    {
+      "code": "NF-REPRO-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "复现包结果未通过自身 schema 自检（内部不一致）",
+      "fix": "保留现场并报告缺陷；不要绕过自检或手改结果"
     },
     {
       "code": "NF-EXPL-W01",

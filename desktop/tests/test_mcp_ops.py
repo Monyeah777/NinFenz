@@ -68,7 +68,7 @@ class TestOpsSurface(unittest.TestCase):
         self.assertTrue(OPS_NAMES <= names)
         repo = Path(__file__).resolve().parents[2]
         generated = json.loads((repo / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(names), 20 + len(generated["tools"]))  # 12 只读 + 8 ops + registry 投影
+        self.assertEqual(len(names), 23 + len(generated["tools"]))  # 12 只读 + 10 ops + registry 投影
 
     def test_generated_capability_tools_match_registry_and_digest(self):
         repo = Path(__file__).resolve().parents[2]
@@ -159,7 +159,7 @@ class TestOpsSurface(unittest.TestCase):
         body = got["result"]["structuredContent"]
         self.assertIsInstance(body["version"], str)
         self.assertIn("verdict", body["conformance"])
-        self.assertEqual(body["mcp"]["ops_tools"], 8)
+        self.assertEqual(body["mcp"]["ops_tools"], 11)
 
     def test_verify_subset(self):
         got = _call(_runtime(), "nf_verify", {"only": "1"})
@@ -582,4 +582,123 @@ class TestAddressSurface(unittest.TestCase):
                 self.assertIn("error", esc)
                 miss = _call(_runtime(), "nf_address_resolve", {"address": "nf://order/po_nope-0009"})["result"]["structuredContent"]
                 self.assertEqual(miss["state"], "missing")
+
+
+class TestRecipeCardSurface(unittest.TestCase):
+    """V6-08 nf_recipe_card：与 CLI recipe card 同一 core 派生 / 同一 digest。"""
+
+    def test_nf_recipe_card_matches_cli_card(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from nf_app.canonical import digest as dv
+        from nf_app import core
+        fix = Path(__file__).resolve().parents[2] / "app" / "fixtures" / "recipe_card"
+        spec = json.loads((fix / "spec.json").read_text(encoding="utf-8"))
+        graph = json.loads((fix / "graph.json").read_text(encoding="utf-8"))
+        recipe = {
+            "schema": "nf-recipe/1", "id": "rcp-demo-card", "version": "1.0.0",
+            "title": "演示做法", "form": "longform",
+            "refs": {
+                "pack": {"id": "demo-pack", "version": "1.0.0", "tree": "c" * 64},
+                "graph": {"id": "demo-graph", "version": "1.0.0", "digest": dv(graph)},
+                "spec": {"id": "demo-spec", "version": "1.0.0", "digest": dv(spec)},
+                "modules": [{"id": "mod-setting", "version": "1.0.0", "digest": "a" * 64}],
+                "assets": [],
+            },
+            "output_presets": ["md-default"],
+        }
+        example = {"name": "standard", "input": {"SLT-01": "法师", "SLT-02": "塔"},
+                   "expected_output_digest": "e" * 64}
+        results = [{"name": "standard", "input_digest": dv(example["input"]),
+                    "output_digest": "e" * 64, "ok": True, "run_ref": "nf://order/po_x@1/run/r1-01"}]
+        req = {"recipe": recipe, "spec": spec, "graph": graph, "example": example,
+               "example_results": results, "now": "2026-12-16T16:00:00+08:00"}
+        cli = core.call_ok("recipe-card", req)
+        resp = _call(_runtime(), "nf_recipe_card", req)
+        self.assertIn("result", resp, resp)
+        got = resp["result"]["structuredContent"]
+        self.assertEqual(got, cli, "MCP nf_recipe_card 必须与 CLI recipe card 同一结果")
+        self.assertEqual(got["card_digest"], cli["card_digest"])
+        self.assertEqual(got["source_digest"], cli["source_digest"])
+        self.assertEqual(got["status"], "ready")
+        self.assertEqual(got["example"]["last_result"], "verified")
+        # 缺 ref → blocked（不假装可跑）；同源可复算
+        only = {"recipe": recipe}
+        got2 = _call(_runtime(), "nf_recipe_card", only)["result"]["structuredContent"]
+        self.assertEqual(got2["status"], "blocked")
+        self.assertFalse(got2["runnable"])
+
+
+class TestParamTableSurface(unittest.TestCase):
+    """V6-09 nf_param_table：与 core/CLI param-table 同一结果。"""
+
+    def test_nf_param_table_same_as_core(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from nf_app import core
+        recipe = {"schema": "nf-recipe/1", "id": "rcp-params", "version": "1.0.0", "title": "参数",
+                  "form": "longform",
+                  "parameter_schema": {
+                      "type": "object", "additionalProperties": False,
+                      "properties": {"tone": {"type": "string", "enum": ["formal", "friendly"],
+                                                "default": "formal", "title": "语气"},
+                                     "max_words": {"type": "integer", "minimum": 300, "default": 1200}},
+                      "required": ["tone"]}}
+        cli = core.call_ok("param-table", {"recipe": recipe})
+        got = _call(_runtime(), "nf_param_table", {"recipe": recipe})["result"]["structuredContent"]
+        self.assertEqual(got, cli, "MCP nf_param_table 必须与 core param-table 同一结果")
+        self.assertEqual(got["schema_digest"], cli["schema_digest"])
+        self.assertEqual(len(got["rows"]), 2)
+        row = [r for r in got["rows"] if r["name"] == "tone"][0]
+        self.assertEqual(row["enum"], ["formal", "friendly"])
+        self.assertEqual(row["default"], "formal")
+        self.assertEqual(row["required"], True)
+
+
+class TestReproVerifySurface(unittest.TestCase):
+    """V6-10 nf_repro_verify：只读校验 BagIt/RO-Crate/nf-repro，与 CLI/core 同一 nf-repro-verify/1 报告。"""
+
+    def test_nf_repro_verify_matches_cli_and_reports_failures_as_result(self):
+        import tempfile
+        from unittest import mock
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        import repro_fixture
+        with tempfile.TemporaryDirectory() as td:
+            core_copy = Path(td) / 'nf-app-core.exe'
+            shutil.copy2(repo / 'app' / 'core' / 'target' / 'release' / 'nf-app-core.exe', core_copy)
+            with mock.patch.dict(os.environ, {'NF_APP_CORE': str(core_copy)}, clear=False):
+                tdp = Path(td)
+                src = repro_fixture.make_source(tdp)
+                bundle = tdp / 'bundle'
+                env = repro_fixture.export_bundle(src, bundle).envelope()
+                self.assertEqual(env['exit'], 0, env)
+                from nf_app import core
+                cli_report = core.call_ok('repro-verify', {'dir': str(bundle.resolve())})
+                got = _call(_runtime(), 'nf_repro_verify', {'dir': str(bundle.resolve())})
+                self.assertIn('result', got, got)
+                body = got['result']['structuredContent']
+                self.assertEqual(body, cli_report, 'MCP nf_repro_verify 必须与 CLI/core repro-verify 同一报告')
+                self.assertTrue(body['ok'] and body['bag_valid'] and body['crate_valid'] and body['bundle_valid'])
+                self.assertEqual(body['schema'], 'nf-repro-verify/1')
+                self.assertEqual(len(body['repro_digest']), 64)
+                self.assertTrue(all(o['state'] == 'matched' for o in body['outputs']))
+                rp = bundle / 'data' / 'outputs' / 'result.md'
+                rp.write_bytes(rp.read_bytes() + b'x')
+                got2 = _call(_runtime(), 'nf_repro_verify', {'dir': str(bundle.resolve())})
+                self.assertIn('result', got2, got2)
+                body2 = got2['result']['structuredContent']
+                self.assertFalse(body2['ok'])
+                self.assertFalse(body2['bag_valid'])
+                self.assertTrue(any(d['code'] == 'NF-REPRO-001' and 'result.md' in d['path'] for d in body2['divergences']))
+                bad = _call(_runtime(), 'nf_repro_verify', {'dir': str(tdp / 'nope')})
+                self.assertIn('error', bad)
+                tools = _runtime().handle({'jsonrpc': '2.0', 'id': 9, 'method': 'tools/list', 'params': {}})['result']['tools']
+                by = {x['name']: x for x in tools}
+                for name in ('repro-export', 'repro-import', 'repro-rebuild'):
+                    self.assertIn(name, by)
+                    self.assertFalse(by[name].get('annotations', {}).get('readOnlyHint', True))
+                self.assertTrue(by['repro-verify']['annotations']['readOnlyHint'])
 

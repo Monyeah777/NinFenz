@@ -491,4 +491,125 @@ public sealed class ProductionOrderService
         return store;
     }
 
+
+    // ---------------- V6-09 装配参数表：schema 来自 <home>/recipes/<id>.json 的 parameter_schema
+
+    private JsonObject? FindRecipeDoc(string recipeId)
+    {
+        if (recipeId.Length == 0) return null;
+        var home = Path.GetDirectoryName(_root) ?? _root;
+        var rdir = Path.Combine(home, "recipes");
+        if (!Directory.Exists(rdir)) return null;
+        foreach (var f in Directory.EnumerateFiles(rdir, "*.json").OrderBy(x => x))
+        {
+            try
+            {
+                var n = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
+                if (n is not null && Str(n["id"]) == recipeId) return n;
+            }
+            catch { }
+        }
+        return null;
+    }
+
+    /// <summary>V6-09：order.parameters + recipe.parameter_schema → param-validate + param-table 视图（只读）。</summary>
+    public CoreResponse ParamsView(JsonObject doc)
+    {
+        var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]));
+        var schema = recipe?["parameter_schema"] as JsonObject;
+        if (schema is null)
+            return new CoreResponse(true, 0, new JsonObject { ["has_schema"] = false }, null);
+        var chk = _client.Call("param-validate", new JsonObject
+        {
+            ["schema"] = schema.DeepClone(), ["values"] = doc["parameters"]?.DeepClone() ?? new JsonObject(),
+        });
+        if (!chk.Ok) return chk;
+        var table = _client.Call("param-table", new JsonObject { ["recipe"] = recipe!.DeepClone() });
+        if (!table.Ok) return table;
+        return new CoreResponse(true, 0, new JsonObject
+        {
+            ["has_schema"] = true, ["check"] = chk.Result?.DeepClone(), ["table"] = table.Result?.DeepClone(),
+            ["schema_digest"] = chk.Result?["schema_digest"]?.DeepClone(),
+            ["state"] = Str(doc["state"]),
+        }, null);
+    }
+
+    /// <summary>V6-09：按 schema 校验后写 order.parameters（只允许 draft；走 core order-edit）。</summary>
+    public CoreResponse SetParams(string orderId, JsonObject values)
+    {
+        var path = Path.Combine(_root, orderId + ".json");
+        if (!File.Exists(path))
+            return new CoreResponse(false, 1, null, new CoreError("NF-ORD-006", "生产单不存在", "先 order list", 1));
+        JsonObject? doc;
+        try { doc = JsonNode.Parse(File.ReadAllText(path)) as JsonObject; }
+        catch (Exception ex) { return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", "生产单文件损坏: " + ex.Message, "从备份恢复", 2)); }
+        if (doc is null)
+            return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", "生产单文件顶层不是对象", "从备份恢复", 2));
+        if (Str(doc["state"]) != "draft")
+            return new CoreResponse(false, 3, null, new CoreError("NF-ORD-002", "state=" + Str(doc["state"]) + " 不允许直接改参数；released 后先 revise", "先 revise 再 params set", 3));
+        var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]));
+        var schema = recipe?["parameter_schema"] as JsonObject;
+        var patch = new JsonObject { ["parameters"] = values.DeepClone() };
+        if (schema is not null)
+        {
+            var chk = _client.Call("param-validate", new JsonObject { ["schema"] = schema.DeepClone(), ["values"] = values.DeepClone() });
+            if (!chk.Ok) return chk;
+            if (chk.Result?["ok"]?.GetValue<bool>() != true)
+            {
+                var first = chk.Result?["issues"]?[0] as JsonObject;
+                return new CoreResponse(false, 1, chk.Result?.DeepClone(),
+                    new CoreError(Str(first?["code"]), Str(first?["message"]), Str(first?["fix"]), 1));
+            }
+            patch["parameter_schema_digest"] = chk.Result?["schema_digest"]?.DeepClone();
+        }
+        var edit = _client.Call("order-edit", new JsonObject
+        {
+            ["order"] = doc.DeepClone(), ["patch"] = patch,
+            ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["actor"] = "ui",
+        });
+        if (!edit.Ok) return edit;
+        var order = edit.Result?["order"]?.DeepClone();
+        var canon = _client.Call("canonical", new JsonObject { ["value"] = order });
+        if (!canon.Ok) return canon;
+        var text = Str(canon.Result?["canonical"]);
+        if (text.Length == 0)
+            return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
+        File.WriteAllText(path, text, new UTF8Encoding(false));
+        return edit;
+    }
+
+    // ---------------- V6-10 一键复现包：只读校验 / 导出 / 全新 root 重建（同一 core op，同 digest/报告）
+
+    /// <summary>V6-10：只读校验 nf-repro-bundle/1（BagIt + RO-Crate + nf-repro）；与 CLI bundle verify / core repro-verify 同报告。</summary>
+    public CoreResponse VerifyReproBundle(string bundleDir)
+    {
+        if (string.IsNullOrWhiteSpace(bundleDir))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "复现包目录为空", "填写 BagIt 复现包目录（含 bagit.txt 与 data/）", 2));
+        return _client.Call("repro-verify", new JsonObject { ["dir"] = bundleDir.Trim() });
+    }
+
+    /// <summary>V6-10：把当前生产单（最新 completed run）打成复现包；outDir 必须为空或不存在（绝不覆盖）。</summary>
+    public CoreResponse ExportReproBundle(string orderId, string outDir)
+    {
+        if (string.IsNullOrWhiteSpace(orderId) || string.IsNullOrWhiteSpace(outDir))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "导出需要生产单 id 与输出目录", "填写输出目录后重试", 2));
+        var home = Path.GetDirectoryName(_root) ?? _root;
+        return _client.Call("repro-export", new JsonObject
+        {
+            ["root"] = home, ["order_id"] = orderId.Trim(), ["out_dir"] = outDir.Trim(),
+            ["run"] = "latest", ["include_inputs"] = true, ["digest_only"] = false,
+        });
+    }
+
+    /// <summary>V6-10：在全新 root 一键重建并逐输出比对；缺件/不一致由报告 ok=false 表达（不产近似结果）。</summary>
+    public CoreResponse RebuildReproBundle(string bundleDir, string outRoot, bool confirmGates)
+    {
+        if (string.IsNullOrWhiteSpace(bundleDir) || string.IsNullOrWhiteSpace(outRoot))
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "重建需要复现包目录与全新 root", "填写复现包目录与全新 root 后重试", 2));
+        return _client.Call("repro-rebuild", new JsonObject
+        {
+            ["bundle_dir"] = bundleDir.Trim(), ["out"] = outRoot.Trim(), ["confirm_gates"] = confirmGates,
+        });
+    }
+
 }

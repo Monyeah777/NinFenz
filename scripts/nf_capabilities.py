@@ -292,6 +292,33 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
             "decisions": {"type": "object"},
         },
     },
+    # V6-10 一键复现包：字段按 core handler 入口逐个核对（run 是字符串选择器，不是对象）。
+    "repro-export": {
+        "required": ["root", "order_id", "out_dir"],
+        "properties": {
+            "root": {"type": "string"}, "order_id": {"type": "string"}, "out_dir": {"type": "string"},
+            "run": {"type": "string"}, "recipe_path": {"type": "string"},
+            "spec_path": {"type": "string"}, "graph_path": {"type": "string"},
+            "inputs_path": {"type": "string"}, "inventory_path": {"type": "string"},
+            "include_inputs": {"type": "boolean"}, "digest_only": {"type": "boolean"},
+            "source_date_epoch": {"type": "integer", "minimum": 0},
+        },
+    },
+    "repro-verify": {
+        "required": ["dir"],
+        "properties": {"dir": {"type": "string"}},
+    },
+    "repro-import": {
+        "required": ["bundle_dir", "root"],
+        "properties": {"bundle_dir": {"type": "string"}, "root": {"type": "string"}},
+    },
+    "repro-rebuild": {
+        "required": ["bundle_dir", "out"],
+        "properties": {
+            "bundle_dir": {"type": "string"}, "out": {"type": "string"},
+            "confirm_gates": {"type": "boolean"},
+        },
+    },
 }
 
 #: 弃用传递：旧名保留，replaced_by 必须是真实 entry。当前只登记 dispatch 里已确认的别名。

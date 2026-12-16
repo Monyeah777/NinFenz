@@ -1,0 +1,14 @@
+{
+  "schema": "nf-repro-import/1",
+  "ok": true,
+  "bundle_id": "rb_0123456789abcdef",
+  "repro_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+  "order_id": "po_fixture-0001",
+  "revision": 1,
+  "root": "fresh-root",
+  "order_path": "fresh-root/orders/po_fixture-0001.json",
+  "recipe_path": "fresh-root/recipes/rcp-fixture.json",
+  "spec_path": "fresh-root/specs/demo-spec.json",
+  "run_dir": "fresh-root/runs/po_fixture-0001/r1-01",
+  "bundle_store": "fresh-root/repro/rb_0123456789abcdef"
+}

@@ -1,0 +1,22 @@
+{
+  "defaulted": [
+    "tone"
+  ],
+  "effective": {
+    "max_words": 2000,
+    "strict": true,
+    "tone": "formal"
+  },
+  "explicit": {
+    "max_words": 2000,
+    "strict": true
+  },
+  "ok": "yes",
+  "overridden": [
+    "max_words",
+    "strict"
+  ],
+  "parameters_digest": "zz",
+  "schema": "nf-param-check/1",
+  "schema_digest": "24609f5d1e2ba25619ecb996f98d42fb183fd067b88fd99841c4ddb71a9a2fce"
+}

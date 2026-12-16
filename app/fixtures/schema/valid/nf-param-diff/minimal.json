@@ -1,0 +1,30 @@
+{
+  "changes": [
+    {
+      "kind": "changed",
+      "name": "max_words",
+      "new": 1500,
+      "new_source": "explicit",
+      "old": 1200,
+      "old_source": "explicit"
+    },
+    {
+      "kind": "changed",
+      "name": "tone",
+      "new": "friendly",
+      "new_source": "explicit",
+      "old": "formal",
+      "old_source": "default"
+    }
+  ],
+  "counts": {
+    "added": 0,
+    "changed": 2,
+    "removed": 0,
+    "source_changed": 0
+  },
+  "left_digest": "7064808dbaf15e2b865f8a9084589743ebb492ba69d0d7775b290e832cc22838",
+  "right_digest": "1b4e1db63d501b4ca024ebf7a5211e6857206ab507fcede7c6ab0b460a9b4460",
+  "same": false,
+  "schema": "nf-param-diff/1"
+}

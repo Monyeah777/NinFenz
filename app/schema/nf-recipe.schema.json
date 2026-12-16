@@ -5,39 +5,89 @@
   "description": "配方只存引用与选择：Pack/Protocol/Graph/Spec/Module/Asset + overrides + 输出预设。结构与正文仍由 Spec/Graph/Draft 承载，配方不复制。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "id", "version", "title", "form", "refs", "output_presets"],
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "form",
+    "refs",
+    "output_presets"
+  ],
   "properties": {
-    "schema": { "const": "nf-recipe/1" },
-    "id": { "type": "string", "pattern": "^rcp-[a-z0-9][a-z0-9-]{1,62}$" },
-    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$" },
-    "title": { "type": "string", "minLength": 1 },
+    "schema": {
+      "const": "nf-recipe/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rcp-[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
     "form": {
-      "enum": ["longform", "report", "tutorial", "qa", "cards", "script", "paper", "other"]
+      "enum": [
+        "longform",
+        "report",
+        "tutorial",
+        "qa",
+        "cards",
+        "script",
+        "paper",
+        "other"
+      ]
     },
     "refs": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pack", "graph", "spec"],
+      "required": [
+        "pack",
+        "graph",
+        "spec"
+      ],
       "properties": {
-        "pack": { "$ref": "#/$defs/packRef" },
-        "protocol": { "$ref": "#/$defs/artifactRef" },
-        "graph": { "$ref": "#/$defs/artifactRef" },
-        "spec": { "$ref": "#/$defs/artifactRef" },
+        "pack": {
+          "$ref": "#/$defs/packRef"
+        },
+        "protocol": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "graph": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "spec": {
+          "$ref": "#/$defs/artifactRef"
+        },
         "modules": {
           "type": "array",
-          "items": { "$ref": "#/$defs/moduleRef" }
+          "items": {
+            "$ref": "#/$defs/moduleRef"
+          }
         },
         "assets": {
           "type": "array",
-          "items": { "$ref": "#/$defs/assetRef" }
+          "items": {
+            "$ref": "#/$defs/assetRef"
+          }
         }
       }
     },
-    "style_id": { "type": "string", "minLength": 1 },
+    "style_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "output_presets": {
       "type": "array",
       "minItems": 1,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "overrides": {
       "type": "object",
@@ -45,7 +95,11 @@
       "properties": {
         "weights": {
           "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
         },
         "params": {
           "type": "object",
@@ -57,51 +111,107 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "min_app_version": { "type": "string" }
+        "min_app_version": {
+          "type": "string"
+        }
       }
+    },
+    "parameter_schema": {
+      "type": "object",
+      "description": "V6-09 装配参数契约：JSON Schema 2020-12 子集（根 type:object + additionalProperties:false）；由 core param-validate/param-table 解释。"
     }
   },
   "$defs": {
     "packRef": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "version", "tree"],
+      "required": [
+        "id",
+        "version",
+        "tree"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
-        "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$" },
-        "tree": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "artifactRef": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "digest"],
+      "required": [
+        "id",
+        "digest"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "version": { "type": "string" },
-        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-        "path": { "type": "string", "minLength": 1 },
-        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "moduleRef": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^mod-[a-z0-9][a-z0-9-]{1,62}$" },
-        "version": { "type": "string" },
-        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "id": {
+          "type": "string",
+          "pattern": "^mod-[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "assetRef": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key"],
+      "required": [
+        "key"
+      ],
       "properties": {
-        "key": { "type": "string", "minLength": 1 },
-        "version": { "type": "string" },
-        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     }
   }

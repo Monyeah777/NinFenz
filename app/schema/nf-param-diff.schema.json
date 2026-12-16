@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-param-diff.schema.json",
+  "title": "NF 参数差异（nf-param-diff/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "same",
+    "changes",
+    "counts",
+    "left_digest",
+    "right_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-param-diff/1"
+    },
+    "same": {
+      "type": "boolean"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "old",
+          "new",
+          "old_source",
+          "new_source"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "changed",
+              "added",
+              "removed",
+              "source_changed"
+            ]
+          },
+          "old": {},
+          "new": {},
+          "old_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "new_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed",
+        "added",
+        "removed",
+        "source_changed"
+      ],
+      "properties": {
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_changed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "left_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "right_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

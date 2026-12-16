@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 229
+    "pro": 237
   },
   "daily": [
     {
@@ -2867,6 +2867,54 @@
     },
     {
       "default": "allow",
+      "effect": "read",
+      "name": "param-diff",
+      "ops": [
+        "param-diff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "param-diff"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "param-table",
+      "ops": [
+        "param-table"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "param-table"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "param-validate",
+      "ops": [
+        "param-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "param-validate"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "pause_job",
       "ops": [],
@@ -3201,6 +3249,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "recipe-card",
+      "ops": [
+        "recipe-card"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-card"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "recipe-compile",
       "ops": [
         "recipe-compile"
@@ -3275,6 +3339,70 @@
         "export"
       ],
       "title": "report-fidelity"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "repro-export",
+      "ops": [
+        "repro-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "repro-export"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "repro-import",
+      "ops": [
+        "repro-import"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "repro-import"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "repro-rebuild",
+      "ops": [
+        "repro-rebuild"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "repro-rebuild"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "repro-verify",
+      "ops": [
+        "repro-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "repro-verify"
     },
     {
       "default": "ask",

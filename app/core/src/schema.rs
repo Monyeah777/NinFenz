@@ -27,6 +27,10 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-project",
     "nf-draft",
     "nf-recipe",
+    "nf-recipe-card",
+    "nf-param-check",
+    "nf-param-table",
+    "nf-param-diff",
     "nf-suggestion",
     "nf-agent-plan",
     "nf-agent-policy",
@@ -113,6 +117,10 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-agent-trace-v2",
     "nf-agent-trace-check",
     "nf-agent-execute",
+    "nf-repro-bundle",
+    "nf-repro-verify",
+    "nf-repro-rebuild",
+    "nf-repro-import",
 ];
 
 macro_rules! embed_schemas {
@@ -147,6 +155,10 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-project" => "../../schema/nf-project.schema.json",
             "nf-draft" => "../../schema/nf-draft.schema.json",
             "nf-recipe" => "../../schema/nf-recipe.schema.json",
+            "nf-recipe-card" => "../../schema/nf-recipe-card.schema.json",
+            "nf-param-check" => "../../schema/nf-param-check.schema.json",
+            "nf-param-table" => "../../schema/nf-param-table.schema.json",
+            "nf-param-diff" => "../../schema/nf-param-diff.schema.json",
             "nf-suggestion" => "../../schema/nf-suggestion.schema.json",
             "nf-agent-plan" => "../../schema/nf-agent-plan.schema.json",
             "nf-agent-policy" => "../../schema/nf-agent-policy.schema.json",
@@ -233,6 +245,10 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-agent-trace-v2" => "../../schema/nf-agent-trace-v2.schema.json",
             "nf-agent-trace-check" => "../../schema/nf-agent-trace-check.schema.json",
             "nf-agent-execute" => "../../schema/nf-agent-execute.schema.json",
+            "nf-repro-bundle" => "../../schema/nf-repro-bundle.schema.json",
+            "nf-repro-verify" => "../../schema/nf-repro-verify.schema.json",
+            "nf-repro-rebuild" => "../../schema/nf-repro-rebuild.schema.json",
+            "nf-repro-import" => "../../schema/nf-repro-import.schema.json",
         )
     })
 }

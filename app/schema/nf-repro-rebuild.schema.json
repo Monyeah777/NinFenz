@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-repro-rebuild.schema.json",
+  "title": "NF 复现包重建报告（nf-repro-rebuild/1）",
+  "description": "V6-10：在新鲜 root 上按包内 order/recipe/spec/plan/inputs 重跑 assemble + assemble-run，并逐输出按 compare_rule 比较。任一项 differs/missing/extra、gate 未确认、依赖或能力不符 → ok=false（CLI exit 1）。missing 非空时在建任何文件前拒绝。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "verdict",
+    "state",
+    "bundle_id",
+    "repro_digest",
+    "out",
+    "run_dir",
+    "order_id",
+    "revision",
+    "outputs",
+    "divergences",
+    "missing",
+    "summary",
+    "capability_registry_match",
+    "dry_run_verdict"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repro-rebuild/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "state": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^rb_[0-9a-f]{16}$"
+    },
+    "repro_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "out": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_dir": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "rule",
+          "state",
+          "expected_sha256",
+          "expected_bytes",
+          "actual_sha256",
+          "actual_bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule": {
+            "enum": [
+              "exact_bytes",
+              "canonical_json"
+            ]
+          },
+          "state": {
+            "enum": [
+              "matched",
+              "differs",
+              "missing",
+              "extra"
+            ]
+          },
+          "expected_sha256": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "expected_bytes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ]
+          },
+          "actual_sha256": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "actual_bytes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    "divergences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/divergence"
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/missing"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "matched",
+        "differs",
+        "missing",
+        "extra"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "differs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "extra": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "capability_registry_match": {
+      "type": "boolean"
+    },
+    "dry_run_verdict": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "slot",
+        "reason",
+        "expected_digest",
+        "digest",
+        "where",
+        "fix"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "input",
+            "recipe",
+            "spec",
+            "plan",
+            "graph",
+            "asset",
+            "module",
+            "pack",
+            "gate",
+            "inventory",
+            "capability",
+            "run",
+            "provenance",
+            "other"
+          ]
+        },
+        "slot": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "divergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+        },
+        "stage": {
+          "enum": [
+            "bag",
+            "crate",
+            "bundle",
+            "rebuild"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected": {},
+        "actual": {}
+      }
+    }
+  }
+}

@@ -382,7 +382,49 @@ Page("Outline", "StatusText", null, "page:outline");
 Page("Blocks", "SummaryText", null, "page:blocks");
 Page("Export", "ExportButton", null, "page:export");
 Page("Batch", "ManifestBox", null, "page:batch");
+// V6-08 做法卡：装 fixture → Recipes 列表选一项 → 只读卡（digest/purpose/inputs/gates/example/signals）→ 「跑这个」建 draft
+var dataHome = dataRoot;  // UI smoke 的便携数据根（exe 旁 NFStudioData）
+try
+{
+    var rcfix = Path.Combine(repo, "app", "fixtures", "recipe_card");
+    Directory.CreateDirectory(Path.Combine(dataHome, "recipes"));
+    Directory.CreateDirectory(Path.Combine(dataHome, "specs"));
+    Directory.CreateDirectory(Path.Combine(dataHome, "graphs"));
+    Directory.CreateDirectory(Path.Combine(dataHome, "recipe-examples"));
+    File.Copy(Path.Combine(rcfix, "recipe.json"), Path.Combine(dataHome, "recipes", "rcp-demo-card.json"), true);
+    File.Copy(Path.Combine(rcfix, "spec.json"), Path.Combine(dataHome, "specs", "demo-spec.json"), true);
+    File.Copy(Path.Combine(rcfix, "graph.json"), Path.Combine(dataHome, "graphs", "demo-graph.json"), true);
+    File.Copy(Path.Combine(rcfix, "recipe-examples.json"), Path.Combine(dataHome, "recipe-examples", "rcp-demo-card.json"), true);
+}
+catch { }
 Page("Recipes", "RecipeList", null, "page:recipes");
+var rlist = ById("RecipeList");
+if (rlist is not null)
+{
+    var ritem = rlist.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
+    Check(ritem is not null, "recipe:list-item");
+    if (ritem is not null)
+    {
+        try { ((SelectionItemPattern)ritem.GetCurrentPattern(SelectionItemPattern.Pattern)).Select(); } catch { }
+        Thread.Sleep(900);
+        Check(Status("RecipeCardStatusText").Contains("status=ready"), "recipe:card-ready");
+        Check(Status("RecipeCardDigestText").Contains("card_digest="), "recipe:card-digest");
+        Check(Status("RecipeCardPurposeText").Contains("演示规范"), "recipe:card-purpose");
+        Check(Status("RecipeCardInputsText").Contains("SLT-01"), "recipe:card-inputs");
+        Check(Status("RecipeCardGatesText").Contains("block_on=always"), "recipe:card-gates");
+        Check(Status("RecipeCardExampleText").Contains("last_result=verified"), "recipe:card-example");
+        Check(Status("RecipeCardSignalsText").Contains("signals("), "recipe:card-signals");
+        var startBtn = ById("RecipeStartButton");
+        Check(startBtn is not null && startBtn.Current.IsEnabled, "recipe:start-enabled");
+        if (startBtn is not null && startBtn.Current.IsEnabled)
+        {
+            Invoke(startBtn, "recipe start draft");
+            for (var retry = 0; retry < 15 && ById("NextActionText") is null; retry++) Thread.Sleep(300);
+            Check(ById("NextActionText") is not null, "recipe:start-draft-detail");
+            Check(Status("StatusText").Contains("draft"), "recipe:start-draft-state");
+        }
+    }
+}
 Page("Packs", "PackList", null, "page:packs");
 Page("工作台", "WorkspaceTitle", null, "page:workbench");
 Page("IADE", null, "Import IADE file", "page:iade");

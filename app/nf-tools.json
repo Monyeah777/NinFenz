@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 193,
-  "documented_count": 168,
+  "count": 201,
+  "documented_count": 176,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -37,8 +37,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 124,
-    "fs_write": 69,
+    "none": 129,
+    "fs_write": 72,
     "unknown": 0
   },
   "ops": [
@@ -2638,6 +2638,58 @@
       ]
     },
     {
+      "name": "param-diff",
+      "documented": true,
+      "request_fields": [
+        "left",
+        "left_defaulted",
+        "right",
+        "right_defaulted"
+      ],
+      "request": "`left`: object, `right`: object, `left_defaulted?`: array, `right_defaulted?`: array",
+      "result": "`nf-param-diff/1`（same, changes[], counts, left/right_digest）",
+      "exit": "只读（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "param-table",
+      "documented": true,
+      "request_fields": [
+        "recipe"
+      ],
+      "request": "`recipe`: object（含 parameter_schema）",
+      "result": "`nf-param-table/1`（recipe_ref, has_schema, schema_digest, rows[], issues[]）",
+      "exit": "只读（exit 0）；无 schema → has_schema=false",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "param-validate",
+      "documented": true,
+      "request_fields": [
+        "schema",
+        "values"
+      ],
+      "request": "`schema`: object（nf-recipe.parameter_schema 的 JSON Schema 子集）, `values`: object",
+      "result": "`nf-param-check/1`（ok, issues[], explicit, effective, defaulted[], overridden[], parameters_digest, schema_digest）",
+      "exit": "校验失败是结果 ok=false（exit 0）；schema 自检失败 NF-PARAM-011 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "plan-explain",
       "documented": true,
       "request_fields": [
@@ -2907,6 +2959,30 @@
       ]
     },
     {
+      "name": "recipe-card",
+      "documented": true,
+      "request_fields": [
+        "example",
+        "example_results",
+        "expected_source_digest",
+        "graph",
+        "now",
+        "owner",
+        "recipe",
+        "runs",
+        "spec"
+      ],
+      "request": "`recipe`: object, `spec?`: object, `graph?`: object, `runs?`: array, `example?`: object, `example_results?`: array, `owner?`: object, `now?`: string, `expected_source_digest?`: string",
+      "result": "`nf-recipe-card/1`（只读派生：source_digest/card_digest、inputs/outputs/constraints/gates、example.last_result、signals、gaps、status）",
+      "exit": "缺 ref → gaps NF-CARD-002/003 且 status=blocked（exit 0 结果）；结果 schema 自检失败 NF-CARD-001 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "recipe-compile",
       "documented": true,
       "request_fields": [
@@ -2967,6 +3043,84 @@
       "request": "`sdir`",
       "result": "`nf-report/1`",
       "exit": "blocker → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "repro-export",
+      "documented": true,
+      "request_fields": [
+        "digest_only",
+        "graph_path",
+        "include_inputs",
+        "inputs_path",
+        "inventory_path",
+        "order_id",
+        "out_dir",
+        "recipe_path",
+        "root",
+        "run",
+        "source_date_epoch",
+        "spec_path"
+      ],
+      "request": "`root`, `order_id`, `out_dir`, `run?`, `recipe_path?`, `spec_path?`, `graph_path?`, `inputs_path?`, `inventory_path?`, `include_inputs?`, `digest_only?`, `source_date_epoch?`",
+      "result": "`nf-repro-bundle/1`（data/nf-repro.json + BagIt + RO-Crate；导出结果为该对象 + `bundle_dir`/`ok`/`written`）",
+      "exit": "源运行不可打包/缺硬快照 → NF-REPRO-007/006 (1)；目标非空 → NF-REPRO-008 (3)；含本机绝对路径 → NF-REPRO-010 (3)；缺件写入 missing[] 且 state=incomplete（CLI exit 1，NF-REPRO-004）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "repro-import",
+      "documented": true,
+      "request_fields": [
+        "bundle_dir",
+        "root"
+      ],
+      "request": "`bundle_dir`, `root`",
+      "result": "`nf-repro-import/1`（order/recipe/spec/run/bundle_store/files）",
+      "exit": "包校验失败 → NF-REPRO-001 (1)；缺件 → NF-REPRO-004 (1)；目标冲突/与包重叠 → NF-REPRO-008 (3)；路径不安全 → NF-REPRO-005 (3)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "repro-rebuild",
+      "documented": true,
+      "request_fields": [
+        "bundle_dir",
+        "confirm_gates",
+        "out"
+      ],
+      "request": "`bundle_dir`, `out`, `confirm_gates?`",
+      "result": "`nf-repro-rebuild/1`（ok/verdict/state, outputs[matched",
+      "exit": "differs",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "repro-verify",
+      "documented": true,
+      "request_fields": [
+        "dir"
+      ],
+      "request": "`dir`",
+      "result": "`nf-repro-verify/1`（ok/verdict, bag_valid, crate_valid, bundle_valid, bundle_id, repro_digest, state, missing[], outputs[], divergences[]）",
+      "exit": "只读结果（op exit 0）；CLI `bundle verify` 在 ok=false 时抛首条 divergence 码（通常 NF-REPRO-001，exit 1）；路径不安全 → NF-REPRO-005 (3)",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -3564,7 +3718,7 @@
       ]
     }
   ],
-  "registry_digest": "394ff066c1bab2c1ae0c89b2fba1fee53a604d08914f56aa51a89c425585fa87",
+  "registry_digest": "03a3e9dd56f608fe7bf01e544dd0f73e3b3ebe2fe0572504878c80eaa8083294",
   "registry_version": "cap-reg-2026-12-15.2",
-  "digest": "a45a8e26f01e3e3d66f5312d88fc5df5758cbdc55b839b1b00b4ac0ec32d1e9c"
+  "digest": "7cda75804bbfd5f8c8b041c0baea4ee4a7367b0b8bc37521d1c391852b7e0ca9"
 }

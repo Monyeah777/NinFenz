@@ -128,10 +128,21 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "code": {"type": "string", "minLength": 1},
-        "message": {"type": "string", "minLength": 1},
-        "fix": {"type": "string"},
-        "at": {"type": "string", "minLength": 1}
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "description": "最近一次运行/执行失败的派生可读记录（由控制面在失败时写；不参与 frozen digest）。"
     },
@@ -149,6 +160,14 @@
       "items": {
         "$ref": "#/$defs/event"
       }
+    },
+    "parameter_schema_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "V6-09：order.parameters 最近一次按 recipe.parameter_schema 校验时记录的 schema_digest；与当前 schema_digest 不符 → NF-PARAM-010 stale。"
     }
   },
   "$defs": {

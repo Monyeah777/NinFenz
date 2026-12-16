@@ -1756,6 +1756,118 @@
       ],
       "schema": "nf-address-alias",
       "violated": "缺 required reason/by；to 不是 nf:// 地址"
+    },
+    "invalid/nf-recipe-card/inv-missing-example-gaps-and-bad-status.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-recipe-card",
+      "violated": "缺 required example/gaps；status=ok 不是 ready|blocked|stale"
+    },
+    "invalid/nf-recipe-card/inv-bad-card-id-and-types.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-recipe-card",
+      "violated": "card_id 不符合 rcpt_<16hex>；latency.p50_ms 不是 number/null；input.required 不是 boolean"
+    },
+    "invalid/nf-param-check/inv-missing-issues-bad-ok-and-digest.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-param-check",
+      "violated": "缺 required issues；ok 非 bool；parameters_digest 不是 64hex"
+    },
+    "invalid/nf-param-check/inv-short-issue-and-bad-defaulted.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-param-check",
+      "violated": "issue 缺 path/message/fix；defaulted 不是字符串数组"
+    },
+    "invalid/nf-param-table/inv-row-missing-name-and-bad-required.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-param-table",
+      "violated": "row 缺 required name；required 非 bool"
+    },
+    "invalid/nf-param-table/inv-bad-has-schema-and-recipe-ref.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-param-table",
+      "violated": "has_schema 非 bool；recipe_ref 缺 version/digest；issue 缺字段"
+    },
+    "invalid/nf-param-diff/inv-bad-kind-and-missing-counts.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-param-diff",
+      "violated": "kind 不在 enum；缺 required counts"
+    },
+    "invalid/nf-param-diff/inv-bad-same-and-digest.json": {
+      "codes": [
+        "NF-E-002"
+      ],
+      "schema": "nf-param-diff",
+      "violated": "same 非 bool；left_digest 不是 64hex"
+    },
+    "invalid/nf-repro-bundle/inv-missing-repro-digest.json": {
+      "codes": [
+        "NF-REPRO-001"
+      ],
+      "schema": "nf-repro-bundle",
+      "violated": "缺 required repro_digest"
+    },
+    "invalid/nf-repro-bundle/inv-bad-state.json": {
+      "codes": [
+        "NF-REPRO-001"
+      ],
+      "schema": "nf-repro-bundle",
+      "violated": "state 不在 enum complete/incomplete"
+    },
+    "invalid/nf-repro-verify/inv-missing-bag-valid.json": {
+      "codes": [
+        "NF-REPRO-001"
+      ],
+      "schema": "nf-repro-verify",
+      "violated": "缺 required bag_valid"
+    },
+    "invalid/nf-repro-verify/inv-ok-not-bool.json": {
+      "codes": [
+        "NF-REPRO-001"
+      ],
+      "schema": "nf-repro-verify",
+      "violated": "ok 不是 boolean"
+    },
+    "invalid/nf-repro-rebuild/inv-missing-summary.json": {
+      "codes": [
+        "NF-REPRO-002"
+      ],
+      "schema": "nf-repro-rebuild",
+      "violated": "缺 required summary"
+    },
+    "invalid/nf-repro-rebuild/inv-bad-verdict.json": {
+      "codes": [
+        "NF-REPRO-002"
+      ],
+      "schema": "nf-repro-rebuild",
+      "violated": "verdict 不在 enum pass/fail"
+    },
+    "invalid/nf-repro-import/inv-missing-files.json": {
+      "codes": [
+        "NF-REPRO-011"
+      ],
+      "schema": "nf-repro-import",
+      "violated": "缺 required files"
+    },
+    "invalid/nf-repro-import/inv-ok-false.json": {
+      "codes": [
+        "NF-REPRO-011"
+      ],
+      "schema": "nf-repro-import",
+      "violated": "ok 必须为 const true"
     }
   },
   "note": "invalid 夹具 → 期望错误码（码必须登记于 app/schema/error_codes.json）。测试断言：夹具被对应 schema 拒绝、映射与目录一致、code 已登记且 exit 与登记一致。",

@@ -1,0 +1,83 @@
+{
+  "schema": "nf-repro-bundle/1",
+  "bundle_id": "rb_0123456789abcdef",
+  "source_date_epoch": 1767225600,
+  "state": "complete",
+  "order_ref": {
+    "order_id": "po_fixture-0001",
+    "revision": 1,
+    "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "frozen_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "recipe_ref": {
+    "id": "rcp-fixture",
+    "version": "1.0.0",
+    "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "parameters_effective": {
+    "tone": "formal"
+  },
+  "parameter_schema_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "plan_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "spec_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+  "provenance_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+  "run_ref": {
+    "run_id": "0123456789abcdef",
+    "revision": 1,
+    "run_dir": "runs/po_fixture-0001/r1-01"
+  },
+  "run_status": "completed",
+  "inputs": [
+    {
+      "slot": "SLT-01",
+      "kind": "text",
+      "digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "included": true,
+      "path": "inputs/SLT-01/input.txt",
+      "bytes": 6,
+      "uri": "SLT-01.md",
+      "why": null
+    }
+  ],
+  "source_versions": [
+    {
+      "kind": "pack",
+      "id": "demo-pack",
+      "version": "1.0.0",
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "from": "recipe.refs.pack"
+    }
+  ],
+  "capability_snapshot": {
+    "registry_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+    "registry_version": "cap-v1",
+    "tool_versions": {
+      "nf-app-core": "0.1.0"
+    },
+    "snapshot_path": "capability-snapshot.json",
+    "snapshot_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+  },
+  "inventory_ref": null,
+  "outputs": [
+    {
+      "path": "outputs/result.md",
+      "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "bytes": 12,
+      "mediaType": "text/markdown",
+      "compare_rule": "exact_bytes"
+    }
+  ],
+  "rebuild": {
+    "command": "nf bundle rebuild <this-dir> --out <fresh-root>",
+    "deterministic": "SOURCE_DATE_EPOCH",
+    "expected": [
+      "outputs"
+    ],
+    "compare_rules": [
+      "exact_bytes",
+      "canonical_json"
+    ]
+  },
+  "missing": []
+}

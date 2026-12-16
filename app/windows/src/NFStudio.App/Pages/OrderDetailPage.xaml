@@ -18,6 +18,10 @@
                 <TextBlock x:Name="CopyAddressStatusText" TextWrapping="Wrap" />
             </StackPanel>
             <Button x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单详情" />
+            <TextBlock Text="装配参数（V6-09，自动表单来自 recipe.parameter_schema）" FontWeight="Bold" />
+            <StackPanel x:Name="ParamFormPanel" Spacing="6" />
+            <Button x:Name="ParamSaveButton" Content="保存参数" Click="OnParamSave" IsEnabled="False" AutomationProperties.Name="保存装配参数" />
+            <TextBlock x:Name="ParamStatusText" TextWrapping="Wrap" />
             <TextBlock Text="干跑（只读预演：不建 run、不写产物、不改单）" FontWeight="Bold" />
             <TextBox x:Name="DryRunPlanPathBox" PlaceholderText="nf-assembly-plan/2 JSON 路径" AutomationProperties.Name="装配计划 JSON 路径" KeyDown="OnDryRunPlanKeyDown" />
             <Button x:Name="DryRunButton" Content="干跑" Click="OnDryRun" AutomationProperties.Name="干跑（只读预演）" />
@@ -66,6 +70,21 @@
             <ListView x:Name="RunsList" Height="110" AutomationProperties.Name="生产单运行列表" />
             <TextBlock Text="历史（append-only）" FontWeight="Bold" />
             <ListView x:Name="HistoryList" Height="140" AutomationProperties.Name="生产单历史列表" />
+            <TextBlock Text="一键复现包（V6-10 · BagIt + RO-Crate；导出/校验/重建同 core op）" FontWeight="Bold" />
+            <TextBox x:Name="ReproOutDirBox" PlaceholderText="复现包目录 / 重建输出目录（必须为空或不存在；重建只写全新 root）" AutomationProperties.Name="复现包目录或重建输出目录" />
+            <Button x:Name="ReproExportButton" Content="制作复现包" Click="OnReproExport" AutomationProperties.Name="制作复现包（导出当前生产单）" />
+            <TextBox x:Name="ReproBundlePathBox" PlaceholderText="复现包目录（bagit.txt 所在目录）" AutomationProperties.Name="复现包目录路径" />
+            <CheckBox x:Name="ReproConfirmGatesCheck" Content="重建时显式确认计划中的 gate 步（不勾选则不跳过 gate）" AutomationProperties.Name="重建时显式确认 gate 步" />
+            <Button x:Name="ReproVerifyButton" Content="校验复现包" Click="OnReproVerify" AutomationProperties.Name="校验复现包（只读）" />
+            <Button x:Name="ReproRebuildButton" Content="导入后重建（→ 全新 root）" Click="OnReproRebuild" AutomationProperties.Name="导入后重建复现包（写入全新 root）" />
+            <TextBlock x:Name="ReproDigestText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="ReproStatusText" TextWrapping="Wrap" />
+            <TextBlock Text="复现包输出比对（matched / differs / missing / extra）" FontWeight="Bold" />
+            <ListView x:Name="ReproOutputsList" Height="120" SelectionMode="None" AutomationProperties.Name="复现包输出比对列表" />
+            <TextBlock Text="复现包缺件（missing → fix）" FontWeight="Bold" />
+            <ListView x:Name="ReproMissingList" Height="100" SelectionMode="None" AutomationProperties.Name="复现包缺件列表" />
+            <TextBlock Text="复现包分歧（divergences → fix）" FontWeight="Bold" />
+            <ListView x:Name="ReproDivergenceList" Height="100" SelectionMode="None" AutomationProperties.Name="复现包分歧列表" />
         </StackPanel>
     </ScrollViewer>
 </Page>
