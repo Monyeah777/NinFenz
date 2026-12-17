@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ninfenz.dev/app/schema/nf-slot-task.schema.json",
   "title": "NF 槽位任务合同（nf-slot-task/1）",
-  "description": "V6-45：一个 AI/Agent 任务 = 给某个已声明槽位填一份可验收输出。slot(form_id/unit_id/path/template_id) 必须解析到 V6-34 真实模板单元（path=units.<unit_id>）或 V6-30 真实 placement；input_refs/context_refs 带 digest；output_schema 是封闭 JSON Schema 子集（core 深度校验）；constraints/acceptance 为数据白名单；constraint_packs 挂 V6-49 约束包 pinned 引用（无 eval/脚本/regex 可执行代码）；task_digest=sha256(canonical(合同字段))；task 不含 model/provider（换模型不改任务）。",
+  "description": "V6-45：一个 AI/Agent 任务 = 给某个已声明槽位填一份可验收输出。slot(form_id/unit_id/path/template_id) 必须解析到 V6-34 真实模板单元（path=units.<unit_id>）或 V6-30 真实 placement；input_refs/context_refs 带 digest；output_schema 是封闭 JSON Schema 子集（core 深度校验）；constraints/acceptance 为数据白名单；constraint_packs 挂 V6-49 约束包 pinned 引用（无 eval/脚本/regex 可执行代码）；task_digest=sha256(canonical(合同字段))；task 不含 model/provider（换模型不改任务）。 V6-50：可选 provider_needs（仅能力/上下文/隐私/离线/成本需求，不含 provider 名）进 task_digest；换 provider 不改任务。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -85,7 +85,7 @@
     "task_digest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
-      "description": "sha256(canonical({schema,title?,slot,input_refs,context_refs,output_schema,constraints,acceptance}))；id/created_at/by/task_digest 不进摘要。"
+      "description": "sha256(canonical({schema,title?,slot,input_refs,context_refs,output_schema,constraints,acceptance,constraint_packs?,provider_needs?}))；id/created_at/by/task_digest 不进摘要。"
     },
     "constraint_packs": {
       "type": "array",
@@ -94,6 +94,10 @@
         "$ref": "#/$defs/constraintPackRef"
       },
       "description": "V6-49 挂接的约束包（pinned id/version/digest；可选 disabled_rules 单独关闭规则）。改包=新 version；旧任务/配方仍钉住旧版本摘要；进 task_digest（旧任务无此字段→digest 不变）。"
+    },
+    "provider_needs": {
+      "$ref": "#/$defs/providerNeeds",
+      "description": "V6-50 模型无关路由需求（needs）；进 task_digest（旧任务无此字段→digest 不变）；不含 provider/model 名；换 provider 不改 provider_needs 与 task_digest。"
     }
   },
   "$defs": {
@@ -334,6 +338,51 @@
         }
       },
       "description": "V6-49 约束包挂接引用（id/version/digest pinned）"
+    },
+    "providerNeeds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_capabilities",
+        "min_context_tokens",
+        "min_privacy_level"
+      ],
+      "properties": {
+        "required_capabilities": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          }
+        },
+        "min_context_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "min_privacy_level": {
+          "enum": [
+            "public",
+            "organization",
+            "private",
+            "local_only"
+          ]
+        },
+        "requires_offline": {
+          "type": "boolean"
+        },
+        "max_cost": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100000000
+        }
+      },
+      "description": "V6-50 模型无关需求（只声明能力/上下文/隐私/离线/成本，不含 provider/model 名）；换 provider 不改本字段/合同摘要。"
     }
   }
 }

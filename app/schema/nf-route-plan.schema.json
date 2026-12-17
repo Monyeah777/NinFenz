@@ -1,0 +1,535 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-route-plan.schema.json",
+  "title": "NF 路由计划（nf-route-plan/1）",
+  "description": "V6-50：模型无关路由计划：candidates 列出目录中的全部有效 provider（local 与 online 永远都出现，不合格也出现并给 met/missing/score/why）；eligible=missing 为空；缺能力/上下文不足/隐私不足/不能离线/超成本/不可用逐项给 need/value/required/actual/message；chosen=eligible 中按 score 降序/cost 升序/context_limit 降序/provider_id 升序排序第一，否则 null（不静默 fallback）；任一能力卡无效→blocked=true、chosen=null（fail-closed），invalid_providers 逐条列出。scoring=nf-route-score/1：100 + privacy_rank*10 + offline*10 + local*10 + min(20,(context_limit-min_context_tokens)/1024) - min(20,cost.amount) - degraded*5（只在 eligible 间排序）。plan_digest=sha256(canonical(计划去掉 id/source/plan_digest))：同 needs+同能力卡目录→同 plan_digest；来源(needs/request/task/recipe)不进摘要。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "source",
+    "needs",
+    "needs_digest",
+    "scoring",
+    "catalog_digest",
+    "candidates",
+    "chosen",
+    "routable",
+    "blocked",
+    "candidate_count",
+    "eligible_count",
+    "local_count",
+    "online_count",
+    "invalid_providers",
+    "summary",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-route-plan/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rp_[0-9a-f]{16}$"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "needs": {
+      "$ref": "#/$defs/needs"
+    },
+    "needs_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scoring": {
+      "const": "nf-route-score/1"
+    },
+    "catalog_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    },
+    "chosen": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/chosenRef"
+        }
+      ]
+    },
+    "routable": {
+      "type": "boolean"
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "candidate_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "eligible_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "local_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "online_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider_id",
+          "path",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "provider_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-RTE-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_capabilities",
+        "min_context_tokens",
+        "min_privacy_level"
+      ],
+      "properties": {
+        "required_capabilities": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          },
+          "description": "必备能力名（小写 a-z0-9_）；不写 provider/model 名。"
+        },
+        "min_context_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "需要的最小上下文窗口（tokens）。"
+        },
+        "min_privacy_level": {
+          "enum": [
+            "public",
+            "organization",
+            "private",
+            "local_only"
+          ],
+          "description": "最低可接受隐私级别；顺序 public < organization < private < local_only。"
+        },
+        "requires_offline": {
+          "type": "boolean",
+          "description": "true 时要求 provider.offline=true（可离线运行）。"
+        },
+        "max_cost": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "可接受的最大成本（整数，单位同 provider card cost.unit=usd_per_1k_tokens）；null/缺省=不限制。"
+        }
+      },
+      "description": "模型无关需求：只声明能力/上下文/隐私/离线/成本，不写 provider/model 名。"
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "unit"
+      ],
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "unit": {
+          "const": "usd_per_1k_tokens"
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "latency_ms_p50": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "throughput_tokens_per_second": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        }
+      },
+      "description": "可选延迟/吞吐/最大输出统计（仅展示与解释，不参与 eligibility 判定）。"
+    },
+    "needMet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "need",
+        "value",
+        "required",
+        "actual"
+      ],
+      "properties": {
+        "need": {
+          "enum": [
+            "capability",
+            "context",
+            "privacy",
+            "offline",
+            "cost",
+            "availability"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": [
+            "string",
+            "integer",
+            "boolean",
+            "array"
+          ]
+        },
+        "actual": {
+          "type": [
+            "string",
+            "integer",
+            "boolean",
+            "array"
+          ]
+        }
+      }
+    },
+    "needMissing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "need",
+        "value",
+        "required",
+        "actual",
+        "message"
+      ],
+      "properties": {
+        "need": {
+          "enum": [
+            "capability",
+            "context",
+            "privacy",
+            "offline",
+            "cost",
+            "availability"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": [
+            "string",
+            "integer",
+            "boolean",
+            "array"
+          ]
+        },
+        "actual": {
+          "type": [
+            "string",
+            "integer",
+            "boolean",
+            "array"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "name",
+        "version",
+        "kind",
+        "capabilities",
+        "context_limit",
+        "cost",
+        "privacy_level",
+        "offline",
+        "availability",
+        "limits",
+        "stats",
+        "provider_digest",
+        "eligible",
+        "met",
+        "missing",
+        "score",
+        "why",
+        "chosen"
+      ],
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "kind": {
+          "enum": [
+            "local",
+            "online"
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          }
+        },
+        "context_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000,
+          "description": "上下文上限（tokens）。"
+        },
+        "cost": {
+          "$ref": "#/$defs/cost"
+        },
+        "privacy_level": {
+          "enum": [
+            "public",
+            "organization",
+            "private",
+            "local_only"
+          ]
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "degraded",
+            "unavailable"
+          ]
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "stats": {
+          "$ref": "#/$defs/stats"
+        },
+        "provider_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "sha256(canonical(归一化卡去掉 provider_digest))；可省略由核心计算，给了必须一致。"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "met": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/needMet"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/needMissing"
+          }
+        },
+        "score": {
+          "type": "integer"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chosen": {
+          "type": "boolean"
+        }
+      }
+    },
+    "chosenRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "name",
+        "kind",
+        "provider_digest",
+        "score"
+      ],
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "enum": [
+            "local",
+            "online"
+          ]
+        },
+        "provider_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "sha256(canonical(归一化卡去掉 provider_digest))；可省略由核心计算，给了必须一致。"
+        },
+        "score": {
+          "type": "integer"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "needs",
+            "request",
+            "task",
+            "recipe"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "invalidProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "path",
+        "code",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^NF-RTE-[0-9]{3}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

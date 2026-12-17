@@ -1,0 +1,9 @@
+{
+  "required_capabilities": [
+    "text"
+  ],
+  "min_context_tokens": 1000,
+  "min_privacy_level": "public",
+  "requires_offline": false,
+  "max_cost": null
+}

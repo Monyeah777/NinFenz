@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 509,
-  "documented_count": 405,
+  "count": 519,
+  "documented_count": 415,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 334,
-    "fs_write": 175,
+    "none": 341,
+    "fs_write": 178,
     "unknown": 0
   },
   "ops": [
@@ -7151,6 +7151,98 @@
       ]
     },
     {
+      "name": "provider-card-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-provider-list/1`（schema,count,local_count,online_count,providers[],invalid[],list_digest）",
+      "exit": "只读；扫 `<root>/provider-cards/*.json`；坏/被改/改名/摘要不符进 invalid 不静默跳过；local/online 全部列出",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "provider-card-save",
+      "documented": true,
+      "request_fields": [
+        "card",
+        "root"
+      ],
+      "request": "`root`, `card`",
+      "result": "`nf-provider-capability/1`（归一化含 version/limits/availability/stats/provider_digest）",
+      "exit": "写 op（capability edit + consent）；schema/枚举/负数/重复能力/limits→NF-RTE-002/003；provider_digest 不符→NF-RTE-014；同摘要幂等；同 id 改卡覆盖为新 digest（旧 route plan 复核→stale）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "provider-card-show",
+      "documented": true,
+      "request_fields": [
+        "provider_id",
+        "root"
+      ],
+      "request": "`root`, `provider_id`",
+      "result": "`nf-provider-capability/1`",
+      "exit": "只读；复核 schema/id/文件名/摘要；缺→NF-RTE-004；被改/改名/非归一化→NF-RTE-014",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "provider-card-validate",
+      "documented": true,
+      "request_fields": [
+        "card",
+        "provider_id",
+        "root"
+      ],
+      "request": "`root?`, `card?` / `provider_id?`",
+      "result": "`nf-provider-validate/1`（schema,ok,source,card,provider_digest,issues[],validate_digest）",
+      "exit": "只读；schema+语义+provider_digest；issues 带 code/path/fix；不写盘",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "provider-needs-attach",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "needs",
+        "reason",
+        "recipe_path",
+        "root",
+        "target",
+        "task_id"
+      ],
+      "request": "`root`, `target`: task 或 recipe, `task_id?` / `recipe_path?`, `needs`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-provider-needs-attachment/1`（schema,ok,already,changed,target_kind,target_id,previous_target_id,target_path,provider_needs,needs_digest,target_digest,at,by,reason,receipt_digest）",
+      "exit": "写门（capability edit + consent；--confirm --reason）：缺 confirm→NF-RTE-032、空 reason→NF-RTE-033 零写；task 生成新 task_digest/id（旧任务不变；provider_needs 进 task_digest）；recipe 写回 provider_needs；不写 provider/model 名；换 provider 不改 target_digest",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "qa-confirm",
       "documented": true,
       "request_fields": [
@@ -8668,6 +8760,97 @@
       ]
     },
     {
+      "name": "route-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-route-list/1`（schema,count,plans[{id,plan_digest,needs_digest,chosen_provider_id,candidate_count,eligible_count,routable,blocked}],invalid[],list_digest）",
+      "exit": "只读；扫 `<root>/route-plans/*.json`；坏/被改/改名进 invalid；list_digest 可复算",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "route-plan",
+      "documented": true,
+      "request_fields": [
+        "needs",
+        "recipe_path",
+        "request",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `needs?` / `request?` / `task_id?` / `recipe_path?`",
+      "result": "`nf-route-plan/1`（schema,id,source,needs,needs_digest,scoring,catalog_digest,candidates[{provider_id,...,kind,eligible,met[],missing[{need,value,required,actual,message}],score,why,chosen}],chosen/null,routable,blocked,candidate_count,eligible_count,local_count,online_count,invalid_providers[],summary,plan_digest）",
+      "exit": "只读；needs/request/task_id/recipe_path 四选一；全部 local+online 永远列 candidates（不合格也列并给缺项）；chosen=最高分 eligible，否则 null 不静默 fallback；无效/被改能力卡→blocked=true、chosen=null；同 needs+同能力卡目录→同 plan_digest；不联网不调用 provider",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "route-save",
+      "documented": true,
+      "request_fields": [
+        "needs",
+        "recipe_path",
+        "request",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `needs?` / `request?` / `task_id?` / `recipe_path?`",
+      "result": "`nf-route-plan/1`",
+      "exit": "写 op（capability edit + consent）；保存 `<root>/route-plans/rp_<plan_digest[:16]>.json`；同 id 同 digest 幂等；已存在被改/不一致→NF-RTE-014 拒覆盖；无合格仍可保存 plan（chosen=null）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "route-show",
+      "documented": true,
+      "request_fields": [
+        "plan_id",
+        "root"
+      ],
+      "request": "`root`, `plan_id`",
+      "result": "`nf-route-plan/1`",
+      "exit": "只读；复核 schema/id/plan_digest 复算；缺→NF-RTE-004；被改/改名→NF-RTE-014；过期用 route-verify",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "route-verify",
+      "documented": true,
+      "request_fields": [
+        "plan",
+        "plan_id",
+        "root"
+      ],
+      "request": "`root`, `plan?` / `plan_id?`",
+      "result": "`nf-route-verify/1`（schema,ok,source,plan_id,plan_digest,recomputed_plan_digest,current_catalog_digest,stale,issues[],verify_digest）",
+      "exit": "只读；plan_digest 复算；catalog_digest 变化→stale=true/NF-RTE-014；按 needs+当前能力卡重算比对→NF-RTE-020；ok=issues 为空",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "run-lock-apply-upgrades",
       "documented": true,
       "request_fields": [
@@ -9866,7 +10049,7 @@
       ]
     }
   ],
-  "registry_digest": "1c6eb244513f64dd513ad414e034f003d3c18387ee9149e95737ac134d2da398",
-  "registry_version": "cap-reg-2026-12-18.1",
-  "digest": "337d8024c5a8708447c9aa3e101b5a80d4e53d6fb911e84c0c301717d3785cc0"
+  "registry_digest": "6aea3a8df54fb368db438f016898a0b4a035acd89d413da4fc65267af84a6dd9",
+  "registry_version": "cap-reg-2026-12-18.2",
+  "digest": "1b5ef3bd4c2a51b88e66fbe685ba41d7253fe72d330918393e9213e2e1752f13"
 }

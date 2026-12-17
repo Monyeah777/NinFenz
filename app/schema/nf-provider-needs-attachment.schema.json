@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-provider-needs-attachment.schema.json",
+  "title": "NF 需求挂接回执（nf-provider-needs-attachment/1）",
+  "description": "V6-50：把模型无关 needs 挂到 task（生成新 task_digest/id 的新任务版本，旧任务文件不变；provider_needs 进 task_digest）或 recipe（recipe.provider_needs，canonical 写回；recipe digest 随之变化，调用方负责升 recipe.version）；receipt 带 provider_needs/needs_digest/target_digest/receipt_digest。换 provider 不改变 provider_needs 与 target_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "already",
+    "changed",
+    "target_kind",
+    "target_id",
+    "previous_target_id",
+    "target_path",
+    "provider_needs",
+    "needs_digest",
+    "target_digest",
+    "at",
+    "by",
+    "reason",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-provider-needs-attachment/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "target_kind": {
+      "enum": [
+        "task",
+        "recipe"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "previous_target_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_needs": {
+      "$ref": "#/$defs/needs"
+    },
+    "needs_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_capabilities",
+        "min_context_tokens",
+        "min_privacy_level"
+      ],
+      "properties": {
+        "required_capabilities": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          },
+          "description": "必备能力名（小写 a-z0-9_）；不写 provider/model 名。"
+        },
+        "min_context_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "需要的最小上下文窗口（tokens）。"
+        },
+        "min_privacy_level": {
+          "enum": [
+            "public",
+            "organization",
+            "private",
+            "local_only"
+          ],
+          "description": "最低可接受隐私级别；顺序 public < organization < private < local_only。"
+        },
+        "requires_offline": {
+          "type": "boolean",
+          "description": "true 时要求 provider.offline=true（可离线运行）。"
+        },
+        "max_cost": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "可接受的最大成本（整数，单位同 provider card cost.unit=usd_per_1k_tokens）；null/缺省=不限制。"
+        }
+      },
+      "description": "模型无关需求：只声明能力/上下文/隐私/离线/成本，不写 provider/model 名。"
+    }
+  }
+}

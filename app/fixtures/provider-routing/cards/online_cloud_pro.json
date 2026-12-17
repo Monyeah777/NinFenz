@@ -1,0 +1,30 @@
+{
+  "schema": "nf-provider-capability/1",
+  "id": "online_cloud_pro",
+  "name": "云端 Pro（在线）",
+  "version": "1.0.0",
+  "kind": "online",
+  "capabilities": [
+    "text",
+    "json_schema",
+    "vision",
+    "tools"
+  ],
+  "context_limit": 128000,
+  "cost": {
+    "amount": 5,
+    "unit": "usd_per_1k_tokens"
+  },
+  "privacy_level": "organization",
+  "offline": false,
+  "limits": [
+    "需要联网；请求会发送到第三方云端（organization 级隐私）",
+    "价格是手填整数（usd_per_1k_tokens），不联网查实时价格"
+  ],
+  "availability": "available",
+  "stats": {
+    "latency_ms_p50": 800,
+    "throughput_tokens_per_second": 120,
+    "max_output_tokens": 8192
+  }
+}

@@ -33,6 +33,7 @@ from .commands import (
     ai_action_cmd,
     context_cmd,
     constraint_cmd,
+    provider_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2243,6 +2244,67 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--disable-rule", action="append", dest="disable_rule", metavar="RULE_ID", help="可重复：挂接处关闭该 rule（存于 disabled_rules；重挂时给完整列表=可重新启用）")
     p.add_argument("--confirm", action="store_true", help="显式确认挂接（缺省 NF-CPT-032 exit 3 零写）")
     p.add_argument("--reason", default="", help="挂接原因（必填非空；空→NF-CPT-033）")
+    p.add_argument("--by", default="user", help="挂接人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    # ---------------------------------------------------------------- provider / route (V6-50)
+    prv = sub.add_parser("provider", help="V6-50 供应商能力卡（nf-provider-capability/1 · nf-provider-list/1 · nf-provider-validate/1）：save/show/list/validate。provider 声明 kind local|online、capabilities、context_limit(tokens)、cost{amount,unit:usd_per_1k_tokens}、privacy_level(public<organization<private<local_only)、offline、availability、limits、stats；provider_digest 可复算；卡不含密钥、不联网")
+    _add_json_flag(prv)
+    prv.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（provider-cards/ 所在）")
+    prvs = prv.add_subparsers(dest="provider_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(prvs, "save", "写 op（capability edit + consent）：归一化 nf-provider-capability/1 + provider_digest，保存 <root>/provider-cards/<id>.json（canonical 原子写）；缺省 version=1.0.0/limits=[]/availability=available/stats={}；同摘要幂等；同 id 新内容覆盖为新 digest（旧 route plan 复核→stale）；schema/枚举/负数/重复能力→NF-RTE-002/003；声明 provider_digest 不符→NF-RTE-014", provider_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--card", required=True, help="nf-provider-capability/1 JSON 文件（- 表示 stdin；provider_digest 可省略由核心计算）")
+
+    p = leaf(prvs, "show", "只读：取已存 provider 能力卡（复核 schema/id/文件名/provider_digest 复算）；缺→NF-RTE-004；被改/改名/摘要不符→NF-RTE-014", provider_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="provider id（^[a-z][a-z0-9_-]{1,63}$）")
+
+    p = leaf(prvs, "list", "只读：扫 <root>/provider-cards/*.json 列出全部能力卡（含 kind local/online、capabilities、context_limit、cost、privacy_level、offline、availability、limits、stats、provider_digest）；坏/被改/改名/摘要不符进 invalid 不静默跳过；list_digest 可复算", provider_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(prvs, "validate", "只读：校验能力卡（--card file.json 内联，或 --root D --id ID 已存）→ nf-provider-validate/1（ok/source/card 归一化/provider_digest/issues[code,path,message,fix]/validate_digest）；不写盘", provider_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--card", help="内联 nf-provider-capability/1 JSON 文件（- 表示 stdin）")
+    p.add_argument("--id", help="已存 provider id")
+
+    rt = sub.add_parser("route", help="V6-50 模型无关路由（nf-routing-request/1 · nf-route-plan/1 · nf-route-list/1 · nf-route-verify/1 · nf-provider-needs-attachment/1）：plan/save/show/list/verify/attach-needs。needs 只声明能力/上下文/隐私/离线/成本，不写 provider/model 名；候选列全部 local+online 并给 eligible/missing/score/why；无合格→chosen=null 不静默 fallback；换 provider 不改 task/recipe 做法")
+    _add_json_flag(rt)
+    rt.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（provider-cards/ route-plans/ slot-tasks/ recipes/ 所在）")
+    rts = rt.add_subparsers(dest="route_cmd", required=True, parser_class=NfParser)
+
+    for nm, hlp, fn in [
+        ("plan", "只读：按模型无关 needs 计算路由计划 → nf-route-plan/1；--needs file.json（needs 对象）/ --request file.json（nf-routing-request/1）/ --task-id st_…（task.provider_needs）/ --recipe-path rel（recipe.provider_needs）四选一；candidates 永远列全部 local+online（不合格也列并给 missing{need,value,required,actual,message} + met + score + why）；chosen=最高分合格卡，无合格→null、routable=false；任一能力卡无效/被改→blocked=true、chosen=null（fail-closed）、invalid_providers 列出", provider_cmd.cmd_route_plan),
+        ("save", "写 op（capability edit + consent）：同 plan 计算并保存 <root>/route-plans/rp_<plan_digest[:16]>.json（canonical 原子写）；同 id 同 digest 幂等；已存在但被改/不一致→NF-RTE-014 拒覆盖", provider_cmd.cmd_route_save),
+    ]:
+        p = leaf(rts, nm, hlp, fn)
+        p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        p.add_argument("--needs", help="needs 对象 JSON 文件（- 表示 stdin）")
+        p.add_argument("--request", help="nf-routing-request/1 JSON 文件（- 表示 stdin）")
+        p.add_argument("--task-id", dest="task_id", help="已存槽位任务 st_…（读 task.provider_needs）")
+        p.add_argument("--recipe-path", dest="recipe_path", help="root 内相对 recipe JSON 路径（读 recipe.provider_needs）")
+
+    p = leaf(rts, "show", "只读：取已存路线计划（复核 schema/id/plan_digest 复算；被改/改名→NF-RTE-014；缺→NF-RTE-004）；过期检查用 route verify", provider_cmd.cmd_route_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="路线计划 id（rp_<16hex>）")
+
+    p = leaf(rts, "list", "只读：扫 <root>/route-plans/*.json 列出计划摘要（id/plan_digest/needs_digest/chosen_provider_id/candidate_count/eligible_count/routable/blocked）；坏/被改/改名进 invalid 不静默跳过；list_digest 可复算", provider_cmd.cmd_route_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(rts, "verify", "只读：复核路线计划（--id rp_… 已存 或 --plan file.json 内联）→ nf-route-verify/1：plan_digest 复算（被改→NF-RTE-014）、catalog_digest 与当前能力卡目录比对（变化→stale=true/NF-RTE-014 过期）、按 needs+当前能力卡重算比对 plan_digest/id（候选/chosen/缺项/理由被改→NF-RTE-020）；ok=issues 为空；verify_digest 可复算", provider_cmd.cmd_route_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", help="已存路线计划 id（rp_<16hex>）")
+    p.add_argument("--plan", help="内联 nf-route-plan/1 JSON 文件（- 表示 stdin）")
+
+    p = leaf(rts, "attach-needs", "写 op（需 --confirm --reason；capability edit + consent）：把模型无关 needs 挂到 --target task（--task-id：生成新 task_digest/id 的新任务版本，旧任务文件不变；provider_needs 进 task_digest）或 --target recipe（--recipe-path：写 recipe.provider_needs，canonical 写回；recipe digest 随之变化，调用方升 version）；needs 不含 provider/model 名；换 provider 不改 provider_needs/target_digest；缺 confirm→NF-RTE-032、空 reason→NF-RTE-033、target 坏→NF-RTE-021/022 零写", provider_cmd.cmd_attach_needs)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--target", choices=["task", "recipe"], required=True, help="挂接目标类型")
+    p.add_argument("--task-id", dest="task_id", help="target=task：已存槽位任务 st_<16hex>")
+    p.add_argument("--recipe-path", dest="recipe_path", help="target=recipe：root 内相对 recipe JSON 路径")
+    p.add_argument("--needs", required=True, help="needs 对象 JSON 文件（- 表示 stdin；只含 required_capabilities/min_context_tokens/min_privacy_level/requires_offline/max_cost）")
+    p.add_argument("--confirm", action="store_true", help="显式确认挂接（缺省 NF-RTE-032 exit 3 零写）")
+    p.add_argument("--reason", default="", help="挂接原因（必填非空；空→NF-RTE-033）")
     p.add_argument("--by", default="user", help="挂接人（默认 user）")
     p.add_argument("--at", help="ISO8601 时间（可选）")
 

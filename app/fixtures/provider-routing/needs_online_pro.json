@@ -1,0 +1,11 @@
+{
+  "required_capabilities": [
+    "text",
+    "json_schema",
+    "vision"
+  ],
+  "min_context_tokens": 32000,
+  "min_privacy_level": "organization",
+  "requires_offline": false,
+  "max_cost": 5
+}

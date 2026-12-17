@@ -1,0 +1,31 @@
+{
+  "availability": "available",
+  "capabilities": [
+    "json_schema",
+    "text",
+    "tools",
+    "vision"
+  ],
+  "context_limit": 128000,
+  "cost": {
+    "amount": 5,
+    "unit": "usd_per_1k_tokens"
+  },
+  "id": "online_cloud_pro",
+  "kind": "online",
+  "limits": [
+    "需要联网；请求会发送到第三方云端（organization 级隐私）",
+    "价格是手填整数（usd_per_1k_tokens），不联网查实时价格"
+  ],
+  "name": "云端 Pro（在线）",
+  "offline": false,
+  "privacy_level": "organization",
+  "provider_digest": "2ffd54cfbf7078232451ba638dd30716487c61154e9cdaef3755952229dd5d35",
+  "schema": "nf-provider-capability/1",
+  "stats": {
+    "latency_ms_p50": 800,
+    "max_output_tokens": 8192,
+    "throughput_tokens_per_second": 120
+  },
+  "version": "1.0.0"
+}

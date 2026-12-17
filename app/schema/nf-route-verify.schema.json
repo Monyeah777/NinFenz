@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-route-verify.schema.json",
+  "title": "NF 路由计划复核（nf-route-verify/1）",
+  "description": "V6-50：只读复核内联/已存路线计划：plan_digest 复算（被改→NF-RTE-014）、catalog_digest 与当前能力卡目录比对（变化→stale=true、NF-RTE-014）、按 plan.needs+当前能力卡重算比对整个 plan_digest（候选/chosen/缺项/理由被改或算法版本不符→NF-RTE-020）。ok=issues 为空；verify_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "source",
+    "plan_id",
+    "plan_digest",
+    "recomputed_plan_digest",
+    "current_catalog_digest",
+    "stale",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-route-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "inline",
+        "stored"
+      ]
+    },
+    "plan_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plan_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_plan_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "current_catalog_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-RTE-[0-9]{3}$"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

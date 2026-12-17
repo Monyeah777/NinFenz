@@ -285,6 +285,14 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-constraint-list",
     "nf-constraint-validate",
     "nf-constraint-attachment",
+    "nf-provider-capability",
+    "nf-routing-request",
+    "nf-provider-list",
+    "nf-provider-validate",
+    "nf-route-plan",
+    "nf-route-list",
+    "nf-route-verify",
+    "nf-provider-needs-attachment",
 ];
 
 macro_rules! embed_schemas {
@@ -577,6 +585,14 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-constraint-list" => "../../schema/nf-constraint-list.schema.json",
             "nf-constraint-validate" => "../../schema/nf-constraint-validate.schema.json",
             "nf-constraint-attachment" => "../../schema/nf-constraint-attachment.schema.json",
+            "nf-provider-capability" => "../../schema/nf-provider-capability.schema.json",
+            "nf-routing-request" => "../../schema/nf-routing-request.schema.json",
+            "nf-provider-list" => "../../schema/nf-provider-list.schema.json",
+            "nf-provider-validate" => "../../schema/nf-provider-validate.schema.json",
+            "nf-route-plan" => "../../schema/nf-route-plan.schema.json",
+            "nf-route-list" => "../../schema/nf-route-list.schema.json",
+            "nf-route-verify" => "../../schema/nf-route-verify.schema.json",
+            "nf-provider-needs-attachment" => "../../schema/nf-provider-needs-attachment.schema.json",
         )
     })
 }
@@ -1687,6 +1703,38 @@ macro_rules! lazy_schema {
         "nf-constraint-attachment" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-constraint-attachment.schema.json")).expect(concat!("schema ", "nf-constraint-attachment", " 非法 JSON"))))
+        },
+        "nf-provider-capability" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-provider-capability.schema.json")).expect(concat!("schema ", "nf-provider-capability", " 非法 JSON"))))
+        },
+        "nf-routing-request" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-routing-request.schema.json")).expect(concat!("schema ", "nf-routing-request", " 非法 JSON"))))
+        },
+        "nf-provider-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-provider-list.schema.json")).expect(concat!("schema ", "nf-provider-list", " 非法 JSON"))))
+        },
+        "nf-provider-validate" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-provider-validate.schema.json")).expect(concat!("schema ", "nf-provider-validate", " 非法 JSON"))))
+        },
+        "nf-route-plan" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-route-plan.schema.json")).expect(concat!("schema ", "nf-route-plan", " 非法 JSON"))))
+        },
+        "nf-route-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-route-list.schema.json")).expect(concat!("schema ", "nf-route-list", " 非法 JSON"))))
+        },
+        "nf-route-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-route-verify.schema.json")).expect(concat!("schema ", "nf-route-verify", " 非法 JSON"))))
+        },
+        "nf-provider-needs-attachment" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-provider-needs-attachment.schema.json")).expect(concat!("schema ", "nf-provider-needs-attachment", " 非法 JSON"))))
         },
             _ => None,
         }

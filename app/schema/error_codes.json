@@ -6966,6 +6966,90 @@
       "exit": 3,
       "message": "constraint-attach 被拒绝：reason 为空（挂接需显式原因）",
       "fix": "给 --reason 非空说明；零写"
+    },
+    {
+      "code": "NF-RTE-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "路由/能力卡请求字段缺失、类型错、互斥字段（needs/request/task_id/recipe_path 多选或全缺、未知字段、非法 id/路径格式等）",
+      "fix": "按对应命令 --help 与 app/schema/nf-*.schema.json 给合法请求字段；needs/request/task_id/recipe_path 只能给一个"
+    },
+    {
+      "code": "NF-RTE-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "nf-provider-capability/1 不合 schema（枚举/负数/缺必填/未知字段/能力名或 version 非法）或 limits 超限",
+      "fix": "按 app/schema/nf-provider-capability.schema.json 修；用 nf provider validate --card file.json 定位 path；capabilities 用 a-z0-9_ 小写能力名"
+    },
+    {
+      "code": "NF-RTE-003",
+      "severity": "error",
+      "exit": 2,
+      "message": "nf-routing-request/1 的 needs 非法（未知 need 字段、类型/范围错、能力名重复、写 provider/model 名）或 task/recipe 未声明 provider_needs",
+      "fix": "needs 只允许 required_capabilities/min_context_tokens/min_privacy_level/requires_offline/max_cost；不得写 provider/model 名；先 nf route attach-needs 挂接 provider_needs"
+    },
+    {
+      "code": "NF-RTE-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "provider 能力卡或路线计划不存在",
+      "fix": "用 nf provider list / nf route list --root D 查已有对象；或 nf provider save / nf route save 保存"
+    },
+    {
+      "code": "NF-RTE-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "能力卡/路线计划/recipe 写盘失败或回执自检失败",
+      "fix": "检查 <root> 权限/磁盘后重试；不要手改 provider-cards / route-plans 文件"
+    },
+    {
+      "code": "NF-RTE-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "provider_digest / plan_digest / request_digest / receipt_digest 复算不符（被改/伪造）、能力卡被改/改名/非归一化、或路线计划对能力卡目录已过期(stale)",
+      "fix": "恢复被改文件；改能力卡用 nf provider save；重新 nf route plan/route save；不要手改 provider-cards/*.json 或 route-plans/*.json"
+    },
+    {
+      "code": "NF-RTE-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "路线计划复核不过：计划不合 nf-route-plan/1，或按同一 needs+当前能力卡重算的 plan_digest/id 与计划不一致（候选/chosen/缺项/理由被改或算法版本不符）",
+      "fix": "不要手改路线计划；用 nf route plan 重新计算并 nf route save 生成新计划"
+    },
+    {
+      "code": "NF-RTE-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "目标 task 不存在/不可读/被改，或挂接 provider_needs 后任务校验不过/写新 task 版本失败",
+      "fix": "用 nf slot-task show --root D --id st_… 核对任务；被改的任务不要用；先 slot-task create 生成合法任务再 attach-needs"
+    },
+    {
+      "code": "NF-RTE-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "目标 recipe 不存在/非法/写回失败，或 root 内 recipe_path 非法",
+      "fix": "给 root 内相对 recipe_path 的真实 nf-recipe/1；先用 nf recipe validate 校验配方；重试 attach-needs（写失败不改原文件）"
+    },
+    {
+      "code": "NF-RTE-032",
+      "severity": "error",
+      "exit": 3,
+      "message": "provider-needs-attach 被拒绝：缺少显式 confirm=true（挂接需求需显式确认）",
+      "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 会话 grant 含 edit + confirm=true；零写"
+    },
+    {
+      "code": "NF-RTE-033",
+      "severity": "error",
+      "exit": 3,
+      "message": "provider-needs-attach 被拒绝：reason 为空（挂接需求需显式原因）",
+      "fix": "给 --reason 非空说明；零写"
+    },
+    {
+      "code": "NF-RTE-040",
+      "severity": "error",
+      "exit": 3,
+      "message": "provider 能力卡/路线计划/复核/挂接回执的内部 schema 自检失败",
+      "fix": "这是核心自检失败（不要手改数据）；保留输入并向维护者报告"
     }
   ]
 }

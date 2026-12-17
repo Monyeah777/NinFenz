@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-route-list.schema.json",
+  "title": "NF 路由计划列表（nf-route-list/1）",
+  "description": "V6-50：只读扫 <root>/route-plans/*.json；坏/被改/改名/摘要不符进 invalid 不静默跳过；plans 只给摘要（id/plan_digest/needs_digest/chosen_provider_id/candidate_count/eligible_count/routable/blocked）；list_digest=sha256(canonical({plans,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "plans",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-route-list/1"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "plan_digest",
+          "needs_digest",
+          "chosen_provider_id",
+          "candidate_count",
+          "eligible_count",
+          "routable",
+          "blocked"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rp_[0-9a-f]{16}$"
+          },
+          "plan_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "needs_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "chosen_provider_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidate_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "eligible_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "routable": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "plan_id",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "plan_id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-RTE-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "nf-provider-capability/1",
+  "id": "online_cheap",
+  "name": "云端 Cheap（在线）",
+  "version": "1.0.0",
+  "kind": "online",
+  "capabilities": [
+    "text",
+    "json_schema"
+  ],
+  "context_limit": 32768,
+  "cost": {
+    "amount": 1,
+    "unit": "usd_per_1k_tokens"
+  },
+  "privacy_level": "public",
+  "offline": false,
+  "limits": [
+    "需要联网；public 隐私级别（数据可能公开/用于训练）",
+    "availability=degraded 示例：偶发限流"
+  ],
+  "availability": "degraded",
+  "stats": {
+    "latency_ms_p50": 1500,
+    "throughput_tokens_per_second": 90,
+    "max_output_tokens": 4096
+  }
+}

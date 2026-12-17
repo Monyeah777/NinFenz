@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 545
+    "pro": 555
   },
   "daily": [
     {
@@ -6508,6 +6508,86 @@
       "title": "protocol-validate"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "provider-card-list",
+      "ops": [
+        "provider-card-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "provider-card-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "provider-card-save",
+      "ops": [
+        "provider-card-save"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "provider-card-save"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "provider-card-show",
+      "ops": [
+        "provider-card-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "provider-card-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "provider-card-validate",
+      "ops": [
+        "provider-card-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "provider-card-validate"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "provider-needs-attach",
+      "ops": [
+        "provider-needs-attach"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "provider-needs-attach"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "qa-confirm",
@@ -7875,6 +7955,86 @@
         "draft"
       ],
       "title": "回滚"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "route-list",
+      "ops": [
+        "route-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "route-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "route-plan",
+      "ops": [
+        "route-plan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "route-plan"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "route-save",
+      "ops": [
+        "route-save"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "route-save"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "route-show",
+      "ops": [
+        "route-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "route-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "route-verify",
+      "ops": [
+        "route-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "route-verify"
     },
     {
       "default": "allow",

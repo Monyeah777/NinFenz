@@ -159,6 +159,10 @@
         "$ref": "#/$defs/constraintPackRef"
       },
       "description": "V6-49 挂接的约束包（pinned id/version/digest；可选 disabled_rules 单独关闭规则）。改包=新 version；旧任务/配方仍钉住旧版本摘要；进 task_digest（旧任务无此字段→digest 不变）。"
+    },
+    "provider_needs": {
+      "$ref": "#/$defs/providerNeeds",
+      "description": "V6-50 模型无关路由需求（needs）；只声明能力/上下文/隐私/离线/成本，不含 provider 名；进 recipe canonical digest；换 provider 不改做法。"
     }
   },
   "$defs": {
@@ -571,6 +575,51 @@
         }
       },
       "description": "V6-49 约束包挂接引用（id/version/digest pinned）"
+    },
+    "providerNeeds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_capabilities",
+        "min_context_tokens",
+        "min_privacy_level"
+      ],
+      "properties": {
+        "required_capabilities": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          }
+        },
+        "min_context_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "min_privacy_level": {
+          "enum": [
+            "public",
+            "organization",
+            "private",
+            "local_only"
+          ]
+        },
+        "requires_offline": {
+          "type": "boolean"
+        },
+        "max_cost": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100000000
+        }
+      },
+      "description": "V6-50 模型无关需求（只声明能力/上下文/隐私/离线/成本，不含 provider/model 名）；换 provider 不改本字段/合同摘要。"
     }
   }
 }

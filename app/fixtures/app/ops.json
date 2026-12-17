@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "84ea80ca34ad947f9304e06a13dcf55d258ddef551cfa061baa9a214faf51ff9",
+  "source_sha256": "e2b94e1bb5943123e69804a5fc6e483ea75677df172859514ec0a4f8e00b19fe",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1491,6 +1491,11 @@
     "projection-spec-validate",
     "projection-tweak",
     "projection-validate",
+    "provider-card-list",
+    "provider-card-save",
+    "provider-card-show",
+    "provider-card-validate",
+    "provider-needs-attach",
     "qa-confirm",
     "qa-delete",
     "qa-edit",
@@ -1564,6 +1569,11 @@
     "repro-verify",
     "reuse-impact",
     "reuse-index",
+    "route-list",
+    "route-plan",
+    "route-save",
+    "route-show",
+    "route-verify",
     "run-lock-apply-upgrades",
     "run-lock-build",
     "run-lock-change",
@@ -1838,9 +1848,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 509,
+    "total_ops": 519,
     "app_facing": 67,
-    "engine_only": 442,
+    "engine_only": 452,
     "desktop_static": 18,
     "cli_static": 248,
     "unknown_documented": 104

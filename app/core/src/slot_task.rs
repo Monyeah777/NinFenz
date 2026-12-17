@@ -44,7 +44,7 @@ pub const TASKS_DIR: &str = "slot-tasks";
 pub const SUBMISSIONS_DIR: &str = "slot-task-submissions";
 pub const ACCEPTANCES_DIR: &str = "slot-task-acceptances";
 const PROJECTIONS_DIR: &str = "projections";
-const TASK_DIGEST_FIELDS: [&str; 9] = ["schema", "title", "slot", "input_refs", "context_refs", "output_schema", "constraints", "acceptance", "constraint_packs"];
+const TASK_DIGEST_FIELDS: [&str; 10] = ["schema", "title", "slot", "input_refs", "context_refs", "output_schema", "constraints", "acceptance", "constraint_packs", "provider_needs"];
 
 fn err(code: &str, message: impl Into<String>) -> CoreError {
     CoreError::new(code).with_message(message)
@@ -1103,7 +1103,7 @@ fn stask_code_for_path(p: &str) -> &'static str {
     if p.starts_with("$.acceptance") {
         return "NF-STASK-007";
     }
-    if p.starts_with("$.input_refs") || p.starts_with("$.context_refs") || p.starts_with("$.constraint_packs") {
+    if p.starts_with("$.input_refs") || p.starts_with("$.context_refs") || p.starts_with("$.constraint_packs") || p.starts_with("$.provider_needs") {
         return "NF-STASK-008";
     }
     if p == "$.task_digest" || p == "$.id" {

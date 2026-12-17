@@ -1,0 +1,11 @@
+{
+  "required_capabilities": [
+    "text",
+    "vision",
+    "audio"
+  ],
+  "min_context_tokens": 200000,
+  "min_privacy_level": "local_only",
+  "requires_offline": true,
+  "max_cost": 0
+}

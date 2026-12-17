@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-provider-validate.schema.json",
+  "title": "NF 供应商能力卡校验（nf-provider-validate/1）",
+  "description": "V6-50：只读校验内联能力卡（source=inline）或已存卡（source=stored）：schema + 语义（id/version/重复能力/limits）+ provider_digest 复算；issues 带 code/path/fix；card=归一化卡或 null；validate_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "source",
+    "card",
+    "provider_digest",
+    "issues",
+    "validate_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-provider-validate/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "inline",
+        "stored"
+      ]
+    },
+    "card": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "provider_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-RTE-[0-9]{3}$"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validate_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

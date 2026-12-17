@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-routing-request.schema.json",
+  "title": "NF 路由需求（nf-routing-request/1）",
+  "description": "V6-50：模型无关的路由请求：只声明 needs（required_capabilities/min_context_tokens/min_privacy_level/requires_offline/max_cost），不写 provider 或 model 名；id=rr_<needs_digest[:16]>；request_digest=sha256(canonical(request 去掉 request_digest))。可挂 task/recipe 的 provider_needs 字段，或单独作为 --request 输入；内部嵌套的 needs 亦可直接作 route-plan --needs。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "needs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-routing-request/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rr_[0-9a-f]{16}$",
+      "description": "rr_<needs_digest[:16]>；省略由核心派生，给了必须一致。"
+    },
+    "needs": {
+      "$ref": "#/$defs/needs"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$",
+      "description": "可选来源记录（V6-45 task id）；不参与 needs 内容/路由计划 digest。"
+    },
+    "recipe_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "可选来源记录（root 内相对 recipe 路径）；不参与 needs 内容/路由计划 digest。"
+    },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_capabilities",
+        "min_context_tokens",
+        "min_privacy_level"
+      ],
+      "properties": {
+        "required_capabilities": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          },
+          "description": "必备能力名（小写 a-z0-9_）；不写 provider/model 名。"
+        },
+        "min_context_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "需要的最小上下文窗口（tokens）。"
+        },
+        "min_privacy_level": {
+          "enum": [
+            "public",
+            "organization",
+            "private",
+            "local_only"
+          ],
+          "description": "最低可接受隐私级别；顺序 public < organization < private < local_only。"
+        },
+        "requires_offline": {
+          "type": "boolean",
+          "description": "true 时要求 provider.offline=true（可离线运行）。"
+        },
+        "max_cost": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "可接受的最大成本（整数，单位同 provider card cost.unit=usd_per_1k_tokens）；null/缺省=不限制。"
+        }
+      },
+      "description": "模型无关需求：只声明能力/上下文/隐私/离线/成本，不写 provider/model 名。"
+    }
+  }
+}

@@ -44,7 +44,7 @@ pub const MAX_BUDGET: u64 = 2_000_000;
 pub const MAX_SOURCE_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_ITEMS: usize = 2000;
 
-const TASK_DIGEST_FIELDS: [&str; 9] = ["schema", "title", "slot", "input_refs", "context_refs", "output_schema", "constraints", "acceptance", "constraint_packs"];
+const TASK_DIGEST_FIELDS: [&str; 10] = ["schema", "title", "slot", "input_refs", "context_refs", "output_schema", "constraints", "acceptance", "constraint_packs", "provider_needs"];
 const EXPLICIT_KINDS: [&str; 4] = ["document", "block", "constraint", "evidence"];
 const REQUEST_KEYS: [&str; 9] = ["root", "call_id", "task_id", "task", "token_budget", "strategy", "refs", "at", "by"];
 

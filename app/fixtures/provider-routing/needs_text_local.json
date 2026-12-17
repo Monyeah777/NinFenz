@@ -1,0 +1,10 @@
+{
+  "required_capabilities": [
+    "text",
+    "json_schema"
+  ],
+  "min_context_tokens": 6000,
+  "min_privacy_level": "private",
+  "requires_offline": true,
+  "max_cost": 0
+}

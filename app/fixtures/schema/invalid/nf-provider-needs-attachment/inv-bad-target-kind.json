@@ -1,0 +1,26 @@
+{
+  "already": false,
+  "at": "2026-12-18T03:50:00+08:00",
+  "by": "v6-50-fixture",
+  "changed": true,
+  "needs_digest": "3dfd9e5a4d6a9985b3a3a7a4348b4c6207a594eb602a58f52e9e7bc8a04d606d",
+  "ok": true,
+  "previous_target_id": null,
+  "provider_needs": {
+    "max_cost": 0,
+    "min_context_tokens": 6000,
+    "min_privacy_level": "private",
+    "required_capabilities": [
+      "json_schema",
+      "text"
+    ],
+    "requires_offline": true
+  },
+  "reason": "fixture: attach provider_needs",
+  "receipt_digest": "88e3cdd4e811e7052b96c52ffcb8a4684bc7d6e45a039bebeedfa9ad2b5c6314",
+  "schema": "nf-provider-needs-attachment/1",
+  "target_digest": "13d41525cb2e4d662bdbabcbe838ea03e7b8e3e215d114dc7b55fe39224d4dcb",
+  "target_id": "rcp-routing-demo",
+  "target_kind": "project",
+  "target_path": "recipes/rcp-routing-demo.json"
+}

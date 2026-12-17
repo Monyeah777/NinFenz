@@ -1,0 +1,26 @@
+{
+  "schema": "nf-provider-capability/1",
+  "id": "local_ollama_mini",
+  "name": "本地小模型（Ollama mini）",
+  "version": "1.0.0",
+  "kind": "local",
+  "capabilities": [
+    "text"
+  ],
+  "context_limit": 4096,
+  "cost": {
+    "amount": 0,
+    "unit": "usd_per_1k_tokens"
+  },
+  "privacy_level": "local_only",
+  "offline": true,
+  "limits": [
+    "上下文 4096 tokens；仅文本能力，不支持 json_schema/vision"
+  ],
+  "availability": "available",
+  "stats": {
+    "latency_ms_p50": 60,
+    "throughput_tokens_per_second": 80,
+    "max_output_tokens": 1024
+  }
+}

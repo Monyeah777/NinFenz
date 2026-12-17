@@ -1,0 +1,17 @@
+{
+  "count": 1,
+  "invalid": [],
+  "plans": [
+    {
+      "blocked": false,
+      "candidate_count": 4,
+      "chosen_provider_id": "local_ollama_qwen",
+      "eligible_count": 1,
+      "id": "rp_477e66b3a89536b3",
+      "needs_digest": "3dfd9e5a4d6a9985b3a3a7a4348b4c6207a594eb602a58f52e9e7bc8a04d606d",
+      "plan_digest": "477e66b3a89536b3eac033f720d6bf66d0cddd9f4118943585e53c3ad2682aa3",
+      "routable": true
+    }
+  ],
+  "schema": "nf-route-list/1"
+}

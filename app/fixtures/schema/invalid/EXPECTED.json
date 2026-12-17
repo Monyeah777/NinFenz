@@ -3822,6 +3822,69 @@
       "schema": "nf-provenance",
       "violated": "fragments[0] 缺 required quote"
     },
+    "invalid/nf-provider-capability/inv-bad-kind.json": {
+      "codes": [
+        "NF-RTE-002"
+      ],
+      "schema": "nf-provider-capability",
+      "violated": "kind 必须是 local 或 online（hybrid 被 enum 拒）"
+    },
+    "invalid/nf-provider-capability/inv-extra-field.json": {
+      "codes": [
+        "NF-RTE-002"
+      ],
+      "schema": "nf-provider-capability",
+      "violated": "能力卡 additionalProperties:false（api_key 额外字段拒绝，能力卡不放密钥）"
+    },
+    "invalid/nf-provider-capability/inv-negative-context.json": {
+      "codes": [
+        "NF-RTE-002"
+      ],
+      "schema": "nf-provider-capability",
+      "violated": "context_limit 必须 ≥1（-1 被 minimum 拒）"
+    },
+    "invalid/nf-provider-list/inv-bad-invalid-code.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-provider-list",
+      "violated": "invalid[].code 必须匹配 ^NF-RTE-[0-9]{3}$"
+    },
+    "invalid/nf-provider-list/inv-missing-local-count.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-provider-list",
+      "violated": "provider-list 缺必填 local_count"
+    },
+    "invalid/nf-provider-needs-attachment/inv-bad-target-kind.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-provider-needs-attachment",
+      "violated": "target_kind 必须 task|recipe（project 被 enum 拒）"
+    },
+    "invalid/nf-provider-needs-attachment/inv-missing-receipt-digest.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-provider-needs-attachment",
+      "violated": "provider-needs-attachment 缺必填 receipt_digest"
+    },
+    "invalid/nf-provider-validate/inv-bad-source.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-provider-validate",
+      "violated": "source 必须 inline|stored（remote 被 enum 拒）"
+    },
+    "invalid/nf-provider-validate/inv-missing-validate-digest.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-provider-validate",
+      "violated": "provider-validate 缺必填 validate_digest"
+    },
     "invalid/nf-qa-operation/inv-missing-changed.json": {
       "codes": [
         "NF-QA-002"
@@ -4570,6 +4633,76 @@
       ],
       "schema": "nf-review",
       "violated": "required/const/type/pattern/minItems"
+    },
+    "invalid/nf-route-list/inv-bad-routable-type.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-route-list",
+      "violated": "plans[].routable 必须是 boolean（yes 被 type 拒）"
+    },
+    "invalid/nf-route-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-route-list",
+      "violated": "route-list 缺必填 list_digest"
+    },
+    "invalid/nf-route-plan/inv-bad-blocked-type.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-route-plan",
+      "violated": "blocked 必须是 boolean（no 被 type 拒）"
+    },
+    "invalid/nf-route-plan/inv-bad-chosen-kind.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-route-plan",
+      "violated": "chosen.kind 必须是 local|online（hybrid 被 enum 拒）"
+    },
+    "invalid/nf-route-plan/inv-missing-summary.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-route-plan",
+      "violated": "route-plan 缺必填 summary"
+    },
+    "invalid/nf-route-verify/inv-bad-source.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-route-verify",
+      "violated": "source 必须 inline|stored（cache 被 enum 拒）"
+    },
+    "invalid/nf-route-verify/inv-missing-stale.json": {
+      "codes": [
+        "NF-RTE-040"
+      ],
+      "schema": "nf-route-verify",
+      "violated": "route-verify 缺必填 stale"
+    },
+    "invalid/nf-routing-request/inv-bad-privacy.json": {
+      "codes": [
+        "NF-RTE-003"
+      ],
+      "schema": "nf-routing-request",
+      "violated": "min_privacy_level 必须 public|organization|private|local_only（secret 被 enum 拒）"
+    },
+    "invalid/nf-routing-request/inv-negative-max-cost.json": {
+      "codes": [
+        "NF-RTE-003"
+      ],
+      "schema": "nf-routing-request",
+      "violated": "max_cost 必须非负整数或 null（-5 被 minimum 拒）"
+    },
+    "invalid/nf-routing-request/inv-provider-name-in-needs.json": {
+      "codes": [
+        "NF-RTE-003"
+      ],
+      "schema": "nf-routing-request",
+      "violated": "needs additionalProperties:false：不写 provider 名（provider 字段被拒）"
     },
     "invalid/nf-run-lock-catalog/inv-bad-kind.json": {
       "codes": [

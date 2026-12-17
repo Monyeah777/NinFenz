@@ -3479,3 +3479,159 @@ class TestConstraintPackMcp(unittest.TestCase):
                 self.assertEqual(ill["invalid"][0]["code"], "NF-CPT-014")
                 pp.write_text(orig, encoding="utf-8")
                 self.assertEqual(len(_call(rt, "constraint-pack-list", {"root": str(root)})["result"]["structuredContent"]["packs"]), 1)
+
+class TestProviderCapabilityMcp(unittest.TestCase):
+    """V6-50 供应商能力卡 / 模型无关路由 MCP：只读 provider-card-show/list/validate、route-plan/show/list/verify
+    免 consent 且与 CLI 同 digest；provider-card-save / route-save / provider-needs-attach 写闸：无 consent 拒、
+    无 edit grant 拒（零写）、attach-needs 缺 confirm/原因 拒（零写）；tamper→NF-RTE-014、route-verify stale/ok=false；
+    换 provider 不改 recipe.provider_needs（attach 幂等）。"""
+
+    def test_provider_route_mcp_consent_grant_plan_save_verify_tamper(self):
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T04:00:00+08:00"
+        fix = repo / "app" / "fixtures" / "provider-routing"
+        needs = json.loads((fix / "needs_text_local.json").read_text(encoding="utf-8"))
+        new_card = {
+            "schema": "nf-provider-capability/1", "id": "mcp_local_xl", "name": "MCP 本地 XL", "kind": "local",
+            "capabilities": ["text", "json_schema"], "context_limit": 16384,
+            "cost": {"amount": 0, "unit": "usd_per_1k_tokens"}, "privacy_level": "local_only", "offline": True,
+            "limits": ["MCP 测试卡：仅声明，不调用真实模型"],
+        }
+        with tempfile.TemporaryDirectory(prefix="v650-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            shutil.copytree(fix / "root", root)
+            recipe_path = root / "recipes" / "rcp-routing-demo.json"
+            recipe_before = recipe_path.read_bytes()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            # readable ops free: no consent, no grant
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                lst = _call(rt, "provider-card-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(lst["count"], 4); self.assertEqual(lst["local_count"], 2); self.assertEqual(lst["online_count"], 2)
+                self.assertEqual(len(lst["providers"]), 4); self.assertEqual(lst["invalid"], [])
+                sh = _call(rt, "provider-card-show", {"root": str(root), "provider_id": "local_ollama_qwen"})["result"]["structuredContent"]
+                self.assertEqual(sh["kind"], "local"); self.assertEqual(sh["provider_digest"], sh["provider_digest"])
+                card = {k: v for k, v in sh.items() if k != "provider_digest"}
+                vr = _call(rt, "provider-card-validate", {"card": card})["result"]["structuredContent"]
+                self.assertTrue(vr["ok"]); self.assertEqual(vr["source"], "inline"); self.assertEqual(vr["provider_digest"], sh["provider_digest"])
+                plan = _call(rt, "route-plan", {"root": str(root), "needs": needs})["result"]["structuredContent"]
+                self.assertEqual(plan["schema"], "nf-route-plan/1")
+                self.assertEqual(plan["chosen"]["provider_id"], "local_ollama_qwen")
+                self.assertEqual(plan["candidate_count"], 4); self.assertEqual(len(plan["candidates"]), 4)
+                self.assertEqual({c["kind"] for c in plan["candidates"]}, {"local", "online"})
+                self.assertTrue(any(c["eligible"] is False and c["missing"] for c in plan["candidates"]))
+                # write gate: no consent -> INVALID_PARAMS with consent in message and zero write
+                denied = _call(rt, "provider-card-save", {"root": str(root), "card": new_card})
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "provider-cards" / "mcp_local_xl.json").exists(), "被拒写零写")
+                # consent but no grant -> NF-AUTH-001 with zero write
+                ng = _call(rt, "provider-card-save", {"root": str(root), "card": new_card}, meta={"consent": True})
+                self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-AUTH-001", ng["error"]["message"])
+                self.assertFalse((root / "provider-cards" / "mcp_local_xl.json").exists(), "无 grant 零写")
+                # route-save write gate no consent zero write
+                denied_rs = _call(rt, "route-save", {"root": str(root), "needs": needs})
+                self.assertEqual(denied_rs["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied_rs["error"]["message"])
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # grant + consent -> save card; read back shows same normalized card/digest
+                saved = _call(rt, "provider-card-save", {"root": str(root), "card": new_card}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(saved["schema"], "nf-provider-capability/1")
+                self.assertEqual(saved["id"], "mcp_local_xl")
+                self.assertEqual(saved["capabilities"], ["json_schema", "text"])
+                self.assertTrue((root / "provider-cards" / "mcp_local_xl.json").is_file())
+                self.assertEqual(_call(rt, "provider-card-show", {"root": str(root), "provider_id": "mcp_local_xl"})["result"]["structuredContent"], saved)
+                # plan now chooses the new local card with more context headroom; all 5 candidates still visible
+                plan = _call(rt, "route-plan", {"root": str(root), "needs": needs})["result"]["structuredContent"]
+                self.assertEqual(plan["candidate_count"], 5)
+                self.assertEqual(plan["chosen"]["provider_id"], "mcp_local_xl")
+                self.assertEqual(plan["chosen"]["score"], 160)
+                self.assertEqual(plan["local_count"], 3); self.assertEqual(plan["online_count"], 2)
+                # route-save via MCP consent -> saved plan; idempotent
+                ps = _call(rt, "route-save", {"root": str(root), "needs": needs}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(ps, plan)
+                self.assertTrue((root / "route-plans" / (ps["id"] + ".json")).is_file())
+                ps2 = _call(rt, "route-save", {"root": str(root), "needs": needs}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(ps2, ps)
+                mshow = _call(rt, "route-show", {"root": str(root), "plan_id": ps["id"]})["result"]["structuredContent"]
+                self.assertEqual(mshow, ps)
+                mlist = _call(rt, "route-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(mlist["count"], 2)
+                self.assertTrue(any(p["id"] == ps["id"] and p["chosen_provider_id"] == "mcp_local_xl" for p in mlist["plans"]))
+                mver = _call(rt, "route-verify", {"root": str(root), "plan_id": ps["id"]})["result"]["structuredContent"]
+                self.assertTrue(mver["ok"]); self.assertFalse(mver["stale"])
+                # CLI parity on a copy: route plan/save/show/list/verify same digests/results
+                root2 = tdp / "root2"; shutil.copytree(root, root2)
+                needs_file = tdp / "needs.json"; needs_file.write_text(json.dumps(needs, ensure_ascii=False), encoding="utf-8")
+                cli_plan = run_cli("--json", "route", "plan", "--root", str(root2), "--needs", str(needs_file)).envelope()["result"]
+                self.assertEqual(cli_plan["plan_digest"], plan["plan_digest"]); self.assertEqual(cli_plan, plan)
+                cli_saved = run_cli("--json", "route", "save", "--root", str(root2), "--needs", str(needs_file)).envelope()["result"]
+                self.assertEqual(cli_saved, ps)
+                cli_list = run_cli("--json", "route", "list", "--root", str(root2)).envelope()["result"]
+                self.assertEqual(cli_list["list_digest"], mlist["list_digest"])
+                cli_ver = run_cli("--json", "route", "verify", "--root", str(root2), "--id", ps["id"]).envelope()["result"]
+                self.assertEqual(cli_ver, mver)
+                # attach-needs write gate: no consent -> INVALID_PARAMS, no recipe change
+                att_args = {"root": str(root), "target": "recipe", "recipe_path": "recipes/rcp-routing-demo.json",
+                            "needs": needs, "confirm": True, "reason": "mcp attach", "by": "mcp", "at": at}
+                denied_att = _call(rt, "provider-needs-attach", att_args)
+                self.assertEqual(denied_att["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied_att["error"]["message"])
+                self.assertEqual(recipe_path.read_bytes(), recipe_before)
+                # confirm missing / reason empty -> NF-RTE-032/033 zero write
+                bad = _call(rt, "provider-needs-attach", {**att_args, "confirm": False}, meta={"consent": True})
+                self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-RTE-032", bad["error"]["message"])
+                bad = _call(rt, "provider-needs-attach", {**att_args, "reason": " "}, meta={"consent": True})
+                self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-RTE-033", bad["error"]["message"])
+                self.assertEqual(recipe_path.read_bytes(), recipe_before)
+                # success attach -> recipe.provider_needs; CLI idempotent on copy
+                got = _call(rt, "provider-needs-attach", att_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(got["schema"], "nf-provider-needs-attachment/1")
+                self.assertEqual(got["provider_needs"]["required_capabilities"], ["json_schema", "text"])
+                rdoc = json.loads(recipe_path.read_text(encoding="utf-8"))
+                self.assertEqual(rdoc["provider_needs"], got["provider_needs"])
+                root3 = tdp / "root3"; shutil.copytree(root, root3)
+                env3 = run_cli("--json", "route", "attach-needs", "--root", str(root3), "--target", "recipe",
+                               "--recipe-path", "recipes/rcp-routing-demo.json", "--needs", str(needs_file),
+                               "--confirm", "--reason", "mcp attach", "--by", "mcp", "--at", at)
+                cli_got = env3.envelope()["result"]
+                self.assertTrue(cli_got["already"]); self.assertFalse(cli_got["changed"])
+                self.assertEqual(cli_got["target_digest"], got["target_digest"])
+                # tamper ability card -> MCP show/validate reject NF-RTE-014; list invalid; route-plan blocked chosen null; verify stale
+                cp = root / "provider-cards" / "mcp_local_xl.json"
+                orig = cp.read_text(encoding="utf-8")
+                cp.write_text(orig.replace("16384", "99999"), encoding="utf-8")
+                badshow = _call(rt, "provider-card-show", {"root": str(root), "provider_id": "mcp_local_xl"})
+                self.assertIn("NF-RTE-014", json.dumps(badshow.get("error"), ensure_ascii=False))
+                ill = _call(rt, "provider-card-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ill["count"], 4)
+                self.assertEqual(ill["invalid"][0]["code"], "NF-RTE-014")
+                self.assertEqual(ill["invalid"][0]["provider_id"], "mcp_local_xl")
+                blk = _call(rt, "route-plan", {"root": str(root), "needs": needs})["result"]["structuredContent"]
+                self.assertTrue(blk["blocked"]); self.assertIsNone(blk["chosen"]); self.assertFalse(blk["routable"])
+                self.assertEqual(len(blk["invalid_providers"]), 1)
+                sv = _call(rt, "route-verify", {"root": str(root), "plan_id": ps["id"]})["result"]["structuredContent"]
+                self.assertFalse(sv["ok"]); self.assertTrue(sv["stale"])
+                self.assertTrue(any(i["code"] == "NF-RTE-014" for i in sv["issues"]))
+                cp.write_text(orig, encoding="utf-8")
+                rv = _call(rt, "route-verify", {"root": str(root), "plan_id": ps["id"]})["result"]["structuredContent"]
+                self.assertTrue(rv["ok"]); self.assertFalse(rv["stale"])
+

@@ -1,0 +1,16 @@
+{
+  "id": "rr_3dfd9e5a4d6a9985",
+  "needs": {
+    "max_cost": -5,
+    "min_context_tokens": 6000,
+    "min_privacy_level": "private",
+    "required_capabilities": [
+      "json_schema",
+      "text"
+    ],
+    "requires_offline": true
+  },
+  "request_digest": "fedd3b63caa796e8a1fb22d023c0f0fa4189e872594472ff664daff5f046a318",
+  "schema": "nf-routing-request/1",
+  "task_id": "st_2cc2f34943b00f10"
+}

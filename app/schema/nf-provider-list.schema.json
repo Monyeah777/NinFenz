@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-provider-list.schema.json",
+  "title": "NF 供应商能力卡列表（nf-provider-list/1）",
+  "description": "V6-50：只读扫 <root>/provider-cards/*.json；providers 含全部有效能力卡（local+online），invalid 逐条列坏/被改/改名/摘要不符的文件（不静默跳过）；list_digest=sha256(canonical({providers,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "local_count",
+    "online_count",
+    "providers",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-provider-list/1"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "local_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "online_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "version",
+          "kind",
+          "capabilities",
+          "context_limit",
+          "cost",
+          "privacy_level",
+          "offline",
+          "availability",
+          "limits",
+          "stats",
+          "provider_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+          },
+          "kind": {
+            "enum": [
+              "local",
+              "online"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,47}$"
+            }
+          },
+          "context_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "上下文上限（tokens）。"
+          },
+          "cost": {
+            "$ref": "#/$defs/cost"
+          },
+          "privacy_level": {
+            "enum": [
+              "public",
+              "organization",
+              "private",
+              "local_only"
+            ]
+          },
+          "offline": {
+            "type": "boolean"
+          },
+          "availability": {
+            "enum": [
+              "available",
+              "degraded",
+              "unavailable"
+            ]
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "stats": {
+            "$ref": "#/$defs/stats"
+          },
+          "provider_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "sha256(canonical(归一化卡去掉 provider_digest))；可省略由核心计算，给了必须一致。"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider_id",
+          "path",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "provider_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-RTE-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "unit"
+      ],
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "unit": {
+          "const": "usd_per_1k_tokens"
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "latency_ms_p50": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "throughput_tokens_per_second": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        }
+      },
+      "description": "可选延迟/吞吐/最大输出统计（仅展示与解释，不参与 eligibility 判定）。"
+    }
+  }
+}

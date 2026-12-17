@@ -88,6 +88,7 @@ pub mod candidate;
 pub mod ai_action;
 pub mod context_manifest;
 pub mod constraint_pack;
+pub mod provider_capability;
 pub mod sdir;
 pub mod sdir_io;
 pub mod skillpack;

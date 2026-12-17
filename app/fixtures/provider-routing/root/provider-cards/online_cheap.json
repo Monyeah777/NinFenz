@@ -1,0 +1,29 @@
+{
+  "availability": "degraded",
+  "capabilities": [
+    "json_schema",
+    "text"
+  ],
+  "context_limit": 32768,
+  "cost": {
+    "amount": 1,
+    "unit": "usd_per_1k_tokens"
+  },
+  "id": "online_cheap",
+  "kind": "online",
+  "limits": [
+    "需要联网；public 隐私级别（数据可能公开/用于训练）",
+    "availability=degraded 示例：偶发限流"
+  ],
+  "name": "云端 Cheap（在线）",
+  "offline": false,
+  "privacy_level": "public",
+  "provider_digest": "d10d76c7e66db57dbe1f7c20106c601ec8c5a8cbc698cc518da9314114a53f5c",
+  "schema": "nf-provider-capability/1",
+  "stats": {
+    "latency_ms_p50": 1500,
+    "max_output_tokens": 4096,
+    "throughput_tokens_per_second": 90
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,38 @@
+{
+  "card": {
+    "availability": "available",
+    "capabilities": [
+      "json_schema",
+      "long_context",
+      "text"
+    ],
+    "context_limit": 8192,
+    "cost": {
+      "amount": 0,
+      "unit": "usd_per_1k_tokens"
+    },
+    "id": "local_ollama_qwen",
+    "kind": "local",
+    "limits": [
+      "需本机已安装 Ollama 并拉取模型；上下文 8192 tokens",
+      "未验证工具调用/视觉/音频能力"
+    ],
+    "name": "本地 Qwen（Ollama）",
+    "offline": true,
+    "privacy_level": "local_only",
+    "provider_digest": "6c438d35d816a13e7340a28873d0ec4e93409d74dd062f7e1c0b7f590de72809",
+    "schema": "nf-provider-capability/1",
+    "stats": {
+      "latency_ms_p50": 120,
+      "max_output_tokens": 2048,
+      "throughput_tokens_per_second": 35
+    },
+    "version": "1.0.0"
+  },
+  "issues": [],
+  "ok": true,
+  "provider_digest": "6c438d35d816a13e7340a28873d0ec4e93409d74dd062f7e1c0b7f590de72809",
+  "schema": "nf-provider-validate/1",
+  "source": "inline",
+  "validate_digest": "19603a8262ba9469d2d932d53c192a2d77f44e2479063f36aaea34714d9cb2ce"
+}

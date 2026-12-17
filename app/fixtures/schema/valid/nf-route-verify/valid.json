@@ -1,0 +1,12 @@
+{
+  "current_catalog_digest": "a408a75c583c3aedc74ac981c2a96d03f75ec30124c6920b7d3236c1bc5d0fa3",
+  "issues": [],
+  "ok": true,
+  "plan_digest": "477e66b3a89536b3eac033f720d6bf66d0cddd9f4118943585e53c3ad2682aa3",
+  "plan_id": "rp_477e66b3a89536b3",
+  "recomputed_plan_digest": "477e66b3a89536b3eac033f720d6bf66d0cddd9f4118943585e53c3ad2682aa3",
+  "schema": "nf-route-verify/1",
+  "source": "stored",
+  "stale": false,
+  "verify_digest": "42fca47e2374b91fbf9e27e7dcb76a013aca657231747f53a68baf8cd3d03495"
+}

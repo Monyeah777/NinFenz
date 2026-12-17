@@ -1,0 +1,358 @@
+{
+  "blocked": false,
+  "candidate_count": 4,
+  "candidates": [
+    {
+      "availability": "available",
+      "capabilities": [
+        "text"
+      ],
+      "chosen": false,
+      "context_limit": 4096,
+      "cost": {
+        "amount": 0,
+        "unit": "usd_per_1k_tokens"
+      },
+      "eligible": false,
+      "kind": "local",
+      "limits": [
+        "上下文 4096 tokens；仅文本能力，不支持 json_schema/vision"
+      ],
+      "met": [
+        {
+          "actual": true,
+          "need": "capability",
+          "required": true,
+          "value": "text"
+        },
+        {
+          "actual": "local_only",
+          "need": "privacy",
+          "required": "private",
+          "value": "min_privacy_level"
+        },
+        {
+          "actual": true,
+          "need": "offline",
+          "required": true,
+          "value": "requires_offline"
+        },
+        {
+          "actual": 0,
+          "need": "cost",
+          "required": 0,
+          "value": "max_cost"
+        },
+        {
+          "actual": "available",
+          "need": "availability",
+          "required": "available",
+          "value": "availability"
+        }
+      ],
+      "missing": [
+        {
+          "actual": false,
+          "message": "缺能力：未声明 json_schema",
+          "need": "capability",
+          "required": true,
+          "value": "json_schema"
+        },
+        {
+          "actual": 4096,
+          "message": "上下文上限不足：4096 tokens < 需要 6000 tokens（差 1904）",
+          "need": "context",
+          "required": 6000,
+          "value": "min_context_tokens"
+        }
+      ],
+      "name": "本地小模型（Ollama mini）",
+      "offline": true,
+      "privacy_level": "local_only",
+      "provider_digest": "2c03e38c01ebe1d26e6eb3693cee9cb81ac6e0d68176697608a63b1889e550c9",
+      "provider_id": "local_ollama_mini",
+      "score": 150,
+      "stats": {
+        "latency_ms_p50": 60,
+        "max_output_tokens": 1024,
+        "throughput_tokens_per_second": 80
+      },
+      "version": "1.0.0",
+      "why": "不合格：缺能力：未声明 json_schema；上下文上限不足：4096 tokens < 需要 6000 tokens（差 1904）"
+    },
+    {
+      "availability": "available",
+      "capabilities": [
+        "json_schema",
+        "long_context",
+        "text"
+      ],
+      "chosen": true,
+      "context_limit": 8192,
+      "cost": {
+        "amount": 0,
+        "unit": "usd_per_1k_tokens"
+      },
+      "eligible": true,
+      "kind": "local",
+      "limits": [
+        "需本机已安装 Ollama 并拉取模型；上下文 8192 tokens",
+        "未验证工具调用/视觉/音频能力"
+      ],
+      "met": [
+        {
+          "actual": true,
+          "need": "capability",
+          "required": true,
+          "value": "json_schema"
+        },
+        {
+          "actual": true,
+          "need": "capability",
+          "required": true,
+          "value": "text"
+        },
+        {
+          "actual": 8192,
+          "need": "context",
+          "required": 6000,
+          "value": "min_context_tokens"
+        },
+        {
+          "actual": "local_only",
+          "need": "privacy",
+          "required": "private",
+          "value": "min_privacy_level"
+        },
+        {
+          "actual": true,
+          "need": "offline",
+          "required": true,
+          "value": "requires_offline"
+        },
+        {
+          "actual": 0,
+          "need": "cost",
+          "required": 0,
+          "value": "max_cost"
+        },
+        {
+          "actual": "available",
+          "need": "availability",
+          "required": "available",
+          "value": "availability"
+        }
+      ],
+      "missing": [],
+      "name": "本地 Qwen（Ollama）",
+      "offline": true,
+      "privacy_level": "local_only",
+      "provider_digest": "6c438d35d816a13e7340a28873d0ec4e93409d74dd062f7e1c0b7f590de72809",
+      "provider_id": "local_ollama_qwen",
+      "score": 152,
+      "stats": {
+        "latency_ms_p50": 120,
+        "max_output_tokens": 2048,
+        "throughput_tokens_per_second": 35
+      },
+      "version": "1.0.0",
+      "why": "合格且被选中：按 score 降序/cost 升序/context_limit 降序/provider_id 升序排序第一（score=152, cost=0, context_limit=8192）"
+    },
+    {
+      "availability": "degraded",
+      "capabilities": [
+        "json_schema",
+        "text"
+      ],
+      "chosen": false,
+      "context_limit": 32768,
+      "cost": {
+        "amount": 1,
+        "unit": "usd_per_1k_tokens"
+      },
+      "eligible": false,
+      "kind": "online",
+      "limits": [
+        "需要联网；public 隐私级别（数据可能公开/用于训练）",
+        "availability=degraded 示例：偶发限流"
+      ],
+      "met": [
+        {
+          "actual": true,
+          "need": "capability",
+          "required": true,
+          "value": "json_schema"
+        },
+        {
+          "actual": true,
+          "need": "capability",
+          "required": true,
+          "value": "text"
+        },
+        {
+          "actual": 32768,
+          "need": "context",
+          "required": 6000,
+          "value": "min_context_tokens"
+        },
+        {
+          "actual": "degraded",
+          "need": "availability",
+          "required": "available",
+          "value": "availability"
+        }
+      ],
+      "missing": [
+        {
+          "actual": "public",
+          "message": "隐私级别不足：public < 需要 private（public < organization < private < local_only）",
+          "need": "privacy",
+          "required": "private",
+          "value": "min_privacy_level"
+        },
+        {
+          "actual": false,
+          "message": "不能离线运行：offline=false，需要离线可用",
+          "need": "offline",
+          "required": true,
+          "value": "requires_offline"
+        },
+        {
+          "actual": 1,
+          "message": "成本超预算：1 > 上限 0（单位 usd_per_1k_tokens）",
+          "need": "cost",
+          "required": 0,
+          "value": "max_cost"
+        }
+      ],
+      "name": "云端 Cheap（在线）",
+      "offline": false,
+      "privacy_level": "public",
+      "provider_digest": "d10d76c7e66db57dbe1f7c20106c601ec8c5a8cbc698cc518da9314114a53f5c",
+      "provider_id": "online_cheap",
+      "score": 114,
+      "stats": {
+        "latency_ms_p50": 1500,
+        "max_output_tokens": 4096,
+        "throughput_tokens_per_second": 90
+      },
+      "version": "1.0.0",
+      "why": "不合格：隐私级别不足：public < 需要 private（public < organization < private < local_only）；不能离线运行：offline=false，需要离线可用；成本超预算：1 > 上限 0（单位 usd_per_1k_tokens）"
+    },
+    {
+      "availability": "available",
+      "capabilities": [
+        "json_schema",
+        "text",
+        "tools",
+        "vision"
+      ],
+      "chosen": false,
+      "context_limit": 128000,
+      "cost": {
+        "amount": 5,
+        "unit": "usd_per_1k_tokens"
+      },
+      "eligible": false,
+      "kind": "online",
+      "limits": [
+        "需要联网；请求会发送到第三方云端（organization 级隐私）",
+        "价格是手填整数（usd_per_1k_tokens），不联网查实时价格"
+      ],
+      "met": [
+        {
+          "actual": true,
+          "need": "capability",
+          "required": true,
+          "value": "json_schema"
+        },
+        {
+          "actual": true,
+          "need": "capability",
+          "required": true,
+          "value": "text"
+        },
+        {
+          "actual": 128000,
+          "need": "context",
+          "required": 6000,
+          "value": "min_context_tokens"
+        },
+        {
+          "actual": "available",
+          "need": "availability",
+          "required": "available",
+          "value": "availability"
+        }
+      ],
+      "missing": [
+        {
+          "actual": "organization",
+          "message": "隐私级别不足：organization < 需要 private（public < organization < private < local_only）",
+          "need": "privacy",
+          "required": "private",
+          "value": "min_privacy_level"
+        },
+        {
+          "actual": false,
+          "message": "不能离线运行：offline=false，需要离线可用",
+          "need": "offline",
+          "required": true,
+          "value": "requires_offline"
+        },
+        {
+          "actual": 5,
+          "message": "成本超预算：5 > 上限 0（单位 usd_per_1k_tokens）",
+          "need": "cost",
+          "required": 0,
+          "value": "max_cost"
+        }
+      ],
+      "name": "云端 Pro（在线）",
+      "offline": false,
+      "privacy_level": "organization",
+      "provider_digest": "2ffd54cfbf7078232451ba638dd30716487c61154e9cdaef3755952229dd5d35",
+      "provider_id": "online_cloud_pro",
+      "score": 125,
+      "stats": {
+        "latency_ms_p50": 800,
+        "max_output_tokens": 8192,
+        "throughput_tokens_per_second": 120
+      },
+      "version": "1.0.0",
+      "why": "不合格：隐私级别不足：organization < 需要 private（public < organization < private < local_only）；不能离线运行：offline=false，需要离线可用；成本超预算：5 > 上限 0（单位 usd_per_1k_tokens）"
+    }
+  ],
+  "catalog_digest": "a408a75c583c3aedc74ac981c2a96d03f75ec30124c6920b7d3236c1bc5d0fa3",
+  "chosen": {
+    "kind": "local",
+    "name": "本地 Qwen（Ollama）",
+    "provider_digest": "6c438d35d816a13e7340a28873d0ec4e93409d74dd062f7e1c0b7f590de72809",
+    "provider_id": "local_ollama_qwen",
+    "score": 152
+  },
+  "eligible_count": 1,
+  "id": "rp_477e66b3a89536b3",
+  "invalid_providers": [],
+  "local_count": 2,
+  "needs": {
+    "max_cost": 0,
+    "min_context_tokens": 6000,
+    "min_privacy_level": "private",
+    "required_capabilities": [
+      "json_schema",
+      "text"
+    ],
+    "requires_offline": true
+  },
+  "needs_digest": "3dfd9e5a4d6a9985b3a3a7a4348b4c6207a594eb602a58f52e9e7bc8a04d606d",
+  "online_count": 2,
+  "plan_digest": "477e66b3a89536b3eac033f720d6bf66d0cddd9f4118943585e53c3ad2682aa3",
+  "routable": true,
+  "schema": "nf-route-plan/1",
+  "scoring": "nf-route-score/1",
+  "source": {
+    "kind": "needs"
+  },
+  "summary": "候选 4（local 2 / online 2）；符合需求 1；chosen=local_ollama_qwen（score=152）"
+}
