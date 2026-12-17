@@ -1,0 +1,24 @@
+{
+  "count": 1,
+  "invalid": [],
+  "root": "app/fixtures/environment/root",
+  "runs": [],
+  "runs_count": 0,
+  "schema": "nf-environment-list/1",
+  "snapshots": [
+    {
+      "arch": "x86_64",
+      "captured_at": "2026-12-17T23:40:00+08:00",
+      "core": "0.1.0",
+      "environment_digest": "b4c64ed95dc6ade6ce6e30230c29dd2f5bb783a824d94ff9e88e19d2014d0fc7",
+      "fonts_count": 12,
+      "id": "env_b4c64ed95dc6ade6",
+      "issues_count": 0,
+      "locale": "zh-CN",
+      "os": "windows 10.0.26300",
+      "path": "environment-snapshots/env_b4c64ed95dc6ade6.json",
+      "timezone": "China Standard Time",
+      "valid": true
+    }
+  ]
+}

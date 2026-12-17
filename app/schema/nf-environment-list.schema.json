@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-environment-list.schema.json",
+  "title": "NF 环境指纹清单（nf-environment-list/1）",
+  "description": "V6-41：nf environment list / environment-list：列 <root>/environment-snapshots/ 保存的指纹 + runs/*/*/lock.json 记录的运行环境摘要；坏/被改快照列 invalid 或 valid=false，不静默跳过。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "snapshots",
+    "runs_count",
+    "runs",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-environment-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "runs_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "snapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "environment_digest",
+          "captured_at",
+          "locale",
+          "timezone",
+          "os",
+          "arch",
+          "core",
+          "fonts_count",
+          "valid",
+          "issues_count",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "environment_digest": {
+            "type": "string"
+          },
+          "captured_at": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "os": {
+            "type": "string"
+          },
+          "arch": {
+            "type": "string"
+          },
+          "core": {
+            "type": "string"
+          },
+          "fonts_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "issues_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "run_dir",
+          "order_id",
+          "has_environment",
+          "environment_id",
+          "environment_digest",
+          "locale",
+          "timezone",
+          "valid"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "run_dir": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "has_environment": {
+            "type": "boolean"
+          },
+          "environment_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "environment_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

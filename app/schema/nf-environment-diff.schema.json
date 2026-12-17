@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-environment-diff.schema.json",
+  "title": "NF 环境指纹差异（nf-environment-diff/1）",
+  "description": "V6-41：两份 nf-environment-fingerprint/1 的字段级差异：fields[{field,old,new,state:equal|diff}]（固定顺序 19 项）+ fonts{old_count,new_count,old_digest,new_digest,added[],removed[],changed[]} + summary；equal=全部字段相等；diff_digest=sha256(canonical(去掉 diff_digest/id))；id=ed_+diff_digest[:16]。effective_changed_fields 排除 overrides.* 与 *_source（用于 environment_difference 归类）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "old_id",
+    "new_id",
+    "old_digest",
+    "new_digest",
+    "equal",
+    "fields",
+    "fonts",
+    "summary",
+    "diff_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-environment-diff/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ed_[0-9a-f]{16}$"
+    },
+    "old_id": {
+      "type": "string",
+      "pattern": "^env_[0-9a-f]{16}$"
+    },
+    "new_id": {
+      "type": "string",
+      "pattern": "^env_[0-9a-f]{16}$"
+    },
+    "old_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "new_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "equal": {
+      "type": "boolean"
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "old",
+          "new",
+          "state"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "old": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          },
+          "new": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "equal",
+              "diff"
+            ]
+          }
+        }
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "old_count",
+        "new_count",
+        "old_digest",
+        "new_digest",
+        "added",
+        "removed",
+        "changed"
+      ],
+      "properties": {
+        "old_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "new_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "old_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "new_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "equal",
+        "diff",
+        "state",
+        "changed_fields",
+        "effective_changed_fields"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "equal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "diff": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state": {
+          "enum": [
+            "equal",
+            "diff"
+          ]
+        },
+        "changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "effective_changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "diff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -925,10 +925,16 @@ def cmd_run(args) -> Outcome:
         # V6-16：run 前生成/取回该单的 nf-run-lock/1（有显式换锁 head 则用 head，否则从当前声明构建）。
         # 失败（缺旧件/同版本异内容/篡改/目录冲突）在创建 run_dir 与写任何 run 文件之前 fail-closed。
         from . import lock_cmd
+        # V6-41 环境指纹（最小接线）：run 前采集当前环境 → run-lock-build 的可选 environment → run_dir/lock.json.environment（进 lock_digest）。
+        # 不 dump 完整环境变量/密钥；只记 OS/arch/core/locale/timezone/fonts[] 等环境项。
+        env_fp = core.call_ok("environment-capture", {"at": _at(args)})
+        if not isinstance(env_fp, dict) or env_fp.get("schema") != "nf-environment-fingerprint/1":
+            raise AppError("NF-ENV-002", message="environment-capture 未返回 nf-environment-fingerprint/1", fix="升级/重建 nf-app-core")
         lock_doc = lock_cmd.build_lock_for_run(
             root, doc, check, plan, _at(args),
             used_extra=(["assemble"] if spec_doc is not None else []),
             input_lock=input_lock_doc,
+            environment=env_fp,
         )
         run_dir = _next_run_dir(root, args.order_id, rev)
         # V6-39 重建源快照（最小接线）：把 run 前 order、--spec/--inputs 原样存进 run 目录，

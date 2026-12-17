@@ -76,6 +76,21 @@
     },
     "report_digest": {
       "$ref": "#/$defs/digest"
+    },
+    "environment": {
+      "$ref": "#/$defs/environment_analysis",
+      "description": "V6-41 可选：本次重建验证的环境指纹分析（baseline 来自基线 lock.json.environment；rebuild 为本次重建时捕获的环境；二者去掉 captured_at 以保证 report_digest 不随时间变）。旧报告无此字段仍合法。"
+    },
+    "classification": {
+      "enum": [
+        "identical",
+        "environment_only",
+        "environment_difference",
+        "content_difference",
+        "unclassified",
+        "blocked"
+      ],
+      "description": "V6-41 可选：归类。identical=内容逐项相等；environment_only=内容相等但有效环境不同；environment_difference=内容不同且有效环境不同（先按环境对齐重跑，不直接判内容坏）；content_difference=内容不同且有效环境相同；unclassified=内容不同但基线 run 未记录环境（旧 run/显式换锁）不能归因；blocked=verdict blocked。"
     }
   },
   "$defs": {
@@ -435,6 +450,455 @@
         },
         "original_digest_after": {
           "$ref": "#/$defs/nullable_digest"
+        }
+      }
+    },
+    "environment_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "os",
+        "arch",
+        "runtime",
+        "locale",
+        "timezone",
+        "locale_source",
+        "timezone_source",
+        "fonts",
+        "fonts_info",
+        "overrides",
+        "environment_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-environment-fingerprint/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^env_[0-9a-f]{16}$"
+        },
+        "os": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "version"
+          ],
+          "properties": {
+            "family": {
+              "enum": [
+                "windows",
+                "linux",
+                "macos",
+                "other"
+              ]
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "arch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "core"
+          ],
+          "properties": {
+            "core": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "locale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "locale_source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "timezone_source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "fonts": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 64
+              }
+            }
+          }
+        },
+        "fonts_info": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "source",
+            "total",
+            "returned",
+            "limit",
+            "truncated"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "returned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 240
+            }
+          }
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "locale",
+            "timezone",
+            "source"
+          ],
+          "properties": {
+            "locale": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "timezone": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "source": {
+              "enum": [
+                "ambient",
+                "flag"
+              ]
+            }
+          }
+        },
+        "environment_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "environment_diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "old_id",
+        "new_id",
+        "old_digest",
+        "new_digest",
+        "equal",
+        "fields",
+        "fonts",
+        "summary",
+        "diff_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-environment-diff/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^ed_[0-9a-f]{16}$"
+        },
+        "old_id": {
+          "type": "string",
+          "pattern": "^env_[0-9a-f]{16}$"
+        },
+        "new_id": {
+          "type": "string",
+          "pattern": "^env_[0-9a-f]{16}$"
+        },
+        "old_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "new_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "equal": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "old",
+              "new",
+              "state"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "old": {
+                "type": [
+                  "string",
+                  "integer",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "new": {
+                "type": [
+                  "string",
+                  "integer",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "equal",
+                  "diff"
+                ]
+              }
+            }
+          }
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "old_count",
+            "new_count",
+            "old_digest",
+            "new_digest",
+            "added",
+            "removed",
+            "changed"
+          ],
+          "properties": {
+            "old_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "new_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "old_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "new_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "added": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "removed": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "changed": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "equal",
+            "diff",
+            "state",
+            "changed_fields",
+            "effective_changed_fields"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "equal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "diff": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "state": {
+              "enum": [
+                "equal",
+                "diff"
+              ]
+            },
+            "changed_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "effective_changed_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "diff_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "environment_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "rebuild",
+        "diff",
+        "comparison",
+        "effective_changed_fields",
+        "reason"
+      ],
+      "properties": {
+        "baseline": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/environment_view"
+            }
+          ]
+        },
+        "rebuild": {
+          "$ref": "#/$defs/environment_view"
+        },
+        "diff": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/environment_diff"
+            }
+          ]
+        },
+        "comparison": {
+          "enum": [
+            "same",
+            "different",
+            "unknown"
+          ]
+        },
+        "effective_changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
         }
       }
     }

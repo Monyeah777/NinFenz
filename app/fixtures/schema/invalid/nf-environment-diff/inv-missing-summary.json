@@ -1,0 +1,135 @@
+{
+  "diff_digest": "974dba5ef7fcd5fa14cba6c5fe8ddd75fc5d55a10ac496f9e89689ec07ed1813",
+  "equal": false,
+  "fields": [
+    {
+      "field": "os.family",
+      "new": "windows",
+      "old": "windows",
+      "state": "equal"
+    },
+    {
+      "field": "os.version",
+      "new": "10.0.26300",
+      "old": "10.0.26300",
+      "state": "equal"
+    },
+    {
+      "field": "arch",
+      "new": "x86_64",
+      "old": "x86_64",
+      "state": "equal"
+    },
+    {
+      "field": "runtime.core",
+      "new": "0.1.0",
+      "old": "0.1.0",
+      "state": "equal"
+    },
+    {
+      "field": "locale",
+      "new": "de-DE",
+      "old": "zh-CN",
+      "state": "diff"
+    },
+    {
+      "field": "timezone",
+      "new": "UTC",
+      "old": "China Standard Time",
+      "state": "diff"
+    },
+    {
+      "field": "locale_source",
+      "new": "override:flag",
+      "old": "system:GetUserDefaultLocaleName",
+      "state": "diff"
+    },
+    {
+      "field": "timezone_source",
+      "new": "override:flag",
+      "old": "system:GetDynamicTimeZoneInformation",
+      "state": "diff"
+    },
+    {
+      "field": "overrides.locale",
+      "new": "de-DE",
+      "old": null,
+      "state": "diff"
+    },
+    {
+      "field": "overrides.timezone",
+      "new": "UTC",
+      "old": null,
+      "state": "diff"
+    },
+    {
+      "field": "overrides.source",
+      "new": "flag",
+      "old": "ambient",
+      "state": "diff"
+    },
+    {
+      "field": "fonts.available",
+      "new": true,
+      "old": true,
+      "state": "equal"
+    },
+    {
+      "field": "fonts.source",
+      "new": "windows-fonts",
+      "old": "windows-fonts",
+      "state": "equal"
+    },
+    {
+      "field": "fonts.total",
+      "new": 378,
+      "old": 378,
+      "state": "equal"
+    },
+    {
+      "field": "fonts.count",
+      "new": 12,
+      "old": 12,
+      "state": "equal"
+    },
+    {
+      "field": "fonts.limit",
+      "new": 12,
+      "old": 12,
+      "state": "equal"
+    },
+    {
+      "field": "fonts.truncated",
+      "new": true,
+      "old": true,
+      "state": "equal"
+    },
+    {
+      "field": "fonts.reason",
+      "new": null,
+      "old": null,
+      "state": "equal"
+    },
+    {
+      "field": "fonts.digest",
+      "new": "8ed9c68a76bcf279edd64f8efd9ea34fd3588b747af1c2e812031ab97814e9a3",
+      "old": "8ed9c68a76bcf279edd64f8efd9ea34fd3588b747af1c2e812031ab97814e9a3",
+      "state": "equal"
+    }
+  ],
+  "fonts": {
+    "added": [],
+    "changed": [],
+    "new_count": 12,
+    "new_digest": "8ed9c68a76bcf279edd64f8efd9ea34fd3588b747af1c2e812031ab97814e9a3",
+    "old_count": 12,
+    "old_digest": "8ed9c68a76bcf279edd64f8efd9ea34fd3588b747af1c2e812031ab97814e9a3",
+    "removed": []
+  },
+  "id": "ed_974dba5ef7fcd5fa",
+  "new_digest": "65157742d68597192b6860408cfd1674f6cc0f04f73d9537353c06a8c6aee641",
+  "new_id": "env_65157742d6859719",
+  "old_digest": "b4c64ed95dc6ade6ce6e30230c29dd2f5bb783a824d94ff9e88e19d2014d0fc7",
+  "old_id": "env_b4c64ed95dc6ade6",
+  "schema": "nf-environment-diff/1"
+}

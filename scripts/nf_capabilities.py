@@ -467,7 +467,7 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "input-lock-diff": {"required": ["from_lock", "to_lock"], "properties": {"from_lock": {"type": "object"}, "to_lock": {"type": "object"}}},
     "input-lock-save": {"required": ["root", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "lock": {"type": "object"}, "order": {"type": "object"}, "order_id": {"type": "string", "minLength": 1}, "texts": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
     # V6-39 重建验证（nf-rebuild-report/1 · verify · save · list）：字段按 core rebuild.rs handler 实读；read 4 + write save 1。
-    "rebuild-verify": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}, "run_dir": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "run_index": {"type": "integer", "minimum": 0}, "max_preview_bytes": {"type": "integer", "minimum": 16, "maximum": 4096}, "temp_dir": {"type": "string", "minLength": 1}, "at": {"type": "string"}}},
+    "rebuild-verify": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}, "run_dir": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "run_index": {"type": "integer", "minimum": 0}, "max_preview_bytes": {"type": "integer", "minimum": 16, "maximum": 4096}, "temp_dir": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "locale": {"type": "string", "minLength": 1}, "timezone": {"type": "string", "minLength": 1}, "align_baseline": {"type": "boolean"}}},
     "rebuild-report-show": {"required": [], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
     "rebuild-report-verify": {"required": [], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
     "rebuild-report-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
@@ -479,6 +479,14 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "impact-report-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
     "impact-report-save": {"required": ["root", "report", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "impact-apply": {"required": ["root", "confirm", "reason"], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
+
+    # V6-41 环境指纹（nf-environment-fingerprint/1 · nf-environment-diff/1 · list/1 · save/1）：字段按 core environment.rs 实读；read 5 + write 1。
+    "environment-capture": {"required": [], "properties": {"locale": {"type": "string", "minLength": 1}, "timezone": {"type": "string", "minLength": 1}, "fonts_limit": {"type": "integer", "minimum": 1, "maximum": 2000}, "fonts_dir": {"type": "string", "minLength": 1}, "at": {"type": "string", "minLength": 1}}},
+    "environment-diff": {"required": ["old", "new"], "properties": {"old": {"type": "object"}, "new": {"type": "object"}}},
+    "environment-show": {"required": [], "anyOf": [{"required": ["fingerprint"]}, {"required": ["id"]}, {"required": ["path"]}], "properties": {"fingerprint": {"type": "object"}, "root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}}},
+    "environment-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "environment-save": {"required": ["root", "fingerprint", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "fingerprint": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "environment-rebuild": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}, "run_dir": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "run_index": {"type": "integer", "minimum": 0}, "max_preview_bytes": {"type": "integer", "minimum": 16, "maximum": 4096}, "temp_dir": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "locale": {"type": "string", "minLength": 1}, "timezone": {"type": "string", "minLength": 1}, "align_baseline": {"type": "boolean"}}},
     "run-lock-build": {
         "required": [],
         "properties": {
@@ -490,6 +498,7 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
             "input_lock": {"type": "object"},
             "at": {"type": "string"},
             "datasets": {"type": "array", "items": {"type": "object"}},
+            "environment": {"type": "object"},
         },
     },
     "export": {

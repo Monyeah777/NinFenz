@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 436,
-  "documented_count": 332,
+  "count": 442,
+  "documented_count": 338,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 284,
-    "fs_write": 152,
+    "none": 289,
+    "fs_write": 153,
     "unknown": 0
   },
   "ops": [
@@ -2359,6 +2359,125 @@
       "request": "`doc`: nf-sdir/1, `log`: [nf-edit/1]",
       "result": "`nf-edit-replay/1`（doc/doc_digest/applied/log_digest）",
       "exit": "链或 basis 不符 → NF-EDT-001 (1)；块不存在 → NF-EDT-002 (3)；patch 未实现 → NF-EDT-003 (3)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "environment-capture",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "fonts_dir",
+        "fonts_limit",
+        "locale",
+        "timezone"
+      ],
+      "request": "`locale?`, `timezone?`, `fonts_limit?`: int, `fonts_dir?`, `at?`",
+      "result": "`nf-environment-fingerprint/1`（schema,id(env_+16hex),captured_at,os{family,version},arch,runtime{core},locale,timezone,locale_source,timezone_source,fonts[{name,source?,version?}],fonts_info{available,source,total,returned,limit,truncated,reason?},overrides{locale,timezone,source},environment_digest）",
+      "exit": "只读；OS/arch/core 取系统与核心版本；locale/timezone 从 env 或系统 API（Windows: GetUserDefaultLocaleName / GetDynamicTimeZoneInformation）；fonts[] 排序去重上限 500（1..2000）；`environment_digest=sha256(canonical(去掉 environment_digest/id/captured_at))`；不 dump 环境变量/密钥；覆盖值非法→NF-ENV-009",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "environment-diff",
+      "documented": true,
+      "request_fields": [
+        "new",
+        "old"
+      ],
+      "request": "`old`: object, `new`: object",
+      "result": "`nf-environment-diff/1`（schema,id(ed_+16hex),old_id,new_id,old_digest,new_digest,equal,fields[{field,old,new,state:equal",
+      "exit": "diff}],fonts{old_count,new_count,old_digest,new_digest,added[],removed[],changed[]},summary{total,equal,diff,state,changed_fields,effective_changed_fields},diff_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "environment-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-environment-list/1`（root,count,snapshots[{id,environment_digest,captured_at,locale,timezone,os,arch,core,fonts_count,valid,issues_count,path}],runs_count,runs[{run_id,run_dir,order_id,has_environment,environment_id,environment_digest,locale,timezone,valid}],invalid[{path,code,message}]）",
+      "exit": "只读；扫 `<root>/environment-snapshots/*.json` 与 `runs/*/*/lock.json.environment`；坏/被改/非法文件名不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "environment-rebuild",
+      "documented": true,
+      "request_fields": [
+        "align_baseline",
+        "at",
+        "locale",
+        "max_preview_bytes",
+        "order_id",
+        "root",
+        "run_dir",
+        "run_id",
+        "run_index",
+        "temp_dir",
+        "timezone"
+      ],
+      "request": "`root`, `order_id?`, `run_dir?`, `run_id?`, `run_index?`, `max_preview_bytes?`, `temp_dir?`, `at?`, `locale?`, `timezone?`, `align_baseline?`: bool",
+      "result": "同 `nf-rebuild-report/1` + 可选 `environment{baseline,rebuild,diff,comparison,effective_changed_fields,reason}` + `classification`（identical",
+      "exit": "environment_only",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "environment-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "fingerprint",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `fingerprint`: object, `confirm`: bool, `reason`: str, `at?`, `by?`",
+      "result": "`nf-environment-save/1`（saved=true,already,env_id,environment_digest,path,captured_at,at,by,reason,confirm=true,fingerprint）",
+      "exit": "写 op（fs_write + capability edit + consent）：缺 confirm→NF-ENV-005 (3)，空 reason→NF-ENV-006 (3)；先复算指纹（被改→NF-ENV-002 零写）；存 `<root>/environment-snapshots/<env_id>.json`；同摘要 already=true，同 id 异内容/损坏→NF-ENV-007 不覆盖；写盘失败→NF-ENV-008",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "environment-show",
+      "documented": true,
+      "request_fields": [
+        "fingerprint",
+        "id",
+        "path",
+        "root"
+      ],
+      "request": "`fingerprint?`, `root?`, `id?`, `path?`",
+      "result": "同 `nf-environment-fingerprint/1`（复算后返回）",
+      "exit": "只读；fingerprint 对象 / root+id（已保存快照）/ path；digest/id 不符→NF-ENV-002，不存在→NF-ENV-003",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -6768,16 +6887,19 @@
       "name": "rebuild-verify",
       "documented": true,
       "request_fields": [
+        "align_baseline",
         "at",
+        "locale",
         "max_preview_bytes",
         "order_id",
         "root",
         "run_dir",
         "run_id",
         "run_index",
-        "temp_dir"
+        "temp_dir",
+        "timezone"
       ],
-      "request": "`root`, `order_id?`, `run_dir?`, `run_id?`, `run_index?`, `max_preview_bytes?`, `temp_dir?`, `at?`",
+      "request": "`root`, `order_id?`, `run_dir?`, `run_id?`, `run_index?`, `max_preview_bytes?`, `temp_dir?`, `at?`, `locale?`, `timezone?`, `align_baseline?`",
       "result": "`nf-rebuild-report/1`（schema,id(rb_+16hex),order_id,run_ref{run_id,revision,run_dir,lock_digest?,input_lock_digest?,input_lock_id?},inputs{order_digest,order_revision,pre_run_order_digest,input_lock_digest,run_lock_digest,run_json_digest,plan_digest},baseline_manifest_digest,rebuild_manifest_digest,entries[{kind:slot",
       "exit": "file",
       "side_effect": "none",
@@ -7597,13 +7719,14 @@
         "at",
         "catalog",
         "datasets",
+        "environment",
         "input_lock",
         "order",
         "plan",
         "recipe",
         "used"
       ],
-      "request": "`order?`: object（nf-production-order/1）, `recipe?`: object, `plan?`: object, `catalog?`: object, `used?`: array, `at?`: str",
+      "request": "`order?`: object（nf-production-order/1）, `recipe?`: object, `plan?`: object, `catalog?`: object, `used?`: array, `at?`: str, `input_lock?`: object, `datasets?`: array, `environment?`: object",
       "result": "`nf-run-lock/1`（packages[pack\\",
       "exit": "module\\",
       "side_effect": "none",
@@ -8441,7 +8564,7 @@
       ]
     }
   ],
-  "registry_digest": "eef0386c6f116f71eb47a4ed626369d3106086251d2c7a6aea4124eb89869aa4",
+  "registry_digest": "7f312c33a13eea2877ba8586790da118e3993c98c223f486571ecf818fc5ac39",
   "registry_version": "cap-reg-2026-12-17.14",
-  "digest": "32ee0a2a17f4e96b5ef964fa04060c95b7fb7c3a520a6e66aa0d3f594f96bb8a"
+  "digest": "522988cb94b3d18942cd1a828eed939f5f233c5d6669695abce4fd959d459406"
 }

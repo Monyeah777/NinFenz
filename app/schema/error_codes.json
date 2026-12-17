@@ -5951,6 +5951,83 @@
       "exit": 0,
       "message": "该依赖形态本轮未建模（如 recipe/asset 的模板/域包面）",
       "fix": "只列已建模的 order/run 输出；其他面按对应模块的引用影响（nf refs）单独查"
+    },
+    {
+      "code": "NF-ENV-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "环境指纹请求不合法（缺 root/old/new，或 locale/timezone/fonts_limit/align_baseline 参数类型/范围错）",
+      "fix": "按 nf environment --help：环境快照 = nf-environment-fingerprint/1 对象；fonts_limit 1..2000；align_baseline 为 bool"
+    },
+    {
+      "code": "NF-ENV-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "环境指纹非法或被改（不满足 nf-environment-fingerprint/1、environment_digest/id 复算不符、fonts 未排序/重复、计数不自洽）",
+      "fix": "重新 nf environment capture 生成指纹；不要手改 fingerprint/锁里的 environment；旧摘要不可伪造"
+    },
+    {
+      "code": "NF-ENV-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "环境指纹/快照不存在（show 的 env_id 未保存，或 run/lock 未记录 environment）",
+      "fix": "nf environment list --root D 查看已保存快照；或对旧 run 重新 order run 生成带环境的 run-lock"
+    },
+    {
+      "code": "NF-ENV-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "环境快照文件不是合法 JSON、文件名非法或路径不安全（environment-snapshots/<env_id>.json）",
+      "fix": "检查 <root>/environment-snapshots/ 下文件；从备份恢复或重新 capture --save；不读取越界路径"
+    },
+    {
+      "code": "NF-ENV-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存环境指纹被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）",
+      "fix": "先看 capture 输出的 env_id/environment_digest，再带 --save --confirm --reason <原因> 重试"
+    },
+    {
+      "code": "NF-ENV-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存环境指纹被拒绝：--reason 为空",
+      "fix": "加 --reason <非空原因> 重试"
+    },
+    {
+      "code": "NF-ENV-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "同 env id 的快照已存在且环境摘要不同或已损坏：旧快照不可变，不覆盖",
+      "fix": "不要覆盖旧快照；重新捕获新环境（新 id）后再保存；损坏文件从备份恢复"
+    },
+    {
+      "code": "NF-ENV-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "保存环境指纹写盘失败（mkdir/write/rename）",
+      "fix": "检查数据根权限/磁盘空间后重试；失败的保存不产生半份快照"
+    },
+    {
+      "code": "NF-ENV-009",
+      "severity": "error",
+      "exit": 2,
+      "message": "locale/timezone 覆盖值非法（空串、过长或含控制字符/非法字符）",
+      "fix": "locale 形如 de-DE/zh-CN/C；timezone 形如 UTC/Asia/Shanghai（Windows 环境默认记 Windows 时区 id，如 China Standard Time）"
+    },
+    {
+      "code": "NF-ENV-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "align_baseline 无法执行：基线 run 的 lock.json 未记录 environment（旧 run 或显式换锁头）",
+      "fix": "显式给 --locale/--timezone 重跑；或对带 environment 的新 run 对齐；旧 run 不伪造基线环境"
+    },
+    {
+      "code": "NF-ENV-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "run-lock 已带不同 environment：拒绝静默替换（同环境摘要可重封同 digest）",
+      "fix": "用同一环境指纹重新 run-lock-build；旧锁不静默换环境指纹"
     }
   ]
 }

@@ -26,6 +26,7 @@ from .commands import (
     input_lock_cmd,
     rebuild_cmd,
     impact_cmd,
+    environment_cmd,
     cap_cmd,
     agent_cmd,
     address_cmd,
@@ -1832,6 +1833,61 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = leaf(ims, "list", "只读：列出 <root>/impact-reports/ 已保存报告（坏/被改/非法文件名列 invalid，不静默跳过）", impact_cmd.cmd_list)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    # ---------------------------------------------------------------- environment (V6-41)
+    ev = sub.add_parser("environment", help="V6-41 环境指纹：capture/show/diff/list/save/rebuild（nf-environment-fingerprint/1 · nf-environment-diff/1；OS/arch/core/locale/timezone/fonts[] 清单 + digest；可调 locale/timezone 重跑并归类 environment_difference vs content_difference；旧语义不破）")
+    _add_json_flag(ev)
+    ev.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    evs = ev.add_subparsers(dest="environment_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(evs, "capture", "只读采集环境指纹：OS family/version、arch、core/runtime、locale、timezone、fonts[]（排序/上限/可读清单）、overrides、captured_at → nf-environment-fingerprint/1（environment_digest 可复算；不 dump 完整环境变量/密钥）；--locale/--timezone 覆盖；--save --confirm --reason 存快照", environment_cmd.cmd_capture)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--locale", help="覆盖 locale（如 de-DE）；记录在 overrides.locale 并进 digest")
+    p.add_argument("--timezone", help="覆盖时区（如 UTC/Asia/Shanghai）；记录在 overrides.timezone 并进 digest")
+    p.add_argument("--fonts-limit", dest="fonts_limit", type=int, help="字体清单上限 1..2000（默认 500；超出 truncated=true）")
+    p.add_argument("--fonts-dir", dest="fonts_dir", help="可选：字体目录（测试/自定义；默认系统字体目录，不可读时 fonts_info.available=false）")
+    p.add_argument("--at", help="ISO8601 captured_at（不进 environment_digest）")
+    p.add_argument("--save", action="store_true", help="保存快照到 <root>/environment-snapshots/<env_id>.json（写 op：需 --confirm --reason）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存快照（缺省 NF-ENV-005 exit 3 零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-ENV-006）")
+    p.add_argument("--by", default="user")
+
+    p = leaf(evs, "show", "只读：显示环境指纹（env_id / 指纹 JSON / run 目录 / lock.json / -）或 --run 读该 run lock.json.environment；复算 digest/id 自洽，被改拒绝", environment_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="env_id|fingerprint.json|run_dir|-")
+    p.add_argument("--run", help="从 <root>/<run_dir>/lock.json 的 environment 字段读环境指纹")
+
+    p = leaf(evs, "diff", "只读：两份环境指纹（env_id / JSON 文件 / run 目录 / -）字段级 old/new/equal/diff + fonts added/removed/changed + summary；同环境 equal=true", environment_cmd.cmd_diff)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("old", metavar="old_env_id|old.json|run_dir")
+    p.add_argument("new", metavar="new_env_id|new.json|run_dir")
+
+    p = leaf(evs, "list", "只读：列出 <root>/environment-snapshots/ 快照 + runs/*/*/lock.json 记录的环境摘要（坏/被改/非法文件名列 invalid 或 valid=false，不静默跳过）", environment_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(evs, "save", "写 op：保存 nf-environment-fingerprint/1 到 <root>/environment-snapshots/<env_id>.json（需 --confirm --reason；同摘要 already=true；同 id 异内容/损坏 NF-ENV-007 不覆盖）", environment_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="env_id|fingerprint.json|-")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存快照（缺省 NF-ENV-005 exit 3）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-ENV-006）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at", help="ISO8601 保存时间（进回执不进指纹）")
+
+    p = leaf(evs, "rebuild", "基于 V6-39 隔离重建，以 --locale/--timezone/--align-baseline 显式覆盖环境重跑 → 报告含新环境指纹、环境差异与 classification（environment_difference vs content_difference）；different 仍 exit 0 供归类（blocked exit 1）；--save --confirm --reason 存报告", environment_cmd.cmd_rebuild)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--run", help="run 选择：run_id / run_dir / 0-based index；缺省=最新 run")
+    p.add_argument("--locale", help="覆盖 locale 重跑（声明为 overrides.locale 并进新环境 digest）")
+    p.add_argument("--timezone", help="覆盖时区重跑（声明为 overrides.timezone 并进新环境 digest）")
+    p.add_argument("--align-baseline", dest="align_baseline", action="store_true", help="用基线 run 的 locale/timezone 作为覆盖值重跑（环境对齐后再看内容差异）")
+    p.add_argument("--entry", help="只展开一个重建报告 entry：key / path / relative_path / slot 精确匹配")
+    p.add_argument("--max-preview-bytes", dest="max_preview_bytes", type=int, help="first_diff 预览上限（16..4096，缺省 240）")
+    p.add_argument("--temp-dir", dest="temp_dir", help="可选：临时隔离目录父目录（缺省系统临时目录；结束清理，不写 root）")
+    p.add_argument("--save", action="store_true", help="把本次重建报告存到 <root>/rebuild-reports/<id>.json（写 op：需 --confirm 与 --reason）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存报告（缺省 NF-RB-021 exit 3）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-RB-022）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at", help="ISO8601（report.created_at，不进 report_digest）")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

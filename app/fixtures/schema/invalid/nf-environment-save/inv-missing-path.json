@@ -1,0 +1,93 @@
+{
+  "already": false,
+  "at": "2026-12-17T23:42:00+08:00",
+  "by": "tester",
+  "captured_at": "2026-12-17T23:40:00+08:00",
+  "confirm": true,
+  "env_id": "env_b4c64ed95dc6ade6",
+  "environment_digest": "b4c64ed95dc6ade6ce6e30230c29dd2f5bb783a824d94ff9e88e19d2014d0fc7",
+  "fingerprint": {
+    "arch": "x86_64",
+    "captured_at": "2026-12-17T23:40:00+08:00",
+    "environment_digest": "b4c64ed95dc6ade6ce6e30230c29dd2f5bb783a824d94ff9e88e19d2014d0fc7",
+    "fonts": [
+      {
+        "name": "AGENCYB.TTF",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "AGENCYR.TTF",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "ALGER.TTF",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "ANTQUAB.TTF",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "ANTQUABI.TTF",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "ANTQUAI.TTF",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "arial.ttf",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "arialbd.ttf",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "arialbi.ttf",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "ariali.ttf",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "ARIALN.TTF",
+        "source": "windows-fonts"
+      },
+      {
+        "name": "ARIALNB.TTF",
+        "source": "windows-fonts"
+      }
+    ],
+    "fonts_info": {
+      "available": true,
+      "limit": 12,
+      "returned": 12,
+      "source": "windows-fonts",
+      "total": 378,
+      "truncated": true
+    },
+    "id": "env_b4c64ed95dc6ade6",
+    "locale": "zh-CN",
+    "locale_source": "system:GetUserDefaultLocaleName",
+    "os": {
+      "family": "windows",
+      "version": "10.0.26300"
+    },
+    "overrides": {
+      "locale": null,
+      "source": "ambient",
+      "timezone": null
+    },
+    "runtime": {
+      "core": "0.1.0"
+    },
+    "schema": "nf-environment-fingerprint/1",
+    "timezone": "China Standard Time",
+    "timezone_source": "system:GetDynamicTimeZoneInformation"
+  },
+  "reason": "V6-41 环境指纹 golden example（真跑保存到 fixtures 根）",
+  "saved": true,
+  "schema": "nf-environment-save/1"
+}

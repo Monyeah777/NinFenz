@@ -336,6 +336,26 @@ pub fn attach_input_lock(lock: &Value, input_lock: &Value) -> Result<Value, Core
     Ok(sealed)
 }
 
+/// V6-41：把已校验的 nf-environment-fingerprint/1 关联进 nf-run-lock/1（可选 environment 字段）。
+/// 加入/替换 environment 后重封（进 lock_digest）；已有不同 environment_digest → NF-ENV-011，不静默换。
+pub fn attach_environment(lock: &Value, environment: &Value) -> Result<Value, CoreError> {
+    let (digest, _id) = crate::environment::require_valid_fingerprint(environment)?;
+    if let Some(prev) = lock.get("environment").filter(|v| v.is_object()) {
+        let prev_digest = prev.get("environment_digest").and_then(Value::as_str).unwrap_or("");
+        if prev_digest != digest {
+            return Err(err_fix("NF-ENV-011", format!("run-lock 已有不同 environment_digest：{prev_digest} vs {digest}"), "用同一环境指纹重新 run-lock-build；旧锁不静默换环境指纹"));
+        }
+    }
+    let mut doc = lock.clone();
+    if let Some(o) = doc.as_object_mut() { o.remove("lock_digest"); }
+    doc["environment"] = environment.clone();
+    let sealed = seal_lock(&doc)?;
+    if let Some(i) = validate(LOCK_SCHEMA_NAME, &sealed).into_iter().next() {
+        return Err(err_fix("NF-ENV-011", format!("带环境指纹的运行锁未过 nf-run-lock/1 自检：{}（path={}）", i.message, i.path), "核对 environment 指纹；不要手编"));
+    }
+    Ok(sealed)
+}
+
 // ---------------------------------------------------------------- build
 
 #[derive(Default)]
@@ -813,6 +833,13 @@ pub fn lock_self_issues(lock: &Value) -> (Option<String>, Vec<Value>) {
         }
         return (None, issues);
     }
+    if let Some(env) = lock.get("environment").filter(|v| v.is_object()) {
+        for i in crate::environment::fingerprint_integrity_issues(env) {
+            issues.push(issue_json("NF-LOCK-001", i.get("path").and_then(Value::as_str).unwrap_or("$.environment"),
+                format!("lock.environment 非法/被改（NF-ENV-002）：{}", i.get("message").and_then(Value::as_str).unwrap_or("")),
+                "重新捕获环境指纹并用 run-lock-build 重新生成锁；不要手改 lock.json 的 environment", None, None));
+        }
+    }
     let norm = match normalize_lock(lock) {
         Ok(n) => n,
         Err(e) => {
@@ -1089,6 +1116,11 @@ pub fn run_lock_build_op(req: &Value) -> OpOutcome {
             }
         }
         lock = attach_input_lock(&lock, il)?;
+    }
+    match req.get("environment") {
+        None | Some(Value::Null) => {}
+        Some(v) if v.is_object() => { lock = attach_environment(&lock, v)?; }
+        Some(_) => return Err(err("NF-ENV-001", "run-lock-build 的 environment 必须是 nf-environment-fingerprint/1 对象")),
     }
     Ok((0, lock))
 }

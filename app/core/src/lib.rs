@@ -32,6 +32,7 @@ pub mod composition;
 pub mod computed_number;
 pub mod contract;
 pub mod docx;
+pub mod environment;
 pub mod dry_run;
 pub mod edit;
 pub mod error;

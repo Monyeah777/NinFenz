@@ -4157,6 +4157,62 @@
       ],
       "schema": "nf-impact-report-list",
       "violated": "count 必须 integer"
+    },
+    "invalid/nf-environment-fingerprint/inv-bad-digest.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-fingerprint",
+      "violated": "environment_digest pattern 64hex"
+    },
+    "invalid/nf-environment-fingerprint/inv-missing-os.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-fingerprint",
+      "violated": "required os"
+    },
+    "invalid/nf-environment-diff/inv-bad-state.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-diff",
+      "violated": "fields[].state enum equal|diff"
+    },
+    "invalid/nf-environment-diff/inv-missing-summary.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-diff",
+      "violated": "required summary"
+    },
+    "invalid/nf-environment-list/inv-count-string.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-list",
+      "violated": "count type integer"
+    },
+    "invalid/nf-environment-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-list",
+      "violated": "required invalid"
+    },
+    "invalid/nf-environment-save/inv-confirm-false.json": {
+      "codes": [
+        "NF-ENV-005"
+      ],
+      "schema": "nf-environment-save",
+      "violated": "confirm const true"
+    },
+    "invalid/nf-environment-save/inv-missing-path.json": {
+      "codes": [
+        "NF-ENV-008"
+      ],
+      "schema": "nf-environment-save",
+      "violated": "required path"
     }
   }
 }

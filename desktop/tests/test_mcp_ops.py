@@ -2301,3 +2301,106 @@ class TestImpactMcp(unittest.TestCase):
                                     "--reason", "MCP 只重建受影响项", "--by", "tester", "--at", at2, "--json").envelope()["result"]
                 self.assertEqual(cli_apply["result_digest"], applied["result_digest"])
                 self.assertEqual(cli_apply["id"], applied["id"])
+
+class TestEnvironmentMcp(unittest.TestCase):
+    """V6-41 环境指纹：只读 capture/diff/show/list/rebuild 免 consent 且与 CLI 同 environment_digest/diff_digest；
+    save 写闸：无 consent 拒、无 edit grant 拒、confirm=false/空 reason → NF-ENV-005/006 零写；
+    consent+grant+confirm+reason 才保存；同摘要 already=true；被改快照 show→NF-ENV-002 / list valid=false。"""
+
+    def test_environment_mcp_same_digest_and_consent_gate(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T01:20:00+08:00"
+        with tempfile.TemporaryDirectory(prefix="v641-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # 只读 capture：MCP 免 consent；与 CLI 同 id / environment_digest / fonts[]
+                m = _call(rt, "environment-capture", {"at": at, "fonts_limit": 10})
+                self.assertIn("result", m, m)
+                fp = m["result"]["structuredContent"]
+                cli = run_cli("--json", "environment", "capture", "--at", at, "--fonts-limit", "10").envelope()["result"]
+                self.assertEqual(fp["environment_digest"], cli["environment_digest"])
+                self.assertEqual(fp["id"], cli["id"])
+                self.assertEqual(fp["fonts"], cli["fonts"])
+                self.assertEqual(fp["schema"], "nf-environment-fingerprint/1")
+                self.assertTrue(fp["os"]["family"] and fp["arch"] and fp["runtime"]["core"])
+                # 覆盖 locale/timezone → 新 digest；MCP 同 CLI；diff 字段级 locale/timezone
+                args2 = {"at": at, "locale": "de-DE", "timezone": "UTC", "fonts_limit": 10}
+                fp2 = _call(rt, "environment-capture", args2)["result"]["structuredContent"]
+                cli2 = run_cli("--json", "environment", "capture", "--at", at, "--locale", "de-DE", "--timezone", "UTC", "--fonts-limit", "10").envelope()["result"]
+                self.assertEqual(fp2["environment_digest"], cli2["environment_digest"])
+                self.assertNotEqual(fp2["environment_digest"], fp["environment_digest"])
+                self.assertEqual(fp2["overrides"], {"locale": "de-DE", "timezone": "UTC", "source": "flag"})
+                md = _call(rt, "environment-diff", {"old": fp, "new": fp2})["result"]["structuredContent"]
+                self.assertFalse(md["equal"])
+                changed = {f["field"] for f in md["fields"] if f["state"] == "diff"}
+                self.assertTrue({"locale", "timezone", "overrides.locale", "overrides.timezone"} <= changed)
+                p1 = tdp / "fp1.json"; p2 = tdp / "fp2.json"
+                p1.write_text(json.dumps(fp, ensure_ascii=False), encoding="utf-8")
+                p2.write_text(json.dumps(fp2, ensure_ascii=False), encoding="utf-8")
+                cd = run_cli("--json", "environment", "diff", str(p1), str(p2)).envelope()["result"]
+                self.assertEqual(md["diff_digest"], cd["diff_digest"])
+                self.assertEqual(md["summary"], cd["summary"])
+                self.assertEqual(md["id"], cd["id"])
+                # save 写闸：无 consent → 拒；无 grant → NF-AUTH-001；confirm=false/空 reason → NF-ENV-005/006 零写
+                args = {"root": str(root), "fingerprint": fp, "confirm": True, "reason": "MCP 保存环境指纹", "at": at, "by": "tester"}
+                denied = _call(rt, "environment-save", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "environment-save", args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                noc = _call(rt, "environment-save", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-ENV-005", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "environment-save", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-ENV-006", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "environment-snapshots").exists())
+                saved = _call(rt, "environment-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(saved["saved"] and saved["confirm"] and not saved["already"])
+                self.assertEqual(saved["environment_digest"], fp["environment_digest"])
+                self.assertTrue((root / saved["path"]).is_file())
+                again = _call(rt, "environment-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(again["already"])
+                # MCP / CLI show/list 同 digest
+                ms = _call(rt, "environment-show", {"root": str(root), "id": fp["id"]})["result"]["structuredContent"]
+                cs = run_cli("--json", "environment", "show", fp["id"], "--root", str(root)).envelope()["result"]
+                self.assertEqual(ms["environment_digest"], cs["environment_digest"])
+                self.assertEqual(ms["environment_digest"], fp["environment_digest"])
+                ml = _call(rt, "environment-list", {"root": str(root)})["result"]["structuredContent"]
+                cl = run_cli("--json", "environment", "list", "--root", str(root)).envelope()["result"]
+                self.assertEqual(ml["count"], cl["count"])
+                self.assertEqual(ml["count"], 1)
+                self.assertEqual(ml["snapshots"][0]["id"], fp["id"])
+                self.assertTrue(ml["snapshots"][0]["valid"])
+                # 只读 rebuild 路由（无 run → NF-RB-002；免 consent 且不写 root）
+                mr = _call(rt, "environment-rebuild", {"root": str(root), "order_id": "po_missing-1"})
+                self.assertIn("NF-RB-002", json.dumps(mr.get("error"), ensure_ascii=False))
+                # 被改快照：show 拒绝 NF-ENV-002；list valid=false（不静默跳过）
+                sp = root / saved["path"]
+                tampered = json.loads(sp.read_text(encoding="utf-8"))
+                tampered["locale"] = "de-DE"
+                sp.write_text(json.dumps(tampered, ensure_ascii=False), encoding="utf-8")
+                ms2 = _call(rt, "environment-show", {"root": str(root), "id": fp["id"]})
+                self.assertIn("NF-ENV-002", json.dumps(ms2.get("error"), ensure_ascii=False))
+                ml2 = _call(rt, "environment-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertFalse(ml2["snapshots"][0]["valid"])
+                self.assertGreaterEqual(ml2["snapshots"][0]["issues_count"], 1)

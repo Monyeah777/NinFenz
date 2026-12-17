@@ -46,6 +46,7 @@ public static class AppServices
     public static InputLockService? InputLocks { get; private set; }
     public static RebuildService? Rebuild { get; private set; }
     public static ImpactService? Impact { get; private set; }
+    public static EnvironmentService? Environment { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
     public static DataStaleService? Stale { get; private set; }
     public static PointService? Points { get; private set; }
@@ -152,6 +153,7 @@ public static class AppServices
         var inputLocks = new InputLockService(client, home);
         var rebuild = new RebuildService(client, home);
         var impact = new ImpactService(client, home);
+        var environment = new EnvironmentService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
             var stale = new DataStaleService(client, home);
             var points = new PointService(client, home);
@@ -185,6 +187,7 @@ public static class AppServices
         InputLocks = inputLocks;
         Rebuild = rebuild;
         Impact = impact;
+        Environment = environment;
         ProjectionSpecs = projectionSpecs;
             Stale = stale;
             Points = points;

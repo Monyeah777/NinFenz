@@ -441,7 +441,67 @@ fn derive_pre_run_order_local(order: &Value, run_dir_rel: &str) -> Option<Value>
 
 // ---------------------------------------------------------------- rebuild-verify
 
+/// V6-41：rebuild-verify = V6-39 隔离重建 + 当前/基线环境指纹分析 + classification。
 pub fn rebuild_verify_op(req: &Value) -> OpOutcome {
+    let (exit, mut report) = rebuild_verify_inner(req)?;
+    attach_environment_analysis(&mut report, req)?;
+    Ok((exit, report))
+}
+
+fn attach_environment_analysis(report: &mut Value, req: &Value) -> Result<(), CoreError> {
+    let (locale_req, timezone_req, align) = crate::environment::parse_override_args(req)?;
+    let root = req.get("root").and_then(Value::as_str).unwrap_or("");
+    let run_rel = report.pointer("/run_ref/run_dir").and_then(Value::as_str).unwrap_or("").to_string();
+    let mut baseline_fp: Option<Value> = None;
+    if !root.is_empty() && !run_rel.is_empty() && crate::fsutil::validate_rel_path(&run_rel).is_ok() {
+        let lp = PathBuf::from(root.replace('\\', "/")).join(&run_rel).join("lock.json");
+        if let Some(l) = read_json_file(&lp) {
+            if let Some(env) = l.get("environment").filter(|v| v.is_object()) {
+                if crate::environment::fingerprint_integrity_issues(env).is_empty() {
+                    baseline_fp = Some(env.clone());
+                }
+            }
+        }
+    }
+    let mut locale = locale_req.clone();
+    let mut timezone = timezone_req.clone();
+    if align {
+        let Some(b) = baseline_fp.as_ref() else {
+            return Err(err_at("NF-ENV-010", "$.align_baseline", "align_baseline 需要基线 run 的 lock.json.environment，但未记录（旧 run/显式换锁）；不能伪造基线环境"));
+        };
+        if locale.is_none() { locale = b.get("locale").and_then(Value::as_str).map(String::from); }
+        if timezone.is_none() { timezone = b.get("timezone").and_then(Value::as_str).map(String::from); }
+    }
+    let mut cap_req = Map::new();
+    if let Some(v) = &locale { cap_req.insert("locale".into(), json!(v)); }
+    if let Some(v) = &timezone { cap_req.insert("timezone".into(), json!(v)); }
+    let current = crate::environment::capture_fingerprint(&Value::Object(cap_req))?;
+    let rebuild_view = crate::environment::view_of(&current);
+    let baseline_view = baseline_fp.as_ref().map(crate::environment::view_of);
+    let verdict = report.get("verdict").and_then(Value::as_str).unwrap_or("blocked").to_string();
+    let (env, label) = crate::environment::environment_analysis(&verdict, baseline_view.as_ref(), &rebuild_view)?;
+    if let Some(o) = report.as_object_mut() {
+        o.remove("report_digest");
+        o.remove("id");
+        o.insert("environment".into(), env);
+        o.insert("classification".into(), json!(label));
+    }
+    let digest = report_digest_of(report)?;
+    report["report_digest"] = json!(digest);
+    report["id"] = json!(format!("rb_{}", &digest[..16]));
+    if let Some(i) = validate(REPORT_SCHEMA_NAME, report).into_iter().next() {
+        return Err(err("NF-RB-016", format!("nf-rebuild-report/1 附环境分析后自检失败：{}（path={}）", i.message, i.path)));
+    }
+    let extra = environment_report_issues(report);
+    if let Some(i) = extra.first() {
+        let code = i.get("code").and_then(Value::as_str).unwrap_or("NF-RB-019");
+        return Err(err(code, format!("附环境分析后的重建报告不自洽：{}（path={}）", i.get("message").and_then(Value::as_str).unwrap_or(""), i.get("path").and_then(Value::as_str).unwrap_or("$"))));
+    }
+    let _ = timezone_req;
+    Ok(())
+}
+
+fn rebuild_verify_inner(req: &Value) -> OpOutcome {
     if !req.is_object() {
         return Err(err_at("NF-RB-001", "$", "rebuild-verify 请求必须是 JSON object"));
     }
@@ -1315,6 +1375,79 @@ fn report_integrity_issues(report: &Value) -> Vec<Value> {
     let want_verdict = if !blockers.is_empty() { "blocked" } else if all_equal { "identical" } else { "different" };
     if report.get("verdict").and_then(Value::as_str) != Some(want_verdict) {
         issues.push(issue("NF-RB-019", "$.verdict", format!("verdict={} 与 entries/blockers 不一致（应为 {want_verdict}）", report.get("verdict").and_then(Value::as_str).unwrap_or(""))));
+    }
+    issues.extend(environment_report_issues(report));
+    issues
+}
+
+/// V6-41：报告带 environment/classification 时检查其自洽（视图摘要/id、内嵌 diff 复算、comparison/effective/classification）。
+fn environment_report_issues(report: &Value) -> Vec<Value> {
+    let mut issues: Vec<Value> = Vec::new();
+    let env_opt = report.get("environment");
+    let class_opt = report.get("classification").and_then(Value::as_str);
+    match (env_opt, class_opt) {
+        (None, None) => return issues,
+        (Some(_), None) => { issues.push(issue("NF-RB-019", "$.classification", "报告带 environment 但缺 classification")); return issues; }
+        (None, Some(_)) => { issues.push(issue("NF-RB-019", "$.environment", "报告带 classification 但缺 environment")); return issues; }
+        _ => {}
+    }
+    let env = &report["environment"];
+    let verdict = report.get("verdict").and_then(Value::as_str).unwrap_or("");
+    let comparison = env.get("comparison").and_then(Value::as_str).unwrap_or("");
+    let class = class_opt.unwrap_or("");
+    for key in ["baseline", "rebuild"] {
+        let v = &env[key];
+        if v.is_null() {
+            if key == "rebuild" { issues.push(issue("NF-RB-019", "$.environment.rebuild", "缺 rebuild 环境视图")); }
+            continue;
+        }
+        for i in crate::environment::digest_id_issues(v) {
+            issues.push(issue("NF-RB-019", &format!("$.environment.{key}"), format!("环境视图摘要/id 复算不符：{}", i.get("message").and_then(Value::as_str).unwrap_or(""))));
+        }
+    }
+    let has_base = !env["baseline"].is_null();
+    let eff = env.get("effective_changed_fields").and_then(Value::as_array).cloned().unwrap_or_default();
+    let diff = &env["diff"];
+    if !has_base {
+        if comparison != "unknown" || !eff.is_empty() || !diff.is_null() {
+            issues.push(issue("NF-RB-019", "$.environment", "baseline=null 时 comparison 必须 unknown、diff=null、effective_changed_fields=[]"));
+        }
+    } else {
+        if diff.is_null() {
+            issues.push(issue("NF-RB-019", "$.environment.diff", "有 baseline 时必须有 diff"));
+        } else {
+            match diff.get("diff_digest").and_then(Value::as_str) {
+                Some(dd) => {
+                    let comp = crate::environment::diff_digest_of(diff).ok();
+                    if comp.as_deref() != Some(dd) { issues.push(issue("NF-RB-019", "$.environment.diff.diff_digest", "embedded diff_digest 复算不符")); }
+                    let want_id = format!("ed_{}", &dd[..16.min(dd.len())]);
+                    if diff.get("id").and_then(Value::as_str) != Some(want_id.as_str()) { issues.push(issue("NF-RB-019", "$.environment.diff.id", "embedded diff id 与 diff_digest 派生不符")); }
+                }
+                None => issues.push(issue("NF-RB-019", "$.environment.diff.diff_digest", "embedded diff 缺 diff_digest")),
+            }
+            let bd = env["baseline"].get("environment_digest").and_then(Value::as_str).unwrap_or("");
+            let b_id = env["baseline"].get("id").and_then(Value::as_str).unwrap_or("");
+            let rd = env["rebuild"].get("environment_digest").and_then(Value::as_str).unwrap_or("");
+            let r_id = env["rebuild"].get("id").and_then(Value::as_str).unwrap_or("");
+            match crate::environment::diff_of_valid(&env["baseline"], &env["rebuild"], bd, b_id, rd, r_id) {
+                Ok(re) => {
+                    if re.get("diff_digest") != diff.get("diff_digest") {
+                        issues.push(issue("NF-RB-019", "$.environment.diff", "embedded diff 与 baseline/rebuild 重新 diff 的 diff_digest 不一致"));
+                    }
+                    let eff2 = re.pointer("/summary/effective_changed_fields").and_then(Value::as_array).cloned().unwrap_or_default();
+                    if eff2 != eff { issues.push(issue("NF-RB-019", "$.environment.effective_changed_fields", "effective_changed_fields 与 diff 重算不一致")); }
+                }
+                Err(e) => issues.push(issue("NF-RB-019", "$.environment.diff", format!("重算环境 diff 失败：{}", e.message))),
+            }
+        }
+        let want_cmp = if eff.is_empty() { "same" } else { "different" };
+        if comparison != want_cmp {
+            issues.push(issue("NF-RB-019", "$.environment.comparison", format!("comparison={comparison} 与 effective_changed_fields 不一致（应 {want_cmp}）")));
+        }
+    }
+    let want_class = crate::environment::classify_verdict(verdict, comparison);
+    if class != want_class {
+        issues.push(issue("NF-RB-019", "$.classification", format!("classification={class} 与 verdict/environment 不一致（应 {want_class}）")));
     }
     issues
 }

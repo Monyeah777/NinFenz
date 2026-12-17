@@ -102,6 +102,8 @@ READ_OPS = frozenset({
     "rebuild-verify", "rebuild-report-show", "rebuild-report-verify", "rebuild-report-list",
     # V6-40 输入→产物影响面（nf-change-impact/1）：只读预演/报告 show/verify/list（analyze 只扫 root 不写字节；给 root 的 verify 只重扫证据快照）；写面 save/apply 见 WRITE_OPS。
     "impact-analyze", "impact-report-show", "impact-report-verify", "impact-report-list",
+    # V6-41 环境指纹（nf-environment-fingerprint/1）：只读 capture/diff/show/list/rebuild（rebuild 基于 V6-39 隔离重建，只在系统临时目录，结束清理，不写 root）；写面 save 见 WRITE_OPS。
+    "environment-capture", "environment-diff", "environment-show", "environment-list", "environment-rebuild",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     # V6-35 形态投影声明（nf-projection-spec/1）：只读 validate/show/list/preview；写面见 WRITE_OPS
@@ -195,6 +197,8 @@ WRITE_OPS = frozenset({
     "rebuild-report-save",
     # V6-40 影响面写面：save 存报告到 root/impact-reports/；apply 只执行报告 rebuild_plan 的 auto reproject（confirm+reason；失败回滚）
     "impact-report-save", "impact-apply",
+    # V6-41 环境指纹保存：显式 confirm+reason 存 root/environment-snapshots/<env_id>.json（fs_write + capability edit + consent；同摘要幂等，不覆盖异内容）
+    "environment-save",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），

@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-environment-fingerprint.schema.json",
+  "title": "NF 环境指纹（nf-environment-fingerprint/1）",
+  "description": "V6-41：运行/重建时影响输出的环境快照：os{family,version}、arch、runtime.core、locale、timezone、locale_source/timezone_source、fonts[]（按 name 排序、去重、上限）、fonts_info（available/source/total/returned/limit/truncated）、overrides{locale,timezone,source}、captured_at。environment_digest=sha256(canonical(去掉 environment_digest/id/captured_at))；id=env_+digest[:16]。只记环境项，不 dump 完整环境变量/密钥。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "captured_at",
+    "os",
+    "arch",
+    "runtime",
+    "locale",
+    "timezone",
+    "locale_source",
+    "timezone_source",
+    "fonts",
+    "fonts_info",
+    "overrides",
+    "environment_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-environment-fingerprint/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^env_[0-9a-f]{16}$"
+    },
+    "captured_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "os": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "version"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "other"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "arch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "core"
+      ],
+      "properties": {
+        "core": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "locale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "locale_source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "timezone_source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "fonts": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "fonts_info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "source",
+        "total",
+        "returned",
+        "limit",
+        "truncated"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 240
+        }
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locale",
+        "timezone",
+        "source"
+      ],
+      "properties": {
+        "locale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "timezone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "source": {
+          "enum": [
+            "ambient",
+            "flag"
+          ]
+        }
+      }
+    },
+    "environment_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
