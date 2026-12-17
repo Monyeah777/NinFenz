@@ -1540,6 +1540,62 @@
       "schema": "nf-fidelity",
       "violated": "score 必须在 0..100"
     },
+    "invalid/nf-form-sample/inv-bad-order-id.json": {
+      "codes": [
+        "NF-FT-006"
+      ],
+      "schema": "nf-form-sample",
+      "violated": "order_id 必须匹配 ^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "invalid/nf-form-sample/inv-empty-markdown.json": {
+      "codes": [
+        "NF-FT-006"
+      ],
+      "schema": "nf-form-sample",
+      "violated": "document.markdown minLength 1（非空完整文档）"
+    },
+    "invalid/nf-form-sample/inv-expected-can-build-false.json": {
+      "codes": [
+        "NF-FT-006"
+      ],
+      "schema": "nf-form-sample",
+      "violated": "expected.can_build const true（完整样例不得声明不可装配）"
+    },
+    "invalid/nf-form-sample/inv-missing-template-id.json": {
+      "codes": [
+        "NF-FT-006"
+      ],
+      "schema": "nf-form-sample",
+      "violated": "required template_id 缺失"
+    },
+    "invalid/nf-form-template/inv-bad-template-digest.json": {
+      "codes": [
+        "NF-FT-002"
+      ],
+      "schema": "nf-form-template",
+      "violated": "template_digest 必须为 64 位小写 hex"
+    },
+    "invalid/nf-form-template/inv-empty-units.json": {
+      "codes": [
+        "NF-FT-002"
+      ],
+      "schema": "nf-form-template",
+      "violated": "units minItems 1"
+    },
+    "invalid/nf-form-template/inv-missing-form-id.json": {
+      "codes": [
+        "NF-FT-002"
+      ],
+      "schema": "nf-form-template",
+      "violated": "required form_id 缺失"
+    },
+    "invalid/nf-form-template/inv-target-formats-not-array.json": {
+      "codes": [
+        "NF-FT-002"
+      ],
+      "schema": "nf-form-template",
+      "violated": "starter.target_formats 必须为 string 数组"
+    },
     "invalid/nf-fragment/inv-block.json": {
       "codes": [
         "NF-CMP-001"

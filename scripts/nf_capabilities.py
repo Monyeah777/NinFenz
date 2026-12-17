@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-17.9"
+VERSION = "cap-reg-2026-12-17.10"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -431,6 +431,17 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "consistency-report-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
     "consistency-report-verify": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "report": {"type": "object"}}},
     "consistency-report-save": {"required": ["root", "report", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    # V6-34 形态模板与样例（nf-form-template/1 · nf-form-sample/1）：字段按 core form_templates.rs handler 实读。
+    "form-template-list": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "form-template-show": {"required": ["id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "version": {"type": "string"}}},
+    "form-template-validate": {"required": ["template"], "properties": {"root": {"type": "string", "minLength": 1}, "template": {"type": "object"}}},
+    "form-template-start": {"required": ["root", "template_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "template_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "id": {"type": "string", "minLength": 1}, "title": {"type": "string"}, "at": {"type": "string"}, "actor": {"type": "string"}, "version": {"type": "string"}}},
+    "form-sample-list": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "form-sample-show": {"required": ["id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "form-sample-validate": {"required": ["sample"], "properties": {"root": {"type": "string", "minLength": 1}, "sample": {"type": "object"}}},
+    "form-sample-verify": {"required": ["id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "form-sample-open": {"required": ["root", "id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}}},
+    "form-sample-export": {"required": ["id", "format", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "format": {"type": "string", "minLength": 1}, "out_dir": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "title": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "run-lock-build": {
         "required": [],
         "properties": {

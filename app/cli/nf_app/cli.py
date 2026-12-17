@@ -36,6 +36,7 @@ from .commands import (
     dataset_cmd,
     mapping_cmd,
     form_cmd,
+    form_template_cmd,
     projection_cmd,
     card_cmd,
     qa_cmd,
@@ -1551,6 +1552,69 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--delivery", help="交付清单 JSON：{units:[id|{id,kind?}], formats:[...]}")
     p.add_argument("--units", help="units JSON 数组（或 {units:[...]}）")
     p.add_argument("--formats", help="逗号分隔目标格式，如 md,html")
+
+    # ---------------------------------------------------------------- form-template (V6-34)
+    ft = sub.add_parser("form-template", help="V6-34 形态模板：list/show/validate（只读）· start（写 --confirm：按模板开新 nf-production-order/1，带 delivery_form + form_origin；不改模板）")
+    _add_json_flag(ft)
+    ft.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（扫描已装域包 templates；start 写 orders/）")
+    ftsub = ft.add_subparsers(dest="form_template_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(ftsub, "list", "只读：列模板注册表（builtin + 已装域包 templates；source/version/template_digest/form_digest；forms_without_template/冲突/坏数据显式列出）", form_template_cmd.cmd_template_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(ftsub, "show", "只读：看一个已注册模板（units 填写提示/starter/template_digest/form 引用/form_check/关联样例）", form_template_cmd.cmd_template_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--version", help="可选：模板 version")
+    p.add_argument("template_id", metavar="template_id")
+
+    p = leaf(ftsub, "validate", "只读：校验 nf-form-template/1 草稿（schema + form 引用 version/digest + units 覆盖/顺序 + starter 与 form-check/order 不变量）", form_template_cmd.cmd_template_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="template.json", help="nf-form-template/1 草稿（- 表示 stdin）")
+
+    p = leaf(ftsub, "start", "写 op（--confirm）：以模板创建新 nf-production-order/1（delivery_form 归档 + starter fields + form_origin 来源链；不修改模板/样例；不覆盖已有单）", form_template_cmd.cmd_template_start)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺省拒，NF-FT-007）")
+    p.add_argument("--id", dest="id", help="新订单 id（缺省自动 po_ft-<template>-NNN）")
+    p.add_argument("--title", help="覆盖 starter.title")
+    p.add_argument("--at", help="时间戳（确定性测试用）")
+    p.add_argument("--by", dest="actor", help="操作者（缺省 user）")
+    p.add_argument("template_id", metavar="template_id")
+
+    # ---------------------------------------------------------------- form-sample (V6-34)
+    fs = sub.add_parser("form-sample", help="V6-34 完整样例：list/show/validate/verify（只读；verify 真实临时 export 校验）· open/export（写 --confirm：写入 store/产出文件+manifest）")
+    _add_json_flag(fs)
+    fs.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（扫描已装域包 samples；verify/open/export 用）")
+    fssub = fs.add_subparsers(dest="form_sample_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(fssub, "list", "只读：列样例注册表（builtin + 已装域包 samples；source/sample_digest/form/template/order/export_formats；forms_without_sample/templates_without_sample/冲突/坏数据显式列出）", form_template_cmd.cmd_sample_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(fssub, "show", "只读：看一个已注册样例（内嵌 order/delivery_form/form_origin/文档/expected outputs/template/form）", form_template_cmd.cmd_sample_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("sample_id", metavar="sample_id")
+
+    p = leaf(fssub, "validate", "只读：校验 nf-form-sample/1 草稿（schema + template/form 引用一致 + order 不变量/form_origin + 文档输入绑定 + form-check + 真实 can-build + expected 形状/digest）", form_template_cmd.cmd_sample_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="sample.json", help="nf-form-sample/1 草稿（- 表示 stdin）")
+
+    p = leaf(fssub, "verify", "只读：打开（order 不变量）+ 真实 can-build + 临时目录真实 export 并比对 expected sha256/bytes/name → nf-form-sample-verify/1（不写用户数据根）", form_template_cmd.cmd_sample_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("sample_id", metavar="sample_id")
+
+    p = leaf(fssub, "open", "写 op（--confirm）：把样例内嵌 nf-production-order 写入 <root>/orders/（不覆盖内容不同的旧单；同内容幂等 already=true），之后可 nf order show/can-build", form_template_cmd.cmd_sample_open)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺省拒，NF-FT-013）")
+    p.add_argument("sample_id", metavar="sample_id")
+
+    p = leaf(fssub, "export", "写 op（--confirm）：真实走 V6-10 export 产出声明格式文件 + manifest.json（out_dir 缺省 <root>/form-sample-exports/<id>/<format>）；校验文件非空/与 manifest sha 一致/expected_matches", form_template_cmd.cmd_sample_export)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--format", required=True, help="目标导出格式（必须在 form.target_formats 与样例 expected.export_formats 内，如 md/html/docx）")
+    p.add_argument("--out", dest="out_dir", help="导出目录（缺省 <root>/form-sample-exports/<id>/<format>）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺省拒，NF-FT-010）")
+    p.add_argument("--title", help="导出标题（缺省 document.title）")
+    p.add_argument("--at")
+    p.add_argument("--by")
+    p.add_argument("sample_id", metavar="sample_id")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

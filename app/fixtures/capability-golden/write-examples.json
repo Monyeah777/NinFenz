@@ -10912,6 +10912,475 @@
         }
       }
     ],
+    "form-sample-export": [
+      {
+        "input": {
+          "at": "2026-12-17T16:21:00+08:00",
+          "by": "tester",
+          "confirm": true,
+          "format": "md",
+          "id": "sample_cards_cost_cards",
+          "root": "$TMP/root"
+        },
+        "name": "form-sample-export-golden",
+        "output": {
+          "by": "tester",
+          "chain": {
+            "manifest_source": {
+              "markdown_digest": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57",
+              "plan_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+              "spec_digest": "6daf509e45931492f9d4803f9b3cac9a9246552356adb07b3ce2237b0dbad93f"
+            },
+            "markdown_digest": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57",
+            "output_sha256": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57",
+            "sample_digest": "6daf509e45931492f9d4803f9b3cac9a9246552356adb07b3ce2237b0dbad93f",
+            "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14"
+          },
+          "expected": {
+            "bytes": 467,
+            "format": "md",
+            "name": "result.md",
+            "sha256": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57"
+          },
+          "expected_matches": true,
+          "export_digest": "6887949e77619729839ab77ee5019e49b10013739681b0926af55efc448bf3de",
+          "exported_at": "2026-12-17T16:21:00+08:00",
+          "files": [
+            {
+              "bytes": 467,
+              "name": "result.md",
+              "path": "$TMP/root/form-sample-exports/sample_cards_cost_cards/md/result.md",
+              "sha256": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57"
+            }
+          ],
+          "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+          "form_id": "cards",
+          "form_version": "1.0.0",
+          "format": "md",
+          "manifest": {
+            "files": [
+              {
+                "bytes": 467,
+                "name": "result.md",
+                "sha256": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57"
+              }
+            ],
+            "format": "md",
+            "schema": "nf-export-manifest/1",
+            "source": {
+              "markdown_digest": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57",
+              "plan_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+              "spec_digest": "6daf509e45931492f9d4803f9b3cac9a9246552356adb07b3ce2237b0dbad93f"
+            }
+          },
+          "manifest_path": "$TMP/root/form-sample-exports/sample_cards_cost_cards/md/manifest.json",
+          "manifest_sha256": "7c890cb861b574b69e4645b7e5669ea4ca72bd914485646f3de407f09d9004a0",
+          "ok": true,
+          "order_id": "po_sample-cards-cost",
+          "out_dir": "$TMP/root/form-sample-exports/sample_cards_cost_cards/md",
+          "sample_digest": "6daf509e45931492f9d4803f9b3cac9a9246552356adb07b3ce2237b0dbad93f",
+          "sample_id": "sample_cards_cost_cards",
+          "schema": "nf-form-sample-export/1",
+          "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+          "template_id": "tmpl_cards_start"
+        }
+      }
+    ],
+    "form-sample-open": [
+      {
+        "input": {
+          "confirm": true,
+          "id": "sample_cards_cost_cards",
+          "root": "$TMP/root"
+        },
+        "name": "form-sample-open-golden",
+        "output": {
+          "already": false,
+          "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+          "form_id": "cards",
+          "form_version": "1.0.0",
+          "next": [
+            "nf order show po_sample-cards-cost --root <root>",
+            "nf form-sample verify sample_cards_cost_cards --root <root>"
+          ],
+          "ok": true,
+          "order": {
+            "created_at": "2026-12-17T16:00:00+08:00",
+            "delivery_form": {
+              "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+              "id": "cards",
+              "selected_at": "2026-12-17T16:00:00+08:00",
+              "snapshot": {
+                "checks": [
+                  "required_units",
+                  "ordered_units",
+                  "target_formats_supported"
+                ],
+                "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+                "id": "cards",
+                "order": [
+                  "title",
+                  "cards",
+                  "sources"
+                ],
+                "required_units": [
+                  "title",
+                  "cards",
+                  "sources"
+                ],
+                "schema": "nf-delivery-form/1",
+                "source": {
+                  "file_digest": null,
+                  "kind": "builtin",
+                  "pack_digest": null,
+                  "pack_id": "builtin",
+                  "pack_version": "builtin",
+                  "path": "builtin/cards.json"
+                },
+                "target_formats": [
+                  "md",
+                  "html"
+                ],
+                "title": "图文卡片",
+                "units": [
+                  {
+                    "description": "卡片组标题",
+                    "id": "title",
+                    "kind": "title",
+                    "max": 1,
+                    "min": 1,
+                    "order": 1,
+                    "required": true
+                  },
+                  {
+                    "description": "图文卡片列表",
+                    "id": "cards",
+                    "kind": "card_list",
+                    "min": 1,
+                    "order": 2,
+                    "required": true
+                  },
+                  {
+                    "description": "来源/引用清单",
+                    "id": "sources",
+                    "kind": "claim_refs",
+                    "min": 1,
+                    "order": 3,
+                    "required": true
+                  }
+                ],
+                "version": "1.0.0"
+              },
+              "source": {
+                "file_digest": null,
+                "kind": "builtin",
+                "pack_digest": null,
+                "pack_id": "builtin",
+                "pack_version": "builtin",
+                "path": "builtin/cards.json"
+              },
+              "title": "图文卡片",
+              "version": "1.0.0"
+            },
+            "form_origin": {
+              "at": "2026-12-17T16:00:00+08:00",
+              "by": "v6-34-builtin",
+              "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+              "form_id": "cards",
+              "form_version": "1.0.0",
+              "kind": "form_template_start",
+              "source": {
+                "kind": "builtin",
+                "path": "form-templates/tmpl_cards_start.json"
+              },
+              "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+              "template_id": "tmpl_cards_start",
+              "template_version": "1.0.0"
+            },
+            "gates": [
+              {
+                "id": "gate_sources_present",
+                "mode": "block"
+              }
+            ],
+            "history": [
+              {
+                "action": "created",
+                "actor": "user",
+                "at": "2026-12-17T16:00:00+08:00",
+                "detail": "",
+                "revision": 1
+              },
+              {
+                "action": "edited",
+                "actor": "v6-34",
+                "at": "2026-12-17T16:00:00+08:00",
+                "detail": "fields: gates,inputs,intent,recipe,tags,targets",
+                "revision": 1
+              }
+            ],
+            "id": "po_sample-cards-cost",
+            "inputs": [
+              {
+                "digest": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57",
+                "kind": "file",
+                "slot": "SLT-01",
+                "uri": "sample://cards/sample_cards_cost_cards.md"
+              }
+            ],
+            "intent": "把成本结论拆成三张可扫读卡片：结论、原因、适用边界，每卡带来源编号。",
+            "parameters": {},
+            "recipe": {
+              "digest": "e7d2d8049154f98280978e437bbcc08f15719162a859c7a83c95216584638f3c",
+              "id": "rcp-cards-cost-cards",
+              "version": "1.0.0"
+            },
+            "release_digest": null,
+            "revision": 1,
+            "runs": [],
+            "schema": "nf-production-order/1",
+            "state": "draft",
+            "tags": [
+              "cards",
+              "cost",
+              "starter"
+            ],
+            "targets": [
+              {
+                "form": "cards",
+                "format": "md",
+                "profile": "default",
+                "required": true
+              }
+            ],
+            "title": "卡片样例：成本结论三张卡",
+            "updated_at": "2026-12-17T16:00:00+08:00"
+          },
+          "order_id": "po_sample-cards-cost",
+          "path": "$TMP/root/orders/po_sample-cards-cost.json",
+          "rel_path": "orders/po_sample-cards-cost.json",
+          "sample_digest": "6daf509e45931492f9d4803f9b3cac9a9246552356adb07b3ce2237b0dbad93f",
+          "sample_id": "sample_cards_cost_cards",
+          "schema": "nf-form-sample-open/1",
+          "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+          "template_id": "tmpl_cards_start"
+        }
+      }
+    ],
+    "form-template-start": [
+      {
+        "input": {
+          "actor": "tester",
+          "at": "2026-12-17T16:20:00+08:00",
+          "confirm": true,
+          "root": "$TMP/root",
+          "template_id": "tmpl_cards_start"
+        },
+        "name": "form-template-start-golden",
+        "output": {
+          "at": "2026-12-17T16:20:00+08:00",
+          "by": "tester",
+          "created": true,
+          "delivery_units": [
+            "title",
+            "cards",
+            "sources"
+          ],
+          "derived_from": {
+            "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+            "form_id": "cards",
+            "form_version": "1.0.0",
+            "kind": "form_template_start",
+            "source": {
+              "file_digest": null,
+              "kind": "builtin",
+              "pack_digest": null,
+              "pack_id": "builtin",
+              "pack_version": "builtin",
+              "path": "form-templates/tmpl_cards_start.json"
+            },
+            "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+            "template_id": "tmpl_cards_start",
+            "template_version": "1.0.0"
+          },
+          "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+          "form_id": "cards",
+          "form_version": "1.0.0",
+          "next": [
+            "nf order show po_ft-tmpl-cards-start-001 --root <root>",
+            "nf order can-build po_ft-tmpl-cards-start-001 --root <root> --plan <plan.json> --inventory <inv.json> --delivery <delivery.json>"
+          ],
+          "ok": true,
+          "order": {
+            "created_at": "2026-12-17T16:20:00+08:00",
+            "delivery_form": {
+              "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+              "id": "cards",
+              "selected_at": "2026-12-17T16:20:00+08:00",
+              "snapshot": {
+                "checks": [
+                  "required_units",
+                  "ordered_units",
+                  "target_formats_supported"
+                ],
+                "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+                "id": "cards",
+                "order": [
+                  "title",
+                  "cards",
+                  "sources"
+                ],
+                "required_units": [
+                  "title",
+                  "cards",
+                  "sources"
+                ],
+                "schema": "nf-delivery-form/1",
+                "source": {
+                  "file_digest": null,
+                  "kind": "builtin",
+                  "pack_digest": null,
+                  "pack_id": "builtin",
+                  "pack_version": "builtin",
+                  "path": "builtin/cards.json"
+                },
+                "target_formats": [
+                  "md",
+                  "html"
+                ],
+                "title": "图文卡片",
+                "units": [
+                  {
+                    "description": "卡片组标题",
+                    "id": "title",
+                    "kind": "title",
+                    "max": 1,
+                    "min": 1,
+                    "order": 1,
+                    "required": true
+                  },
+                  {
+                    "description": "图文卡片列表",
+                    "id": "cards",
+                    "kind": "card_list",
+                    "min": 1,
+                    "order": 2,
+                    "required": true
+                  },
+                  {
+                    "description": "来源/引用清单",
+                    "id": "sources",
+                    "kind": "claim_refs",
+                    "min": 1,
+                    "order": 3,
+                    "required": true
+                  }
+                ],
+                "version": "1.0.0"
+              },
+              "source": {
+                "file_digest": null,
+                "kind": "builtin",
+                "pack_digest": null,
+                "pack_id": "builtin",
+                "pack_version": "builtin",
+                "path": "builtin/cards.json"
+              },
+              "title": "图文卡片",
+              "version": "1.0.0"
+            },
+            "form_origin": {
+              "at": "2026-12-17T16:20:00+08:00",
+              "by": "tester",
+              "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+              "form_id": "cards",
+              "form_version": "1.0.0",
+              "kind": "form_template_start",
+              "source": {
+                "file_digest": null,
+                "kind": "builtin",
+                "pack_digest": null,
+                "pack_id": "builtin",
+                "pack_version": "builtin",
+                "path": "form-templates/tmpl_cards_start.json"
+              },
+              "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+              "template_id": "tmpl_cards_start",
+              "template_version": "1.0.0"
+            },
+            "gates": [
+              {
+                "id": "gate_sources_present",
+                "mode": "block"
+              }
+            ],
+            "history": [
+              {
+                "action": "created",
+                "actor": "tester",
+                "at": "2026-12-17T16:20:00+08:00",
+                "detail": "",
+                "revision": 1
+              },
+              {
+                "action": "form_template_start",
+                "actor": "tester",
+                "at": "2026-12-17T16:20:00+08:00",
+                "detail": "template tmpl_cards_start@1.0.0 digest 5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+                "revision": 1
+              }
+            ],
+            "id": "po_ft-tmpl-cards-start-001",
+            "inputs": [
+              {
+                "digest": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57",
+                "kind": "file",
+                "slot": "SLT-01",
+                "uri": "sample://cards/sample_cards_cost_cards.md"
+              }
+            ],
+            "intent": "把成本结论拆成三张可扫读卡片：结论、原因、适用边界，每卡带来源编号。",
+            "parameters": {},
+            "recipe": {
+              "digest": "e7d2d8049154f98280978e437bbcc08f15719162a859c7a83c95216584638f3c",
+              "id": "rcp-cards-cost-cards",
+              "version": "1.0.0"
+            },
+            "release_digest": null,
+            "revision": 1,
+            "runs": [],
+            "schema": "nf-production-order/1",
+            "state": "draft",
+            "tags": [
+              "cards",
+              "cost",
+              "starter"
+            ],
+            "targets": [
+              {
+                "form": "cards",
+                "format": "md",
+                "profile": "default",
+                "required": true
+              }
+            ],
+            "title": "卡片样例：成本结论三张卡",
+            "updated_at": "2026-12-17T16:20:00+08:00"
+          },
+          "order_id": "po_ft-tmpl-cards-start-001",
+          "path": "$TMP/root/orders/po_ft-tmpl-cards-start-001.json",
+          "rel_path": "orders/po_ft-tmpl-cards-start-001.json",
+          "schema": "nf-form-template-start/1",
+          "target_formats": [
+            "md",
+            "html"
+          ],
+          "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+          "template_id": "tmpl_cards_start",
+          "template_version": "1.0.0"
+        }
+      }
+    ],
     "iade-annotate": [
       {
         "input": {

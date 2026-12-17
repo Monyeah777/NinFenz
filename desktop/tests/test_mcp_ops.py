@@ -1643,3 +1643,126 @@ class TestConsistencyMcp(unittest.TestCase):
                 vt = _call(rt, 'consistency-report-verify', {'report': tampered})['result']['structuredContent']
                 self.assertFalse(vt['valid'])
                 self.assertTrue(any(i['code'] == 'NF-CONS-007' for i in vt['issues']))
+
+
+class TestFormTemplatesMcp(unittest.TestCase):
+    """V6-34 形态模板与样例：form-template-*/form-sample-* 经 MCP capability 工具与 core/CLI 同 digest；
+    读免 consent；写（start/open/export）需 params._meta.consent=true + 含 edit grant + confirm=true；
+    以此形态开一单真实可查，样例可打开/验证（真实 build+export）/导出（真实文件+manifest）。"""
+
+    def test_form_templates_mcp_same_digests_consent_gate_and_real_use(self):
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        import hashlib
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest('nf-app-core 未构建')
+        rt = _runtime()
+        at = '2026-12-17T17:00:00+08:00'
+        with tempfile.TemporaryDirectory(prefix='v634-mcp-') as td:
+            tdp = Path(td)
+            core_copy = tdp / 'nf-app-core.exe'
+            shutil.copy2(binary, core_copy)
+            root = tdp / 'root'
+            root.mkdir()
+            grant = tdp / 'grant.json'
+            grant.write_text(json.dumps({'schema': 'nf-capability-grant/1', 'session': 'mcp-test',
+                                         'actor': {'kind': 'human', 'id': 'tester'},
+                                         'granted': ['edit'], 'denied': []}), encoding='utf-8')
+            with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant), 'NF_APP_CORE': str(core_copy)}):
+                # --- 读 op：免 consent / 免 grant；MCP 与 CLI 同 digest
+                mcp_tl = _call(rt, 'form-template-list', {})['result']['structuredContent']
+                cli_tl = run_cli('form-template', 'list', '--json').envelope()['result']
+                self.assertEqual(mcp_tl['registry_digest'], cli_tl['registry_digest'])
+                self.assertEqual(sorted(t['id'] for t in mcp_tl['templates']),
+                                 ['tmpl_cards_start', 'tmpl_longform_start', 'tmpl_qa_start'])
+                mcp_sl = _call(rt, 'form-sample-list', {})['result']['structuredContent']
+                self.assertEqual(mcp_sl['counts'], {'samples': 3, 'conflicts': 0, 'invalid': 0})
+                mcp_show = _call(rt, 'form-template-show', {'id': 'tmpl_cards_start'})['result']['structuredContent']
+                cli_show = run_cli('form-template', 'show', 'tmpl_cards_start', '--json').envelope()['result']
+                self.assertEqual(mcp_show['template']['template_digest'], cli_show['template']['template_digest'])
+                self.assertTrue(mcp_show['form_check']['passed'])
+                mcp_verify = _call(rt, 'form-sample-verify', {'id': 'sample_cards_cost_cards'})['result']['structuredContent']
+                cli_verify = run_cli('form-sample', 'verify', 'sample_cards_cost_cards', '--json').envelope()['result']
+                self.assertTrue(mcp_verify['passed'], mcp_verify['issues'])
+                self.assertEqual(mcp_verify['verify_digest'], cli_verify['verify_digest'])
+                self.assertEqual(mcp_verify['can_build']['verdict'], 'can_build')
+                # --- 写 op：无 consent 拒绝；无 grant 拒绝；confirm=false → NF-FT-007 零写入
+                base = {'root': str(root), 'template_id': 'tmpl_cards_start', 'confirm': True}
+                denied = _call(rt, 'form-template-start', base)
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'form-template-start', base, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                noc = _call(rt, 'form-template-start', {'root': str(root), 'template_id': 'tmpl_cards_start', 'confirm': False},
+                            meta={'consent': True})
+                self.assertIn('NF-FT-007', json.dumps(noc.get('error'), ensure_ascii=False))
+                self.assertFalse((root / 'orders').exists())
+                # --- 以模板开一单（MCP）：真实订单文件，CLI order show 同 order，模板/样例只读
+                made = _call(rt, 'form-template-start', {**base, 'at': at}, meta={'consent': True})
+                self.assertIn('result', made, made)
+                started = made['result']['structuredContent']
+                oid = started['order_id']
+                self.assertTrue((root / 'orders' / (oid + '.json')).is_file())
+                self.assertEqual(started['order']['delivery_form']['id'], 'cards')
+                self.assertEqual(started['order']['form_origin']['template_id'], 'tmpl_cards_start')
+                cli_order = run_cli('order', 'show', oid, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(cli_order['order'], started['order'])
+                self.assertEqual(cli_order['view']['state'], 'draft')
+                tl_after = _call(rt, 'form-template-list', {})['result']['structuredContent']
+                self.assertEqual(tl_after['registry_digest'], mcp_tl['registry_digest'])
+                # --- open 样例：无 consent 拒绝；confirm=false → NF-FT-013 零写入；成功写入 store 且 order show 可读
+                denied_o = _call(rt, 'form-sample-open', {'root': str(root), 'id': 'sample_cards_cost_cards', 'confirm': True})
+                self.assertIn('consent', denied_o['error']['message'])
+                noc_o = _call(rt, 'form-sample-open', {'root': str(root), 'id': 'sample_cards_cost_cards', 'confirm': False},
+                              meta={'consent': True})
+                self.assertIn('NF-FT-013', json.dumps(noc_o.get('error'), ensure_ascii=False))
+                self.assertFalse((root / 'orders' / 'po_sample-cards-cost.json').exists())
+                opened = _call(rt, 'form-sample-open', {'root': str(root), 'id': 'sample_cards_cost_cards', 'confirm': True},
+                               meta={'consent': True})
+                self.assertIn('result', opened, opened)
+                self.assertTrue((root / 'orders' / 'po_sample-cards-cost.json').is_file())
+                self.assertTrue(run_cli('order', 'check', 'po_sample-cards-cost', '--root', str(root),
+                                       '--json').envelope()['result']['valid'])
+                # --- export 样例：无 consent 拒绝；confirm=false → NF-FT-010 零写入；成功产出文件+manifest，链路一致
+                denied_e = _call(rt, 'form-sample-export', {'root': str(root), 'id': 'sample_cards_cost_cards', 'format': 'md', 'confirm': True})
+                self.assertIn('consent', denied_e['error']['message'])
+                noc_e = _call(rt, 'form-sample-export', {'root': str(root), 'id': 'sample_cards_cost_cards', 'format': 'md', 'confirm': False},
+                              meta={'consent': True})
+                self.assertIn('NF-FT-010', json.dumps(noc_e.get('error'), ensure_ascii=False))
+                self.assertFalse((root / 'form-sample-exports').exists())
+                exp_args = {'root': str(root), 'id': 'sample_cards_cost_cards', 'format': 'md', 'confirm': True, 'at': at, 'by': 'tester'}
+                exported = _call(rt, 'form-sample-export', exp_args, meta={'consent': True})
+                self.assertIn('result', exported, exported)
+                er = exported['result']['structuredContent']
+                self.assertTrue(er['expected_matches'])
+                out = Path(er['files'][0]['path'])
+                self.assertTrue(out.is_file() and out.stat().st_size == er['files'][0]['bytes'] > 0)
+                self.assertEqual(hashlib.sha256(out.read_bytes()).hexdigest(), er['files'][0]['sha256'])
+                self.assertTrue(Path(er['manifest_path']).is_file())
+                self.assertEqual(er['manifest']['source']['spec_digest'], er['sample_digest'])
+                self.assertEqual(er['chain']['sample_digest'], er['sample_digest'])
+                # CLI 同 args 到不同 out_dir：manifest_sha256 / file sha 相同（manifests 不含 out_dir）
+                other = tdp / 'cli-export'
+                cli_e = run_cli('form-sample', 'export', 'sample_cards_cost_cards', '--format', 'md', '--out', str(other),
+                                '--confirm', '--at', at, '--by', 'tester', '--json').envelope()['result']
+                self.assertEqual(cli_e['manifest_sha256'], er['manifest_sha256'])
+                self.assertEqual(cli_e['files'][0]['sha256'], er['files'][0]['sha256'])
+                self.assertEqual(cli_e['expected_matches'], True)
+                # 只读 verify 仍通过且与 CLI 同 verify_digest
+                v2 = _call(rt, 'form-sample-verify', {'root': str(root), 'id': 'sample_cards_cost_cards'})['result']['structuredContent']
+                self.assertTrue(v2['passed'], v2['issues'])
+                cli_v2 = run_cli('form-sample', 'verify', 'sample_cards_cost_cards', '--root', str(root),
+                                 '--json').envelope()['result']
+                self.assertEqual(v2['verify_digest'], cli_v2['verify_digest'])
+                # 非法格式经 MCP 也返回 NF-FT-011（带允许格式 fix）
+                badf = _call(rt, 'form-sample-export', {'root': str(root), 'id': 'sample_cards_cost_cards', 'format': 'pdf',
+                                                         'confirm': True}, meta={'consent': True})
+                self.assertIn('NF-FT-011', json.dumps(badf.get('error'), ensure_ascii=False))

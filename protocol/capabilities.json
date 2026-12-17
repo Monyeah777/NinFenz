@@ -139,7 +139,10 @@
     "quantity-render": "edit",
     "mapping-save": "edit",
     "mapping-apply": "edit",
-    "mapping-archive": "edit"
+    "mapping-archive": "edit",
+    "form-template-start": "edit",
+    "form-sample-open": "edit",
+    "form-sample-export": "edit"
   },
   "note": "op → 能力名的最小映射。只给「会落盘/改状态」的 op 发能力；读 op 不在表里，也不需要授权。未授权即拒绝（fail-closed），没有隐式全放行。",
   "schema": "nf-capabilities/1",

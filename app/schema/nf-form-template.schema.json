@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-form-template.schema.json",
+  "title": "NF 形态模板（nf-form-template/1）",
+  "description": "V6-34：以交付形态（V6-29 nf-delivery-form/1 注册表）为 key 的起手模板。模板声明所属 form id/version/digest、按形态顺序给出的 units（含填写提示）、以及 starter（起手订单参数）。模板是数据、不含脚本/eval；template_digest 可由 canonical 复算（除 source/template_digest 外全部内容）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "form_id",
+    "form_version",
+    "form_digest",
+    "title",
+    "units",
+    "starter"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-form-template/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$",
+      "description": "模板稳定 id（如 tmpl_cards_start）；内置与域包/creator-pack 同 id 不同内容视为冲突。"
+    },
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$", "description": "模板内容版本；旧单 form_origin 钉住 version/digest，后续升级不静默改旧单。"},
+    "form_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "description": "必须引用 V6-29 交付形态注册表中已注册的 form id。"
+    },
+    "form_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$"
+    },
+    "form_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "所引用 form 的 form_digest；必须等于注册表该 id@version 的复算摘要。"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/unit"
+      },
+      "description": "填写单元骨架：必须覆盖 form.required_units、不出现未知 unit、按 form.order 排序；required 与 form.units 一致。"
+    },
+    "starter": {
+      "$ref": "#/$defs/starter"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "template_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "除 source/template_digest 外内容的 canonical sha256。"
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "builtin",
+            "domain-pack",
+            "creator-pack",
+            "local"
+          ]
+        },
+        "pack_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pack_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pack_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_id",
+        "prompt",
+        "required"
+      ],
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "starter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "target_formats"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "起手订单标题（可被 form-template-start --title 覆盖）。"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "recipe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipe_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$"
+        },
+        "recipe_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gate"
+          }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          }
+        },
+        "target_formats": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "交付单元校验/导出允许的目标格式；必须是所属 form.target_formats 的非空子集（由模板校验/启动时 form-check 复核）。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "text",
+            "dataset",
+            "url"
+          ]
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "mode"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "enum": [
+            "warn",
+            "block"
+          ]
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "format",
+        "profile",
+        "required"
+      ],
+      "properties": {
+        "form": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

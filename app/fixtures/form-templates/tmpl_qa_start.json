@@ -1,0 +1,72 @@
+{
+  "schema": "nf-form-template/1",
+  "id": "tmpl_qa_start",
+  "version": "1.0.0",
+  "form_id": "qa",
+  "form_version": "1.0.0",
+  "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+  "title": "问答起步模板：一问一答带来源",
+  "description": "适合把结论整理成可检索的问答：问题只问一件事，答案先结论后证据，并标来源编号。",
+  "units": [
+    {
+      "unit_id": "title",
+      "prompt": "问答集主题",
+      "required": true
+    },
+    {
+      "unit_id": "questions",
+      "prompt": "每个问题只问一件事，用用户会检索的说法",
+      "required": true
+    },
+    {
+      "unit_id": "answers",
+      "prompt": "先给结论再给证据；数字与来源一致，并标来源编号",
+      "required": true
+    },
+    {
+      "unit_id": "sources",
+      "prompt": "逐条列出来源；每个答案的编号都能在来源中找到",
+      "required": true
+    }
+  ],
+  "starter": {
+    "title": "问答样例：批处理降本 FAQ",
+    "intent": "围绕成本数字、降本原因与适用边界，生成三个可从来源复核的问答。",
+    "recipe_id": "rcp-qa-cost-faq",
+    "recipe_version": "1.0.0",
+    "recipe_digest": "2989afb79dec5ab94863d3ba79bff42b273e953919f565f9bba24b6495fee6a4",
+    "inputs": [
+      {
+        "slot": "SLT-01",
+        "uri": "sample://qa/sample_qa_cost_faq.md",
+        "digest": "ecc7dfe8d8a40866f6c53cdbbe4caec42e62df3fe279f3577076db05843e0f26",
+        "kind": "file"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_sources_present",
+        "mode": "block"
+      }
+    ],
+    "targets": [
+      {
+        "form": "qa",
+        "format": "md",
+        "profile": "default",
+        "required": true
+      }
+    ],
+    "target_formats": [
+      "md",
+      "html",
+      "json"
+    ],
+    "tags": [
+      "qa",
+      "cost",
+      "starter"
+    ]
+  },
+  "template_digest": "4b851c0ab5efa322e64a672e95cb82083351c148b80305827cc135487566dadf"
+}

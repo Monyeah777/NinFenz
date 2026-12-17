@@ -1,0 +1,66 @@
+{
+  "schema": "nf-form-template/1",
+  "id": "tmpl_cards_start",
+  "version": "1.0.0",
+  "form_id": "cards",
+  "form_version": "1.0.0",
+  "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+  "title": "图文卡片起步模板：一卡一点",
+  "description": "适合把一份结论拆成可扫读的卡片组：首卡给结论，其后一卡一个要点，末尾列来源。",
+  "units": [
+    {
+      "unit_id": "title",
+      "prompt": "卡片组总标题（一句结论）",
+      "required": true
+    },
+    {
+      "unit_id": "cards",
+      "prompt": "一卡一点：首卡结论，其后每卡一个要点；每卡有小标题与不超过 120 字正文，并标来源编号",
+      "required": true
+    },
+    {
+      "unit_id": "sources",
+      "prompt": "脚注逐条列出来源，与卡片中的编号对应",
+      "required": true
+    }
+  ],
+  "starter": {
+    "title": "卡片样例：成本结论三张卡",
+    "intent": "把成本结论拆成三张可扫读卡片：结论、原因、适用边界，每卡带来源编号。",
+    "recipe_id": "rcp-cards-cost-cards",
+    "recipe_version": "1.0.0",
+    "recipe_digest": "e7d2d8049154f98280978e437bbcc08f15719162a859c7a83c95216584638f3c",
+    "inputs": [
+      {
+        "slot": "SLT-01",
+        "uri": "sample://cards/sample_cards_cost_cards.md",
+        "digest": "6c2c813433fd66ccab04a4b98b4ec3bf8eaec8d25de600b3a70e79939a50fa57",
+        "kind": "file"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_sources_present",
+        "mode": "block"
+      }
+    ],
+    "targets": [
+      {
+        "form": "cards",
+        "format": "md",
+        "profile": "default",
+        "required": true
+      }
+    ],
+    "target_formats": [
+      "md",
+      "html"
+    ],
+    "tags": [
+      "cards",
+      "cost",
+      "starter"
+    ]
+  },
+  "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14"
+}

@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 395,
-  "documented_count": 291,
+  "count": 405,
+  "documented_count": 301,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 255,
-    "fs_write": 140,
+    "none": 262,
+    "fs_write": 143,
     "unknown": 0
   },
   "ops": [
@@ -2649,6 +2649,114 @@
       ]
     },
     {
+      "name": "form-sample-export",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "format",
+        "id",
+        "out_dir",
+        "root",
+        "title"
+      ],
+      "request": "`root?`, `id`, `format`, `out_dir?`, `confirm`: bool, `title?`, `at?`, `by?`",
+      "result": "`nf-form-sample-export/1`（ok=true,sample_id/sample_digest/template_id/template_digest/form_id/form_version/form_digest/order_id,format,out_dir,files[{name,sha256,bytes,path}],manifest,manifest_path,manifest_sha256,expected,expected_matches,exported_at,by,chain{sample_digest,template_digest,markdown_digest,manifest_source,output_sha256},export_digest）",
+      "exit": "写 op（fs_write+edit+consent）；无 confirm→NF-FT-010；format 必须在 form.target_formats ∩ sample.expected.export_formats 否则 NF-FT-011；真实走 V6-10 export（md/html/docx/pdf/epub/txt/json 中声明格式）写文件+manifest.json；校验文件非空且 sha/bytes 与 manifest 一致（否则 NF-FT-012）；out_dir 缺省 <root>/form-sample-exports/<id>/<format>",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-sample-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root?`",
+      "result": "`nf-form-sample-registry/1`（samples[], summaries[], conflicts[], invalid[], counts{samples,conflicts,invalid}, forms_without_sample[], templates_without_sample[], templates_registry_digest, registry_digest）",
+      "exit": "只读；builtin 3 样例 + <root>/domain_packs/installed/<pack>/samples/*.json；样例校验含真实 can-build；缺样例显式列出",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-sample-open",
+      "documented": true,
+      "request_fields": [
+        "confirm",
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`, `confirm`: bool",
+      "result": "`nf-form-sample-open/1`（ok,already,order_id,order,path,rel_path,sample_id,sample_digest,template_id/template_digest,form_id/form_version/form_digest,next[]）",
+      "exit": "写 op（fs_write+edit+consent）；无 confirm→NF-FT-013；把样例内嵌 nf-production-order/1 原样写入 <root>/orders/<id>.json；同内容已存在幂等 already=true；已存在且内容不同→NF-FT-014 不覆盖；写后 nf order show/can-build 可用",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-sample-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root?`, `id`",
+      "result": "`nf-form-sample-show/1`（sample 全文含 order/document/build/expected, template, form, registry_digest, next[]）",
+      "exit": "只读；样例不存在→NF-FT-005、冲突/校验不过→NF-FT-006（message 带 issues 摘要）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-sample-validate",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "sample"
+      ],
+      "request": "`root?`, `sample`: nf-form-sample/1 草稿",
+      "result": "`nf-form-sample-validate/1`（valid,issues[],id,form_id,template_id,sample_digest）",
+      "exit": "只读；schema + template/form 引用一致 + order 不变量/delivery_form/form_origin + document sha 绑定输入 + form-check + 真实 can-build + recipe_descriptor 摘要 + expected.outputs 覆盖 + sample_digest 复算",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-sample-verify",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root?`, `id`",
+      "result": "`nf-form-sample-verify/1`（sample_id/sample_digest/template_id/template_version/template_digest/form_id/form_version/form_digest/order_id, passed, issues[], open{valid,order_id,title,state,delivery_form,form_origin,input_count,issues}, form_check{passed,check_digest,issues}, can_build{verdict,passed,can_build_digest,witness_present,summary,...}, export{passed,formats[{format,ok,outputs[],manifest_sha256,manifest_source,expected_matches,actual_sha256,actual_bytes}]}, stale{is_current,template_found,template_digest_matches}, source, verify_digest）",
+      "exit": "只读（不写用户数据根）：校验订单可打开 + 真实 form-check + 真实 order-can-build（verdict=can_build）+ 系统临时目录内真实 export 一次并比对 expected.outputs sha256/bytes/name，结束后清理临时目录；pass 仅当全部通过且 issues 为空",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "form-show",
       "documented": false,
       "request_fields": [
@@ -2659,6 +2767,80 @@
       "request": "",
       "result": "",
       "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-template-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root?`",
+      "result": "`nf-form-template-registry/1`（templates[], summaries[], conflicts[], invalid[], counts{templates,conflicts,invalid}, forms_without_template[], forms_registry_digest, registry_digest）",
+      "exit": "只读；builtin 3 模板 + <root>/domain_packs/installed/<pack>/templates/*.json；冲突/坏数据 fail-closed；缺模板的 form 显式列出",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-template-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root",
+        "version"
+      ],
+      "request": "`root?`, `id`, `version?`",
+      "result": "`nf-form-template-show/1`（template, form{id,version,title,form_digest,source}, form_check{passed,check_digest,issues}, samples[], registry_digest）",
+      "exit": "只读；模板不存在→NF-FT-003、冲突/非法→NF-FT-004",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-template-start",
+      "documented": true,
+      "request_fields": [
+        "actor",
+        "at",
+        "confirm",
+        "id",
+        "root",
+        "template_id",
+        "title",
+        "version"
+      ],
+      "request": "`root`, `template_id`, `confirm`: bool, `id?`, `title?`, `at?`, `actor?`, `version?`",
+      "result": "`nf-form-template-start/1`（ok,created,order_id,order,path,rel_path,template_id/version/digest,form_id/version/digest,delivery_units,target_formats,derived_from,at,by,next[]）",
+      "exit": "写 op（fs_write+edit+consent）；无 confirm→NF-FT-007 零写入；新建 <root>/orders/<id>.json（独占锁+原子写，不覆盖已有→NF-FT-008）；订单带 delivery_form 归档 + form_origin 来源链；模板/样例只读不变",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-template-validate",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "template"
+      ],
+      "request": "`root?`, `template`: nf-form-template/1 草稿",
+      "result": "`nf-form-template-validate/1`（valid,issues[{code,path,unit_id,message,fix}],id,version,form_id,form_version,template_digest）",
+      "exit": "只读；schema + form 引用 version/digest + units 覆盖必填/顺序 + starter target_formats∩form + form-check + recipe 三件套 + order 不变量（deep）",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -7624,7 +7806,7 @@
       ]
     }
   ],
-  "registry_digest": "e3f9c4c378295d49132e798c3ceab176512218e3d7919c323b3f19e76d6e5079",
-  "registry_version": "cap-reg-2026-12-17.9",
-  "digest": "a6c34b51666412e389adc0ebd85cd9665a13eff232de8c8ac2cbaecf4ec3a7e8"
+  "registry_digest": "761b46adcddb366e1549af839ccaa3ab4e50ff463dd75d497219430de3d2a3a2",
+  "registry_version": "cap-reg-2026-12-17.10",
+  "digest": "206d0a4aeeec73d8dfa8e7283ae1294d915a6d22093e776e6b35d70a34e80eb4"
 }

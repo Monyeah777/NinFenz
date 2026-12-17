@@ -595,8 +595,12 @@ def test_q13_form_ops_are_readonly_capabilities_and_no_eval(core):
     for op in ("form-list", "form-show", "form-validate", "form-check"):
         assert op in tui_src
     # no form-register/write op exists: forms only enter via data files / consented package installs
-    assert not any(n.startswith("form-") and n not in ("form-list", "form-show", "form-validate", "form-check")
-                   for n in ents)
+    # V6-34 增加了 form-template-* / form-sample-*（模板/样例读写 op，均不是 form 注册/写形态本身）；放行这些前缀，form 注册写 op 仍不存在
+    _allowed_form_ops = {"form-list", "form-show", "form-validate", "form-check",
+                         "form-template-list", "form-template-show", "form-template-validate", "form-template-start",
+                         "form-sample-list", "form-sample-show", "form-sample-validate", "form-sample-verify",
+                         "form-sample-open", "form-sample-export"}
+    assert not any(n.startswith("form-") and n not in _allowed_form_ops for n in ents)
     # no eval / script execution in form contract: unknown check rejected and no shell side effect
     evil = _short_brief(); evil["id"] = "evil"; evil["checks"] = ["required_units", "exec:calc"]
     p = _write(Path(_tmpdir()) / "evil.json", evil)

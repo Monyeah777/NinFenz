@@ -4651,6 +4651,26 @@
     {"code": "NF-CONS-034", "severity": "error", "exit": 3, "message": "同一来源图存在多个候选 artifact，无法自动选择形态输入（歧义）", "fix": "在 policy.artifacts.<form>.id 或 check 请求 artifacts.<form> 显式指定 deck/qaset id"},
     {"code": "NF-CONS-035", "severity": "warn", "exit": 0, "message": "policy 声明的 source_graph.digest 或 artifact 钉住 digest 与当前不同（按当前输入复核，报告 inputs 记当前 digest）", "fix": "如需固定到新版本，用 policy save --replace --confirm 更新声明；旧 report 可按 inputs digest 追"},
     {"code": "NF-CONS-036", "severity": "warn", "exit": 0, "message": "旧 report 相对当前 policy/inputs 已过期（verify 的 current=false；报告自身摘要仍有效）", "fix": "重新 nf consistency check 生成当前报告；不要用旧报告冒充当前；重投影修复后重检"},
-    {"code": "NF-CONS-037", "severity": "error", "exit": 3, "message": "观察文本里没有数值 token（kind=number 无法判定该形态 found）", "fix": "检查该形态文本是否被改没了数字，或把该 unit 改为 conclusion/name 比较；unknown 不判 passed"}
+    {"code": "NF-CONS-037", "severity": "error", "exit": 3, "message": "观察文本里没有数值 token（kind=number 无法判定该形态 found）", "fix": "检查该形态文本是否被改没了数字，或把该 unit 改为 conclusion/name 比较；unknown 不判 passed"},
+    {"code": "NF-FT-001", "severity": "error", "exit": 3, "message": "form-template/form-sample 请求字段缺失或类型非法（root/id/template/sample/confirm 等）", "fix": "按 CLI --help / op 文档补字段：root 非空 string；confirm 布尔；template/sample 为对象"},
+    {"code": "NF-FT-002", "severity": "error", "exit": 3, "message": "form template 草稿校验不过（schema/语义/与注册表 form 不一致）", "fix": "用 nf form-template validate 查看 issues[].path/fix；修 units/starter/form 引用后再登记"},
+    {"code": "NF-FT-003", "severity": "error", "exit": 3, "message": "form template 不存在（未在 builtin 或已装域包 templates 注册）", "fix": "用 nf form-template list 查看已注册模板；域包放 <root>/domain_packs/installed/<pack>/templates/*.json"},
+    {"code": "NF-FT-004", "severity": "error", "exit": 3, "message": "form template 不可用：id 冲突或注册数据非法（fail-closed）", "fix": "看 nf form-template list 的 conflicts/invalid；换唯一 id 或修模板数据；坏模板不参与起手"},
+    {"code": "NF-FT-005", "severity": "error", "exit": 3, "message": "form sample 不存在（未在 builtin 或已装域包 samples 注册）", "fix": "用 nf form-sample list 查看已注册样例；域包放 <root>/domain_packs/installed/<pack>/samples/*.json"},
+    {"code": "NF-FT-006", "severity": "error", "exit": 3, "message": "form sample 草稿校验不过（schema/模板或 form 引用不一致/order 不合法/预期与实测不符）", "fix": "用 nf form-sample validate 或 verify 查看 issues[].path/fix；样例必须引用已注册模板/form 且 order 带 delivery_form"},
+    {"code": "NF-FT-007", "severity": "error", "exit": 3, "message": "form template start 需要显式确认（confirm=true / CLI --confirm / MCP consent）", "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant；无确认零写入"},
+    {"code": "NF-FT-008", "severity": "error", "exit": 3, "message": "form template start 目标生产单已存在或写入锁冲突（不覆盖旧单）", "fix": "换 --id 或先用 nf order show 查看已有单；旧单不会被模板起手覆盖"},
+    {"code": "NF-FT-009", "severity": "error", "exit": 3, "message": "form template start 无法生成合法订单（starter 与 order schema/form-check 不一致）", "fix": "用 nf form-template validate 修 starter；缺必填/非法 units/target_formats 会被拒"},
+    {"code": "NF-FT-010", "severity": "error", "exit": 3, "message": "form sample export 需要显式确认（confirm=true / CLI --confirm / MCP consent）", "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant"},
+    {"code": "NF-FT-011", "severity": "error", "exit": 3, "message": "form sample export 目标格式不在 form.target_formats 或 sample.expected.export_formats 中", "fix": "用 nf form-sample show 看允许格式；只导出形态/样例声明的格式"},
+    {"code": "NF-FT-012", "severity": "error", "exit": 3, "message": "form sample export 导出失败（核心 export 返回错误或输出文件为空/缺失）", "fix": "按导出错误的 fix 修；不要用失败的导出当证据"},
+    {"code": "NF-FT-013", "severity": "error", "exit": 3, "message": "form sample open 需要显式确认（把样例订单写入本机 store）", "fix": "CLI 加 --confirm；MCP 需 consent；open 不覆盖已存在且内容不同的订单"},
+    {"code": "NF-FT-014", "severity": "error", "exit": 3, "message": "form sample open 目标订单已存在且内容不同（不覆盖）", "fix": "换 root 或先处理已有订单；样例不会被静默覆盖"},
+    {"code": "NF-FT-015", "severity": "error", "exit": 3, "message": "form sample verify 未通过（打开/装配/导出实际结果不符合样例 expected）", "fix": "看 verify 报告 issues[].path/fix 与 open/can_build/export 各段；修样例文档/order/build 或重建导出 sha"},
+    {"code": "NF-FT-016", "severity": "error", "exit": 3, "message": "form template/sample 写入路径非法或不安全（id/out_dir 路径穿越）", "fix": "id 只用约定字符集；out_dir 用合法仓库相对/绝对目录，勿含 .."},
+    {"code": "NF-FT-017", "severity": "error", "exit": 3, "message": "capability/授权拒绝（缺 edit grant 或 consent）", "fix": "给会话 grant 含 edit：NF_CAPABILITY_GRANT 指向 nf-capability-grant/1；MCP params._meta.consent=true；CLI --confirm"},
+    {"code": "NF-FT-018", "severity": "error", "exit": 3, "message": "form sample verify 的导出校验无法执行（临时目录/核心导出失败）", "fix": "检查系统临时目录可写与核心二进制；verify 需要真实 export 一次"},
+    {"code": "NF-FT-019", "severity": "error", "exit": 3, "message": "form sample verify 未找到模板或模板已变化（样例过期 stale）", "fix": "用当前模板重新生成样例并更新 template_digest/expected outputs；旧样例不冒充当前"},
+    {"code": "NF-FT-020", "severity": "error", "exit": 3, "message": "form template/sample 注册表读取/写入 IO 失败", "fix": "检查数据根权限与磁盘；坏 JSON 会被列入 invalid 而非静默跳过"}
   ]
 }

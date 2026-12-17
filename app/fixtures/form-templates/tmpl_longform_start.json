@@ -1,0 +1,72 @@
+{
+  "schema": "nf-form-template/1",
+  "id": "tmpl_longform_start",
+  "version": "1.0.0",
+  "form_id": "longform",
+  "form_version": "1.0.0",
+  "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+  "title": "长文起步模板：结论—证据—边界",
+  "description": "适合需要完整论证与来源清单的长文：先给结论，再分节论证，最后列出来源。",
+  "units": [
+    {
+      "unit_id": "title",
+      "prompt": "一句话点明结论与对象（建议不超过 40 字）",
+      "required": true
+    },
+    {
+      "unit_id": "lead",
+      "prompt": "2–3 句摘要：背景、关键数字、结论",
+      "required": true
+    },
+    {
+      "unit_id": "body",
+      "prompt": "按论点分节；每节一个论点 + 证据 + 解释；数字处标来源编号",
+      "required": true
+    },
+    {
+      "unit_id": "sources",
+      "prompt": "逐条列出来源名称、日期与可定位的摘录或链接",
+      "required": true
+    }
+  ],
+  "starter": {
+    "title": "长文样例：批处理成本结论",
+    "intent": "用长文给出一份有数字、有来源、有适用边界的成本结论。",
+    "recipe_id": "rcp-longform-cost-brief",
+    "recipe_version": "1.0.0",
+    "recipe_digest": "aff245cdda6a7ce1cade8f65bd1c9b422e4ea5e26dd3e38b55ffb26c6c8a16f8",
+    "inputs": [
+      {
+        "slot": "SLT-01",
+        "uri": "sample://longform/sample_longform_cost_brief.md",
+        "digest": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0",
+        "kind": "file"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_sources_present",
+        "mode": "block"
+      }
+    ],
+    "targets": [
+      {
+        "form": "longform",
+        "format": "md",
+        "profile": "default",
+        "required": true
+      }
+    ],
+    "target_formats": [
+      "md",
+      "html",
+      "docx"
+    ],
+    "tags": [
+      "longform",
+      "cost",
+      "starter"
+    ]
+  },
+  "template_digest": "c358aeffc936ce4cf97d8f6a9e30d0194c40470b93227b15c02b378e8cbb918e"
+}

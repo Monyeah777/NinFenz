@@ -11,6 +11,7 @@ pub mod can_build;
 pub mod canonical;
 pub mod data_stale;
 pub mod delivery_form;
+pub mod form_templates;
 pub mod projection_graph;
 pub mod card_deck;
 pub mod qa_set;

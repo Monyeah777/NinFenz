@@ -207,6 +207,8 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-qa-operation",
     "nf-consistency-policy",
     "nf-consistency-report",
+    "nf-form-template",
+    "nf-form-sample",
 ];
 
 macro_rules! embed_schemas {
@@ -421,6 +423,8 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-card-operation" => "../../schema/nf-card-operation.schema.json",
     "nf-consistency-policy" => "../../schema/nf-consistency-policy.schema.json",
     "nf-consistency-report" => "../../schema/nf-consistency-report.schema.json",
+    "nf-form-template" => "../../schema/nf-form-template.schema.json",
+    "nf-form-sample" => "../../schema/nf-form-sample.schema.json",
         )
     })
 }
@@ -1219,6 +1223,14 @@ macro_rules! lazy_schema {
         "nf-consistency-report" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-consistency-report.schema.json")).expect(concat!("schema ", "nf-consistency-report", " 非法 JSON"))))
+        },
+        "nf-form-template" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-form-template.schema.json")).expect(concat!("schema ", "nf-form-template", " 非法 JSON"))))
+        },
+        "nf-form-sample" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-form-sample.schema.json")).expect(concat!("schema ", "nf-form-sample", " 非法 JSON"))))
         },
             _ => None,
         }

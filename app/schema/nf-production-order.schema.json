@@ -456,6 +456,26 @@
         "snapshot": {"type": "object"},
         "selected_at": {"type": "string"}
       }
+    },
+    "form_origin": {
+      "type": ["object", "null"],
+      "description": "V6-34：经 form-template-start / form-sample-open 写入的来源链（模板/样例只读，不被修改）；旧单/普通 order new 无此字段不补默认。旧单保持原 version/template_digest，模板后续升级不静默改旧单。",
+      "additionalProperties": false,
+      "required": ["kind", "template_id", "template_version", "template_digest", "form_id", "form_version", "form_digest", "at"],
+      "properties": {
+        "kind": {"enum": ["form_template_start", "form_sample_open"]},
+        "template_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+        "template_version": {"type": "string", "minLength": 1},
+        "template_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "form_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+        "form_version": {"type": "string", "minLength": 1},
+        "form_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "sample_id": {"type": ["string", "null"]},
+        "sample_digest": {"type": ["string", "null"]},
+        "source": {"type": ["object", "null"]},
+        "at": {"type": "string", "minLength": 1},
+        "by": {"type": "string"}
+      }
     }
   },
   "$defs": {
