@@ -219,7 +219,7 @@ def _order(core: Path, *, order_id: str = "po_len-0001", inputs=None) -> dict:
         "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}],
         "gates": [{"id": "g-1", "mode": "block"}],
     }
-    return _core_ok(core, "order-new", {"id": order_id, "title": "长度预检单", "at": AT, "patch": patch})["order"]
+    return _core_ok(core, "order-new", {"legacy": True, "id": order_id, "title": "长度预检单", "at": AT, "patch": patch})["order"]
 
 
 # ------------------------------------------------------------------ S1/S2 model + units + exact deltas
@@ -745,7 +745,7 @@ def test_s4_cli_equals_core_readonly_and_order_can_build_cli(core, tmp_path) -> 
         "inputs": [], "recipe": {"id": "rcp", "version": "1.0.0", "digest": "b" * 64},
         "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}],
         "gates": [{"id": "g-1", "mode": "block"}]})
-    _cli_ok("order", "new", "--root", str(root), "--id", "po_len-0001", "--title", "长度预检单",
+    _cli_ok("order", "new", "--legacy", "--root", str(root), "--id", "po_len-0001", "--title", "长度预检单",
             "--from", str(patch_path), "--at", AT)
     cb_nolen = _cli_ok("order", "can-build", "po_len-0001", "--root", str(root), "--plan", str(plan_path),
                        "--inventory", str(inv_path))

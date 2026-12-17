@@ -153,7 +153,7 @@ def _create_order_and_run(base: Path, root: Path, order_id: str, docs, at: str =
         "gates": [],
     }
     patch_path.write_text(json.dumps(patch, ensure_ascii=False), encoding="utf-8")
-    _ok(run_cli("order", "new", "--root", str(root), "--id", order_id, "--title", "运行锁演示",
+    _ok(run_cli("order", "new", "--legacy", "--root", str(root), "--id", order_id, "--title", "运行锁演示",
                 "--from", str(patch_path), "--at", at, "--json"))
     _ok(run_cli("order", "params", "set", order_id, "--root", str(root), "--set", "tone=formal",
                 "--at", at, "--json"))
@@ -626,7 +626,7 @@ def test_lock_change_missing_old_lock_and_non_released_order(tmp_path: Path):
     (root2 / "recipes" / "rcp-repro.json").write_text(json.dumps(docs.recipe, ensure_ascii=False), encoding="utf-8")
     (root2 / "specs" / "x.json").write_text("{}", encoding="utf-8")
     (root2 / "graphs" / "x.json").write_text("{}", encoding="utf-8")
-    _ok(run_cli("order", "new", "--root", str(root2), "--id", "po_lock-0009", "--title", "未运行", "--at", AT,
+    _ok(run_cli("order", "new", "--legacy", "--root", str(root2), "--id", "po_lock-0009", "--title", "未运行", "--at", AT,
                 "--from", str(src["base"] / f"{oid}-patch.json"), "--json"))
     _ok(run_cli("order", "release", "po_lock-0009", "--root", str(root2), "--at", AT, "--json"))
     _err(run_cli("lock", "change", "po_lock-0009", "--root", str(root2), "--to-lock", str(old_copy), "--confirm",

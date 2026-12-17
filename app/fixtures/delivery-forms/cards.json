@@ -1,0 +1,52 @@
+{
+  "schema": "nf-delivery-form/1",
+  "id": "cards",
+  "title": "图文卡片",
+  "version": "1.0.0",
+  "units": [
+    {
+      "id": "title",
+      "kind": "title",
+      "required": true,
+      "order": 1,
+      "min": 1,
+      "max": 1,
+      "description": "卡片组标题"
+    },
+    {
+      "id": "cards",
+      "kind": "card_list",
+      "required": true,
+      "order": 2,
+      "min": 1,
+      "description": "图文卡片列表"
+    },
+    {
+      "id": "sources",
+      "kind": "claim_refs",
+      "required": true,
+      "order": 3,
+      "min": 1,
+      "description": "来源/引用清单"
+    }
+  ],
+  "required_units": [
+    "title",
+    "cards",
+    "sources"
+  ],
+  "order": [
+    "title",
+    "cards",
+    "sources"
+  ],
+  "target_formats": [
+    "md",
+    "html"
+  ],
+  "checks": [
+    "required_units",
+    "ordered_units",
+    "target_formats_supported"
+  ]
+}

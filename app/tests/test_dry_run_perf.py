@@ -74,7 +74,7 @@ def _call(core: Path, op: str, req: dict):
 @pytest.mark.skipif(os.environ.get("NF_RUN_DRY_RUN_PERF") != "1",
                     reason="set NF_RUN_DRY_RUN_PERF=1")
 def test_dry_run_budget_at_1000_steps_and_10000_slots(core, tmp_path: Path) -> None:
-    _, o, _ = _call(core, "order-new", {"id": "po_perf-0001", "title": "perf", "at": AT})
+    _, o, _ = _call(core, "order-new", {"legacy": True, "id": "po_perf-0001", "title": "perf", "at": AT})
     order = json.loads(o)["result"]["order"]
 
     # 1,000 步（缺口闭合后的预算原文）

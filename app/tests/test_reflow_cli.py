@@ -156,8 +156,8 @@ def test_q1_source_gate_only_step_artifact_summary_fails_closed(tmp_path: Path):
     src = rf.make_source(tmp_path)
     root = src["root"]
     # (a) 没有 completed run 的 draft 单 → NF-RFL-001
-    e = fail_env(run_cli("order", "new", "--root", str(root), "--id", "po_reflow-draft", "--title", "草稿", "--json"), "NF-E-003") if False else None
-    ev = run_cli("order", "new", "--root", str(root), "--id", "po_reflow-draft", "--title", "草稿", "--json").envelope()
+    e = fail_env(run_cli("order", "new", "--legacy", "--root", str(root), "--id", "po_reflow-draft", "--title", "草稿", "--json"), "NF-E-003") if False else None
+    ev = run_cli("order", "new", "--legacy", "--root", str(root), "--id", "po_reflow-draft", "--title", "草稿", "--json").envelope()
     assert ev["ok"], ev
     fail_env(run_cli("recipe", "reflow", "start", "po_reflow-draft", "--root", str(root), "--json"), "NF-RFL-001")
     # (b) 再跑一次不带 --spec/--inputs：只有 step artifact 摘要，没有 provenance/result.md

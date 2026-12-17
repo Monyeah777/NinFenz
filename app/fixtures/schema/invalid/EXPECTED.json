@@ -3401,6 +3401,41 @@
       ],
       "schema": "nf-input-mapping-operation",
       "violated": "ok 必须是 boolean"
+    },
+    "invalid/nf-delivery-form/inv-unknown-check.json": {
+      "codes": [
+        "NF-DF-005"
+      ],
+      "schema": "nf-delivery-form",
+      "violated": "checks[] 只能是白名单 required_units/ordered_units/target_formats_supported（未知 check 如 shell_eval 被拒，无 eval）"
+    },
+    "invalid/nf-delivery-form/inv-unknown-target.json": {
+      "codes": [
+        "NF-DF-005"
+      ],
+      "schema": "nf-delivery-form",
+      "violated": "target_formats[] 必须在 V6-10 支持集 enum 内（magic 被拒）"
+    },
+    "invalid/nf-delivery-form/inv-missing-required.json": {
+      "codes": [
+        "NF-DF-005"
+      ],
+      "schema": "nf-delivery-form",
+      "violated": "缺少必填字段 required_units"
+    },
+    "invalid/nf-delivery-form-check/inv-missing-issues.json": {
+      "codes": [
+        "NF-DF-010"
+      ],
+      "schema": "nf-delivery-form-check",
+      "violated": "缺少必填字段 issues"
+    },
+    "invalid/nf-delivery-form-check/inv-bad-unit-id-type.json": {
+      "codes": [
+        "NF-DF-010"
+      ],
+      "schema": "nf-delivery-form-check",
+      "violated": "issues[].unit_id 必须是 string|null（数字 7 被拒）"
     }
   }
 }

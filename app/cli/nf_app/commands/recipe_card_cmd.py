@@ -197,7 +197,16 @@ def cmd_recipe_start(args) -> Outcome:
             raise AppError("NF-ORD-009", message=f"生产单已存在: {path}", fix="换一个 --id", path=str(path))
         req = {"id": order_id, "title": getattr(args, "title", None) or recipe.get("title") or recipe.get("id"),
                "at": getattr(args, "at", None) or now_iso(), "actor": getattr(args, "actor", "user") or "user",
-               "patch": patch}
+               "patch": patch, "root": str(root)}
+        # V6-29：--form 走注册表选择；未给（旧调用方）显式 legacy 兼容（recipe.form enum 不是交付形态注册表）。
+        df_id = getattr(args, "delivery_form", None)
+        if df_id:
+            df: dict[str, Any] = {"id": df_id}
+            if getattr(args, "form_version", None):
+                df["version"] = args.form_version
+            req["delivery_form"] = df
+        else:
+            req["legacy"] = True
         result = core.call_ok("order-new", req)
         write_json_atomic(path, result["order"], canonical=True)
         result["path"] = str(path)

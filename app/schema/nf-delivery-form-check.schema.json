@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-delivery-form-check.schema.json",
+  "title": "NF 交付形态校验报告（nf-delivery-form-check/1）",
+  "description": "V6-29 通用 validator 输出：form 契约 × 交付单元列表（units[{id,kind?}] / formats[]）→ passed + issues（code/path/unit_id/message/fix）。只读；check_digest 除自身外 canonical sha256。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "passed",
+    "form_id",
+    "form_version",
+    "form_digest",
+    "target_formats",
+    "requested_formats",
+    "checked",
+    "issues",
+    "check_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-form-check/1"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "form_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "form_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "form_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target_formats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requested_formats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checked": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "required_units",
+          "ordered_units",
+          "target_formats_supported"
+        ]
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "check_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "unit_id",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

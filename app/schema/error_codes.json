@@ -4215,6 +4215,76 @@
       "exit": 1,
       "message": "映射操作被拒绝（路径/权限/版本状态）",
       "fix": "检查数据根路径与操作阶段；读面 list/show/preview 不需要写权限"
+    },
+    {
+      "code": "NF-DF-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "未知交付形态（未在注册表登记）",
+      "fix": "先 nf form list 看已注册形态（内置 longform/cards/qa + 已装域包 forms）"
+    },
+    {
+      "code": "NF-DF-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "交付形态 version 不在注册表",
+      "fix": "改用 form list 里的 version，或安装/发布对应版本域包"
+    },
+    {
+      "code": "NF-DF-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "交付形态 form_digest 与注册表不一致",
+      "fix": "不要手改 digest；用注册表当前 digest；旧单用其归档 snapshot 校验"
+    },
+    {
+      "code": "NF-DF-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "交付形态处于注册表冲突状态（不可选择）",
+      "fix": "先解决 form list 的 conflicts：换唯一 id 或移除冲突/覆盖内置的 form"
+    },
+    {
+      "code": "NF-DF-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "交付形态数据非法（schema/语义校验失败）",
+      "fix": "按 nf form validate 的 issues（code/path/fix）修 form 数据"
+    },
+    {
+      "code": "NF-DF-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "交付形态请求/参数不合法",
+      "fix": "给 form id 或 {id,version?,form_digest?}；delivery 用 {units:[...],formats:[...]}"
+    },
+    {
+      "code": "NF-DF-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "新建生产单缺 delivery_form（必须选择已注册形态）",
+      "fix": "nf order new --form <id>；旧式单仅明确 legacy=true"
+    },
+    {
+      "code": "NF-DF-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "交付形态校验失败（预检/交付内容不满足形态）",
+      "fix": "按 issues 的 unit/path/fix 补必填单元、调整顺序或换允许的 target format"
+    },
+    {
+      "code": "NF-DF-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单 delivery_form 归档损坏/不变量不合法",
+      "fix": "用带 snapshot 的归档修复；旧归档不得静默改写"
+    },
+    {
+      "code": "NF-DF-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "交付形态操作/报告内部自检失败",
+      "fix": "检查 form/delivery 输入；报告必须过对应 schema 自检"
     }
   ]
 }

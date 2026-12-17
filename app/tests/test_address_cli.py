@@ -41,7 +41,7 @@ def _new(home: Path, tmp: Path, oid: str = "po_addr-0001", title: str = "地址�
              "recipe": {"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64},
              "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}]}
     pf = _write(tmp / "patch.json", patch)
-    env = run_cli("order", "new", "--root", str(home), "--id", oid, "--title", title,
+    env = run_cli("order", "new", "--legacy", "--root", str(home), "--id", oid, "--title", title,
                   "--from", str(pf), "--at", AT, "--json").envelope()
     assert env["ok"], env
 

@@ -464,7 +464,7 @@ def test_order_archive_snapshot_immutability_and_legacy(core, tmp_path):
     _setup(core, root)
     a1 = _apply(core, root, CSV1, "sales")
     # 用 CLI 建生产单
-    env = _cli("order", "new", "--root", str(root), "--id", "po_v628-map", "--title", "V6-28 映射留档", "--at", "2026-12-17T04:00:00Z", "--actor", "tester")
+    env = _cli("order", "new", "--legacy", "--root", str(root), "--id", "po_v628-map", "--title", "V6-28 映射留档", "--at", "2026-12-17T04:00:00Z", "--actor", "tester")
     assert env["ok"] is True, env
     order_path = root / "orders" / "po_v628-map.json"
     order = json.loads(order_path.read_text(encoding="utf-8"))
@@ -536,7 +536,7 @@ def test_order_archive_snapshot_immutability_and_legacy(core, tmp_path):
     # 归档 dataset_id 与所选映射不一致 → NF-MAP-119
     order3 = json.loads(order_path.read_text(encoding="utf-8"))
     # 另建一份旧单避免 released 检查，先测错映射 dataset 一致性
-    env = _cli("order", "new", "--root", str(root), "--id", "po_v628-map2", "--title", "错映射归档", "--at", "2026-12-17T04:10:00Z", "--actor", "tester")
+    env = _cli("order", "new", "--legacy", "--root", str(root), "--id", "po_v628-map2", "--title", "错映射归档", "--at", "2026-12-17T04:10:00Z", "--actor", "tester")
     assert env["ok"] is True, env
     env = _cli("mapping", "archive", "po_v628-map2", "--root", str(root), "--mapping", "map_sales_zh", "--mapping-version", "2", "--slot", "sales_v2", "--dataset-id", a1["id"], "--confirm")
     assert env["ok"] is False and env["error"]["code"] == "NF-MAP-119"

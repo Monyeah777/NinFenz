@@ -83,13 +83,13 @@ def _write_patch(tmp_path: Path, patch: dict) -> str:
 
 def _new_ready(root: Path, tmp_path: Path, order_id: str = "po_cli-0001"):
     patch = _write_patch(tmp_path, _ready_patch())
-    return run_cli("--json", "order", "--root", str(root), "new", "--id", order_id,
+    return run_cli("--json", "order", "--root", str(root), "new", "--legacy", "--id", order_id,
                    "--title", "CLI 单", "--from", patch, "--at", T0)
 
 
 def test_new_show_list_survive_new_process(tmp_path: Path) -> None:
     root = tmp_path / "data"
-    out = _ok(run_cli("--json", "order", "--root", str(root), "new", "--id", "po_cli-0001",
+    out = _ok(run_cli("--json", "order", "--root", str(root), "new", "--legacy", "--id", "po_cli-0001",
                       "--title", "CLI 单", "--at", T0))
     assert out["order"]["state"] == "draft"
     assert Path(out["path"]).is_file()
@@ -146,7 +146,7 @@ def test_release_edit_revise_close_archive_flow(tmp_path: Path) -> None:
 
 def test_release_preconditions_and_no_stale_lock_after_error(tmp_path: Path) -> None:
     root = tmp_path / "data"
-    _ok(run_cli("--json", "order", "--root", str(root), "new", "--id", "po_cli-0002",
+    _ok(run_cli("--json", "order", "--root", str(root), "new", "--legacy", "--id", "po_cli-0002",
                 "--title", "空草稿", "--at", T0))
     _err(run_cli("--json", "order", "--root", str(root), "release", "po_cli-0002"), "NF-ORD-003", 1)
     assert not (root / "orders" / "po_cli-0002.lock").exists()
@@ -174,9 +174,9 @@ def test_list_reports_invalid_files_instead_of_silently_skipping(tmp_path: Path)
 
 def test_duplicate_id_is_refused(tmp_path: Path) -> None:
     root = tmp_path / "data"
-    _ok(run_cli("--json", "order", "--root", str(root), "new", "--id", "po_cli-0003",
+    _ok(run_cli("--json", "order", "--root", str(root), "new", "--legacy", "--id", "po_cli-0003",
                 "--title", "一", "--at", T0))
-    _err(run_cli("--json", "order", "--root", str(root), "new", "--id", "po_cli-0003",
+    _err(run_cli("--json", "order", "--root", str(root), "new", "--legacy", "--id", "po_cli-0003",
                  "--title", "二", "--at", T0), "NF-ORD-009", 3)
 
 
@@ -192,7 +192,7 @@ def test_bad_id_rejected_before_it_becomes_a_path(tmp_path: Path) -> None:
 
 def test_default_id_is_generated_and_matches_contract(tmp_path: Path) -> None:
     root = tmp_path / "data"
-    out = _ok(run_cli("--json", "order", "--root", str(root), "new", "--title", "自动 id", "--at", T0))
+    out = _ok(run_cli("--json", "order", "--root", str(root), "new", "--legacy", "--title", "自动 id", "--at", T0))
     oid = out["order"]["id"]
     assert oid.startswith("po_") and "--" not in oid
     assert (root / "orders" / f"{oid}.json").is_file()
@@ -201,7 +201,7 @@ def test_default_id_is_generated_and_matches_contract(tmp_path: Path) -> None:
 def test_list_state_filter(tmp_path: Path) -> None:
     root = tmp_path / "data"
     _ok(_new_ready(root, tmp_path, "po_cli-0004"))
-    _ok(run_cli("--json", "order", "--root", str(root), "new", "--id", "po_cli-0005", "--title", "draft", "--at", T0))
+    _ok(run_cli("--json", "order", "--root", str(root), "new", "--legacy", "--id", "po_cli-0005", "--title", "draft", "--at", T0))
     _ok(run_cli("--json", "order", "--root", str(root), "release", "po_cli-0004", "--at", T1))
     out = _ok(run_cli("--json", "order", "--root", str(root), "list", "--state", "released"))
     assert [o["id"] for o in out["orders"]] == ["po_cli-0004"]
@@ -355,7 +355,7 @@ def test_stale_input_digest_and_slot_reported(tmp_path: Path) -> None:
     digest_v1 = hashlib.sha256(b"v1").hexdigest()
     patch = _ready_patch()
     patch["inputs"] = [{"slot": "brief", "uri": str(brief), "digest": digest_v1, "kind": "file"}]
-    _ok(run_cli("--json", "order", "--root", str(root), "new", "--id", "po_cli-0010", "--title", "stale",
+    _ok(run_cli("--json", "order", "--root", str(root), "new", "--legacy", "--id", "po_cli-0010", "--title", "stale",
                  "--from", _write_patch(tmp_path, patch), "--at", T0))
     fresh = _ok(run_cli("--json", "order", "--root", str(root), "show", "po_cli-0010"))
     assert fresh["stale"] is False and fresh["stale_slots"] == []

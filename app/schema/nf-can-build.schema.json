@@ -106,9 +106,31 @@
     },
     "length": {
       "$ref": "#/$defs/length_summary"
+    },
+    "delivery_form": {
+      "$ref": "#/$defs/delivery_form_summary"
     }
   },
   "$defs": {
+    "delivery_form_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["counted", "legacy", "state", "blocking"],
+      "properties": {
+        "counted": {"type": "boolean"},
+        "legacy": {"type": "boolean"},
+        "state": {"enum": ["legacy_without_form", "passed", "violations", "missing", "unavailable"]},
+        "blocking": {"type": "boolean"},
+        "form_id": {"type": ["string", "null"]},
+        "form_version": {"type": ["string", "null"]},
+        "form_digest": {"type": ["string", "null"]},
+        "archived": {"type": "boolean"},
+        "passed": {"type": ["boolean", "null"]},
+        "check_digest": {"type": ["string", "null"]},
+        "issues": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+        "summary": {"type": "object", "additionalProperties": true}
+      }
+    },
     "stale_summary": {
       "type": "object",
       "additionalProperties": false,
@@ -256,7 +278,8 @@
             "target",
             "budget",
             "stale",
-            "length"
+            "length",
+            "delivery_form"
           ]
         },
         "path": {
@@ -349,7 +372,8 @@
             "dependency",
             "inventory",
             "stale",
-            "length"
+            "length",
+            "delivery_form"
           ]
         },
         "path": {

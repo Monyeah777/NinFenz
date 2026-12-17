@@ -91,7 +91,7 @@ def _call(core: Path, op: str, req: dict):
 
 
 def _make_released(core: Path, slots: list[str], order_id: str) -> dict:
-    env = json.loads(_call(core, "order-new", {"id": order_id, "title": "perf", "at": AT})[1])
+    env = json.loads(_call(core, "order-new", {"legacy": True, "id": order_id, "title": "perf", "at": AT})[1])
     order = env["result"]["order"]
     patch = {"inputs": [{"slot": s, "uri": "a", "digest": "1" * 64, "kind": "file"} for s in slots],
              "recipe": {"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64},

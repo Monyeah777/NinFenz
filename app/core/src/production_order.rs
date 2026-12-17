@@ -193,6 +193,9 @@ pub fn check_invariants(order: &Value) -> Vec<SchemaIssue> {
         }
     }
 
+    // V6-29：已选 delivery_form 的归档 digest/snapshot 一致性；旧单缺字段=显式 legacy（允许，不静默补默认）。
+    issues.extend(crate::delivery_form::check_order_delivery_form(order));
+
     match state_from_history(order) {
         Some(folded) if folded == state => {}
         Some(folded) => issues.push(issue(

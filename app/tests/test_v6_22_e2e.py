@@ -925,7 +925,7 @@ def test_s2_v6_05_can_build_and_v6_16_lock_carry_dataset_digests(core, tmp_path)
         "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}],
         "gates": [{"id": "g-1", "mode": "block"}],
     }
-    order = _core_ok(core, "order-new", {"id": "po_ds-0001", "title": "数据槽位单", "at": AT, "patch": patch})["order"]
+    order = _core_ok(core, "order-new", {"legacy": True, "id": "po_ds-0001", "title": "数据槽位单", "at": AT, "patch": patch})["order"]
     plan = {
         "schema": "nf-assembly-plan/2",
         "pipeline": {"id": "demo", "version": "2.0.0", "digest": "4a" * 32},

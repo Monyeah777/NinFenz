@@ -284,6 +284,11 @@ EXTRA_REQUEST_SPECS = {
     "mapping-apply": {"required": ["root", "text", "slot", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "text": {"type": "string"}, "format": {"type": "string"}, "source_name": {"type": "string"}, "slot": {"type": "string", "minLength": 1}, "mapping_id": {"type": "string"}, "mapping_version": {"type": "integer"}, "recipe": {"type": "object"}, "template": {"type": "object"}, "default_mapping": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "mapping-archive": {"required": ["root", "order", "mapping_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "order": {"type": "object"}, "mapping_id": {"type": "string", "minLength": 1}, "mapping_version": {"type": "integer"}, "slot": {"type": "string"}, "dataset_id": {"type": "string"}, "source_header_digest": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "mapping-order-view": {"required": ["root", "order"], "properties": {"root": {"type": "string", "minLength": 1}, "order": {"type": "object"}}},
+    # V6-29 交付形态注册表（nf-delivery-form/1 · nf-delivery-form-check/1）：只读 4 op，字段按 core delivery_form.rs handler 实读（无写 op）。
+    "form-list": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "form-show": {"required": ["id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "version": {"type": "string"}}},
+    "form-validate": {"required": ["form"], "properties": {"form": {"type": "object"}}},
+    "form-check": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}, "form": {"type": "object"}, "id": {"type": "string", "minLength": 1}, "version": {"type": "string"}, "delivery": {"type": "object"}, "units": {"type": "array"}, "formats": {"type": "array", "items": {"type": "string"}}}},
     "dataset-slot-save": {"required": ["root", "slot", "contract_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "contract_id": {"type": "string", "minLength": 1}, "contract_version": {"type": "string"}, "dataset_id": {"type": "string"}, "title": {"type": "string"}, "required": {"type": "boolean"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "dataset-binding-save": {"required": ["root", "binding", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "binding": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "dataset-swap": {"required": ["root", "slot", "dataset_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "dataset_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
@@ -338,6 +343,30 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
             "datasets": {"type": "array", "items": {"type": "object"}},
             "stale": {"type": "object", "description": "V6-24 nf-data-stale/1 报告：stale/unknown 计入 blockers（verdict=cannot_build）"},
             "length": {"type": "object", "description": "V6-25 nf-length-check/1 或 nf-length-verify/1：violations/unknown/stale/invalid 计入 blockers；na（无预算）不拦"},
+            "root": {"type": "string", "minLength": 1, "description": "V6-29 数据根：用于解析订单 delivery_form 的注册表/snapshot（缺省用归档 snapshot）"},
+            "delivery": {"type": "object", "description": "V6-29 交付单元清单 {units:[id|{id,kind?}], formats:[...]}；订单已选 delivery_form 而缺它 → blocker delivery_form_missing；违规逐条 blocker；修后 can_build"},
+        },
+    },
+    # V6-29 交付形态必选：order-new 新增 delivery_form/root/legacy（缺 delivery_form 且非 legacy → NF-DF-007）
+    "order-new": {
+        "required": ["id", "title", "at"],
+        "properties": {
+            "id": {"type": "string"}, "title": {"type": "string"}, "at": {"type": "string"},
+            "actor": {"type": "string"}, "patch": {"type": "object"},
+            "root": {"type": "string", "minLength": 1, "description": "V6-29 数据根：按注册表解析 delivery_form"},
+            "delivery_form": {"type": ["string", "object"], "description": "V6-29 必选：已注册 form id 或 {id,version?,form_digest?}；归档 id/version/form_digest/source/snapshot"},
+            "legacy": {"type": "boolean", "description": "仅兼容旧调用方：显式创建无 delivery_form 的 legacy 单（预检保持旧语义）"},
+        },
+    },
+    # V6-29 from-proposal 可选 delivery_form（--form）与 root
+    "order-from-proposal": {
+        "required": ["proposal", "id", "at"],
+        "properties": {
+            "proposal": {"type": "object"}, "id": {"type": "string"}, "at": {"type": "string"},
+            "actor": {"type": "string"}, "title": {"type": "string"}, "sample": {"type": "string"},
+            "spec": {"type": "object"},
+            "root": {"type": "string", "minLength": 1},
+            "delivery_form": {"type": ["string", "object"], "description": "V6-29：已注册 form 选择（归档 id/version/form_digest/snapshot）；缺省=旧调用方显式 legacy"},
         },
     },
     "run-lock-build": {

@@ -32,14 +32,14 @@ def _root(args) -> Path:
     explicit = getattr(args, "root", None)
     if explicit:
         return Path(explicit).expanduser().resolve()
-    env = os.environ.get("NFSTUDIO_HOME")
-    if env.strip():
+    env = (os.environ.get("NFSTUDIO_HOME") or "").strip()
+    if env:
         return Path(env).expanduser().resolve()
-    local = os.environ.get("LOCALAPPDATA")
-    if local.strip():
+    local = (os.environ.get("LOCALAPPDATA") or "").strip()
+    if local:
         return (Path(local) / "NFStudio").resolve()
-    xdg = os.environ.get("XDG_DATA_HOME")
-    if xdg.strip():
+    xdg = (os.environ.get("XDG_DATA_HOME") or "").strip()
+    if xdg:
         return (Path(xdg) / "nfstudio").resolve()
     return (Path.home() / ".local" / "share" / "nfstudio").resolve()
 
@@ -283,9 +283,21 @@ def cmd_new(args) -> Outcome:
     with _locked(orders_dir, order_id):
         if path.exists():
             raise AppError("NF-ORD-009", message=f"生产单已存在: {path}", fix="换一个 id；已有单请 show/release/revise", path=str(path))
-        req = {"id": order_id, "title": title, "at": _at(args), "actor": _actor(args)}
+        req = {"id": order_id, "title": title, "at": _at(args), "actor": _actor(args), "root": str(root)}
         if patch is not None:
             req["patch"] = patch
+        # V6-29：新建必须选已注册交付形态（--form id，可 --form-version）；只有显式 --legacy 才建旧式无形态单。
+        df_id = getattr(args, "delivery_form", None)
+        if df_id:
+            df: dict[str, Any] = {"id": df_id}
+            if getattr(args, "form_version", None):
+                df["version"] = args.form_version
+            req["delivery_form"] = df
+        elif getattr(args, "legacy", False):
+            req["legacy"] = True
+        elif not hasattr(args, "delivery_form"):
+            # 直接以旧 SimpleNamespace 调 cmd_new 的内部调用方（非 CLI 解析入口）：显式 legacy 兼容。
+            req["legacy"] = True
         result = core.call_ok("order-new", req)
         write_json_atomic(path, result["order"], canonical=True)
         result["path"] = str(path)
@@ -294,6 +306,20 @@ def cmd_new(args) -> Outcome:
 
 def _revision_path(root: Path, order_id: str, revision: int) -> Path:
     return _orders_dir(root) / "revisions" / order_id / f"r{revision}.json"
+
+
+def cmd_check(args) -> Outcome:
+    """V6-29：只读校验生产单（schema + 不变量 + delivery_form 归档 digest）→ valid/issues/delivery_form 摘要。"""
+    root = _root(args)
+    doc, _check = _load_order(_order_path(root, args.order_id))
+    chk = _check_order(doc)
+    df = chk.get("delivery_form") or {}
+    human = "\n".join([
+        f"生产单 {doc.get('id')} · valid={chk.get('valid')}",
+        f"delivery_form: present={df.get('present')} legacy={df.get('legacy')} id={df.get('id')} version={df.get('version')} digest={df.get('form_digest')}",
+        f"canonical_digest: {chk.get('canonical_digest')}",
+    ])
+    return Outcome(result=chk, human=human)
 
 
 def cmd_show(args) -> Outcome:
@@ -612,9 +638,18 @@ def can_build_for_payload(
             fix="给 --plan 指向 nf-assembly-plan/2 JSON（或 MCP 传 plan 对象）",
             path="$",
         )
-    req: dict[str, Any] = {"order": doc, "plan": plan}
+    req: dict[str, Any] = {"order": doc, "plan": plan, "root": str(root)}
     if inventory is not None:
         req["inventory"] = inventory
+    # V6-29：订单已选 delivery_form 时，交付单元清单进预检；没有则 core 报 delivery_form_missing blocker（拦截）。
+    delivery = getattr(args, "_delivery_payload", None)
+    if delivery is None and getattr(args, "delivery", None):
+        try:
+            delivery = read_json(Path(args.delivery))
+        except AppError as exc:
+            raise AppError("NF-DF-006", message=f"delivery JSON 读不了：{exc.message}", fix="给 {units:[...], formats:[...]} JSON 文件") from exc
+    if isinstance(delivery, (dict, list)):
+        req["delivery"] = delivery
     n = max_nodes if max_nodes is not None else getattr(args, "max_nodes", None)
     if n is not None:
         req["max_nodes"] = int(n)
@@ -691,6 +726,17 @@ def _can_build_human(cb: dict) -> str:
                     isu.get("under_by"), isu.get("fix"),
                 )
             )
+    dfm = cb.get("delivery_form")
+    if isinstance(dfm, dict):
+        lines.append(
+            "delivery_form: state=%s · blocking=%s · form=%s@%s · digest=%s · archived=%s · check_digest=%s" % (
+                dfm.get("state"), dfm.get("blocking"), dfm.get("form_id"), dfm.get("form_version"),
+                dfm.get("form_digest"), dfm.get("archived"), dfm.get("check_digest"),
+            )
+        )
+        for isu in dfm.get("issues") or []:
+            lines.append("  形态 [%s] path=%s unit=%s · %s · 修复：%s" % (
+                isu.get("code"), isu.get("path"), isu.get("unit_id", "-"), isu.get("message"), isu.get("fix")))
     w = cb.get("witness")
     if isinstance(w, dict):
         fills = w.get("fills") or {}
@@ -1337,15 +1383,23 @@ def cmd_proposal_edit(args) -> Outcome:
 def create_draft_from_proposal(root: Path, proposal: dict, *, order_id: str | None = None,
                                title: str | None = None, at: str | None = None,
                                actor: str = "user", sample: str | None = None,
-                               spec: dict | None = None) -> dict:
-    """由已确认提案落一份 draft 到 order store（不 release、不 run）。CLI 与 MCP 共用。"""
+                               spec: dict | None = None, delivery_form: str | None = None,
+                               form_version: str | None = None) -> dict:
+    """由已确认提案落一份 draft 到 order store（不 release、不 run）。CLI 与 MCP 共用。
+
+    V6-29：delivery_form 给定时按注册表选择并归档；未给（旧调用方）走显式 legacy 兼容。
+    """
     if not isinstance(proposal, dict):
         raise AppError("NF-GOAL-003", message="提案顶层必须是 JSON object", path="$")
     oid = order_id or _new_order_id(root)
     _check_id(oid)
     req: dict[str, Any] = {
-        "proposal": proposal, "id": oid, "at": at or now_iso(), "actor": actor,
+        "proposal": proposal, "id": oid, "at": at or now_iso(), "actor": actor, "root": str(root),
     }
+    if delivery_form:
+        req["delivery_form"] = {"id": delivery_form, **({"version": form_version} if form_version else {})}
+    else:
+        req["legacy"] = True
     if title:
         req["title"] = title
     if sample is not None:
@@ -1387,6 +1441,7 @@ def cmd_from_proposal(args) -> Outcome:
         order_id=getattr(args, "order_id", None),
         title=getattr(args, "title", None),
         at=_at(args), actor=_actor(args), sample=sample, spec=spec,
+        delivery_form=getattr(args, "delivery_form", None), form_version=getattr(args, "form_version", None),
     )
     oid = out["order"]["id"]
     doc = out["order"]

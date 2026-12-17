@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-delivery-form.schema.json",
+  "title": "NF 交付形态契约（nf-delivery-form/1）",
+  "description": "V6-29：交付形态是数据契约（不是导出格式选择，也不是 nf-recipe.form enum 的替代）。units 声明必备/可选单元与顺序，required_units 与 units.required 一致，order 是阅读顺序，target_formats 是允许的输出目标，checks 是通用校验规则白名单（无 eval）。form_digest 可由 canonical 复算；source 由注册表填充（builtin/domain-pack/local）。新增形态只写数据，不改核心。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "version",
+    "units",
+    "required_units",
+    "order",
+    "target_formats",
+    "checks"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-form/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "description": "全局唯一稳定 id（小写字母开头；与 point-unit 的 form 视图 id 空间无关）。"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/unit"
+      }
+    },
+    "required_units": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+      },
+      "description": "必填单元 id 列表；必须恰等于 units 中 required=true 的 id 集合。"
+    },
+    "order": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+      },
+      "description": "单元阅读顺序；必须恰是 units 按 order 升序的 id 列表。"
+    },
+    "target_formats": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "md",
+          "html",
+          "docx",
+          "pdf",
+          "epub",
+          "txt",
+          "json"
+        ]
+      },
+      "description": "该形态允许的输出目标（V6-10 支持集子集）；不是 export --format 选择别名。"
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "required_units",
+          "ordered_units",
+          "target_formats_supported"
+        ]
+      },
+      "description": "通用校验规则白名单；未知 check kind 被 schema 拒，不执行任意脚本/eval。"
+    },
+    "form_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "除 source/form_digest 外契约内容的 canonical sha256（含 schema/id/title/version/units/required_units/order/target_formats/checks）。"
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "builtin",
+            "domain-pack",
+            "local"
+          ]
+        },
+        "pack_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pack_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pack_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "required",
+        "order"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "description": "通用单元类型（title/lead/body_sections/card_list/question_list/answer_sections/claim_refs/...）；校验器只按单元 id 对账，不按 form 写分支。"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

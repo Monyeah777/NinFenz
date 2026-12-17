@@ -55,7 +55,7 @@ def _build_fixture(core, n: int):
              "recipe": {"id": "r", "version": "1.0.0", "digest": "b" * 64},
              "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}],
              "parameters": {}}
-    _, p = _call(core, "order-new", {"id": "po_perf-0001", "title": "perf", "at": AT, "patch": patch})
+    _, p = _call(core, "order-new", {"legacy": True, "id": "po_perf-0001", "title": "perf", "at": AT, "patch": patch})
     order = json.loads(p.stdout)["result"]["order"]
     _, p = _call(core, "order-release", {"order": order, "at": AT, "actor": "user"})
     order = json.loads(p.stdout)["result"]["order"]

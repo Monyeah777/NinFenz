@@ -133,7 +133,7 @@ def make_source(tmp_path: Path, *, order_id: str = "po_reflow-0001", tag: str = 
         "gates": [],
     }
     patch_path.write_text(json.dumps(patch, ensure_ascii=False), encoding="utf-8")
-    ok(run_cli("order", "new", "--root", str(root), "--id", order_id, "--title", "回槽演示",
+    ok(run_cli("order", "new", "--legacy", "--root", str(root), "--id", order_id, "--title", "回槽演示",
                "--from", str(patch_path), "--at", AT, "--json"))
     ok(run_cli("order", "release", order_id, "--root", str(root), "--at", AT, "--json"))
     run_res = ok(run_cli("order", "run", order_id, "--root", str(root), "--plan", str(plan_path),

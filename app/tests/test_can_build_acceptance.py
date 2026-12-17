@@ -71,7 +71,7 @@ def _inv(**over) -> dict:
 
 
 def _order(core: Path, patch: dict, oid: str) -> dict:
-    env = _call(core, "order-new", {"id": oid, "title": "验收单", "at": AT, "patch": patch})
+    env = _call(core, "order-new", {"legacy": True, "id": oid, "title": "验收单", "at": AT, "patch": patch})
     assert env["exit"] == 0, env
     return env["result"]["order"]
 

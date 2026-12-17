@@ -77,7 +77,7 @@ def _create(home: Path, tmp_path: Path, inputs: list[dict], *,
     if gates is not None:
         patch["gates"] = gates
     p = _write(tmp_path / "patch.json", patch)
-    env = run_cli("order", "new", "--root", str(home), "--id", order_id, "--title", "预检单",
+    env = run_cli("order", "new", "--legacy", "--root", str(home), "--id", order_id, "--title", "预检单",
                   "--from", str(p), "--at", AT, "--json").envelope()
     assert env["ok"], env
     if released:

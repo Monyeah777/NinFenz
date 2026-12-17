@@ -80,7 +80,7 @@ def _make_order(home: Path, tmp_path: Path, order_id="po_expl-0001") -> None:
              "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}],
              "gates": [{"id": "preflight", "mode": "block"}]}
     p = _w(tmp_path / "order_patch.json", patch)
-    env = run_cli("order", "new", "--root", str(home), "--id", order_id, "--title", "解释单",
+    env = run_cli("order", "new", "--legacy", "--root", str(home), "--id", order_id, "--title", "解释单",
                   "--from", str(p), "--at", AT, "--json").envelope()
     assert env["ok"], env
     env = run_cli("order", "release", order_id, "--root", str(home), "--at", AT, "--json").envelope()

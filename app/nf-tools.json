@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 346,
+  "count": 350,
   "documented_count": 246,
   "undocumented": [
     "agent-policy-resolve",
@@ -44,6 +44,10 @@
     "dataset-swap-preview",
     "dataset-validate",
     "dataset-verify",
+    "form-check",
+    "form-list",
+    "form-show",
+    "form-validate",
     "fragment-validate",
     "iade-claim-create",
     "iade-claim-list",
@@ -112,7 +116,7 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 223,
+    "none": 227,
     "fs_write": 123,
     "unknown": 0
   },
@@ -2196,6 +2200,78 @@
       ]
     },
     {
+      "name": "form-check",
+      "documented": false,
+      "request_fields": [
+        "delivery",
+        "form",
+        "formats",
+        "id",
+        "root",
+        "units",
+        "version"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-show",
+      "documented": false,
+      "request_fields": [
+        "id",
+        "root",
+        "version"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-validate",
+      "documented": false,
+      "request_fields": [
+        "form"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "fragment-validate",
       "documented": false,
       "request_fields": [
@@ -3871,11 +3947,13 @@
       "documented": true,
       "request_fields": [
         "datasets",
+        "delivery",
         "inventory",
         "length",
         "max_nodes",
         "order",
         "plan",
+        "root",
         "stale"
       ],
       "request": "`order`: nf-production-order/1, `plan`: nf-assembly-plan/2, `inventory?`: object（nf-can-build-inventory/1 快照；缺 → unknown，不猜已装）, `max_nodes?`: integer（缺省 200000）",
@@ -3973,8 +4051,10 @@
       "request_fields": [
         "actor",
         "at",
+        "delivery_form",
         "id",
         "proposal",
+        "root",
         "sample",
         "spec",
         "title"
@@ -4011,8 +4091,11 @@
       "request_fields": [
         "actor",
         "at",
+        "delivery_form",
         "id",
+        "legacy",
         "patch",
+        "root",
         "title"
       ],
       "request": "`id`, `title`, `at`, `patch?`, `actor?`",
@@ -6685,7 +6768,7 @@
       ]
     }
   ],
-  "registry_digest": "34b9be85e4388fb86a29b63877494e69eb7d6990f409ea451918f42db7f7dbe1",
+  "registry_digest": "0ed98e993a436a58e2b598d31b75fbf1395edb0e6b49e4d38fa7cb8a6603445b",
   "registry_version": "cap-reg-2026-12-17.6",
-  "digest": "2e2a2832539d775a2a9e9751dd597e250a4520a16f9b2ec6cf3211aeb22b15bb"
+  "digest": "e889c7e1a8b477515a80fd607f07da9f149e8095d030fa1f65f5660d255b7de5"
 }

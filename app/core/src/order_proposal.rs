@@ -1318,6 +1318,11 @@ pub fn order_from_proposal(req: &Value) -> OpOutcome {
         patch["recipe"] = recipe;
     }
     draft = po::edit_draft(draft, &patch, at, actor)?;
+    // V6-29：from-proposal 可选 delivery_form（--form）；未给=旧调用方显式 legacy（不静默补默认）。
+    if let Some(df) = req.get("delivery_form").filter(|v| !v.is_null()) {
+        let resolved = crate::delivery_form::resolve_order_delivery_form(req, df, at)?;
+        draft["delivery_form"] = resolved;
+    }
     let pd = p["proposal_digest"].as_str().unwrap_or("").to_string();
     if let Some(hist) = draft.get_mut("history").and_then(Value::as_array_mut) {
         hist.push(json!({

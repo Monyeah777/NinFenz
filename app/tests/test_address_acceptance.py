@@ -18,7 +18,7 @@ def _new(home: Path, tmp: Path, oid: str = "po_acc-addr-0001") -> None:
              "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}]}
     pf = tmp / "patch.json"
     pf.write_text(json.dumps(patch, ensure_ascii=False), encoding="utf-8")
-    env = run_cli("order", "new", "--root", str(home), "--id", oid, "--title", "地址验收",
+    env = run_cli("order", "new", "--legacy", "--root", str(home), "--id", oid, "--title", "地址验收",
                   "--from", str(pf), "--at", AT, "--json").envelope()
     assert env["ok"], env
 

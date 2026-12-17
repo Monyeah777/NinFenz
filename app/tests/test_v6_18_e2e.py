@@ -146,7 +146,7 @@ def _make_order(core: Path, root: Path, order_id: str, recipe: dict, recipe_dige
         "inputs": [{"slot": "SLT-01", "uri": None, "digest": "9" * 64, "kind": "text"}],
         "targets": [{"form": "longform", "format": "md", "profile": "default", "required": True}],
     }
-    order = _core_ok(core, "order-new", {"id": order_id, "title": "升级旧单 " + order_id, "at": at, "actor": "tester", "patch": patch})["order"]
+    order = _core_ok(core, "order-new", {"legacy": True, "id": order_id, "title": "升级旧单 " + order_id, "at": at, "actor": "tester", "patch": patch})["order"]
     order = _core_ok(core, "order-release", {"order": order, "at": at, "actor": "tester"})["order"]
     (root / "orders").mkdir(parents=True, exist_ok=True)
     (root / "orders" / f"{order_id}.json").write_bytes(canonical_bytes(order))

@@ -141,7 +141,7 @@ def make_source(tmp_path: Path, *, order_id: str = "po_repro-0001", gate: bool =
         "gates": [],
     }
     patch_path.write_text(json.dumps(patch, ensure_ascii=False), encoding="utf-8")
-    _ok(run_cli("order", "new", "--root", str(root), "--id", order_id, "--title", "复现演示",
+    _ok(run_cli("order", "new", "--legacy", "--root", str(root), "--id", order_id, "--title", "复现演示",
                 "--from", str(patch_path), "--at", AT, "--json"))
     _ok(run_cli("order", "params", "set", order_id, "--root", str(root), "--set", f"tone={tone}",
                 "--at", AT, "--json"))

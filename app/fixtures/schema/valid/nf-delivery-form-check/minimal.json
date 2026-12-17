@@ -1,0 +1,23 @@
+{
+  "schema": "nf-delivery-form-check/1",
+  "passed": true,
+  "form_id": "longform",
+  "form_version": "1.0.0",
+  "form_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "target_formats": [
+    "md",
+    "html",
+    "docx",
+    "pdf"
+  ],
+  "requested_formats": [
+    "md"
+  ],
+  "checked": [
+    "required_units",
+    "ordered_units",
+    "target_formats_supported"
+  ],
+  "issues": [],
+  "check_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

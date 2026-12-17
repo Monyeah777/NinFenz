@@ -35,6 +35,7 @@ from .commands import (
     object_cmd,
     dataset_cmd,
     mapping_cmd,
+    form_cmd,
     number_cmd,
     quantity_cmd,
     stale_cmd,
@@ -139,6 +140,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--from", dest="from_file", help="初始字段 JSON：inputs/recipe/parameters/targets/gates/tags/intent")
     p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
     p.add_argument("--actor", default="user", help="操作者（默认 user）")
+    p.add_argument("--form", dest="delivery_form", help="V6-29 必选：已注册交付形态 id（nf form list；builtin longform/cards/qa 或已装域包 forms）")
+    p.add_argument("--form-version", dest="form_version", help="可选：指定 form version（缺省注册表当前版本）")
+    p.add_argument("--legacy", action="store_true", help="仅兼容旧调用方：显式创建无 delivery_form 的 legacy 单（预检保持旧语义；新单不要用）")
+
+    p = _order_leaf("check", "V6-29 只读校验生产单：schema + 不变量 + delivery_form 归档（legacy 旧单标 legacy=true）", order_cmd.cmd_check)
+    p.add_argument("order_id", metavar="po_id")
 
     p = _order_leaf("show", "查看一个生产单：order + view + digest", order_cmd.cmd_show)
     p.add_argument("order_id", metavar="po_id")
@@ -165,6 +172,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--length-budget", dest="length_budget", help="V6-25 配合 --length：nf-length-budget/1 或 {slots,sections,totals} 预算")
     p.add_argument("--contents", help="V6-25 配合 --length/--length-check：{slot_id:text} JSON 文件")
     p.add_argument("--length-check", dest="length_check", help="V6-25 旧长度检查报告（必须同时给当前 --length-spec/--length-budget 与 --contents 复核 stale；过期/被改 → blocker）")
+    p.add_argument("--delivery", dest="delivery", help="V6-29 交付单元清单 JSON：{units:[id|{id,kind?}], formats:[...]}（订单已选 delivery_form 时缺它 → blocker）")
 
     p = _order_leaf("from-goal", "V6-06 从目标倒推：样张/交付规格 → nf-order-proposal/1（只读；不写 store）", order_cmd.cmd_from_goal)
     p.add_argument("--sample", help="目标样张 markdown 文件")
@@ -194,6 +202,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--spec", help="可选：当前 spec，用于过期校验")
     p.add_argument("--plan", help="可选：建单后顺手对照 preflight（order-can-build + order dry-run）的 nf-assembly-plan/2")
     p.add_argument("--inventory", help="可选：配合 --plan 的 nf-can-build-inventory/1 快照")
+    p.add_argument("--form", dest="delivery_form", help="V6-29：所选交付形态 id（注册表；省略=显式 legacy 兼容旧调用方）")
+    p.add_argument("--form-version", dest="form_version")
     p.add_argument("--at", help="ISO8601 时间（确定性测试用；缺省当前 UTC）")
     p.add_argument("--actor", default="user")
 
@@ -793,6 +803,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--order-id", dest="order_id")
     p.add_argument("--at")
     p.add_argument("--actor", default="user")
+    p.add_argument("--form", dest="delivery_form", help="V6-29：所选交付形态 id（注册表；省略=显式 legacy 兼容旧调用方）")
+    p.add_argument("--form-version", dest="form_version")
 
     # ---------------------------------------------------------------- recipe reflow (V6-11)
     rf = recipe_sub.add_parser("reflow", help="V6-11 产出→做法回槽向导：start / show / decide / select / check / apply / list（同 core reflow-*）")
@@ -1506,6 +1518,35 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(mpsub, "order-view", "看生产单归档的映射快照并复核 digest（只读；旧无映射单 legacy=true）", mapping_cmd.cmd_order_view)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("order_id", metavar="po_...")
+
+    # ---------------------------------------------------------------- form (V6-29)
+    fm = sub.add_parser("form", help="V6-29 交付形态注册表：list/show/validate/check（nf-delivery-form/1；builtin longform/cards/qa + 已装域包 forms；只读，无写 op）")
+    _add_json_flag(fm)
+    fm.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root；用于扫描已装域包 forms）")
+    fmsub = fm.add_subparsers(dest="form_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(fmsub, "list", "只读：列注册表合并结果（builtin + 已装域包 forms；source/version/form_digest/摘要；冲突/坏数据 fail-closed 列出）", form_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(fmsub, "show", "只读：看一个已注册形态（units/required_units/order/target_formats/checks/source/form_digest）", form_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--version", help="可选：指定 form version（缺省当前）")
+    p.add_argument("--form-digest", dest="form_digest", help="可选：要求 digest 与注册表一致（不符 NF-DF-003）")
+    p.add_argument("form_id", metavar="form_id")
+
+    p = leaf(fmsub, "validate", "只读：校验 nf-delivery-form/1 草稿（schema + required_units/order 一致 + target_formats/checks 白名单 + form_digest）", form_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="form.json", help="nf-delivery-form/1 草稿（- 表示 stdin）")
+
+    p = leaf(fmsub, "check", "只读：按已注册/内联形态校验交付单元 → nf-delivery-form-check/1（必备单元/顺序/目标格式；issues code/path/unit_id/fix）", form_cmd.cmd_check)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--form", help="已注册形态 id（如 longform/cards/qa 或域包 forms 的新形态）")
+    p.add_argument("--form-file", dest="form_file", help="内联 nf-delivery-form/1 草稿（只读校验；不注册）")
+    p.add_argument("--version", help="可选：form version")
+    p.add_argument("--form-digest", dest="form_digest")
+    p.add_argument("--delivery", help="交付清单 JSON：{units:[id|{id,kind?}], formats:[...]}")
+    p.add_argument("--units", help="units JSON 数组（或 {units:[...]}）")
+    p.add_argument("--formats", help="逗号分隔目标格式，如 md,html")
 
     # ---------------------------------------------------------------- number (V6-23)
     num = sub.add_parser("number", help="V6-23 可复算数字：validate/eval/show/list/trace/save/render（nf-computed-number/1，受限公式 AST，不执行脚本）")

@@ -718,7 +718,7 @@ def test_path_safety_manifest_traversal_hardlink_conflicts_and_overlap(tmp_path:
     draft_root = tmp_path / "draft-root"
     patch = tmp_path / "draft-patch.json"
     patch.write_text(json.dumps({"inputs": [{"slot": "SLT-01", "uri": "a.md", "digest": "a" * 64, "kind": "text"}]}), encoding="utf-8")
-    _ok(run_cli("order", "new", "--root", str(draft_root), "--id", "po_draft-0001", "--title", "草稿",
+    _ok(run_cli("order", "new", "--legacy", "--root", str(draft_root), "--id", "po_draft-0001", "--title", "草稿",
                 "--from", str(patch), "--at", AT, "--json"))
     env = _err(run_cli("bundle", "export", "po_draft-0001", "--root", str(draft_root),
                        "--out", str(tmp_path / "draft-bundle"), "--json"), 1, "NF-REPRO-007")

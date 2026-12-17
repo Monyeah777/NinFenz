@@ -582,7 +582,7 @@ def test_q10_schema_and_step_contract_have_no_execution_channel(tmp_path: Path):
 def test_q11_no_gate_bypass_and_original_state_untouched(tmp_path: Path):
     root = tmp_path / "root"
     # 建一个真实 order 作为来源；录制只读它、不改它
-    ok(run_cli("order", "new", "--root", str(root), "--id", "po_rec-src-001", "--title", "录制来源单", "--at", AT0, "--json"))
+    ok(run_cli("order", "new", "--legacy", "--root", str(root), "--id", "po_rec-src-001", "--title", "录制来源单", "--at", AT0, "--json"))
     order_p = root / "orders" / "po_rec-src-001.json"
     order_before = order_p.read_bytes()
     d = start(root, "--order", "po_rec-src-001", tag="q11")
@@ -688,7 +688,7 @@ def test_q12_save_new_recipe_idempotent_old_objects_unchanged(tmp_path: Path):
 
 def test_q13_derived_from_provenance_and_reuse_as_next_order_start(tmp_path: Path):
     root = tmp_path / "root"
-    ok(run_cli("order", "new", "--root", str(root), "--id", "po_rec-prov-001", "--title", "来源单", "--at", AT0, "--json"))
+    ok(run_cli("order", "new", "--legacy", "--root", str(root), "--id", "po_rec-prov-001", "--title", "来源单", "--at", AT0, "--json"))
     rid = make_flow(root, tag="q13", extra_start=("--order", "po_rec-prov-001"))
     stop(root, rid)
     ok(run_cli("record", "edit", rid, "2", "--label", "设置语气（审阅后）", "--root", str(root), "--json"))

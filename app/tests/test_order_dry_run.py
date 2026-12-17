@@ -57,7 +57,7 @@ def _create(home: Path, tmp_path: Path, inputs: list[dict], *, released: bool = 
         patch["recipe"] = {"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64}
         patch["targets"] = [{"form": "longform", "format": "docx", "profile": "default", "required": True}]
     p = _write(tmp_path / "patch.json", patch)
-    env = run_cli("order", "new", "--root", str(home), "--id", order_id, "--title", "干跑单",
+    env = run_cli("order", "new", "--legacy", "--root", str(home), "--id", order_id, "--title", "干跑单",
                   "--from", str(p), "--at", AT, "--json").envelope()
     assert env["ok"], env
     if released:

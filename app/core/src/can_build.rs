@@ -1960,5 +1960,19 @@ pub fn order_can_build(req: &Value) -> OpOutcome {
     if let Some(lv) = req.get("length").filter(|v| !v.is_null()) {
         crate::length_budget::apply_to_can_build(&mut report, lv)?;
     }
+    // V6-29：交付形态预检（order.delivery_form × 可选 delivery={units:[id|{id,kind?}],formats:[...]}）。
+    // 旧单无 delivery_form 且未给 delivery → 不改报告（旧 digest 不变，显式 legacy 语义）。
+    let delivery_owned: Option<Value> = match req.get("delivery") {
+        None | Some(Value::Null) => None,
+        Some(v) if v.is_object() || v.is_array() => Some(v.clone()),
+        Some(_) => {
+            return Err(CoreError::new("NF-DF-006")
+                .with_message("delivery 必须是 {units:[...], formats:[...]} 对象或 units 数组")
+                .at("$.delivery")
+                .with_exit(3));
+        }
+    };
+    let root_s = req.get("root").and_then(Value::as_str).filter(|s| !s.is_empty());
+    crate::delivery_form::apply_to_can_build(&mut report, order, root_s.map(std::path::Path::new), delivery_owned.as_ref())?;
     Ok((0, report))
 }

@@ -411,7 +411,7 @@ def test_s2_preflight_blocks_and_can_build_counts_stale_then_passes_after_recomp
         "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}],
         "gates": [{"id": "g-1", "mode": "block"}],
     }
-    order = _core_ok(core, "order-new", {"id": "po_stale-0001", "title": "陈旧预检单", "at": AT, "patch": patch})["order"]
+    order = _core_ok(core, "order-new", {"legacy": True, "id": "po_stale-0001", "title": "陈旧预检单", "at": AT, "patch": patch})["order"]
     plan = {
         "schema": "nf-assembly-plan/2",
         "pipeline": {"id": "demo", "version": "2.0.0", "digest": "4a" * 32},

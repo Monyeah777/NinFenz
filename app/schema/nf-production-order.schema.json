@@ -441,6 +441,21 @@
           }
         }
       }
+    },
+    "delivery_form": {
+      "type": ["object", "null"],
+      "description": "V6-29：新建生产单必须显式选择的已注册交付形态归档（id/version/form_digest/source/snapshot/selected_at）。snapshot 保留所选 form 契约，域包升级/卸载后旧单仍可校验；调整形态不得静默改旧单。旧单缺该字段=显式 legacy（可读可查；can-build 保持旧语义）。",
+      "additionalProperties": false,
+      "required": ["id", "version", "form_digest", "source", "snapshot", "selected_at"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$"},
+        "form_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "title": {"type": "string"},
+        "source": {"type": "object"},
+        "snapshot": {"type": "object"},
+        "selected_at": {"type": "string"}
+      }
     }
   },
   "$defs": {

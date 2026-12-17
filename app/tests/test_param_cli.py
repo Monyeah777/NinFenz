@@ -47,7 +47,7 @@ def _setup(tmp: Path, root: Path, oid: str = "po_param-0001", *, schema=None) ->
              "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}]}
     pf = tmp / "patch.json"
     pf.write_text(json.dumps(patch, ensure_ascii=False), encoding="utf-8")
-    env = run_cli("order", "new", "--root", str(root), "--id", oid, "--title", "参数单",
+    env = run_cli("order", "new", "--legacy", "--root", str(root), "--id", oid, "--title", "参数单",
                   "--from", str(pf), "--at", AT, "--json").envelope()
     assert env["ok"], env
     return rp
@@ -161,7 +161,7 @@ def test_params_diff_between_orders_and_revisions(tmp_path: Path):
              "recipe": {"id": "rcp-params", "version": "1.0.0", "digest": digest_value(_recipe())},
              "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}]}
     pf.write_text(json.dumps(patch, ensure_ascii=False), encoding="utf-8")
-    env = run_cli("order", "new", "--root", str(root), "--id", "po_param-0002", "--title", "参数单2",
+    env = run_cli("order", "new", "--legacy", "--root", str(root), "--id", "po_param-0002", "--title", "参数单2",
                   "--from", str(pf), "--at", AT, "--json").envelope()
     assert env["ok"], env
     run_cli("order", "params", "set", "po_param-0002", "--root", str(root),

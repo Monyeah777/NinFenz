@@ -69,8 +69,27 @@ pub fn order_new(req: &Value) -> OpOutcome {
     let mut order = po::new_draft(id, title, at)?;
     if let Some(patch) = req.get("patch") {
         if !patch.is_null() {
+            if patch.get("delivery_form").is_some() {
+                return Err(CoreError::new("NF-DF-006")
+                    .with_message("delivery_form 不能经由 patch 写入：用 order-new 的 delivery_form 字段（CLI --form）显式选择")
+                    .at("$.patch.delivery_form"));
+            }
             order = po::edit_draft(order, patch, at, actor)?;
         }
+    }
+    // V6-29：新建必须显式选择注册表里的交付形态（记录 id/version/form_digest/source/snapshot）；
+    // 仅明确 legacy=true 才允许创建旧式无形态单（旧调用方兼容，preflight 保持旧语义并标 legacy）。
+    let df = req.get("delivery_form").filter(|v| !v.is_null());
+    let legacy = req.get("legacy").and_then(Value::as_bool) == Some(true);
+    if let Some(df) = df {
+        let resolved = crate::delivery_form::resolve_order_delivery_form(req, df, at)?;
+        order["delivery_form"] = resolved;
+        po::ensure_valid(&order)?;
+    } else if !legacy {
+        return Err(CoreError::new("NF-DF-007")
+            .with_message("新建生产单必须选择已注册交付形态：缺 delivery_form（用 nf order new --form <id>）")
+            .at("$.delivery_form")
+            .with_fix("先 nf form list 看已注册形态（builtin longform/cards/qa + 已装域包 forms），再 --form <id> [--form-version V]；旧式单仅明确 legacy=true"));
     }
     outcome(order)
 }
@@ -163,6 +182,12 @@ pub fn order_check(req: &Value) -> OpOutcome {
         .and_then(|a| a.last())
         .cloned()
         .unwrap_or(Value::Null);
+    let df_info = match order.get("delivery_form").filter(|v| v.is_object()) {
+        Some(d) => json!({"present": true, "legacy": false, "id": d["id"], "version": d["version"],
+            "form_digest": d["form_digest"], "archived_snapshot": d.get("snapshot").map(|v| v.is_object()).unwrap_or(false),
+            "source": d.get("source").cloned().unwrap_or(Value::Null)}),
+        None => json!({"present": false, "legacy": true, "id": null, "version": null, "form_digest": null}),
+    };
     Ok((
         0,
         json!({
@@ -173,6 +198,7 @@ pub fn order_check(req: &Value) -> OpOutcome {
             "lock_digest": po::view(&order).get("lock_digest").cloned().unwrap_or(Value::Null),
             "canonical_digest": po::canonical_digest(&order)?,
             "frozen_digest": po::frozen_digest(&order)?,
+            "delivery_form": df_info,
             "summary": summary(&order)
         }),
     ))

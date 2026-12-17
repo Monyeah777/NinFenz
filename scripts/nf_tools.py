@@ -88,6 +88,7 @@ READ_OPS = frozenset({
     "quantity-validate", "quantity-parse", "quantity-locales", "quantity-units", "quantity-date",
     # V6-28 数据输入映射表：只读 validate/list/show/preview/order-view；写面 save/apply/archive 见 WRITE_OPS
     "mapping-validate", "mapping-list", "mapping-show", "mapping-preview", "mapping-order-view",
+    "form-list", "form-show", "form-validate", "form-check",
     "recording-show", "recording-check", "recording-replay",
     "reflow-start", "reflow-select", "reflow-decide", "reflow-check", "reflow-show",
     "induction-start", "induction-decide", "induction-check", "induction-show",

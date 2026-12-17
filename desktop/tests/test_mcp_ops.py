@@ -413,7 +413,7 @@ class TestOrderSurface(unittest.TestCase):
                     for k, v in texts.items()],
                     "recipe": {"id": "r", "version": "1.0.0", "digest": "b" * 64},
                     "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}]}), encoding="utf-8")
-                rc, env1 = call("order", "new", "--root", td, "--id", "po_mcp-exp-0001", "--title", "解释",
+                rc, env1 = call("order", "new", "--legacy", "--root", td, "--id", "po_mcp-exp-0001", "--title", "解释",
                                 "--from", str(patch), "--at", "2026-12-15T20:00:00+08:00", "--json")
                 self.assertEqual(rc, 0, env1)
                 rc, _ = call("order", "release", "po_mcp-exp-0001", "--root", td, "--at", "2026-12-15T20:00:00+08:00", "--json")
@@ -1119,3 +1119,49 @@ class TestRecordingSurface(unittest.TestCase):
                     self.assertEqual(card['derived_from']['kind'], 'recipe-recording')
                     self.assertEqual(card['derived_from']['recording_id'], rid)
                     self.assertEqual(card['recipe_ref']['id'], res['recipe']['id'])
+
+
+class TestDeliveryFormRegistryMcp(unittest.TestCase):
+    """V6-29：form-* 只读 op 经 MCP 与 core 同 registry_digest；order-new delivery_form 归档；缺选 NF-DF-007。"""
+
+    def test_form_registry_and_order_new_over_mcp(self):
+        rt = _runtime()
+        got = _call(rt, "form-list", {})
+        self.assertIn("result", got, got)
+        body = got["result"]["structuredContent"]
+        self.assertTrue(body["registry_digest"])
+        self.assertEqual([f["id"] for f in body["forms"]], ["cards", "longform", "qa"])
+        self.assertEqual(body["forms"][1]["source"]["kind"], "builtin")
+        with tempfile.TemporaryDirectory(prefix="v629-mcp-") as td:
+            root = Path(td)
+            fdir = root / "domain_packs" / "installed" / "mcp_pack" / "forms"
+            fdir.mkdir(parents=True)
+            form = {
+                "schema": "nf-delivery-form/1", "id": "mcp_brief", "title": "MCP 短简报", "version": "1.0.0",
+                "units": [
+                    {"id": "title", "kind": "title", "required": True, "order": 1},
+                    {"id": "summary", "kind": "summary", "required": True, "order": 2},
+                ],
+                "required_units": ["title", "summary"], "order": ["title", "summary"],
+                "target_formats": ["md"], "checks": ["required_units", "ordered_units", "target_formats_supported"],
+            }
+            (fdir / "mcp_brief.json").write_text(json.dumps(form, ensure_ascii=False), encoding="utf-8")
+            listed = _call(rt, "form-list", {"root": str(root)})["result"]["structuredContent"]
+            self.assertIn("mcp_brief", [f["id"] for f in listed["forms"]])
+            chk = _call(rt, "form-check", {"root": str(root), "id": "mcp_brief", "units": ["title", "summary"], "formats": ["md"]})["result"]["structuredContent"]
+            self.assertTrue(chk["passed"])
+            bad = _call(rt, "form-check", {"root": str(root), "id": "mcp_brief", "units": ["summary"]})["result"]["structuredContent"]
+            self.assertFalse(bad["passed"])
+            self.assertEqual(bad["issues"][0]["code"], "missing_required_unit")
+            made = _call(rt, "order-new", {"root": str(root), "id": "po_mcp-form-0001", "title": "MCP 形态单",
+                                           "at": "2026-12-17T12:00:00+08:00", "delivery_form": "mcp_brief"})
+            self.assertIn("result", made, made)
+            order = made["result"]["structuredContent"]["order"]
+            self.assertEqual(order["delivery_form"]["id"], "mcp_brief")
+            self.assertEqual(order["delivery_form"]["form_digest"],
+                             [f for f in listed["forms"] if f["id"] == "mcp_brief"][0]["form_digest"])
+            self.assertEqual(order["delivery_form"]["snapshot"]["title"], "MCP 短简报")
+            denied = _call(rt, "order-new", {"root": str(root), "id": "po_mcp-form-0002", "title": "缺形态",
+                                             "at": "2026-12-17T12:00:00+08:00"})
+            self.assertIn("error", denied)
+            self.assertIn("NF-DF-007", json.dumps(denied["error"], ensure_ascii=False))
