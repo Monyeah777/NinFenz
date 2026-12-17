@@ -1172,3 +1172,12 @@ APP = 人的控制面（Android/桌面/平板）；CCOS = 执行面；TUI/CLI = 
 - 错误码：NF-QTY-001..018（结构/值/范围/单位语法/未知单位/量纲/小数位/舍入/locale/round-trip/单位符号/重复 percent/consent/scale/日期/digest/target/输入类型），全部带 path/fix。
 - 能力注册：六个 op 已由 `scripts/nf_capabilities.py --write` 生成进 nf-tools/capability-registry/mcp-capability-tools/TUI/CLI help（5 只读 readOnlyHint=true；quantity-render 为 fs_write + capability edit + consent_required=true，input_schema 由 `EXTRA_REQUEST_SPECS` 按 core handler 补录）。
 - 未纳入本轮：单位换算引擎；Studio 图形字段（XAML）/键盘读屏实测（见方案 §10 S4 如实状态）；MCP 进程内 OpsRuntime 实测只读 op 同 digest、render 无 consent 被拒，带 consent+grant 的 MCP render 未实跑；pdf 平台打印字体实际渲染只验证到真实 PDF 字节文本流一致。
+
+### 5.38.1 集成点（V6-27 延续）
+
+- V6-23 `nf-computed-number/1`：formula 可选 `quantity:{unit,locale}`；节点/回溯可选 `quantity`（完整 nf-quantity/1）；`result` 在带 quantity 时为 `{value,display,unit,locale}`，display 用 locale 单位串；带 quantity 的 value_digest 用 `nf-computed-number-value/2`（含 quantity_value_digest，不含 locale/display）；无 quantity 时保持 `/1` 原样。`nf-computed-number-check/operation/trace/render` schema 已同步（display 放宽到 canonical display 串长度 ≤120；render computed 项可选 quantity）。
+- V6-21 `nf-object-type/1` 字段可选 `quantity:{unit,decimals,rounding?,locale?}`（仅 number/integer）；`nf-object-instance/1` 与 `nf-object-check` 可选 `quantities` 映射（派生 nf-quantity/1）；值必须是声明 decimals 内可精确表示的数（否则 NF-OBJ-024；不静默舍入）；无 quantity 字段不产生 quantities。
+- V6-22 `nf-dataset-contract/1` 列可选 `quantity`（仅 number/integer）；`nf-dataset-check` 可选 `quantities` 逐行数组；越精度 cell 报 NF-DS-107 且 import 拒绝；旧契约/数据摘要不变。
+- `nf-export-manifest/1` 可选 `quantities` 摘要数组；`export` op/输入 schema 接受可选 `quantities[]`；md/html/docx/pdf 正文缺失 canonical display → NF-QTY-016；CLI `nf export --quantities FILE`。
+- Studio：`NumberService.QuantityValidate/QuantityParse/QuantityLocales/QuantityUnits` + `NumberPage` 量纲/locale 预览区（只读；同 core op）；WinUI 全量构建受 XamlCompiler 环境阻塞、UI 未实跑。
+- MCP 写 consent：`NF_CAPABILITY_GRANT` 文件 granted 含 edit + `_meta.consent=true` + args.confirm=true 的 quantity-render 实跑成功并落盘；无/错授权拒绝。

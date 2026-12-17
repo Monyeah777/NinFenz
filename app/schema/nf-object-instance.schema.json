@@ -77,6 +77,13 @@
     "instance_digest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "quantities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "V6-27：声明了 quantity 的字段 → nf-quantity/1 派生节点（只在有 quantity 字段时存在，不改变旧实例 digest）"
     }
   }
 }

@@ -462,3 +462,270 @@ def test_mcp_ops_readonly_same_digest_and_render_requires_consent(core, tmp_path
     parsed = rt.handle({"jsonrpc": "2.0", "id": 5, "method": "tools/call",
                         "params": {"name": "quantity-parse", "arguments": {"display": q["display"], "locale": "de-DE", "rounding": "half_even"}}})
     assert parsed["result"]["structuredContent"]["quantity"] == q
+
+
+def test_mcp_render_with_grant_and_consent_writes_same_artifacts(core, tmp_path, monkeypatch):
+    """S4：MCP 带 grant + _meta.consent=true 的写面实跑：六 target 落盘、同 display/digest；无 grant/错桶拒。"""
+    import sys as _sys
+    src = str(REPO / "desktop" / "src")
+    if src not in _sys.path:
+        _sys.path.insert(0, src)
+    from core import mcp_ingress as ing
+    from core import mcp_ops
+
+    gate = ing.Ingress({"require_consent_for_effects": True}, side_effects=dict(mcp_ops.SIDE_EFFECTS))
+    rt = mcp_ops.OpsRuntime({}, schema_check=None, ingress=gate)
+    req = {"value": "12345.678", "unit": "kg", "precision": {"decimals": 2, "rounding": "half_even"}, "locale": "de-DE"}
+    q = _node(core, req)
+    out = tmp_path / "mcp-grant-out"
+    args = dict(req, out_dir=str(out), title="V6-27 MCP", confirm=True)
+    grant = tmp_path / "grant.json"
+    grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                 "actor": {"kind": "human", "id": "tester"},
+                                 "granted": ["edit"], "denied": []}), encoding="utf-8")
+    monkeypatch.setenv("NF_CAPABILITY_GRANT", str(grant))
+    ok = rt.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                    "params": {"name": "quantity-render", "arguments": args, "_meta": {"consent": True}}})
+    assert "result" in ok, ok
+    body = ok["result"]["structuredContent"]
+    assert body["quantity"] == q, "MCP render 必须与 core 同 digest"
+    assert body["manifest"]["quantity"]["value_digest"] == q["value_digest"]
+    assert body["manifest"]["quantity"]["display_digest"] == q["display_digest"]
+    assert (out / "result.md").read_text(encoding="utf-8").strip() == q["display"]
+    assert _docx_text(out / "result.docx").strip() == q["display"]
+    assert _pdf_text(out / "result.pdf").strip() == q["display"]
+    assert (out / "result.card.txt").read_text(encoding="utf-8").strip() == q["display"]
+    assert (out / "result.qa.txt").read_text(encoding="utf-8").strip() == q["display"]
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert man["quantity"]["display"] == q["display"] and man["targets_agree"] is True
+    # consent=true 但 grant 不含 edit → NF-AUTH-001，不落盘
+    wrong = tmp_path / "wrong.json"
+    wrong.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                 "actor": {"kind": "human", "id": "tester"},
+                                 "granted": ["export"], "denied": []}), encoding="utf-8")
+    monkeypatch.setenv("NF_CAPABILITY_GRANT", str(wrong))
+    out2 = tmp_path / "mcp-wrong-out"
+    denied = rt.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                        "params": {"name": "quantity-render", "arguments": dict(args, out_dir=str(out2)), "_meta": {"consent": True}}})
+    assert "error" in denied and "NF-AUTH-001" in denied["error"]["message"], denied
+    assert not out2.exists()
+    # 有 grant 但无 _meta.consent → 仍拒
+    monkeypatch.setenv("NF_CAPABILITY_GRANT", str(grant))
+    out3 = tmp_path / "mcp-noconsent-out"
+    denied2 = rt.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                         "params": {"name": "quantity-render", "arguments": dict(args, out_dir=str(out3))}})
+    assert "error" in denied2 and "consent" in denied2["error"]["message"], denied2
+    assert not out3.exists()
+
+
+# ---------------------------------------------------------------- S3 V6-23 computed-number quantity binding
+
+
+def test_v6_23_computed_number_quantity_binding_locale_display_and_three_formats(core, tmp_path):
+    import copy
+    import sys as _sys
+    _sys.path.insert(0, str(REPO / "app" / "tests"))
+    import test_v6_23_e2e as v23
+
+    root = v23._setup_main(core, tmp_path)
+    base_formula = v23.F_sum(decimals=2, rounding="half_even", grouping=True)
+    old = v23._eval(core, root, base_formula, name="n0")
+    assert old["node"]["result"] == {"value": "320", "display": "320.00"}
+    assert "quantity" not in old["node"] and "quantity" not in old["trace"]
+    # 原无单位行为/摘要逐字节不变（向后兼容）
+    old_vd = _sha({"schema": "nf-computed-number-value/1", "value": "320", "display": "320.00", "unit": "number",
+                   "precision": {"decimals": 2, "scale": "decimal", "rounding": "half_even", "grouping": True}})
+    assert old["node"]["value_digest"] == old_vd
+    # 加 quantity 配置：同一 canonical value/precision → nf-quantity/1 display
+    f_de = copy.deepcopy(base_formula)
+    f_de["quantity"] = {"unit": "kg", "locale": "de-DE"}
+    de = v23._eval(core, root, f_de, name="n1")
+    node = de["node"]
+    q_expected = _node(core, {"value": "320", "unit": "kg", "precision": {"decimals": 2, "rounding": "half_even"}, "locale": "de-DE"})
+    assert node["quantity"] == q_expected
+    assert node["result"] == {"value": "320", "display": "320,00 kg", "unit": "kg", "locale": "de-DE"}
+    assert node["unit"] == "number" and node["result"]["value"] == "320"
+    assert de["trace"]["quantity"] == q_expected and de["trace"]["result"] == node["result"]
+    assert node["value_digest"] != old["node"]["value_digest"]
+    assert node["computed_digest"] == _sha({"schema": "nf-computed-number-digest/1",
+        "formula_digest": node["formula_digest"], "dataset_digest": node["dataset_digest"],
+        "contract_digest": node["contract_digest"], "value_digest": node["value_digest"]})
+    # locale 只改显示：canonical value / quantity value_digest / computed value_digest 稳定，display_digest/display 变
+    f_en = copy.deepcopy(base_formula)
+    f_en["quantity"] = {"unit": "kg", "locale": "en-US"}
+    en = v23._eval(core, root, f_en, name="n2")["node"]
+    assert en["result"]["value"] == node["result"]["value"] == "320"
+    assert en["quantity"]["value_digest"] == q_expected["value_digest"] == node["quantity"]["value_digest"]
+    assert en["quantity"]["display"] == "320.00 kg" and en["quantity"]["display_digest"] != q_expected["display_digest"]
+    # value_digest 不含 locale/display：跨 locale 稳定；computed_digest 含 formula_digest（formula.quantity.locale 在公式内）随配置变，属预期
+    assert en["value_digest"] == node["value_digest"]
+    assert q_expected["value_digest"] == en["quantity"]["value_digest"]
+    # 三格式（md/html/docx）都读同 result.display：保存 → 渲染 → 真实文件文本一致
+    saved = v23._save(core, root, f_de, "weight_sum")
+    assert saved["result"] == node["result"]
+    out = tmp_path / "out-v23-qty"
+    md = "总重量：{{num:" + saved["id"] + "}}\n"
+    rd = v23._render(core, root, out, md, formats=["md", "html", "docx"], manifest=True)
+    assert "320,00 kg" in (out / "result.md").read_text(encoding="utf-8")
+    html = (out / "result.html").read_text(encoding="utf-8")
+    assert ">320,00 kg</span>" in html
+    assert _docx_text(out / "result.docx").strip() == "总重量：320,00 kg"
+    assert rd["computed"][0]["display"] == "320,00 kg"
+    # 非法单位/locale：错误来自 quantity，不会被静默忽略
+    for bad_q, code in [({"unit": "furlong", "locale": "en-US"}, "NF-QTY-005"),
+                        ({"unit": "kg", "locale": "en-GB"}, "NF-CALC-001"),
+                        ({"unit": "kg", "locale": "en-US", "extra": 1}, "NF-CALC-001")]:
+        fb = copy.deepcopy(base_formula)
+        fb["quantity"] = bad_q
+        _core_err(core, "number-eval", {"root": str(root), "slot": "sales", "formula": fb, "name": "bad"}, code)
+
+
+# ---------------------------------------------------------------- S3 V6-21 object-type quantity fields
+
+
+def test_v6_21_object_type_quantity_field_validation_display_and_instance(core, tmp_path):
+    import sys as _sys
+    _sys.path.insert(0, str(REPO / "app" / "tests"))
+    import test_v6_21_e2e as v21
+
+    root = tmp_path / "objroot"
+    root.mkdir()
+    typ = {
+        "schema": "nf-object-type/1", "id": "qty_item", "title": "称重记录", "version": "1.0.0",
+        "description": "含 quantity 字段的对象类型", "fields": [
+            {"name": "label", "label": "标签", "type": "string", "required": True},
+            {"name": "weight", "label": "重量", "type": "number", "required": True,
+             "quantity": {"unit": "kg", "decimals": 2, "rounding": "half_up", "locale": "de-DE"}},
+            {"name": "pieces", "label": "件数", "type": "integer",
+             "quantity": {"unit": "1", "decimals": 0, "locale": "en-US"}},
+        ],
+    }
+    reg = v21._register(core, root, typ)
+    assert reg["ok"] is True
+    chk = _core_ok(core, "object-instance-validate", {"root": str(root), "type_id": "qty_item",
+                                                     "fields": {"label": "sack", "weight": 12.5, "pieces": 3}})
+    assert chk["valid"] is True and chk["issues"] == []
+    qw = _node(core, {"value": "12.5", "unit": "kg", "precision": {"decimals": 2, "rounding": "half_up"}, "locale": "de-DE"})
+    assert chk["quantities"]["weight"] == qw and qw["display"] == "12,50 kg"
+    qp = _node(core, {"value": "3", "unit": "1", "precision": {"decimals": 0, "rounding": "half_up"}, "locale": "en-US"})
+    assert chk["quantities"]["pieces"] == qp and qp["value"] == "3"
+    # 保存：quantities 进实例（instance_digest 覆盖），show 可读；无 quantity 字段的旧类型不产生 quantities（兼容由 V6-21 全套回归验证）
+    saved = v21._save(core, root, "qty_item", {"label": "sack", "weight": 12.5, "pieces": 3}, iid="obj_qty_item_001")
+    assert saved["ok"] is True and saved["id"] == "obj_qty_item_001"
+    shown = _core_ok(core, "object-instance-show", {"root": str(root), "id": "obj_qty_item_001"})
+    assert shown["instance"]["quantities"]["weight"] == qw and shown["instance"]["quantities"]["pieces"] == qp
+    assert shown["valid"] is True
+    # 超出声明精度：拒绝静默舍入（NF-OBJ-024，path 定位到字段）
+    bad = _core_ok(core, "object-instance-validate", {"root": str(root), "type_id": "qty_item",
+                                                     "fields": {"label": "sack", "weight": 12.345, "pieces": 3}})
+    assert bad["valid"] is False
+    hit = [i for i in bad["issues"] if i["path"] == "$.weight"]
+    assert hit and hit[0]["code"] == "NF-OBJ-024" and "decimals=2" in hit[0]["message"] and hit[0]["fix"]
+    # 类型声明非法单位：类型校验报 NF-OBJ-009（不落库）
+    bad_type = dict(typ, fields=[dict(typ["fields"][0]), dict(typ["fields"][1], quantity={"unit": "furlong", "decimals": 2})])
+    bt = _core_ok(core, "object-instance-validate", {"type": bad_type, "fields": {"label": "sack", "weight": 1}})
+    assert bt["valid"] is False and any(i["path"].endswith("quantity") and i["code"] == "NF-OBJ-009" for i in bt["issues"])
+    # quantity 只能用在数值字段
+    bad_type2 = dict(typ, fields=[dict(typ["fields"][0], quantity={"unit": "kg", "decimals": 2}), dict(typ["fields"][1])])
+    bt2 = _core_ok(core, "object-instance-validate", {"type": bad_type2, "fields": {"label": "sack", "weight": 1}})
+    assert bt2["valid"] is False and any("只允许用于 type=number/integer" in i["message"] for i in bt2["issues"])
+
+
+# ---------------------------------------------------------------- S3 V6-22 dataset quantity columns
+
+
+def test_v6_22_dataset_quantity_column_validation_and_preview(core, tmp_path):
+    import copy
+    import sys as _sys
+    _sys.path.insert(0, str(REPO / "app" / "tests"))
+    import test_v6_22_e2e as v22
+
+    root = tmp_path / "dsroot"
+    root.mkdir()
+    cols = [
+        {"name": "region", "type": "string", "required": True},
+        {"name": "amount", "type": "number", "required": True,
+         "quantity": {"unit": "kg", "decimals": 2, "rounding": "half_up", "locale": "de-DE"}},
+        {"name": "qty", "type": "integer", "required": True,
+         "quantity": {"unit": "1", "decimals": 0, "locale": "en-US"}},
+    ]
+    c = {"schema": "nf-dataset-contract/1", "id": "weigh_contract", "title": "称重明细", "version": "1.0.0",
+         "columns": cols, "primary_key": ["region"]}
+    cchk = _core_ok(core, "dataset-contract-validate", {"contract": c})
+    assert cchk["valid"] is True, cchk["issues"]
+    assert cchk["normalized"]["columns"][1]["quantity"]["unit"] == "kg"
+    csv = "region,amount,qty\neast,12.5,3\nwest,20,4\n"
+    dchk = _core_ok(core, "dataset-validate", {"contract": c, "text": csv, "format": "csv", "source_name": "w.csv", "slot": "weigh"})
+    assert dchk["valid"] is True, dchk["issues"]
+    qe = _node(core, {"value": "12.5", "unit": "kg", "precision": {"decimals": 2, "rounding": "half_up"}, "locale": "de-DE"})
+    qw = _node(core, {"value": "20", "unit": "kg", "precision": {"decimals": 2, "rounding": "half_up"}, "locale": "de-DE"})
+    assert dchk["quantities"][0]["amount"] == qe and qe["display"] == "12,50 kg"
+    assert dchk["quantities"][1]["amount"] == qw and qw["display"] == "20,00 kg"
+    qp = _node(core, {"value": "3", "unit": "1", "precision": {"decimals": 0, "rounding": "half_up"}, "locale": "en-US"})
+    assert dchk["quantities"][0]["qty"] == qp
+    # 落盘导入同契约合法；再由 dataset-show 验证
+    v22._register(core, root, c)
+    imp = v22._import(core, root, text=csv, contract_id="weigh_contract", slot="weigh", source_name="w.csv")
+    assert imp["ok"] is True
+    # 超精度：拒绝静默舍入（NF-DS-107 + 定位）+ 不可导入
+    bad_csv = "region,amount,qty\neast,12.345,3\n"
+    bchk = _core_ok(core, "dataset-validate", {"contract": c, "text": bad_csv, "format": "csv", "source_name": "bad.csv"})
+    assert bchk["valid"] is False
+    hit = [i for i in bchk["issues"] if i["code"] == "NF-DS-107" and "quantity" in i["message"]]
+    assert hit and hit[0]["path"] == "rows[0].amount" and "decimals=2" in hit[0]["message"]
+    _core_err(core, "dataset-import", {"root": str(root), "contract_id": "weigh_contract", "text": bad_csv, "format": "csv",
+                                       "source_name": "bad.csv", "slot": "weigh", "confirm": True, "at": v22.AT, "by": "tester"}, "NF-DS-107")
+    # 非法列 quantity 配置：契约校验拒绝
+    bad_c = copy.deepcopy(c)
+    bad_c["columns"][1]["quantity"] = {"unit": "furlong", "decimals": 2}
+    bcc = _core_ok(core, "dataset-contract-validate", {"contract": bad_c})
+    assert bcc["valid"] is False and any("quantity" in i["path"] for i in bcc["issues"])
+    bad_c2 = copy.deepcopy(c)
+    bad_c2["columns"][0]["quantity"] = {"unit": "kg", "decimals": 2}
+    bcc2 = _core_ok(core, "dataset-contract-validate", {"contract": bad_c2})
+    assert bcc2["valid"] is False and any("只允许用于 number/integer" in i["message"] for i in bcc2["issues"])
+
+
+# ---------------------------------------------------------------- S3 existing export/manifest integration
+
+
+def test_existing_export_manifest_records_quantities_and_enforces_same_display(core, tmp_path):
+    req = {"value": "12345.678", "unit": "kg", "precision": {"decimals": 2, "rounding": "half_even"}, "locale": "de-DE"}
+    q = _node(core, req)
+    disp = q["display"]
+    assert disp == "12.345,68 kg"
+    # 既有 nf export：md/html/docx/pdf 四个 target 的正文来自同一 display，manifest.quantities 记 value/display/digests/locale/precision
+    for fmt in ("md", "html", "docx", "pdf"):
+        out = tmp_path / f"exp-{fmt}"
+        out.mkdir(parents=True, exist_ok=True)
+        md = f"总重量：{disp}。\n"
+        man = _core_ok(core, "export", {"format": fmt, "out_dir": str(out), "markdown": md, "title": "V6-27 export", "manifest": True, "quantities": [q]})
+        assert man["schema"] == "nf-export-manifest/1"
+        assert man["format"] == fmt and man["files"] and "quantities" in man
+        qm = man["quantities"][0]
+        for k in ("id", "value", "unit", "dimension", "precision", "locale", "display", "value_digest", "display_digest", "format_version"):
+            assert qm[k] == q[k], (fmt, k)
+        on_disk = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+        assert on_disk["quantities"] == man["quantities"]
+        name = man["files"][0]["name"]
+        raw = (out / name).read_bytes()
+        assert man["files"][0]["sha256"] == hashlib.sha256(raw).hexdigest()
+        if fmt == "md":
+            assert raw.decode("utf-8").strip() == md.strip()
+        elif fmt == "html":
+            assert disp in raw.decode("utf-8")
+        elif fmt == "docx":
+            assert disp in _docx_text(out / name)
+        else:
+            assert disp in _pdf_text(out / name)
+    # 正文未含同一 canonical display → 拒（NF-QTY-016），不产出 misaligned manifest
+    bad_out = tmp_path / "exp-bad"
+    bad_out.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "exp-old").mkdir(parents=True, exist_ok=True)
+    _core_err(core, "export", {"format": "md", "out_dir": str(bad_out), "markdown": "总重量：12345.68 kg\n", "quantities": [q]}, "NF-QTY-016")
+    # 非法 quantity 节点 → quantity 错误码；digest 篡改 → NF-QTY-016
+    _core_err(core, "export", {"format": "md", "out_dir": str(tmp_path / "exp-bad2"), "markdown": md, "quantities": [dict(q, unit="furlong")]}, "NF-QTY-005")
+    _core_err(core, "export", {"format": "md", "out_dir": str(tmp_path / "exp-bad3"), "markdown": md, "quantities": [dict(q, value_digest="0" * 64)]}, "NF-QTY-016")
+    # 无 quantities 的旧调用：manifest 不出现 quantities 键（向后兼容）
+    old = _core_ok(core, "export", {"format": "md", "out_dir": str(tmp_path / "exp-old"), "markdown": "plain\n"})
+    assert "quantities" not in old

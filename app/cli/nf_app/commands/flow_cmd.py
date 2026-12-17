@@ -307,16 +307,23 @@ def cmd_export(args) -> Outcome:
     markdown = read_text(markdown_path)
     out_dir = Path(args.out) if args.out else base / "export"
     ensure_dir(out_dir)
-    core_manifest = core.call_ok(
-        "export",
-        {
-            "markdown": markdown,
-            "format": fmt,
-            "out_dir": str(out_dir),
-            "manifest": True,
-            "sources": _export_sources(project),
-        },
-    )
+    export_req = {
+        "markdown": markdown,
+        "format": fmt,
+        "out_dir": str(out_dir),
+        "manifest": True,
+        "sources": _export_sources(project),
+    }
+    qpath = getattr(args, "quantities", None)
+    if qpath:
+        qdoc = read_json(Path(qpath))
+        if isinstance(qdoc, dict):
+            qdoc = [qdoc]
+        if not isinstance(qdoc, list):
+            raise AppError("NF-QTY-001", message="--quantities 文件必须是 quantity 节点/请求对象或其数组",
+                           fix="传 nf-quantity/1 JSON 对象或对象数组")
+        export_req["quantities"] = qdoc
+    core_manifest = core.call_ok("export", export_req)
     # 以核心 manifest 为准；不合 schema 时由 CLI 按同一 schema 归一兜底
     errors = schema_validate("nf-export-manifest", core_manifest) if isinstance(core_manifest, dict) else [
         {"message": "核心 manifest 不是对象", "path": "$"}
@@ -340,6 +347,8 @@ def cmd_export(args) -> Outcome:
                 "markdown_digest": sha256_hex(markdown.encode("utf-8")),
             },
         }
+        if isinstance(core_manifest, dict) and "quantities" in core_manifest:
+            manifest["quantities"] = core_manifest["quantities"]
         errors = schema_validate("nf-export-manifest", manifest)
     else:
         manifest = core_manifest

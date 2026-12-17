@@ -119,6 +119,43 @@
         "description": {
           "type": "string",
           "maxLength": 2000
+        },
+        "quantity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unit",
+            "decimals"
+          ],
+          "properties": {
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "decimals": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "rounding": {
+              "enum": [
+                "half_up",
+                "half_even",
+                "half_down",
+                "truncate"
+              ]
+            },
+            "locale": {
+              "enum": [
+                "en-US",
+                "de-DE",
+                "zh-CN",
+                "fr-FR",
+                "ja-JP"
+              ]
+            }
+          }
         }
       }
     },

@@ -167,13 +167,13 @@ def test_docs_and_plan_progress_honest():
     plan = _src(".nf-logs/plans/2026-12-15_V6-27_UNITS_AND_NUMERIC_FORMAT_TOP_BENCHMARK.md")
     for s in ("S1", "S2", "S3", "S4", "S5"):
         assert re.search(r"\| %s \| (done|partial|todo)" % s, plan), s
-    assert "| S1 | done" in plan and "| S2 | done" in plan and "| S5 | done" in plan
-    # S3/S4 必须如实：Studio/MCP/registry 未接不得写成 done
+    assert "| S1 | done" in plan and "| S2 | done" in plan and "| S3 | done" in plan and "| S5 | done" in plan
+    # S3 已完成集成；S4 的 Studio WinUI 实跑未验仍须如实 partial
     sec10 = plan[plan.index("## 10."):]
     s4 = [ln for ln in sec10.splitlines() if ln.startswith("| S4 |")][0]
-    assert "partial" in s4 and "Studio" in s4 and "MCP" in s4 and "未" in s4
+    assert "partial" in s4 and "Studio" in s4 and "MCP" in s4 and "未" in s4 and "grant" in s4 and "WinUI" in s4
     s3 = [ln for ln in sec10.splitlines() if ln.startswith("| S3 |")][0]
-    assert "partial" in s3 and "V6-21" in s3 and "未" in s3
+    assert "done" in s3 and "V6-21" in s3 and "V6-22" in s3 and "V6-23" in s3 and "export" in s3.lower()
     # 14 道题闭环表存在
     assert "14 道" in plan and "test_v6_27_e2e.py" in plan
 
@@ -209,3 +209,79 @@ def test_registry_mcp_nf_tools_quantity_ops_and_consent():
     assert caps["quantity-render"] == "edit"
     for name in read_only:
         assert name not in caps, name
+
+
+def test_s3_integration_points_and_studio_static():
+    """S3/S4 补遗留：V6-23/V6-21/V6-22/既有 export/manifest 接入 + Studio 数量 locale 预览静态契约。"""
+    import json as _json
+    from pathlib import Path
+    schema = SCHEMA
+
+    # V6-23：formula.quantity={unit,locale} → node.quantity/trace.quantity/result.display(unit,locale)；旧无 quantity 行为须保留
+    cn = _json.loads((schema / "nf-computed-number.schema.json").read_text(encoding="utf-8"))
+    assert "quantity_binding" in cn["$defs"] and "quantity_config" in cn["$defs"]
+    assert "quantity" in cn["properties"]
+    for k, v in cn["$defs"].items():
+        if k.startswith("formula_") and isinstance(v, dict) and "precision" in (v.get("properties") or {}):
+            assert v["properties"]["quantity"]["$ref"] == "#/$defs/quantity_config", k
+    assert set(cn["$defs"]["quantity_config"]["required"]) == {"unit", "locale"}
+    assert "unit" in cn["$defs"]["result"]["properties"] and "locale" in cn["$defs"]["result"]["properties"]
+    assert "pattern" not in cn["$defs"]["result"]["properties"]["display"]
+    cnrs = _src("app/core/src/computed_number.rs")
+    assert "build_quantity" in cnrs and "nf-computed-number-value/2" in cnrs and "quantity_value_digest" in cnrs
+    assert "trace[\"quantity\"]" in cnrs and "node[\"quantity\"]" in cnrs
+    for name in ("nf-computed-number-trace", "nf-computed-number-operation", "nf-computed-number-check"):
+        s = _json.loads((schema / (name + ".schema.json")).read_text(encoding="utf-8"))
+        assert '"pattern": "^-?[0-9][0-9,]*' not in _json.dumps(s)
+    assert "quantity_binding" in _json.loads((schema / "nf-computed-number-trace.schema.json").read_text(encoding="utf-8"))["$defs"]
+    assert "quantity" in _json.loads((schema / "nf-computed-number-render.schema.json").read_text(encoding="utf-8"))["properties"]["computed"]["items"]["properties"]
+
+    # V6-21：object-type 字段 quantity；instance/check quantities；validate_fields 走同一 build_quantity；旧无 quantity 不产生键
+    ot = _json.loads((schema / "nf-object-type.schema.json").read_text(encoding="utf-8"))
+    fdef = next(v for v in ot["$defs"].values() if isinstance(v, dict) and "integer" in (v.get("properties", {}).get("type", {}).get("enum") or []))
+    assert fdef["properties"]["quantity"].get("$ref") or fdef["properties"]["quantity"]["additionalProperties"] is False
+    assert "quantities" in _json.loads((schema / "nf-object-instance.schema.json").read_text(encoding="utf-8"))["properties"]
+    assert "quantities" in _json.loads((schema / "nf-object-check.schema.json").read_text(encoding="utf-8"))["properties"]
+    otrs = _src("app/core/src/object_type.rs")
+    assert "fn quantity_fields" in otrs and "quantity 只允许用于 type=number/integer" in otrs and "拒绝静默舍入" in otrs
+    assert "if !quantities.is_empty()" in otrs and "quantities: &Map<String, Value>" in otrs
+    assert "crate::quantity::build_quantity" in otrs
+
+    # V6-22：dataset contract 列 quantity；check.quantities；cell_issues 同规则；旧列无 quantity 不变
+    dc = _json.loads((schema / "nf-dataset-contract.schema.json").read_text(encoding="utf-8"))
+    cdef = next(v for v in dc["$defs"].values() if isinstance(v, dict) and "integer" in (v.get("properties", {}).get("type", {}).get("enum") or []))
+    assert cdef["properties"]["quantity"]["additionalProperties"] is False
+    assert "quantities" in _json.loads((schema / "nf-dataset-check.schema.json").read_text(encoding="utf-8"))["properties"]
+    dsrs = _src("app/core/src/dataset.rs")
+    assert "quantity: Option<Value>" in dsrs and "crate::quantity::build_quantity" in dsrs and "out[\"quantities\"]" in dsrs
+    assert "quantity 只允许用于 number/integer 列" in dsrs and "拒绝静默舍入" in dsrs
+
+    # 既有 export/manifest：quantities 可选进 nf-export-manifest；正文必须含同一 display；无 quantities 旧清单不变
+    em = _json.loads((schema / "nf-export-manifest.schema.json").read_text(encoding="utf-8"))
+    assert "quantities" in em["properties"] and em["properties"]["quantities"]["items"]["additionalProperties"] is False
+    assert "quantities" not in em["required"]
+    exrs = _src("app/core/src/ops/export.rs")
+    assert '"quantities"' in exrs and "canonical display" in exrs and 'manifest["quantities"]' in exrs and "NF-QTY-016" in exrs
+    cap = _json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
+    exp = next(e for e in cap["entries"] if e["name"] == "export")
+    assert "quantities" in exp["input_schema"]["properties"]
+
+    # Studio：NumberService 只调同一 core op；NumberPage 有数值/单位/精度/locale/舍入控件 + 读屏名 + 只读预览/round-trip handlers
+    svc = _src("app/windows/src/NFStudio.App.Core/NumberService.cs")
+    xaml = _src("app/windows/src/NFStudio.App/Pages/NumberPage.xaml")
+    page = _src("app/windows/src/NFStudio.App/Pages/NumberPage.xaml.cs")
+    assert "Call(\"quantity-validate\", req)" in svc and "Call(\"quantity-parse\"" in svc
+    assert "QuantityValidate(" in svc and "QuantityParse(" in svc and "QuantityLocales()" in svc and "QuantityUnits(" in svc
+    for name in ("QuantityValueBox", "QuantityUnitBox", "QuantityDecimalsBox", "QuantityRoundingBox", "QuantityScaleBox", "QuantityLocaleBox", "QuantityPreviewButton", "QuantityParseButton", "QuantityResultText", "QuantityDigestText", "QuantityDisplayBox", "QuantityParseText"):
+        assert 'x:Name="' + name + '"' in xaml, name
+    for loc in LOCALES:
+        assert 'Content="%s"' % loc in xaml
+    for rounding in ("half_up", "half_even", "half_down", "truncate"):
+        assert 'Content="%s"' % rounding in xaml
+    assert xaml.count("AutomationProperties.Name=") >= 12 and 'AutomationProperties.LiveSetting="Polite"' in xaml
+    assert "Click=\"OnQuantityPreview\"" in xaml and "Click=\"OnQuantityParse\"" in xaml
+    assert "void OnQuantityPreview(" in page and "void OnQuantityParse(" in page
+    assert "AppServices.Numbers.QuantityValidate(" in page and "AppServices.Numbers.QuantityParse(" in page
+    assert "value_digest" in page and "display_digest" in page
+    # 不在 C# 本地重造格式化/舍入：无 ToString(\"N 或 NumberFormat/ToString(\"F
+    assert 'ToString("N' not in page and 'ToString("F' not in page and "CultureInfo" not in page.split("using")[0]

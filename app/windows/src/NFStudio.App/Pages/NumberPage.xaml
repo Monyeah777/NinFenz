@@ -105,6 +105,41 @@
                 <Button x:Name="RenderButton" Content="渲染 md/html/docx（需确认）" Click="OnRender" AutomationProperties.Name="把同一 AST 渲染成 md html docx：需勾选确认；三格式同一显示串" />
             </StackPanel>
             <TextBlock x:Name="RenderResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="渲染结果：三格式文件 sha256 与每个数字的 display value value_digest formula_digest computed_digest" />
+
+            <TextBlock Text="4) 量纲与 locale 预览（V6-27；nf-quantity/1：canonical decimal + UCUM 单位 + precision/rounding → 同源 display；只读，不写盘）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="量纲与 locale 预览区：数值字段带单位 精度 舍入 locale 显示 与 round-trip 校验" />
+            <TextBlock Text="本地化只改 display：同一 canonical value/value_digest 在 en-US/de-DE/zh-CN/fr-FR/ja-JP 间切换只变千分位/小数/百分号与 display_digest；非法单位/精度/locale 走 NF-QTY-* 错误（文字 + path + fix），不静默 fallback。数字节点可选 formula.quantity={unit,locale} 复用同一规则（V6-23）。" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="量纲与 locale 说明：locale 只改显示不改 canonical 值 未知单位拒绝" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="QuantityValueBox" Header="数值 value（canonical decimal 字符串，如 12345.678）" Width="300" Text="12345.678" AutomationProperties.Name="quantity 数值：canonical 十进制字符串 不接受 NaN Inf 或浮点类型" />
+                <TextBox x:Name="QuantityUnitBox" Header="单位 unit（UCUM 子集，如 kg、m/s、%）" Width="200" Text="kg" AutomationProperties.Name="quantity 单位：UCUM 子集 canonical 码或别名 未知单位报错不换算" />
+                <TextBox x:Name="QuantityDecimalsBox" Header="小数位 decimals（0..12）" Width="170" Text="2" AutomationProperties.Name="quantity 小数位 decimals：0 到 12 的整数" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox x:Name="QuantityRoundingBox" Header="舍入 rounding" Width="160" SelectedIndex="1" AutomationProperties.Name="quantity 舍入模式：half_up half_even half_down truncate 与 locale 无关">
+                    <ComboBoxItem Content="half_up" />
+                    <ComboBoxItem Content="half_even" />
+                    <ComboBoxItem Content="half_down" />
+                    <ComboBoxItem Content="truncate" />
+                </ComboBox>
+                <ComboBox x:Name="QuantityScaleBox" Header="标度 scale" Width="140" SelectedIndex="0" AutomationProperties.Name="quantity 标度：decimal 或 percent（percent 需 unit=1，避免与百分号重复缩放）">
+                    <ComboBoxItem Content="decimal" />
+                    <ComboBoxItem Content="percent" />
+                </ComboBox>
+                <ComboBox x:Name="QuantityLocaleBox" Header="locale（en-US/de-DE/zh-CN/fr-FR/ja-JP）" Width="200" SelectedIndex="1" AutomationProperties.Name="quantity locale 选择：en-US de-DE zh-CN fr-FR ja-JP；切换只改显示">
+                    <ComboBoxItem Content="en-US" />
+                    <ComboBoxItem Content="de-DE" />
+                    <ComboBoxItem Content="zh-CN" />
+                    <ComboBoxItem Content="fr-FR" />
+                    <ComboBoxItem Content="ja-JP" />
+                </ComboBox>
+                <Button x:Name="QuantityPreviewButton" Content="预览 locale 显示（只读）" Click="OnQuantityPreview" AutomationProperties.AccessKey="Q" AutomationProperties.Name="预览 quantity 本地化显示：调用 quantity-validate 只读 显示 display 与 value_digest display_digest" />
+            </StackPanel>
+            <TextBlock x:Name="QuantityResultText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="quantity 预览结果：display canonical value unit dimension locale" />
+            <TextBlock x:Name="QuantityDigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="quantity 摘要：id value_digest display_digest precision" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="QuantityDisplayBox" Header="display（上一步生成或手动输入；round-trip 解析用）" Width="440" AutomationProperties.Name="quantity round-trip 显示串：上一步生成的 display 或同 locale 的规范显示串" />
+                <Button x:Name="QuantityParseButton" Content="解析并校验 round-trip（只读）" Click="OnQuantityParse" AutomationProperties.AccessKey="R" AutomationProperties.Name="round-trip 解析：把 display 解析回同 value unit precision 的 quantity 节点并比对 id 与摘要" />
+            </StackPanel>
+            <TextBlock x:Name="QuantityParseText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="round-trip 结果：display_equal value unit precision id value_digest display_digest 是否与预览相同" />
         </StackPanel>
     </ScrollViewer>
 </Page>

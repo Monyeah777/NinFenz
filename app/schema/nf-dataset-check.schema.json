@@ -144,6 +144,16 @@
     },
     "formula_safe": {
       "type": "boolean"
+    },
+    "quantities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object"
+        }
+      },
+      "description": "V6-27：声明了 quantity 的列 → 每行各字段 nf-quantity/1 派生节点（仅含 quantity 列且数据集 valid 时存在）"
     }
   },
   "$defs": {

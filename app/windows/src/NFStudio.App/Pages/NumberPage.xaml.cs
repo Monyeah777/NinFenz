@@ -524,4 +524,61 @@ public sealed partial class NumberPage : Page
         ErrorText.Text = "";
         SetStatus("三格式渲染完成：md/html/docx 同一显示串。");
     }
+    // ------------------------------------------------------------ V6-27 quantity / locale preview（只读；全部经 NumberService → 同一 Rust core op）
+
+    private string _quantityPreviewDisplay = "";
+    private string _quantityPreviewId = "";
+
+    private static string Cb(ComboBox cb)
+    {
+        if (cb.SelectedItem is ComboBoxItem it) return it.Content?.ToString() ?? "";
+        return cb.SelectedItem?.ToString() ?? "";
+    }
+
+    private void OnQuantityPreview(object sender, RoutedEventArgs e)
+    {
+        if (!int.TryParse(QuantityDecimalsBox.Text.Trim(), out var decimals)) decimals = -1;
+        var locale = Cb(QuantityLocaleBox);
+        var rounding = Cb(QuantityRoundingBox);
+        var scale = Cb(QuantityScaleBox);
+        var res = AppServices.Numbers.QuantityValidate(QuantityValueBox.Text.Trim(), QuantityUnitBox.Text.Trim(), decimals, rounding, scale, locale);
+        if (res.Error is not null)
+        {
+            ErrorText.Text = Err(res);
+            QuantityResultText.Text = "";
+            QuantityDigestText.Text = "";
+            QuantityParseText.Text = "";
+            SetStatus("quantity 校验失败：未生成 display（见错误 code/path/fix）。");
+            return;
+        }
+        if (res.Result is not JsonObject r || r["quantity"] is not JsonObject q) return;
+        var display = S(q["display"]);
+        _quantityPreviewDisplay = display;
+        _quantityPreviewId = S(q["id"]);
+        QuantityDisplayBox.Text = display;
+        QuantityResultText.Text = "display=" + display + " · value=" + S(q["value"]) + " · unit=" + S(q["unit"]) + " · dimension=" + S(q["dimension"]) + " · locale=" + S(q["locale"]);
+        QuantityDigestText.Text = "id=" + _quantityPreviewId + " · value_digest=" + S(q["value_digest"]) + " · display_digest=" + S(q["display_digest"]) + " · precision=" + S(q["precision"]);
+        QuantityParseText.Text = "";
+        ErrorText.Text = "";
+        SetStatus("quantity 预览已更新（只读）：切 locale 只改 display/display_digest，不改 canonical value/value_digest。");
+    }
+
+    private void OnQuantityParse(object sender, RoutedEventArgs e)
+    {
+        var display = QuantityDisplayBox.Text;
+        if (string.IsNullOrWhiteSpace(display)) display = _quantityPreviewDisplay;
+        var res = AppServices.Numbers.QuantityParse(display, Cb(QuantityLocaleBox), Cb(QuantityRoundingBox), Cb(QuantityScaleBox));
+        if (res.Error is not null)
+        {
+            ErrorText.Text = Err(res);
+            QuantityParseText.Text = "";
+            SetStatus("round-trip 解析失败：display 不是该 locale 的 canonical 显示串（见错误 code/path/fix）。");
+            return;
+        }
+        if (res.Result is not JsonObject r || r["quantity"] is not JsonObject q) return;
+        var sameId = _quantityPreviewId.Length == 0 || _quantityPreviewId == S(q["id"]);
+        QuantityParseText.Text = "round-trip display_equal=" + Truth(r["roundtrip"]?["display_equal"]) + " · value=" + S(q["value"]) + " · unit=" + S(q["unit"]) + " · precision=" + S(q["precision"]) + " · id=" + S(q["id"]) + " · 与预览同值/同单位/同精度/同摘要=" + sameId + " · value_digest=" + S(q["value_digest"]) + " · display_digest=" + S(q["display_digest"]);
+        ErrorText.Text = "";
+        SetStatus(sameId ? "round-trip 通过：解析回同 value/unit/precision 且摘要一致。" : "round-trip 解析成功，但与当前预览节点不同（locale/精度不同属预期）。");
+    }
 }

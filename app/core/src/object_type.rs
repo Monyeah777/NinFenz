@@ -507,7 +507,7 @@ fn analyze_type(def: &Value) -> TypeAnalysis {
                 None => { issues.push(issue("NF-OBJ-001", &base, None, "字段定义必须是 object")); continue; }
             };
             for k in fo.keys() {
-                if !["name", "label", "type", "required", "default", "enum", "ref", "min_length", "max_length", "minimum", "maximum", "pattern", "description"].contains(&k.as_str()) {
+                if !["name", "label", "type", "required", "default", "enum", "ref", "min_length", "max_length", "minimum", "maximum", "pattern", "description", "quantity"].contains(&k.as_str()) {
                     issues.push(issue("NF-OBJ-001", format!("{base}.{k}"), None, format!("字段含未知属性 {k}")));
                 }
             }
@@ -661,11 +661,32 @@ fn analyze_type(def: &Value) -> TypeAnalysis {
                         issues.push(issue("NF-OBJ-009", format!("{base}.maximum"), fname.as_deref(), format!("maximum {b} 小于 minimum {a}")));
                     }
                 }
+                // V6-27：可选 quantity 约束（number/integer 字段声明 UCUM unit + precision + locale）
+                match fo.get("quantity") {
+                    None => {}
+                    Some(Value::Object(qm)) => {
+                        for k in qm.keys() {
+                            if !["unit", "decimals", "rounding", "locale"].contains(&k.as_str()) {
+                                issues.push(issue("NF-OBJ-009", format!("{base}.quantity.{k}"), fname.as_deref(), format!("quantity 含未知属性 {k}")));
+                            }
+                        }
+                        let rounding = qm.get("rounding").and_then(Value::as_str).unwrap_or("half_up");
+                        let locale = qm.get("locale").and_then(Value::as_str).unwrap_or("en-US");
+                        let probe = json!({"decimals": qm.get("decimals").cloned().unwrap_or(Value::Null), "rounding": rounding, "scale": "decimal"});
+                        if let Err(e) = crate::quantity::build_quantity(&json!("1"), &qm.get("unit").cloned().unwrap_or(Value::Null), Some(&probe), &json!(locale), None) {
+                            issues.push(issue("NF-OBJ-009", format!("{base}.quantity"), fname.as_deref(), format!("quantity 配置不合法（{}）：{}", e.code, e.message)));
+                        }
+                    }
+                    Some(_) => issues.push(issue("NF-OBJ-009", format!("{base}.quantity"), fname.as_deref(), "quantity 必须是 object {unit,decimals,rounding?,locale?}")),
+                }
             } else {
                 for k in ["minimum", "maximum"] {
                     if fo.contains_key(k) {
                         issues.push(issue("NF-OBJ-009", format!("{base}.{k}"), fname.as_deref(), format!("{k} 只允许用于 type=number/integer 的字段")));
                     }
+                }
+                if fo.contains_key("quantity") {
+                    issues.push(issue("NF-OBJ-009", format!("{base}.quantity"), fname.as_deref(), "quantity 只允许用于 type=number/integer 的字段"));
                 }
             }
             // default: 必须通过本字段自身的 schema（type/enum/约束）
@@ -1105,6 +1126,62 @@ fn field_by_name(type_def: &Value, name: &str) -> Option<Value> {
         .and_then(|a| a.iter().find(|f| f.get("name").and_then(Value::as_str) == Some(name)).cloned())
 }
 
+/// V6-27：number/integer 字段声明 quantity → 由 nf-quantity/1 同源校验并派生 display/digests。
+/// 值超出声明 decimals 时拒绝（不静默舍入）；未声明 quantity 或字段缺省时不产生任何变化（旧实例 digest 稳定）。
+fn quantity_fields(type_def: &Value, fields: &Value) -> (Map<String, Value>, Vec<Value>) {
+    let mut out: Map<String, Value> = Map::new();
+    let mut issues: Vec<Value> = Vec::new();
+    let map = fields.as_object().cloned().unwrap_or_default();
+    let Some(fields_arr) = type_def.get("fields").and_then(Value::as_array) else { return (out, issues); };
+    if !fields_arr.iter().any(|f| f.get("quantity").is_some()) {
+        return (out, issues);
+    }
+    for f in fields_arr {
+        let Some(q) = f.get("quantity").and_then(Value::as_object) else { continue; };
+        let name = f.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+        if name.is_empty() {
+            continue;
+        }
+        let Some(v) = map.get(&name) else { continue; };
+        let Some(n) = v.as_number() else { continue; };
+        let raw = n.to_string();
+        let path = format!("$.{name}");
+        if raw.contains('e') || raw.contains('E') {
+            issues.push(issue("NF-OBJ-024", &path, Some(&name), format!("quantity 字段 {name} 的值 {raw} 含指数写法，无法规范为十进制；修复：用普通十进制数值")));
+            continue;
+        }
+        let unit = q.get("unit").cloned().unwrap_or(Value::Null);
+        let decimals = q.get("decimals").cloned().unwrap_or(Value::Null);
+        let rounding = q.get("rounding").and_then(Value::as_str).unwrap_or("half_up");
+        let locale = q.get("locale").and_then(Value::as_str).unwrap_or("en-US");
+        let prec = json!({"decimals": decimals, "rounding": rounding, "scale": "decimal"});
+        match crate::quantity::build_quantity(&Value::String(raw.clone()), &unit, Some(&prec), &json!(locale), None) {
+            Ok(qn) => {
+                let mut norm = raw.clone();
+                if norm.contains('.') {
+                    while norm.ends_with('0') {
+                        norm.pop();
+                    }
+                    if norm.ends_with('.') {
+                        norm.pop();
+                    }
+                }
+                if norm == "-0" {
+                    norm = "0".to_string();
+                }
+                if qn["value"].as_str() != Some(norm.as_str()) {
+                    let dec = q.get("decimals").and_then(Value::as_u64).unwrap_or(0);
+                    issues.push(issue("NF-OBJ-024", &path, Some(&name), format!("quantity 字段 {name} 的值 {raw} 超出声明 precision.decimals={dec}（拒绝静默舍入）；修复：按精度提供值或调整 decimals")));
+                } else {
+                    out.insert(name, qn);
+                }
+            }
+            Err(e) => issues.push(issue("NF-OBJ-024", &path, Some(&name), format!("quantity 校验失败（{}）：{}", e.code, e.message))),
+        }
+    }
+    (out, issues)
+}
+
 /// 未填且有 default 的字段按声明顺序补上；default 已在类型编译期验证过自身合法性。
 fn apply_defaults(type_def: &Value, given: &Value) -> (Value, Vec<String>) {
     let mut map: Map<String, Value> = given.as_object().cloned().unwrap_or_default();
@@ -1159,6 +1236,7 @@ struct FieldCheck {
     issues: Vec<Value>,
     deferred: Vec<String>,
     refs_checked: bool,
+    quantities: Map<String, Value>,
 }
 
 fn validate_fields(
@@ -1174,6 +1252,8 @@ fn validate_fields(
     for si in &schema_issues {
         issues.push(explain_schema_issue(type_def, effective, si));
     }
+    let (quantities, qissues) = quantity_fields(type_def, effective);
+    issues.extend(qissues);
     let mut deferred: Vec<String> = Vec::new();
     let mut store: Option<Value> = None;
     let map = effective.as_object().cloned().unwrap_or_default();
@@ -1206,13 +1286,13 @@ fn validate_fields(
             },
         }
     }
-    FieldCheck { issues, deferred, refs_checked: root.is_some() }
+    FieldCheck { issues, deferred, refs_checked: root.is_some(), quantities }
 }
 
-fn instance_skeleton(type_def: &Value, schema_digest: &str, type_digest: &str, id: &str, fields: &Value, defaulted: &[String]) -> Value {
+fn instance_skeleton(type_def: &Value, schema_digest: &str, type_digest: &str, id: &str, fields: &Value, defaulted: &[String], quantities: &Map<String, Value>) -> Value {
     let tid = type_def.get("id").and_then(Value::as_str).unwrap_or("");
     let tv = type_def.get("version").and_then(Value::as_str).unwrap_or("");
-    json!({
+    let mut out = json!({
         "schema": INSTANCE_VALUE,
         "id": id,
         "type": tid,
@@ -1224,7 +1304,11 @@ fn instance_skeleton(type_def: &Value, schema_digest: &str, type_digest: &str, i
             "type": tid, "type_version": tv, "type_digest": type_digest, "schema_digest": schema_digest,
         },
         "instance_digest": "0".repeat(64),
-    })
+    });
+    if !quantities.is_empty() {
+        out["quantities"] = Value::Object(quantities.clone());
+    }
+    out
 }
 
 fn with_instance_digest(mut inst: Value) -> Value {
@@ -1519,6 +1603,7 @@ pub fn object_instance_validate_op(req: &Value) -> Result<(i32, Value), CoreErro
 
     let (effective, defaulted) = apply_defaults(&type_def, &fields);
     let fc = validate_fields(&type_def, &compiled, &effective, root_opt.as_deref(), defer_refs);
+    let quantities = fc.quantities.clone();
     let mut issues = fc.issues;
     if let Some(id) = &id_opt {
         if !valid_instance_id(id) {
@@ -1529,7 +1614,7 @@ pub fn object_instance_validate_op(req: &Value) -> Result<(i32, Value), CoreErro
     let tid = type_def.get("id").and_then(Value::as_str).unwrap_or("").to_string();
     let tv = type_def.get("version").and_then(Value::as_str).unwrap_or("").to_string();
     let inst = if valid {
-        id_opt.as_ref().map(|id| with_instance_digest(instance_skeleton(&type_def, &schema_digest, &type_digest, id, &effective, &defaulted)))
+        id_opt.as_ref().map(|id| with_instance_digest(instance_skeleton(&type_def, &schema_digest, &type_digest, id, &effective, &defaulted, &quantities)))
     } else {
         None
     };
@@ -1543,6 +1628,7 @@ pub fn object_instance_validate_op(req: &Value) -> Result<(i32, Value), CoreErro
         "instance_id": id_opt,
         "instance_digest": inst.as_ref().and_then(|i| i.get("instance_digest").cloned()),
         "fields": effective,
+        "quantities": Value::Object(quantities),
         "defaulted": defaulted,
         "issues": issues,
         "deferred_refs": fc.deferred,
@@ -2389,7 +2475,7 @@ pub fn object_instance_save_op(req: &Value) -> Result<(i32, Value), CoreError> {
             format!("obj_{}", &d[..16])
         }
     };
-    let inst = with_instance_digest(instance_skeleton(&type_def, &sdig, &tdig, &id, &effective, &defaulted));
+    let inst = with_instance_digest(instance_skeleton(&type_def, &sdig, &tdig, &id, &effective, &defaulted, &fc.quantities));
     let idig = inst.get("instance_digest").and_then(Value::as_str).unwrap_or("").to_string();
     if let Some(first) = validate(INSTANCE_SCHEMA, &inst).first() {
         return Err(CoreError::new("NF-OBJ-040")

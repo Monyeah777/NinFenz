@@ -1,6 +1,6 @@
 """生成物 · 请勿手改；生成：python scripts/nf_capabilities.py --write。"""
 REGISTRY_VERSION = 'cap-reg-2026-12-17.5'
-REGISTRY_DIGEST = 'bcb25376c763875ededa14645e36cf9706b548ef56cc33d7e8af323756ab9cd3'
+REGISTRY_DIGEST = '601dcc1d01bd1c1e82d6d78bad159299131f69238e984f1cb0b51503a92b7f2d'
 CAPABILITIES = [{'name': 'address-alias-add',
   'title': 'address-alias-add',
   'summary': 'address-alias-add（`aliases`: array, `alias`: object（from/to/reason/at/by）, '
@@ -3560,6 +3560,7 @@ CAPABILITIES = [{'name': 'address-alias-add',
                    'out_dir',
                    'plan_digest',
                    'project_id',
+                   'quantities',
                    'result',
                    'sources',
                    'spec_digest',
@@ -3585,7 +3586,14 @@ CAPABILITIES = [{'name': 'address-alias-add',
                                                       'skill']},
                                   'out_dir': {'type': 'string'},
                                   'manifest': {'type': 'boolean'},
-                                  'sources': {'type': 'array', 'items': {'type': 'object'}}},
+                                  'sources': {'type': 'array', 'items': {'type': 'object'}},
+                                  'quantities': {'type': 'array',
+                                                 'items': {'type': 'object'},
+                                                 'description': 'V6-27：本次导出引用的 typed quantity '
+                                                                '节点/请求；校验后摘要写入 '
+                                                                'nf-export-manifest.quantities，markdown '
+                                                                '派生 target 正文必须含同一 canonical '
+                                                                'display'}},
                    'required': ['format', 'out_dir'],
                    'additionalProperties': False,
                    'description': 'CLI.md 简写按 core handler 补正（斜杠备选/对象类型）',

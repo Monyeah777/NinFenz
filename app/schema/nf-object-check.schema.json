@@ -115,6 +115,13 @@
     },
     "refs_checked": {
       "type": "boolean"
+    },
+    "quantities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "V6-27：quantity 字段的 nf-quantity/1 派生节点（无 quantity 字段时为 {}）"
     }
   },
   "$defs": {

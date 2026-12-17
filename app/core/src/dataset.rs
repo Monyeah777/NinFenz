@@ -337,6 +337,7 @@ pub(crate) struct ColumnDef {
     max_length: Option<usize>,
     pattern: Option<String>,
     unique: bool,
+    quantity: Option<Value>,
 }
 
 #[derive(Clone, Debug)]
@@ -479,7 +480,7 @@ pub(crate) fn analyze_contract(def: &Value) -> ContractAnalysis {
     }
     let allowed_col = [
         "name", "type", "required", "description", "enum", "minimum", "maximum", "min_length",
-        "max_length", "pattern", "unique",
+        "max_length", "pattern", "unique", "quantity",
     ];
     let mut seen_names: BTreeSet<String> = BTreeSet::new();
     let mut normalized_cols: Vec<Value> = Vec::new();
@@ -622,6 +623,35 @@ pub(crate) fn analyze_contract(def: &Value) -> ContractAnalysis {
             Some(Value::Bool(b)) => unique = *b,
             Some(_) => issues.push(issue_at("NF-DS-119", format!("{base}.unique"), "unique 必须是 boolean")),
         }
+        // V6-27：number/integer 列可声明 quantity（UCUM unit + decimals + rounding/locale）；逐格按同一 nf-quantity/1 规则校验。
+        let mut quantity: Option<Value> = None;
+        if let Some(qv) = co.get("quantity") {
+            if ty != "number" && ty != "integer" {
+                issues.push(issue_at("NF-DS-119", format!("{base}.quantity"), "quantity 只允许用于 number/integer 列"));
+            } else {
+                match qv.as_object() {
+                    None => issues.push(issue_at("NF-DS-119", format!("{base}.quantity"), "quantity 必须是 object {unit,decimals,rounding?,locale?}")),
+                    Some(qm) => {
+                        for k in qm.keys() {
+                            if !["unit", "decimals", "rounding", "locale"].contains(&k.as_str()) {
+                                issues.push(issue_at("NF-DS-119", format!("{base}.quantity.{k}"), format!("quantity 含未知属性 {k}")));
+                            }
+                        }
+                        let rounding = qm.get("rounding").and_then(Value::as_str).unwrap_or("half_up");
+                        let locale = qm.get("locale").and_then(Value::as_str).unwrap_or("en-US");
+                        let unit = qm.get("unit").cloned().unwrap_or(Value::Null);
+                        let decimals = qm.get("decimals").cloned().unwrap_or(Value::Null);
+                        let probe = json!({"decimals": decimals, "rounding": rounding, "scale": "decimal"});
+                        match crate::quantity::build_quantity(&json!("1"), &unit, Some(&probe), &json!(locale), None) {
+                            Ok(_) => {
+                                quantity = Some(json!({"unit": unit, "decimals": decimals, "rounding": rounding, "locale": locale}));
+                            }
+                            Err(e) => issues.push(issue_at("NF-DS-119", format!("{base}.quantity"), format!("quantity 配置不合法（{}）：{}", e.code, e.message))),
+                        }
+                    }
+                }
+            }
+        }
         if valid_column_name(name) && ty_ok {
             ca.columns.push(ColumnDef {
                 name: name.to_string(),
@@ -634,6 +664,7 @@ pub(crate) fn analyze_contract(def: &Value) -> ContractAnalysis {
                 max_length,
                 pattern,
                 unique,
+                quantity: quantity.clone(),
             });
             let mut ncol = Map::new();
             ncol.insert("name".into(), json!(name));
@@ -649,6 +680,9 @@ pub(crate) fn analyze_contract(def: &Value) -> ContractAnalysis {
             }
             if unique {
                 ncol.insert("unique".into(), json!(true));
+            }
+            if let Some(q) = &quantity {
+                ncol.insert("quantity".into(), q.clone());
             }
             normalized_cols.push(Value::Object(ncol));
         }
@@ -1063,6 +1097,39 @@ fn cell_issues(
                         out.push(issue_full(
                             "NF-DS-107", path, Some(&cd.name), Some(row_no), line,
                             format!("列 {} 值 {f} 大于 maximum {hi}", cd.name),
+                        ));
+                    }
+                }
+                if let Some(q) = &cd.quantity {
+                    let raw = value.as_number().map(|n| n.to_string()).unwrap_or_default();
+                    let prec = json!({"decimals": q["decimals"], "rounding": q["rounding"], "scale": "decimal"});
+                    let mut bad = raw.contains('e') || raw.contains('E');
+                    if !bad {
+                        match crate::quantity::build_quantity(&Value::String(raw.clone()), &q["unit"], Some(&prec), &q["locale"], None) {
+                            Ok(qn) => {
+                                let mut norm = raw.clone();
+                                if norm.contains('.') {
+                                    while norm.ends_with('0') {
+                                        norm.pop();
+                                    }
+                                    if norm.ends_with('.') {
+                                        norm.pop();
+                                    }
+                                }
+                                if norm == "-0" {
+                                    norm = "0".to_string();
+                                }
+                                if qn["value"].as_str() != Some(norm.as_str()) {
+                                    bad = true;
+                                }
+                            }
+                            Err(_) => bad = true,
+                        }
+                    }
+                    if bad {
+                        out.push(issue_full(
+                            "NF-DS-107", path, Some(&cd.name), Some(row_no), line,
+                            format!("列 {} 值 {} 不满足 quantity 声明 unit={} decimals={}（拒绝静默舍入；修复：按精度提供值或调整列 quantity）", cd.name, raw, q["unit"], q["decimals"]),
                         ));
                     }
                 }
@@ -1610,6 +1677,23 @@ fn check_value(preview: &DataCheck, ca: &ContractAnalysis, slot: Option<&str>) -
             out["rows_digest"] = json!(rd);
             out["dataset_digest"] = json!(dd);
             out["id"] = json!(dataset_id_of(slot, &dd));
+        }
+        let qcols: Vec<&ColumnDef> = ca.columns.iter().filter(|c| c.quantity.is_some()).collect();
+        if !qcols.is_empty() {
+            let mut rowsq: Vec<Value> = Vec::new();
+            for row in &preview.rows {
+                let mut m = Map::new();
+                for cd in &qcols {
+                    let Some(q) = &cd.quantity else { continue; };
+                    let Some(n) = row.get(&cd.name).and_then(Value::as_number) else { continue; };
+                    let prec = json!({"decimals": q["decimals"], "rounding": q["rounding"], "scale": "decimal"});
+                    if let Ok(qn) = crate::quantity::build_quantity(&Value::String(n.to_string()), &q["unit"], Some(&prec), &q["locale"], None) {
+                        m.insert(cd.name.clone(), qn);
+                    }
+                }
+                rowsq.push(Value::Object(m));
+            }
+            out["quantities"] = Value::Array(rowsq);
         }
     }
     out

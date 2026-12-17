@@ -76,6 +76,98 @@
           "pattern": "^[0-9a-f]{64}$"
         }
       }
+    },
+    "quantities": {
+      "type": "array",
+      "description": "V6-27：本次导出引用的 typed quantity 摘要（id/value/unit/dimension/precision/locale/display/digests）；缺省不出现，旧清单不变",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "value",
+          "unit",
+          "dimension",
+          "precision",
+          "locale",
+          "display",
+          "value_digest",
+          "display_digest",
+          "format_version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^qty_[0-9a-f]{16}$"
+          },
+          "value": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dimension": {
+            "type": "string",
+            "minLength": 1
+          },
+          "precision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "decimals",
+              "rounding",
+              "scale"
+            ],
+            "properties": {
+              "decimals": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "rounding": {
+                "enum": [
+                  "half_up",
+                  "half_even",
+                  "half_down",
+                  "truncate"
+                ]
+              },
+              "scale": {
+                "enum": [
+                  "decimal",
+                  "percent"
+                ]
+              }
+            }
+          },
+          "locale": {
+            "enum": [
+              "en-US",
+              "de-DE",
+              "zh-CN",
+              "fr-FR",
+              "ja-JP"
+            ]
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "value_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "display_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "format_version": {
+            "const": "nf-quantity-format/1"
+          }
+        }
+      }
     }
   }
 }

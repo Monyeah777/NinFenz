@@ -356,6 +356,7 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
                                                    "epub", "pdf", "skill"]},
             "out_dir": {"type": "string"}, "manifest": {"type": "boolean"},
             "sources": {"type": "array", "items": {"type": "object"}},
+            "quantities": {"type": "array", "items": {"type": "object"}, "description": "V6-27：本次导出引用的 typed quantity 节点/请求；校验后摘要写入 nf-export-manifest.quantities，markdown 派生 target 正文必须含同一 canonical display"},
         },
     },
     "sdir-import": {

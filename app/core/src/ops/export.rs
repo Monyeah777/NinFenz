@@ -117,6 +117,24 @@ pub fn export(req: &Value) -> OpOutcome {
     if markdown.is_none() && result.is_none() {
         return Err(usage("请求必须给 markdown 或 result"));
     }
+    // V6-27：可选 quantities[]（nf-quantity/1 节点/请求）：校验后写入导出清单；markdown 派生 target 的正文必须包含同一 canonical display。
+    let quantities: Vec<Value> = match req.get("quantities") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(arr)) => {
+            let mut out: Vec<Value> = Vec::new();
+            for (i, item) in arr.iter().enumerate() {
+                let q = crate::quantity::quantity_from_request(&json!({"quantity": item})).map_err(|e| {
+                    CoreError::new(&e.code)
+                        .with_message(format!("quantities[{i}]: {}", e.message))
+                        .at(e.path.unwrap_or_else(|| format!("$.quantities[{i}]")))
+                        .with_exit(1)
+                })?;
+                out.push(q);
+            }
+            out
+        }
+        Some(_) => return Err(usage("请求字段 quantities 必须是数组（nf-quantity/1 节点或 quantity 请求对象）")),
+    };
     let dir = ensure_out_dir(out_dir)?;
 
     // 额外文件（可选扩展口，用于 zip）
@@ -163,6 +181,20 @@ pub fn export(req: &Value) -> OpOutcome {
         "spec_digest": resolve_digest(req, "spec_digest", "spec", result.as_ref()),
         "markdown_digest": markdown_digest_of(req, result.as_ref(), markdown),
     });
+    if !quantities.is_empty() && !matches!(format, "json" | "zip" | "skill") {
+        let content = markdown.map(str::to_string).or_else(|| {
+            result.as_ref().and_then(|r| r.get("markdown")).and_then(|v| v.as_str()).map(str::to_string)
+        }).unwrap_or_default();
+        for q in &quantities {
+            let display = q["display"].as_str().unwrap_or("");
+            if !content.contains(display) {
+                return Err(CoreError::new("NF-QTY-016")
+                    .with_message(format!("导出正文未包含 quantity {} 的 canonical display {display:?}；各 target 必须使用同一 display 串", q["id"].as_str().unwrap_or("")))
+                    .at("$.quantities")
+                    .with_exit(1));
+            }
+        }
+    }
     let mut files: Vec<Value> = Vec::new();
     match format {
         "md" => {
@@ -354,12 +386,21 @@ pub fn export(req: &Value) -> OpOutcome {
         _ => unreachable!(),
     }
 
-    let manifest = json!({
+    let mut manifest = json!({
         "schema": "nf-export-manifest/1",
         "format": format,
         "files": files,
         "source": source,
     });
+    if !quantities.is_empty() {
+        let qsum: Vec<Value> = quantities.iter().map(|q| json!({
+            "id": q["id"], "value": q["value"], "unit": q["unit"], "dimension": q["dimension"],
+            "precision": q["precision"], "locale": q["locale"], "display": q["display"],
+            "value_digest": q["value_digest"], "display_digest": q["display_digest"],
+            "format_version": q["format_version"],
+        })).collect();
+        manifest["quantities"] = Value::Array(qsum);
+    }
     let issues = crate::schema::validate("nf-export-manifest", &manifest);
     if !issues.is_empty() {
         return Err(CoreError::new("NF-E-002")

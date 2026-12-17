@@ -104,4 +104,44 @@ public sealed class NumberService
         if (manifest) req["manifest"] = true;
         return Call("number-render", req);
     }
+    // ------------------------------------------------------------ V6-27 量纲与 locale 预览（只读）
+
+    /// <summary>V6-27 只读：nf-quantity/1 校验 + locale 显示预览（同一 core op → 与 CLI/MCP 同 value_digest/display_digest/display）。</summary>
+    public CoreResponse QuantityValidate(string value, string unit, int decimals, string rounding, string scale, string locale)
+    {
+        var req = new JsonObject
+        {
+            ["value"] = value ?? "",
+            ["unit"] = unit ?? "",
+            ["precision"] = new JsonObject
+            {
+                ["decimals"] = decimals,
+                ["rounding"] = string.IsNullOrWhiteSpace(rounding) ? "half_up" : rounding,
+                ["scale"] = string.IsNullOrWhiteSpace(scale) ? "decimal" : scale,
+            },
+            ["locale"] = locale ?? "",
+        };
+        return Call("quantity-validate", req);
+    }
+
+    /// <summary>V6-27 只读：locale display → 同 value/unit/precision 的 round-trip（非 canonical 由 core 报 NF-QTY-010）。</summary>
+    public CoreResponse QuantityParse(string display, string locale, string rounding, string scale) =>
+        Call("quantity-parse", new JsonObject
+        {
+            ["display"] = display ?? "",
+            ["locale"] = locale ?? "",
+            ["rounding"] = string.IsNullOrWhiteSpace(rounding) ? "half_up" : rounding,
+            ["scale"] = string.IsNullOrWhiteSpace(scale) ? "decimal" : scale,
+        });
+
+    /// <summary>V6-27 只读：声明的 locale 格式表（en-US/de-DE/zh-CN/fr-FR/ja-JP；未知 locale 不静默 fallback）。</summary>
+    public CoreResponse QuantityLocales() => Call("quantity-locales", new JsonObject());
+
+    /// <summary>V6-27 只读：UCUM 子集单位/量纲/别名表（不做单位换算）。</summary>
+    public CoreResponse QuantityUnits(string? dimension = null)
+    {
+        var req = new JsonObject();
+        Opt(req, "dimension", dimension);
+        return Call("quantity-units", req);
+    }
 }

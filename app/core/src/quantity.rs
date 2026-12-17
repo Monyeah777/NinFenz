@@ -614,7 +614,7 @@ fn digest_of(v: &Value, path: &str) -> Result<String, CoreError> {
     digest_value(v).map_err(|e| qerr("NF-QTY-016", path, format!("digest 计算失败：{}", e.message)))
 }
 
-fn build_quantity(value_raw: &Value, unit_raw: &Value, precision_raw: Option<&Value>, locale_raw: &Value, expected_dim: Option<&str>) -> Result<Value, CoreError> {
+pub(crate) fn build_quantity(value_raw: &Value, unit_raw: &Value, precision_raw: Option<&Value>, locale_raw: &Value, expected_dim: Option<&str>) -> Result<Value, CoreError> {
     let raw = match value_raw {
         Value::String(s) => s,
         Value::Number(_) | Value::Bool(_) | Value::Null | Value::Array(_) | Value::Object(_) => {
@@ -692,7 +692,7 @@ fn build_quantity(value_raw: &Value, unit_raw: &Value, precision_raw: Option<&Va
     Ok(node)
 }
 
-fn quantity_from_request(req: &Value) -> Result<Value, CoreError> {
+pub(crate) fn quantity_from_request(req: &Value) -> Result<Value, CoreError> {
     let q = req.get("quantity");
     if let Some(qv) = q {
         if !qv.is_object() && !qv.is_null() {

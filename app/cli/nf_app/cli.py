@@ -362,6 +362,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--format", required=True, choices=flow_cmd.EXPORT_FORMATS)
     p.add_argument("--out", help="导出目录（默认项目目录/export）")
     p.add_argument("--markdown", help="待导出 Markdown（默认项目 out/result.md）")
+    p.add_argument("--quantities", help="可选：nf-quantity/1 节点或请求 JSON 文件（单节点或数组）；写入 nf-export-manifest.quantities 并校验正文含同一 display")
 
     # ---------------------------------------------------------------- share
     share = sub.add_parser("share", help="生成脱敏分享文本/文件（绝对路径/用户名/邮箱/密钥全遮）")

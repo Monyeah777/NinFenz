@@ -1612,12 +1612,41 @@ fn evaluate_normalized(
     let rat = eval_expr(formula, ctx, None, "$.formula", &mut st)?;
     let op = formula["op"].as_str().unwrap_or("");
     let (value, display, unit) = finalize(&rat, prec, op)?;
+    // V6-27：可选 formula.quantity={unit,locale} → 同一 canonical value/precision 交给 nf-quantity/1 同源 display；
+    // 无该配置时 value/display/digest 完全沿用旧行为（向后兼容）。
+    let quantity_node: Option<Value> = match formula.get("quantity") {
+        Some(Value::Object(_)) => {
+            let unit_q = formula["quantity"]["unit"].as_str().unwrap_or("");
+            let locale_q = formula["quantity"]["locale"].as_str().unwrap_or("");
+            let qn = crate::quantity::build_quantity(
+                &json!(value),
+                &json!(unit_q),
+                Some(&json!({"decimals": prec.decimals, "rounding": rounding_name(prec.rounding), "scale": prec.scale})),
+                &json!(locale_q),
+                None,
+            )?;
+            Some(qn)
+        }
+        _ => None,
+    };
+    let display_final = match &quantity_node {
+        Some(qn) => qn["display"].as_str().unwrap_or("").to_string(),
+        None => display.clone(),
+    };
     let formula_digest = digest_value(&json!({"schema": "nf-computed-number-formula/1", "formula": formula}))
         .map_err(|e| calc_err("NF-CALC-013", "$.formula", e.message))?;
-    let value_digest = digest_value(&json!({
-        "schema": "nf-computed-number-value/1", "value": value, "display": display, "unit": unit, "precision": prec.to_value(),
-    }))
-    .map_err(|e| calc_err("NF-CALC-013", "$.result", e.message))?;
+    let value_digest = match &quantity_node {
+        Some(qn) => digest_value(&json!({
+            "schema": "nf-computed-number-value/2", "value": value, "unit": unit,
+            "precision": prec.to_value(), "quantity_id": qn["id"], "quantity_value_digest": qn["value_digest"],
+            "dimension": qn["dimension"],
+        }))
+        .map_err(|e| calc_err("NF-CALC-013", "$.result", e.message))?,
+        None => digest_value(&json!({
+            "schema": "nf-computed-number-value/1", "value": value, "display": display, "unit": unit, "precision": prec.to_value(),
+        }))
+        .map_err(|e| calc_err("NF-CALC-013", "$.result", e.message))?,
+    };
     let dataset_digest = ctx.ds["dataset_digest"].as_str().unwrap_or("").to_string();
     let contract_digest = ctx.ds["contract_digest"].as_str().unwrap_or("").to_string();
     let schema_digest = ctx.ds["schema_digest"].as_str().unwrap_or("").to_string();
@@ -1631,7 +1660,10 @@ fn evaluate_normalized(
     let id = node_id(&ctx.slot, name, formula)?;
     let dependencies = build_dependencies(&st, formula, ctx.ds["rows"].as_array().map(|a| a.len()).unwrap_or(0));
     let ftext = formula_text(formula);
-    let result = json!({"value": value, "display": display});
+    let result = match &quantity_node {
+        Some(qn) => json!({"value": value, "display": display_final, "unit": qn["unit"], "locale": qn["locale"]}),
+        None => json!({"value": value, "display": display}),
+    };
 
     let mut trace = json!({
         "schema": TRACE_VALUE,
@@ -1672,6 +1704,9 @@ fn evaluate_normalized(
         "value_digest": value_digest,
         "computed_digest": computed_digest,
     });
+    if let Some(qn) = &quantity_node {
+        trace["quantity"] = qn.clone();
+    }
     let trace_digest = digest_value(&trace).map_err(|e| calc_err("NF-CALC-013", "$.trace", e.message))?;
     trace["trace_digest"] = json!(trace_digest);
     ensure_schema(TRACE_SCHEMA, &trace)?;
@@ -1679,7 +1714,7 @@ fn evaluate_normalized(
     let entry = json!({
         "computed_digest": computed_digest, "value_digest": value_digest,
         "dataset_id": ctx.dataset_id, "dataset_digest": dataset_digest,
-        "value": value, "display": display, "trace_digest": trace_digest,
+        "value": value, "display": display_final, "trace_digest": trace_digest,
     });
     let history = merge_history(prev_history, &entry);
 
@@ -1706,6 +1741,9 @@ fn evaluate_normalized(
         "trace_digest": trace_digest,
         "history": history,
     });
+    if let Some(qn) = &quantity_node {
+        node["quantity"] = qn.clone();
+    }
     if let Some(d) = description {
         if !d.is_empty() {
             node["description"] = json!(d);
@@ -2423,12 +2461,16 @@ pub fn number_render_op(req: &Value) -> Result<(i32, Value), CoreError> {
                 "name": used["name"],
             }),
         );
-        computed.push(json!({
+        let mut centry = json!({
             "id": id, "name": used["name"],
             "value": used["result"]["value"], "display": used["result"]["display"],
             "value_digest": used["value_digest"], "formula_digest": used["formula_digest"],
             "computed_digest": used["computed_digest"], "dataset_digest": used["dataset_digest"],
-        }));
+        });
+        if let Some(qn) = used.get("quantity").filter(|v| v.is_object()) {
+            centry["quantity"] = qn.clone();
+        }
+        computed.push(centry);
     }
     // 共享文档 AST：computed_number 是 inline 节点，三格式只读该节点的 display。
     let mut blocks: Vec<Value> = Vec::new();

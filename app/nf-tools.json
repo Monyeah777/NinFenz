@@ -2062,6 +2062,7 @@
         "out_dir",
         "plan_digest",
         "project_id",
+        "quantities",
         "result",
         "sources",
         "spec_digest",
@@ -6503,7 +6504,7 @@
       ]
     }
   ],
-  "registry_digest": "bcb25376c763875ededa14645e36cf9706b548ef56cc33d7e8af323756ab9cd3",
+  "registry_digest": "601dcc1d01bd1c1e82d6d78bad159299131f69238e984f1cb0b51503a92b7f2d",
   "registry_version": "cap-reg-2026-12-17.5",
-  "digest": "fbc560ef8f088f84ac258b45df5f5de9668be2b0cb895937ceb5c0e933f3f201"
+  "digest": "ca29c15010520fe7c8cd27086367f42efe0433a78b48bf4f439d2dddd78447ef"
 }
