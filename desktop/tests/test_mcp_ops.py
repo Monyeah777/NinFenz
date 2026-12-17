@@ -3347,3 +3347,135 @@ class TestContextManifestMcp(unittest.TestCase):
                 self.assertEqual(ll["invalid"][0]["code"], "NF-CTX-040")
                 mp.write_text(orig, encoding="utf-8")
                 self.assertTrue(_call(rt, "context-verify", {"root": str(root)})["result"]["structuredContent"]["ok"])
+
+
+class TestConstraintPackMcp(unittest.TestCase):
+    """V6-49 约束包 MCP：只读 constraint-pack-show/list/validate/eval 免 consent 且与 CLI 同摘要；
+    constraint-pack-save / constraint-attach 写闸：无 consent 拒、无 edit grant 拒、缺 confirm/原因 拒（零写）；
+    保存后写只读面读回；tamper→NF-CPT-014；attach 到 recipe 生成 pinned constraint_packs。"""
+
+    def test_constraint_pack_mcp_consent_grant_save_read_eval_attach_tamper(self):
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T03:45:00+08:00"
+        pack = {
+            "schema": "nf-constraint-pack/1", "id": "cp_mcp", "version": "1.0.0", "title": "V6-49 MCP 约束包",
+            "rules": [
+                {"id": "no_banned", "kind": "forbidden_terms", "level": "must_not", "params": {"terms": ["显然"]}},
+                {"id": "brand", "kind": "required_terms", "level": "must", "params": {"terms": ["NF"]}},
+                {"id": "len", "kind": "length", "level": "must", "params": {"min": 3, "max": 50}},
+                {"id": "cite", "kind": "citation", "level": "must", "params": {"refs": ["src_a"], "syntax": "[id]"}},
+            ],
+        }
+        recipe = {
+            "schema": "nf-recipe/1", "id": "rcp-mcp-demo", "version": "1.0.0", "title": "MCP demo", "form": "other",
+            "refs": {"pack": {"id": "pack-demo", "version": "1.0.0", "tree": "1" * 64},
+                     "graph": {"id": "gr_demo", "digest": "2" * 64}, "spec": {"id": "sp_demo", "digest": "3" * 64}},
+            "output_presets": ["md"],
+        }
+        with tempfile.TemporaryDirectory(prefix="v649-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"; root.mkdir(); (root / "recipes").mkdir()
+            recipe_path = root / "recipes" / "rcp-mcp-demo.json"
+            recipe_path.write_text(json.dumps(recipe, ensure_ascii=False), encoding="utf-8")
+            recipe_before = recipe_path.read_bytes()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            # read op free (no consent, no grant)
+            base_env = {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}
+            with mock.patch.dict(os.environ, base_env):
+                lst = _call(rt, "constraint-pack-list", {"root": str(root)})
+                self.assertEqual(lst["result"]["structuredContent"]["count"], 0)
+                ev = _call(rt, "constraint-eval", {"pack": pack, "text": "显然没有"})
+                rep = ev["result"]["structuredContent"]
+                self.assertFalse(rep["passed"])
+                self.assertEqual(rep["violations"][0]["rule_id"], "no_banned")
+                self.assertEqual(rep["violations"][0]["offset"], 0)
+                vr = _call(rt, "constraint-pack-validate", {"pack": pack})["result"]["structuredContent"]
+                self.assertTrue(vr["ok"])
+                # write gate: no consent → INVALID_PARAMS with consent in message and zero write
+                denied = _call(rt, "constraint-pack-save", {"root": str(root), "pack": pack})
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "constraint-packs").exists(), "被拒写零写")
+                # consent but no grant → NF-AUTH-001 with zero write
+                ng = _call(rt, "constraint-pack-save", {"root": str(root), "pack": pack}, meta={"consent": True})
+                self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-AUTH-001", ng["error"]["message"])
+                self.assertFalse((root / "constraint-packs").exists(), "无 grant 零写")
+            # grant + consent → save succeeds
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                saved = _call(rt, "constraint-pack-save", {"root": str(root), "pack": pack}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(saved["schema"], "nf-constraint-pack/1")
+                self.assertEqual(saved["id"], "cp_mcp")
+                self.assertTrue((root / "constraint-packs" / "cp_mcp" / "1.0.0.json").is_file())
+                # read back via MCP, read ops need no consent
+                sh = _call(rt, "constraint-pack-show", {"root": str(root), "pack_id": "cp_mcp", "version": "1.0.0"})["result"]["structuredContent"]
+                self.assertEqual(sh, saved)
+                ml = _call(rt, "constraint-pack-list", {"root": str(root)})["result"]["structuredContent"]
+                cl = run_cli("--json", "constraint", "list", "--root", str(root)).envelope()["result"]
+                self.assertEqual(ml["list_digest"], cl["list_digest"])
+                self.assertEqual(ml["packs"][0]["pack_digest"], saved["pack_digest"])
+                # MCP eval == CLI eval same report digest / located violation
+                text = "显然没有引用"
+                mrep = _call(rt, "constraint-eval", {"root": str(root), "pack_id": "cp_mcp", "version": "1.0.0", "text": text})["result"]["structuredContent"]
+                crep = run_cli("--json", "constraint", "eval", "--root", str(root), "--id", "cp_mcp", "--version", "1.0.0", "--text", text).envelope()["result"]
+                self.assertEqual(mrep, crep)
+                self.assertEqual(mrep["report_digest"], crep["report_digest"])
+                self.assertFalse(mrep["passed"])
+                self.assertTrue(any(v["rule_id"] == "no_banned" and v["offset"] == 0 and v["line"] == 1 and v["column"] == 1 for v in mrep["violations"]))
+                # attach write gate: no consent zero write
+                att_args = {"root": str(root), "target": "recipe", "recipe_path": "recipes/rcp-mcp-demo.json",
+                            "pack_id": "cp_mcp", "version": "1.0.0", "confirm": True, "reason": "mcp attach", "by": "mcp", "at": at}
+                denied = _call(rt, "constraint-attach", att_args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertEqual(recipe_path.read_bytes(), recipe_before)
+                # confirm missing / reason empty → NF-CPT-032/033 with zero write
+                bad = _call(rt, "constraint-attach", {**att_args, "confirm": False}, meta={"consent": True})
+                self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-CPT-032", bad["error"]["message"])
+                bad = _call(rt, "constraint-attach", {**att_args, "reason": " "}, meta={"consent": True})
+                self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-CPT-033", bad["error"]["message"])
+                self.assertEqual(recipe_path.read_bytes(), recipe_before)
+                # success attach → recipe.constraint_packs pinned digest; same receipt digest as CLI on copy
+                got = _call(rt, "constraint-attach", att_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(got["schema"], "nf-constraint-attachment/1")
+                self.assertEqual(got["attachment"]["digest"], saved["pack_digest"])
+                self.assertEqual(got["attachment"]["version"], "1.0.0")
+                rdoc = json.loads(recipe_path.read_text(encoding="utf-8"))
+                self.assertEqual(rdoc["constraint_packs"], [got["attachment"]])
+                root2 = tdp / "root2"; shutil.copytree(root, root2)
+                rp2 = root2 / "recipes" / "rcp-mcp-demo.json"
+                # recipe on root2 already has the attachment → CLI attach is idempotent already=true
+                env2 = run_cli("--json", "constraint", "attach", "--root", str(root2), "--target", "recipe", "--recipe-path", "recipes/rcp-mcp-demo.json", "--id", "cp_mcp", "--version", "1.0.0", "--confirm", "--reason", "mcp attach", "--by", "mcp", "--at", at)
+                cli_got = env2.envelope()["result"]
+                self.assertTrue(cli_got["already"])
+                self.assertEqual(cli_got["target_digest"], got["target_digest"])
+                # tamper pack → MCP show/eval reject NF-CPT-014; list invalid
+                pp = root / "constraint-packs" / "cp_mcp" / "1.0.0.json"
+                orig = pp.read_text(encoding="utf-8")
+                pp.write_text(orig.replace("显然", "明显"), encoding="utf-8")
+                badshow = _call(rt, "constraint-pack-show", {"root": str(root), "pack_id": "cp_mcp", "version": "1.0.0"})
+                self.assertIn("NF-CPT-014", json.dumps(badshow.get("error"), ensure_ascii=False))
+                badeval = _call(rt, "constraint-eval", {"root": str(root), "pack_id": "cp_mcp", "text": "x"})
+                self.assertIn("NF-CPT-014", json.dumps(badeval.get("error"), ensure_ascii=False))
+                ill = _call(rt, "constraint-pack-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ill["count"], 0)
+                self.assertEqual(ill["invalid"][0]["code"], "NF-CPT-014")
+                pp.write_text(orig, encoding="utf-8")
+                self.assertEqual(len(_call(rt, "constraint-pack-list", {"root": str(root)})["result"]["structuredContent"]["packs"]), 1)

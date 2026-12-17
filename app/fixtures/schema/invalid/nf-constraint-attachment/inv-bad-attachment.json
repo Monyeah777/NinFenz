@@ -1,0 +1,20 @@
+{
+  "already": false,
+  "at": "2026-12-18T03:30:00+08:00",
+  "attachment": {
+    "digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+    "id": "cp_house",
+    "version": "1.0.0"
+  },
+  "by": "v649",
+  "changed": true,
+  "ok": true,
+  "previous_target_id": null,
+  "reason": "样例：把约束包钉到配方",
+  "receipt_digest": "4fc376319a8b26199bd648325654eca42da721fa0a3a72f1140635bf61c368fe",
+  "schema": "nf-constraint-attachment/1",
+  "target_digest": "dc2efa9d0666ad5a4bce22887777c8740cdcaf50258db80f0ba953915a5d1847",
+  "target_id": "rcp-constraint-demo",
+  "target_kind": "recipe",
+  "target_path": "recipes/rcp-constraint-demo.json"
+}

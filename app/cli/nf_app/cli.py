@@ -32,6 +32,7 @@ from .commands import (
     candidate_cmd,
     ai_action_cmd,
     context_cmd,
+    constraint_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2195,6 +2196,55 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(ctps, "verify", "只读：复核全部或 --call 的清单：schema、context_digest/id 复算、tokens_used==estimate(context_text)<=token_budget、items/decisions 对齐与 tokens/before/after 一致；issues 逐条 code/path/message/fix；ok=issues 为空；verify_digest 可复算", context_cmd.cmd_verify)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("--call", help="可选：只核对该 call_id（缺省核对全部）")
+
+    # ---------------------------------------------------------------- constraint (V6-49)
+    cpt = sub.add_parser("constraint", help="V6-49 约束包（nf-constraint-pack/1 · nf-constraint-report/1 · nf-constraint-list/1 · nf-constraint-validate/1 · nf-constraint-attachment/1）：save/show/list/validate/eval/attach。可复用约束包（必须/禁止词、必含字段、字数、语气、引用要求）；违规带 rule_id/path/offset/line/column/context；版本化/id+version 不可变；按 rule 启用/禁用；挂到 task/recipe 并在 candidate 接受门判定；随 V6-48 context assemble 注入规则文本")
+    _add_json_flag(cpt)
+    cpt.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（constraint-packs/ 所在）")
+    cps = cpt.add_subparsers(dest="constraint_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(cps, "save", "写 op（capability edit + consent）：校验并归一化 nf-constraint-pack/1（rules 数据白名单 required_terms/forbidden_terms/required_fields/length/tone/citation + level must|must_not|should + params + enabled/message/fix；无 eval/脚本/正则），计算 pack_digest，保存 <root>/constraint-packs/<id>/<version>.json；同 id+version 同 digest 幂等，不同 digest→NF-CPT-005 不可覆盖（改包=新 version）；schema/语义错→NF-CPT-002/003/006 带 path", constraint_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--pack", required=True, help="nf-constraint-pack/1 JSON 文件（- 表示 stdin；pack_digest 可省略由核心计算，给了必须一致→NF-CPT-014）")
+
+    p = leaf(cps, "show", "只读：取已存约束包（--id [+--version]；缺省取最高 semver），复核 schema/路径 id+version/pack_digest 复算；被改/伪造→NF-CPT-014，缺→NF-CPT-004", constraint_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", dest="pack_id", required=True, help="约束包 id（cp_*）")
+    p.add_argument("--version", help="semver 版本（缺省=最高有效版本）")
+
+    p = leaf(cps, "list", "只读：扫 <root>/constraint-packs/<id>/<version>.json 列出 pack id/version/title/pack_digest/rule_count/enabled_rule_count；坏/被改/改名进 invalid 不静默跳过；list_digest 可复算", constraint_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(cps, "validate", "只读：校验约束包（--pack file.json 内联，或 --root D --id cp_* [--version] 已存）：schema + 规则语义（未知 kind/未知参数/缺参/范围/重复 id/非法 path/非法引用语法）→ nf-constraint-validate/1（ok/issues[code,severity,path,message,fix]/pack 归一化含 pack_digest/validate_digest）；不写盘", constraint_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--pack", help="内联 nf-constraint-pack/1 JSON 文件（- 表示 stdin）")
+    p.add_argument("--id", dest="pack_id", help="已存约束包 id（需 --root）")
+    p.add_argument("--version", help="已存包版本（缺省=最高）")
+
+    p = leaf(cps, "eval", "只读：按包判定输出/文本 → nf-constraint-report/1（passed/violations[]{code,rule_id,pack_id,pack_version,pack_digest,rule_kind,level,severity,path,message,expected,found,fix,offset,line,column,match,context,details}/rules 状态/counts/target/report_digest）。必需词缺失→rule_id+path+expected；禁止词/语气禁用标记出现→offset(0-based Unicode 标量)/line(1-based)/column/match/context；必含字段/长度(Unicode 标量 CRLF→LF 同 V6-25 chars)/语气必需标记/引用语法与指定 refs；多规则多违规全列（≤2000，truncated）；disabled_rules 显式关闭规则（未知 rule→NF-CPT-006）；passed=violations 为空（should 为 warning 仍阻断）", constraint_cmd.cmd_eval)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", dest="pack_id", help="已存约束包 id（需 --root；与 --pack 二选一）")
+    p.add_argument("--version", help="已存包版本（缺省=最高）")
+    p.add_argument("--digest", help="期望的 pack_digest（给了必须与当前一致→否则 NF-CPT-014）")
+    p.add_argument("--pack", help="内联 nf-constraint-pack/1 JSON 文件（- 表示 stdin；与 --id 二选一）")
+    p.add_argument("--output", help="候选输出 JSON 文件（任意 JSON，约束 path 相对它；候选通常 {\"text\":\"...\"}；- 表示 stdin）")
+    p.add_argument("--text", help="纯文本（核心按 {\"text\": text} 判；与 --output/--text-file 互斥）")
+    p.add_argument("--text-file", dest="text_file", help="纯文本 UTF-8 文件（- 表示 stdin；大文本≤8MiB）")
+    p.add_argument("--disable", action="append", metavar="RULE_ID", help="可重复：本次判定关闭该 rule（仅本次，不改包；必须存在于所选包）")
+
+    p = leaf(cps, "attach", "写 op（需 --confirm --reason；capability edit + consent）：把 pinned 约束包 {id,version,digest,disabled_rules?} 挂到 --target task（--task-id：生成新 task_digest/id 的新任务版本，旧任务文件不变=旧引用 pinned；新 task_id 用于后续 candidate submit）或 --target recipe（--recipe-path root 内相对路径：写 recipe.constraint_packs，同 id 替换/新增；写回前校验 nf-recipe/1）；--disable-rule 可重复（规则级禁用，未知 rule→NF-CPT-006）；缺 confirm→NF-CPT-032，空 reason→NF-CPT-033，digest 不符→NF-CPT-014，包不存在→NF-CPT-004", constraint_cmd.cmd_attach)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--target", choices=["task", "recipe"], required=True, help="挂接目标类型")
+    p.add_argument("--task-id", dest="task_id", help="target=task：已存槽位任务 st_<16hex>")
+    p.add_argument("--recipe-path", dest="recipe_path", help="target=recipe：root 内相对 recipe JSON 路径（如 recipes/rcp-demo.json）")
+    p.add_argument("--id", dest="pack_id", required=True, help="约束包 id（cp_*）")
+    p.add_argument("--version", help="要钉住的版本（缺省=最高有效版本）")
+    p.add_argument("--digest", help="可选：期望 pack_digest（不一致→NF-CPT-014）")
+    p.add_argument("--disable-rule", action="append", dest="disable_rule", metavar="RULE_ID", help="可重复：挂接处关闭该 rule（存于 disabled_rules；重挂时给完整列表=可重新启用）")
+    p.add_argument("--confirm", action="store_true", help="显式确认挂接（缺省 NF-CPT-032 exit 3 零写）")
+    p.add_argument("--reason", default="", help="挂接原因（必填非空；空→NF-CPT-033）")
+    p.add_argument("--by", default="user", help="挂接人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
 
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")
     _add_json_flag(pj)

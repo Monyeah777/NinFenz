@@ -6861,6 +6861,111 @@
       "exit": 3,
       "message": "上下文清单内部不自洽（tokens_used ≠ estimate(context_text) 或 > token_budget；items/decisions 顺序/动作/tokens/before/after 不一致；ref 重复）",
       "fix": "不要手改清单；按原输入重新 nf context assemble 生成新 call_id；用 nf context verify 定位 issue path"
+    },
+    {
+      "code": "NF-CPT-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "约束包请求字段非法（缺必填/未知字段/类型错/路径非法/不支持的选择组合）",
+      "fix": "按 nf-constraint-* 请求契约修（root/pack/pack_id/version/digest/output|text/disabled_rules…）；读 op 见 nf constraint list/show/validate/eval"
+    },
+    {
+      "code": "NF-CPT-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "约束包不合 nf-constraint-pack/1 结构（缺必填/未知字段/枚举/pattern/空 rules）",
+      "fix": "按 app/schema/nf-constraint-pack.schema.json 修 rules/id/kind/level/params/message/fix/pack_digest；用 nf constraint validate --pack 定位 path"
+    },
+    {
+      "code": "NF-CPT-003",
+      "severity": "error",
+      "exit": 2,
+      "message": "约束规则 kind 未知或 params 语义非法（未知参数/缺参/类型错/范围错/重复项/非法 path/非法引用语法）",
+      "fix": "按 rule kind 的精确参数修（required_terms{terms,all?,case_insensitive?,path?}；forbidden_terms{terms,case_insensitive?,path?}；required_fields{fields,non_empty?,path?}；length{min?,max?,unit:\"chars\",path?}；tone{required_markers?,forbidden_markers?,case_insensitive?,path?}；citation{require_ref?,refs?,syntax?,min?,path?}），用 nf constraint validate 看 path"
+    },
+    {
+      "code": "NF-CPT-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "约束包或指定版本不存在（<root>/constraint-packs/<id>/<version>.json 未找到）",
+      "fix": "先 nf constraint list --root D 查已存包/版本，或 nf constraint save --root D --pack file.json 保存；再重试"
+    },
+    {
+      "code": "NF-CPT-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "同一约束包 id+version 已存在不同 pack_digest：不可变版本拒绝覆盖",
+      "fix": "改包必须升 version（semver 新版本）再 save；旧引用仍钉住旧 version/digest；不要手改 constraint-packs 文件"
+    },
+    {
+      "code": "NF-CPT-006",
+      "severity": "error",
+      "exit": 2,
+      "message": "规则 id/禁用规则 id 非法或重复，或 disabled_rules 指向包内不存在的 rule",
+      "fix": "包内 rule id 用 ^[a-z][a-z0-9_]{0,39}$ 且唯一；disabled_rules 只列该 pinned 版本包里真实存在的 rule id"
+    },
+    {
+      "code": "NF-CPT-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "约束包写盘失败或回执自检失败",
+      "fix": "检查 <root>/constraint-packs 权限/磁盘后重试；不要手改包文件"
+    },
+    {
+      "code": "NF-CPT-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "约束包 pack_digest 与内容复算不符（被改/伪造），或挂接/请求声明的 digest 与包当前 digest 不符",
+      "fix": "恢复该版本原包文件；或把挂接/请求 digest 刷新为当前包 digest；改内容必须发新 version；不要手改 constraint-packs"
+    },
+    {
+      "code": "NF-CPT-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "目标 task 不存在/不可读/被改，无法挂接约束包",
+      "fix": "用 nf slot-task show --root D --id st_… 核对任务；被改的任务不要用，重新 slot-task create"
+    },
+    {
+      "code": "NF-CPT-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "目标 recipe 不存在/非法/写回失败，或约束包挂接后目标校验不过",
+      "fix": "给 root 内相对 recipe_path 的真实 nf-recipe/1；先用 nf recipe validate 校验配方；重试 attach（写失败不改原文件）"
+    },
+    {
+      "code": "NF-CPT-030",
+      "severity": "error",
+      "exit": 1,
+      "message": "约束包规则违规（candidate 门/判定报告）：违反已启用且未禁用的约束规则",
+      "fix": "按 issues[].rule_id/path/offset/line/column/context/message/fix 修改候选输出后 candidate revise/重新 submit；不能入稿；确需放宽请显式 disable 对应 rule 或换包版本"
+    },
+    {
+      "code": "NF-CPT-031",
+      "severity": "error",
+      "exit": 1,
+      "message": "候选挂接的约束包无法解析（缺失/损坏/挂接 digest 不符），无法通过约束门",
+      "fix": "用 nf constraint list --root D 看包是否完好；恢复被改/缺失的 pinned 包版本；或重新 attach 新版本生成新 task"
+    },
+    {
+      "code": "NF-CPT-040",
+      "severity": "error",
+      "exit": 3,
+      "message": "约束包挂接回执/列表复算或落盘自检失败",
+      "fix": "不要手改 <root>/constraint-packs；恢复原文件后重试"
+    },
+    {
+      "code": "NF-CPT-032",
+      "severity": "error",
+      "exit": 3,
+      "message": "constraint-attach 被拒绝：缺少显式 confirm=true（写挂接需显式确认）",
+      "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 会话 grant 含 edit + confirm=true；零写"
+    },
+    {
+      "code": "NF-CPT-033",
+      "severity": "error",
+      "exit": 3,
+      "message": "constraint-attach 被拒绝：reason 为空（挂接需显式原因）",
+      "fix": "给 --reason 非空说明；零写"
     }
   ]
 }

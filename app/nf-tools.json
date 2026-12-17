@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 503,
-  "documented_count": 399,
+  "count": 509,
+  "documented_count": 405,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 330,
-    "fs_write": 173,
+    "none": 334,
+    "fs_write": 175,
     "unknown": 0
   },
   "ops": [
@@ -1968,6 +1968,127 @@
       "request": "`root?`, `id?`, `report?`",
       "result": "`nf-consistency-report-verify/1`（valid,error_count,issues,report_id,report_digest,recomputed_digest,current,stale,stale_reasons）",
       "exit": "只读；校验 schema + report_digest/id 可复算 + summary 与 units/observations 重算一致 + mismatches 与 observations mismatch 一一对应 + passed 仅在无 mismatch/missing/unknown 时为 true；坏 report→valid=false、issues 带 path；带 root 且 valid 时对当前复核 current/stale",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "constraint-attach",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "digest",
+        "disabled_rules",
+        "pack_id",
+        "reason",
+        "recipe_path",
+        "root",
+        "target",
+        "task_id",
+        "version"
+      ],
+      "request": "`root`, `target`: task",
+      "result": "recipe, `task_id?` / `recipe_path?`, `pack_id`, `version?`, `digest?`, `disabled_rules?`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "exit": "`nf-constraint-attachment/1`（schema,ok,already,changed,target_kind,target_id,previous_target_id,target_path,attachment{id,version,digest,disabled_rules},target_digest,at,by,reason,receipt_digest）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "constraint-eval",
+      "documented": true,
+      "request_fields": [
+        "digest",
+        "disabled_rules",
+        "output",
+        "pack",
+        "pack_id",
+        "packs",
+        "root",
+        "text",
+        "version"
+      ],
+      "request": "`root?`, `pack?` / `pack_id?`+`version?`+`digest?` / `packs?`, `output?` / `text?`, `disabled_rules?`",
+      "result": "`nf-constraint-report/1`（schema,passed,truncated,packs[],disabled_rules[],rules[{pack_id,pack_version,rule_id,kind,level,status,disabled_by,violations}],violations[{code:\"NF-CPT-030\",rule_id,pack_id,pack_version,pack_digest,rule_kind,level,severity,path,message,expected,found,fix,offset,line,column,match,context,details}],counts{errors,warnings,violations,rules_checked,rules_disabled},target{kind,digest},report_digest）",
+      "exit": "只读；output",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "constraint-pack-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-constraint-list/1`（schema,count,packs[{id,version,title,pack_digest,rule_count,enabled_rule_count}],invalid[{path,code,message,fix}],list_digest）",
+      "exit": "只读；扫 `<root>/constraint-packs/<id>/<version>.json`；坏/被改/改名/非归一化进 invalid 不静默跳过；list_digest=sha256(canonical({packs,invalid}))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "constraint-pack-save",
+      "documented": true,
+      "request_fields": [
+        "pack",
+        "root"
+      ],
+      "request": "`root`, `pack`: nf-constraint-pack/1",
+      "result": "`nf-constraint-pack/1`（归一化含 pack_digest；rules enabled/message/fix 默认补齐；默认 params 进 digest）",
+      "exit": "写 op（capability edit + consent）；pack 不合 schema→NF-CPT-002（path）；未知 kind/未知参数/缺参/范围/重复/非法 path/引用语法→NF-CPT-003/006；带 pack_digest 但归一化后不符→NF-CPT-014；同 id+version 不同 digest→NF-CPT-005 零写（改包=新 version）；同 digest 幂等返回原包",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "constraint-pack-show",
+      "documented": true,
+      "request_fields": [
+        "pack_id",
+        "root",
+        "version"
+      ],
+      "request": "`root`, `pack_id`, `version?`",
+      "result": "`nf-constraint-pack/1`",
+      "exit": "只读；version 缺省=最高 semver；缺→NF-CPT-004；schema/id+version/摘要/归一化不符（被改/伪造）→NF-CPT-014",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "constraint-pack-validate",
+      "documented": true,
+      "request_fields": [
+        "pack",
+        "pack_id",
+        "root",
+        "version"
+      ],
+      "request": "`root?`, `pack?` / `pack_id?`+`version?`",
+      "result": "`nf-constraint-validate/1`（schema,ok,source inline",
+      "exit": "stored,pack",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -9745,7 +9866,7 @@
       ]
     }
   ],
-  "registry_digest": "e4409849afb484e61938eba64d107186bb8111fdc4aec768f89ad0250fd677aa",
+  "registry_digest": "1c6eb244513f64dd513ad414e034f003d3c18387ee9149e95737ac134d2da398",
   "registry_version": "cap-reg-2026-12-18.1",
-  "digest": "d1a3d0509024398561ca7eec00ab720b3701fd88279e5b6e40a9762263d4a4e6"
+  "digest": "337d8024c5a8708447c9aa3e101b5a80d4e53d6fb911e84c0c301717d3785cc0"
 }

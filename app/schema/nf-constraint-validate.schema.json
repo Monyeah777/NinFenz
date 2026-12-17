@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-constraint-validate.schema.json",
+  "title": "NF 约束包校验报告（nf-constraint-validate/1）",
+  "description": "V6-49：pack schema + 规则语义（参数白名单/范围/唯一 id/path 语法）校验；issues 逐条 code/severity/path/message/fix；ok=issues 为空；pack=归一化后的包（含计算出的 pack_digest）或 null；validate_digest=sha256(canonical(去掉 validate_digest 的本对象))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "source",
+    "pack",
+    "pack_digest",
+    "issues",
+    "validate_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-constraint-validate/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "inline",
+        "stored"
+      ]
+    },
+    "pack": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "pack_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warn",
+              "info"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validate_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

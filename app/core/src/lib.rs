@@ -87,6 +87,7 @@ pub mod slot_task;
 pub mod candidate;
 pub mod ai_action;
 pub mod context_manifest;
+pub mod constraint_pack;
 pub mod sdir;
 pub mod sdir_io;
 pub mod skillpack;

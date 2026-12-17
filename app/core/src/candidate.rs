@@ -433,6 +433,21 @@ fn evaluate_output(output: &Value, root: &Path, task_id: Option<&str>) -> Eval {
             }
             ev.issues.extend(sub_issues);
             ev.checks = sub.get("checks").and_then(Value::as_array).cloned().unwrap_or_default();
+            // V6-49：挂到槽位任务上的约束包（task.constraint_packs，pinned id/version/digest）也在候选输出上判定；
+            // 违规→issues（NF-CPT-030，带 rule_id/path/offset/line/column/context/fix）→ev.valid=false→候选不能 accepted/入稿。
+            // 既有 V6-45 constraints/acceptance 语义不变（先由 slot-task-submit 判，再按挂接包判）。
+            let tp = root.join("slot-tasks").join(format!("{tid}.json"));
+            let task_v = fs::read(&tp).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok());
+            match task_v {
+                Some(tv) => {
+                    let (cissues, cchecks) = crate::constraint_pack::evaluate_attached(root, &tv, output);
+                    if !cissues.is_empty() { ev.issues.extend(cissues); }
+                    ev.checks.extend(cchecks);
+                }
+                None => {
+                    ev.issues.push(issue("NF-CPT-031", "$.task_id", "无法重读已存槽位任务以评估挂接约束包（任务被移动/损坏）", "用 nf slot-task show --root D 核对任务；或重新 candidate submit/attach 新任务"));
+                }
+            }
             ev.valid = ev.issues.is_empty() && sv(&sub, "status") == "accepted";
             ev
         }

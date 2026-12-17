@@ -44,7 +44,7 @@ pub const TASKS_DIR: &str = "slot-tasks";
 pub const SUBMISSIONS_DIR: &str = "slot-task-submissions";
 pub const ACCEPTANCES_DIR: &str = "slot-task-acceptances";
 const PROJECTIONS_DIR: &str = "projections";
-const TASK_DIGEST_FIELDS: [&str; 8] = ["schema", "title", "slot", "input_refs", "context_refs", "output_schema", "constraints", "acceptance"];
+const TASK_DIGEST_FIELDS: [&str; 9] = ["schema", "title", "slot", "input_refs", "context_refs", "output_schema", "constraints", "acceptance", "constraint_packs"];
 
 fn err(code: &str, message: impl Into<String>) -> CoreError {
     CoreError::new(code).with_message(message)
@@ -1103,7 +1103,7 @@ fn stask_code_for_path(p: &str) -> &'static str {
     if p.starts_with("$.acceptance") {
         return "NF-STASK-007";
     }
-    if p.starts_with("$.input_refs") || p.starts_with("$.context_refs") {
+    if p.starts_with("$.input_refs") || p.starts_with("$.context_refs") || p.starts_with("$.constraint_packs") {
         return "NF-STASK-008";
     }
     if p == "$.task_digest" || p == "$.id" {
@@ -1177,6 +1177,23 @@ fn validate_task(task: &Value, ctx: &Ctx) -> TaskCheck {
             }
         }
         issues.append(&mut check_refs(&candidate_v, ctx));
+        // V6-49：挂接的约束包必须存在且摘要与 pinned digest 一致（缺/被改→issue；不静默跳过）。只读校验，不改 V6-45 constraints/acceptance 语义。
+        if let (Some(root), Some(arr)) = (&ctx.root, candidate_v.get("constraint_packs").and_then(Value::as_array)) {
+            for (i, a) in arr.iter().enumerate() {
+                let aid = sv(a, "id");
+                let aver = sv(a, "version");
+                let adig = sv(a, "digest");
+                match crate::constraint_pack::load_pack_by_ref(root, aid, aver, Some(adig)) {
+                    Ok(_) => {}
+                    Err(e) if e.code == "NF-CPT-004" => issues.push(issue("NF-STASK-008", &format!("$.constraint_packs[{i}].id"),
+                        format!("ref 指向未知约束包 {aid}@{aver}：{}", e.message),
+                        "先 nf constraint save 保存该包/版本（或检查 attach 的 version），或删掉该挂接后重新生成任务")),
+                    Err(e) => issues.push(issue("NF-STASK-014", &format!("$.constraint_packs[{i}].digest"),
+                        format!("约束包 {aid}@{aver} 不可用：{}", e.message),
+                        "恢复该 pinned 包版本；或把挂接 digest 刷新为当前 pack_digest（改包必须升 version）；不要手改 constraint-packs")),
+                }
+            }
+        }
         issues.append(&mut check_output_schema(candidate_v.get("output_schema").unwrap_or(&Value::Null)));
         let mut ids: BTreeSet<String> = BTreeSet::new();
         if let Some(cons) = candidate_v.get("constraints").and_then(Value::as_array) {

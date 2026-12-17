@@ -151,6 +151,14 @@
           "minimum": 1
         }
       }
+    },
+    "constraint_packs": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/constraintPackRef"
+      },
+      "description": "V6-49 挂接的约束包（pinned id/version/digest；可选 disabled_rules 单独关闭规则）。改包=新 version；旧任务/配方仍钉住旧版本摘要；进 task_digest（旧任务无此字段→digest 不变）。"
     }
   },
   "$defs": {
@@ -528,6 +536,41 @@
           }
         }
       }
+    },
+    "constraintPackRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cp_[a-z0-9][a-z0-9_]{1,47}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "pinned pack_digest（sha256(canonical(归一化包去掉 pack_digest))）；包内容/版本变则不符，门禁拒"
+        },
+        "disabled_rules": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          },
+          "description": "挂接处单独关闭的 rule id（不改包文件；可用于 enable/disable 开关）"
+        }
+      },
+      "description": "V6-49 约束包挂接引用（id/version/digest pinned）"
     }
   }
 }

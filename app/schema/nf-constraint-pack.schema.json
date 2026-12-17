@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-constraint-pack.schema.json",
+  "title": "NF 约束包（nf-constraint-pack/1）",
+  "description": "V6-49：命名、版本化的可复用约束包。rules[] 为数据白名单（required_terms/forbidden_terms/required_fields/length/tone/citation + level must|must_not|should + params + enabled/message/fix）；无脚本/无 eval/无正则。pack_digest=sha256(canonical(去掉 pack_digest 的归一化包))；id/version 不可变（同 id+version 异 digest 拒覆盖，改包=新 version）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "rules",
+    "pack_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-constraint-pack/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^cp_[a-z0-9][a-z0-9_]{1,47}$",
+      "description": "约束包 id：cp_<小写字母数字下划线>"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$",
+      "description": "semver（x.y.z）；改包=新 version"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "pack_digest": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^\\$",
+      "description": "输出路径：$、$.text、$.cards[*].line（与 V6-45 同语法）"
+    },
+    "termList": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "level",
+        "params"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "description": "包内唯一 rule id"
+        },
+        "kind": {
+          "enum": [
+            "required_terms",
+            "forbidden_terms",
+            "required_fields",
+            "length",
+            "tone",
+            "citation"
+          ]
+        },
+        "level": {
+          "enum": [
+            "must",
+            "must_not",
+            "should"
+          ],
+          "description": "RFC2119 等级：must/must_not=error；should=warning（v1 仍计违规，严格阻断；要放行显式 disable）"
+        },
+        "params": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 12,
+          "additionalProperties": true,
+          "description": "按 kind 的精确参数（未知参数/缺参/类型错由 core 语义校验拒：NF-CPT-003）；required_terms{terms,all?,case_insensitive?,path?}; forbidden_terms{terms,case_insensitive?,path?}; required_fields{fields,non_empty?,path?}; length{min?,max?,unit:chars,path?}; tone{required_markers?,forbidden_markers?,case_insensitive?,path?}; citation{require_ref?,refs?,syntax?=\"[id]\",min?,path?}"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "缺省 true；false=规则级关闭（包内静态关闭）"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "缺省由 core 生成；违规 message 的基础文本"
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "缺省由 core 生成；违规修复指引"
+        }
+      }
+    }
+  }
+}

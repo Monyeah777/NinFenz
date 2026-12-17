@@ -52,6 +52,7 @@ public static class AppServices
     public static CandidatesService? Candidates { get; private set; }
     public static AiActionsService? AiActions { get; private set; }
     public static ContextService? Contexts { get; private set; }
+    public static ConstraintService? Constraints { get; private set; }
     public static RegressionService? Regression { get; private set; }
     public static DiffService? Diff { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
@@ -166,6 +167,7 @@ public static class AppServices
         var candidates = new CandidatesService(client, home);
         var aiActions = new AiActionsService(client, home);
         var contexts = new ContextService(client, home);
+        var constraints = new ConstraintService(client, home);
         var regression = new RegressionService(client, home);
         var diff = new DiffService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
@@ -207,6 +209,7 @@ public static class AppServices
         Candidates = candidates;
         AiActions = aiActions;
         Contexts = contexts;
+        Constraints = constraints;
         Regression = regression;
         Diff = diff;
         ProjectionSpecs = projectionSpecs;

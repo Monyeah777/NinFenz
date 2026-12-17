@@ -1,0 +1,7 @@
+{
+  "id": "cp_house",
+  "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+  "schema": "nf-constraint-pack/1",
+  "title": "V6-49 样例约束包（六类规则）",
+  "version": "1.0.0"
+}

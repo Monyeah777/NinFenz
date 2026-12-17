@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 539
+    "pro": 545
   },
   "daily": [
     {
@@ -2015,6 +2015,102 @@
         "export"
       ],
       "title": "consistency-report-verify"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "constraint-attach",
+      "ops": [
+        "constraint-attach"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "constraint-attach"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "constraint-eval",
+      "ops": [
+        "constraint-eval"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "constraint-eval"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "constraint-pack-list",
+      "ops": [
+        "constraint-pack-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "constraint-pack-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "constraint-pack-save",
+      "ops": [
+        "constraint-pack-save"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "constraint-pack-save"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "constraint-pack-show",
+      "ops": [
+        "constraint-pack-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "constraint-pack-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "constraint-pack-validate",
+      "ops": [
+        "constraint-pack-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "constraint-pack-validate"
     },
     {
       "default": "ask",

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ninfenz.dev/app/schema/nf-context-manifest.schema.json",
   "title": "NF 上下文装配单（nf-context-manifest/1）",
-  "description": "V6-48：每次 AI 调用的上下文装配单（所见清单）。call_id/task_id/task_digest、token_budget、token_estimate{method,version}、strategy、tokens_used、items[{kind document|block|constraint|evidence,ref,path,digest,text_digest,full_tokens,tokens,included,truncated,order,reason,source}]、decisions[{item_ref,action included|truncated|dropped,before_tokens,after_tokens,reason}]、skipped[]、context_text、context_digest、at、by。context_digest=sha256(canonical({schema,task_id,task_digest,token_budget,token_estimate,strategy,tokens_used,items,decisions,skipped,context_text}))；call_id/at/by/id 不进稳定摘要；id=ctx_<context_digest[:16]>；tokens_used=ceil(chars(context_text)/4)<=token_budget。",
+  "description": "V6-48：每次 AI 调用的上下文装配单（所见清单）。call_id/task_id/task_digest、token_budget、token_estimate{method,version}、strategy、tokens_used、items[{kind document|block|constraint|evidence,ref,path,digest,text_digest,full_tokens,tokens,included,truncated,order,reason,source}]、decisions[{item_ref,action included|truncated|dropped,before_tokens,after_tokens,reason}]、skipped[]、context_text、context_digest、at、by（V6-49：task.constraint_packs 的启用规则也作为 kind=constraint/source=task_constraint_pack 项纳入，含 rule id/level/params/message；digest=pack_digest）。context_digest=sha256(canonical({schema,task_id,task_digest,token_budget,token_estimate,strategy,tokens_used,items,decisions,skipped,context_text}))；call_id/at/by/id 不进稳定摘要；id=ctx_<context_digest[:16]>；tokens_used=ceil(chars(context_text)/4)<=token_budget。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -200,8 +200,10 @@
             "task_acceptance",
             "task_context_ref",
             "task_input_ref",
-            "explicit"
-          ]
+            "explicit",
+            "task_constraint_pack"
+          ],
+          "description": "来源：task_constraint/task_acceptance/task_context_ref/task_input_ref/explicit + V6-49 task_constraint_pack（挂接约束包的规则文本，kind=constraint，ref=constraint_pack:<id>@<version>，digest=pack_digest）"
         }
       }
     },

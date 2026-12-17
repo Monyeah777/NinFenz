@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-constraint-list.schema.json",
+  "title": "NF 约束包列表（nf-constraint-list/1）",
+  "description": "V6-49：扫 <root>/constraint-packs/<id>/<version>.json 的只读视图；坏/被改文件进 invalid 不静默跳过；list_digest=sha256(canonical({packs,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "packs",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-constraint-list/1"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "title",
+          "pack_digest",
+          "rule_count",
+          "enabled_rule_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^cp_[a-z0-9][a-z0-9_]{1,47}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pack_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "rule_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "enabled_rule_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

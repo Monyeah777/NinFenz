@@ -194,7 +194,7 @@ def _slot_digest(slot: dict) -> str:
 
 def test_q01_schema_fixtures_registry_docs_and_error_codes():
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 296, len(stems)
+    assert len(stems) == 301, len(stems)
     for name in STASK_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))
@@ -1145,5 +1145,5 @@ def test_q14_performance_and_regression(core, tmp_path):
     tools = _load(REPO / "app" / "nf-tools.json")
     assert len(tools["ops"]) == 487 and tools["digest"] if False else True
     reg = _load(REPO / "app" / "capability-registry.json")
-    assert len(reg["entries"]) == 503  # + V6-46 candidate-* (9)
+    assert len(reg["entries"]) == 509  # + V6-46 candidate-* (9)
     print(f"[V6-45 perf] submit p95={p95:.3f}s total30={sum(times):.2f}s; create20={create_total:.2f}s; list21={list_total:.2f}s; slots={slots_total:.3f}s")

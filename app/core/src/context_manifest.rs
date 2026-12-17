@@ -44,7 +44,7 @@ pub const MAX_BUDGET: u64 = 2_000_000;
 pub const MAX_SOURCE_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_ITEMS: usize = 2000;
 
-const TASK_DIGEST_FIELDS: [&str; 8] = ["schema", "title", "slot", "input_refs", "context_refs", "output_schema", "constraints", "acceptance"];
+const TASK_DIGEST_FIELDS: [&str; 9] = ["schema", "title", "slot", "input_refs", "context_refs", "output_schema", "constraints", "acceptance", "constraint_packs"];
 const EXPLICIT_KINDS: [&str; 4] = ["document", "block", "constraint", "evidence"];
 const REQUEST_KEYS: [&str; 9] = ["root", "call_id", "task_id", "task", "token_budget", "strategy", "refs", "at", "by"];
 
@@ -361,6 +361,14 @@ fn collect_candidates(req: &Value, root: &Path, info: &TaskInfo) -> Result<(Vec<
                 digest: info.task_digest.clone(), text, source: "task_acceptance".to_string(), seq,
             }, &format!("{rp}.id"), "改 acceptance id，避免与其它 item/ref 撞名")?;
         }
+    }
+    // 2.5) V6-49 task.constraint_packs → kind=constraint（source=task_constraint_pack；启用规则文本；digest=pack_digest）
+    let pack_items = crate::constraint_pack::context_pack_items(root, task)?;
+    for pi in pack_items {
+        let seq = cands.len();
+        push_candidate(&mut cands, &mut seen, Candidate {
+            kind: "constraint".to_string(), ref_id: pi.ref_id, path: pi.path, digest: pi.digest, text: pi.text, source: "task_constraint_pack".to_string(), seq,
+        }, "$.task.constraint_packs", "约束包 ref 必须唯一（constraint_pack:<id>@<version>）；改包版本后重新生成任务")?;
     }
     // 3) task refs：只有 kind=file 是可物化的本地文本；其余绑定引用逐条进 skipped（不静默跳）
     for (field, kind, source) in [("context_refs", "document", "task_context_ref"), ("input_refs", "evidence", "task_input_ref")] {

@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-constraint-report.schema.json",
+  "title": "NF 约束判定报告（nf-constraint-report/1）",
+  "description": "V6-49：constraint-eval 与 candidate 门的判定结果。passed=violations 为空（启用规则违反即不通过；should 计 warning 但仍阻断，要放行请显式 disable/enable=false）。违规逐条给 rule_id/pack id+version+digest/kind/level/severity/path/message/expected/found/fix 与位置（offset=0-based Unicode 标量偏移；line=1-based 行；column=1-based 字符列；context=命中前后片段；match=命中文本）；缺失类违规 offset/line/column/match/context=null。report_digest=sha256(canonical(去掉 report_digest 的本对象))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "passed",
+    "truncated",
+    "packs",
+    "disabled_rules",
+    "rules",
+    "violations",
+    "counts",
+    "target",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-constraint-report/1"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "truncated": {
+      "type": "boolean",
+      "description": "命中超过 2000 条被截断时为 true"
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "title",
+          "pack_digest",
+          "rule_count",
+          "enabled_rule_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^cp_[a-z0-9][a-z0-9_]{1,47}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pack_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "rule_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "enabled_rule_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "disabled_rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pack_id",
+          "pack_version",
+          "rule_id",
+          "kind",
+          "level",
+          "status",
+          "disabled_by",
+          "violations"
+        ],
+        "properties": {
+          "pack_id": {
+            "type": "string"
+          },
+          "pack_version": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "required_terms",
+              "forbidden_terms",
+              "required_fields",
+              "length",
+              "tone",
+              "citation"
+            ]
+          },
+          "level": {
+            "enum": [
+              "must",
+              "must_not",
+              "should"
+            ]
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "violated",
+              "disabled"
+            ]
+          },
+          "disabled_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pack",
+              "attachment",
+              "request",
+              null
+            ]
+          },
+          "violations": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "rule_id",
+          "pack_id",
+          "pack_version",
+          "pack_digest",
+          "rule_kind",
+          "level",
+          "severity",
+          "path",
+          "message",
+          "expected",
+          "found",
+          "fix",
+          "offset",
+          "line",
+          "column",
+          "match",
+          "context",
+          "details"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pack_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pack_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pack_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "rule_kind": {
+            "enum": [
+              "required_terms",
+              "forbidden_terms",
+              "required_fields",
+              "length",
+              "tone",
+              "citation"
+            ]
+          },
+          "level": {
+            "enum": [
+              "must",
+              "must_not",
+              "should"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "found": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "column": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "match": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "context": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "details": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "errors",
+        "warnings",
+        "violations",
+        "rules_checked",
+        "rules_disabled"
+      ],
+      "properties": {
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "violations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rules_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rules_disabled": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "output",
+            "text"
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

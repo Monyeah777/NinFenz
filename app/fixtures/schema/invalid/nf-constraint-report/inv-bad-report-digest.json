@@ -1,0 +1,213 @@
+{
+  "counts": {
+    "errors": 4,
+    "rules_checked": 6,
+    "rules_disabled": 0,
+    "violations": 5,
+    "warnings": 1
+  },
+  "disabled_rules": [],
+  "packs": [
+    {
+      "enabled_rule_count": 6,
+      "id": "cp_house",
+      "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+      "rule_count": 6,
+      "title": "V6-49 样例约束包（六类规则）",
+      "version": "1.0.0"
+    }
+  ],
+  "passed": false,
+  "report_digest": "zz",
+  "rules": [
+    {
+      "disabled_by": null,
+      "kind": "forbidden_terms",
+      "level": "must_not",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "rule_id": "no_banned",
+      "status": "violated",
+      "violations": 1
+    },
+    {
+      "disabled_by": null,
+      "kind": "required_terms",
+      "level": "must",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "rule_id": "must_brand",
+      "status": "passed",
+      "violations": 0
+    },
+    {
+      "disabled_by": null,
+      "kind": "required_fields",
+      "level": "must",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "rule_id": "must_fields",
+      "status": "violated",
+      "violations": 1
+    },
+    {
+      "disabled_by": null,
+      "kind": "length",
+      "level": "must",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "rule_id": "len_text",
+      "status": "passed",
+      "violations": 0
+    },
+    {
+      "disabled_by": null,
+      "kind": "tone",
+      "level": "should",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "rule_id": "tone_formal",
+      "status": "violated",
+      "violations": 1
+    },
+    {
+      "disabled_by": null,
+      "kind": "citation",
+      "level": "must",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "rule_id": "cite_refs",
+      "status": "violated",
+      "violations": 2
+    }
+  ],
+  "schema": "nf-constraint-report/1",
+  "target": {
+    "digest": "6e4c3579d8e1aafa8350ba270409f14665aec0ed296147043da30d7eb029c28b",
+    "kind": "output"
+  },
+  "truncated": false,
+  "violations": [
+    {
+      "code": "NF-CPT-030",
+      "column": 1,
+      "context": "显然这样写很好。\\n请 NF 继续哈哈，但没",
+      "details": {
+        "term": "显然"
+      },
+      "expected": null,
+      "fix": "改成可核验的具体陈述",
+      "found": "显然",
+      "level": "must_not",
+      "line": 1,
+      "match": "显然",
+      "message": "不得使用空泛断言词：命中禁用词 \"显然\"",
+      "offset": 0,
+      "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "path": "$.text",
+      "rule_id": "no_banned",
+      "rule_kind": "forbidden_terms",
+      "severity": "error"
+    },
+    {
+      "code": "NF-CPT-030",
+      "column": null,
+      "context": null,
+      "details": {
+        "field": "title",
+        "non_empty": true
+      },
+      "expected": "non-empty:title",
+      "fix": "在输出中补齐必填字段",
+      "found": "empty string",
+      "level": "must",
+      "line": null,
+      "match": null,
+      "message": "输出必须包含必填字段：必含字段 title 为空（non_empty=true）",
+      "offset": null,
+      "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "path": "$.title",
+      "rule_id": "must_fields",
+      "rule_kind": "required_fields",
+      "severity": "error"
+    },
+    {
+      "code": "NF-CPT-030",
+      "column": 18,
+      "context": "显然这样写很好。\\n请 NF 继续哈哈，但没有引用。",
+      "details": {
+        "marker": "哈哈",
+        "mode": "forbidden"
+      },
+      "expected": null,
+      "fix": "按语气要求改写命中的/缺失的标记",
+      "found": "哈哈",
+      "level": "should",
+      "line": 1,
+      "match": "哈哈",
+      "message": "文本语气不符合要求：命中语气禁用标记 \"哈哈\"",
+      "offset": 17,
+      "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "path": "$.text",
+      "rule_id": "tone_formal",
+      "rule_kind": "tone",
+      "severity": "warning"
+    },
+    {
+      "code": "NF-CPT-030",
+      "column": null,
+      "context": null,
+      "details": {
+        "marker": "[inputs/brief.md]",
+        "ref": "inputs/brief.md",
+        "syntax": "[id]"
+      },
+      "expected": "[inputs/brief.md]",
+      "fix": "按要求的引用格式补全引用标记",
+      "found": "null",
+      "level": "must",
+      "line": null,
+      "match": null,
+      "message": "文本必须按格式给出引用：缺少引用 [inputs/brief.md]（引用 id inputs/brief.md）",
+      "offset": null,
+      "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "path": "$.text",
+      "rule_id": "cite_refs",
+      "rule_kind": "citation",
+      "severity": "error"
+    },
+    {
+      "code": "NF-CPT-030",
+      "column": null,
+      "context": null,
+      "details": {
+        "marker": "[inputs/metrics.md]",
+        "ref": "inputs/metrics.md",
+        "syntax": "[id]"
+      },
+      "expected": "[inputs/metrics.md]",
+      "fix": "按要求的引用格式补全引用标记",
+      "found": "null",
+      "level": "must",
+      "line": null,
+      "match": null,
+      "message": "文本必须按格式给出引用：缺少引用 [inputs/metrics.md]（引用 id inputs/metrics.md）",
+      "offset": null,
+      "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+      "pack_id": "cp_house",
+      "pack_version": "1.0.0",
+      "path": "$.text",
+      "rule_id": "cite_refs",
+      "rule_kind": "citation",
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "issues": [],
+  "ok": true,
+  "pack": {
+    "id": "cp_house",
+    "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+    "rules": [
+      {
+        "enabled": true,
+        "fix": "改成可核验的具体陈述",
+        "id": "no_banned",
+        "kind": "forbidden_terms",
+        "level": "must_not",
+        "message": "不得使用空泛断言词",
+        "params": {
+          "case_insensitive": false,
+          "terms": [
+            "显然",
+            "毫无疑问"
+          ]
+        }
+      },
+      {
+        "enabled": true,
+        "fix": "在文本中补上缺失的必需词",
+        "id": "must_brand",
+        "kind": "required_terms",
+        "level": "must",
+        "message": "文本必须包含必需词",
+        "params": {
+          "all": true,
+          "case_insensitive": false,
+          "terms": [
+            "NF"
+          ]
+        }
+      },
+      {
+        "enabled": true,
+        "fix": "在输出中补齐必填字段",
+        "id": "must_fields",
+        "kind": "required_fields",
+        "level": "must",
+        "message": "输出必须包含必填字段",
+        "params": {
+          "fields": [
+            "title"
+          ],
+          "non_empty": true,
+          "path": "$"
+        }
+      },
+      {
+        "enabled": true,
+        "fix": "把文本长度调整到规定范围",
+        "id": "len_text",
+        "kind": "length",
+        "level": "must",
+        "message": "文本长度必须在规定范围内",
+        "params": {
+          "max": 120,
+          "min": 10,
+          "unit": "chars"
+        }
+      },
+      {
+        "enabled": true,
+        "fix": "按语气要求改写命中的/缺失的标记",
+        "id": "tone_formal",
+        "kind": "tone",
+        "level": "should",
+        "message": "文本语气不符合要求",
+        "params": {
+          "case_insensitive": false,
+          "forbidden_markers": [
+            "哈哈"
+          ],
+          "required_markers": [
+            "请"
+          ]
+        }
+      },
+      {
+        "enabled": true,
+        "fix": "按要求的引用格式补全引用标记",
+        "id": "cite_refs",
+        "kind": "citation",
+        "level": "must",
+        "message": "文本必须按格式给出引用",
+        "params": {
+          "min": 0,
+          "refs": [
+            "inputs/brief.md",
+            "inputs/metrics.md"
+          ],
+          "require_ref": false,
+          "syntax": "[id]"
+        }
+      }
+    ],
+    "schema": "nf-constraint-pack/1",
+    "title": "V6-49 样例约束包（六类规则）",
+    "version": "1.0.0"
+  },
+  "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+  "schema": "nf-constraint-validate/1",
+  "source": "inline",
+  "validate_digest": "8428d1c1e54e3699cd909e5bc706287d36d518e7c0cb4ddfcb8d0abc962b05b9"
+}

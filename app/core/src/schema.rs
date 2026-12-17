@@ -280,6 +280,11 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-context-manifest",
     "nf-context-list",
     "nf-context-verify",
+    "nf-constraint-pack",
+    "nf-constraint-report",
+    "nf-constraint-list",
+    "nf-constraint-validate",
+    "nf-constraint-attachment",
 ];
 
 macro_rules! embed_schemas {
@@ -567,6 +572,11 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-context-manifest" => "../../schema/nf-context-manifest.schema.json",
             "nf-context-list" => "../../schema/nf-context-list.schema.json",
             "nf-context-verify" => "../../schema/nf-context-verify.schema.json",
+            "nf-constraint-pack" => "../../schema/nf-constraint-pack.schema.json",
+            "nf-constraint-report" => "../../schema/nf-constraint-report.schema.json",
+            "nf-constraint-list" => "../../schema/nf-constraint-list.schema.json",
+            "nf-constraint-validate" => "../../schema/nf-constraint-validate.schema.json",
+            "nf-constraint-attachment" => "../../schema/nf-constraint-attachment.schema.json",
         )
     })
 }
@@ -1657,6 +1667,26 @@ macro_rules! lazy_schema {
         "nf-context-verify" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-context-verify.schema.json")).expect(concat!("schema ", "nf-context-verify", " 非法 JSON"))))
+        },
+        "nf-constraint-pack" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-constraint-pack.schema.json")).expect(concat!("schema ", "nf-constraint-pack", " 非法 JSON"))))
+        },
+        "nf-constraint-report" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-constraint-report.schema.json")).expect(concat!("schema ", "nf-constraint-report", " 非法 JSON"))))
+        },
+        "nf-constraint-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-constraint-list.schema.json")).expect(concat!("schema ", "nf-constraint-list", " 非法 JSON"))))
+        },
+        "nf-constraint-validate" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-constraint-validate.schema.json")).expect(concat!("schema ", "nf-constraint-validate", " 非法 JSON"))))
+        },
+        "nf-constraint-attachment" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-constraint-attachment.schema.json")).expect(concat!("schema ", "nf-constraint-attachment", " 非法 JSON"))))
         },
             _ => None,
         }

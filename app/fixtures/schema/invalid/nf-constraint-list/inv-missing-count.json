@@ -1,0 +1,15 @@
+{
+  "invalid": [],
+  "list_digest": "83f66bbd4a82ce291ad29087e410fe45cc3b7bc9c50e9fe64518e97fb3816867",
+  "packs": [
+    {
+      "enabled_rule_count": 6,
+      "id": "cp_house",
+      "pack_digest": "2ed69995bdaf8b37d0a272e6e982d47abe67438e6439ccc17b6815a63ed1bd94",
+      "rule_count": 6,
+      "title": "V6-49 样例约束包（六类规则）",
+      "version": "1.0.0"
+    }
+  ],
+  "schema": "nf-constraint-list/1"
+}
