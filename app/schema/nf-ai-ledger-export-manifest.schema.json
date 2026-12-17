@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-ai-ledger-export-manifest.schema.json",
+  "title": "nf-ai-ledger-export-manifest/1",
+  "description": "ai-ledger export 回执与同名 .manifest.json：file/file_sha256/count/record_digests/filters/export_digest/manifest_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "format",
+    "file",
+    "manifest_file",
+    "file_sha256",
+    "count",
+    "record_digests",
+    "filters",
+    "ledger_digest",
+    "head_digest",
+    "export_digest",
+    "by",
+    "at",
+    "reason",
+    "manifest_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-ledger-export-manifest/1"
+    },
+    "format": {
+      "enum": [
+        "json",
+        "csv"
+      ]
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manifest_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "file_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "record_digests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "path_prefix",
+        "digest",
+        "task_id",
+        "candidate_id",
+        "action_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "block",
+            "card",
+            "qa",
+            "document",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path_prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidate_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ledger_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "head_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "export_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

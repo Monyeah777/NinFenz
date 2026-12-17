@@ -35,6 +35,7 @@ from .commands import (
     constraint_cmd,
     provider_cmd,
     local_model_cmd,
+    ai_ledger_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2357,6 +2358,54 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--run-id", dest="run_id", help="已存运行记录 run_id（lr_<16hex>）")
     p.add_argument("--run-file", dest="run_file", help="内联 nf-local-run/1 JSON 文件（- 表示 stdin）")
 
+    # ---------------------------------------------------------------- ai-ledger (V6-52)
+    al = sub.add_parser("ai-ledger", help="V6-52 AI 运行史料（nf-ai-provenance/1 · nf-ai-ledger/1 · nf-ai-history/1 · nf-ai-trace/1 · nf-ai-ledger-verify/1）：append/history/trace/verify/export。对象中心 provenance：subject{kind,id,path,digest_before,digest_after} + provider/model/prompt_version + context manifest/digest + usage token/cost + output_digest + task_id + candidate_id/action_ids + acceptance{accepted_by,accepted_at,acceptance_digest} + record_digest；append-only 链式账本；按对象/路径/digest 筛选；一跳回查 task/context/provider/candidate/action/acceptance；JSON/CSV 导出含 manifest/digest；tamper 复核；不改原对象")
+    _add_json_flag(al)
+    al.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（ai-ledger/ 所在；读取 candidates/ agent-sessions/ local-runs/ 等真实记录）")
+    als = al.add_subparsers(dest="ai_ledger_cmd", required=True, parser_class=NfParser)
+
+    def _ai_filter_args(parser, with_record: bool = False):
+        parser.add_argument("--kind", help="subject kind 过滤：slot|block|card|qa|document")
+        parser.add_argument("--id", dest="id", help="subject id 过滤")
+        parser.add_argument("--object", help="对象过滤 KIND:ID（如 document:drafts/article.md；等价 --kind + --id）")
+        parser.add_argument("--path", help="subject 路径精确过滤（root 内相对 POSIX 路径）")
+        parser.add_argument("--path-prefix", dest="path_prefix", help="subject 路径前缀过滤")
+        parser.add_argument("--digest", help="摘要过滤（64 位小写 hex；匹配 subject.digest_before/digest_after/output_digest/context_digest/record_digest）")
+        parser.add_argument("--task-id", dest="task_id", help="task_id 过滤")
+        parser.add_argument("--candidate-id", dest="candidate_id", help="candidate_id 过滤")
+        parser.add_argument("--action-id", dest="action_id", help="action_id 过滤（action_ids 包含）")
+        if with_record:
+            parser.add_argument("--record", dest="record", help="追源指定记录：aip_<16hex> 或 record_digest（64hex）；与过滤同时给时以 --record 为准")
+
+    p = leaf(als, "append", "写 op（fs_write + capability edit + consent；需 --confirm --reason）：从真实来源构建 nf-ai-provenance/1 并 append 到 <root>/ai-ledger/ledger.json：candidate=accepted 候选+acceptance+批次（subject=目标文档 baseline→applied 实际字节 sha256）；action=journal apply 事件+preview 快照（subject=目标文档 before→after）；local-run=accepted run+V6-48 manifest（context_digest 复算）+V6-45 task+provider 配置/能力卡（subject=槽位任务文件）；复核来源摘要/交叉引用/对象实际 sha256；缺对象/被改/矛盾/未接受→fail-closed (NF-AIL-005/006/007/008/009) 零写；同来源同内容幂等 already；同源不同内容→NF-AIL-013；缺 confirm→NF-AIL-030 空 reason→NF-AIL-031；账本被改→NF-AIL-004 拒绝续写", ai_ledger_cmd.cmd_append)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--source-kind", dest="source_kind", required=True, choices=["candidate", "action", "local-run"], help="真实来源种类（candidate=accepted 候选；action=已 apply 且未撤销；local-run=accepted 本地运行）")
+    p.add_argument("--source-id", dest="source_id", required=True, help="来源记录 id：cd_… / aa_… / lr_…")
+    p.add_argument("--confirm", action="store_true", help="显式确认写账（缺省 NF-AIL-030 exit 3 零写）")
+    p.add_argument("--reason", default="", help="写账原因（必填非空；空→NF-AIL-031）")
+    p.add_argument("--by", default="user", help="记账人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(als, "history", "只读：按对象筛史料 → nf-ai-history/1（selection,total,count,records[nf-ai-provenance/1 全量,按 at 时序],ledger_digest,head_digest,list_digest）。过滤：--object KIND:ID / --kind / --id / --path / --path-prefix / --digest / --task-id / --candidate-id / --action-id；同对象多记录按 at+seq 时序；--digest 匹配 subject before/after、output_digest、context_digest、record_digest；账本缺失→NF-AIL-003，被改→NF-AIL-004", ai_ledger_cmd.cmd_history)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    _ai_filter_args(p)
+
+    p = leaf(als, "trace", "只读：追源 → nf-ai-trace/1（selection,count,items[{record,ledger,subject_live,task,context,provider,candidate,action,acceptance,trace_digest}]）。--record aip_…|record_digest 或过滤条件；每条一跳回查：活 subject 文件 sha256 是否仍等于 digest_after；V6-45 task_digest 复算；V6-48 context manifest 复算 context_digest/id 并给 proof（V6-46 candidate 为 origin.context 复算 + no_manifest；V6-47 action 为 not_recorded，不伪造）；V6-50 provider 能力卡 digest；V6-46 candidate/acceptance；V6-47 action/apply entry 与 acceptance。账号缺失/矛盾给 status missing/mismatch/no_card/no_manifest/not_recorded；无匹配→NF-AIL-011", ai_ledger_cmd.cmd_trace)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    _ai_filter_args(p, with_record=True)
+
+    p = leaf(als, "verify", "只读：复核账本 → nf-ai-ledger-verify/1（ok,count,ledger_digest,recomputed_ledger_digest,head_digest,recomputed_head_digest,issues[code,path,message,fix],verify_digest）。复算每条 record_digest（record 去掉 record_digest/id）、record.id=aip_<digest[:16]>、record.ledger_seq/prev_digest、entry_digest（entry 去掉 entry_digest）、prev_digest 链、seq 1..n、count、head_digest、ledger_digest=sha256(canonical({schema,entries}))、重复 record.id；任一不符→ok=false + issues（NF-AIL-004）；坏 JSON 也出 report；账本不存在→NF-AIL-003", ai_ledger_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(als, "export", "写 op（fs_write + capability edit + consent；需 --confirm --reason）：按当前过滤把史料导出到实际文件 --format json|csv --out FILE，并写 FILE.manifest.json → nf-ai-ledger-export-manifest/1（file,file_sha256,count,record_digests,filters,ledger_digest,head_digest,export_digest,manifest_digest）。JSON 文件=nf-ai-ledger-export/1（records 全量可与 history 对照）；CSV 36 列（extract 全部字段，records 条数/内容一致）。过滤生效；export_digest=sha256(canonical({count,record_digests,ledger_digest,head_digest,filters})) 可复算；--out 不得落入 root 制品目录（AI 不改原对象）→NF-AIL-012；缺 confirm→NF-AIL-032 空 reason→NF-AIL-033；账本被改→NF-AIL-004", ai_ledger_cmd.cmd_export)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    _ai_filter_args(p)
+    p.add_argument("--format", required=True, choices=["json", "csv"], help="导出格式：json（含 records+export_digest）或 csv（36 列；摘要/清单在 .manifest.json）")
+    p.add_argument("--out", required=True, help="导出文件路径（必须是 root 制品目录之外的普通文件路径，如 D:/exports/ledger.csv）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写导出文件（缺省 NF-AIL-032 exit 3 零写）")
+    p.add_argument("--reason", default="", help="导出原因（必填非空；空→NF-AIL-033）")
+    p.add_argument("--by", default="user", help="导出人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")
     _add_json_flag(pj)
     pj.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root；sources 在 point-units/computed-numbers 下）")

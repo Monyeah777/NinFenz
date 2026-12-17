@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "9d0acfdf9e9abd87ce384a180c88c3b99b001e44046686e5963e5699c672bf80",
+  "source_sha256": "f841eb9993ec45e34dfb54a6c48e0e6bac0968c589917da58bc5c664d4fb5bdf",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1194,6 +1194,11 @@
     "address-resolve",
     "agent-policy-resolve",
     "agent-report-v2",
+    "ai-ledger-append",
+    "ai-ledger-export",
+    "ai-ledger-history",
+    "ai-ledger-trace",
+    "ai-ledger-verify",
     "ai-run-verify",
     "assemble-dry-run",
     "assemble-explain",
@@ -1856,9 +1861,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 527,
+    "total_ops": 532,
     "app_facing": 67,
-    "engine_only": 460,
+    "engine_only": 465,
     "desktop_static": 18,
     "cli_static": 248,
     "unknown_documented": 104

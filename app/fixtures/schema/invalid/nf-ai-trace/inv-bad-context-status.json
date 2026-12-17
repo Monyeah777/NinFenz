@@ -1,0 +1,113 @@
+{
+  "count": 1,
+  "head_digest": "e025d6f5b91ecbaf1620ab3f468a1058319c7cd06aa143f2394ae3bd1c87e1c3",
+  "items": [
+    {
+      "acceptance": null,
+      "action": null,
+      "candidate": null,
+      "context": {
+        "call_id": "call_probe",
+        "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+        "context_manifest_id": "ctx_8e6d395286758f11",
+        "digest_matches": true,
+        "manifest_digest": "c5217acdc76131f112e1ec3262cdee41cad72a24632b5fbe0dfb5e687dae0ff3",
+        "manifest_path": "context-manifests/call_probe.json",
+        "proof": "V6-48 manifest context-manifests/call_probe.json 复算 context_digest=8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b 与记录一致；id/call_id/task_id/task_digest 一致（context_text 计入摘要）",
+        "status": "fabricated"
+      },
+      "ledger": {
+        "entry_digest": "e025d6f5b91ecbaf1620ab3f468a1058319c7cd06aa143f2394ae3bd1c87e1c3",
+        "head_digest": "e025d6f5b91ecbaf1620ab3f468a1058319c7cd06aa143f2394ae3bd1c87e1c3",
+        "ledger_digest": "1081ad829273556426a15e6468689d55deff2aeb67917bbe5f44a241217d710f",
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "record_digest": "22842f2758d4dac6b48670720f166e892667e331072b8d7a6e56861b5d88733b",
+        "seq": 1,
+        "verified": true
+      },
+      "provider": {
+        "actual_digest": "73ab92140dfaafa76531159db37b731d00cb799c5a14ebd5d9cf4ccbe518aad4",
+        "card_digest": "73ab92140dfaafa76531159db37b731d00cb799c5a14ebd5d9cf4ccbe518aad4",
+        "card_id": "local_fixture",
+        "kind": "local",
+        "path": "provider-cards/local_fixture.json",
+        "provider_id": "local_stub",
+        "status": "verified"
+      },
+      "record": {
+        "acceptance": null,
+        "action_ids": [],
+        "at": "2026-12-18T04:22:00+08:00",
+        "candidate_id": null,
+        "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+        "context_manifest_id": "ctx_8e6d395286758f11",
+        "id": "aip_22842f2758d4dac6",
+        "ledger_seq": 1,
+        "model": "fixture-stub",
+        "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "prompt_version": "slot-task/1:2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+        "provider": {
+          "card_digest": "73ab92140dfaafa76531159db37b731d00cb799c5a14ebd5d9cf4ccbe518aad4",
+          "card_id": "local_fixture",
+          "id": "local_stub",
+          "kind": "local"
+        },
+        "record_digest": "22842f2758d4dac6b48670720f166e892667e331072b8d7a6e56861b5d88733b",
+        "schema": "nf-ai-provenance/1",
+        "source": {
+          "id": "lr_2d1b044a4e90a147",
+          "kind": "local-run",
+          "path": "local-runs/lr_2d1b044a4e90a147.json",
+          "record_digest": "2d1b044a4e90a147a4a1d1750b6bff6eaea297e9f48e00607538bef8ff63a20b"
+        },
+        "subject": {
+          "digest_after": "0cdb0cb8cf69e24339851ae5a33312215b22c1762433da52f884e44d82d045fb",
+          "digest_before": "0cdb0cb8cf69e24339851ae5a33312215b22c1762433da52f884e44d82d045fb",
+          "id": "st_2f5378da73d459a1",
+          "kind": "slot",
+          "path": "slot-tasks/st_2f5378da73d459a1.json"
+        },
+        "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+        "task_id": "st_2f5378da73d459a1",
+        "usage": {
+          "completion_tokens": null,
+          "cost": null,
+          "prompt_tokens": null,
+          "source": "not_recorded",
+          "total_tokens": null,
+          "unit": "not_recorded"
+        }
+      },
+      "record_id": "aip_22842f2758d4dac6",
+      "subject_live": {
+        "digest": "0cdb0cb8cf69e24339851ae5a33312215b22c1762433da52f884e44d82d045fb",
+        "exists": true,
+        "matches_digest_after": true,
+        "path": "slot-tasks/st_2f5378da73d459a1.json"
+      },
+      "task": {
+        "actual_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+        "path": "slot-tasks/st_2f5378da73d459a1.json",
+        "status": "verified",
+        "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+        "task_id": "st_2f5378da73d459a1"
+      },
+      "trace_digest": "2b1abfeda4ff920dc0d963fc371c981491c48f6c96f1cbd39982c499ef04dee4"
+    }
+  ],
+  "ledger_digest": "1081ad829273556426a15e6468689d55deff2aeb67917bbe5f44a241217d710f",
+  "schema": "nf-ai-trace/1",
+  "selection": {
+    "action_id": null,
+    "candidate_id": null,
+    "digest": null,
+    "id": null,
+    "kind": null,
+    "path": null,
+    "path_prefix": null,
+    "record_id": null,
+    "task_id": null
+  },
+  "trace_digest": "1c19c260cb4fbd3ad8704ca8625ed895857f101bb29426c7cf5b6f71730cc955"
+}

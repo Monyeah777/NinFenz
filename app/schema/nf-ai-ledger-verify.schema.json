@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-ai-ledger-verify.schema.json",
+  "title": "nf-ai-ledger-verify/1",
+  "description": "账本完整性复核：ok/count/声明与复算的 ledger_digest/head_digest/issues/verify_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "count",
+    "ledger_digest",
+    "recomputed_ledger_digest",
+    "head_digest",
+    "recomputed_head_digest",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-ledger-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ledger_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_ledger_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "head_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_head_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

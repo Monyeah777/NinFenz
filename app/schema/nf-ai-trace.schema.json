@@ -1,0 +1,1050 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-ai-trace.schema.json",
+  "title": "nf-ai-trace/1",
+  "description": "追源：一条史料记录一跳回 task/context manifest/provider 能力卡/candidate/action/acceptance，并给活对象摘要与 evidence proof。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "selection",
+    "count",
+    "items",
+    "ledger_digest",
+    "head_digest",
+    "trace_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-trace/1"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "kind",
+        "id",
+        "path",
+        "path_prefix",
+        "digest",
+        "task_id",
+        "candidate_id",
+        "action_id"
+      ],
+      "properties": {
+        "record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "slot",
+            "block",
+            "card",
+            "qa",
+            "document",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path_prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidate_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "ledger_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "head_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "record": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://ninfenz.local/schema/nf-ai-provenance.schema.json",
+      "title": "nf-ai-provenance/1",
+      "description": "AI 运行史料记录：对象中心 provenance（subject + provider/model/prompt_version + context + usage + output + task/candidate/action/acceptance + digest）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "at",
+        "subject",
+        "provider",
+        "model",
+        "prompt_version",
+        "context_manifest_id",
+        "context_digest",
+        "task_id",
+        "task_digest",
+        "usage",
+        "output_digest",
+        "candidate_id",
+        "action_ids",
+        "acceptance",
+        "source",
+        "ledger_seq",
+        "prev_digest",
+        "record_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-ai-provenance/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^aip_[0-9a-f]{16}$"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "provider": {
+          "$ref": "#/$defs/provider"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "context_manifest_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ctx_[0-9a-f]{16}$"
+        },
+        "context_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^st_[0-9a-f]{16}$"
+        },
+        "task_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        },
+        "output_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^cd_[0-9a-f]{16}$"
+        },
+        "action_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^aa_[0-9a-f]{16}$"
+          },
+          "uniqueItems": true
+        },
+        "acceptance": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/acceptance"
+            }
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "ledger_seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prev_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "$defs": {
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "path",
+            "digest_before",
+            "digest_after"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "slot",
+                "block",
+                "card",
+                "qa",
+                "document"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest_before": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "digest_after": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "provider": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "card_id",
+            "card_digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "enum": [
+                "local",
+                "online",
+                "declared"
+              ]
+            },
+            "card_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "card_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "prompt_tokens",
+            "completion_tokens",
+            "total_tokens",
+            "cost",
+            "unit",
+            "source"
+          ],
+          "properties": {
+            "prompt_tokens": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "completion_tokens": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "total_tokens": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "cost": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "enum": [
+                "usd_micros",
+                "not_recorded"
+              ]
+            },
+            "source": {
+              "enum": [
+                "provider_usage+provider_card_cost",
+                "provider_usage",
+                "not_recorded"
+              ]
+            }
+          }
+        },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accepted_by",
+            "accepted_at",
+            "acceptance_digest"
+          ],
+          "properties": {
+            "accepted_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "accepted_at": {
+              "type": "string",
+              "minLength": 1
+            },
+            "acceptance_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "path",
+            "record_digest"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "candidate",
+                "action",
+                "local-run"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "record_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "digest_before",
+        "digest_after"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "block",
+            "card",
+            "qa",
+            "document"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest_before": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "digest_after": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "card_id",
+        "card_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "local",
+            "online",
+            "declared"
+          ]
+        },
+        "card_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "card_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt_tokens",
+        "completion_tokens",
+        "total_tokens",
+        "cost",
+        "unit",
+        "source"
+      ],
+      "properties": {
+        "prompt_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "completion_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "total_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cost": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "unit": {
+          "enum": [
+            "usd_micros",
+            "not_recorded"
+          ]
+        },
+        "source": {
+          "enum": [
+            "provider_usage+provider_card_cost",
+            "provider_usage",
+            "not_recorded"
+          ]
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted_by",
+        "accepted_at",
+        "acceptance_digest"
+      ],
+      "properties": {
+        "accepted_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptance_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "record_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "candidate",
+            "action",
+            "local-run"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record",
+        "ledger",
+        "subject_live",
+        "task",
+        "context",
+        "provider",
+        "candidate",
+        "action",
+        "acceptance",
+        "trace_digest"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^aip_[0-9a-f]{16}$"
+        },
+        "record": {
+          "$ref": "#/$defs/record"
+        },
+        "ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "prev_digest",
+            "record_digest",
+            "entry_digest",
+            "ledger_digest",
+            "head_digest",
+            "verified"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "prev_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "record_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "entry_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "ledger_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "head_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          }
+        },
+        "subject_live": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "exists",
+            "path",
+            "digest",
+            "matches_digest_after"
+          ],
+          "properties": {
+            "exists": {
+              "type": "boolean"
+            },
+            "path": {
+              "type": "string"
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "matches_digest_after": {
+              "type": "boolean"
+            }
+          }
+        },
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "task_id",
+            "task_digest",
+            "path",
+            "actual_digest"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "verified",
+                "not_recorded",
+                "missing",
+                "mismatch"
+              ]
+            },
+            "task_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "task_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "actual_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "context_manifest_id",
+            "context_digest",
+            "call_id",
+            "manifest_path",
+            "manifest_digest",
+            "digest_matches",
+            "proof"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "verified",
+                "no_manifest",
+                "missing",
+                "mismatch",
+                "not_recorded"
+              ]
+            },
+            "context_manifest_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "context_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "call_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "manifest_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "manifest_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "digest_matches": {
+              "type": "boolean"
+            },
+            "proof": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "provider": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "provider_id",
+            "kind",
+            "card_id",
+            "card_digest",
+            "path",
+            "actual_digest"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "verified",
+                "no_card",
+                "missing",
+                "mismatch"
+              ]
+            },
+            "provider_id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "card_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "card_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "actual_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "candidate": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "candidate_id",
+                "batch_id",
+                "acceptance_id",
+                "accepted_by",
+                "accepted_at",
+                "path"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "verified",
+                    "missing",
+                    "mismatch"
+                  ]
+                },
+                "candidate_id": {
+                  "type": "string"
+                },
+                "batch_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "acceptance_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "accepted_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "accepted_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "action": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "action_id",
+                "applied_by",
+                "applied_at",
+                "result_digest",
+                "path"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "verified",
+                    "missing",
+                    "mismatch"
+                  ]
+                },
+                "action_id": {
+                  "type": "string"
+                },
+                "applied_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "applied_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "result_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "acceptance": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "accepted_by",
+                "accepted_at",
+                "acceptance_digest",
+                "source"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "verified",
+                    "missing",
+                    "mismatch"
+                  ]
+                },
+                "accepted_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "accepted_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "acceptance_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "enum": [
+                    "candidate_acceptance",
+                    "action_apply_entry"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "trace_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

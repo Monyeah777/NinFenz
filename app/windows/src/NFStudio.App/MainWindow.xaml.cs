@@ -245,6 +245,7 @@ public sealed partial class MainWindow : Window
     private void OnEnvironment(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EnvironmentPage));
     private void OnProvider(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProviderPage));
     private void OnLocalModel(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LocalModelPage));
+    private void OnAiLedger(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(AiLedgerPage));
     private void OnVariables(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(VariablesPage));
     private void OnSlotTasks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SlotTasksPage));
     private void OnCandidates(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CandidatesPage));

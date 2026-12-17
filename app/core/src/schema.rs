@@ -299,6 +299,14 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-local-run",
     "nf-local-run-list",
     "nf-local-run-verify",
+    "nf-ai-provenance",
+    "nf-ai-ledger",
+    "nf-ai-ledger-append",
+    "nf-ai-history",
+    "nf-ai-trace",
+    "nf-ai-ledger-verify",
+    "nf-ai-ledger-export",
+    "nf-ai-ledger-export-manifest",
 ];
 
 macro_rules! embed_schemas {
@@ -605,6 +613,14 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-local-run" => "../../schema/nf-local-run.schema.json",
             "nf-local-run-list" => "../../schema/nf-local-run-list.schema.json",
             "nf-local-run-verify" => "../../schema/nf-local-run-verify.schema.json",
+            "nf-ai-provenance" => "../../schema/nf-ai-provenance.schema.json",
+            "nf-ai-ledger" => "../../schema/nf-ai-ledger.schema.json",
+            "nf-ai-ledger-append" => "../../schema/nf-ai-ledger-append.schema.json",
+            "nf-ai-history" => "../../schema/nf-ai-history.schema.json",
+            "nf-ai-trace" => "../../schema/nf-ai-trace.schema.json",
+            "nf-ai-ledger-verify" => "../../schema/nf-ai-ledger-verify.schema.json",
+            "nf-ai-ledger-export" => "../../schema/nf-ai-ledger-export.schema.json",
+            "nf-ai-ledger-export-manifest" => "../../schema/nf-ai-ledger-export-manifest.schema.json",
         )
     })
 }
@@ -1771,6 +1787,38 @@ macro_rules! lazy_schema {
         "nf-local-run-verify" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-local-run-verify.schema.json")).expect(concat!("schema ", "nf-local-run-verify", " 非法 JSON"))))
+        },
+        "nf-ai-provenance" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-provenance.schema.json")).expect(concat!("schema ", "nf-ai-provenance", " 非法 JSON"))))
+        },
+        "nf-ai-ledger" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-ledger.schema.json")).expect(concat!("schema ", "nf-ai-ledger", " 非法 JSON"))))
+        },
+        "nf-ai-ledger-append" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-ledger-append.schema.json")).expect(concat!("schema ", "nf-ai-ledger-append", " 非法 JSON"))))
+        },
+        "nf-ai-history" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-history.schema.json")).expect(concat!("schema ", "nf-ai-history", " 非法 JSON"))))
+        },
+        "nf-ai-trace" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-trace.schema.json")).expect(concat!("schema ", "nf-ai-trace", " 非法 JSON"))))
+        },
+        "nf-ai-ledger-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-ledger-verify.schema.json")).expect(concat!("schema ", "nf-ai-ledger-verify", " 非法 JSON"))))
+        },
+        "nf-ai-ledger-export" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-ledger-export.schema.json")).expect(concat!("schema ", "nf-ai-ledger-export", " 非法 JSON"))))
+        },
+        "nf-ai-ledger-export-manifest" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-ledger-export-manifest.schema.json")).expect(concat!("schema ", "nf-ai-ledger-export-manifest", " 非法 JSON"))))
         },
             _ => None,
         }

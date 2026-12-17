@@ -1,0 +1,71 @@
+{
+  "count": 2,
+  "entries": [
+    {
+      "entry_digest": "b47a0bc80728e0abc7d0f33a8d6a597dd44f2f4935a9c77915cc47869ccff5e8",
+      "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "record_digest": "91c8a0bdfb50bfc8b257c61fc62f7a2e4baa4b22fa83294e02fc4d52a715e900",
+      "seq": 1
+    },
+    {
+      "entry_digest": "e9deaa989a293f526ce8f97a7df8e415e7eff4d90864b33f3e5cc2322aaabc2f",
+      "prev_digest": "b47a0bc80728e0abc7d0f33a8d6a597dd44f2f4935a9c77915cc47869ccff5e8",
+      "record": {
+        "acceptance": {
+          "acceptance_digest": "49330bf4758593ffa379b5730c60a410fcc07ed2ca710ff0215bb7e6aa196f5a",
+          "accepted_at": "2026-12-18T02:35:00+08:00",
+          "accepted_by": "applier"
+        },
+        "action_ids": [
+          "aa_b512ac63d2cdcb01"
+        ],
+        "at": "2026-12-18T02:35:00+08:00",
+        "candidate_id": null,
+        "context_digest": null,
+        "context_manifest_id": null,
+        "id": "aip_bd588108b1ce253e",
+        "ledger_seq": 2,
+        "model": "model-a",
+        "output_digest": "1b66b541eca0b7b58b491602bbf263a76ec7d08d6e7509cd3855732c6480c22d",
+        "prev_digest": "b47a0bc80728e0abc7d0f33a8d6a597dd44f2f4935a9c77915cc47869ccff5e8",
+        "prompt_version": "ai-action/1:slot-edit:e731dfb4ee7ee2c8",
+        "provider": {
+          "card_digest": null,
+          "card_id": null,
+          "id": "acme",
+          "kind": "declared"
+        },
+        "record_digest": "bd588108b1ce253e04d3da5083f4f4b99988ea0b001c32e40241ece94f8b7672",
+        "schema": "nf-ai-provenance/1",
+        "source": {
+          "id": "aa_b512ac63d2cdcb01",
+          "kind": "action",
+          "path": "agent-sessions/as_bcbc92666f604ccb/journal.json",
+          "record_digest": "79b4a3594e01659a4ada41feb1c003b062a1eeb7872236c74a57c13ffe321d80"
+        },
+        "subject": {
+          "digest_after": "1b66b541eca0b7b58b491602bbf263a76ec7d08d6e7509cd3855732c6480c22d",
+          "digest_before": "e731dfb4ee7ee2c8467c30a77e99864a787b46b0bad26f87aea81d9db2b97a3e",
+          "id": "drafts/doc.json",
+          "kind": "document",
+          "path": "drafts/doc.json"
+        },
+        "task_digest": null,
+        "task_id": null,
+        "usage": {
+          "completion_tokens": null,
+          "cost": null,
+          "prompt_tokens": null,
+          "source": "not_recorded",
+          "total_tokens": null,
+          "unit": "not_recorded"
+        }
+      },
+      "record_digest": "bd588108b1ce253e04d3da5083f4f4b99988ea0b001c32e40241ece94f8b7672",
+      "seq": 2
+    }
+  ],
+  "head_digest": "e9deaa989a293f526ce8f97a7df8e415e7eff4d90864b33f3e5cc2322aaabc2f",
+  "ledger_digest": "27f876fa3d38f90ca3ff2fb8142758b8be47a3d5dd710b3e2a754bd1c7e7260d",
+  "schema": "nf-ai-ledger/1"
+}

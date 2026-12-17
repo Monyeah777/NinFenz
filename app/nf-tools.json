@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 527,
-  "documented_count": 423,
+  "count": 532,
+  "documented_count": 428,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 347,
-    "fs_write": 180,
+    "none": 350,
+    "fs_write": 182,
     "unknown": 0
   },
   "ops": [
@@ -503,6 +503,123 @@
       "request": "`plan`（`nf-agent-plan/1`）, `trace`（`nf-agent-trace/1` 或 `nf-agent-trace/2`）",
       "result": "`nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue；v2 只以 `tool_result` 计步骤覆盖，`step_start` 不算完成）",
       "exit": "plan_digest 与计划摘要不一致 → 3（NF-E-002）；trace 不合 schema → 3（NF-E-002）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ai-ledger-append",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "root",
+        "source_id",
+        "source_kind"
+      ],
+      "request": "`root`, `source_kind`: candidate/action/local-run, `source_id`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-ai-ledger-append/1`（schema,ok=true,already,added,seq,record_id=aip_<record_digest[:16]>,record_digest,entry_digest,record=nf-ai-provenance/1{subject{kind,id,path,digest_before,digest_after},provider{id,kind,card_id,card_digest},model,prompt_version,context_manifest_id,context_digest,task_id,task_digest,usage{prompt_tokens,completion_tokens,total_tokens,cost,unit,source},output_digest,candidate_id,action_ids,acceptance{accepted_by,accepted_at,acceptance_digest}/null,source{kind,id,path,record_digest},ledger_seq,prev_digest,record_digest},count,ledger_digest,head_digest,at,by,reason,append_digest）",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-AIL-030、空 reason→NF-AIL-031 零写）：只从真实来源构建——candidate（V6-46 accepted 项+acceptance 文件+batch+origin，subject=目标文档，digest_before=baseline_digest（复核 baseline_text 字节 sha256），digest_after=applied_digest=实际目标文件 sha256，acceptance{accepted_by=acceptance.by,accepted_at,acceptance_digest}，context_digest=origin.context_digest（=sha256(canonical(origin.context)) 复算），prompt_version=candidate-origin/1:<origin_digest>，token/cost null source=not_recorded）；action（V6-47 journal 最新事件必须 apply；复核 journal/entry 链摘要、preview.before/after_text 字节摘要、apply payload before/after/result、活目标文件 sha256=after_digest；subject=目标文档，acceptance{accepted_by=apply.by,accepted_at=apply.at,acceptance_digest=apply entry_digest}，context null、prompt_version=ai-action/1:<kind>:<before_digest[:16]>）；local-run（V6-51 accepted run+run_digest/run_id/output_digest 复核、V6-45 task_digest 复算、V6-48 manifest context_digest/id/task 绑定复算、local provider config_digest 复算、V6-50 provider 卡（kind=local/offline=true）digest；subject=slot:id=task_id,path=slot-tasks/<task_id>.json,digest_before=digest_after=任务文件 sha256（生成未改任务文件），context_manifest_id=manifest.id，context_digest=manifest.context_digest，prompt_version=slot-task/1:<task_digest>，acceptance=null；usage 采 run.usage 的 prompt/completion/total_tokens，有 V6-50 卡 cost usd_per_1k_tokens 且 total 时 cost=total*amount*1000 整数微美元 unit=usd_micros，否则 null/not_recorded；provider.id=local provider id,kind=local,card_id/card_digest）。缺来源→NF-AIL-005、来源被改/矛盾/schema 不过→NF-AIL-006、对象文件缺失/摘要不符→NF-AIL-007、缺 provider/model/context/task 等必填→NF-AIL-008、未 accepted/applied（pending/previewed/rejected/undone/run 非 accepted）→NF-AIL-009；账本缺失视为空账新建；已有账先复核（被改→NF-AIL-004 拒绝续写）；同 source.kind+id 同内容→already=true added=false 不重复追加，异内容→NF-AIL-013 零写；账本 <root>/ai-ledger/ledger.json append-only；record_digest=sha256(canonical(record 去掉 record_digest/id))；entry_digest=sha256(canonical(entry 去掉 entry_digest))；prev_digest=前项 entry_digest（首项 64 个 0）；ledger_digest=sha256(canonical({schema,entries}))；head_digest=末项 entry_digest",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ai-ledger-export",
+      "documented": true,
+      "request_fields": [
+        "action_id",
+        "at",
+        "by",
+        "candidate_id",
+        "confirm",
+        "digest",
+        "format",
+        "id",
+        "kind",
+        "out",
+        "path",
+        "path_prefix",
+        "reason",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `out`, `format`: json/csv, `confirm`: bool, `reason`, `by?`, `at?`, `kind?`, `id?`, `path?`, `path_prefix?`, `digest?`, `task_id?`, `candidate_id?`, `action_id?`",
+      "result": "写文件：`out`（json=nf-ai-ledger-export/1{schema,format,filters,count,records[],ledger_digest,head_digest,export_digest}；csv=36 列表头 seq,record_id,at,subject_kind,subject_id,subject_path,digest_before,digest_after,provider_id,provider_kind,provider_card_id,provider_card_digest,model,prompt_version,task_id,task_digest,context_manifest_id,context_digest,usage_prompt_tokens,usage_completion_tokens,usage_total_tokens,usage_cost,usage_unit,usage_source,output_digest,candidate_id,action_ids,accepted_by,accepted_at,acceptance_digest,source_kind,source_id,source_path,record_digest,ledger_seq,prev_digest）；`out.manifest.json`=nf-ai-ledger-export-manifest/1 也是 op 回执{schema,format,file,manifest_file,file_sha256,count,record_digests,filters,ledger_digest,head_digest,export_digest,by,at,reason,manifest_digest}",
+      "exit": "写 op（capability edit + consent；缺 confirm→NF-AIL-032、空 reason→NF-AIL-033 零写）：复核整本账并应用与 history 相同的过滤；export_digest=sha256(canonical({count,record_digests,ledger_digest,head_digest,filters}))；file_sha256=实际写出字节 sha256；manifest_digest=sha256(canonical(manifest 去掉 manifest_digest))；JSON records 全量、CSV 每行一记录（字段含逗号/引号/换行按 RFC4180 双引号转义；accepted_by 等在各自列；action_ids 以 ; 连接；null→空）；CSV 的清单/摘要只在 .manifest.json；过滤生效；`out` 不得是目录或落入 root 内制品目录（ai-ledger/candidates/agent-sessions/local-runs/local-providers/slot-tasks/slot-task-submissions/slot-task-acceptances/context-manifests/provider-cards/constraint-packs/route-plans）→NF-AIL-012 零写（不改原对象）；写出失败 NF-AIL-012",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ai-ledger-history",
+      "documented": true,
+      "request_fields": [
+        "action_id",
+        "candidate_id",
+        "digest",
+        "id",
+        "kind",
+        "path",
+        "path_prefix",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `kind?`, `id?`, `path?`, `path_prefix?`, `digest?`, `task_id?`, `candidate_id?`, `action_id?`",
+      "result": "`nf-ai-history/1`（schema,selection{kind,id,path,path_prefix,digest,task_id,candidate_id,action_id 各 string/null},total,count,records[nf-ai-provenance/1],ledger_digest,head_digest,list_digest）",
+      "exit": "只读：先复核整本账（缺失→NF-AIL-003；被改→NF-AIL-004）；过滤全 AND：kind 仅 slot/block/card/qa/document、digest 必须 64 位小写 hex（否则 NF-AIL-001）；digest 命中 subject.digest_before/subject.digest_after/output_digest/context_digest/record_digest 任一；path 精确，path_prefix 前缀；action_id 匹配 action_ids 包含；同对象多条记录按 at 升序再 ledger_seq 升序（时序）；list_digest=sha256(canonical({selection,total,count,records,ledger_digest,head_digest}))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ai-ledger-trace",
+      "documented": true,
+      "request_fields": [
+        "action_id",
+        "candidate_id",
+        "digest",
+        "id",
+        "kind",
+        "path",
+        "path_prefix",
+        "record_id",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `record_id?`, `kind?`, `id?`, `path?`, `path_prefix?`, `digest?`, `task_id?`, `candidate_id?`, `action_id?`",
+      "result": "`nf-ai-trace/1`（schema,selection{record_id + 8 过滤键},count,items[{record_id,record,ledger{seq,prev_digest,record_digest,entry_digest,ledger_digest,head_digest,verified},subject_live{exists,path,digest,matches_digest_after},task{status,task_id,task_digest,path,actual_digest},context{status,context_manifest_id,context_digest,call_id,manifest_path,manifest_digest,digest_matches,proof},provider{status,provider_id,kind,card_id,card_digest,path,actual_digest},candidate/null,action/null,acceptance/null,trace_digest}],ledger_digest,head_digest,trace_digest）",
+      "exit": "只读：先复核整本账（缺失 NF-AIL-003，被改 NF-AIL-004）；选择 record_id（aip_… 或 record_digest）优先，否则按过滤；无匹配→NF-AIL-011。每条一跳回查：subject_live 读活文件 sha256 是否等于 digest_after（对象后来被再改/撤销→matches=false 仍保留历史）；task 复核 slot-tasks/<id>.json 的 task_digest（verified/missing/mismatch/not_recorded）；context：local-run 扫 context-manifests 以 manifest.id=context_manifest_id 定位并复算 context_digest/id/call_id/task 绑定→verified（proof 含复算摘要），缺失→missing，矛盾→mismatch；candidate 无 V6-48 manifest 时复算 origin.context→no_manifest（digest_matches）；action journal 无上下文→not_recorded（不伪造）；provider 有 card_digest 时复算能力卡 provider_digest→verified，无卡→no_card，缺/矛盾→missing/mismatch；candidate 复算 batch/acceptance 并与记录 acceptance_digest/accepted_by/after 比对→verified/missing/mismatch；action 复算 journal/apply 事件并与记录 acceptance_digest/accepted_by 比对；acceptance 用同一来源状态（candidate_acceptance/action_apply_entry；local-run acceptance=null）；trace_digest=sha256(canonical({selection,count,items,ledger_digest,head_digest}))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ai-ledger-verify",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-ai-ledger-verify/1`（schema,ok,count,ledger_digest,recomputed_ledger_digest,head_digest,recomputed_head_digest,issues[{code,path,message,fix}],verify_digest）",
+      "exit": "只读：缺账→NF-AIL-003；坏 JSON/非 object→ok=false issue；逐条复算 record_digest（record 去掉 record_digest/id）、record.id=aip_<digest[:16]>、record.ledger_seq=entry.seq、record.prev_digest=entry.prev_digest、entry_digest（entry 去掉 entry_digest）、prev_digest 接前项（首项 64 个 0）、seq=1..n、无重复 record.id、count、head_digest、ledger_digest=sha256(canonical({schema,entries}))；`nf ai-ledger verify` 在 ok=false 时仍 exit 0（显示报告+issues），其他写/读 op 遇被改账→NF-AIL-004 拒绝；verify_digest=sha256(canonical(report 去掉 verify_digest))",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -10195,7 +10312,7 @@
       ]
     }
   ],
-  "registry_digest": "1ce04fe8333ad33e273563ffb71e8c083c672a526d93e9ca157d10e727e1c3c7",
-  "registry_version": "cap-reg-2026-12-18.3",
-  "digest": "5681e5db05b1b729eeff65a20af199e75825066d4a78c006101eee207f22bae9"
+  "registry_digest": "c525c0844e174c9398acf6abeed73ac577a7202e1ffa83dccb7006448a0f6bb6",
+  "registry_version": "cap-reg-2026-12-18.4",
+  "digest": "bb837808aef1ed7a2682b523a728d08613286d8aee03f8b0a28b476edc0ad367"
 }

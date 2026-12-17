@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.3"
+VERSION = "cap-reg-2026-12-18.4"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -550,6 +550,12 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "local-model-show": {"required": ["root", "run_id"], "properties": {"root": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}}},
     "local-model-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
     "local-model-verify": {"required": ["root"], "anyOf": [{"required": ["run_id"]}, {"required": ["run"]}], "properties": {"root": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "run": {"type": "object"}}},
+    # V6-52 AI 运行史料（nf-ai-provenance/1 · nf-ai-ledger/1 · nf-ai-history/1 · nf-ai-trace/1 · nf-ai-ledger-verify/1 · nf-ai-ledger-export/1 · nf-ai-ledger-export-manifest/1）：字段按 core ai_provenance.rs handler 实读；只读 3 + 写 2。
+    "ai-ledger-append": {"required": ["root", "source_kind", "source_id", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "source_kind": {"enum": ["candidate", "action", "local-run"]}, "source_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
+    "ai-ledger-history": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "kind": {"type": "string"}, "id": {"type": "string"}, "path": {"type": "string"}, "path_prefix": {"type": "string"}, "digest": {"type": "string"}, "task_id": {"type": "string"}, "candidate_id": {"type": "string"}, "action_id": {"type": "string"}}},
+    "ai-ledger-trace": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "record_id": {"type": "string"}, "kind": {"type": "string"}, "id": {"type": "string"}, "path": {"type": "string"}, "path_prefix": {"type": "string"}, "digest": {"type": "string"}, "task_id": {"type": "string"}, "candidate_id": {"type": "string"}, "action_id": {"type": "string"}}},
+    "ai-ledger-verify": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "ai-ledger-export": {"required": ["root", "out", "format", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "out": {"type": "string", "minLength": 1}, "format": {"enum": ["json", "csv"]}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}, "kind": {"type": "string"}, "id": {"type": "string"}, "path": {"type": "string"}, "path_prefix": {"type": "string"}, "digest": {"type": "string"}, "task_id": {"type": "string"}, "candidate_id": {"type": "string"}, "action_id": {"type": "string"}}},
     # V6-50 供应商能力卡 / 模型无关路由（nf-provider-capability/1 · nf-routing-request/1 · nf-route-plan/1 等 8 schema）：字段按 core provider_capability.rs handler 实读；只读 7 + 写 3。
     "provider-card-save": {"required": ["root", "card"], "properties": {"root": {"type": "string", "minLength": 1}, "card": {"type": "object"}}},
     "provider-card-show": {"required": ["root", "provider_id"], "properties": {"root": {"type": "string", "minLength": 1}, "provider_id": {"type": "string", "minLength": 1}}},

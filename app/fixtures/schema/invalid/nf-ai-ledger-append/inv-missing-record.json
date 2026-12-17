@@ -1,0 +1,17 @@
+{
+  "added": false,
+  "already": true,
+  "append_digest": "c907744832252c001328e12af2782b75aba2f778723902ed157f0c4f9258fcec",
+  "at": "2026-12-18T05:10:00+08:00",
+  "by": "v6-52",
+  "count": 2,
+  "entry_digest": "b47a0bc80728e0abc7d0f33a8d6a597dd44f2f4935a9c77915cc47869ccff5e8",
+  "head_digest": "e9deaa989a293f526ce8f97a7df8e415e7eff4d90864b33f3e5cc2322aaabc2f",
+  "ledger_digest": "27f876fa3d38f90ca3ff2fb8142758b8be47a3d5dd710b3e2a754bd1c7e7260d",
+  "ok": true,
+  "reason": "fixture",
+  "record_digest": "91c8a0bdfb50bfc8b257c61fc62f7a2e4baa4b22fa83294e02fc4d52a715e900",
+  "record_id": "aip_91c8a0bdfb50bfc8",
+  "schema": "nf-ai-ledger-append/1",
+  "seq": 1
+}

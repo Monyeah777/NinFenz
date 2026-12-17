@@ -3755,3 +3755,103 @@ class TestLocalModelMcp(unittest.TestCase):
                     self.assertEqual(badlist["count"], 0); self.assertEqual(len(badlist["invalid"]), 1)
                     rp.write_text(orig, encoding="utf-8")
                     self.assertTrue(_call(rt, "local-model-verify", {"root": str(root), "run_id": run["run_id"]})["result"]["structuredContent"]["ok"])
+
+
+class TestAiLedgerMcp(unittest.TestCase):
+    """V6-52 AI 运行史料 MCP：只读 ai-ledger-history/trace/verify 免 consent 且与核心一致；
+    写 ai-ledger-append / ai-ledger-export 需 params._meta.consent=true + 会话 edit grant + confirm=true + reason
+    （缺 consent/grant/confirm/reason 零写）；导出写实际文件 + manifest；被改账 verify ok=false。"""
+
+    def test_ai_ledger_mcp_consent_grant_append_history_trace_verify_export(self):
+        import subprocess
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        fix = repo / "app" / "fixtures" / "local-model"
+        refs = json.loads((fix / "refs.json").read_text(encoding="utf-8"))
+        task_id = "st_2f5378da73d459a1"
+        with tempfile.TemporaryDirectory(prefix="v652-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            shutil.copytree(fix / "root", root)
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+
+            def core_call(op, req):
+                p = subprocess.run([str(core_copy), op, "--in", "-"], input=json.dumps(req, ensure_ascii=False).encode("utf-8"),
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120, check=False)
+                env = json.loads(p.stdout.decode("utf-8"))
+                self.assertEqual(env["exit"], 0, (op, env.get("error")))
+                return env["result"]
+
+            cfg = {"schema": "nf-local-provider/1", "id": "mcp_local_stub", "name": "MCP V6-52 local stub", "mode": "command",
+                   "command": sys.executable, "args": [str(fix / "stub_provider.py"), "--mode", "ok"], "model": "fixture-stub",
+                   "timeout_ms": 15000, "env_allowlist": [], "network_policy": "local_only", "provider_card_id": "local_fixture"}
+            core_call("local-provider-save", {"root": str(root), "config": cfg, "confirm": True, "reason": "mcp setup", "by": "mcp", "at": "2026-12-18T04:40:00+08:00"})
+            core_call("context-assemble", {"root": str(root), "call_id": "call_mcp_ai", "task_id": task_id, "refs": refs,
+                                           "token_budget": 6000, "at": "2026-12-18T04:41:00+08:00", "by": "tester"})
+            run = core_call("local-model-run", {"root": str(root), "provider_id": "mcp_local_stub", "task_id": task_id,
+                                                 "call_id": "call_mcp_ai", "confirm": True, "reason": "mcp run", "by": "tester", "at": "2026-12-18T04:42:00+08:00"})
+            append_args = {"root": str(root), "source_kind": "local-run", "source_id": run["run_id"], "confirm": True,
+                           "reason": "mcp append", "by": "mcp", "at": "2026-12-18T04:43:00+08:00"}
+            # no consent -> denied, zero write
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                denied = _call(rt, "ai-ledger-append", append_args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "ai-ledger").exists())
+                ng = _call(rt, "ai-ledger-append", append_args, meta={"consent": True})
+                self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "ai-ledger").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # confirm/reason gates zero write
+                noc = _call(rt, "ai-ledger-append", {**append_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-AIL-030", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "ai-ledger-append", {**append_args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-AIL-031", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "ai-ledger").exists())
+                ap = _call(rt, "ai-ledger-append", append_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(ap["schema"], "nf-ai-ledger-append/1")
+                self.assertEqual(ap["seq"], 1); self.assertTrue(ap["added"])
+                self.assertEqual(ap["record"]["source"]["id"], run["run_id"])
+                self.assertEqual(ap["record"]["acceptance"], None)
+                self.assertEqual(ap["record"]["context_manifest_id"], "ctx_" + run["context_digest"][:16])
+                self.assertTrue((root / "ai-ledger" / "ledger.json").is_file())
+                # export gate: no consent denied; confirm missing rejected; valid writes file + manifest
+                exp_args = {"root": str(root), "out": str(tdp / "exports" / "ledger.json"), "format": "json", "confirm": True,
+                            "reason": "mcp export", "by": "mcp", "at": "2026-12-18T04:44:00+08:00"}
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                    eden = _call(rt, "ai-ledger-export", exp_args)
+                    self.assertEqual(eden["error"]["code"], INVALID_PARAMS)
+                    self.assertFalse((tdp / "exports").exists())
+                noc2 = _call(rt, "ai-ledger-export", {**exp_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-AIL-032", json.dumps(noc2.get("error"), ensure_ascii=False))
+                exp = _call(rt, "ai-ledger-export", exp_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(exp["schema"], "nf-ai-ledger-export-manifest/1")
+                self.assertEqual(exp["count"], 1)
+                self.assertTrue((tdp / "exports" / "ledger.json").is_file())
+                self.assertTrue((tdp / "exports" / "ledger.json.manifest.json").is_file())
+            # read ops free (no grant)
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                h = _call(rt, "ai-ledger-history", {"root": str(root), "kind": "slot"})["result"]["structuredContent"]
+                self.assertEqual(h["count"], 1); self.assertEqual(h["records"][0]["id"], ap["record_id"])
+                tr = _call(rt, "ai-ledger-trace", {"root": str(root), "record_id": ap["record_id"]})["result"]["structuredContent"]
+                self.assertEqual(tr["items"][0]["task"]["status"], "verified")
+                self.assertEqual(tr["items"][0]["context"]["status"], "verified")
+                self.assertEqual(tr["items"][0]["provider"]["status"], "verified")
+                v = _call(rt, "ai-ledger-verify", {"root": str(root)})["result"]["structuredContent"]
+                self.assertTrue(v["ok"]); self.assertEqual(v["count"], 1)
+                # tamper -> verify ok=false issues
+                lp = root / "ai-ledger" / "ledger.json"
+                led = json.loads(lp.read_text(encoding="utf-8"))
+                led["entries"][0]["record"]["model"] = "evil"
+                lp.write_text(json.dumps(led, ensure_ascii=False), encoding="utf-8")
+                tv = _call(rt, "ai-ledger-verify", {"root": str(root)})["result"]["structuredContent"]
+                self.assertFalse(tv["ok"]); self.assertTrue(tv["issues"])

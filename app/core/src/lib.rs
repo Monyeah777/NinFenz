@@ -90,6 +90,7 @@ pub mod context_manifest;
 pub mod constraint_pack;
 pub mod provider_capability;
 pub mod local_model;
+pub mod ai_provenance;
 pub mod sdir;
 pub mod sdir_io;
 pub mod skillpack;

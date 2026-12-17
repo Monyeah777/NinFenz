@@ -1,0 +1,18 @@
+{
+  "count": 2,
+  "export_digest": "1521a0d512cb71fc719e793a8bdcd12f57d7592e4759705ba9f05a79358b4e23",
+  "filters": {
+    "action_id": null,
+    "candidate_id": null,
+    "digest": null,
+    "id": null,
+    "kind": null,
+    "path": null,
+    "path_prefix": null,
+    "task_id": null
+  },
+  "format": "json",
+  "head_digest": "e9deaa989a293f526ce8f97a7df8e415e7eff4d90864b33f3e5cc2322aaabc2f",
+  "ledger_digest": "27f876fa3d38f90ca3ff2fb8142758b8be47a3d5dd710b3e2a754bd1c7e7260d",
+  "schema": "nf-ai-ledger-export/1"
+}

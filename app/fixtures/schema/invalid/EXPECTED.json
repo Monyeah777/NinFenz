@@ -5508,6 +5508,174 @@
       ],
       "schema": "nf-local-run-verify",
       "violated": "source 枚举 stored|inline"
+    },
+    "invalid/nf-ai-provenance/inv-missing-subject.json": {
+      "schema": "nf-ai-provenance",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema",
+      "codes": [
+        "NF-AIL-002"
+      ]
+    },
+    "invalid/nf-ai-provenance/inv-bad-record-digest.json": {
+      "schema": "nf-ai-provenance",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema",
+      "codes": [
+        "NF-AIL-002"
+      ]
+    },
+    "invalid/nf-ai-provenance/inv-extra-field.json": {
+      "schema": "nf-ai-provenance",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema",
+      "codes": [
+        "NF-AIL-002"
+      ]
+    },
+    "invalid/nf-ai-provenance/inv-bad-usage-source.json": {
+      "schema": "nf-ai-provenance",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema",
+      "codes": [
+        "NF-AIL-002"
+      ]
+    },
+    "invalid/nf-ai-ledger/inv-missing-entries.json": {
+      "schema": "nf-ai-ledger",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema",
+      "codes": [
+        "NF-AIL-004"
+      ]
+    },
+    "invalid/nf-ai-ledger/inv-bad-ledger-digest.json": {
+      "schema": "nf-ai-ledger",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema",
+      "codes": [
+        "NF-AIL-004"
+      ]
+    },
+    "invalid/nf-ai-ledger/inv-entry-missing-record.json": {
+      "schema": "nf-ai-ledger",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema",
+      "codes": [
+        "NF-AIL-004"
+      ]
+    },
+    "invalid/nf-ai-ledger-append/inv-missing-record.json": {
+      "schema": "nf-ai-ledger-append",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-append closed schema",
+      "codes": [
+        "NF-AIL-002"
+      ]
+    },
+    "invalid/nf-ai-ledger-append/inv-bad-append-digest.json": {
+      "schema": "nf-ai-ledger-append",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-append closed schema",
+      "codes": [
+        "NF-AIL-002"
+      ]
+    },
+    "invalid/nf-ai-history/inv-missing-records.json": {
+      "schema": "nf-ai-history",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema",
+      "codes": [
+        "NF-AIL-001"
+      ]
+    },
+    "invalid/nf-ai-history/inv-bad-selection-kind.json": {
+      "schema": "nf-ai-history",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema",
+      "codes": [
+        "NF-AIL-001"
+      ]
+    },
+    "invalid/nf-ai-history/inv-bad-list-digest.json": {
+      "schema": "nf-ai-history",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema",
+      "codes": [
+        "NF-AIL-001"
+      ]
+    },
+    "invalid/nf-ai-trace/inv-missing-items.json": {
+      "schema": "nf-ai-trace",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema",
+      "codes": [
+        "NF-AIL-001"
+      ]
+    },
+    "invalid/nf-ai-trace/inv-empty-items.json": {
+      "schema": "nf-ai-trace",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema",
+      "codes": [
+        "NF-AIL-001"
+      ]
+    },
+    "invalid/nf-ai-trace/inv-bad-context-status.json": {
+      "schema": "nf-ai-trace",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema",
+      "codes": [
+        "NF-AIL-001"
+      ]
+    },
+    "invalid/nf-ai-ledger-verify/inv-missing-issues.json": {
+      "schema": "nf-ai-ledger-verify",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema",
+      "codes": [
+        "NF-AIL-004"
+      ]
+    },
+    "invalid/nf-ai-ledger-verify/inv-bad-ok-type.json": {
+      "schema": "nf-ai-ledger-verify",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema",
+      "codes": [
+        "NF-AIL-004"
+      ]
+    },
+    "invalid/nf-ai-ledger-verify/inv-bad-verify-digest.json": {
+      "schema": "nf-ai-ledger-verify",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema",
+      "codes": [
+        "NF-AIL-004"
+      ]
+    },
+    "invalid/nf-ai-ledger-export/inv-missing-records.json": {
+      "schema": "nf-ai-ledger-export",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema",
+      "codes": [
+        "NF-AIL-012"
+      ]
+    },
+    "invalid/nf-ai-ledger-export/inv-bad-count-type.json": {
+      "schema": "nf-ai-ledger-export",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema",
+      "codes": [
+        "NF-AIL-012"
+      ]
+    },
+    "invalid/nf-ai-ledger-export/inv-bad-format.json": {
+      "schema": "nf-ai-ledger-export",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema",
+      "codes": [
+        "NF-AIL-012"
+      ]
+    },
+    "invalid/nf-ai-ledger-export-manifest/inv-missing-file-sha.json": {
+      "schema": "nf-ai-ledger-export-manifest",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema",
+      "codes": [
+        "NF-AIL-012"
+      ]
+    },
+    "invalid/nf-ai-ledger-export-manifest/inv-bad-format.json": {
+      "schema": "nf-ai-ledger-export-manifest",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema",
+      "codes": [
+        "NF-AIL-012"
+      ]
+    },
+    "invalid/nf-ai-ledger-export-manifest/inv-bad-manifest-digest.json": {
+      "schema": "nf-ai-ledger-export-manifest",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema",
+      "codes": [
+        "NF-AIL-012"
+      ]
     }
   }
 }

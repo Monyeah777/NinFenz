@@ -1,0 +1,11 @@
+{
+  "count": 2,
+  "head_digest": "e9deaa989a293f526ce8f97a7df8e415e7eff4d90864b33f3e5cc2322aaabc2f",
+  "issues": [],
+  "ledger_digest": "27f876fa3d38f90ca3ff2fb8142758b8be47a3d5dd710b3e2a754bd1c7e7260d",
+  "ok": "yes",
+  "recomputed_head_digest": "e9deaa989a293f526ce8f97a7df8e415e7eff4d90864b33f3e5cc2322aaabc2f",
+  "recomputed_ledger_digest": "27f876fa3d38f90ca3ff2fb8142758b8be47a3d5dd710b3e2a754bd1c7e7260d",
+  "schema": "nf-ai-ledger-verify/1",
+  "verify_digest": "ce7c66a457b5673e55dcc73ca7d7b037905fc1abbc07fdf3e3f150effbf42b99"
+}

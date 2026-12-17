@@ -7197,6 +7197,139 @@
       "exit": 3,
       "message": "本地模型运行记录复核不一致（用于 verify 报告内部 issue 的通用码；具体见 issues）",
       "fix": "不要手改 local-runs/*.json；用 nf local-model verify 查看 issues；重新 nf local-model run"
+    },
+    {
+      "code": "NF-AIL-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "AI 运行史料请求非法（缺 root/source_kind/source_id/out/format，字段类型错，subject kind 非白名单，digest 非 64 位小写 hex，未知字段/路径非法）",
+      "fix": "按 app/docs/CLI.md 的 nf ai-ledger 段落修正请求字段（source_kind=candidate|action|local-run；kind=slot|block|card|qa|document；format=json|csv）；不写账"
+    },
+    {
+      "code": "NF-AIL-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "nf-ai-provenance/1 史料记录不合 schema（缺必填字段/未知字段/类型错/枚举错/摘要格式错）",
+      "fix": "按 app/schema/nf-ai-provenance.schema.json 修复；不要手改 ai-ledger/ledger.json；用 nf ai-ledger append 重新生成记录"
+    },
+    {
+      "code": "NF-AIL-003",
+      "severity": "error",
+      "exit": 2,
+      "message": "AI 运行史料账本不存在（<root>/ai-ledger/ledger.json 未找到）",
+      "fix": "先用 nf ai-ledger append --root D --source-kind candidate|action|local-run --source-id <id> --confirm --reason R 记一条；账本为空时 history/trace/verify/export 都可报 NF-AIL-003"
+    },
+    {
+      "code": "NF-AIL-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "AI 运行史料账本被改/损坏/摘要链断：schema、record_digest、entry_digest、prev_digest 链、seq、count、head_digest、ledger_digest 任一不符，或不是合法 JSON",
+      "fix": "不要手改 <root>/ai-ledger/ledger.json；用 nf ai-ledger verify --root D 查看 issues；从备份恢复；被改的账不能继续 append/export/trace"
+    },
+    {
+      "code": "NF-AIL-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "史料来源记录或被引用制品不存在（候选/接受记录/action journal/local-run/任务/context manifest/provider 配置/能力卡未找到）",
+      "fix": "先确认根与 id：nf candidate show、nf action show、nf local-model run-show、nf slot-task show、nf context show；不存在就不能记史料（不伪造）"
+    },
+    {
+      "code": "NF-AIL-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "史料来源记录被改/矛盾/不合 schema（batch_digest/item_digest/acceptance_digest/journal_digest/run_digest/config_digest/provider_digest/task_digest 复算不符，或字段互相矛盾）",
+      "fix": "不要手改 candidates/、agent-sessions/、local-runs/、slot-tasks/、context-manifests/、provider-cards/；恢复原记录或重新产生真实记录后再 append"
+    },
+    {
+      "code": "NF-AIL-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "史料 subject 对象文件缺失或摘要不符（对象文件不存在，或实际字节 sha256 不等于来源记录/记录中的 digest_after）",
+      "fix": "恢复对象文件到记录版本，或对当前对象重新产生来源记录（candidate/action）后再 append；被改/漂移的对象不能入账"
+    },
+    {
+      "code": "NF-AIL-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "史料来源缺必填 provenance 字段（provider、model、context_digest、task_id/task_digest 成对或 origin.context 等缺失/为空）",
+      "fix": "用带 provider/model 的来源（candidate origin.model、action actor、local provider 配置）重新产生记录后再 append；不伪造缺字段"
+    },
+    {
+      "code": "NF-AIL-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "史料来源尚未被接受/应用（candidate 非 accepted、action 最新事件非 apply 或已撤销、local-run 非 accepted/validation 不过）",
+      "fix": "只对 accepted 候选（candidate accept 后）、已 apply 且未撤销的 action、accepted 的 local-run 记史料；拒绝/预览/撤销/失败的不入账"
+    },
+    {
+      "code": "NF-AIL-010",
+      "severity": "error",
+      "exit": 2,
+      "message": "AI 运行史料账本写出/原子落盘/回滚自检失败",
+      "fix": "检查 <root>/ai-ledger 目录权限与磁盘空间后重试；不要手改账本文件"
+    },
+    {
+      "code": "NF-AIL-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "追源未命中：给定 record_id 不在账本中，或过滤条件下没有任何记录",
+      "fix": "用 nf ai-ledger history --root D（可加 --object/--path/--digest 过滤）核对已有记录与 record_id；先 append"
+    },
+    {
+      "code": "NF-AIL-012",
+      "severity": "error",
+      "exit": 2,
+      "message": "史料导出写出失败或输出路径非法/受保护（out 为空、是目录、位于 root 制品目录 ai-ledger/candidates/agent-sessions/local-runs/ 等，或 mkdir/写临时文件/改名失败）",
+      "fix": "--out 指向 root 制品目录之外的 .json 或 .csv 文件（如 D:/exports/ledger.csv）；检查父目录权限与磁盘空间后重试；导出不改原对象"
+    },
+    {
+      "code": "NF-AIL-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "同一来源（source.kind + source.id）已有史料记录但内容不同：拒绝矛盾/重复记账，旧记录保留",
+      "fix": "账本 append-only 不覆盖；先核对原记录与来源（会不会对象已被改后再 append）；需要新记录时先产生新的来源记录 id，不要改旧账"
+    },
+    {
+      "code": "NF-AIL-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "ai-ledger-append 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）；零写",
+      "fix": "CLI 加 --confirm；MCP 需 consent=true 且会话有 edit grant + confirm=true + reason；重试前确认未写入"
+    },
+    {
+      "code": "NF-AIL-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "ai-ledger-append 被拒绝：--reason 为空（写账需显式原因）；零写",
+      "fix": "给非空 --reason <原因> 后重试；零写"
+    },
+    {
+      "code": "NF-AIL-032",
+      "severity": "error",
+      "exit": 3,
+      "message": "ai-ledger-export 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）；零写",
+      "fix": "CLI 加 --confirm；MCP 需 consent=true 且会话有 edit grant + confirm=true + reason；重试前确认未写出文件"
+    },
+    {
+      "code": "NF-AIL-033",
+      "severity": "error",
+      "exit": 3,
+      "message": "ai-ledger-export 被拒绝：--reason 为空（导出写盘需显式原因）；零写",
+      "fix": "给非空 --reason <原因> 后重试；零写"
+    },
+    {
+      "code": "NF-AIL-040",
+      "severity": "error",
+      "exit": 2,
+      "message": "AI 运行史料内部 schema 自检/一致性检查失败（核心输出未过 nf-ai-* schema，或写前复算不通过）",
+      "fix": "这是核心自检失败（不要手改数据）；保留输入并修复实现；零写"
+    },
+    {
+      "code": "NF-AIL-041",
+      "severity": "error",
+      "exit": 3,
+      "message": "nf-ai-ledger-verify 报告 ok=false（用于 issue 的通用说明；具体见 issues[].path/message）",
+      "fix": "按 issues 逐条修复：恢复账本原文件或重建账本；不要手改 ai-ledger/ledger.json"
     }
   ]
 }

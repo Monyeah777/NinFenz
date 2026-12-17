@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 563
+    "pro": 568
   },
   "daily": [
     {
@@ -741,6 +741,86 @@
         "export"
       ],
       "title": "agent-trace-check"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "ai-ledger-append",
+      "ops": [
+        "ai-ledger-append"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-ledger-append"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "ai-ledger-export",
+      "ops": [
+        "ai-ledger-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-ledger-export"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "ai-ledger-history",
+      "ops": [
+        "ai-ledger-history"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-ledger-history"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "ai-ledger-trace",
+      "ops": [
+        "ai-ledger-trace"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-ledger-trace"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "ai-ledger-verify",
+      "ops": [
+        "ai-ledger-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-ledger-verify"
     },
     {
       "default": "allow",

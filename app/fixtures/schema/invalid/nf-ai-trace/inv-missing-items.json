@@ -1,0 +1,18 @@
+{
+  "count": 1,
+  "head_digest": "e025d6f5b91ecbaf1620ab3f468a1058319c7cd06aa143f2394ae3bd1c87e1c3",
+  "ledger_digest": "1081ad829273556426a15e6468689d55deff2aeb67917bbe5f44a241217d710f",
+  "schema": "nf-ai-trace/1",
+  "selection": {
+    "action_id": null,
+    "candidate_id": null,
+    "digest": null,
+    "id": null,
+    "kind": null,
+    "path": null,
+    "path_prefix": null,
+    "record_id": null,
+    "task_id": null
+  },
+  "trace_digest": "1c19c260cb4fbd3ad8704ca8625ed895857f101bb29426c7cf5b6f71730cc955"
+}
