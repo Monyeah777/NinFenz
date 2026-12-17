@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-17.7"
+VERSION = "cap-reg-2026-12-17.8"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -406,6 +406,21 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "card-reproject": {"required": ["root", "id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "rule_id": {"type": "string", "minLength": 1}, "expect_deck_digest": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "card-tweak": {"required": ["root", "id", "card_id", "tweak", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "card_id": {"type": "string", "minLength": 1}, "tweak": {"type": "object", "description": "tweak 对象：title?(≤160)/body?(≤4000)/prefix?/suffix?(≤200)/emphasis?(strong|em)；非空；不允许其他字段（NF-CDR-010）"}, "title": {"type": "string"}, "body": {"type": "string"}, "prefix": {"type": "string"}, "suffix": {"type": "string"}, "emphasis": {"enum": ["strong", "em"]}, "confirm": {"type": "boolean"}, "expect_deck_digest": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "card-reset": {"required": ["root", "id", "card_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "card_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "expect_deck_digest": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    # V6-32 长文→问答（nf-qa-rule/set/source-map/operation）：字段按 core qa_set.rs handler 实读。
+    "qa-rule-list": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "qa-rule-show": {"required": ["id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "qa-rule-validate": {"required": ["rule"], "properties": {"rule": {"type": "object"}, "root": {"type": "string", "minLength": 1}}},
+    "qa-rule-save": {"required": ["root", "rule", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "rule": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "qa-validate": {"required": ["set"], "properties": {"set": {"type": "object"}, "root": {"type": "string", "minLength": 1}}},
+    "qa-generate": {"required": ["root", "graph_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "graph_id": {"type": "string", "minLength": 1}, "rule_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "qa-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "digest": {"type": "string"}}},
+    "qa-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "qa-history": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "qa-source-map": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "digest": {"type": "string"}}},
+    "qa-confirm": {"required": ["root", "id", "item_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "item_id": {"type": "string", "minLength": 1}, "note": {"type": "string"}, "expect_set_digest": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "qa-edit": {"required": ["root", "id", "item_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "item_id": {"type": "string", "minLength": 1}, "question": {"type": "string"}, "answer": {"type": "string"}, "note": {"type": "string"}, "expect_set_digest": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "qa-delete": {"required": ["root", "id", "item_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "item_id": {"type": "string", "minLength": 1}, "note": {"type": "string"}, "expect_set_digest": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "qa-reproject": {"required": ["root", "id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "rule_id": {"type": "string", "minLength": 1}, "expect_set_digest": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "run-lock-build": {
         "required": [],
         "properties": {

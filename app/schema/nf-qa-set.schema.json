@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-qa-set.schema.json",
+  "title": "nf-qa-set/1",
+  "description": "V6-32 长文→问答候选集：items 每条为 Q+A 成对 + status(candidate/needs_review/confirmed/deleted) + source_refs(source_id/kind/ref/version/digest/path/locator/quote) + derived_from + edits/history + item_digest；confirmed 仅在有有效来源且 confirmed 行为后成立；V6-29 qa form-check 通过才 ready=true；set_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "rule_id",
+    "rule_version",
+    "rule_digest",
+    "source_graph",
+    "source_version_digest",
+    "items",
+    "form_check",
+    "ready",
+    "created_at",
+    "updated_at",
+    "by",
+    "set_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-qa-set/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^qaset_[0-9a-f]{16}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "rule_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "rule_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^proj_[a-z0-9]{1,32}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "source_version_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "form_check": {
+      "type": "object",
+      "required": [
+        "schema",
+        "passed",
+        "form_id",
+        "form_version",
+        "form_digest",
+        "issues",
+        "check_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-delivery-form-check/1"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "form_id": {
+          "const": "qa"
+        },
+        "form_version": {
+          "type": "string"
+        },
+        "form_digest": {
+          "type": "string"
+        },
+        "issues": {
+          "type": "array"
+        },
+        "check_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "ready": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ordinal",
+        "question",
+        "answer",
+        "status",
+        "source_refs",
+        "derived_from",
+        "edits",
+        "history",
+        "item_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^qa_[0-9a-f]{16}$"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "status": {
+          "enum": [
+            "candidate",
+            "needs_review",
+            "confirmed",
+            "deleted"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "kind",
+              "ref",
+              "version",
+              "digest",
+              "path",
+              "locator",
+              "quote"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "kind": {
+                "const": "point_unit"
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "point_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "title": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "derived_from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule_id",
+            "rule_version",
+            "rule_digest",
+            "source_id",
+            "source_kind"
+          ],
+          "properties": {
+            "rule_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rule_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rule_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "source_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_kind": {
+              "const": "point_unit"
+            },
+            "template_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "path": {
+              "type": "string"
+            }
+          }
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "by",
+              "before_question",
+              "before_answer",
+              "after_question",
+              "after_answer"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "before_question": {
+                "type": "string",
+                "minLength": 1
+              },
+              "before_answer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "after_question": {
+                "type": "string",
+                "minLength": 1
+              },
+              "after_answer": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "at",
+              "by",
+              "from_status",
+              "to_status",
+              "note"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "confirm",
+                  "edit",
+                  "delete",
+                  "reproject"
+                ]
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from_status": {
+                "enum": [
+                  "candidate",
+                  "needs_review",
+                  "confirmed",
+                  "deleted"
+                ]
+              },
+              "to_status": {
+                "enum": [
+                  "candidate",
+                  "needs_review",
+                  "confirmed",
+                  "deleted"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "item_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

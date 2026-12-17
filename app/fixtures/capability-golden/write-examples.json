@@ -15339,6 +15339,1875 @@
         }
       }
     ],
+    "qa-confirm": [
+      {
+        "input": {
+          "at": "2026-12-17T15:10:00+08:00",
+          "by": "tester",
+          "confirm": true,
+          "id": "qaset_062dc66201724acb",
+          "item_id": "qa_e454100336060679",
+          "note": "审阅通过：来源与答案一致",
+          "root": "$TMP/root"
+        },
+        "name": "qa-confirm-golden",
+        "output": {
+          "action": "confirm",
+          "added": [],
+          "already": false,
+          "at": "2026-12-17T15:10:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "answer": "采用批处理后，单件处理成本下降 32%。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [
+                  {
+                    "action": "confirm",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "审阅通过：来源与答案一致",
+                    "to_status": "confirmed"
+                  }
+                ],
+                "id": "qa_e454100336060679",
+                "item_digest": "4a5a2ff384817dadd7d1f5db2becb29e02ac9f910ec9f802bab046b3563c0598",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "confirmed"
+              },
+              "after_digest": "4a5a2ff384817dadd7d1f5db2becb29e02ac9f910ec9f802bab046b3563c0598",
+              "before": {
+                "answer": "采用批处理后，单件处理成本下降 32%。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_e454100336060679",
+                "item_digest": "0ae7da7f4941481bfe0c7595b03f0d215b03a109d7f898bf140618f7a07e0e94",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              "before_digest": "0ae7da7f4941481bfe0c7595b03f0d215b03a109d7f898bf140618f7a07e0e94",
+              "path": "items[0]",
+              "qa_id": "qa_e454100336060679",
+              "source_refs": [
+                {
+                  "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                  "kind": "point_unit",
+                  "locator": "statement",
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "point_id": "pt_ff2afea3fcee516e",
+                  "quote": "采用批处理后，单件处理成本下降 32%。",
+                  "ref": "pt_ff2afea3fcee516e",
+                  "source_id": "src_0",
+                  "title": "成本下降",
+                  "version": 1
+                }
+              ]
+            }
+          ],
+          "history": {
+            "digest": "b2f829d502ae782fc82cb1769e356918a2eb2a3f1fa9b5389691603f5933c199",
+            "path": "qa-set-history/qaset_062dc66201724acb/b2f829d502ae782fc82cb1769e356918a2eb2a3f1fa9b5389691603f5933c199.json"
+          },
+          "item": {
+            "answer": "采用批处理后，单件处理成本下降 32%。",
+            "derived_from": {
+              "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+              "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+              "rule_id": "qa_one_per_point",
+              "rule_version": "1.0.0",
+              "source_id": "src_0",
+              "source_kind": "point_unit",
+              "template_index": 0
+            },
+            "edits": [],
+            "history": [
+              {
+                "action": "confirm",
+                "at": "2026-12-17T15:10:00+08:00",
+                "by": "tester",
+                "from_status": "candidate",
+                "note": "审阅通过：来源与答案一致",
+                "to_status": "confirmed"
+              }
+            ],
+            "id": "qa_e454100336060679",
+            "item_digest": "4a5a2ff384817dadd7d1f5db2becb29e02ac9f910ec9f802bab046b3563c0598",
+            "ordinal": 0,
+            "question": "关于「成本下降」，要点是什么？",
+            "source_refs": [
+              {
+                "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                "kind": "point_unit",
+                "locator": "statement",
+                "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                "point_id": "pt_ff2afea3fcee516e",
+                "quote": "采用批处理后，单件处理成本下降 32%。",
+                "ref": "pt_ff2afea3fcee516e",
+                "source_id": "src_0",
+                "title": "成本下降",
+                "version": 1
+              }
+            ],
+            "status": "confirmed"
+          },
+          "item_id": "qa_e454100336060679",
+          "ok": true,
+          "path": "qa-sets/qaset_062dc66201724acb.json",
+          "previous_set_digest": "b2f829d502ae782fc82cb1769e356918a2eb2a3f1fa9b5389691603f5933c199",
+          "removed": [],
+          "schema": "nf-qa-operation/1",
+          "set": {
+            "by": "tester",
+            "created_at": "2026-12-17T15:00:00+08:00",
+            "form_check": {
+              "check_digest": "6eff6ef8e624cfe3629faf91464cdc2d20e310d1a9ebaa004f8e204aa82a65ab",
+              "checked": [
+                "required_units",
+                "ordered_units",
+                "target_formats_supported"
+              ],
+              "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+              "form_id": "qa",
+              "form_version": "1.0.0",
+              "issues": [],
+              "passed": true,
+              "requested_formats": [
+                "md",
+                "html",
+                "json"
+              ],
+              "schema": "nf-delivery-form-check/1",
+              "target_formats": [
+                "md",
+                "html",
+                "json"
+              ]
+            },
+            "id": "qaset_062dc66201724acb",
+            "items": [
+              {
+                "answer": "采用批处理后，单件处理成本下降 32%。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [
+                  {
+                    "action": "confirm",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "审阅通过：来源与答案一致",
+                    "to_status": "confirmed"
+                  }
+                ],
+                "id": "qa_e454100336060679",
+                "item_digest": "4a5a2ff384817dadd7d1f5db2becb29e02ac9f910ec9f802bab046b3563c0598",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "confirmed"
+              },
+              {
+                "answer": "返工率从 8% 降到 2%。",
+                "derived_from": {
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_1",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_77b0ae05c7a573d5",
+                "item_digest": "6a5763de7d9986e00508111f704de20520a38fcf2b63c4e5b6f22b901259eb36",
+                "ordinal": 1,
+                "question": "关于「质量提升」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                    "point_id": "pt_f6a2693160cde74e",
+                    "quote": "返工率从 8% 降到 2%。",
+                    "ref": "pt_f6a2693160cde74e",
+                    "source_id": "src_1",
+                    "title": "质量提升",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              {
+                "answer": "交付周期缩短到 3 天。",
+                "derived_from": {
+                  "path": "point-units/pt_d9affaddb311be08/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_2",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_1594c1a36b49a4ec",
+                "item_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+                "ordinal": 2,
+                "question": "关于「交付更快」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "6c41e5348a497a5c83871603950e7172e9f4abac793d27b4c63d43d4b8c7fbd0",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v1.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 3 天。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              }
+            ],
+            "ready": true,
+            "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+            "rule_id": "qa_one_per_point",
+            "rule_version": "1.0.0",
+            "schema": "nf-qa-set/1",
+            "set_digest": "e120e128d849e1e68a0fbfee296991bb71e43be76bf13ec6300ec9530b6b76d3",
+            "source_graph": {
+              "digest": "b13cdebda987e27d2657469405c22b523ba4019da817c8806a31be8c128942d0",
+              "id": "proj_25c71dd8bd4afc6c"
+            },
+            "source_version_digest": "4fd06c2cc5e542ac209f296cdfd63ccb9ef4314323d780857c812c970927df81",
+            "title": "成本结论问答",
+            "updated_at": "2026-12-17T15:10:00+08:00"
+          },
+          "set_digest": "e120e128d849e1e68a0fbfee296991bb71e43be76bf13ec6300ec9530b6b76d3",
+          "set_id": "qaset_062dc66201724acb",
+          "unchanged_count": 2,
+          "untouched": 2
+        }
+      }
+    ],
+    "qa-delete": [
+      {
+        "input": {
+          "at": "2026-12-17T15:10:00+08:00",
+          "by": "tester",
+          "confirm": true,
+          "id": "qaset_062dc66201724acb",
+          "item_id": "qa_77b0ae05c7a573d5",
+          "note": "与另一条重复，删除留 tombstone",
+          "root": "$TMP/root"
+        },
+        "name": "qa-delete-golden",
+        "output": {
+          "action": "delete",
+          "added": [],
+          "already": false,
+          "at": "2026-12-17T15:10:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "answer": "返工率从 8% 降到 2%。",
+                "derived_from": {
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_1",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [
+                  {
+                    "action": "delete",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "与另一条重复，删除留 tombstone",
+                    "to_status": "deleted"
+                  }
+                ],
+                "id": "qa_77b0ae05c7a573d5",
+                "item_digest": "b0b761b9bfb652083edfa1517aff1d16b073fbf65c427303398b2954136d490a",
+                "ordinal": 1,
+                "question": "关于「质量提升」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                    "point_id": "pt_f6a2693160cde74e",
+                    "quote": "返工率从 8% 降到 2%。",
+                    "ref": "pt_f6a2693160cde74e",
+                    "source_id": "src_1",
+                    "title": "质量提升",
+                    "version": 1
+                  }
+                ],
+                "status": "deleted"
+              },
+              "after_digest": "b0b761b9bfb652083edfa1517aff1d16b073fbf65c427303398b2954136d490a",
+              "before": {
+                "answer": "返工率从 8% 降到 2%。",
+                "derived_from": {
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_1",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_77b0ae05c7a573d5",
+                "item_digest": "6a5763de7d9986e00508111f704de20520a38fcf2b63c4e5b6f22b901259eb36",
+                "ordinal": 1,
+                "question": "关于「质量提升」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                    "point_id": "pt_f6a2693160cde74e",
+                    "quote": "返工率从 8% 降到 2%。",
+                    "ref": "pt_f6a2693160cde74e",
+                    "source_id": "src_1",
+                    "title": "质量提升",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              "before_digest": "6a5763de7d9986e00508111f704de20520a38fcf2b63c4e5b6f22b901259eb36",
+              "path": "items[1]",
+              "qa_id": "qa_77b0ae05c7a573d5",
+              "source_refs": [
+                {
+                  "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                  "kind": "point_unit",
+                  "locator": "statement",
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "point_id": "pt_f6a2693160cde74e",
+                  "quote": "返工率从 8% 降到 2%。",
+                  "ref": "pt_f6a2693160cde74e",
+                  "source_id": "src_1",
+                  "title": "质量提升",
+                  "version": 1
+                }
+              ]
+            }
+          ],
+          "history": {
+            "digest": "58638eea5db6c9d5291eda7d7380ec5642bf04b0908e5e35cb4c216d8e08e801",
+            "path": "qa-set-history/qaset_062dc66201724acb/58638eea5db6c9d5291eda7d7380ec5642bf04b0908e5e35cb4c216d8e08e801.json"
+          },
+          "item": {
+            "answer": "返工率从 8% 降到 2%。",
+            "derived_from": {
+              "path": "point-units/pt_f6a2693160cde74e/v1.json",
+              "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+              "rule_id": "qa_one_per_point",
+              "rule_version": "1.0.0",
+              "source_id": "src_1",
+              "source_kind": "point_unit",
+              "template_index": 0
+            },
+            "edits": [],
+            "history": [
+              {
+                "action": "delete",
+                "at": "2026-12-17T15:10:00+08:00",
+                "by": "tester",
+                "from_status": "candidate",
+                "note": "与另一条重复，删除留 tombstone",
+                "to_status": "deleted"
+              }
+            ],
+            "id": "qa_77b0ae05c7a573d5",
+            "item_digest": "b0b761b9bfb652083edfa1517aff1d16b073fbf65c427303398b2954136d490a",
+            "ordinal": 1,
+            "question": "关于「质量提升」，要点是什么？",
+            "source_refs": [
+              {
+                "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                "kind": "point_unit",
+                "locator": "statement",
+                "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                "point_id": "pt_f6a2693160cde74e",
+                "quote": "返工率从 8% 降到 2%。",
+                "ref": "pt_f6a2693160cde74e",
+                "source_id": "src_1",
+                "title": "质量提升",
+                "version": 1
+              }
+            ],
+            "status": "deleted"
+          },
+          "item_id": "qa_77b0ae05c7a573d5",
+          "ok": true,
+          "path": "qa-sets/qaset_062dc66201724acb.json",
+          "previous_set_digest": "58638eea5db6c9d5291eda7d7380ec5642bf04b0908e5e35cb4c216d8e08e801",
+          "removed": [],
+          "schema": "nf-qa-operation/1",
+          "set": {
+            "by": "tester",
+            "created_at": "2026-12-17T15:00:00+08:00",
+            "form_check": {
+              "check_digest": "6eff6ef8e624cfe3629faf91464cdc2d20e310d1a9ebaa004f8e204aa82a65ab",
+              "checked": [
+                "required_units",
+                "ordered_units",
+                "target_formats_supported"
+              ],
+              "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+              "form_id": "qa",
+              "form_version": "1.0.0",
+              "issues": [],
+              "passed": true,
+              "requested_formats": [
+                "md",
+                "html",
+                "json"
+              ],
+              "schema": "nf-delivery-form-check/1",
+              "target_formats": [
+                "md",
+                "html",
+                "json"
+              ]
+            },
+            "id": "qaset_062dc66201724acb",
+            "items": [
+              {
+                "answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [
+                  {
+                    "after_answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                    "after_question": "关于「成本下降」，要点是什么？",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "before_answer": "采用批处理后，单件处理成本下降 32%。",
+                    "before_question": "关于「成本下降」，要点是什么？",
+                    "by": "tester"
+                  }
+                ],
+                "history": [
+                  {
+                    "action": "confirm",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "审阅通过：来源与答案一致",
+                    "to_status": "confirmed"
+                  },
+                  {
+                    "action": "edit",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "confirmed",
+                    "note": "改写措辞，保留来源",
+                    "to_status": "needs_review"
+                  }
+                ],
+                "id": "qa_e454100336060679",
+                "item_digest": "00909ecf75abfcad380ad86fde56d27c7d5bdcc06683a9f7acdeb2fd71c48951",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "needs_review"
+              },
+              {
+                "answer": "返工率从 8% 降到 2%。",
+                "derived_from": {
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_1",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [
+                  {
+                    "action": "delete",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "与另一条重复，删除留 tombstone",
+                    "to_status": "deleted"
+                  }
+                ],
+                "id": "qa_77b0ae05c7a573d5",
+                "item_digest": "b0b761b9bfb652083edfa1517aff1d16b073fbf65c427303398b2954136d490a",
+                "ordinal": 1,
+                "question": "关于「质量提升」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                    "point_id": "pt_f6a2693160cde74e",
+                    "quote": "返工率从 8% 降到 2%。",
+                    "ref": "pt_f6a2693160cde74e",
+                    "source_id": "src_1",
+                    "title": "质量提升",
+                    "version": 1
+                  }
+                ],
+                "status": "deleted"
+              },
+              {
+                "answer": "交付周期缩短到 3 天。",
+                "derived_from": {
+                  "path": "point-units/pt_d9affaddb311be08/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_2",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_1594c1a36b49a4ec",
+                "item_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+                "ordinal": 2,
+                "question": "关于「交付更快」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "6c41e5348a497a5c83871603950e7172e9f4abac793d27b4c63d43d4b8c7fbd0",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v1.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 3 天。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              }
+            ],
+            "ready": true,
+            "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+            "rule_id": "qa_one_per_point",
+            "rule_version": "1.0.0",
+            "schema": "nf-qa-set/1",
+            "set_digest": "3122f68442e99680edd9b0fea91cc0fe97aab7bbe93a62c0c52b57426ef49eef",
+            "source_graph": {
+              "digest": "b13cdebda987e27d2657469405c22b523ba4019da817c8806a31be8c128942d0",
+              "id": "proj_25c71dd8bd4afc6c"
+            },
+            "source_version_digest": "4fd06c2cc5e542ac209f296cdfd63ccb9ef4314323d780857c812c970927df81",
+            "title": "成本结论问答",
+            "updated_at": "2026-12-17T15:10:00+08:00"
+          },
+          "set_digest": "3122f68442e99680edd9b0fea91cc0fe97aab7bbe93a62c0c52b57426ef49eef",
+          "set_id": "qaset_062dc66201724acb",
+          "unchanged_count": 2,
+          "untouched": 2
+        }
+      }
+    ],
+    "qa-edit": [
+      {
+        "input": {
+          "answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+          "at": "2026-12-17T15:10:00+08:00",
+          "by": "tester",
+          "confirm": true,
+          "id": "qaset_062dc66201724acb",
+          "item_id": "qa_e454100336060679",
+          "note": "改写措辞，保留来源",
+          "root": "$TMP/root"
+        },
+        "name": "qa-edit-golden",
+        "output": {
+          "action": "edit",
+          "added": [],
+          "already": false,
+          "at": "2026-12-17T15:10:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [
+                  {
+                    "after_answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                    "after_question": "关于「成本下降」，要点是什么？",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "before_answer": "采用批处理后，单件处理成本下降 32%。",
+                    "before_question": "关于「成本下降」，要点是什么？",
+                    "by": "tester"
+                  }
+                ],
+                "history": [
+                  {
+                    "action": "confirm",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "审阅通过：来源与答案一致",
+                    "to_status": "confirmed"
+                  },
+                  {
+                    "action": "edit",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "confirmed",
+                    "note": "改写措辞，保留来源",
+                    "to_status": "needs_review"
+                  }
+                ],
+                "id": "qa_e454100336060679",
+                "item_digest": "00909ecf75abfcad380ad86fde56d27c7d5bdcc06683a9f7acdeb2fd71c48951",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "needs_review"
+              },
+              "after_digest": "00909ecf75abfcad380ad86fde56d27c7d5bdcc06683a9f7acdeb2fd71c48951",
+              "before": {
+                "answer": "采用批处理后，单件处理成本下降 32%。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [
+                  {
+                    "action": "confirm",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "审阅通过：来源与答案一致",
+                    "to_status": "confirmed"
+                  }
+                ],
+                "id": "qa_e454100336060679",
+                "item_digest": "4a5a2ff384817dadd7d1f5db2becb29e02ac9f910ec9f802bab046b3563c0598",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "confirmed"
+              },
+              "before_digest": "4a5a2ff384817dadd7d1f5db2becb29e02ac9f910ec9f802bab046b3563c0598",
+              "path": "items[0]",
+              "qa_id": "qa_e454100336060679",
+              "source_refs": [
+                {
+                  "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                  "kind": "point_unit",
+                  "locator": "statement",
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "point_id": "pt_ff2afea3fcee516e",
+                  "quote": "采用批处理后，单件处理成本下降 32%。",
+                  "ref": "pt_ff2afea3fcee516e",
+                  "source_id": "src_0",
+                  "title": "成本下降",
+                  "version": 1
+                }
+              ]
+            }
+          ],
+          "history": {
+            "digest": "e120e128d849e1e68a0fbfee296991bb71e43be76bf13ec6300ec9530b6b76d3",
+            "path": "qa-set-history/qaset_062dc66201724acb/e120e128d849e1e68a0fbfee296991bb71e43be76bf13ec6300ec9530b6b76d3.json"
+          },
+          "item": {
+            "answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+            "derived_from": {
+              "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+              "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+              "rule_id": "qa_one_per_point",
+              "rule_version": "1.0.0",
+              "source_id": "src_0",
+              "source_kind": "point_unit",
+              "template_index": 0
+            },
+            "edits": [
+              {
+                "after_answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                "after_question": "关于「成本下降」，要点是什么？",
+                "at": "2026-12-17T15:10:00+08:00",
+                "before_answer": "采用批处理后，单件处理成本下降 32%。",
+                "before_question": "关于「成本下降」，要点是什么？",
+                "by": "tester"
+              }
+            ],
+            "history": [
+              {
+                "action": "confirm",
+                "at": "2026-12-17T15:10:00+08:00",
+                "by": "tester",
+                "from_status": "candidate",
+                "note": "审阅通过：来源与答案一致",
+                "to_status": "confirmed"
+              },
+              {
+                "action": "edit",
+                "at": "2026-12-17T15:10:00+08:00",
+                "by": "tester",
+                "from_status": "confirmed",
+                "note": "改写措辞，保留来源",
+                "to_status": "needs_review"
+              }
+            ],
+            "id": "qa_e454100336060679",
+            "item_digest": "00909ecf75abfcad380ad86fde56d27c7d5bdcc06683a9f7acdeb2fd71c48951",
+            "ordinal": 0,
+            "question": "关于「成本下降」，要点是什么？",
+            "source_refs": [
+              {
+                "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                "kind": "point_unit",
+                "locator": "statement",
+                "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                "point_id": "pt_ff2afea3fcee516e",
+                "quote": "采用批处理后，单件处理成本下降 32%。",
+                "ref": "pt_ff2afea3fcee516e",
+                "source_id": "src_0",
+                "title": "成本下降",
+                "version": 1
+              }
+            ],
+            "status": "needs_review"
+          },
+          "item_id": "qa_e454100336060679",
+          "ok": true,
+          "path": "qa-sets/qaset_062dc66201724acb.json",
+          "previous_set_digest": "e120e128d849e1e68a0fbfee296991bb71e43be76bf13ec6300ec9530b6b76d3",
+          "removed": [],
+          "schema": "nf-qa-operation/1",
+          "set": {
+            "by": "tester",
+            "created_at": "2026-12-17T15:00:00+08:00",
+            "form_check": {
+              "check_digest": "6eff6ef8e624cfe3629faf91464cdc2d20e310d1a9ebaa004f8e204aa82a65ab",
+              "checked": [
+                "required_units",
+                "ordered_units",
+                "target_formats_supported"
+              ],
+              "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+              "form_id": "qa",
+              "form_version": "1.0.0",
+              "issues": [],
+              "passed": true,
+              "requested_formats": [
+                "md",
+                "html",
+                "json"
+              ],
+              "schema": "nf-delivery-form-check/1",
+              "target_formats": [
+                "md",
+                "html",
+                "json"
+              ]
+            },
+            "id": "qaset_062dc66201724acb",
+            "items": [
+              {
+                "answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [
+                  {
+                    "after_answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                    "after_question": "关于「成本下降」，要点是什么？",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "before_answer": "采用批处理后，单件处理成本下降 32%。",
+                    "before_question": "关于「成本下降」，要点是什么？",
+                    "by": "tester"
+                  }
+                ],
+                "history": [
+                  {
+                    "action": "confirm",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "审阅通过：来源与答案一致",
+                    "to_status": "confirmed"
+                  },
+                  {
+                    "action": "edit",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "confirmed",
+                    "note": "改写措辞，保留来源",
+                    "to_status": "needs_review"
+                  }
+                ],
+                "id": "qa_e454100336060679",
+                "item_digest": "00909ecf75abfcad380ad86fde56d27c7d5bdcc06683a9f7acdeb2fd71c48951",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "needs_review"
+              },
+              {
+                "answer": "返工率从 8% 降到 2%。",
+                "derived_from": {
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_1",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_77b0ae05c7a573d5",
+                "item_digest": "6a5763de7d9986e00508111f704de20520a38fcf2b63c4e5b6f22b901259eb36",
+                "ordinal": 1,
+                "question": "关于「质量提升」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                    "point_id": "pt_f6a2693160cde74e",
+                    "quote": "返工率从 8% 降到 2%。",
+                    "ref": "pt_f6a2693160cde74e",
+                    "source_id": "src_1",
+                    "title": "质量提升",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              {
+                "answer": "交付周期缩短到 3 天。",
+                "derived_from": {
+                  "path": "point-units/pt_d9affaddb311be08/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_2",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_1594c1a36b49a4ec",
+                "item_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+                "ordinal": 2,
+                "question": "关于「交付更快」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "6c41e5348a497a5c83871603950e7172e9f4abac793d27b4c63d43d4b8c7fbd0",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v1.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 3 天。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              }
+            ],
+            "ready": true,
+            "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+            "rule_id": "qa_one_per_point",
+            "rule_version": "1.0.0",
+            "schema": "nf-qa-set/1",
+            "set_digest": "58638eea5db6c9d5291eda7d7380ec5642bf04b0908e5e35cb4c216d8e08e801",
+            "source_graph": {
+              "digest": "b13cdebda987e27d2657469405c22b523ba4019da817c8806a31be8c128942d0",
+              "id": "proj_25c71dd8bd4afc6c"
+            },
+            "source_version_digest": "4fd06c2cc5e542ac209f296cdfd63ccb9ef4314323d780857c812c970927df81",
+            "title": "成本结论问答",
+            "updated_at": "2026-12-17T15:10:00+08:00"
+          },
+          "set_digest": "58638eea5db6c9d5291eda7d7380ec5642bf04b0908e5e35cb4c216d8e08e801",
+          "set_id": "qaset_062dc66201724acb",
+          "unchanged_count": 2,
+          "untouched": 2
+        }
+      }
+    ],
+    "qa-generate": [
+      {
+        "input": {
+          "at": "2026-12-17T15:00:00+08:00",
+          "by": "tester",
+          "confirm": true,
+          "graph_id": "proj_25c71dd8bd4afc6c",
+          "root": "$TMP/root"
+        },
+        "name": "qa-generate-golden",
+        "output": {
+          "action": "generate",
+          "added": [
+            {
+              "item": {
+                "answer": "采用批处理后，单件处理成本下降 32%。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_e454100336060679",
+                "item_digest": "0ae7da7f4941481bfe0c7595b03f0d215b03a109d7f898bf140618f7a07e0e94",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              "ordinal": 0,
+              "path": "items[0]",
+              "qa_id": "qa_e454100336060679"
+            },
+            {
+              "item": {
+                "answer": "返工率从 8% 降到 2%。",
+                "derived_from": {
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_1",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_77b0ae05c7a573d5",
+                "item_digest": "6a5763de7d9986e00508111f704de20520a38fcf2b63c4e5b6f22b901259eb36",
+                "ordinal": 1,
+                "question": "关于「质量提升」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                    "point_id": "pt_f6a2693160cde74e",
+                    "quote": "返工率从 8% 降到 2%。",
+                    "ref": "pt_f6a2693160cde74e",
+                    "source_id": "src_1",
+                    "title": "质量提升",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              "ordinal": 1,
+              "path": "items[1]",
+              "qa_id": "qa_77b0ae05c7a573d5"
+            },
+            {
+              "item": {
+                "answer": "交付周期缩短到 3 天。",
+                "derived_from": {
+                  "path": "point-units/pt_d9affaddb311be08/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_2",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_1594c1a36b49a4ec",
+                "item_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+                "ordinal": 2,
+                "question": "关于「交付更快」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "6c41e5348a497a5c83871603950e7172e9f4abac793d27b4c63d43d4b8c7fbd0",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v1.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 3 天。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              "ordinal": 2,
+              "path": "items[2]",
+              "qa_id": "qa_1594c1a36b49a4ec"
+            }
+          ],
+          "already": false,
+          "at": "2026-12-17T15:00:00+08:00",
+          "by": "tester",
+          "changed": [],
+          "ok": true,
+          "path": "qa-sets/qaset_062dc66201724acb.json",
+          "previous_set_digest": null,
+          "removed": [],
+          "rule_changed": false,
+          "schema": "nf-qa-operation/1",
+          "set": {
+            "by": "tester",
+            "created_at": "2026-12-17T15:00:00+08:00",
+            "form_check": {
+              "check_digest": "6eff6ef8e624cfe3629faf91464cdc2d20e310d1a9ebaa004f8e204aa82a65ab",
+              "checked": [
+                "required_units",
+                "ordered_units",
+                "target_formats_supported"
+              ],
+              "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+              "form_id": "qa",
+              "form_version": "1.0.0",
+              "issues": [],
+              "passed": true,
+              "requested_formats": [
+                "md",
+                "html",
+                "json"
+              ],
+              "schema": "nf-delivery-form-check/1",
+              "target_formats": [
+                "md",
+                "html",
+                "json"
+              ]
+            },
+            "id": "qaset_062dc66201724acb",
+            "items": [
+              {
+                "answer": "采用批处理后，单件处理成本下降 32%。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_e454100336060679",
+                "item_digest": "0ae7da7f4941481bfe0c7595b03f0d215b03a109d7f898bf140618f7a07e0e94",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              {
+                "answer": "返工率从 8% 降到 2%。",
+                "derived_from": {
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_1",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_77b0ae05c7a573d5",
+                "item_digest": "6a5763de7d9986e00508111f704de20520a38fcf2b63c4e5b6f22b901259eb36",
+                "ordinal": 1,
+                "question": "关于「质量提升」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                    "point_id": "pt_f6a2693160cde74e",
+                    "quote": "返工率从 8% 降到 2%。",
+                    "ref": "pt_f6a2693160cde74e",
+                    "source_id": "src_1",
+                    "title": "质量提升",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              {
+                "answer": "交付周期缩短到 3 天。",
+                "derived_from": {
+                  "path": "point-units/pt_d9affaddb311be08/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_2",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_1594c1a36b49a4ec",
+                "item_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+                "ordinal": 2,
+                "question": "关于「交付更快」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "6c41e5348a497a5c83871603950e7172e9f4abac793d27b4c63d43d4b8c7fbd0",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v1.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 3 天。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              }
+            ],
+            "ready": true,
+            "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+            "rule_id": "qa_one_per_point",
+            "rule_version": "1.0.0",
+            "schema": "nf-qa-set/1",
+            "set_digest": "b2f829d502ae782fc82cb1769e356918a2eb2a3f1fa9b5389691603f5933c199",
+            "source_graph": {
+              "digest": "b13cdebda987e27d2657469405c22b523ba4019da817c8806a31be8c128942d0",
+              "id": "proj_25c71dd8bd4afc6c"
+            },
+            "source_version_digest": "4fd06c2cc5e542ac209f296cdfd63ccb9ef4314323d780857c812c970927df81",
+            "title": "成本结论问答",
+            "updated_at": "2026-12-17T15:00:00+08:00"
+          },
+          "set_digest": "b2f829d502ae782fc82cb1769e356918a2eb2a3f1fa9b5389691603f5933c199",
+          "set_id": "qaset_062dc66201724acb",
+          "unchanged_count": 0,
+          "untouched": 0
+        }
+      }
+    ],
+    "qa-reproject": [
+      {
+        "input": {
+          "at": "2026-12-17T15:20:00+08:00",
+          "by": "tester",
+          "confirm": true,
+          "id": "qaset_062dc66201724acb",
+          "root": "$TMP/root"
+        },
+        "name": "qa-reproject-golden",
+        "output": {
+          "action": "reproject",
+          "added": [],
+          "already": false,
+          "at": "2026-12-17T15:20:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "answer": "交付周期缩短到 2 个工作日。",
+                "derived_from": {
+                  "path": "point-units/pt_d9affaddb311be08/v2.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_2",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [
+                  {
+                    "action": "reproject",
+                    "at": "2026-12-17T15:20:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "来源摘要变化：旧答 outdated，重投影到当前来源/规则（v1 → v2）；confirmed 降 needs_review，deleted 保持 tombstone",
+                    "to_status": "candidate"
+                  }
+                ],
+                "id": "qa_1594c1a36b49a4ec",
+                "item_digest": "1fb97fb1c80246edf0760c2244992758b3df4026a16ec7d876af78dda9aae0f7",
+                "ordinal": 2,
+                "question": "关于「交付更快」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "b2c4a76652795cf5b391a75bf08ce2b577cae6636b8c441e03bfc1249db70c42",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v2.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 2 个工作日。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 2
+                  }
+                ],
+                "status": "candidate"
+              },
+              "after_digest": "1fb97fb1c80246edf0760c2244992758b3df4026a16ec7d876af78dda9aae0f7",
+              "before": {
+                "answer": "交付周期缩短到 3 天。",
+                "derived_from": {
+                  "path": "point-units/pt_d9affaddb311be08/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_2",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [],
+                "id": "qa_1594c1a36b49a4ec",
+                "item_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+                "ordinal": 2,
+                "question": "关于「交付更快」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "6c41e5348a497a5c83871603950e7172e9f4abac793d27b4c63d43d4b8c7fbd0",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v1.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 3 天。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 1
+                  }
+                ],
+                "status": "candidate"
+              },
+              "before_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+              "path": "items[2]",
+              "qa_id": "qa_1594c1a36b49a4ec",
+              "source_refs": [
+                {
+                  "digest": "b2c4a76652795cf5b391a75bf08ce2b577cae6636b8c441e03bfc1249db70c42",
+                  "kind": "point_unit",
+                  "locator": "statement",
+                  "path": "point-units/pt_d9affaddb311be08/v2.json",
+                  "point_id": "pt_d9affaddb311be08",
+                  "quote": "交付周期缩短到 2 个工作日。",
+                  "ref": "pt_d9affaddb311be08",
+                  "source_id": "src_2",
+                  "title": "交付更快",
+                  "version": 2
+                }
+              ]
+            }
+          ],
+          "diff": {
+            "added": [],
+            "changed": [
+              {
+                "after": {
+                  "answer": "交付周期缩短到 2 个工作日。",
+                  "derived_from": {
+                    "path": "point-units/pt_d9affaddb311be08/v2.json",
+                    "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                    "rule_id": "qa_one_per_point",
+                    "rule_version": "1.0.0",
+                    "source_id": "src_2",
+                    "source_kind": "point_unit",
+                    "template_index": 0
+                  },
+                  "edits": [],
+                  "history": [
+                    {
+                      "action": "reproject",
+                      "at": "2026-12-17T15:20:00+08:00",
+                      "by": "tester",
+                      "from_status": "candidate",
+                      "note": "来源摘要变化：旧答 outdated，重投影到当前来源/规则（v1 → v2）；confirmed 降 needs_review，deleted 保持 tombstone",
+                      "to_status": "candidate"
+                    }
+                  ],
+                  "id": "qa_1594c1a36b49a4ec",
+                  "item_digest": "1fb97fb1c80246edf0760c2244992758b3df4026a16ec7d876af78dda9aae0f7",
+                  "ordinal": 2,
+                  "question": "关于「交付更快」，要点是什么？",
+                  "source_refs": [
+                    {
+                      "digest": "b2c4a76652795cf5b391a75bf08ce2b577cae6636b8c441e03bfc1249db70c42",
+                      "kind": "point_unit",
+                      "locator": "statement",
+                      "path": "point-units/pt_d9affaddb311be08/v2.json",
+                      "point_id": "pt_d9affaddb311be08",
+                      "quote": "交付周期缩短到 2 个工作日。",
+                      "ref": "pt_d9affaddb311be08",
+                      "source_id": "src_2",
+                      "title": "交付更快",
+                      "version": 2
+                    }
+                  ],
+                  "status": "candidate"
+                },
+                "after_digest": "1fb97fb1c80246edf0760c2244992758b3df4026a16ec7d876af78dda9aae0f7",
+                "before": {
+                  "answer": "交付周期缩短到 3 天。",
+                  "derived_from": {
+                    "path": "point-units/pt_d9affaddb311be08/v1.json",
+                    "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                    "rule_id": "qa_one_per_point",
+                    "rule_version": "1.0.0",
+                    "source_id": "src_2",
+                    "source_kind": "point_unit",
+                    "template_index": 0
+                  },
+                  "edits": [],
+                  "history": [],
+                  "id": "qa_1594c1a36b49a4ec",
+                  "item_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+                  "ordinal": 2,
+                  "question": "关于「交付更快」，要点是什么？",
+                  "source_refs": [
+                    {
+                      "digest": "6c41e5348a497a5c83871603950e7172e9f4abac793d27b4c63d43d4b8c7fbd0",
+                      "kind": "point_unit",
+                      "locator": "statement",
+                      "path": "point-units/pt_d9affaddb311be08/v1.json",
+                      "point_id": "pt_d9affaddb311be08",
+                      "quote": "交付周期缩短到 3 天。",
+                      "ref": "pt_d9affaddb311be08",
+                      "source_id": "src_2",
+                      "title": "交付更快",
+                      "version": 1
+                    }
+                  ],
+                  "status": "candidate"
+                },
+                "before_digest": "bd82857546c296da29402d53a3eab33cb9090c2248571222f58e45fa9989a9a4",
+                "path": "items[2]",
+                "qa_id": "qa_1594c1a36b49a4ec",
+                "source_refs": [
+                  {
+                    "digest": "b2c4a76652795cf5b391a75bf08ce2b577cae6636b8c441e03bfc1249db70c42",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v2.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 2 个工作日。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 2
+                  }
+                ]
+              }
+            ],
+            "diff_digest": "7d0396396d90ae4dd69b4912d4988a4a3af3a515675a75bbff3754f7bb7a7d90",
+            "from": {
+              "set_digest": "3122f68442e99680edd9b0fea91cc0fe97aab7bbe93a62c0c52b57426ef49eef",
+              "set_id": "qaset_062dc66201724acb"
+            },
+            "removed": [],
+            "schema": "nf-qa-diff/1",
+            "summary": {
+              "added": 0,
+              "changed": 1,
+              "removed": 0,
+              "total_from": 3,
+              "total_to": 3,
+              "unchanged": 2
+            },
+            "to": {
+              "set_digest": "3e8571271ac3ca134419801ee2722d9ab4adfada0672c142fa687a72434e8ed8",
+              "set_id": "qaset_062dc66201724acb"
+            },
+            "unchanged": [
+              "qa_e454100336060679",
+              "qa_77b0ae05c7a573d5"
+            ],
+            "unchanged_count": 2
+          },
+          "history": {
+            "digest": "3122f68442e99680edd9b0fea91cc0fe97aab7bbe93a62c0c52b57426ef49eef",
+            "path": "qa-set-history/qaset_062dc66201724acb/3122f68442e99680edd9b0fea91cc0fe97aab7bbe93a62c0c52b57426ef49eef.json"
+          },
+          "ok": true,
+          "path": "qa-sets/qaset_062dc66201724acb.json",
+          "previous_set_digest": "3122f68442e99680edd9b0fea91cc0fe97aab7bbe93a62c0c52b57426ef49eef",
+          "removed": [],
+          "rule_changed": false,
+          "schema": "nf-qa-operation/1",
+          "set": {
+            "by": "tester",
+            "created_at": "2026-12-17T15:00:00+08:00",
+            "form_check": {
+              "check_digest": "6eff6ef8e624cfe3629faf91464cdc2d20e310d1a9ebaa004f8e204aa82a65ab",
+              "checked": [
+                "required_units",
+                "ordered_units",
+                "target_formats_supported"
+              ],
+              "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+              "form_id": "qa",
+              "form_version": "1.0.0",
+              "issues": [],
+              "passed": true,
+              "requested_formats": [
+                "md",
+                "html",
+                "json"
+              ],
+              "schema": "nf-delivery-form-check/1",
+              "target_formats": [
+                "md",
+                "html",
+                "json"
+              ]
+            },
+            "id": "qaset_062dc66201724acb",
+            "items": [
+              {
+                "answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                "derived_from": {
+                  "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_0",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [
+                  {
+                    "after_answer": "采用批处理后，单件处理成本下降 32%（已人工改写并标注口径）。",
+                    "after_question": "关于「成本下降」，要点是什么？",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "before_answer": "采用批处理后，单件处理成本下降 32%。",
+                    "before_question": "关于「成本下降」，要点是什么？",
+                    "by": "tester"
+                  }
+                ],
+                "history": [
+                  {
+                    "action": "confirm",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "审阅通过：来源与答案一致",
+                    "to_status": "confirmed"
+                  },
+                  {
+                    "action": "edit",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "confirmed",
+                    "note": "改写措辞，保留来源",
+                    "to_status": "needs_review"
+                  }
+                ],
+                "id": "qa_e454100336060679",
+                "item_digest": "00909ecf75abfcad380ad86fde56d27c7d5bdcc06683a9f7acdeb2fd71c48951",
+                "ordinal": 0,
+                "question": "关于「成本下降」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+                    "point_id": "pt_ff2afea3fcee516e",
+                    "quote": "采用批处理后，单件处理成本下降 32%。",
+                    "ref": "pt_ff2afea3fcee516e",
+                    "source_id": "src_0",
+                    "title": "成本下降",
+                    "version": 1
+                  }
+                ],
+                "status": "needs_review"
+              },
+              {
+                "answer": "返工率从 8% 降到 2%。",
+                "derived_from": {
+                  "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_1",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [
+                  {
+                    "action": "delete",
+                    "at": "2026-12-17T15:10:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "与另一条重复，删除留 tombstone",
+                    "to_status": "deleted"
+                  }
+                ],
+                "id": "qa_77b0ae05c7a573d5",
+                "item_digest": "b0b761b9bfb652083edfa1517aff1d16b073fbf65c427303398b2954136d490a",
+                "ordinal": 1,
+                "question": "关于「质量提升」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_f6a2693160cde74e/v1.json",
+                    "point_id": "pt_f6a2693160cde74e",
+                    "quote": "返工率从 8% 降到 2%。",
+                    "ref": "pt_f6a2693160cde74e",
+                    "source_id": "src_1",
+                    "title": "质量提升",
+                    "version": 1
+                  }
+                ],
+                "status": "deleted"
+              },
+              {
+                "answer": "交付周期缩短到 2 个工作日。",
+                "derived_from": {
+                  "path": "point-units/pt_d9affaddb311be08/v2.json",
+                  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+                  "rule_id": "qa_one_per_point",
+                  "rule_version": "1.0.0",
+                  "source_id": "src_2",
+                  "source_kind": "point_unit",
+                  "template_index": 0
+                },
+                "edits": [],
+                "history": [
+                  {
+                    "action": "reproject",
+                    "at": "2026-12-17T15:20:00+08:00",
+                    "by": "tester",
+                    "from_status": "candidate",
+                    "note": "来源摘要变化：旧答 outdated，重投影到当前来源/规则（v1 → v2）；confirmed 降 needs_review，deleted 保持 tombstone",
+                    "to_status": "candidate"
+                  }
+                ],
+                "id": "qa_1594c1a36b49a4ec",
+                "item_digest": "1fb97fb1c80246edf0760c2244992758b3df4026a16ec7d876af78dda9aae0f7",
+                "ordinal": 2,
+                "question": "关于「交付更快」，要点是什么？",
+                "source_refs": [
+                  {
+                    "digest": "b2c4a76652795cf5b391a75bf08ce2b577cae6636b8c441e03bfc1249db70c42",
+                    "kind": "point_unit",
+                    "locator": "statement",
+                    "path": "point-units/pt_d9affaddb311be08/v2.json",
+                    "point_id": "pt_d9affaddb311be08",
+                    "quote": "交付周期缩短到 2 个工作日。",
+                    "ref": "pt_d9affaddb311be08",
+                    "source_id": "src_2",
+                    "title": "交付更快",
+                    "version": 2
+                  }
+                ],
+                "status": "candidate"
+              }
+            ],
+            "ready": true,
+            "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+            "rule_id": "qa_one_per_point",
+            "rule_version": "1.0.0",
+            "schema": "nf-qa-set/1",
+            "set_digest": "3e8571271ac3ca134419801ee2722d9ab4adfada0672c142fa687a72434e8ed8",
+            "source_graph": {
+              "digest": "b13cdebda987e27d2657469405c22b523ba4019da817c8806a31be8c128942d0",
+              "id": "proj_25c71dd8bd4afc6c"
+            },
+            "source_version_digest": "0fdc6476c6c86a2980645569c7796f095c42c7a0e8b840d96348451e6a699963",
+            "title": "成本结论问答",
+            "updated_at": "2026-12-17T15:20:00+08:00"
+          },
+          "set_digest": "3e8571271ac3ca134419801ee2722d9ab4adfada0672c142fa687a72434e8ed8",
+          "set_id": "qaset_062dc66201724acb",
+          "unchanged_count": 2,
+          "untouched": 2
+        }
+      }
+    ],
+    "qa-rule-save": [
+      {
+        "input": {
+          "at": "2026-12-17T15:00:00+08:00",
+          "by": "tester",
+          "confirm": true,
+          "root": "$TMP/root",
+          "rule": {
+            "answer": {
+              "from": "point.statement"
+            },
+            "id": "qa_two_per_point",
+            "max_items": 50,
+            "one_per_source": false,
+            "question": {
+              "from": "point.title",
+              "template": "关于「{title}」，要点是什么？",
+              "variants": [
+                "关于「{title}」，原文给出的关键事实是什么？"
+              ]
+            },
+            "rule_digest": "d7af5b58be9a48874735f0be33b697df716ef9b1abe9adfa5286ecbd5a354dc4",
+            "schema": "nf-qa-rule/1",
+            "source_kind": "point_unit",
+            "status": "candidate",
+            "target_form": "qa",
+            "title": "一点两问（多候选）",
+            "version": "1.0.0"
+          }
+        },
+        "name": "qa-rule-save-golden",
+        "output": {
+          "action": "rule-save",
+          "added": [],
+          "already": false,
+          "at": "2026-12-17T15:00:00+08:00",
+          "by": "tester",
+          "changed": [],
+          "ok": true,
+          "path": "qa-rules/qa_two_per_point.json",
+          "previous_set_digest": null,
+          "removed": [],
+          "rule": {
+            "answer": {
+              "from": "point.statement"
+            },
+            "id": "qa_two_per_point",
+            "max_items": 50,
+            "one_per_source": false,
+            "question": {
+              "from": "point.title",
+              "template": "关于「{title}」，要点是什么？",
+              "variants": [
+                "关于「{title}」，原文给出的关键事实是什么？"
+              ]
+            },
+            "rule_digest": "d7af5b58be9a48874735f0be33b697df716ef9b1abe9adfa5286ecbd5a354dc4",
+            "schema": "nf-qa-rule/1",
+            "source_kind": "point_unit",
+            "status": "candidate",
+            "target_form": "qa",
+            "title": "一点两问（多候选）",
+            "version": "1.0.0"
+          },
+          "rule_digest": "d7af5b58be9a48874735f0be33b697df716ef9b1abe9adfa5286ecbd5a354dc4",
+          "rule_id": "qa_two_per_point",
+          "schema": "nf-qa-operation/1",
+          "set": null,
+          "set_digest": null,
+          "set_id": null,
+          "unchanged_count": 0,
+          "untouched": 0
+        }
+      }
+    ],
     "quantity-render": [
       {
         "input": {

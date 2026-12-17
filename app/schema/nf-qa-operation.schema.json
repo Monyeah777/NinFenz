@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-qa-operation.schema.json",
+  "title": "nf-qa-operation/1",
+  "description": "V6-32 qa-rule-save / qa-generate / qa-confirm / qa-edit / qa-delete / qa-reproject 写操作结果：changed/added/removed 只列实际变化；previous_set_digest 指向 qa-set-history 旧快照；set_digest 为新版本摘要。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "set_id",
+    "set_digest",
+    "previous_set_digest",
+    "changed",
+    "added",
+    "removed",
+    "untouched",
+    "unchanged_count",
+    "set",
+    "path"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-qa-operation/1"
+    },
+    "action": {
+      "enum": [
+        "rule-save",
+        "generate",
+        "confirm",
+        "edit",
+        "delete",
+        "reproject"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "set_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^qaset_[0-9a-f]{16}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "set_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "previous_set_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "added": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "untouched": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unchanged_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "set": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "object"
+    },
+    "diff": {
+      "type": "object"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "type": "string"
+    },
+    "rule_changed": {
+      "type": "boolean"
+    },
+    "rule_id": {
+      "type": "string"
+    },
+    "rule_digest": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "object"
+    },
+    "item": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "item_id": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

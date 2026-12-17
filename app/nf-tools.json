@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 372,
-  "documented_count": 268,
+  "count": 386,
+  "documented_count": 282,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 240,
-    "fs_write": 132,
+    "none": 248,
+    "fs_write": 138,
     "unknown": 0
   },
   "ops": [
@@ -5495,6 +5495,276 @@
       ]
     },
     {
+      "name": "qa-confirm",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "expect_set_digest",
+        "id",
+        "item_id",
+        "note",
+        "root"
+      ],
+      "request": "`root`, `id`, `item_id`: qa id, `note?`, `expect_set_digest?`, `confirm`: bool, `at?`, `by?`",
+      "result": "`nf-qa-operation/1`（action=confirm；changed 仅该 item before/after；新 set_digest；hashistory）",
+      "exit": "写 op；confirmed 门槛：source_refs 非空且逐条 source_ref 有效（digest/path/quote/locator 对、当前版本、非 deleted）；不满足→NF-QA-018 零写入；已是 confirmed→already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-delete",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "expect_set_digest",
+        "id",
+        "item_id",
+        "note",
+        "root"
+      ],
+      "request": "`root`, `id`, `item_id`, `note?`, `expect_set_digest?`, `confirm`, `at?`, `by?`",
+      "result": "`nf-qa-operation/1`（action=delete；changed 仅该 item；status=deleted；新 set_digest；history）",
+      "exit": "写 op；tombstone 不消失，保留 Q/A/source_refs/edits/history；其它 item 字节不变；already deleted→already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-edit",
+      "documented": true,
+      "request_fields": [
+        "answer",
+        "at",
+        "by",
+        "confirm",
+        "expect_set_digest",
+        "id",
+        "item_id",
+        "note",
+        "question",
+        "root"
+      ],
+      "request": "`root`, `id`, `item_id`, `question?`, `answer?`, `note?`, `expect_set_digest?`, `confirm`, `at?`, `by?`",
+      "result": "`nf-qa-operation/1`（action=edit；changed 仅该 item before/after；新 set_digest；history）",
+      "exit": "写 op；至少给非空 question(≤500) 或 answer(≤8000)；保留 source_refs/derived_from；追加 edits/history；status→needs_review 且同 item id；deleted tombstone 不可编辑；同文本→already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-generate",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "graph_id",
+        "root",
+        "rule_id"
+      ],
+      "request": "`root`, `graph_id`: V6-30 proj id, `rule_id?`, `confirm`: bool, `at?`, `by?`",
+      "result": "`nf-qa-operation/1`（action=generate；set/added/untouched/set_digest）",
+      "exit": "写 op；从来源图 point_unit sources 逐源生成候选 Q/A（每条 source_refs 含 quote；初始 candidate）；V6-29 qa form-check 通过才 ready；无 point→NF-QA-006；超 max_items→NF-QA-007；重复 point→NF-QA-008",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-history",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`: set id",
+      "result": "`nf-qa-history/1`（history[{digest,updated_at,path}], count）",
+      "exit": "只读；旧 set 快照在 qa-set-history/<id>/<digest>.json",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-qa-list/1`（sets[{id,title,state,ready,item_count,status_counts,set_digest,pending}], invalid[]）",
+      "exit": "只读",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-reproject",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "expect_set_digest",
+        "id",
+        "root",
+        "rule_id"
+      ],
+      "request": "`root`, `id`, `confirm`: bool, `rule_id?`（换 rule）, `expect_set_digest?`, `at?`, `by?`",
+      "result": "`nf-qa-operation/1`（action=reproject；changed/added/removed/untouched/unchanged_count/set/previous_set_digest/history/diff/rule_changed）",
+      "exit": "写 op；source/rule 变后重算并保留 edits；fresh item 字节不变；旧 set 先入 history；confirmed 遇源/规则改版→needs_review；无变化 already=true 不写盘；坏 source/rule→NF-QA-011 零写入",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-rule-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root?`",
+      "result": "`nf-qa-rule-list/1`（rules[{id,title,version,rule_digest,builtin,target_form,source_kind,one_per_source,max_items}], invalid[]）",
+      "exit": "只读；内置 qa_one_per_point + root/qa-rules 自定义 rule；坏 rule 进 invalid",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-rule-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "root",
+        "rule"
+      ],
+      "request": "`root`, `rule`: nf-qa-rule/1, `confirm`: bool, `at?`, `by?`",
+      "result": "`nf-qa-operation/1`（action=rule-save；path=qa-rules/<id>.json）",
+      "exit": "写 op（fs_write + edit + consent）；内置不可覆盖；同 digest 幂等 already=true；同 id 异内容 NF-QA-009",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-rule-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`id`: rule id, `root?`",
+      "result": "`nf-qa-rule-show/1`（rule/rule_digest/builtin/source/valid/issues）",
+      "exit": "只读；内置或自定义 nf-qa-rule/1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-rule-validate",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "rule"
+      ],
+      "request": "`rule`: nf-qa-rule/1 草稿, `root?`",
+      "result": "`nf-qa-rule-validate/1`（valid/issues[{code,path,message,fix}]/error_count/rule_id/rule_digest）",
+      "exit": "只读；schema + target_form=qa + source_kind=point_unit + 模板/variants + qa form 可用 + rule_digest 复算",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-show",
+      "documented": true,
+      "request_fields": [
+        "digest",
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`: set id, `digest?`（旧快照）",
+      "result": "`nf-qa-show/1`（state fresh/outdated/invalid、items[{qa_id,status,effective_status,state,source_refs,Q/A,edits_count,history_count}]、pending diff、issues、history、set_digest、rule_changed）",
+      "exit": "只读免 consent；`--digest` 读 qa-set-history 旧快照；不改盘；坏来源/outdated confirmed 的 effective_status 降级显示",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-source-map",
+      "documented": true,
+      "request_fields": [
+        "digest",
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`: set id, `digest?`（旧快照）",
+      "result": "`nf-qa-source-map/1`（by_source[{source_id,kind,ref,title,recorded_digest,current_digest,recorded_version,current_version,path,locator,state,count,items[{qa_id,ordinal,question,status,effective_status,path,item_path}]}], missing[]、issues[]、item_count/source_count/link_count、map_digest）",
+      "exit": "只读；来源→items 列表/计数/路径（零也明确；坏 source 标 invalid；已删来源进 missing）；item→source 看 item.source_refs.path/locator",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "qa-validate",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "set"
+      ],
+      "request": "`set`: nf-qa-set/1, `root?`",
+      "result": "`nf-qa-set-validate/1`（valid/issues/error_count/set_id/set_digest/item_count/status_counts）",
+      "exit": "只读；schema + Q/A 成对 + source_refs 解析 + status gate + 摘要复算 + V6-29 qa form-check 重算",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "quality-lite",
       "documented": true,
       "request_fields": [
@@ -7194,7 +7464,7 @@
       ]
     }
   ],
-  "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
-  "registry_version": "cap-reg-2026-12-17.7",
-  "digest": "a041d1e186cf21e53a2f978daa7915bb0759aeb4aa23d73ad41e6277f3a38e34"
+  "registry_digest": "f49e9a0686782bcd568ec3ea4686b125882fc22455dc6cb986a8c5998b38a3fb",
+  "registry_version": "cap-reg-2026-12-17.8",
+  "digest": "0798821aca4843b0e5cda97b2189555c6647dafc3db4360fdd7318e14ddcd87b"
 }

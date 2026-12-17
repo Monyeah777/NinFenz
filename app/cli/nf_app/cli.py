@@ -38,6 +38,7 @@ from .commands import (
     form_cmd,
     projection_cmd,
     card_cmd,
+    qa_cmd,
     number_cmd,
     quantity_cmd,
     stale_cmd,
@@ -1688,6 +1689,95 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-CDR-009）")
     p.add_argument("--at"); p.add_argument("--by", default="local")
     p.add_argument("id", metavar="deck_id")
+
+    # ---------------------------------------------------------------- qa (V6-32)
+    qd = sub.add_parser("qa", help="V6-32 长文→问答：rule-list/rule-show/rule-validate/rule-save/generate/show/list/history/source-map/validate/confirm/edit/delete/reproject（nf-qa-rule/1 · nf-qa-set/1 · nf-qa-source-map/1；候选 Q/A 逐条带 source_refs、互跳、confirmed 门槛、改/删留痕、outdated/reproject）")
+    _add_json_flag(qd)
+    qd.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（qa-rules/qa-sets/qa-set-history 与 V6-30 projections 在此 root 下）")
+    qdsub = qd.add_subparsers(dest="qa_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(qdsub, "rule-list", "只读：列出内置 qa_one_per_point 与 root/qa-rules 自定义规则（one_per_source/max_items/rule_digest）", qa_cmd.cmd_rule_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(qdsub, "rule-show", "只读：看一条 nf-qa-rule/1（question/answer/source_kind/status/max_items/digest）", qa_cmd.cmd_rule_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("id", metavar="rule_id")
+
+    p = leaf(qdsub, "rule-validate", "只读：校验 nf-qa-rule/1 草稿（schema + target_form=qa + 模板/variants + qa form 可用 + rule_digest 复算）→ issues", qa_cmd.cmd_rule_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="rule.json", help="nf-qa-rule/1；- 表示 stdin")
+
+    p = leaf(qdsub, "rule-save", "写 op（--confirm）：保存自定义 nf-qa-rule/1 到 root/qa-rules/<id>.json（内置不可覆盖；同 digest 幂等）", qa_cmd.cmd_rule_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="rule.json", help="nf-qa-rule/1 草稿（- 表示 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认落盘（缺省 NF-QA-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+
+    p = leaf(qdsub, "generate", "写 op（--confirm）：从 V6-30 来源图的 point_unit sources 按 rule 生成候选问答集（每条 A 必带 source_refs + quote；初始 candidate；qa form-check 通过才 ready）", qa_cmd.cmd_generate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--graph-id", dest="graph_id", required=True, metavar="proj_id", help="V6-30 nf-projection-graph id（proj_...）")
+    p.add_argument("--rule-id", dest="rule_id", default=None, help="rule id（缺省 qa_one_per_point；自定义见 root/qa-rules/<id>.json）")
+    p.add_argument("--confirm", action="store_true", help="显式确认落盘（缺省 NF-QA-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+
+    p = leaf(qdsub, "show", "只读：看 set（state fresh/outdated/invalid、逐条 status/effective_status、source_refs 可跳原块、pending diff、history；--digest 读旧快照）", qa_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--digest", help="可选：读 qa-set-history 里的旧快照（64hex）")
+    p.add_argument("id", metavar="set_id")
+
+    p = leaf(qdsub, "list", "只读：列出 root/qa-sets/*.json 及 fresh/outdated/invalid、状态计数、pending 摘要", qa_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(qdsub, "history", "只读：列出该 set 的旧版本快照（qa-set-history/<id>/<digest>.json）", qa_cmd.cmd_history)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("id", metavar="set_id")
+
+    p = leaf(qdsub, "source-map", "只读：双向 qa-source-map（每个 source→items 列表/计数/path，零项明确，坏 source 标 invalid，missing 列已删来源；item→source 看 show 的 source_refs）", qa_cmd.cmd_source_map)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--digest", help="可选：按 qa-set-history 里的旧快照建图（64hex）")
+    p.add_argument("id", metavar="set_id")
+
+    p = leaf(qdsub, "validate", "只读：校验 nf-qa-set/1（schema + Q/A 成对 + source_refs 解析 + status gate + 摘要复算 + V6-29 qa form-check 重算）→ issues", qa_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="set.json", help="nf-qa-set/1；- 表示 stdin")
+
+    p = leaf(qdsub, "confirm", "写 op（--confirm）：显式确认一条 item→confirmed；门槛：source_refs 存在且有效、digest/path/quote 对、非 outdated、非 deleted；不满足→NF-QA-018 零写入", qa_cmd.cmd_confirm)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--item", required=True, metavar="qa_id", help="qa item id（qa_...）")
+    p.add_argument("--note", default=None, help="审阅注记（入 history）")
+    p.add_argument("--expect-set-digest", dest="expect_set_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认（缺省 NF-QA-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="set_id")
+
+    p = leaf(qdsub, "edit", "写 op（--confirm）：改一条 item 的 question/answer（至少一项，非空/限长），保留 source_refs/derived_from，追加 edits/history；status→needs_review 且同 id", qa_cmd.cmd_edit)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--item", required=True, metavar="qa_id", help="qa item id（qa_...）")
+    p.add_argument("--question", default=None, help="新问题（≤500 字符，非空）")
+    p.add_argument("--answer", default=None, help="新答案（≤8000 字符，非空）")
+    p.add_argument("--note", default=None)
+    p.add_argument("--expect-set-digest", dest="expect_set_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-QA-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="set_id")
+
+    p = leaf(qdsub, "delete", "写 op（--confirm）：删一条 item→deleted tombstone（不消失；保留来源/编辑/历史；其它 item 不动；旧 set 入 history）", qa_cmd.cmd_delete)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--item", required=True, metavar="qa_id", help="qa item id（qa_...）")
+    p.add_argument("--note", default=None)
+    p.add_argument("--expect-set-digest", dest="expect_set_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-QA-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="set_id")
+
+    p = leaf(qdsub, "reproject", "写 op（--confirm）：source/rule 变后重算 set（保留 edits；只更新 changed/added/removed；fresh 字节不变；旧 set 进 history；confirmed 遇源改版→needs_review；坏 source→NF-QA-011 零写入）", qa_cmd.cmd_reproject)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--rule-id", dest="rule_id", default=None, help="可选：换用另一条 rule（改 rule → 新 rule_digest/set_digest）")
+    p.add_argument("--expect-set-digest", dest="expect_set_digest", help="可选：乐观并发，当前 set_digest 必须等于它（否则 NF-QA-009）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-QA-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="set_id")
+
     num = sub.add_parser("number", help="V6-23 可复算数字：validate/eval/show/list/trace/save/render（nf-computed-number/1，受限公式 AST，不执行脚本）")
     _add_json_flag(num)
     num.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root）")

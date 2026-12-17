@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-qa-source-map.schema.json",
+  "title": "nf-qa-source-map/1",
+  "description": "V6-32 双向来源图：by_source 每个 source id/ref → items(qa_id/question/status/path) + count（零也明确；坏 source 标 invalid）；missing 列 source graph 中不存在的引用（含 items）；item→source 由 qa-set item.source_refs 给出；map_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "qa_set_id",
+    "qa_set_digest",
+    "source_graph",
+    "state",
+    "by_source",
+    "missing",
+    "issues",
+    "item_count",
+    "source_count",
+    "link_count",
+    "map_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-qa-source-map/1"
+    },
+    "qa_set_id": {
+      "type": "string",
+      "pattern": "^qaset_[0-9a-f]{16}$"
+    },
+    "qa_set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "fresh",
+        "outdated",
+        "invalid"
+      ]
+    },
+    "by_source": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/by_source"
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/missing"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "item_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "link_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "map_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "map_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qa_id",
+        "ordinal",
+        "question",
+        "status",
+        "effective_status",
+        "path",
+        "item_path"
+      ],
+      "properties": {
+        "qa_id": {
+          "type": "string",
+          "pattern": "^qa_[0-9a-f]{16}$"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "candidate",
+            "needs_review",
+            "confirmed",
+            "deleted"
+          ]
+        },
+        "effective_status": {
+          "enum": [
+            "candidate",
+            "needs_review",
+            "confirmed",
+            "deleted"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "by_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "kind",
+        "ref",
+        "title",
+        "recorded_digest",
+        "current_digest",
+        "recorded_version",
+        "current_version",
+        "path",
+        "locator",
+        "state",
+        "count",
+        "items"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "recorded_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "current_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recorded_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "current_version": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "valid",
+            "outdated",
+            "invalid",
+            "zero",
+            "excluded_kind"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/map_item"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "kind",
+        "ref",
+        "recorded_digest",
+        "items",
+        "reason",
+        "message"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string"
+        },
+        "recorded_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/map_item"
+          }
+        },
+        "reason": {
+          "enum": [
+            "source_not_in_graph"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

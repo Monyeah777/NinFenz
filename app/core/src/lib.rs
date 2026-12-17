@@ -13,6 +13,7 @@ pub mod data_stale;
 pub mod delivery_form;
 pub mod projection_graph;
 pub mod card_deck;
+pub mod qa_set;
 pub mod point_unit;
 pub mod quantity;
 pub mod dataset;

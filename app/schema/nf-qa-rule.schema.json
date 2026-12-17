@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-qa-rule.schema.json",
+  "title": "nf-qa-rule/1",
+  "description": "V6-32 长文→问答规则（有限声明，不是通用模板语言/eval）：显式声明 target_form=qa、source_kind=point_unit、one_per_source、question(template/from/variants?)、answer(from)、初始 status=candidate、max_items 与 rule_digest 可复算；一源一问答或一源多候选。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "version",
+    "target_form",
+    "source_kind",
+    "one_per_source",
+    "question",
+    "answer",
+    "status",
+    "max_items",
+    "rule_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-qa-rule/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "target_form": {
+      "const": "qa"
+    },
+    "source_kind": {
+      "const": "point_unit"
+    },
+    "one_per_source": {
+      "type": "boolean"
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template",
+        "from"
+      ],
+      "properties": {
+        "template": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "from": {
+          "enum": [
+            "point.title",
+            "point.label"
+          ]
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from"
+      ],
+      "properties": {
+        "from": {
+          "const": "point.statement"
+        }
+      }
+    },
+    "status": {
+      "const": "candidate"
+    },
+    "max_items": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "rule_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

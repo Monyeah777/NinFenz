@@ -1369,3 +1369,121 @@ class TestCardDeckMcp(unittest.TestCase):
                 self.assertEqual(rcard['source_refs'], refs_after['source_refs'])
                 self.assertEqual(rcard['source_digest'], refs_after['source_digest'])
                 self.assertEqual(rcard['rationale'], refs_after['rationale'])
+
+
+class TestQaSetMcp(unittest.TestCase):
+    """V6-32 长文→问答：qa-* 经 MCP 与 core/CLI 同 set_digest/map_digest；读免 consent；写需 grant edit + consent + confirm；
+    无来源/坏来源不可 confirmed（effective_status 降级）；edit→needs_review 保源；delete→tombstone；源改 outdated→reproject 只 changed。"""
+
+    def test_qa_mcp_same_digest_consent_gate_confirm_gate_edit_delete_reproject(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest('nf-app-core 未构建')
+        rt = _runtime()
+        with tempfile.TemporaryDirectory(prefix='v632-mcp-') as td:
+            tdp = Path(td)
+            core_copy = tdp / 'nf-app-core.exe'
+            shutil.copy2(binary, core_copy)
+            root = tdp / 'root'; root.mkdir()
+            (root / 'src.md').write_text('证据摘录。\n', encoding='utf-8')
+            digest = hashlib.sha256((root / 'src.md').read_bytes()).hexdigest()
+            grant = tdp / 'grant.json'
+            grant.write_text(json.dumps({'schema': 'nf-capability-grant/1', 'session': 'mcp-test', 'actor': {'kind': 'human', 'id': 'tester'}, 'granted': ['edit'], 'denied': []}), encoding='utf-8')
+            with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant), 'NF_APP_CORE': str(core_copy)}):
+                pts = []
+                for title, st in (('成本下降', '采用批处理后，单件处理成本下降 32%。'), ('质量提升', '返工率从 8% 降到 2%。')):
+                    r = _call(rt, 'point-create', {'root': str(root), 'title': title, 'statement': st, 'source': {'input_refs': [{'kind': 'file', 'id': 'src.md', 'digest': digest, 'locator': 'src.md'}]}, 'confirm': True, 'at': '2026-12-18T10:00:00+08:00', 'by': 'tester'}, meta={'consent': True})
+                    self.assertIn('result', r, r)
+                    pts.append(r['result']['structuredContent']['point']['id'])
+                draft = {'title': 'MCP 问答集', 'delivery_form_ids': ['longform', 'qa'],
+                         'sources': [{'id': 'src_0', 'kind': 'point_unit', 'ref': pts[0]}, {'id': 'src_1', 'kind': 'point_unit', 'ref': pts[1]}],
+                         'placements': [{'id': 'pl_0', 'form': 'longform', 'unit_id': 'body', 'path': 'body.paragraph[0]', 'source_id': 'src_0'},
+                                        {'id': 'pl_1', 'form': 'longform', 'unit_id': 'body', 'path': 'body.paragraph[1]', 'source_id': 'src_1'}]}
+                made_g = _call(rt, 'projection-create', {'root': str(root), 'graph': draft, 'confirm': True, 'at': '2026-12-18T10:01:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', made_g, made_g)
+                gid = made_g['result']['structuredContent']['graph_id']
+                # 无 consent → 拒绝；有 consent 无 grant → 拒绝；都有 + confirm → 成功
+                gen_args = {'root': str(root), 'graph_id': gid, 'confirm': True, 'at': '2026-12-18T10:02:00+08:00'}
+                denied = _call(rt, 'qa-generate', gen_args)
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'qa-generate', gen_args, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                made = _call(rt, 'qa-generate', gen_args, meta={'consent': True})
+                self.assertIn('result', made, made)
+                op = made['result']['structuredContent']
+                sid = op['set_id']; sdig = op['set_digest']
+                self.assertEqual([it['status'] for it in op['set']['items']], ['candidate', 'candidate'])
+                self.assertTrue(op['set']['ready'])
+                self.assertTrue(all(it['source_refs'][0]['quote'] for it in op['set']['items']))
+                i0, i1 = [it['id'] for it in op['set']['items']]
+                # 只读 op 免 consent；MCP == CLI 同 set_digest / map_digest
+                listed = _call(rt, 'qa-list', {'root': str(root)})['result']['structuredContent']
+                self.assertEqual(listed['sets'][0]['set_digest'], sdig)
+                mcp_show = _call(rt, 'qa-show', {'root': str(root), 'id': sid})['result']['structuredContent']
+                cli_show = run_cli('qa', 'show', sid, '--root', str(root), '--json').envelope()
+                self.assertTrue(cli_show['ok'], cli_show)
+                self.assertEqual(mcp_show['set_digest'], cli_show['result']['set_digest'])
+                self.assertEqual(mcp_show['set_digest'], sdig)
+                mcp_map = _call(rt, 'qa-source-map', {'root': str(root), 'id': sid})['result']['structuredContent']
+                cli_map = run_cli('qa', 'source-map', sid, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(mcp_map, cli_map)
+                self.assertEqual(mcp_map['state'], 'fresh')
+                self.assertEqual([b['count'] for b in mcp_map['by_source']], [1, 1])
+                # confirm=false（即使 consent+grant）→ 核心 NF-QA-009 零写入
+                noc = _call(rt, 'qa-confirm', {'root': str(root), 'id': sid, 'item_id': i0, 'confirm': False}, meta={'consent': True})
+                self.assertIn('NF-QA-009', json.dumps(noc['error'], ensure_ascii=False))
+                cf = _call(rt, 'qa-confirm', {'root': str(root), 'id': sid, 'item_id': i0, 'confirm': True, 'at': '2026-12-18T10:03:00+08:00', 'note': '审阅通过'}, meta={'consent': True})
+                self.assertIn('result', cf, cf)
+                self.assertEqual(cf['result']['structuredContent']['item']['status'], 'confirmed')
+                # edit i1 → needs_review 保 source_refs；delete i1 → tombstone
+                ed = _call(rt, 'qa-edit', {'root': str(root), 'id': sid, 'item_id': i1, 'answer': '人工改写：返工率明显下降。', 'confirm': True, 'at': '2026-12-18T10:04:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', ed, ed)
+                ei = ed['result']['structuredContent']['item']
+                self.assertEqual(ei['status'], 'needs_review')
+                self.assertEqual(ei['source_refs'], mcp_show['set']['items'][1]['source_refs'])
+                self.assertEqual(len(ei['edits']), 1)
+                dl = _call(rt, 'qa-delete', {'root': str(root), 'id': sid, 'item_id': i1, 'confirm': True, 'at': '2026-12-18T10:05:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', dl, dl)
+                self.assertEqual(dl['result']['structuredContent']['item']['status'], 'deleted')
+                self.assertEqual(len(dl['result']['structuredContent']['set']['items']), 2)
+                # 改 point-0 → confirmed 的 i0 outdated（effective 降 needs_review；confirmed 计数=0）；reproject 只 changed i0
+                pid = mcp_show['set']['items'][0]['source_refs'][0]['ref']
+                old_dig = mcp_show['set']['items'][0]['source_refs'][0]['digest']
+                pe = _call(rt, 'point-edit', {'root': str(root), 'id': pid, 'if_match_digest': old_dig, 'statement': '采用批处理后，单件处理成本下降 52%。', 'confirm': True, 'at': '2026-12-18T10:06:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', pe, pe)
+                od = _call(rt, 'qa-show', {'root': str(root), 'id': sid})['result']['structuredContent']
+                self.assertEqual(od['state'], 'outdated')
+                self.assertEqual(od['items'][0]['status'], 'confirmed')
+                self.assertEqual(od['items'][0]['effective_status'], 'needs_review')
+                self.assertEqual(od['effective_status_counts']['confirmed'], 0)
+                old_set_digest = cf['result']['structuredContent']['set_digest']
+                rp = _call(rt, 'qa-reproject', {'root': str(root), 'id': sid, 'confirm': True, 'at': '2026-12-18T10:07:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', rp, rp)
+                r = rp['result']['structuredContent']
+                self.assertEqual([c['qa_id'] for c in r['changed']], [i0])
+                self.assertEqual(r['untouched'], 1)
+                self.assertEqual(r['previous_set_digest'], dl['result']['structuredContent']['set_digest'])
+                self.assertEqual(r['changed'][0]['after']['status'], 'needs_review')
+                self.assertEqual(r['changed'][0]['after']['answer'], '采用批处理后，单件处理成本下降 52%。')
+                self.assertEqual(r['history']['digest'], dl['result']['structuredContent']['set_digest'])
+                now = run_cli('qa', 'show', sid, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(now['set_digest'], r['set_digest'])
+                self.assertEqual(now['state'], 'fresh')
+                self.assertEqual(now['set']['items'][1]['status'], 'deleted')
+                self.assertEqual(now['set']['items'][1]['answer'], '人工改写：返工率明显下降。')
+                # 重新确认（当前有效来源）→ confirmed
+                cf2 = _call(rt, 'qa-confirm', {'root': str(root), 'id': sid, 'item_id': i0, 'confirm': True, 'at': '2026-12-18T10:08:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', cf2, cf2)
+                self.assertEqual(cf2['result']['structuredContent']['item']['status'], 'confirmed')
+                self.assertNotEqual(old_set_digest, cf2['result']['structuredContent']['set_digest'])

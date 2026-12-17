@@ -2744,6 +2744,62 @@
       "schema": "nf-provenance",
       "violated": "fragments[0] 缺 required quote"
     },
+    "invalid/nf-qa-operation/inv-missing-changed.json": {
+      "codes": [
+        "NF-QA-002"
+      ],
+      "schema": "nf-qa-operation",
+      "violated": "changed required array"
+    },
+    "invalid/nf-qa-operation/inv-unknown-action.json": {
+      "codes": [
+        "NF-QA-002"
+      ],
+      "schema": "nf-qa-operation",
+      "violated": "action enum rule-save/generate/confirm/edit/delete/reproject"
+    },
+    "invalid/nf-qa-rule/inv-bad-target-form.json": {
+      "codes": [
+        "NF-QA-002"
+      ],
+      "schema": "nf-qa-rule",
+      "violated": "target_form const qa"
+    },
+    "invalid/nf-qa-rule/inv-missing-template.json": {
+      "codes": [
+        "NF-QA-002"
+      ],
+      "schema": "nf-qa-rule",
+      "violated": "question.template required"
+    },
+    "invalid/nf-qa-set/inv-bad-status.json": {
+      "codes": [
+        "NF-QA-002"
+      ],
+      "schema": "nf-qa-set",
+      "violated": "item.status enum candidate/needs_review/confirmed/deleted"
+    },
+    "invalid/nf-qa-set/inv-empty-source-refs.json": {
+      "codes": [
+        "NF-QA-002"
+      ],
+      "schema": "nf-qa-set",
+      "violated": "items[].source_refs minItems 1（A 必有来源块）"
+    },
+    "invalid/nf-qa-source-map/inv-bad-state.json": {
+      "codes": [
+        "NF-QA-002"
+      ],
+      "schema": "nf-qa-source-map",
+      "violated": "state enum fresh/outdated/invalid"
+    },
+    "invalid/nf-qa-source-map/inv-missing-map-digest.json": {
+      "codes": [
+        "NF-QA-002"
+      ],
+      "schema": "nf-qa-source-map",
+      "violated": "map_digest required 64hex"
+    },
     "invalid/nf-quality-lite/inv-blocking-true.json": {
       "codes": [
         "NF-E-002"

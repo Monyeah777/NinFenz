@@ -1,0 +1,19 @@
+{
+  "schema": "nf-qa-rule/1",
+  "id": "qa_one_per_point",
+  "title": "一点一问（逐点候选问答）",
+  "version": "1.0.0",
+  "target_form": "qa",
+  "source_kind": "point_unit",
+  "one_per_source": true,
+  "question": {
+    "template": "关于「{title}」，要点是什么？",
+    "from": "point.title"
+  },
+  "answer": {
+    "from": "point.statement"
+  },
+  "status": "candidate",
+  "max_items": 100,
+  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe"
+}

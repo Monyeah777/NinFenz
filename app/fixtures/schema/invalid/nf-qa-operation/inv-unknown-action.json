@@ -1,0 +1,279 @@
+{
+  "action": "approve",
+  "added": [],
+  "already": false,
+  "at": "2026-12-17T15:10:00+08:00",
+  "by": "tester",
+  "changed": [
+    {
+      "after": {
+        "answer": "采用批处理后，单件处理成本下降 32%。",
+        "derived_from": {
+          "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+          "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+          "rule_id": "qa_one_per_point",
+          "rule_version": "1.0.0",
+          "source_id": "src_0",
+          "source_kind": "point_unit",
+          "template_index": 0
+        },
+        "edits": [],
+        "history": [
+          {
+            "action": "confirm",
+            "at": "2026-12-17T15:10:00+08:00",
+            "by": "tester",
+            "from_status": "candidate",
+            "note": "审阅通过",
+            "to_status": "confirmed"
+          }
+        ],
+        "id": "qa_1e85c9c60aeb74a6",
+        "item_digest": "73d9970e743afb780eb6352a6b5698aa0742f444242c24d8a6057c294717094f",
+        "ordinal": 0,
+        "question": "关于「成本下降」，要点是什么？",
+        "source_refs": [
+          {
+            "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+            "kind": "point_unit",
+            "locator": "statement",
+            "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+            "point_id": "pt_ff2afea3fcee516e",
+            "quote": "采用批处理后，单件处理成本下降 32%。",
+            "ref": "pt_ff2afea3fcee516e",
+            "source_id": "src_0",
+            "title": "成本下降",
+            "version": 1
+          }
+        ],
+        "status": "confirmed"
+      },
+      "after_digest": "73d9970e743afb780eb6352a6b5698aa0742f444242c24d8a6057c294717094f",
+      "before": {
+        "answer": "采用批处理后，单件处理成本下降 32%。",
+        "derived_from": {
+          "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+          "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+          "rule_id": "qa_one_per_point",
+          "rule_version": "1.0.0",
+          "source_id": "src_0",
+          "source_kind": "point_unit",
+          "template_index": 0
+        },
+        "edits": [],
+        "history": [],
+        "id": "qa_1e85c9c60aeb74a6",
+        "item_digest": "6c2799577bc8cf059711503cb8e5675524442853f50dc79a79e13080821907de",
+        "ordinal": 0,
+        "question": "关于「成本下降」，要点是什么？",
+        "source_refs": [
+          {
+            "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+            "kind": "point_unit",
+            "locator": "statement",
+            "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+            "point_id": "pt_ff2afea3fcee516e",
+            "quote": "采用批处理后，单件处理成本下降 32%。",
+            "ref": "pt_ff2afea3fcee516e",
+            "source_id": "src_0",
+            "title": "成本下降",
+            "version": 1
+          }
+        ],
+        "status": "candidate"
+      },
+      "before_digest": "6c2799577bc8cf059711503cb8e5675524442853f50dc79a79e13080821907de",
+      "path": "items[0]",
+      "qa_id": "qa_1e85c9c60aeb74a6",
+      "source_refs": [
+        {
+          "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+          "kind": "point_unit",
+          "locator": "statement",
+          "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+          "point_id": "pt_ff2afea3fcee516e",
+          "quote": "采用批处理后，单件处理成本下降 32%。",
+          "ref": "pt_ff2afea3fcee516e",
+          "source_id": "src_0",
+          "title": "成本下降",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "history": {
+    "digest": "84c105ed664966099e1436340db195af835cbe1e79574a3fb104a9f636d0516e",
+    "path": "qa-set-history/qaset_e628f883b1d14661/84c105ed664966099e1436340db195af835cbe1e79574a3fb104a9f636d0516e.json"
+  },
+  "item": {
+    "answer": "采用批处理后，单件处理成本下降 32%。",
+    "derived_from": {
+      "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+      "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+      "rule_id": "qa_one_per_point",
+      "rule_version": "1.0.0",
+      "source_id": "src_0",
+      "source_kind": "point_unit",
+      "template_index": 0
+    },
+    "edits": [],
+    "history": [
+      {
+        "action": "confirm",
+        "at": "2026-12-17T15:10:00+08:00",
+        "by": "tester",
+        "from_status": "candidate",
+        "note": "审阅通过",
+        "to_status": "confirmed"
+      }
+    ],
+    "id": "qa_1e85c9c60aeb74a6",
+    "item_digest": "73d9970e743afb780eb6352a6b5698aa0742f444242c24d8a6057c294717094f",
+    "ordinal": 0,
+    "question": "关于「成本下降」，要点是什么？",
+    "source_refs": [
+      {
+        "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+        "kind": "point_unit",
+        "locator": "statement",
+        "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+        "point_id": "pt_ff2afea3fcee516e",
+        "quote": "采用批处理后，单件处理成本下降 32%。",
+        "ref": "pt_ff2afea3fcee516e",
+        "source_id": "src_0",
+        "title": "成本下降",
+        "version": 1
+      }
+    ],
+    "status": "confirmed"
+  },
+  "item_id": "qa_1e85c9c60aeb74a6",
+  "ok": true,
+  "path": "qa-sets/qaset_e628f883b1d14661.json",
+  "previous_set_digest": "84c105ed664966099e1436340db195af835cbe1e79574a3fb104a9f636d0516e",
+  "removed": [],
+  "schema": "nf-qa-operation/1",
+  "set": {
+    "by": "tester",
+    "created_at": "2026-12-17T15:00:00+08:00",
+    "form_check": {
+      "check_digest": "6eff6ef8e624cfe3629faf91464cdc2d20e310d1a9ebaa004f8e204aa82a65ab",
+      "checked": [
+        "required_units",
+        "ordered_units",
+        "target_formats_supported"
+      ],
+      "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+      "form_id": "qa",
+      "form_version": "1.0.0",
+      "issues": [],
+      "passed": true,
+      "requested_formats": [
+        "md",
+        "html",
+        "json"
+      ],
+      "schema": "nf-delivery-form-check/1",
+      "target_formats": [
+        "md",
+        "html",
+        "json"
+      ]
+    },
+    "id": "qaset_e628f883b1d14661",
+    "items": [
+      {
+        "answer": "采用批处理后，单件处理成本下降 32%。",
+        "derived_from": {
+          "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+          "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+          "rule_id": "qa_one_per_point",
+          "rule_version": "1.0.0",
+          "source_id": "src_0",
+          "source_kind": "point_unit",
+          "template_index": 0
+        },
+        "edits": [],
+        "history": [
+          {
+            "action": "confirm",
+            "at": "2026-12-17T15:10:00+08:00",
+            "by": "tester",
+            "from_status": "candidate",
+            "note": "审阅通过",
+            "to_status": "confirmed"
+          }
+        ],
+        "id": "qa_1e85c9c60aeb74a6",
+        "item_digest": "73d9970e743afb780eb6352a6b5698aa0742f444242c24d8a6057c294717094f",
+        "ordinal": 0,
+        "question": "关于「成本下降」，要点是什么？",
+        "source_refs": [
+          {
+            "digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+            "kind": "point_unit",
+            "locator": "statement",
+            "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+            "point_id": "pt_ff2afea3fcee516e",
+            "quote": "采用批处理后，单件处理成本下降 32%。",
+            "ref": "pt_ff2afea3fcee516e",
+            "source_id": "src_0",
+            "title": "成本下降",
+            "version": 1
+          }
+        ],
+        "status": "confirmed"
+      },
+      {
+        "answer": "返工率从 8% 降到 2%。",
+        "derived_from": {
+          "path": "point-units/pt_f6a2693160cde74e/v1.json",
+          "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+          "rule_id": "qa_one_per_point",
+          "rule_version": "1.0.0",
+          "source_id": "src_1",
+          "source_kind": "point_unit",
+          "template_index": 0
+        },
+        "edits": [],
+        "history": [],
+        "id": "qa_d1673a11a4d04b40",
+        "item_digest": "333abd8d46b0b1115c820990d612f52680b8c3a5daf9d7ffbba8d9e3e55f094e",
+        "ordinal": 1,
+        "question": "关于「质量提升」，要点是什么？",
+        "source_refs": [
+          {
+            "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+            "kind": "point_unit",
+            "locator": "statement",
+            "path": "point-units/pt_f6a2693160cde74e/v1.json",
+            "point_id": "pt_f6a2693160cde74e",
+            "quote": "返工率从 8% 降到 2%。",
+            "ref": "pt_f6a2693160cde74e",
+            "source_id": "src_1",
+            "title": "质量提升",
+            "version": 1
+          }
+        ],
+        "status": "candidate"
+      }
+    ],
+    "ready": true,
+    "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+    "rule_id": "qa_one_per_point",
+    "rule_version": "1.0.0",
+    "schema": "nf-qa-set/1",
+    "set_digest": "272160449cd476e1f81878f9d1167274c5385f9b33b6f3d352ab552fdf52f307",
+    "source_graph": {
+      "digest": "8b5e735cb03f53bcea9c4b0bab0f5ce7bf559e5cff11d7930d09840caeebbcc3",
+      "id": "proj_c48d9a46d8cba97d"
+    },
+    "source_version_digest": "dc4b79312d0dc284c5d7fc969a0ed0c323be9ce62c4b99f433ba38ccd6454736",
+    "title": "成本结论问答",
+    "updated_at": "2026-12-17T15:10:00+08:00"
+  },
+  "set_digest": "272160449cd476e1f81878f9d1167274c5385f9b33b6f3d352ab552fdf52f307",
+  "set_id": "qaset_e628f883b1d14661",
+  "unchanged_count": 1,
+  "untouched": 1
+}

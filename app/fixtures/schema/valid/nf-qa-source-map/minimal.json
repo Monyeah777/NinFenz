@@ -1,0 +1,68 @@
+{
+  "by_source": [
+    {
+      "count": 1,
+      "current_digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+      "current_version": 1,
+      "items": [
+        {
+          "effective_status": "confirmed",
+          "item_path": "items[0]",
+          "ordinal": 0,
+          "path": "qa-sets/qaset_e628f883b1d14661.json#items[0]",
+          "qa_id": "qa_1e85c9c60aeb74a6",
+          "question": "关于「成本下降」，要点是什么？",
+          "status": "confirmed"
+        }
+      ],
+      "kind": "point_unit",
+      "locator": "statement",
+      "path": "point-units/pt_ff2afea3fcee516e/v1.json",
+      "recorded_digest": "d279c4e577dfce92c49ea43cc028a462a9af737d8d3a0ca562258b4febfe084b",
+      "recorded_version": 1,
+      "ref": "pt_ff2afea3fcee516e",
+      "source_id": "src_0",
+      "state": "valid",
+      "title": "成本下降"
+    },
+    {
+      "count": 1,
+      "current_digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+      "current_version": 1,
+      "items": [
+        {
+          "effective_status": "candidate",
+          "item_path": "items[1]",
+          "ordinal": 1,
+          "path": "qa-sets/qaset_e628f883b1d14661.json#items[1]",
+          "qa_id": "qa_d1673a11a4d04b40",
+          "question": "关于「质量提升」，要点是什么？",
+          "status": "candidate"
+        }
+      ],
+      "kind": "point_unit",
+      "locator": "statement",
+      "path": "point-units/pt_f6a2693160cde74e/v1.json",
+      "recorded_digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+      "recorded_version": 1,
+      "ref": "pt_f6a2693160cde74e",
+      "source_id": "src_1",
+      "state": "valid",
+      "title": "质量提升"
+    }
+  ],
+  "issues": [],
+  "item_count": 2,
+  "link_count": 2,
+  "map_digest": "6470da5e933020c51eb338f67ed384993977b8369ae841731a95b25fade95692",
+  "missing": [],
+  "qa_set_digest": "272160449cd476e1f81878f9d1167274c5385f9b33b6f3d352ab552fdf52f307",
+  "qa_set_id": "qaset_e628f883b1d14661",
+  "schema": "nf-qa-source-map/1",
+  "source_count": 2,
+  "source_graph": {
+    "digest": "8b5e735cb03f53bcea9c4b0bab0f5ce7bf559e5cff11d7930d09840caeebbcc3",
+    "id": "proj_c48d9a46d8cba97d"
+  },
+  "state": "fresh"
+}

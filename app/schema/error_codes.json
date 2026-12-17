@@ -4502,6 +4502,132 @@
       "exit": 3,
       "message": "card operation/diff 报告自检失败",
       "fix": "按 schema 修返回字段（内部错误）；报告必须过 nf-card-diff/1 或 nf-card-operation/1 自检"
+    },
+    {
+      "code": "NF-QA-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "QA 请求/字段缺失或类型非法（root/rule/set/check 等）",
+      "fix": "按 path 补字段；root 必须是数据根非空 string；rule/set 传对象"
+    },
+    {
+      "code": "NF-QA-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "QA rule/set schema 或语义校验失败（issues 带 path/fix）",
+      "fix": "按 issues[].path/fix 修 rule/set；qa validate 复验"
+    },
+    {
+      "code": "NF-QA-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "QA 来源不可解析/坏 source（point 缺失/无效/digest 不符/quote 不符/路径不符）",
+      "fix": "修/恢复被引 point 或用 qa-reproject 从当前来源重投影；不改来源本体"
+    },
+    {
+      "code": "NF-QA-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "QA rule 与 V6-29 qa 交付形态不符（未注册/冲突/顺序/模板/初始状态）或 form-check 未通过",
+      "fix": "rule 用 target_form=qa/source_kind=point_unit/status=candidate；确保 V6-29 qa 形态可用；看 issues.fix"
+    },
+    {
+      "code": "NF-QA-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "QA set 不存在或 set id 非法（应为 qaset_<16 位小写字母数字>）",
+      "fix": "用 nf qa list 找 set id；路径用 root/qa-sets/<id>.json"
+    },
+    {
+      "code": "NF-QA-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "无可用 point_unit 源（空长文/空 points/只有数值源）",
+      "fix": "在 V6-30 来源图里加入至少 1 个 point_unit source 再 qa generate"
+    },
+    {
+      "code": "NF-QA-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选问答条数超过 rule.max_items 上限",
+      "fix": "拆小 source graph，或 qa-rule-save 保存更大 max_items 的 rule"
+    },
+    {
+      "code": "NF-QA-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "重复 source/重复 item id/一源多答冲突/同一 source_id 的 source_refs 不一致",
+      "fix": "去除重复 point/source 或改用 one_per_source=false + variants；同 source 的 item 引用同一版本"
+    },
+    {
+      "code": "NF-QA-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "写盘失败/并发写锁/缺 confirm/同 id 内容冲突/expect_set_digest 不符/rule 同 id 异内容",
+      "fix": "加 --confirm（CLI）或 params._meta.consent=true（MCP）；先 qa show 取当前 set_digest；换 id 或 version"
+    },
+    {
+      "code": "NF-QA-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "qa-edit 非法（question/answer 为空、超长、类型错、未给可改字段）",
+      "fix": "至少给非空 question(≤500) 或 answer(≤8000)；空/纯空白拒"
+    },
+    {
+      "code": "NF-QA-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "qa-reproject/confirm/edit/delete 因坏 source/rule 不可重算或重算后校验失败（零写入）",
+      "fix": "先修来源/规则（point 被篡改/删除、rule 损坏）；旧 set 未改，恢复后重试"
+    },
+    {
+      "code": "NF-QA-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "QA item 不存在（item_id 不属于该 set）",
+      "fix": "用 qa show 查看 set 的 items[].id，再用正确 item_id"
+    },
+    {
+      "code": "NF-QA-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "qa rule 不存在/损坏/内置不可覆盖/与 set 不兼容",
+      "fix": "用 qa rule-list 看可用 rule；自定义 rule 存到 root/qa-rules/<id>.json；内置 qa_one_per_point 不可覆盖"
+    },
+    {
+      "code": "NF-QA-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "QA set 历史快照不存在或 digest 非法（需 64hex）",
+      "fix": "用 qa history <id> 看可用快照；digest 必须 64 位小写 hex"
+    },
+    {
+      "code": "NF-QA-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "qa rule/set/item/source_version/form_check/source map 摘要复算不符（被改/损坏）",
+      "fix": "不要手改落盘 JSON；从 qa history 旧快照恢复或重新 qa generate；rule 改 digest 后另存"
+    },
+    {
+      "code": "NF-QA-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "QA operation/source-map 报告自检失败",
+      "fix": "报告 core 缺陷：保存请求/响应与 set id 供排查"
+    },
+    {
+      "code": "NF-QA-017",
+      "severity": "error",
+      "exit": 3,
+      "message": "qa-confirm/qa-edit/qa-delete 状态门被拒（无来源/坏来源/来源 outdated/已删除 tombstone/状态与 history 不一致）",
+      "fix": "无来源或坏来源不能 confirmed；先 qa-reproject 再用 qa confirm；deleted 是 tombstone 不能改/确认"
+    },
+    {
+      "code": "NF-QA-018",
+      "severity": "error",
+      "exit": 3,
+      "message": "qa-confirm 被拒：无来源/坏来源/来源 outdated/已删除，或 set 状态与 history/来源不一致",
+      "fix": "确保 source_refs 非空且来源有效（当前版本）；先 qa-reproject 再重新审阅；无来源 A 只能 candidate"
     }
   ]
 }
