@@ -1,0 +1,29 @@
+{
+  "by": "tester",
+  "created_at": "2026-12-17T13:00:00+08:00",
+  "derived_from": {
+    "claim_refs": [],
+    "input_refs": [
+      "src-74903.md"
+    ]
+  },
+  "id": "pt_dc77eba034f5a793",
+  "labels": [],
+  "point_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+  "schema": "nf-point-unit/1",
+  "source": {
+    "claim_refs": [],
+    "input_refs": [
+      {
+        "digest": "6f0f5b36e5f80c96e30cbfba5e48446aa82807bae3e4dbb60e6936884dde3a5a",
+        "id": "src-74903.md",
+        "kind": "file",
+        "locator": "src-74903.md"
+      }
+    ]
+  },
+  "statement": "采用批处理后，单件处理成本下降 32%。",
+  "title": "成本结论",
+  "updated_at": "2026-12-17T13:00:00+08:00",
+  "version": 1
+}
