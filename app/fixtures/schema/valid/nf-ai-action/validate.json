@@ -1,0 +1,68 @@
+{
+  "action_id": "aa_82c838741b8dcae1",
+  "actor": {
+    "agent": "agent:v647-fixture",
+    "model": "fixture-model",
+    "provider": "acme"
+  },
+  "already": false,
+  "applied_at": null,
+  "applied_by": null,
+  "args": {
+    "min_blocks": 2,
+    "required_terms": [
+      "Old"
+    ]
+  },
+  "by": "agent:v647-fixture",
+  "created_at": "2026-12-18T02:30:00+08:00",
+  "events": [],
+  "journaled": false,
+  "kind": "validate",
+  "precondition": {
+    "before_digest": "ceb37919915ba32de1bfaf58752ebe0ad1790c45014c6d9f2378b1df7a192aaa",
+    "session_head_digest": null
+  },
+  "preview": {
+    "affected": [],
+    "after_digest": "ceb37919915ba32de1bfaf58752ebe0ad1790c45014c6d9f2378b1df7a192aaa",
+    "after_text": null,
+    "before_digest": "ceb37919915ba32de1bfaf58752ebe0ad1790c45014c6d9f2378b1df7a192aaa",
+    "before_text": null,
+    "changed": false,
+    "diff": null,
+    "summary": "validate: valid=true issues=0（只读，零写）"
+  },
+  "read_only": true,
+  "redo_count": 0,
+  "rejected_at": null,
+  "rejection_reason": null,
+  "result": {
+    "checked": [
+      "doc_schema",
+      "unique_ids",
+      "suggestion_block_refs",
+      "min_counts",
+      "required_terms",
+      "forbid_terms"
+    ],
+    "issues": [],
+    "summary": {
+      "blocks": 2,
+      "chars": 84,
+      "slots": 2,
+      "suggestions": 0
+    },
+    "valid": true
+  },
+  "result_digest": "747d4e63c608e207810cdbb139cf366cf57668038d87975a59b23ba39517050c",
+  "schema": "nf-ai-action/1",
+  "seq": null,
+  "session_id": null,
+  "status": "applied",
+  "target": {
+    "path": "drafts/doc.json"
+  },
+  "undone_at": null,
+  "undone_by": null
+}

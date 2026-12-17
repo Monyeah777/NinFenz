@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "ee15d20df5f29e8c0812bba9d667a888730da3b8aec22b6815824f8c286c3b51",
+  "source_sha256": "242cdd8fe3342fc13008fb4f1a4db10ddfa5deca9c874b705ce239b7fc02ff56",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1176,6 +1176,18 @@
     }
   ],
   "engine_only": [
+    "action-apply",
+    "action-journal",
+    "action-kinds",
+    "action-preview",
+    "action-redo",
+    "action-reject",
+    "action-replay",
+    "action-session-undo",
+    "action-sessions",
+    "action-show",
+    "action-undo",
+    "action-verify",
     "address-alias-add",
     "address-index",
     "address-parse",
@@ -1816,9 +1828,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 487,
+    "total_ops": 499,
     "app_facing": 67,
-    "engine_only": 420,
+    "engine_only": 432,
     "desktop_static": 18,
     "cli_static": 248,
     "unknown_documented": 104

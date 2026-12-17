@@ -3128,3 +3128,131 @@ class TestCandidateMcp(unittest.TestCase):
                 self.assertEqual(ml2["invalid"][0]["code"], "NF-CAND-007")
 
 
+class TestAiActionMcp(unittest.TestCase):
+    """V6-47 AI 动作 = 类型化操作：只读 action-kinds/show/journal/sessions/replay/verify 免 consent 且与 CLI 同摘要；
+    preview/apply/undo/redo/reject/session-undo 写闸：无 consent 拒、无 edit grant 拒、缺 confirm→NF-ACT-030 零写；
+    append-text→NF-ACT-002；preview 只写 journal 不改 target；apply 才写 target；undo/redo/session-undo 可回退；tamper→NF-ACT-040。"""
+
+    def test_ai_action_mcp_consent_grant_preview_apply_undo_replay(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T02:30:00+08:00"
+        at2 = "2026-12-18T02:35:00+08:00"
+        at3 = "2026-12-18T02:40:00+08:00"
+        doc = {
+            "schema": "nf-ai-doc/1", "title": "mcp action doc",
+            "slots": [{"id": "SLT-01", "text": "old slot"}],
+            "blocks": [{"id": "b_01", "text": "old block"}],
+            "suggestions": [],
+        }
+        with tempfile.TemporaryDirectory(prefix="v647-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            roots = []
+            for name in ("root", "root2"):
+                root = tdp / name
+                (root / "drafts").mkdir(parents=True)
+                payload = json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                (root / "drafts" / "doc.json").write_bytes(payload)
+                roots.append(root)
+            root, root2 = roots
+            old_bytes = (root / "drafts" / "doc.json").read_bytes()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                mk = _call(rt, "action-kinds", {})["result"]["structuredContent"]
+                ck = run_cli("--json", "action", "kinds").envelope()["result"]
+                self.assertEqual(mk["count"], 5)
+                self.assertEqual(mk["kinds_digest"], ck["kinds_digest"])
+                self.assertEqual([k["kind"] for k in mk["kinds"]], ["slot-edit", "block-rewrite", "suggestion-insert", "query", "validate"])
+                bad = _call(rt, "action-preview", {"root": str(root), "kind": "append-text", "target": "drafts/doc.json", "args": {"text": "x"}, "actor": {"agent": "agent:mcp"}, "at": at}, meta={"consent": True})
+                self.assertIn("NF-ACT-002", json.dumps(bad.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "agent-sessions").exists(), "backdoor must not write")
+                pv_args = {"root": str(root), "kind": "slot-edit", "target": "drafts/doc.json",
+                           "args": {"slot": "SLT-01", "text": "new slot via mcp"}, "actor": {"agent": "agent:mcp", "model": "mcp-model"}, "at": at}
+                denied = _call(rt, "action-preview", pv_args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "action-preview", pv_args, meta={"consent": True})
+                    self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", ng["error"]["message"])
+                self.assertFalse((root / "agent-sessions").exists(), "被拒 preview 零写")
+                prev = _call(rt, "action-preview", pv_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(prev["status"], "previewed")
+                aid = prev["action_id"]; sid = prev["session_id"]
+                self.assertEqual((root / "drafts" / "doc.json").read_bytes(), old_bytes, "preview 不得改 target")
+                self.assertTrue((root / "agent-sessions" / sid / "journal.json").is_file())
+                cli_prev = run_cli("--json", "action", "preview", "--root", str(root2), "--kind", "slot-edit", "--target", "drafts/doc.json",
+                                   "--args", json.dumps({"slot": "SLT-01", "text": "new slot via mcp"}, ensure_ascii=False),
+                                   "--actor", "agent:mcp", "--model", "mcp-model", "--at", at).envelope()["result"]
+                self.assertEqual(cli_prev["action_id"], aid)
+                self.assertEqual(cli_prev["session_id"], sid)
+                self.assertEqual(cli_prev["preview"]["after_digest"], prev["preview"]["after_digest"])
+                ms = _call(rt, "action-show", {"root": str(root), "action_id": aid})["result"]["structuredContent"]
+                cs = run_cli("--json", "action", "show", aid, "--root", str(root)).envelope()["result"]
+                self.assertEqual(ms["preview"]["after_digest"], cs["preview"]["after_digest"])
+                mj = _call(rt, "action-journal", {"root": str(root), "session_id": sid})["result"]["structuredContent"]
+                self.assertEqual(len(mj["entries"]), 1)
+                ap_args = {"root": str(root), "action_id": aid, "confirm": True, "at": at2}
+                d1 = _call(rt, "action-apply", ap_args)
+                self.assertEqual(d1["error"]["code"], INVALID_PARAMS)
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    d2 = _call(rt, "action-apply", ap_args, meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(d2.get("error"), ensure_ascii=False))
+                nc = _call(rt, "action-apply", {**ap_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-ACT-030", json.dumps(nc.get("error"), ensure_ascii=False))
+                self.assertEqual((root / "drafts" / "doc.json").read_bytes(), old_bytes, "被拒 apply 零写")
+                ap = _call(rt, "action-apply", ap_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(ap["status"], "applied")
+                self.assertEqual(ap["result_digest"], prev["preview"]["after_digest"])
+                self.assertEqual(json.loads((root / "drafts" / "doc.json").read_text(encoding="utf-8"))["slots"][0]["text"], "new slot via mcp")
+                cli_ap = run_cli("--json", "action", "apply", aid, "--root", str(root2), "--confirm", "--at", at2).envelope()["result"]
+                self.assertEqual(cli_ap["result_digest"], ap["result_digest"])
+                rp = _call(rt, "action-replay", {"root": str(root), "session_id": sid})["result"]["structuredContent"]
+                self.assertTrue(rp["ok"]); self.assertTrue(rp["states"][0]["matches_live"])
+                d3 = _call(rt, "action-undo", {"root": str(root), "action_id": aid, "confirm": True})
+                self.assertEqual(d3["error"]["code"], INVALID_PARAMS)
+                und = _call(rt, "action-undo", {"root": str(root), "action_id": aid, "confirm": True}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(und["status"], "undone")
+                self.assertEqual((root / "drafts" / "doc.json").read_bytes(), old_bytes, "undo 恢复 before 状态")
+                rd = _call(rt, "action-redo", {"root": str(root), "action_id": aid, "confirm": True}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(rd["status"], "applied"); self.assertEqual(rd["redo_count"], 1)
+                p2 = _call(rt, "action-preview", {"root": str(root), "session_id": sid, "kind": "block-rewrite", "target": "drafts/doc.json",
+                                                  "args": {"block_id": "b_01", "text": "new block via mcp"}, "actor": {"agent": "agent:mcp"}, "at": at2}, meta={"consent": True})["result"]["structuredContent"]
+                _call(rt, "action-apply", {"root": str(root), "action_id": p2["action_id"], "confirm": True, "at": at2}, meta={"consent": True})
+                su = _call(rt, "action-session-undo", {"root": str(root), "session_id": sid, "to_seq": 0, "confirm": True, "at": at3}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(su["changed"]); self.assertEqual(len(su["undone_action_ids"]), 2)
+                self.assertEqual((root / "drafts" / "doc.json").read_bytes(), old_bytes, "session-undo 到初始状态")
+                vv = _call(rt, "action-verify", {"root": str(root)})["result"]["structuredContent"]
+                self.assertTrue(vv["ok"])
+                p3 = _call(rt, "action-preview", {"root": str(root), "session_id": sid, "kind": "suggestion-insert", "target": "drafts/doc.json",
+                                                  "args": {"block_id": "b_01", "text": "suggestion mcp"}, "actor": {"agent": "agent:mcp"}, "at": at3}, meta={"consent": True})["result"]["structuredContent"]
+                rj0 = _call(rt, "action-reject", {"root": str(root), "action_id": p3["action_id"], "reason": " "}, meta={"consent": True})
+                self.assertIn("NF-ACT-031", json.dumps(rj0.get("error"), ensure_ascii=False))
+                rj = _call(rt, "action-reject", {"root": str(root), "action_id": p3["action_id"], "reason": "not needed"}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(rj["status"], "rejected")
+                self.assertEqual((root / "drafts" / "doc.json").read_bytes(), old_bytes)
+                jp = root / "agent-sessions" / sid / "journal.json"
+                raw = json.loads(jp.read_text(encoding="utf-8"))
+                raw["entries"][0]["payload"]["action"]["preview"]["summary"] = "tampered"
+                jp.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+                tj = _call(rt, "action-journal", {"root": str(root), "session_id": sid})
+                self.assertIn("NF-ACT-040", json.dumps(tj.get("error"), ensure_ascii=False))
+                vv2 = _call(rt, "action-verify", {"root": str(root)})["result"]["structuredContent"]
+                self.assertFalse(vv2["ok"]); self.assertEqual(vv2["issues"][0]["code"], "NF-ACT-040")
+                ms2 = _call(rt, "action-sessions", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ms2["count"], 0); self.assertEqual(ms2["invalid"][0]["code"], "NF-ACT-040")

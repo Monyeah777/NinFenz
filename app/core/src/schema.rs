@@ -269,6 +269,14 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-candidate-list",
     "nf-candidate-diff",
     "nf-candidate-verify",
+    "nf-ai-doc",
+    "nf-ai-action",
+    "nf-action-journal",
+    "nf-action-kinds",
+    "nf-action-session-list",
+    "nf-action-replay",
+    "nf-action-verify",
+    "nf-action-operation",
 ];
 
 macro_rules! embed_schemas {
@@ -545,6 +553,14 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-candidate-list" => "../../schema/nf-candidate-list.schema.json",
             "nf-candidate-diff" => "../../schema/nf-candidate-diff.schema.json",
             "nf-candidate-verify" => "../../schema/nf-candidate-verify.schema.json",
+            "nf-ai-doc" => "../../schema/nf-ai-doc.schema.json",
+            "nf-ai-action" => "../../schema/nf-ai-action.schema.json",
+            "nf-action-journal" => "../../schema/nf-action-journal.schema.json",
+            "nf-action-kinds" => "../../schema/nf-action-kinds.schema.json",
+            "nf-action-session-list" => "../../schema/nf-action-session-list.schema.json",
+            "nf-action-replay" => "../../schema/nf-action-replay.schema.json",
+            "nf-action-verify" => "../../schema/nf-action-verify.schema.json",
+            "nf-action-operation" => "../../schema/nf-action-operation.schema.json",
         )
     })
 }
@@ -1591,6 +1607,38 @@ macro_rules! lazy_schema {
         "nf-candidate-verify" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-verify.schema.json")).expect(concat!("schema ", "nf-candidate-verify", " 非法 JSON"))))
+        },
+        "nf-ai-doc" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-doc.schema.json")).expect(concat!("schema ", "nf-ai-doc", " 非法 JSON"))))
+        },
+        "nf-ai-action" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-action.schema.json")).expect(concat!("schema ", "nf-ai-action", " 非法 JSON"))))
+        },
+        "nf-action-journal" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-action-journal.schema.json")).expect(concat!("schema ", "nf-action-journal", " 非法 JSON"))))
+        },
+        "nf-action-kinds" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-action-kinds.schema.json")).expect(concat!("schema ", "nf-action-kinds", " 非法 JSON"))))
+        },
+        "nf-action-session-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-action-session-list.schema.json")).expect(concat!("schema ", "nf-action-session-list", " 非法 JSON"))))
+        },
+        "nf-action-replay" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-action-replay.schema.json")).expect(concat!("schema ", "nf-action-replay", " 非法 JSON"))))
+        },
+        "nf-action-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-action-verify.schema.json")).expect(concat!("schema ", "nf-action-verify", " 非法 JSON"))))
+        },
+        "nf-action-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-action-operation.schema.json")).expect(concat!("schema ", "nf-action-operation", " 非法 JSON"))))
         },
             _ => None,
         }

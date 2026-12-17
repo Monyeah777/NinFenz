@@ -1,0 +1,25 @@
+{
+  "schema": "nf-ai-doc/2",
+  "title": "V6-47 typed action working document",
+  "slots": [
+    {
+      "id": "SLT-01",
+      "text": "Opening slot: old summary line."
+    },
+    {
+      "id": "SLT-02",
+      "text": "Second slot text."
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b_01",
+      "text": "Old paragraph one."
+    },
+    {
+      "id": "b_02",
+      "text": "Old paragraph two."
+    }
+  ],
+  "suggestions": []
+}

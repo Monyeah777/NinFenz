@@ -1,0 +1,24 @@
+{
+  "count": 1,
+  "invalid": [
+    {
+      "path": "x"
+    }
+  ],
+  "schema": "nf-action-session-list/1",
+  "sessions": [
+    {
+      "action_count": 3,
+      "applied": 3,
+      "created_at": "2026-12-18T02:30:00+08:00",
+      "entry_count": 6,
+      "head_digest": "f3615c4beca45df7fef23a1a08282e2e13646724a3aa447e756fccf4e027b9d0",
+      "previewed": 0,
+      "rejected": 0,
+      "session_id": "as_a3744b54922b2a80",
+      "undone": 0,
+      "updated_at": "2026-12-18T02:35:00+08:00"
+    }
+  ],
+  "sessions_digest": "4f25e83c2e0722875f6e40446cdf422c3c5ba03e6b8fcd6dd9f808553dcc8364"
+}

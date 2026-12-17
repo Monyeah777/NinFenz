@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 523
+    "pro": 535
   },
   "daily": [
     {
@@ -406,6 +406,198 @@
     }
   ],
   "pro": [
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "action-apply",
+      "ops": [
+        "action-apply"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-apply"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "action-journal",
+      "ops": [
+        "action-journal"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-journal"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "action-kinds",
+      "ops": [
+        "action-kinds"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-kinds"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "action-preview",
+      "ops": [
+        "action-preview"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-preview"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "action-redo",
+      "ops": [
+        "action-redo"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-redo"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "action-reject",
+      "ops": [
+        "action-reject"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-reject"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "action-replay",
+      "ops": [
+        "action-replay"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-replay"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "action-session-undo",
+      "ops": [
+        "action-session-undo"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-session-undo"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "action-sessions",
+      "ops": [
+        "action-sessions"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-sessions"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "action-show",
+      "ops": [
+        "action-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-show"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "action-undo",
+      "ops": [
+        "action-undo"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-undo"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "action-verify",
+      "ops": [
+        "action-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-verify"
+    },
     {
       "default": "allow",
       "effect": "read",

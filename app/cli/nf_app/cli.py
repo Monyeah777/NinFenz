@@ -30,6 +30,7 @@ from .commands import (
     var_cmd,
     slot_task_cmd,
     candidate_cmd,
+    ai_action_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2080,6 +2081,91 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--at")
 
     # ---------------------------------------------------------------- projection (V6-30)
+    # ---------------------------------------------------------------- action (V6-47)
+    atp = sub.add_parser("action", help="V6-47 AI 动作 = 类型化操作（nf-ai-action/1 · nf-action-journal/1 · nf-ai-doc/1）：kinds/preview/show/journal/sessions/replay/verify/apply/undo/redo/reject/session-undo。AI 只能调已注册类型化 op（slot-edit/block-rewrite/suggestion-insert/query/validate）；append-text 等未注册 kind 拒；mutating 先 preview（不写 target）→ apply（--confirm，校验 before_digest/契约）→ undo/redo；session-undo 整会话回滚到初始/指定 seq；replay 从 journal 重建状态 digest 与执行一致；journal 只追加、seq/prev/entry_digest 断链或篡改拒")
+    _add_json_flag(atp)
+    atp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    atps = atp.add_subparsers(dest="action_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(atps, "kinds", "只读：已注册 AI 动作 kind 白名单（slot-edit/block-rewrite/suggestion-insert/query/validate）+ mutating + arg_schema + kinds_digest；没有 append-text/直接写文本 op", ai_action_cmd.cmd_kinds)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(atps, "preview", "注册 kind 的 preview：mutating kind 只写 journal 的 preview 事件（不写 target；before_digest/after_digest/diff/affected/before_text/after_text）；query/validate 只读零写（root 零变化）；缺失/未注册 kind→NF-ACT-002；参数/槽位/块不存在→NF-ACT-006", ai_action_cmd.cmd_preview)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--kind", required=True, help="注册 kind：slot-edit|block-rewrite|suggestion-insert|query|validate（append-text 等未注册 kind→NF-ACT-002 拒）")
+    p.add_argument("--target", required=True, help="root 内相对路径的 nf-ai-doc/1 文档（如 drafts/doc.json）；不得位于 agent-sessions/")
+    p.add_argument("--args", help="类型化参数 JSON（如 slot-edit 的 {\"slot\":\"SLT-01\",\"text\":\"新文本\"}；query {\"query\":\"x\"}；validate {\"required_terms\":[\"x\"]}）")
+    p.add_argument("--args-file", dest="args_file", help="参数 JSON 文件路径（- 表示 stdin）")
+    p.add_argument("--actor", required=True, help="来源 actor（如 agent:v647 / human:alice）")
+    p.add_argument("--model", help="可选：模型名（actor.model）")
+    p.add_argument("--provider", help="可选：供应方（actor.provider）")
+    p.add_argument("--session", help="可选：已有会话 as_<16hex>；省略则按 actor/goal/at 派生新会话")
+    p.add_argument("--goal", help="可选：会话目标（首次 preview 时写入 journal）")
+    p.add_argument("--at", help="ISO8601 时间（进 action_id/journal；测试可固定）")
+    p.add_argument("--by", help="操作人（默认 actor.agent）")
+
+    p = leaf(atps, "show", "只读：按 action_id 或 session_id+--seq 显示动作（status/events/preview.before/after/diff/affected/result_digest/actor）；被改 journal→NF-ACT-040/041/042", ai_action_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("action_id", nargs="?", metavar="aa_<16hex>", help="动作 id（省略则需 --session + --seq）")
+    p.add_argument("--session", help="可选：会话 as_<16hex>（加速定位/限定）")
+    p.add_argument("--seq", type=int, help="可选：事件序号（按 session+seq 找动作）")
+
+    p = leaf(atps, "journal", "只读：显示完整 nf-action-journal/1（entries seq/event/action_id/at/by/prev_digest/payload/entry_digest + head_digest + journal_digest）；复算摘要链，篡改→NF-ACT-040，seq/prev 断链→NF-ACT-041", ai_action_cmd.cmd_journal)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("session_id", metavar="as_<16hex>")
+
+    p = leaf(atps, "sessions", "只读：扫 <root>/agent-sessions/as_*/journal.json 列会话（entry/action 计数、previewed/applied/undone/rejected、head_digest）；坏/被改/缺 journal 进 invalid 不静默跳过", ai_action_cmd.cmd_sessions)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(atps, "replay", "只读：从 journal 事件重建每个 target 的 canonical 文本/digest（--to-seq 默认全部 seq）；steps 逐事件 state_digest；states replayed_digest vs live_digest（matches_live/matches_journal）；ok=issues 为空；replay_digest 可复算", ai_action_cmd.cmd_replay)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("session_id", metavar="as_<16hex>")
+    p.add_argument("--to-seq", dest="to_seq", type=int, default=None, help="可选：回放到该事件序号（默认全部事件）")
+
+    p = leaf(atps, "verify", "只读：复核 all/--session 的 journal 链（entry_digest/head_digest/journal_digest/seq/prev）、preview 快照自洽与 live target 摘要；issues 逐条带 code/path/message/fix；ok=issues 为空；verify_digest 可复算", ai_action_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--session", help="可选：只核对该会话 as_<16hex>")
+
+    p = leaf(atps, "apply", "写门：需 --confirm（缺→NF-ACT-030 零写）；只接受 previewed（其他→NF-ACT-005）；重读 target 校验 before_digest（变→NF-ACT-020 stale 零写）+ 按 args 重算 after_digest 契约复核；通过才原子写 target 并追加 apply 事件；已 applied 幂等 already=true", ai_action_cmd.cmd_apply)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("action_id", metavar="aa_<16hex>")
+    p.add_argument("--confirm", action="store_true", help="显式确认应用（缺省 NF-ACT-030 exit 3 零写）")
+    p.add_argument("--session", help="可选：会话 as_<16hex>（限定定位）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+
+    p = leaf(atps, "undo", "写门：需 --confirm；撤销 applied 动作（默认取 --session 中最近 applied；或给 action_id）——校验 live==after_digest 后把 target 恢复到 before_digest 并追加 undo 事件；同一 target 必须先撤销更晚应用（否则 NF-ACT-005）；已 undone 幂等 already=true", ai_action_cmd.cmd_undo)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("action_id", nargs="?", metavar="aa_<16hex>", help="省略则需 --session（取最近 applied）")
+    p.add_argument("--session", help="会话 as_<16hex>（省略 action_id 时必填）")
+    p.add_argument("--confirm", action="store_true", help="显式确认撤销（缺省 NF-ACT-030 exit 3 零写）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+
+    p = leaf(atps, "redo", "写门：需 --confirm；重做 undone 动作（默认取 --session 最近 undone；或给 action_id）——live 必须等于 before_digest（否则 NF-ACT-020），写回 after_text 并追加 redo 事件（redo_count++）；已 applied 幂等 already=true", ai_action_cmd.cmd_redo)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("action_id", nargs="?", metavar="aa_<16hex>", help="省略则需 --session（取最近 undone）")
+    p.add_argument("--session", help="会话 as_<16hex>（省略 action_id 时必填）")
+    p.add_argument("--confirm", action="store_true", help="显式确认重做（缺省 NF-ACT-030 exit 3 零写）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+
+    p = leaf(atps, "reject", "拒绝 preview（不改 target；只追加 reject 事件）：需 --reason（空→NF-ACT-031 零写）；只接受 previewed（其他→NF-ACT-005）；已 rejected 幂等 already=true", ai_action_cmd.cmd_reject)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("action_id", metavar="aa_<16hex>")
+    p.add_argument("--reason", help="拒绝原因（非空；空→NF-ACT-031）")
+    p.add_argument("--session", help="可选：会话 as_<16hex>（限定定位）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+
+    p = leaf(atps, "session-undo", "写门（整会话撤销）：需 --confirm；to_seq（默认 0=初始）及以前状态保留，之后 applied 的动作按 apply/redo 序号倒序逐条追加 undo 事件并把每个 target 恢复到该 seq 的 journal 状态；journal 永不删旧事件；live 漂移→NF-ACT-020 零写；无动作可撤→already=true", ai_action_cmd.cmd_session_undo)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("session_id", metavar="as_<16hex>")
+    p.add_argument("--to-seq", dest="to_seq", type=int, default=0, help="目标事件序号（默认 0=初始状态；保留 seq<=to_seq 的效果）")
+    p.add_argument("--confirm", action="store_true", help="显式确认整会话撤销（缺省 NF-ACT-030 exit 3 零写）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")
     _add_json_flag(pj)
     pj.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root；sources 在 point-units/computed-numbers 下）")

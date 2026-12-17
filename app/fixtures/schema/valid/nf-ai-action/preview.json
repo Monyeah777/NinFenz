@@ -1,0 +1,95 @@
+{
+  "action_id": "aa_ca0fa9fa124a4717",
+  "actor": {
+    "agent": "agent:v647-fixture",
+    "model": "fixture-model",
+    "provider": "acme"
+  },
+  "already": false,
+  "applied_at": null,
+  "applied_by": null,
+  "args": {
+    "slot": "SLT-01",
+    "text": "Opening slot: new summary line."
+  },
+  "by": "v6-47-fixture",
+  "created_at": "2026-12-18T02:30:00+08:00",
+  "events": [
+    {
+      "at": "2026-12-18T02:30:00+08:00",
+      "by": "v6-47-fixture",
+      "event": "preview",
+      "seq": 1
+    }
+  ],
+  "journaled": true,
+  "kind": "slot-edit",
+  "precondition": {
+    "before_digest": "ceb37919915ba32de1bfaf58752ebe0ad1790c45014c6d9f2378b1df7a192aaa",
+    "session_head_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "preview": {
+    "affected": [
+      {
+        "after_digest": "d7fdc9d5fbf1af48afb1ae56fcff9134744238b6f41f13bca0fa7d2b0db30f72",
+        "before_digest": "061f599c1ce14a7b366204fcc0bb6275a680030929652a0a22fd5abb05413e45",
+        "id": "SLT-01",
+        "kind": "slot",
+        "op": "edit",
+        "path": "$.slots[0].text"
+      }
+    ],
+    "after_digest": "ed775d4b6c419bb4008efbe1f0bc632f2f0a4e241b25e4b9473a7cae7743ffc4",
+    "after_text": "{\"blocks\":[{\"id\":\"b_01\",\"text\":\"Old paragraph one.\"},{\"id\":\"b_02\",\"text\":\"Old paragraph two.\"}],\"schema\":\"nf-ai-doc/1\",\"slots\":[{\"id\":\"SLT-01\",\"text\":\"Opening slot: new summary line.\"},{\"id\":\"SLT-02\",\"text\":\"Second slot text.\"}],\"suggestions\":[],\"title\":\"V6-47 typed action working document\"}",
+    "before_digest": "ceb37919915ba32de1bfaf58752ebe0ad1790c45014c6d9f2378b1df7a192aaa",
+    "before_text": "{\"blocks\":[{\"id\":\"b_01\",\"text\":\"Old paragraph one.\"},{\"id\":\"b_02\",\"text\":\"Old paragraph two.\"}],\"schema\":\"nf-ai-doc/1\",\"slots\":[{\"id\":\"SLT-01\",\"text\":\"Opening slot: old summary line.\"},{\"id\":\"SLT-02\",\"text\":\"Second slot text.\"}],\"suggestions\":[],\"title\":\"V6-47 typed action working document\"}",
+    "changed": true,
+    "diff": {
+      "after_digest": "ed775d4b6c419bb4008efbe1f0bc632f2f0a4e241b25e4b9473a7cae7743ffc4",
+      "algorithm": "myers",
+      "before_digest": "ceb37919915ba32de1bfaf58752ebe0ad1790c45014c6d9f2378b1df7a192aaa",
+      "changed": true,
+      "context": 2,
+      "exact": true,
+      "hunks": [
+        {
+          "a_count": 1,
+          "a_start": 1,
+          "b_count": 1,
+          "b_start": 1,
+          "lines": [
+            {
+              "op": "-",
+              "text": "{\"blocks\":[{\"id\":\"b_01\",\"text\":\"Old paragraph one.\"},{\"id\":\"b_02\",\"text\":\"Old paragraph two.\"}],\"schema\":\"nf-ai-doc/1\",\"slots\":[{\"id\":\"SLT-01\",\"text\":\"Opening slot: old summary line.\"},{\"id\":\"SLT-02\",\"text\":\"Second slot text.\"}],\"suggestions\":[],\"title\":\"V6-47 typed action working document\"}"
+            },
+            {
+              "op": "+",
+              "text": "{\"blocks\":[{\"id\":\"b_01\",\"text\":\"Old paragraph one.\"},{\"id\":\"b_02\",\"text\":\"Old paragraph two.\"}],\"schema\":\"nf-ai-doc/1\",\"slots\":[{\"id\":\"SLT-01\",\"text\":\"Opening slot: new summary line.\"},{\"id\":\"SLT-02\",\"text\":\"Second slot text.\"}],\"suggestions\":[],\"title\":\"V6-47 typed action working document\"}"
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "added": 1,
+        "equal": 0,
+        "removed": 1
+      }
+    },
+    "summary": "slot-edit SLT-01: 31 字符 → 31 字符（$.slots[0].text）"
+  },
+  "read_only": false,
+  "redo_count": 0,
+  "rejected_at": null,
+  "rejection_reason": null,
+  "result": null,
+  "result_digest": null,
+  "schema": "nf-ai-action/1",
+  "seq": 1,
+  "session_id": "as_a3744b54922b2a80",
+  "status": "previewed",
+  "target": {
+    "path": "drafts/doc.json"
+  },
+  "undone_at": null,
+  "undone_by": null
+}

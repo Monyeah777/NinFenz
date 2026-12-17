@@ -1,0 +1,185 @@
+{
+  "count": 5,
+  "kinds": [
+    {
+      "arg_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "slot": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "text"
+        ],
+        "type": "object"
+      },
+      "description": "改指定槽位文本（nf-ai-doc/1 slots[id].text）；args {slot, text}；preview 显示 before/after/diff/affected/digests；apply 需 confirm；可 undo/redo。",
+      "kind": "slot-edit",
+      "mutating": true,
+      "optional_args": [],
+      "required_args": [
+        "slot",
+        "text"
+      ],
+      "target_schema": "nf-ai-doc/1"
+    },
+    {
+      "arg_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "text"
+        ],
+        "type": "object"
+      },
+      "description": "改写选中块文本（nf-ai-doc/1 blocks[id].text）；args {block_id, text}；preview 显示 before/after/diff/affected/digests；apply 需 confirm；可 undo/redo。",
+      "kind": "block-rewrite",
+      "mutating": true,
+      "optional_args": [],
+      "required_args": [
+        "block_id",
+        "text"
+      ],
+      "target_schema": "nf-ai-doc/1"
+    },
+    {
+      "arg_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rationale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "text"
+        ],
+        "type": "object"
+      },
+      "description": "往 suggestions[] 追加一条建议（不改 block 正文）；args {block_id, text, rationale?}；preview/apply 才写 journal 和文档；可 undo/redo。",
+      "kind": "suggestion-insert",
+      "mutating": true,
+      "optional_args": [
+        "rationale"
+      ],
+      "required_args": [
+        "block_id",
+        "text"
+      ],
+      "target_schema": "nf-ai-doc/1"
+    },
+    {
+      "arg_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "case_sensitive": {
+            "type": "boolean"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "all",
+              "slots",
+              "blocks",
+              "suggestions"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "description": "只读查询：在 slots/blocks/suggestions 中查文本（不写 journal/target/目录）；args {query, scope?, case_sensitive?, limit?}。",
+      "kind": "query",
+      "mutating": false,
+      "optional_args": [
+        "scope",
+        "case_sensitive",
+        "limit"
+      ],
+      "required_args": [
+        "query"
+      ],
+      "target_schema": "nf-ai-doc/1"
+    },
+    {
+      "arg_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "forbid_terms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "min_blocks": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_slots": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "required_terms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "description": "只读校验文档结构/唯一 id/suggestion 引用 + 可选 required_terms/forbid_terms/min_slots/min_blocks（不写 journal/target/目录）。",
+      "kind": "validate",
+      "mutating": false,
+      "optional_args": [
+        "required_terms",
+        "forbid_terms",
+        "min_slots",
+        "min_blocks"
+      ],
+      "required_args": [],
+      "target_schema": "nf-ai-doc/1"
+    }
+  ],
+  "kinds_digest": "c0c09b3c4d9d3d3864e559a655eab313415a66acdb64c0c8b6aba2e1d11c69d4",
+  "schema": "nf-action-kinds/1"
+}

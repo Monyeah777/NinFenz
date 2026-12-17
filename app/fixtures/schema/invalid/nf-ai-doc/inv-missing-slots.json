@@ -1,0 +1,15 @@
+{
+  "schema": "nf-ai-doc/1",
+  "title": "V6-47 typed action working document",
+  "blocks": [
+    {
+      "id": "b_01",
+      "text": "Old paragraph one."
+    },
+    {
+      "id": "b_02",
+      "text": "Old paragraph two."
+    }
+  ],
+  "suggestions": []
+}

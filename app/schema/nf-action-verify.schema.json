@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-action-verify.schema.json",
+  "title": "NF AI 动作账本核验（nf-action-verify/1）",
+  "description": "V6-47：action-verify 只读复核全部（或指定 session）journal 的 entry_digest/head_digest/journal_digest/seq/prev 链、preview 快照自洽与 live target 摘要；issues 逐条 code/path/message/fix；ok = issues 为空；verify_digest=sha256(canonical(报告去掉 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "checked_sessions",
+    "checked_entries",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-action-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "checked_sessions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checked_entries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "const": "error"
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

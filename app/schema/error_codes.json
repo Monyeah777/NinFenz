@@ -6253,65 +6253,516 @@
       "message": "from/to 形态或对齐策略不一致，无法按同一对齐键比较",
       "fix": "两边给同一形态与同一对齐方式（longform md↔md/preview/graph、cards deck↔preview、qa set↔preview）；不按整篇文本硬比冒充按块对齐"
     },
-    {"code": "NF-VAR-001", "severity": "error", "exit": 2, "message": "运行时变量请求不合法（缺 root/variables/manifest 或字段类型/范围错）", "fix": "按 nf var --help：variables 为非空声明数组；root 非空；at 为 RFC3339；confirm 为 bool；manifest 为 nf-runtime-variables/1"},
-    {"code": "NF-VAR-002", "severity": "error", "exit": 1, "message": "运行时变量清单非法或被改（不满足 nf-runtime-variables/1、variables_digest/id 复算不符、值非 canonical、名称重复、used_by 无定位符、random 缺 seed/draw）", "fix": "重新 nf var freeze/refresh 生成清单；不要手改 runtime-variables/active.json、快照或 run-lock.runtime_variables；旧摘要不可伪造"},
-    {"code": "NF-VAR-003", "severity": "error", "exit": 1, "message": "运行时变量清单/快照不存在（show 的 rv id 未保存，或 run/lock 未记录 runtime_variables）", "fix": "nf var list --root D 查看已保存快照/当前 active；旧 run 未记录变量 → 不冒充已有变量清单"},
-    {"code": "NF-VAR-004", "severity": "error", "exit": 1, "message": "变量声明非法（空声明、名称重复/非法、未知 kind、random 缺 seed、used_by 无定位符或字段非法、value 非 canonical RFC3339/随机格式）", "fix": "variables[] 每项给 name/kind（date|time|random|machine|env）与 used_by；random 必带 seed；date 值 YYYY-MM-DD；time 值 RFC3339 含 offset；used_by 至少 slot/path/artifact 之一"},
-    {"code": "NF-VAR-005", "severity": "error", "exit": 3, "message": "冻结/刷新运行时变量被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）", "fix": "先 nf var resolve 看当前值/digest，再带 --confirm --reason <原因> 重试"},
-    {"code": "NF-VAR-006", "severity": "error", "exit": 3, "message": "冻结/刷新运行时变量被拒绝：--reason 为空", "fix": "加 --reason <非空原因> 重试"},
-    {"code": "NF-VAR-007", "severity": "error", "exit": 1, "message": "同 rv id 的快照已存在但内容不同或已损坏；或 active.json/declaration.json 损坏：拒绝覆盖", "fix": "不要覆盖旧快照/旧 active；从备份恢复；重新 refresh 生成新值→新 id"},
-    {"code": "NF-VAR-008", "severity": "error", "exit": 1, "message": "运行时变量采集/写盘失败（env 变量缺失、疑似密钥环境变量被拒、mkdir/write/rename 失败）", "fix": "检查声明的 env 名（不以 KEY/TOKEN/SECRET/PASSWORD 等疑似密钥段结尾）并设置该环境变量；检查数据根权限/磁盘后重试"},
-    {"code": "NF-VAR-009", "severity": "error", "exit": 2, "message": "timezone 非法或不支持（空/过长/非法字符/未知时区名）", "fix": "用 UTC、±HH:MM 或内置常见 IANA/Windows 时区 id（Asia/Shanghai、China Standard Time 等；固定偏移，无 DST 数据库）；at 本身带 offset 也可"},
-    {"code": "NF-VAR-010", "severity": "error", "exit": 1, "message": "run-lock 已有不同 variables_digest：拒绝静默替换（同变量摘要可重封同 digest）", "fix": "用同一运行时变量清单重新 run-lock-build；显式换锁 head 必须与当前 active 变量摘要一致；不自动换变量"},
-    {"code": "NF-VAR-011", "severity": "error", "exit": 1, "message": "运行时变量未冻结（存在 frozen=false 变量）或 active 清单不能用于 run：拒绝把可变声明当确定性值挂进 run-lock", "fix": "先 nf var freeze --root D --vars <声明> --confirm --reason <原因> 冻结当前值；只有 frozen=true 的清单才能挂 run-lock/run.json"},
-    {"code": "NF-VAR-012", "severity": "error", "exit": 1, "message": "声明/active 状态文件不是合法 JSON、路径不安全或文件名非法（runtime-variables/）", "fix": "检查 <root>/runtime-variables/declaration.json 与 active.json；路径必须为 data root 下相对 POSIX 路径；从备份恢复或重新 freeze"},
-    {"code": "NF-VAR-020", "severity": "warn", "exit": 1, "message": "变量使用审计：run 内容产物中出现了变量值，但没有 used_by 指向该 artifact（未记录的用法）", "fix": "在该变量的 used_by[] 补 {slot,path,artifact} 声明用了哪里；或确认该内容不是该变量产生的，再调整值/声明；不忽略未报告用法"},
-    {"code": "NF-VAR-021", "severity": "warn", "exit": 1, "message": "变量使用审计：used_by 指向的 artifact 不存在（声明的使用位置无法定位）", "fix": "检查 artifact 相对 run 目录的路径（如 result.md）；用 nf var usage --root D --run <run_dir> 查看解析结果，改正声明后重新 freeze/refresh"},
-    {"code": "NF-VAR-022", "severity": "warn", "exit": 1, "message": "变量使用审计：used_by 声明用在该 artifact，但 artifact 中未找到该变量值（声明与内容不符或值已不同）", "fix": "核对声明的值（today 等）与 artifact 内容；如果值来自刷新后的变量，用同一运行时的变量清单（lock.json.runtime_variables）审计该 run"},
-    {"code": "NF-STASK-001", "severity": "error", "exit": 2, "message": "槽位任务请求不合法（缺 task/task_id/output/root、字段类型错、task_id 格式错、model 元数据非法）", "fix": "按 nf slot-task --help：task 为对象；task_id 形如 st_<16hex>；output 为任意 JSON；model 只能含 provider/name/id/note"},
-    {"code": "NF-STASK-002", "severity": "error", "exit": 1, "message": "任务无槽位或 slot 不完整（无槽位任务不存在，不能创建/提交）", "fix": "补 slot{form_id,unit_id,path,template_id}；用 nf slot-task slots --root D 查看真实可解析槽位"},
-    {"code": "NF-STASK-003", "severity": "error", "exit": 1, "message": "槽位无法解析（template/form 未注册、unit 不在模板/形态、path 既非模板单元声明路径 units.<unit_id> 也非真实 placement）", "fix": "用 nf slot-task slots --root D 选一个真实槽位（V6-34 模板单元或 V6-30 placement）；不要手写不存在的 slot/unit/path"},
-    {"code": "NF-STASK-004", "severity": "error", "exit": 1, "message": "任务合同不合 nf-slot-task/1（缺字段/类型错/未知字段；任务不得含 model/provider 字段）", "fix": "按 app/schema/nf-slot-task.schema.json 修；模型元数据只放在 slot-task-submit/accept 的 model 参数（不进 task_digest）"},
-    {"code": "NF-STASK-005", "severity": "error", "exit": 1, "message": "output_schema 不在封闭 JSON Schema 子集内（根非 object/未 additionalProperties:false/未知关键字/非法正则/嵌套 object 未闭合/过深过大）", "fix": "根 type=object 且 additionalProperties=false；只用白名单关键字（type/properties/required/additionalProperties/items/minItems/maxItems/uniqueItems/enum/const/minimum/maximum/minLength/maxLength/pattern/minProperties/maxProperties/description/title）；每个 object 节点闭合；去掉 $ref/$defs/oneOf/anyOf/allOf/not/if/then/else/format/patternProperties"},
-    {"code": "NF-STASK-006", "severity": "error", "exit": 1, "message": "约束定义非法（未知 kind、缺/多余参数、path 非法、id 重复）", "fix": "按 nf-slot-task/1 $defs.constraint：length_max/length_min 需 value；forbid_terms/require_terms 需 terms；must_cite 可给 refs/required；path 形如 $、$.text、$.cards[*].line；id 唯一"},
-    {"code": "NF-STASK-007", "severity": "error", "exit": 1, "message": "验收定义非法（未知 kind、缺字段、path 非法、id 重复或占用保留 id）", "fix": "按 nf-slot-task/1 $defs.acceptance：non_empty/schema_required(需 fields)/contains(需 text)/equals(需 value)/cites_known_refs；id 唯一且不得是 output_schema/constraint_<n>"},
-    {"code": "NF-STASK-008", "severity": "error", "exit": 1, "message": "输入/上下文引用非法或无法解析（未知 template/form/projection_graph/placement/file，digest 格式不符，kind 不支持）", "fix": "用真实存在的对象 id + 其 digest；file 用 root 相对路径；用 nf slot-task validate --root D 复核 refs"},
-    {"code": "NF-STASK-009", "severity": "error", "exit": 1, "message": "task_digest/id 与合同内容复算不符（任务被改或摘要伪造）", "fix": "不要改已生成任务；按合同原样重新 slot-task validate/create 生成 st_<task_digest[:16]>"},
-    {"code": "NF-STASK-010", "severity": "error", "exit": 2, "message": "槽位任务不存在（<root>/slot-tasks/<task_id>.json 未找到）", "fix": "先 nf slot-task create <task.json> --root D --confirm --reason R；或 nf slot-task list --root D 查看已有任务"},
-    {"code": "NF-STASK-011", "severity": "error", "exit": 1, "message": "同 id 记录已存在但内容不同或已损坏（不可变记录不覆盖）", "fix": "不要覆盖/手改 slot-tasks、slot-task-submissions、slot-task-acceptances 下的文件；用 slot-task show/verify/chain 定位"},
-    {"code": "NF-STASK-012", "severity": "error", "exit": 1, "message": "已存储任务文件被改或损坏（schema/id/task_digest 复算不符、不是合法 JSON）", "fix": "恢复原任务文件（id 由合同摘要派生，任何改动都视为篡改）；用 slot-task verify 复核"},
-    {"code": "NF-STASK-013", "severity": "error", "exit": 1, "message": "任务槽位已失效（模板/形态/placement 当前不可解析：被删或不再对应）", "fix": "用 nf slot-task slots --root D 查看当前槽位；槽位/模板变更后不要复用旧任务，重新 validate/create"},
-    {"code": "NF-STASK-014", "severity": "error", "exit": 1, "message": "输入/上下文引用摘要陈旧（digest 与当前真实对象不同）", "fix": "把 input_refs/context_refs 的 digest 刷新为当前 template/form/projection_graph/placement/file/runtime_variables 的真实摘要并重新 create"},
-    {"code": "NF-STASK-020", "severity": "error", "exit": 1, "message": "submission 输出不合 output_schema（缺必填/类型不符/未知字段/长度/enum/范围等）", "fix": "按 issues 的 path 与 fix 修 output，使其通过 task.output_schema；不合 schema 的产物不能入稿"},
-    {"code": "NF-STASK-021", "severity": "error", "exit": 1, "message": "submission 输出违反 constraint（长度/禁用词/必需词/引用）", "fix": "按 issues 的 path 与 rule_id 修 output 对应字段，直到 constraint 全部通过"},
-    {"code": "NF-STASK-022", "severity": "error", "exit": 1, "message": "submission 未通过 acceptance 验收检查", "fix": "按 issues 的 path 与 rule_id 修 output，直到每条 acceptance check verdict=pass"},
-    {"code": "NF-STASK-023", "severity": "error", "exit": 1, "message": "submission 的 task_id/task_digest 与任务不符（拿别的任务合同提交）", "fix": "按当前已存任务的 id/task_digest 重新 slot-task submit/accept；任务合同变了要新任务"},
-    {"code": "NF-STASK-024", "severity": "error", "exit": 1, "message": "submission 记录非法或被改（schema/submission_digest/id 复算不符，或 status/issues 与按任务重算的判定不一致）", "fix": "不要手改 slot-task-submissions/*.json；如输出已改，带新输出重新 slot-task accept"},
-    {"code": "NF-STASK-025", "severity": "error", "exit": 1, "message": "acceptance 记录非法或被改（schema/acceptance_digest/id 复算不符，slot/task 绑定不符）", "fix": "不要手改 slot-task-acceptances/*.json；通过 slot-task accept 重新验收生成"},
-    {"code": "NF-STASK-026", "severity": "error", "exit": 1, "message": "acceptance 引用的 submission 不存在或 submission_digest 不符（链断）", "fix": "恢复被引用的申报记录；或重新 slot-task accept（同任务同输出会得到同 submission_digest）"},
-    {"code": "NF-STASK-027", "severity": "error", "exit": 1, "message": "acceptance 指向的 submission 不是 accepted 或重算验收未通过（无效入稿）", "fix": "只有 output 通过 schema+constraints+acceptance 的 submission 才可 accepted；用 slot-task accept 重新验收"},
-    {"code": "NF-STASK-030", "severity": "error", "exit": 3, "message": "slot-task-create 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）", "fix": "先 nf slot-task validate <task.json> --root D 看 valid/issues，再带 --confirm --reason <原因> 重试"},
-    {"code": "NF-STASK-031", "severity": "error", "exit": 3, "message": "slot-task-create 被拒绝：--reason 为空", "fix": "加 --reason <非空原因> 重试（写盘需显式原因）"},
-    {"code": "NF-STASK-032", "severity": "error", "exit": 3, "message": "slot-task-accept 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）", "fix": "先 nf slot-task submit <task_id> <output.json> --root D 看 accepted/rejected 与 issues，再带 --confirm --reason <原因> 重试"},
-    {"code": "NF-STASK-033", "severity": "error", "exit": 3, "message": "slot-task-accept 被拒绝：--reason 为空", "fix": "加 --reason <非空原因> 重试（入稿需显式原因）"},
-    {"code": "NF-STASK-034", "severity": "error", "exit": 2, "message": "槽位任务写盘失败或回执自检失败（schema 不符 / IO 错误）", "fix": "检查 root 可写、磁盘空间；升级 nf-app-core 使回执符合 nf-slot-task-operation/1"},
-    {"code": "NF-CAND-001", "severity": "error", "exit": 2, "message": "候选区请求不合法（缺 root/target/outputs/origin/candidate_id/batch_id、字段类型错、origin 字段白名单不符、context 与 context_digest 不一致、task_id/candidate_id/batch_id 格式错）", "fix": "按 nf candidate --help：submit 要 root+target+outputs+origin{actor,context_digest,...}；candidate_id 形如 cd_<16hex>，batch_id 形如 cb_<16hex>，task_id 形如 st_<16hex>；labels 与 outputs 等长"},
-    {"code": "NF-CAND-002", "severity": "error", "exit": 3, "message": "候选目标不存在或不是普通文件（target 必须是 root 内已存在的普通文本文件；候选不创建目标）", "fix": "先确认 target 文件在 root 内存在且为普通文件（如 drafts/article.md）；用 root 内相对路径传 target"},
-    {"code": "NF-CAND-003", "severity": "error", "exit": 3, "message": "候选目标不合法（路径越出 root/盘符绝对路径/含 ..、指向候选区 candidates/、非 UTF-8、超过 262144 字节）", "fix": "target 用 root 内相对 POSIX 路径且不得位于 candidates/；v1 只接受 ≤256KiB 的 UTF-8 文本目标"},
-    {"code": "NF-CAND-004", "severity": "error", "exit": 1, "message": "候选批次/候选项不合 nf-candidate-batch/1 · nf-candidate-item/1（缺字段/类型错/未知字段/非空约束）", "fix": "按 app/schema/nf-candidate-batch.schema.json 与 nf-candidate-item.schema.json 修；不要手写候选记录"},
-    {"code": "NF-CAND-005", "severity": "error", "exit": 3, "message": "候选批次不存在（<root>/candidates/batches/<batch_id>.json 未找到）", "fix": "用 nf candidate list --root D 查看已有批次；先 nf candidate submit 提交候选"},
-    {"code": "NF-CAND-006", "severity": "error", "exit": 3, "message": "候选项不存在（在 <root>/candidates/batches/*.json 中找不到该 candidate_id）", "fix": "用 nf candidate list --root D 查看 candidate_id；可能该批次已被重命名/删除"},
-    {"code": "NF-CAND-007", "severity": "error", "exit": 3, "message": "候选记录被改/损坏（batch_digest、item_digest、batch_id、candidate_id、output_digest、diff 复算不符或 status 不一致）", "fix": "不要手改 candidates/ 下记录；用 nf candidate verify --root D 定位；被改批次不可信，丢弃后重新 submit 候选"},
-    {"code": "NF-CAND-008", "severity": "error", "exit": 3, "message": "候选批次文件不可读或文件名与 batch_id 不符（不是合法 JSON、非 cb_<16hex>.json 命名）", "fix": "恢复原候选文件；候选区只认 <root>/candidates/batches/cb_<16hex>.json 且内容 batch_id 与文件名一致"},
-    {"code": "NF-CAND-009", "severity": "error", "exit": 3, "message": "候选生命周期不允许该操作（rejected 不能再 accept；needs_revision 须先 revise；accepted/discarded 为终态不能再 reject/revise；discarded 不能 accept）", "fix": "按状态机操作：pending→accept/reject/revise/discard；needs_revision→revise 后 pending；rejected→revise 后 pending；accepted/discarded 请对新基线 submit 新候选"},
-    {"code": "NF-CAND-010", "severity": "error", "exit": 3, "message": "同 batch_id 已存在但内容不同（不可变批次不覆盖）或接受记录与当前候选不一致", "fix": "候选批次按 target/baseline/task/origin/初始 outputs 确定性派生 id；不同内容会得到不同 batch_id；不要覆盖已有批次/接受记录"},
-    {"code": "NF-CAND-020", "severity": "error", "exit": 3, "message": "候选已过期（stale）：target 在候选提交后被改动/删除，当前字节摘要不再等于 baseline_digest，不能 accept", "fix": "在当前 target 的新 baseline 上重新 candidate submit 新候选；旧批用 candidate discard 丢弃（只丢 pending/needs_revision，不改 target）"},
-    {"code": "NF-CAND-021", "severity": "error", "exit": 1, "message": "候选输出不合 schema/任务校验（无 text、text 非字符串/为空/过大，或未通过 V6-45 task 的 output_schema/constraints/acceptance）：accept 无效→rejected，不能入稿", "fix": "按 issues 的 path/fix 修 output（output.text 为替换目标正文的文本；有 task_id 时还要满足槽位任务 schema/约束/验收），candidate revise 后再 accept"},
-    {"code": "NF-CAND-022", "severity": "error", "exit": 1, "message": "候选引用的槽位任务当前不可用（task_id 不存在/被改/槽位失效）：不能按任务复核输出，accept 判 rejected 零写目标", "fix": "先修/重建槽位任务（nf slot-task create/show/validate），或用有效 task_id 重新 candidate submit；任务不可用时不得入稿"},
-    {"code": "NF-CAND-030", "severity": "error", "exit": 3, "message": "candidate-accept 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）", "fix": "先 nf candidate diff <candidate_id> --root D 对照 before/after 与 diff，再带 --confirm --reason <原因> 重试"},
-    {"code": "NF-CAND-031", "severity": "error", "exit": 3, "message": "候选变更被拒绝：reason 为空（accept/reject/revise/discard 需显式原因）", "fix": "加 --reason <非空原因> 重试；零写"},
-    {"code": "NF-CAND-032", "severity": "error", "exit": 2, "message": "候选区写盘失败或回执/响应自检失败（schema 不符 / IO 错误）", "fix": "检查 root 可写与 candidates/ 目录权限/磁盘空间；升级 nf-app-core 使回执符合 nf-candidate-operation/1"},
-    {"code": "NF-CAND-033", "severity": "error", "exit": 2, "message": "接受后把 output.text 原子应用到 target 失败（target 被锁/只读/磁盘错误）；已回滚接受记录，target 未变", "fix": "检查 target 文件可写与磁盘空间后重试 candidate accept；确认 candidates/acceptances 无残留"},
-    {"code": "NF-CAND-040", "severity": "error", "exit": 1, "message": "候选接受记录缺失/被改/绑定不符（accepted 项缺 candidates/acceptances/<candidate_id>.json、摘要复算不符，或与 candidate/batch/revision/output_digest 不符；非 accepted 项却存在接受记录）", "fix": "不要手改 candidates/acceptances/*.json；恢复原接受记录；用 nf candidate verify --root D 定位被改项，必要时重新提交候选"}
+    {
+      "code": "NF-VAR-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "运行时变量请求不合法（缺 root/variables/manifest 或字段类型/范围错）",
+      "fix": "按 nf var --help：variables 为非空声明数组；root 非空；at 为 RFC3339；confirm 为 bool；manifest 为 nf-runtime-variables/1"
+    },
+    {
+      "code": "NF-VAR-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行时变量清单非法或被改（不满足 nf-runtime-variables/1、variables_digest/id 复算不符、值非 canonical、名称重复、used_by 无定位符、random 缺 seed/draw）",
+      "fix": "重新 nf var freeze/refresh 生成清单；不要手改 runtime-variables/active.json、快照或 run-lock.runtime_variables；旧摘要不可伪造"
+    },
+    {
+      "code": "NF-VAR-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行时变量清单/快照不存在（show 的 rv id 未保存，或 run/lock 未记录 runtime_variables）",
+      "fix": "nf var list --root D 查看已保存快照/当前 active；旧 run 未记录变量 → 不冒充已有变量清单"
+    },
+    {
+      "code": "NF-VAR-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "变量声明非法（空声明、名称重复/非法、未知 kind、random 缺 seed、used_by 无定位符或字段非法、value 非 canonical RFC3339/随机格式）",
+      "fix": "variables[] 每项给 name/kind（date|time|random|machine|env）与 used_by；random 必带 seed；date 值 YYYY-MM-DD；time 值 RFC3339 含 offset；used_by 至少 slot/path/artifact 之一"
+    },
+    {
+      "code": "NF-VAR-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "冻结/刷新运行时变量被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）",
+      "fix": "先 nf var resolve 看当前值/digest，再带 --confirm --reason <原因> 重试"
+    },
+    {
+      "code": "NF-VAR-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "冻结/刷新运行时变量被拒绝：--reason 为空",
+      "fix": "加 --reason <非空原因> 重试"
+    },
+    {
+      "code": "NF-VAR-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "同 rv id 的快照已存在但内容不同或已损坏；或 active.json/declaration.json 损坏：拒绝覆盖",
+      "fix": "不要覆盖旧快照/旧 active；从备份恢复；重新 refresh 生成新值→新 id"
+    },
+    {
+      "code": "NF-VAR-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行时变量采集/写盘失败（env 变量缺失、疑似密钥环境变量被拒、mkdir/write/rename 失败）",
+      "fix": "检查声明的 env 名（不以 KEY/TOKEN/SECRET/PASSWORD 等疑似密钥段结尾）并设置该环境变量；检查数据根权限/磁盘后重试"
+    },
+    {
+      "code": "NF-VAR-009",
+      "severity": "error",
+      "exit": 2,
+      "message": "timezone 非法或不支持（空/过长/非法字符/未知时区名）",
+      "fix": "用 UTC、±HH:MM 或内置常见 IANA/Windows 时区 id（Asia/Shanghai、China Standard Time 等；固定偏移，无 DST 数据库）；at 本身带 offset 也可"
+    },
+    {
+      "code": "NF-VAR-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "run-lock 已有不同 variables_digest：拒绝静默替换（同变量摘要可重封同 digest）",
+      "fix": "用同一运行时变量清单重新 run-lock-build；显式换锁 head 必须与当前 active 变量摘要一致；不自动换变量"
+    },
+    {
+      "code": "NF-VAR-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行时变量未冻结（存在 frozen=false 变量）或 active 清单不能用于 run：拒绝把可变声明当确定性值挂进 run-lock",
+      "fix": "先 nf var freeze --root D --vars <声明> --confirm --reason <原因> 冻结当前值；只有 frozen=true 的清单才能挂 run-lock/run.json"
+    },
+    {
+      "code": "NF-VAR-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "声明/active 状态文件不是合法 JSON、路径不安全或文件名非法（runtime-variables/）",
+      "fix": "检查 <root>/runtime-variables/declaration.json 与 active.json；路径必须为 data root 下相对 POSIX 路径；从备份恢复或重新 freeze"
+    },
+    {
+      "code": "NF-VAR-020",
+      "severity": "warn",
+      "exit": 1,
+      "message": "变量使用审计：run 内容产物中出现了变量值，但没有 used_by 指向该 artifact（未记录的用法）",
+      "fix": "在该变量的 used_by[] 补 {slot,path,artifact} 声明用了哪里；或确认该内容不是该变量产生的，再调整值/声明；不忽略未报告用法"
+    },
+    {
+      "code": "NF-VAR-021",
+      "severity": "warn",
+      "exit": 1,
+      "message": "变量使用审计：used_by 指向的 artifact 不存在（声明的使用位置无法定位）",
+      "fix": "检查 artifact 相对 run 目录的路径（如 result.md）；用 nf var usage --root D --run <run_dir> 查看解析结果，改正声明后重新 freeze/refresh"
+    },
+    {
+      "code": "NF-VAR-022",
+      "severity": "warn",
+      "exit": 1,
+      "message": "变量使用审计：used_by 声明用在该 artifact，但 artifact 中未找到该变量值（声明与内容不符或值已不同）",
+      "fix": "核对声明的值（today 等）与 artifact 内容；如果值来自刷新后的变量，用同一运行时的变量清单（lock.json.runtime_variables）审计该 run"
+    },
+    {
+      "code": "NF-STASK-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "槽位任务请求不合法（缺 task/task_id/output/root、字段类型错、task_id 格式错、model 元数据非法）",
+      "fix": "按 nf slot-task --help：task 为对象；task_id 形如 st_<16hex>；output 为任意 JSON；model 只能含 provider/name/id/note"
+    },
+    {
+      "code": "NF-STASK-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "任务无槽位或 slot 不完整（无槽位任务不存在，不能创建/提交）",
+      "fix": "补 slot{form_id,unit_id,path,template_id}；用 nf slot-task slots --root D 查看真实可解析槽位"
+    },
+    {
+      "code": "NF-STASK-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "槽位无法解析（template/form 未注册、unit 不在模板/形态、path 既非模板单元声明路径 units.<unit_id> 也非真实 placement）",
+      "fix": "用 nf slot-task slots --root D 选一个真实槽位（V6-34 模板单元或 V6-30 placement）；不要手写不存在的 slot/unit/path"
+    },
+    {
+      "code": "NF-STASK-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "任务合同不合 nf-slot-task/1（缺字段/类型错/未知字段；任务不得含 model/provider 字段）",
+      "fix": "按 app/schema/nf-slot-task.schema.json 修；模型元数据只放在 slot-task-submit/accept 的 model 参数（不进 task_digest）"
+    },
+    {
+      "code": "NF-STASK-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "output_schema 不在封闭 JSON Schema 子集内（根非 object/未 additionalProperties:false/未知关键字/非法正则/嵌套 object 未闭合/过深过大）",
+      "fix": "根 type=object 且 additionalProperties=false；只用白名单关键字（type/properties/required/additionalProperties/items/minItems/maxItems/uniqueItems/enum/const/minimum/maximum/minLength/maxLength/pattern/minProperties/maxProperties/description/title）；每个 object 节点闭合；去掉 $ref/$defs/oneOf/anyOf/allOf/not/if/then/else/format/patternProperties"
+    },
+    {
+      "code": "NF-STASK-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "约束定义非法（未知 kind、缺/多余参数、path 非法、id 重复）",
+      "fix": "按 nf-slot-task/1 $defs.constraint：length_max/length_min 需 value；forbid_terms/require_terms 需 terms；must_cite 可给 refs/required；path 形如 $、$.text、$.cards[*].line；id 唯一"
+    },
+    {
+      "code": "NF-STASK-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "验收定义非法（未知 kind、缺字段、path 非法、id 重复或占用保留 id）",
+      "fix": "按 nf-slot-task/1 $defs.acceptance：non_empty/schema_required(需 fields)/contains(需 text)/equals(需 value)/cites_known_refs；id 唯一且不得是 output_schema/constraint_<n>"
+    },
+    {
+      "code": "NF-STASK-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入/上下文引用非法或无法解析（未知 template/form/projection_graph/placement/file，digest 格式不符，kind 不支持）",
+      "fix": "用真实存在的对象 id + 其 digest；file 用 root 相对路径；用 nf slot-task validate --root D 复核 refs"
+    },
+    {
+      "code": "NF-STASK-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "task_digest/id 与合同内容复算不符（任务被改或摘要伪造）",
+      "fix": "不要改已生成任务；按合同原样重新 slot-task validate/create 生成 st_<task_digest[:16]>"
+    },
+    {
+      "code": "NF-STASK-010",
+      "severity": "error",
+      "exit": 2,
+      "message": "槽位任务不存在（<root>/slot-tasks/<task_id>.json 未找到）",
+      "fix": "先 nf slot-task create <task.json> --root D --confirm --reason R；或 nf slot-task list --root D 查看已有任务"
+    },
+    {
+      "code": "NF-STASK-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "同 id 记录已存在但内容不同或已损坏（不可变记录不覆盖）",
+      "fix": "不要覆盖/手改 slot-tasks、slot-task-submissions、slot-task-acceptances 下的文件；用 slot-task show/verify/chain 定位"
+    },
+    {
+      "code": "NF-STASK-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "已存储任务文件被改或损坏（schema/id/task_digest 复算不符、不是合法 JSON）",
+      "fix": "恢复原任务文件（id 由合同摘要派生，任何改动都视为篡改）；用 slot-task verify 复核"
+    },
+    {
+      "code": "NF-STASK-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "任务槽位已失效（模板/形态/placement 当前不可解析：被删或不再对应）",
+      "fix": "用 nf slot-task slots --root D 查看当前槽位；槽位/模板变更后不要复用旧任务，重新 validate/create"
+    },
+    {
+      "code": "NF-STASK-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入/上下文引用摘要陈旧（digest 与当前真实对象不同）",
+      "fix": "把 input_refs/context_refs 的 digest 刷新为当前 template/form/projection_graph/placement/file/runtime_variables 的真实摘要并重新 create"
+    },
+    {
+      "code": "NF-STASK-020",
+      "severity": "error",
+      "exit": 1,
+      "message": "submission 输出不合 output_schema（缺必填/类型不符/未知字段/长度/enum/范围等）",
+      "fix": "按 issues 的 path 与 fix 修 output，使其通过 task.output_schema；不合 schema 的产物不能入稿"
+    },
+    {
+      "code": "NF-STASK-021",
+      "severity": "error",
+      "exit": 1,
+      "message": "submission 输出违反 constraint（长度/禁用词/必需词/引用）",
+      "fix": "按 issues 的 path 与 rule_id 修 output 对应字段，直到 constraint 全部通过"
+    },
+    {
+      "code": "NF-STASK-022",
+      "severity": "error",
+      "exit": 1,
+      "message": "submission 未通过 acceptance 验收检查",
+      "fix": "按 issues 的 path 与 rule_id 修 output，直到每条 acceptance check verdict=pass"
+    },
+    {
+      "code": "NF-STASK-023",
+      "severity": "error",
+      "exit": 1,
+      "message": "submission 的 task_id/task_digest 与任务不符（拿别的任务合同提交）",
+      "fix": "按当前已存任务的 id/task_digest 重新 slot-task submit/accept；任务合同变了要新任务"
+    },
+    {
+      "code": "NF-STASK-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "submission 记录非法或被改（schema/submission_digest/id 复算不符，或 status/issues 与按任务重算的判定不一致）",
+      "fix": "不要手改 slot-task-submissions/*.json；如输出已改，带新输出重新 slot-task accept"
+    },
+    {
+      "code": "NF-STASK-025",
+      "severity": "error",
+      "exit": 1,
+      "message": "acceptance 记录非法或被改（schema/acceptance_digest/id 复算不符，slot/task 绑定不符）",
+      "fix": "不要手改 slot-task-acceptances/*.json；通过 slot-task accept 重新验收生成"
+    },
+    {
+      "code": "NF-STASK-026",
+      "severity": "error",
+      "exit": 1,
+      "message": "acceptance 引用的 submission 不存在或 submission_digest 不符（链断）",
+      "fix": "恢复被引用的申报记录；或重新 slot-task accept（同任务同输出会得到同 submission_digest）"
+    },
+    {
+      "code": "NF-STASK-027",
+      "severity": "error",
+      "exit": 1,
+      "message": "acceptance 指向的 submission 不是 accepted 或重算验收未通过（无效入稿）",
+      "fix": "只有 output 通过 schema+constraints+acceptance 的 submission 才可 accepted；用 slot-task accept 重新验收"
+    },
+    {
+      "code": "NF-STASK-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "slot-task-create 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）",
+      "fix": "先 nf slot-task validate <task.json> --root D 看 valid/issues，再带 --confirm --reason <原因> 重试"
+    },
+    {
+      "code": "NF-STASK-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "slot-task-create 被拒绝：--reason 为空",
+      "fix": "加 --reason <非空原因> 重试（写盘需显式原因）"
+    },
+    {
+      "code": "NF-STASK-032",
+      "severity": "error",
+      "exit": 3,
+      "message": "slot-task-accept 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）",
+      "fix": "先 nf slot-task submit <task_id> <output.json> --root D 看 accepted/rejected 与 issues，再带 --confirm --reason <原因> 重试"
+    },
+    {
+      "code": "NF-STASK-033",
+      "severity": "error",
+      "exit": 3,
+      "message": "slot-task-accept 被拒绝：--reason 为空",
+      "fix": "加 --reason <非空原因> 重试（入稿需显式原因）"
+    },
+    {
+      "code": "NF-STASK-034",
+      "severity": "error",
+      "exit": 2,
+      "message": "槽位任务写盘失败或回执自检失败（schema 不符 / IO 错误）",
+      "fix": "检查 root 可写、磁盘空间；升级 nf-app-core 使回执符合 nf-slot-task-operation/1"
+    },
+    {
+      "code": "NF-CAND-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "候选区请求不合法（缺 root/target/outputs/origin/candidate_id/batch_id、字段类型错、origin 字段白名单不符、context 与 context_digest 不一致、task_id/candidate_id/batch_id 格式错）",
+      "fix": "按 nf candidate --help：submit 要 root+target+outputs+origin{actor,context_digest,...}；candidate_id 形如 cd_<16hex>，batch_id 形如 cb_<16hex>，task_id 形如 st_<16hex>；labels 与 outputs 等长"
+    },
+    {
+      "code": "NF-CAND-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选目标不存在或不是普通文件（target 必须是 root 内已存在的普通文本文件；候选不创建目标）",
+      "fix": "先确认 target 文件在 root 内存在且为普通文件（如 drafts/article.md）；用 root 内相对路径传 target"
+    },
+    {
+      "code": "NF-CAND-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选目标不合法（路径越出 root/盘符绝对路径/含 ..、指向候选区 candidates/、非 UTF-8、超过 262144 字节）",
+      "fix": "target 用 root 内相对 POSIX 路径且不得位于 candidates/；v1 只接受 ≤256KiB 的 UTF-8 文本目标"
+    },
+    {
+      "code": "NF-CAND-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "候选批次/候选项不合 nf-candidate-batch/1 · nf-candidate-item/1（缺字段/类型错/未知字段/非空约束）",
+      "fix": "按 app/schema/nf-candidate-batch.schema.json 与 nf-candidate-item.schema.json 修；不要手写候选记录"
+    },
+    {
+      "code": "NF-CAND-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选批次不存在（<root>/candidates/batches/<batch_id>.json 未找到）",
+      "fix": "用 nf candidate list --root D 查看已有批次；先 nf candidate submit 提交候选"
+    },
+    {
+      "code": "NF-CAND-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选项不存在（在 <root>/candidates/batches/*.json 中找不到该 candidate_id）",
+      "fix": "用 nf candidate list --root D 查看 candidate_id；可能该批次已被重命名/删除"
+    },
+    {
+      "code": "NF-CAND-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选记录被改/损坏（batch_digest、item_digest、batch_id、candidate_id、output_digest、diff 复算不符或 status 不一致）",
+      "fix": "不要手改 candidates/ 下记录；用 nf candidate verify --root D 定位；被改批次不可信，丢弃后重新 submit 候选"
+    },
+    {
+      "code": "NF-CAND-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选批次文件不可读或文件名与 batch_id 不符（不是合法 JSON、非 cb_<16hex>.json 命名）",
+      "fix": "恢复原候选文件；候选区只认 <root>/candidates/batches/cb_<16hex>.json 且内容 batch_id 与文件名一致"
+    },
+    {
+      "code": "NF-CAND-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选生命周期不允许该操作（rejected 不能再 accept；needs_revision 须先 revise；accepted/discarded 为终态不能再 reject/revise；discarded 不能 accept）",
+      "fix": "按状态机操作：pending→accept/reject/revise/discard；needs_revision→revise 后 pending；rejected→revise 后 pending；accepted/discarded 请对新基线 submit 新候选"
+    },
+    {
+      "code": "NF-CAND-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "同 batch_id 已存在但内容不同（不可变批次不覆盖）或接受记录与当前候选不一致",
+      "fix": "候选批次按 target/baseline/task/origin/初始 outputs 确定性派生 id；不同内容会得到不同 batch_id；不要覆盖已有批次/接受记录"
+    },
+    {
+      "code": "NF-CAND-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选已过期（stale）：target 在候选提交后被改动/删除，当前字节摘要不再等于 baseline_digest，不能 accept",
+      "fix": "在当前 target 的新 baseline 上重新 candidate submit 新候选；旧批用 candidate discard 丢弃（只丢 pending/needs_revision，不改 target）"
+    },
+    {
+      "code": "NF-CAND-021",
+      "severity": "error",
+      "exit": 1,
+      "message": "候选输出不合 schema/任务校验（无 text、text 非字符串/为空/过大，或未通过 V6-45 task 的 output_schema/constraints/acceptance）：accept 无效→rejected，不能入稿",
+      "fix": "按 issues 的 path/fix 修 output（output.text 为替换目标正文的文本；有 task_id 时还要满足槽位任务 schema/约束/验收），candidate revise 后再 accept"
+    },
+    {
+      "code": "NF-CAND-022",
+      "severity": "error",
+      "exit": 1,
+      "message": "候选引用的槽位任务当前不可用（task_id 不存在/被改/槽位失效）：不能按任务复核输出，accept 判 rejected 零写目标",
+      "fix": "先修/重建槽位任务（nf slot-task create/show/validate），或用有效 task_id 重新 candidate submit；任务不可用时不得入稿"
+    },
+    {
+      "code": "NF-CAND-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "candidate-accept 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）",
+      "fix": "先 nf candidate diff <candidate_id> --root D 对照 before/after 与 diff，再带 --confirm --reason <原因> 重试"
+    },
+    {
+      "code": "NF-CAND-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选变更被拒绝：reason 为空（accept/reject/revise/discard 需显式原因）",
+      "fix": "加 --reason <非空原因> 重试；零写"
+    },
+    {
+      "code": "NF-CAND-032",
+      "severity": "error",
+      "exit": 2,
+      "message": "候选区写盘失败或回执/响应自检失败（schema 不符 / IO 错误）",
+      "fix": "检查 root 可写与 candidates/ 目录权限/磁盘空间；升级 nf-app-core 使回执符合 nf-candidate-operation/1"
+    },
+    {
+      "code": "NF-CAND-033",
+      "severity": "error",
+      "exit": 2,
+      "message": "接受后把 output.text 原子应用到 target 失败（target 被锁/只读/磁盘错误）；已回滚接受记录，target 未变",
+      "fix": "检查 target 文件可写与磁盘空间后重试 candidate accept；确认 candidates/acceptances 无残留"
+    },
+    {
+      "code": "NF-CAND-040",
+      "severity": "error",
+      "exit": 1,
+      "message": "候选接受记录缺失/被改/绑定不符（accepted 项缺 candidates/acceptances/<candidate_id>.json、摘要复算不符，或与 candidate/batch/revision/output_digest 不符；非 accepted 项却存在接受记录）",
+      "fix": "不要手改 candidates/acceptances/*.json；恢复原接受记录；用 nf candidate verify --root D 定位被改项，必要时重新提交候选"
+    },
+    {
+      "code": "NF-ACT-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "AI 动作请求不合法（缺 root/kind/target/args/actor、字段类型错、target 绝对路径/..、session_id/action_id 格式错）",
+      "fix": "按 nf action --help：preview 需 kind+target+args+actor；target 是 root 内相对路径的 nf-ai-doc/1 文档；session_id 形如 as_<16hex>，action_id 形如 aa_<16hex>"
+    },
+    {
+      "code": "NF-ACT-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "未注册的 AI 动作 kind（白名单只有 slot-edit/block-rewrite/suggestion-insert/query/validate）；append-text 等自由写后门一律拒绝",
+      "fix": "只使用 nf action kinds 列出的 5 个注册 kind；写文本用 slot-edit / block-rewrite / suggestion-insert 的 preview→apply（无直接追加文本 op）"
+    },
+    {
+      "code": "NF-ACT-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "动作目标文档不存在/不是普通文件/非 UTF-8/非 nf-ai-doc/1/不合 nf-ai-doc 结构/超过 262144 字节",
+      "fix": "target 用 root 内相对的 nf-ai-doc/1 JSON 文档（{schema:\"nf-ai-doc/1\",title,slots,blocks,suggestions}）；先用 nf action validate 查结构问题"
+    },
+    {
+      "code": "NF-ACT-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "动作或会话不存在（找不到 action_id 或 <root>/agent-sessions/<sid>/journal.json）",
+      "fix": "用 nf action sessions / nf action journal <sid> 查已有动作；新动作先 nf action preview 创建"
+    },
+    {
+      "code": "NF-ACT-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "动作状态冲突（apply 只接受 previewed；undo 只接受 applied 且必须是同 target 最近应用；redo 只接受 undone；reject 只接受 previewed；session-undo 预演不一致）",
+      "fix": "按 status 选择 apply/undo/redo/reject；同一 target 先撤销更晚的动作，或用 nf action session-undo <sid> --to-seq N 回滚整段"
+    },
+    {
+      "code": "NF-ACT-006",
+      "severity": "error",
+      "exit": 2,
+      "message": "类型化参数不合法（缺必填 args、未知参数、slot/block 不存在、空编辑无变化、query/validate 参数不合法）",
+      "fix": "按 nf action kinds 的 arg_schema 传 args；slot-edit 需 slot+text 且槽位存在；block-rewrite 需 block_id+text；suggestion-insert 需 block_id+text(+rationale?)；只改存在对象且文本必须有变化"
+    },
+    {
+      "code": "NF-ACT-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "动作过期/目标漂移（preview.before_digest 与当前 target 状态摘要不符，或已 applied 的 after_digest 与 live 不符；replay/verify 报 live 与重建 digest 不符）",
+      "fix": "在最新目标状态上重新 nf action preview；旧 preview 不能 apply，旧 undo/redo 不能在已变化的目标上执行；核对 target 是否被外部直改"
+    },
+    {
+      "code": "NF-ACT-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "写动作缺显式 confirm=true（action-apply / undo / redo / session-undo 被拒，零写）",
+      "fix": "CLI 加 --confirm；MCP 还需 params._meta.consent=true + edit grant"
+    },
+    {
+      "code": "NF-ACT-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "action-reject 缺非空 reason（拒绝 preview 需显式原因；零写）",
+      "fix": "给 --reason <原因>"
+    },
+    {
+      "code": "NF-ACT-032",
+      "severity": "error",
+      "exit": 3,
+      "message": "AI 动作回执/落盘/schema 自检失败（nf-ai-action/1 等响应自检不通过，或原子写 target/journal 失败；失败时尽力回滚）",
+      "fix": "重试；若仍失败用 nf action verify 检查 journal 与 target，按错误 message/path 修复输入或恢复文件"
+    },
+    {
+      "code": "NF-ACT-040",
+      "severity": "error",
+      "exit": 3,
+      "message": "动作 journal 被改/损坏（entry_digest/head_digest/journal_digest 复算不符，或 preview 的 before_text/after_text 快照与 digest 不符）",
+      "fix": "不要手改 <root>/agent-sessions/*/journal.json；恢复原 journal；用 nf action verify --root D 定位被改项"
+    },
+    {
+      "code": "NF-ACT-041",
+      "severity": "error",
+      "exit": 3,
+      "message": "动作 journal 序号/prev 链断裂（seq 非 1..n 连续、prev_digest 不接前项 entry_digest）",
+      "fix": "恢复原 journal（entries 只追加、序号连续、prev_digest 链不能缺页/重排）；用 nf action verify 定位"
+    },
+    {
+      "code": "NF-ACT-042",
+      "severity": "error",
+      "exit": 3,
+      "message": "动作 journal 不可读/非合法 JSON/结构不合 nf-action-journal/1/状态机非法（事件引用未 preview 的 action、重复 apply 等）",
+      "fix": "恢复原 journal 文件；删除损坏的未用会话目录；用 nf action verify --root D 定位"
+    }
   ]
 }

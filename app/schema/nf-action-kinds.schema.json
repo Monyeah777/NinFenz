@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-action-kinds.schema.json",
+  "title": "NF 已注册 AI 动作类型表（nf-action-kinds/1）",
+  "description": "V6-47：唯一白名单（action-kinds 只读返回）：slot-edit/block-rewrite/suggestion-insert（mutating）+ query/validate（只读）。未列出的 kind（如 append-text）一律 NF-ACT-002 拒。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "kinds",
+    "kinds_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-action-kinds/1"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/kind"
+      }
+    },
+    "kinds_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "mutating",
+        "description",
+        "target_schema",
+        "required_args",
+        "optional_args",
+        "arg_schema"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot-edit",
+            "block-rewrite",
+            "suggestion-insert",
+            "query",
+            "validate"
+          ]
+        },
+        "mutating": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_schema": {
+          "const": "nf-ai-doc/1"
+        },
+        "required_args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "optional_args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "arg_schema": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-action-operation.schema.json",
+  "title": "NF AI 动作会话级操作回执（nf-action-operation/1）",
+  "description": "V6-47：action-session-undo 回执（action=session-undo）：to_seq（默认 0=初始）及以前保留，之后 applied 的动作为每个 target 倒序追加 undo 事件并恢复 before_text；undone_action_ids 列出撤销动作；restored_states 给出每个 target 的恢复后摘要；receipt_digest=sha256(canonical(回执去掉 receipt_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "changed",
+    "already",
+    "session_id",
+    "to_seq",
+    "total_seq_before",
+    "total_seq_after",
+    "entries_appended",
+    "undone_action_ids",
+    "restored_states",
+    "head_digest",
+    "journal_digest",
+    "at",
+    "by",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-action-operation/1"
+    },
+    "action": {
+      "const": "session-undo"
+    },
+    "ok": {
+      "const": true
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^as_[0-9a-f]{16}$"
+    },
+    "to_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total_seq_before": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total_seq_after": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "entries_appended": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "undone_action_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^aa_[0-9a-f]{16}$"
+      }
+    },
+    "restored_states": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/state"
+      }
+    },
+    "head_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "journal_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-action-journal.schema.json",
+  "title": "NF AI 动作账本（nf-action-journal/1）",
+  "description": "V6-47：<root>/agent-sessions/<session_id>/journal.json。只追加：entries[i].seq=1..n 连续；entry_digest=sha256(canonical(entry 去掉 entry_digest))；prev_digest=前一项 entry_digest（首项 64 个 0）；head_digest=末项 entry_digest；journal_digest=sha256(canonical(journal 去掉 journal_digest/updated_at))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "session_id",
+    "actor",
+    "goal",
+    "created_at",
+    "updated_at",
+    "entries",
+    "head_digest",
+    "journal_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-action-journal/1"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^as_[0-9a-f]{16}$"
+    },
+    "actor": {
+      "$ref": "#/$defs/actor"
+    },
+    "goal": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "head_digest": {
+      "$ref": "#/$defs/hex"
+    },
+    "journal_digest": {
+      "$ref": "#/$defs/hex"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent"
+      ],
+      "properties": {
+        "agent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {},
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "event",
+        "action_id",
+        "at",
+        "by",
+        "prev_digest",
+        "payload",
+        "entry_digest"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event": {
+          "enum": [
+            "preview",
+            "apply",
+            "undo",
+            "redo",
+            "reject"
+          ]
+        },
+        "action_id": {
+          "type": "string",
+          "pattern": "^aa_[0-9a-f]{16}$"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string"
+        },
+        "prev_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "entry_digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    }
+  }
+}

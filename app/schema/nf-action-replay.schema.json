@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-action-replay.schema.json",
+  "title": "NF AI 动作会话回放（nf-action-replay/1）",
+  "description": "V6-47：action-replay 只读从 journal 事件（1..=to_seq，默认全部）重建每个 target 的 canonical 文本/digest；steps 逐事件给出 state_digest；states 给出 replayed_digest/live_digest/matches_live/matches_journal；ok = issues 为空。replay_digest=sha256(canonical(报告去掉 replay_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "session_id",
+    "to_seq",
+    "total_seq",
+    "ok",
+    "steps",
+    "states",
+    "issues",
+    "replay_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-action-replay/1"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^as_[0-9a-f]{16}$"
+    },
+    "to_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/state"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "replay_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "const": "error"
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "event",
+        "action_id",
+        "target_path",
+        "state_digest"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event": {
+          "enum": [
+            "preview",
+            "apply",
+            "undo",
+            "redo",
+            "reject"
+          ]
+        },
+        "action_id": {
+          "type": "string",
+          "pattern": "^aa_[0-9a-f]{16}$"
+        },
+        "target_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "replayed_digest",
+        "live_digest",
+        "matches_live",
+        "matches_journal"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "replayed_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "live_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "matches_live": {
+          "type": "boolean"
+        },
+        "matches_journal": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

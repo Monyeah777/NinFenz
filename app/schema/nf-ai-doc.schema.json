@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-ai-doc.schema.json",
+  "title": "NF AI 动作工作文档（nf-ai-doc/1）",
+  "description": "V6-47：类型化 AI 动作的真实目标文档（root 内相对路径 JSON）。slots/blocks/suggestions 均带唯一 id；slot-edit 改 slots[id].text，block-rewrite 改 blocks[id].text，suggestion-insert 追加 suggestions[]（不改 blocks）；query/validate 只读。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "title",
+    "slots",
+    "blocks",
+    "suggestions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-doc/1"
+    },
+    "title": {
+      "type": "string"
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/suggestion"
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "block_id",
+        "text",
+        "rationale",
+        "status",
+        "created_at",
+        "action_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "block_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "open",
+            "accepted",
+            "dismissed"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action_id": {
+          "type": "string",
+          "pattern": "^aa_[0-9a-f]{16}$"
+        }
+      }
+    }
+  }
+}

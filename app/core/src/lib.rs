@@ -85,6 +85,7 @@ pub mod runtime_variables;
 pub mod schema;
 pub mod slot_task;
 pub mod candidate;
+pub mod ai_action;
 pub mod sdir;
 pub mod sdir_io;
 pub mod skillpack;

@@ -4920,6 +4920,181 @@
         "NF-CAND-004"
       ],
       "violated": "batches[] required 缺 items（逐候选复核结果）"
+    },
+    "invalid/nf-ai-doc/inv-bad-schema.json": {
+      "schema": "nf-ai-doc",
+      "codes": [
+        "NF-ACT-003"
+      ],
+      "violated": "schema const 必须 nf-ai-doc/1"
+    },
+    "invalid/nf-ai-doc/inv-missing-slots.json": {
+      "schema": "nf-ai-doc",
+      "codes": [
+        "NF-ACT-003"
+      ],
+      "violated": "缺必填 slots"
+    },
+    "invalid/nf-ai-doc/inv-bad-suggestion-status.json": {
+      "schema": "nf-ai-doc",
+      "codes": [
+        "NF-ACT-003"
+      ],
+      "violated": "suggestion.status 只认 open|accepted|dismissed"
+    },
+    "invalid/nf-ai-action/inv-bad-kind-append-text.json": {
+      "schema": "nf-ai-action",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "kind enum 只认 5 个注册 kind；append-text 必须被 schema 拒"
+    },
+    "invalid/nf-ai-action/inv-missing-preview.json": {
+      "schema": "nf-ai-action",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "缺必填 preview"
+    },
+    "invalid/nf-ai-action/inv-bad-action-id.json": {
+      "schema": "nf-ai-action",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "action_id 必须 ^aa_[0-9a-f]{16}$"
+    },
+    "invalid/nf-ai-action/inv-bad-status.json": {
+      "schema": "nf-ai-action",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "status 只认 previewed|applied|undone|rejected"
+    },
+    "invalid/nf-action-journal/inv-bad-session-id.json": {
+      "schema": "nf-action-journal",
+      "codes": [
+        "NF-ACT-042"
+      ],
+      "violated": "session_id 必须 ^as_[0-9a-f]{16}$"
+    },
+    "invalid/nf-action-journal/inv-missing-entries.json": {
+      "schema": "nf-action-journal",
+      "codes": [
+        "NF-ACT-042"
+      ],
+      "violated": "缺必填 entries"
+    },
+    "invalid/nf-action-journal/inv-bad-event.json": {
+      "schema": "nf-action-journal",
+      "codes": [
+        "NF-ACT-042"
+      ],
+      "violated": "entry.event 只认 preview|apply|undo|redo|reject"
+    },
+    "invalid/nf-action-kinds/inv-bad-schema.json": {
+      "schema": "nf-action-kinds",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "schema const 必须 nf-action-kinds/1"
+    },
+    "invalid/nf-action-kinds/inv-missing-kinds.json": {
+      "schema": "nf-action-kinds",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "缺必填 kinds"
+    },
+    "invalid/nf-action-kinds/inv-bad-kind-name.json": {
+      "schema": "nf-action-kinds",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "kind 必须注册枚举"
+    },
+    "invalid/nf-action-session-list/inv-bad-count-type.json": {
+      "schema": "nf-action-session-list",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-action-session-list/inv-missing-sessions.json": {
+      "schema": "nf-action-session-list",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "缺必填 sessions"
+    },
+    "invalid/nf-action-session-list/inv-bad-invalid-item.json": {
+      "schema": "nf-action-session-list",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "invalid 项必须含 path/code/message/fix"
+    },
+    "invalid/nf-action-replay/inv-missing-replay-digest.json": {
+      "schema": "nf-action-replay",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "缺必填 replay_digest"
+    },
+    "invalid/nf-action-replay/inv-bad-to-seq-type.json": {
+      "schema": "nf-action-replay",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "to_seq 必须是 integer"
+    },
+    "invalid/nf-action-replay/inv-bad-step-event.json": {
+      "schema": "nf-action-replay",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "step.event 只认 5 个事件名"
+    },
+    "invalid/nf-action-verify/inv-missing-verify-digest.json": {
+      "schema": "nf-action-verify",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "缺必填 verify_digest"
+    },
+    "invalid/nf-action-verify/inv-bad-issues-type.json": {
+      "schema": "nf-action-verify",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "issues 必须是数组"
+    },
+    "invalid/nf-action-verify/inv-bad-ok-type.json": {
+      "schema": "nf-action-verify",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "ok 必须是 boolean"
+    },
+    "invalid/nf-action-operation/inv-bad-action.json": {
+      "schema": "nf-action-operation",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "action const 必须 session-undo"
+    },
+    "invalid/nf-action-operation/inv-missing-receipt-digest.json": {
+      "schema": "nf-action-operation",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "缺必填 receipt_digest"
+    },
+    "invalid/nf-action-operation/inv-bad-restored-digest.json": {
+      "schema": "nf-action-operation",
+      "codes": [
+        "NF-ACT-032"
+      ],
+      "violated": "restored_states[].digest 必须 64hex"
     }
   }
 }

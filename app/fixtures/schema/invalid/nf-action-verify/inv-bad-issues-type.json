@@ -1,0 +1,8 @@
+{
+  "checked_entries": 6,
+  "checked_sessions": 1,
+  "issues": "none",
+  "ok": true,
+  "schema": "nf-action-verify/1",
+  "verify_digest": "91cfeb51c80b3a8890328188806e480663b49965c12a715ca84f37adf25ec2dd"
+}

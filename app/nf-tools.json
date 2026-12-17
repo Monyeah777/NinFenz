@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 487,
-  "documented_count": 383,
+  "count": 499,
+  "documented_count": 395,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,11 +116,241 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 321,
-    "fs_write": 166,
+    "none": 327,
+    "fs_write": 172,
     "unknown": 0
   },
   "ops": [
+    {
+      "name": "action-apply",
+      "documented": true,
+      "request_fields": [
+        "action_id",
+        "at",
+        "by",
+        "confirm",
+        "root",
+        "session_id"
+      ],
+      "request": "`root`, `action_id`, `confirm`: bool, `session_id?`, `by?`, `at?`",
+      "result": "`nf-ai-action/1`（status=applied,result_digest=after_digest,applied_at,events[preview,apply],already）",
+      "exit": "写门：缺 confirm→NF-ACT-030 (3) 零写；只接 previewed（其他→NF-ACT-005）；重读 target 校验 before_digest（变→NF-ACT-020 stale 零写）+ 按 args 重算 after_digest 契约复核；通过才原子写 target 并追加 apply 事件；已 applied 幂等 already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-journal",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "session_id"
+      ],
+      "request": "`root`, `session_id`",
+      "result": "`nf-action-journal/1`（session_id,actor,goal,created_at,updated_at,entries[{seq,event,action_id,at,by,prev_digest,payload,entry_digest}],head_digest,journal_digest）",
+      "exit": "只读；复算 entry_digest/head_digest/journal_digest + seq 1..n + prev 链；篡改→NF-ACT-040，断链→NF-ACT-041，不存在→NF-ACT-004",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-kinds",
+      "documented": true,
+      "request_fields": [],
+      "request": "—",
+      "result": "`nf-action-kinds/1`（schema,count,kinds[{kind,mutating,description,target_schema,required_args,optional_args,arg_schema}],kinds_digest）",
+      "exit": "只读零写；唯一注册白名单 5 个 kind：slot-edit / block-rewrite / suggestion-insert（mutating）+ query / validate（只读）；没有 append-text/直接写文本 op；其他 kind→NF-ACT-002",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-preview",
+      "documented": true,
+      "request_fields": [
+        "actor",
+        "args",
+        "at",
+        "by",
+        "goal",
+        "kind",
+        "root",
+        "session_id",
+        "target"
+      ],
+      "request": "`root`, `kind`, `target`, `args`: object, `actor`: object, `session_id?`, `goal?`, `at?`, `by?`",
+      "result": "mutating→`nf-ai-action/1`（status=previewed,journaled=true,preview{before_digest,after_digest,changed,affected,diff,before_text,after_text,summary},seq,session_id,action_id）；query/validate→`nf-ai-action/1`（read_only=true,journaled=false,status=applied,result,result_digest）",
+      "exit": "写 op（fs_write + capability edit + consent）：mutating 只写 root/agent-sessions/<sid>/journal.json 的 preview 事件（**不写 target**）；白名单外 kind→NF-ACT-002 零写；参数/槽位/块不存在/空编辑→NF-ACT-006；target 坏→NF-ACT-003；query/validate 只读零写（root 零变化）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-redo",
+      "documented": true,
+      "request_fields": [
+        "action_id",
+        "at",
+        "by",
+        "confirm",
+        "root",
+        "session_id"
+      ],
+      "request": "`root`, `action_id?` / `session_id?`, `confirm`: bool, `by?`, `at?`",
+      "result": "`nf-ai-action/1`（status=applied,result_digest=after_digest,redo_count++,events[...,redo],already）",
+      "exit": "写门：缺 confirm→NF-ACT-030 (3)；只接 undone；live 必须 == before_digest（否则 NF-ACT-020）；写回 preview.after_text 并追加 redo 事件；已 applied 幂等 already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-reject",
+      "documented": true,
+      "request_fields": [
+        "action_id",
+        "at",
+        "by",
+        "reason",
+        "root",
+        "session_id"
+      ],
+      "request": "`root`, `action_id`, `reason`: str, `session_id?`, `by?`, `at?`",
+      "result": "`nf-ai-action/1`（status=rejected,rejection_reason,rejected_at,events[...,reject],already）",
+      "exit": "写 op（只追加 reject 事件，**不改 target**）；只接 previewed；空 reason→NF-ACT-031 (3) 零写；已 rejected 幂等 already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-replay",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "session_id",
+        "to_seq"
+      ],
+      "request": "`root`, `session_id`, `to_seq?`: int",
+      "result": "`nf-action-replay/1`（session_id,to_seq,total_seq,ok,steps[{seq,event,action_id,target_path,state_digest}],states[{path,replayed_digest,live_digest,matches_live,matches_journal}],issues,replay_digest）",
+      "exit": "只读；从 journal 事件重建各 target canonical 文本/digest（1..=to_seq，默认全部），与 journal 记录摘要及 live 文件比对；不一致→issues（NF-ACT-020/040），ok=false",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-session-undo",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "root",
+        "session_id",
+        "to_seq"
+      ],
+      "request": "`root`, `session_id`, `to_seq?`: int（默认 0=初始）, `confirm`: bool, `by?`, `at?`",
+      "result": "`nf-action-operation/1`（action=session-undo,ok=true,changed,already,to_seq,total_seq_before,total_seq_after,entries_appended,undone_action_ids,restored_states[{path,digest}],head_digest,journal_digest,receipt_digest）",
+      "exit": "写门（整会话撤销）：缺 confirm→NF-ACT-030 (3)；保留 seq<=to_seq 的效果，之后 applied 的动作按 apply/redo 序号倒序逐条追加 undo 并恢复 before_text；journal 只追加不删旧事件；live 漂移→NF-ACT-020 零写；无可撤→already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-sessions",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-action-session-list/1`（count,sessions[{session_id,entry_count,action_count,previewed,applied,undone,rejected,created_at,updated_at,head_digest}],invalid[{path,code,message,fix}],sessions_digest）",
+      "exit": "只读；扫 root/agent-sessions/as_*/journal.json；坏/被改/缺 journal 进 invalid（不静默跳过）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-show",
+      "documented": true,
+      "request_fields": [
+        "action_id",
+        "root",
+        "seq",
+        "session_id"
+      ],
+      "request": "`root`, `action_id?` / `session_id`+`seq?`",
+      "result": "`nf-ai-action/1`（status/events/preview/result_digest/actor/target/args/precondition）",
+      "exit": "只读；按 action_id 或 session_id+seq 取动作投影；篡改 journal→NF-ACT-040，seq/prev 断链→NF-ACT-041，坏 JSON→NF-ACT-042，不存在→NF-ACT-004",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-undo",
+      "documented": true,
+      "request_fields": [
+        "action_id",
+        "at",
+        "by",
+        "confirm",
+        "root",
+        "session_id"
+      ],
+      "request": "`root`, `action_id?` / `session_id?`, `confirm`: bool, `by?`, `at?`",
+      "result": "`nf-ai-action/1`（status=undone,result_digest=null,undone_at,events[...,undo],already）",
+      "exit": "写门：缺 confirm→NF-ACT-030 (3)；只接 applied（已 undone 幂等 already=true）；同 target 必须是最晚 applied（否则 NF-ACT-005）；live 必须 == after_digest（否则 NF-ACT-020）；恢复 preview.before_text 并追加 undo 事件",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-verify",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "session_id"
+      ],
+      "request": "`root`, `session_id?`",
+      "result": "`nf-action-verify/1`（ok,checked_sessions,checked_entries,issues[{code,severity,path,message,fix}],verify_digest）",
+      "exit": "只读；复核 journal 摘要链、preview 快照自洽、live target 摘要；issues 逐条；ok=issues 为空；verify_digest 可复算",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
     {
       "name": "address-alias-add",
       "documented": true,
@@ -9441,7 +9671,7 @@
       ]
     }
   ],
-  "registry_digest": "53da0a2c0fe8897d8077ec905c21873f4e7048046f0f99b5600cdb03efed33f2",
+  "registry_digest": "5c8fb5ab954048c36bdc3fc0bb486fdaa91671a3702ccb2c4a2eec795b3de1bd",
   "registry_version": "cap-reg-2026-12-18.1",
-  "digest": "0839176692665f41d3a2241f0da5aee86fd9c385d1e7eacb76ee00458529a10f"
+  "digest": "c06f160780feb7c4d0b6b3f770699dba74c3b4931062fbef5924ede74687c33f"
 }

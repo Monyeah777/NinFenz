@@ -35,6 +35,8 @@ WRITE_WORDS = ("import", "export", "apply", "merge", "append", "write", "create"
 #   名字里的 assemble/run 是「装配计划」不是「执行」。
 READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-sniff", "object-export-verify",
                                   "migrate-plan", "edit-append", "draft-create", "suggestion-apply",
+                                  # V6-47 action-journal 是只读查看 append-only journal（写 journal 的是 preview/apply/undo/redo/reject/session-undo）
+                                  "action-journal",
                                   "draft-merge", "outline-apply", "sync-export", "sync-merge", "sync-apply",
                                   "order-record-run", "assemble-dry-run", "dry-run-compare",
                                   "address-parse", "address-resolve", "address-index", "address-alias-add",

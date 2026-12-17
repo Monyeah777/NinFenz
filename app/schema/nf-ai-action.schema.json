@@ -1,0 +1,469 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-ai-action.schema.json",
+  "title": "NF AI 类型化动作（nf-ai-action/1）",
+  "description": "V6-47：preview 返回 status=previewed；apply 后 status=applied；undo→undone；redo→applied（redo_count++）；reject→rejected。mutating kind（slot-edit/block-rewrite/suggestion-insert）带 journaled=true 与 preview{before_digest,after_digest,changed,affected,diff,before_text,after_text,summary}；query/validate 只读（read_only=true,journaled=false,session_id=null,seq=null,status=applied,result!=null,不写盘）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action_id",
+    "journaled",
+    "read_only",
+    "session_id",
+    "seq",
+    "kind",
+    "actor",
+    "target",
+    "args",
+    "precondition",
+    "status",
+    "preview",
+    "result",
+    "result_digest",
+    "created_at",
+    "by",
+    "applied_at",
+    "applied_by",
+    "undone_at",
+    "undone_by",
+    "rejected_at",
+    "rejection_reason",
+    "redo_count",
+    "events"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-action/1"
+    },
+    "action_id": {
+      "type": "string",
+      "pattern": "^aa_[0-9a-f]{16}$"
+    },
+    "journaled": {
+      "type": "boolean"
+    },
+    "read_only": {
+      "type": "boolean"
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^as_[0-9a-f]{16}$"
+    },
+    "seq": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "kind": {
+      "enum": [
+        "slot-edit",
+        "block-rewrite",
+        "suggestion-insert",
+        "query",
+        "validate"
+      ]
+    },
+    "actor": {
+      "$ref": "#/$defs/actor"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "args": {
+      "type": "object"
+    },
+    "precondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before_digest",
+        "session_head_digest"
+      ],
+      "properties": {
+        "before_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "session_head_digest": {
+          "$ref": "#/$defs/nhex"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "previewed",
+        "applied",
+        "undone",
+        "rejected"
+      ]
+    },
+    "preview": {
+      "$ref": "#/$defs/preview"
+    },
+    "result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "result_digest": {
+      "$ref": "#/$defs/nhex"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "applied_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "applied_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "undone_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "undone_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rejected_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rejection_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "redo_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "already": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nhex": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent"
+      ],
+      "properties": {
+        "agent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {},
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "affected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "op",
+        "before_digest",
+        "after_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "block",
+            "suggestion"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "op": {
+          "enum": [
+            "edit",
+            "rewrite",
+            "insert"
+          ]
+        },
+        "before_digest": {
+          "$ref": "#/$defs/nhex"
+        },
+        "after_digest": {
+          "$ref": "#/$defs/nhex"
+        }
+      }
+    },
+    "dline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "text"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            " ",
+            "+",
+            "-"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "hunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a_start",
+        "a_count",
+        "b_start",
+        "b_count",
+        "lines"
+      ],
+      "properties": {
+        "a_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "a_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dline"
+          }
+        }
+      }
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "exact",
+        "context",
+        "hunks",
+        "stats",
+        "before_digest",
+        "after_digest",
+        "changed"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "myers"
+        },
+        "exact": {
+          "type": "boolean"
+        },
+        "context": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hunks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hunk"
+          }
+        },
+        "stats": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "added",
+            "removed",
+            "equal"
+          ],
+          "properties": {
+            "added": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "removed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "equal": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "before_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "after_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before_digest",
+        "after_digest",
+        "changed",
+        "affected",
+        "diff",
+        "before_text",
+        "after_text",
+        "summary"
+      ],
+      "properties": {
+        "before_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "after_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "changed": {
+          "type": "boolean"
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/affected"
+          }
+        },
+        "diff": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/diff"
+            }
+          ]
+        },
+        "before_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "after_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "event",
+        "at",
+        "by"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event": {
+          "enum": [
+            "preview",
+            "apply",
+            "undo",
+            "redo",
+            "reject"
+          ]
+        },
+        "at": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

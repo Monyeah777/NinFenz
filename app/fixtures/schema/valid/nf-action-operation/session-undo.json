@@ -1,0 +1,28 @@
+{
+  "action": "session-undo",
+  "already": false,
+  "at": "2026-12-18T02:40:00+08:00",
+  "by": "v6-47-fixture",
+  "changed": true,
+  "entries_appended": 3,
+  "head_digest": "964b0f9422033cfc9379ea0402d5a47969380645848f8218c014f72ef0b410da",
+  "journal_digest": "eb4fa74be2e87e3e1c8d85903fedb3e8758d722b8f7db66c145dcb76bea908cc",
+  "ok": true,
+  "receipt_digest": "bbbba0e9c2b565218f44d1e946116043b7ad174850a0cda17ecc2d6171e10e1b",
+  "restored_states": [
+    {
+      "digest": "ceb37919915ba32de1bfaf58752ebe0ad1790c45014c6d9f2378b1df7a192aaa",
+      "path": "drafts/doc.json"
+    }
+  ],
+  "schema": "nf-action-operation/1",
+  "session_id": "as_a3744b54922b2a80",
+  "to_seq": 0,
+  "total_seq_after": 9,
+  "total_seq_before": 6,
+  "undone_action_ids": [
+    "aa_1ed7dd73921b7c93",
+    "aa_451c0c1bd3cb321c",
+    "aa_ca0fa9fa124a4717"
+  ]
+}
