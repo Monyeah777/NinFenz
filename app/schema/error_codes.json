@@ -7050,6 +7050,153 @@
       "exit": 3,
       "message": "provider 能力卡/路线计划/复核/挂接回执的内部 schema 自检失败",
       "fix": "这是核心自检失败（不要手改数据）；保留输入并向维护者报告"
+    },
+    {
+      "code": "NF-LMP-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型接入请求非法（缺必填字段/类型错/不能为空）",
+      "fix": "按 app/docs/CLI.md 的 local-model 请求字段修正后重试；不写盘"
+    },
+    {
+      "code": "NF-LMP-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "nf-local-provider/1 配置非法：schema/id/name/mode/model/timeout_ms/env_allowlist/network_policy 不合规，或含未知字段、密钥/认证字段、远端 URL、非 localhost endpoint、非法 provider_card_id 形态",
+      "fix": "按 app/schema/nf-local-provider.schema.json 修复配置：mode=command 给 command+args（不许 endpoint）；mode=ollama_http 只给 http://localhost 或 http://127.0.0.1 或 http://[::1] 的 endpoint；network_policy 固定 local_only；去掉 api_key/token/secret 等字段；env_allowlist 只列非敏感环境变量名；零写"
+    },
+    {
+      "code": "NF-LMP-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地 provider 配置不存在（<root>/local-providers/<id>.json 未找到）",
+      "fix": "先用 nf local-model config --root D --config file.json --confirm --reason ... 保存配置；用 nf local-model list 查看已有配置"
+    },
+    {
+      "code": "NF-LMP-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地 provider 配置保存失败（创建目录/写临时文件/原子落盘失败）",
+      "fix": "检查 <root> 目录权限与磁盘空间后重试；同 id 同摘要幂等，不写坏文件"
+    },
+    {
+      "code": "NF-LMP-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "已存本地 provider 配置被改/损坏/改名或 config_digest 复算不符",
+      "fix": "不要手改 local-providers/*.json；用 nf local-model config 重新保存合法配置，或 nf local-model show/list 查看 invalid 原因"
+    },
+    {
+      "code": "NF-LMP-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地命令不存在或不可执行（check/run 启动失败：command_not_found / command_not_executable / spawn_failed）",
+      "fix": "安装本地命令或把 command 改为存在可执行文件的绝对路径；或改用 mode=ollama_http 连本地 Ollama；不联网外部、不回退云服务；零写"
+    },
+    {
+      "code": "NF-LMP-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地命令或本地 Ollama 请求超时（已终止子进程/fail-closed）",
+      "fix": "检查本地命令或 Ollama 服务为何卡住；必要时提高 timeout_ms（≤600000）；超时 fail-closed 零写、不入稿"
+    },
+    {
+      "code": "NF-LMP-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地命令非零退出（check --version 或 run 退出码非 0）",
+      "fix": "读错误里的 stderr 摘要修本地命令：--version 应 exit 0；run 时 stdout 只输出单个 JSON 对象（日志写 stderr）；零写、不入稿、不回退云服务"
+    },
+    {
+      "code": "NF-LMP-023",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地 provider 响应不是合法 JSON / 结构不符（stdout 须为 {\"output\":...,\"usage\"?:...}；Ollama message.content 须为 JSON 输出）；或检查时命令无输出",
+      "fix": "按 provider 协议修本地命令/模型输出：stdout 仅输出 {\"output\": <槽位输出对象>, \"usage\"?: {...}}，日志写 stderr；Ollama 模型按 output_schema 输出纯 JSON；检查命令 --version 要输出非空版本信息；零写、不入稿"
+    },
+    {
+      "code": "NF-LMP-024",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地 Ollama 不可用：连不上 endpoint、非 2xx、响应无效（status=unavailable）",
+      "fix": "启动本地 Ollama 服务（ollama serve，监听 127.0.0.1:11434）并确认 endpoint 为 localhost/127.0.0.1；或改用 mode=command；不访问外部 endpoint、不回退云服务"
+    },
+    {
+      "code": "NF-LMP-025",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地 Ollama 服务可达但模型未拉取（model_not_pulled），或运行返回 404",
+      "fix": "执行 ollama pull <model> 拉取模型，或把 model 改成 /api/tags 中已有的本地模型名；不访问外部服务"
+    },
+    {
+      "code": "NF-LMP-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型写操作被拒绝：缺少显式 confirm=true（local-provider-save / local-model-run）",
+      "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 会话 grant 含 edit + confirm=true；零写"
+    },
+    {
+      "code": "NF-LMP-033",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型写操作被拒绝：--reason 为空（保存配置/运行需显式原因）",
+      "fix": "给 --reason 非空说明（为什么保存该配置/为什么发起这次运行）；零写"
+    },
+    {
+      "code": "NF-LMP-034",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型运行无法取得或匹配 V6-45 槽位任务与 V6-48 上下文清单：任务不存在/被改、清单不存在/被改、或清单 task_id/task_digest 与当前任务不一致（拒绝混用上下文）",
+      "fix": "先用 nf slot-task show --root D --id st_… 复核任务；对当前任务重新 nf context assemble --root D --task-id st_… --call-id <新call> 生成清单；再用匹配的 task_id + call_id 运行"
+    },
+    {
+      "code": "NF-LMP-042",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型输出校验不过（reason=output_rejected）：不满足 V6-45 output_schema/constraints/acceptance 或违反 V6-49 挂接约束包；零写、未写 acceptance、不入稿",
+      "fix": "按错误内 issues 的 path/fix 修正输出后重新运行；先用 nf slot-task submit --root D --task-id st_… --output out.json 只读查看全部 issues；输出必须通过全部校验才写 run 记录"
+    },
+    {
+      "code": "NF-LMP-043",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型运行记录保存失败，或同 run_id 已存在但内容/摘要不同（拒绝覆盖）",
+      "fix": "检查 <root>/local-runs 写权限；不要手改/复用同 run_id；换 at/reason 重跑生成新 run；同内容同 at 幂等"
+    },
+    {
+      "code": "NF-LMP-044",
+      "severity": "error",
+      "exit": 3,
+      "message": "已存本地模型运行记录被改/损坏/改名，或复核不过（run_digest/run_id/output_digest/validation/status 不一致）",
+      "fix": "不要手改 local-runs/*.json；用 nf local-model verify --root D --run-id lr_… 查看 issues；重新 nf local-model run 生成新记录"
+    },
+    {
+      "code": "NF-LMP-045",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型运行记录不存在（<root>/local-runs/<run_id>.json 未找到）",
+      "fix": "用 nf local-model list --root D 查看已有记录；先 nf local-model run --root D --provider ... --task-id st_… --call-id ... --confirm --reason ... 运行"
+    },
+    {
+      "code": "NF-LMP-046",
+      "severity": "error",
+      "exit": 3,
+      "message": "关联的 provider_card_id 无效：<root>/provider-cards/<id>.json 不存在/不可读、不是合法 nf-provider-capability/1、kind 非 local 或 offline 非 true、provider_digest 复算不符或被改",
+      "fix": "用 nf provider save 保存 kind=local、offline=true 且 provider_digest 一致的 provider 能力卡；或去掉 config.provider_card_id 不关联能力卡"
+    },
+    {
+      "code": "NF-LMP-050",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型接入内部 schema 自检失败（核心输出未通过 nf-local-* schema）",
+      "fix": "这是核心自检失败（不要手改数据）；保留输入并向维护者报告"
+    },
+    {
+      "code": "NF-LMP-060",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地模型运行记录复核不一致（用于 verify 报告内部 issue 的通用码；具体见 issues）",
+      "fix": "不要手改 local-runs/*.json；用 nf local-model verify 查看 issues；重新 nf local-model run"
     }
   ]
 }

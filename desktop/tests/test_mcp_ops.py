@@ -3635,3 +3635,123 @@ class TestProviderCapabilityMcp(unittest.TestCase):
                 rv = _call(rt, "route-verify", {"root": str(root), "plan_id": ps["id"]})["result"]["structuredContent"]
                 self.assertTrue(rv["ok"]); self.assertFalse(rv["stale"])
 
+
+
+class TestLocalModelMcp(unittest.TestCase):
+    """V6-51 本地模型接入 MCP：只读 local-provider-show/list、local-model-check/show/list/verify 免 consent 且与 CLI 同 digest；
+    写 local-provider-save / local-model-run 需 consent + edit grant + confirm + reason（缺 consent/grant/confirm/reason 零写）；
+    断网 env（死代理）下本地 stub 跑通槽位任务；输出校验失败零写；tamper 复核。"""
+
+    def test_local_model_mcp_consent_grant_check_run_verify(self):
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        fix = repo / "app" / "fixtures" / "local-model"
+        stub = str(fix / "stub_provider.py")
+        refs = json.loads((fix / "refs.json").read_text(encoding="utf-8"))
+        task_id = "st_2f5378da73d459a1"
+        at = "2026-12-18T04:30:00+08:00"
+        at2 = "2026-12-18T04:31:00+08:00"
+        at3 = "2026-12-18T04:32:00+08:00"
+        cfg = {"schema": "nf-local-provider/1", "id": "mcp_local_stub", "name": "MCP 本地 stub", "mode": "command",
+               "command": "python", "args": [stub, "--mode", "ok"], "model": "fixture-stub", "timeout_ms": 5000,
+               "env_allowlist": [], "network_policy": "local_only", "provider_card_id": "local_fixture"}
+        with tempfile.TemporaryDirectory(prefix="v651-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            shutil.copytree(fix / "root", root)
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            # no consent: write denied, zero write
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                denied = _call(rt, "local-provider-save", {"root": str(root), "config": cfg, "confirm": True, "reason": "mcp save", "by": "mcp", "at": at})
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "local-providers" / "mcp_local_stub.json").exists())
+                ng = _call(rt, "local-provider-save", {"root": str(root), "config": cfg, "confirm": True, "reason": "mcp save", "by": "mcp", "at": at}, meta={"consent": True})
+                self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "local-providers" / "mcp_local_stub.json").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # confirm/reason gates zero write
+                noc = _call(rt, "local-provider-save", {"root": str(root), "config": cfg, "confirm": False, "reason": "mcp save", "by": "mcp", "at": at}, meta={"consent": True})
+                self.assertIn("NF-LMP-031", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "local-provider-save", {"root": str(root), "config": cfg, "confirm": True, "reason": " ", "by": "mcp", "at": at}, meta={"consent": True})
+                self.assertIn("NF-LMP-033", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "local-providers" / "mcp_local_stub.json").exists())
+                # save via MCP consent+grant
+                saved = _call(rt, "local-provider-save", {"root": str(root), "config": cfg, "confirm": True, "reason": "mcp save", "by": "mcp", "at": at}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(saved["id"], "mcp_local_stub")
+                self.assertTrue((root / "local-providers" / "mcp_local_stub.json").is_file())
+                # readable ops free (no grant env needed): show/list/check
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                    show = _call(rt, "local-provider-show", {"root": str(root), "provider_id": "mcp_local_stub"})["result"]["structuredContent"]
+                    self.assertEqual(show, saved)
+                    lst = _call(rt, "local-provider-list", {"root": str(root)})["result"]["structuredContent"]
+                    self.assertEqual(lst["count"], 1)
+                    chk = _call(rt, "local-model-check", {"root": str(root), "provider_id": "mcp_local_stub", "at": at})["result"]["structuredContent"]
+                    self.assertTrue(chk["ok"]); self.assertEqual(chk["status"], "available")
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                    # context assemble (write consent) then run gate: no consent -> denied zero run
+                    m = _call(rt, "context-assemble", {"root": str(root), "call_id": "call_mcp", "task_id": task_id, "refs": refs, "token_budget": 6000, "at": at2, "by": "tester"}, meta={"consent": True})["result"]["structuredContent"]
+                    self.assertEqual(m["task_digest"], "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf")
+                    run_args = {"root": str(root), "provider_id": "mcp_local_stub", "task_id": task_id, "call_id": "call_mcp", "confirm": True, "reason": "mcp offline run", "by": "mcp", "at": at3}
+                    rden = _call(rt, "local-model-run", run_args)
+                    self.assertEqual(rden["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("consent", rden["error"]["message"])
+                    self.assertFalse((root / "local-runs").exists())
+                    # bad output mode -> NF-LMP-042 zero write; no acceptance
+                    badcfg = dict(cfg, id="mcp_local_bad", args=[stub, "--mode", "acceptance_invalid"])
+                    _call(rt, "local-provider-save", {"root": str(root), "config": badcfg, "confirm": True, "reason": "bad provider", "by": "mcp", "at": at}, meta={"consent": True})
+                    badrun = _call(rt, "local-model-run", {**run_args, "provider_id": "mcp_local_bad"}, meta={"consent": True})
+                    self.assertIn("NF-LMP-042", json.dumps(badrun.get("error"), ensure_ascii=False))
+                    self.assertFalse((root / "local-runs").exists())
+                    self.assertFalse((root / "slot-task-acceptances").exists())
+                    # run with dead proxy env and canary key -> success, no leak/outbound
+                    with mock.patch.dict(os.environ, {"HTTP_PROXY": "http://127.0.0.1:9", "NF_FAKE_API_KEY": "mcp-canary-key"}):
+                        run = _call(rt, "local-model-run", run_args, meta={"consent": True})["result"]["structuredContent"]
+                    self.assertEqual(run["schema"], "nf-local-run/1")
+                    self.assertEqual(run["status"], "accepted")
+                    self.assertEqual(run["context_digest"], m["context_digest"])
+                    self.assertEqual(run["network"]["core_outbound"], "none")
+                    self.assertFalse(run["usage"]["secret_leak_canary_seen"])
+                    self.assertTrue((root / "local-runs" / (run["run_id"] + ".json")).is_file())
+                    self.assertFalse((root / "slot-task-acceptances").exists())
+                    # read ops free: show/verify/list
+                    with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                        rshow = _call(rt, "local-model-show", {"root": str(root), "run_id": run["run_id"]})["result"]["structuredContent"]
+                        self.assertEqual(rshow["run_digest"], run["run_digest"])
+                        rver = _call(rt, "local-model-verify", {"root": str(root), "run_id": run["run_id"]})["result"]["structuredContent"]
+                        self.assertTrue(rver["ok"])
+                        rlist = _call(rt, "local-model-list", {"root": str(root)})["result"]["structuredContent"]
+                        self.assertEqual(rlist["count"], 1)
+                    # CLI parity on copy: same at/by/reason -> same run_digest/run_id
+                    root2 = tdp / "root2"; shutil.copytree(root, root2)
+                    cli_run = run_cli("--json", "local-model", "run", "--root", str(root2), "--provider", "mcp_local_stub", "--task-id", task_id, "--call-id", "call_mcp", "--confirm", "--reason", "mcp offline run", "--by", "mcp", "--at", at3).envelope()["result"]
+                    self.assertEqual(cli_run["run_digest"], run["run_digest"])
+                    self.assertEqual(cli_run["run_id"], run["run_id"])
+                    self.assertEqual(cli_run["output_digest"], run["output_digest"])
+                    # tamper -> verify ok=false, show NF-LMP-044, list invalid
+                    rp = root / "local-runs" / (run["run_id"] + ".json")
+                    orig = rp.read_text(encoding="utf-8")
+                    rp.write_text(orig.replace("验收通过", "篡改通过"), encoding="utf-8")
+                    badv = _call(rt, "local-model-verify", {"root": str(root), "run_id": run["run_id"]})["result"]["structuredContent"]
+                    self.assertFalse(badv["ok"]); self.assertTrue(any(i["code"] == "NF-LMP-044" for i in badv["issues"]))
+                    badshow = _call(rt, "local-model-show", {"root": str(root), "run_id": run["run_id"]})
+                    self.assertIn("NF-LMP-044", json.dumps(badshow.get("error"), ensure_ascii=False))
+                    badlist = _call(rt, "local-model-list", {"root": str(root)})["result"]["structuredContent"]
+                    self.assertEqual(badlist["count"], 0); self.assertEqual(len(badlist["invalid"]), 1)
+                    rp.write_text(orig, encoding="utf-8")
+                    self.assertTrue(_call(rt, "local-model-verify", {"root": str(root), "run_id": run["run_id"]})["result"]["structuredContent"]["ok"])

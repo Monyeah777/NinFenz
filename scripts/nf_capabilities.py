@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.2"
+VERSION = "cap-reg-2026-12-18.3"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -541,6 +541,15 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "constraint-pack-validate": {"required": [], "anyOf": [{"required": ["pack"]}, {"required": ["root", "pack_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "pack": {"type": "object"}, "pack_id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}}},
     "constraint-eval": {"required": [], "anyOf": [{"required": ["pack", "text"]}, {"required": ["pack", "output"]}, {"required": ["pack_id", "text"]}, {"required": ["pack_id", "output"]}, {"required": ["packs", "text"]}, {"required": ["packs", "output"]}], "properties": {"root": {"type": "string", "minLength": 1}, "pack": {"type": "object"}, "pack_id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}, "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "packs": {"type": "array", "items": {"type": "object"}}, "output": {"type": ["object", "array", "string", "number", "boolean", "null"], "description": "任意 JSON 输出（候选通常 {text:str}）"}, "text": {"type": "string"}, "disabled_rules": {"type": "array", "items": {"type": "string", "minLength": 1}}}},
     "constraint-attach": {"required": ["root", "target", "pack_id", "confirm", "reason"], "anyOf": [{"required": ["task_id"]}, {"required": ["recipe_path"]}], "properties": {"root": {"type": "string", "minLength": 1}, "target": {"enum": ["task", "recipe"]}, "task_id": {"type": "string", "minLength": 1}, "recipe_path": {"type": "string", "minLength": 1}, "pack_id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}, "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "disabled_rules": {"type": "array", "items": {"type": "string", "minLength": 1}}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "by": {"type": "string", "minLength": 1}, "at": {"type": "string", "minLength": 1}}},
+    # V6-51 本地模型接入（nf-local-provider/1 · nf-local-check/1 · nf-local-run/1 等 6 schema）：字段按 core local_model.rs handler 实读；只读 6 + 写 2。
+    "local-provider-save": {"required": ["root", "config", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "config": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
+    "local-provider-show": {"required": ["root", "provider_id"], "properties": {"root": {"type": "string", "minLength": 1}, "provider_id": {"type": "string", "minLength": 1}}},
+    "local-provider-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "local-model-check": {"required": ["root", "provider_id"], "properties": {"root": {"type": "string", "minLength": 1}, "provider_id": {"type": "string", "minLength": 1}, "at": {"type": "string"}}},
+    "local-model-run": {"required": ["root", "provider_id", "task_id", "call_id", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "provider_id": {"type": "string", "minLength": 1}, "task_id": {"type": "string", "minLength": 1}, "call_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
+    "local-model-show": {"required": ["root", "run_id"], "properties": {"root": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}}},
+    "local-model-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "local-model-verify": {"required": ["root"], "anyOf": [{"required": ["run_id"]}, {"required": ["run"]}], "properties": {"root": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "run": {"type": "object"}}},
     # V6-50 供应商能力卡 / 模型无关路由（nf-provider-capability/1 · nf-routing-request/1 · nf-route-plan/1 等 8 schema）：字段按 core provider_capability.rs handler 实读；只读 7 + 写 3。
     "provider-card-save": {"required": ["root", "card"], "properties": {"root": {"type": "string", "minLength": 1}, "card": {"type": "object"}}},
     "provider-card-show": {"required": ["root", "provider_id"], "properties": {"root": {"type": "string", "minLength": 1}, "provider_id": {"type": "string", "minLength": 1}}},

@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-local-provider-list.schema.json",
+  "title": "NF 本地模型 provider 配置列表（nf-local-provider-list/1）",
+  "description": "V6-51：扫 <root>/local-providers/*.json；坏/被改/摘要不符/关联能力卡失效的配置进 invalid 不静默跳过；list_digest=sha256(canonical({providers,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "providers",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-local-provider-list/1"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/provider"
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider_id",
+          "path",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "provider_id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "name",
+        "mode",
+        "model",
+        "timeout_ms",
+        "env_allowlist",
+        "network_policy"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-local-provider/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mode": {
+          "enum": [
+            "command",
+            "ollama_http"
+          ]
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "args": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^http://(localhost|127\\.0\\.0\\.1|\\[::1\\])(:[0-9]{1,5})?/?$",
+          "description": "仅本地 Ollama：http://localhost[:port] / http://127.0.0.1[:port] / http://[::1][:port]，不带路径/凭据/查询（远端 URL 被 schema 拒绝）"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600000
+        },
+        "env_allowlist": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+          }
+        },
+        "network_policy": {
+          "const": "local_only"
+        },
+        "provider_card_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+        },
+        "config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "command"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "command",
+              "args"
+            ],
+            "not": {
+              "required": [
+                "endpoint"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "ollama_http"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "endpoint"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "command"
+                  ]
+                },
+                {
+                  "required": [
+                    "args"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

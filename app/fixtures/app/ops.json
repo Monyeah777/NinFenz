@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "e2b94e1bb5943123e69804a5fc6e483ea75677df172859514ec0a4f8e00b19fe",
+  "source_sha256": "9d0acfdf9e9abd87ce384a180c88c3b99b001e44046686e5963e5699c672bf80",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1400,6 +1400,14 @@
     "length-check",
     "length-spec-budget-set",
     "length-verify",
+    "local-model-check",
+    "local-model-list",
+    "local-model-run",
+    "local-model-show",
+    "local-model-verify",
+    "local-provider-list",
+    "local-provider-save",
+    "local-provider-show",
     "macro-validate",
     "mapping-apply",
     "mapping-archive",
@@ -1848,9 +1856,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 519,
+    "total_ops": 527,
     "app_facing": 67,
-    "engine_only": 452,
+    "engine_only": 460,
     "desktop_static": 18,
     "cli_static": 248,
     "unknown_documented": 104

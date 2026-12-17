@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-local-run.schema.json",
+  "title": "NF 本地模型槽位任务运行记录（nf-local-run/1）",
+  "description": "V6-51：仅当本地 provider 输出通过 V6-45 output_schema/constraints/acceptance 与 V6-49 挂接约束包后才写 <root>/local-runs/<run_id>.json，status=accepted；记录 provider/mode/model/config_digest/task_id/task_digest/context_call_id/context_digest/context_chars/output/output_digest/validation(valid=true,issues=[],checks)/usage/network(local_only,core_outbound=none)/at/by/reason/duration_ms；run_digest=sha256(canonical(去掉 run_id/run_digest/duration_ms))；run_id=lr_<run_digest[:16]>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "provider_id",
+    "mode",
+    "model",
+    "config_digest",
+    "task_id",
+    "task_digest",
+    "context_call_id",
+    "context_digest",
+    "context_chars",
+    "output",
+    "output_digest",
+    "validation",
+    "status",
+    "usage",
+    "network",
+    "at",
+    "by",
+    "reason",
+    "duration_ms",
+    "run_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-local-run/1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^lr_[0-9a-f]{16}$"
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "mode": {
+      "enum": [
+        "command",
+        "ollama_http"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "config_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provider_card_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "provider_card_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "context_call_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "context_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "context_chars": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "output": {
+      "type": "object"
+    },
+    "output_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "issues",
+        "checks"
+      ],
+      "properties": {
+        "valid": {
+          "const": true
+        },
+        "issues": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "accepted",
+        "rejected",
+        "failed"
+      ]
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "context_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "transport",
+        "core_outbound",
+        "external_network_used"
+      ],
+      "properties": {
+        "policy": {
+          "const": "local_only"
+        },
+        "transport": {
+          "enum": [
+            "command_stdio",
+            "ollama_http_localhost"
+          ]
+        },
+        "core_outbound": {
+          "const": "none"
+        },
+        "external_network_used": {
+          "const": false
+        }
+      }
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600000
+    },
+    "run_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-local-provider.schema.json",
+  "title": "NF 本地模型 provider 配置（nf-local-provider/1）",
+  "description": "V6-51：本地模型接入配置。mode=command（command+args，stdio JSON）或 mode=ollama_http（仅 localhost/127.0.0.1/[::1] endpoint）；固定 network_policy=local_only；拒绝未知字段、密钥/认证字段、远端 URL、非 localhost endpoint；env_allowlist 只列允许透传的非敏感环境变量名；config_digest=sha256(canonical(去掉 config_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "mode",
+    "model",
+    "timeout_ms",
+    "env_allowlist",
+    "network_policy"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-local-provider/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "mode": {
+      "enum": [
+        "command",
+        "ollama_http"
+      ]
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "args": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "endpoint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^http://(localhost|127\\.0\\.0\\.1|\\[::1\\])(:[0-9]{1,5})?/?$",
+      "description": "仅本地 Ollama：http://localhost[:port] / http://127.0.0.1[:port] / http://[::1][:port]，不带路径/凭据/查询（远端 URL 被 schema 拒绝）"
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600000
+    },
+    "env_allowlist": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+      }
+    },
+    "network_policy": {
+      "const": "local_only"
+    },
+    "provider_card_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "config_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "const": "command"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "command",
+          "args"
+        ],
+        "not": {
+          "required": [
+            "endpoint"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "const": "ollama_http"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "endpoint"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "command"
+              ]
+            },
+            {
+              "required": [
+                "args"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

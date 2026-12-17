@@ -1,0 +1,10 @@
+{
+  "issues": [],
+  "ok": true,
+  "recomputed_run_digest": "606b8acc3cbe528dfceaf64f7c54c8e4cf31c8b319a102ecdded86eea224bbf5",
+  "run_digest": "606b8acc3cbe528dfceaf64f7c54c8e4cf31c8b319a102ecdded86eea224bbf5",
+  "run_id": "lr_606b8acc3cbe528d",
+  "schema": "nf-local-run-verify/1",
+  "source": "stored",
+  "verify_digest": "1a99f4f569fdd10820b55b672b0f600643a218ccb7a96fa629f531ae4ac576aa"
+}

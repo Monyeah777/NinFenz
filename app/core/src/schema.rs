@@ -293,6 +293,12 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-route-list",
     "nf-route-verify",
     "nf-provider-needs-attachment",
+    "nf-local-provider",
+    "nf-local-provider-list",
+    "nf-local-check",
+    "nf-local-run",
+    "nf-local-run-list",
+    "nf-local-run-verify",
 ];
 
 macro_rules! embed_schemas {
@@ -593,6 +599,12 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-route-list" => "../../schema/nf-route-list.schema.json",
             "nf-route-verify" => "../../schema/nf-route-verify.schema.json",
             "nf-provider-needs-attachment" => "../../schema/nf-provider-needs-attachment.schema.json",
+            "nf-local-provider" => "../../schema/nf-local-provider.schema.json",
+            "nf-local-provider-list" => "../../schema/nf-local-provider-list.schema.json",
+            "nf-local-check" => "../../schema/nf-local-check.schema.json",
+            "nf-local-run" => "../../schema/nf-local-run.schema.json",
+            "nf-local-run-list" => "../../schema/nf-local-run-list.schema.json",
+            "nf-local-run-verify" => "../../schema/nf-local-run-verify.schema.json",
         )
     })
 }
@@ -1735,6 +1747,30 @@ macro_rules! lazy_schema {
         "nf-provider-needs-attachment" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-provider-needs-attachment.schema.json")).expect(concat!("schema ", "nf-provider-needs-attachment", " 非法 JSON"))))
+        },
+        "nf-local-provider" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-local-provider.schema.json")).expect(concat!("schema ", "nf-local-provider", " 非法 JSON"))))
+        },
+        "nf-local-provider-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-local-provider-list.schema.json")).expect(concat!("schema ", "nf-local-provider-list", " 非法 JSON"))))
+        },
+        "nf-local-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-local-check.schema.json")).expect(concat!("schema ", "nf-local-check", " 非法 JSON"))))
+        },
+        "nf-local-run" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-local-run.schema.json")).expect(concat!("schema ", "nf-local-run", " 非法 JSON"))))
+        },
+        "nf-local-run-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-local-run-list.schema.json")).expect(concat!("schema ", "nf-local-run-list", " 非法 JSON"))))
+        },
+        "nf-local-run-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-local-run-verify.schema.json")).expect(concat!("schema ", "nf-local-run-verify", " 非法 JSON"))))
         },
             _ => None,
         }

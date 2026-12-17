@@ -1,0 +1,12 @@
+{
+  "schema": "nf-local-provider/1",
+  "id": "local_ollama",
+  "name": "本地 Ollama（fixture）",
+  "mode": "ollama_http",
+  "endpoint": "http://127.0.0.1:11434",
+  "model": "qwen2.5:3b",
+  "timeout_ms": 60000,
+  "env_allowlist": [],
+  "network_policy": "local_only",
+  "config_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+}

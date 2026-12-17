@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-12-18T04:01:00+08:00",
+  "config_digest": "0c6daa79c63d4c4f4718eb7e9788f5442c699e8bab28e78b96cda1dd578c5a94",
+  "detail": "command --version exit=0; stderr_chars=0",
+  "latency_ms": 47,
+  "mode": "command",
+  "model": "fixture-stub",
+  "ok": true,
+  "provider_card_digest": "73ab92140dfaafa76531159db37b731d00cb799c5a14ebd5d9cf4ccbe518aad4",
+  "provider_card_id": "local_fixture",
+  "provider_id": "local_stub",
+  "schema": "nf-local-check/1",
+  "status": "available",
+  "transport": "command_stdio",
+  "version": "nf-local-stub 1.0.0"
+}

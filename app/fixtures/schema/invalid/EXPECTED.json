@@ -5403,6 +5403,111 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-local-provider/inv-remote-endpoint.json": {
+      "codes": [
+        "NF-LMP-002"
+      ],
+      "schema": "nf-local-provider",
+      "violated": "mode=ollama_http endpoint 只能是 localhost/127.0.0.1/[::1]（拒绝远端 URL）"
+    },
+    "invalid/nf-local-provider/inv-secret-field.json": {
+      "codes": [
+        "NF-LMP-002"
+      ],
+      "schema": "nf-local-provider",
+      "violated": "additionalProperties false 拒绝 api_key 密钥字段"
+    },
+    "invalid/nf-local-provider/inv-missing-command.json": {
+      "codes": [
+        "NF-LMP-002"
+      ],
+      "schema": "nf-local-provider",
+      "violated": "mode=command 必须含 command"
+    },
+    "invalid/nf-local-provider/inv-network-policy-online.json": {
+      "codes": [
+        "NF-LMP-002"
+      ],
+      "schema": "nf-local-provider",
+      "violated": "network_policy const local_only"
+    },
+    "invalid/nf-local-provider-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-provider-list",
+      "violated": "required list_digest"
+    },
+    "invalid/nf-local-provider-list/inv-bad-count-type.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-provider-list",
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-local-check/inv-ok-false.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-check",
+      "violated": "ok const true"
+    },
+    "invalid/nf-local-check/inv-missing-check-digest.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-check",
+      "violated": "required check_digest"
+    },
+    "invalid/nf-local-run/inv-network-policy-online.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run",
+      "violated": "network.policy const local_only"
+    },
+    "invalid/nf-local-run/inv-validation-issues-nonempty.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run",
+      "violated": "validation.issues maxItems 0"
+    },
+    "invalid/nf-local-run/inv-missing-task-digest.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run",
+      "violated": "required task_digest"
+    },
+    "invalid/nf-local-run-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run-list",
+      "violated": "required list_digest"
+    },
+    "invalid/nf-local-run-list/inv-bad-runs-type.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run-list",
+      "violated": "runs 必须是 array"
+    },
+    "invalid/nf-local-run-verify/inv-missing-issues.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run-verify",
+      "violated": "required issues"
+    },
+    "invalid/nf-local-run-verify/inv-bad-source.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run-verify",
+      "violated": "source 枚举 stored|inline"
     }
   }
 }

@@ -180,7 +180,7 @@ def _make_task(core: Path, root: Path) -> dict:
 
 def test_q01_schema_fixtures_registry_docs_and_error_codes():
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 309, len(stems)
+    assert len(stems) == 315, len(stems)
     for name in CAND_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))
@@ -205,7 +205,7 @@ def test_q01_schema_fixtures_registry_docs_and_error_codes():
     assert p.returncode == 0, p.stdout + p.stderr
     reg = _load(REPO / "app" / "capability-registry.json")
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 519
+    assert len(reg["entries"]) == 527
     for op in READ_OPS:
         e = by[op]
         assert e["annotations"]["readOnlyHint"] is True and e["annotations"]["idempotentHint"] is True, op
@@ -988,5 +988,5 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
     r45 = _ok(core, "slot-task-submit", {"root": str(root), "task": _task_draft(), "output": TASK_GOOD, "model": {"provider": "acme", "name": "m45"}})
     assert r45["status"] == "accepted" and r45["schema"] == "nf-slot-task-submission/1"
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 309
+    assert len(stems) == 315
     print(f"[V6-46 perf] submit p95={p95:.3f}s total30={sum(times):.2f}s; list60={list_total:.3f}s; diff p95={dp95:.3f}s; accept={accept_total:.3f}s")

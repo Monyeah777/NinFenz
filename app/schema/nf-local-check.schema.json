@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-local-check.schema.json",
+  "title": "NF 本地模型连通检查报告（nf-local-check/1）",
+  "description": "V6-51：check 成功报告（失败走 fail-closed 错误码 NF-LMP-020..025 带 reason/fix）：command 跑 --version 成功；ollama_http GET /api/tags 可达且模型已拉取；不含路径/密钥；check_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "status",
+    "provider_id",
+    "mode",
+    "model",
+    "transport",
+    "latency_ms",
+    "checked_at",
+    "config_digest",
+    "check_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-local-check/1"
+    },
+    "ok": {
+      "const": true
+    },
+    "status": {
+      "const": "available"
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "mode": {
+      "enum": [
+        "command",
+        "ollama_http"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "transport": {
+      "enum": [
+        "command_stdio",
+        "ollama_http_localhost"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 220
+    },
+    "detail": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "latency_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600000
+    },
+    "checked_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "config_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provider_card_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "provider_card_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "check_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

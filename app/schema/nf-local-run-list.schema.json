@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-local-run-list.schema.json",
+  "title": "NF 本地模型运行记录列表（nf-local-run-list/1）",
+  "description": "V6-51：扫 <root>/local-runs/*.json；有效记录列摘要；被改/摘要不符/损坏/改名进 invalid 不静默跳过；list_digest=sha256(canonical({runs,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "runs",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-local-run-list/1"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "provider_id",
+          "mode",
+          "model",
+          "task_id",
+          "task_digest",
+          "context_call_id",
+          "context_digest",
+          "output_digest",
+          "status",
+          "at",
+          "by",
+          "duration_ms",
+          "run_digest"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^lr_[0-9a-f]{16}$"
+          },
+          "provider_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+          },
+          "mode": {
+            "enum": [
+              "command",
+              "ollama_http"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^st_[0-9a-f]{16}$"
+          },
+          "task_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "context_call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "context_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "output_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "failed"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          },
+          "run_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "run_id",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

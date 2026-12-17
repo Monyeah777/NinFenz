@@ -1,0 +1,18 @@
+{
+  "args": [
+    "scripts/local_stub.py"
+  ],
+  "env_allowlist": [
+    "HTTPS_PROXY",
+    "HTTP_PROXY"
+  ],
+  "id": "local_stub",
+  "mode": "command",
+  "model": "fixture-stub",
+  "name": "本地 stub（fixture）",
+  "network_policy": "local_only",
+  "provider_card_id": "local_fixture",
+  "schema": "nf-local-provider/1",
+  "timeout_ms": 5000,
+  "config_digest": "400fb4eb0b278a83170d170c11eebd5105fb1c67d1ca59e5884f0a26cc08d986"
+}

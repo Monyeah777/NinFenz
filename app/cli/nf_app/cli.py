@@ -34,6 +34,7 @@ from .commands import (
     context_cmd,
     constraint_cmd,
     provider_cmd,
+    local_model_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2307,6 +2308,54 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", default="", help="挂接原因（必填非空；空→NF-RTE-033）")
     p.add_argument("--by", default="user", help="挂接人（默认 user）")
     p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    # ---------------------------------------------------------------- local-model (V6-51)
+    lm = sub.add_parser("local-model", help="V6-51 本地模型接入（nf-local-provider/1 · nf-local-check/1 · nf-local-run/1）：config/show/list/check/run/runs/run-show/verify。本地配置 mode=command（command+args，stdio JSON）或 mode=ollama_http（仅 localhost/127.0.0.1/[::1]），network_policy 固定 local_only，拒绝远端 URL/密钥字段；check 跑本地命令 --version 或本地 Ollama 健康检查（无服务→unavailable 原因）；run 取 V6-45 任务 + V6-48 context manifest（精确 context_text/digest）→ 本地 provider → 校验 output_schema/acceptance/约束包 → 全过才写 run 记录；缺命令/超时/nonzero/坏 JSON/schema 不过→fail-closed 带 reason+fix，零写不入稿、无外发")
+    _add_json_flag(lm)
+    lm.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（local-providers/ local-runs/ slot-tasks/ context-manifests/ provider-cards/ 所在）")
+    lms = lm.add_subparsers(dest="local_model_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(lms, "config", "写 op（capability edit + consent；需 --confirm --reason）：归一化 nf-local-provider/1 + config_digest 保存 <root>/local-providers/<id>.json；mode=command 给 command+args（不允许 endpoint）；mode=ollama_http 只允许 http://localhost / http://127.0.0.1 / http://[::1] endpoint（不允许 command/args）；network_policy=local_only；拒绝未知字段、api_key/token/secret 等密钥字段、远端 URL、密钥类 env_allowlist 名；provider_card_id 指向已存 kind=local/offline=true 能力卡则校验其摘要", local_model_cmd.cmd_config)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--config", required=True, help="nf-local-provider/1 JSON 文件（- 表示 stdin；config_digest 可省略由核心计算）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存（缺省 NF-LMP-031 exit 3 零写）")
+    p.add_argument("--reason", default="", help="保存原因（必填非空；空→NF-LMP-033）")
+    p.add_argument("--by", default="user", help="保存人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(lms, "show", "只读：取已存本地 provider 配置（复核 schema/id/文件名/config_digest；缺→NF-LMP-004；被改/损坏→NF-LMP-011；关联能力卡失效→NF-LMP-046）", local_model_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="本地 provider id（^[a-z][a-z0-9_-]{1,63}$）")
+
+    p = leaf(lms, "list", "只读：扫 <root>/local-providers/*.json 列出全部本地 provider 配置（mode/model/timeout/env_allowlist/network_policy/config_digest）；坏/被改/摘要不符/关联能力卡失效进 invalid 不静默跳过；list_digest 可复算", local_model_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(lms, "check", "只读（零写）：本地连通检查 → nf-local-check/1。command 跑 <command> <args...> --version：缺 exe/不可执行→NF-LMP-020、超时→NF-LMP-021、非零→NF-LMP-022、无输出→NF-LMP-023（reason+fix）；ollama_http GET 本地 /api/tags：连不上/非 2xx→NF-LMP-024 unavailable、模型未拉取→NF-LMP-025；成功给 version/detail/latency_ms/config_digest/provider_card_digest/check_digest；不访问任何外部网络", local_model_cmd.cmd_check)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="本地 provider id")
+    p.add_argument("--at", help="ISO8601 时间（可选，写进 checked_at）")
+
+    p = leaf(lms, "run", "写 op（fs_write + capability edit + consent；需 --confirm --reason）：取已存 V6-45 任务（--task-id）与 V6-48 context manifest（--call-id；要求 task_id/task_digest 一致）→ 把 {schema,provider_id,model,task,context{call_id,context_digest,context_text}} 经 stdio JSON 交给本地命令（stdout 须为 {\"output\": <槽位输出>, \"usage\"?: {...}}）或本地 Ollama /api/chat → 输出经 output_schema/constraints/acceptance + 挂接约束包全过才写 <root>/local-runs/lr_<run_digest[:16]>.json（status=accepted，含 provider/model/task_digest/context_digest/output_digest/usage/network）；无效→NF-LMP-042 零写未写 acceptance 不入稿；缺命令→020、超时→021、nonzero→022、坏 JSON→023、Ollama unavailable→024/025、任务/上下文不匹配→034；回退无、不外发", local_model_cmd.cmd_run)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--provider", required=True, help="已存本地 provider id（local-provider-save 的 id）")
+    p.add_argument("--task-id", dest="task_id", required=True, help="V6-45 已存槽位任务 st_<16hex>")
+    p.add_argument("--call-id", dest="call_id", required=True, help="V6-48 已存 context manifest 的 call_id（须属于同一 task）")
+    p.add_argument("--confirm", action="store_true", help="显式确认运行并允许写 run 记录（缺省 NF-LMP-031 exit 3 零写）")
+    p.add_argument("--reason", default="", help="运行原因（必填非空；空→NF-LMP-033）")
+    p.add_argument("--by", default="user", help="运行人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选；同 task/context/output/reason/at 幂等）")
+
+    p = leaf(lms, "run-show", "只读：按 run_id 取回 nf-local-run/1 并复核（schema/run_digest/run_id/output_digest/status/validation；缺→NF-LMP-045；被改/改名/复核不过→NF-LMP-044）", local_model_cmd.cmd_run_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--run-id", dest="run_id", required=True, help="运行记录 run_id（lr_<16hex>）")
+
+    p = leaf(lms, "runs", "只读：扫 <root>/local-runs/*.json 列出运行记录摘要（run_id/provider_id/mode/model/task_id/task_digest/context_call_id/context_digest/output_digest/status/run_digest）；坏/被改/摘要不符/改名进 invalid 不静默跳过；list_digest 可复算", local_model_cmd.cmd_runs)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(lms, "verify", "只读：复核 nf-local-run/1（--run-id 已存 或 --run-file 内联）→ nf-local-run-verify/1（ok/run_id/run_digest/recomputed_run_digest/issues[code,path,message,fix]/verify_digest）；run_digest/run_id/output_digest/status/validation 任一不符→ok=false 带 issues", local_model_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--run-id", dest="run_id", help="已存运行记录 run_id（lr_<16hex>）")
+    p.add_argument("--run-file", dest="run_file", help="内联 nf-local-run/1 JSON 文件（- 表示 stdin）")
 
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")
     _add_json_flag(pj)

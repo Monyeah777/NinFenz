@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.LocalModelPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    KeyDown="OnPageKeyDown">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="本地模型接入（V6-51 · nf-local-provider/1 · nf-local-check/1 · nf-local-run/1）：配置 → 连通检查 → 断网本地运行槽位任务。mode=command（command+args，stdio JSON）或 mode=ollama_http（仅 localhost/127.0.0.1/[::1] 的本地 Ollama）；network_policy 固定 local_only；拒绝远端 URL 与密钥字段；不调用云端 API、无外发。" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="本地模型接入标题：V6-51 本地 provider 配置 命令式 stdio JSON 或仅 localhost 的 Ollama endpoint；远端 URL 与密钥字段拒绝；连通检查 缺命令 超时 非零 无服务 不可用 给原因 与 修复；取 V6-45 槽位任务 与 V6-48 上下文清单 精确 context_text 与 context_digest；输出 schema 验收 约束包 校验；成功才写运行记录；失败零写 不入稿；断网可运行 无外发" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：本地模型接入页面返回" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：local-provider-list show 与 local-model-check show list verify 只读不写；local-provider-save 与 local-model-run 是写 op 需要 capability edit 与 consent 以及 confirm 与 reason；缺 confirm 或 reason 零写 不写 acceptance" />
+
+            <TextBlock Text="1) 本地 provider 配置（写：local-provider-save，需 confirm+reason；只读：local-provider-list / local-provider-show）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBox x:Name="RawConfigBox" Height="88" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="nf-local-provider/1 JSON：schema,id,name,mode command 或 ollama_http,command,args,model,timeout_ms,env_allowlist,network_policy local_only,provider_card_id?" TabIndex="1" AutomationProperties.Name="本地 provider 配置 JSON 输入框：编辑 nf-local-provider 1；mode=command 给 command 与 args 不给 endpoint；mode=ollama_http 只给 http://localhost 或 http://127.0.0.1 或 http:// 方括号 ::1 的 endpoint 不给 command 与 args；拒绝远端 URL 密钥字段 api_key token secret；network_policy 只能 local_only" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ConfirmReasonBox" Width="320" PlaceholderText="reason（保存或运行原因，必填）" TabIndex="2" AutomationProperties.Name="写入原因输入框：保存配置与运行都必须给非空 reason；空 reason 报 NF-LMP-033 零写" />
+                <CheckBox x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="3" AutomationProperties.Name="确认写入复选框：必须勾选；未勾选 报 NF-LMP-031 零写；写 op 需要 capability edit 与 consent" />
+                <Button x:Name="ConfigButton" Content="保存本地配置（写 op）" Click="OnConfig" AccessKey="C" TabIndex="4" AutomationProperties.Name="保存本地 provider 配置：调用 local-provider-save；显示归一化配置 config_digest 与 provider_card_id；缺 confirm 报 NF-LMP-031 空 reason 报 NF-LMP-033 零写；配置非法或远端 URL 或密钥字段 报 NF-LMP-002" />
+                <Button x:Name="ListButton" Content="刷新本地 provider 列表" Click="OnList" AccessKey="L" TabIndex="5" AutomationProperties.Name="刷新本地 provider 配置列表：调用 local-provider-list 显示全部配置 mode model timeout config_digest 与 invalid 列表 坏或被改 不静默跳过" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ProviderIdBox" Width="220" PlaceholderText="provider_id（如 local_stub）" TabIndex="6" KeyDown="OnProviderIdKeyDown" AutomationProperties.Name="本地 provider 编号输入框：小写字母开头 可含数字下划线与连字符；用于 check 与 run 与 show；回车触发连通检查" />
+                <Button x:Name="ShowButton" Content="查看配置" Click="OnShow" AccessKey="S" TabIndex="7" AutomationProperties.Name="查看本地 provider 配置：调用 local-provider-show 复核 config_digest 与关联能力卡；缺 报 NF-LMP-004 被改 报 NF-LMP-011 关联能力卡失效 报 NF-LMP-046" />
+                <Button x:Name="CheckButton" Content="连通检查（只读）" Click="OnCheck" AccessKey="K" TabIndex="8" AutomationProperties.Name="本地模型连通检查：调用 local-model-check；command 跑 --version；Ollama 请求本地 api/tags 并检查模型已拉取；成功显示 version detail latency_ms；失败显示 NF-LMP-020 缺命令 021 超时 022 非零 023 空输出 024 本地服务不可用 025 模型未拉取 的 reason 与 fix" />
+            </StackPanel>
+            <ListView x:Name="ProviderList" Height="110" SelectionMode="Single" SelectionChanged="OnProviderSelected" TabIndex="9" AutomationProperties.Name="本地 provider 配置列表：每行显示 id mode model endpoint 或 command config_digest 与 invalid 无效配置；选择一行填入编号" />
+            <TextBlock x:Name="ProviderListText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="本地 provider 列表摘要：显示总数 无效数 list_digest 与 invalid 每条 code message fix" />
+            <TextBlock x:Name="ConfigResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="本地 provider 配置结果：显示 id mode model timeout env_allowlist network_policy provider_card_id config_digest" />
+
+            <TextBlock Text="2) 检查结果（check：成功 available + version；失败 fail-closed 显示原因与修复）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Name="CheckResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="连通检查结果显示：ok status available mode model transport version latency_ms checked_at detail config_digest provider_card_digest check_digest；失败时同时显示失败原因与修复" />
+
+            <TextBlock Text="3) 断网运行槽位任务（写：local-model-run，需 confirm+reason；输入来自已存 V6-45 任务与 V6-48 context manifest）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="TaskIdBox" Width="240" PlaceholderText="task_id（st_…，V6-45 已存槽位任务）" TabIndex="10" AutomationProperties.Name="槽位任务编号输入框：st 开头 16 位十六进制；必须与上下文清单 task_id task_digest 一致 不一致 报 NF-LMP-034 拒绝混用上下文" />
+                <TextBox x:Name="CallIdBox" Width="240" PlaceholderText="call_id（V6-48 已存 context manifest）" TabIndex="11" AutomationProperties.Name="上下文清单调用编号输入框：V6-48 已存 call_id；运行把精确 context_text 与 context_digest 传给本地 provider 并在运行记录中记录" />
+                <TextBox x:Name="ReasonBox" Width="260" PlaceholderText="run reason（必填）" TabIndex="12" AutomationProperties.Name="运行原因输入框：必填非空；空 报 NF-LMP-033 零写" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="RunButton" Content="本地运行槽位任务（写 op）" Click="OnRun" AccessKey="R" TabIndex="13" AutomationProperties.Name="本地运行槽位任务：调用 local-model-run；把任务与上下文清单交给本地命令或本地 Ollama；输出经 output_schema acceptance 约束包 校验；成功显示 run_id status accepted task_digest context_digest output_digest usage network；无效 报 NF-LMP-042 零写 不入稿；超时 021 非零 022 坏 JSON 023 缺命令 020；无外发" />
+                <Button x:Name="ClearButton" Content="清空输出" Click="OnClear" AccessKey="X" TabIndex="14" AutomationProperties.Name="清空本地模型页面输出：清空结果显示 不删除配置 不删除运行记录 不修改数据根" />
+                <Button x:Name="HelpButton" Content="口径与错误码说明" Click="OnHelp" AccessKey="H" TabIndex="15" AutomationProperties.Name="说明本地模型接入口径与错误码：不存密钥 不联网外部 缺 confirm 031 空 reason 033 缺命令 020 超时 021 非零 022 坏 JSON 023 本地 Ollama 不可用 024 模型未拉取 025 任务上下文不匹配 034 输出校验不过 042 零写 不入稿 无外发 不回退云服务" />
+            </StackPanel>
+            <TextBlock x:Name="RunResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="本地模型运行结果：显示 run_id status accepted provider_id mode model task_id task_digest context_call_id context_digest context_chars output_digest duration_ms run_digest usage 与 network local_only core_outbound none 与 output JSON；只写运行记录 不写 acceptance" />
+
+            <TextBlock Text="4) 运行记录查看/复核（只读：local-model-show / local-model-list / local-model-verify）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="RunIdBox" Width="240" PlaceholderText="run_id（lr_…）" TabIndex="16" KeyDown="OnRunIdKeyDown" AutomationProperties.Name="运行记录编号输入框：lr 开头 16 位十六进制；回车或点查看；缺 报 NF-LMP-045 被改 报 NF-LMP-044" />
+                <Button x:Name="RunShowButton" Content="查看运行记录" Click="OnRunShow" AccessKey="O" TabIndex="17" AutomationProperties.Name="查看本地运行记录：调用 local-model-show 复核 run_digest run_id output_digest status validation；被改 报 NF-LMP-044 缺 报 NF-LMP-045" />
+                <Button x:Name="ListRunsButton" Content="列出运行记录" Click="OnListRuns" AccessKey="D" TabIndex="18" AutomationProperties.Name="列出本地运行记录：调用 local-model-list 显示 run_id provider model task context output status run_digest 与 invalid；坏或被改 不静默跳过" />
+                <Button x:Name="VerifyButton" Content="复核运行记录" Click="OnVerify" AccessKey="V" TabIndex="19" AutomationProperties.Name="复核本地运行记录：调用 local-model-verify 检查 run_digest run_id output_digest status validation；ok issues verify_digest 给读屏" />
+            </StackPanel>
+            <ListView x:Name="RunList" Height="110" SelectionMode="Single" SelectionChanged="OnRunSelected" TabIndex="20" AutomationProperties.Name="本地运行记录列表：每行显示 run_id provider model task_id context_digest output_digest status run_digest；选择一行填入运行记录编号" />
+            <TextBlock x:Name="RunListText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="本地运行记录列表摘要：显示总数 无效数 list_digest 与 invalid 每条 path run_id code message fix" />
+            <TextBlock x:Name="VerifyText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="运行记录复核结果：显示 ok source run_id run_digest recomputed_run_digest verify_digest 与 issues 每条 code path message fix；被改 篡改 时 ok 为否 并说明哪个摘要不符" />
+
+            <TextBlock x:Name="FailureReasonText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示核心错误码与说明 修复建议与位置；例如 NF-LMP-002 配置非法或远端 URL 或密钥字段 020 命令不存在 021 超时 022 非零退出 023 响应不是合法 JSON 024 本地 Ollama 不可用 025 模型未拉取 031 缺确认 033 缺原因 034 任务与上下文不匹配 042 输出校验不过 零写 不入稿 无外发 不回退云服务" />
+            <TextBlock x:Name="ErrorText" Foreground="DarkRed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心错误码 与 修复指引 与 path；读屏器可读" />
+            <TextBlock x:Name="HelpText" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="帮助文本：nf-local-provider 1；nf-local-check 1；nf-local-run 1；nf-local-run-list 1；nf-local-run-verify 1；config_digest 与 run_digest 可复算；network 字段 policy local_only transport command_stdio 或 ollama_http_localhost core_outbound none external_network_used false；不访问外部网络 不保存密钥 不回退云服务；断网可用本地 stub 或本地 Ollama；WinUI 构建与 UI smoke 未跑 仅静态面" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

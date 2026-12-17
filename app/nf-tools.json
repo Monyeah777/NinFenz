@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 519,
-  "documented_count": 415,
+  "count": 527,
+  "documented_count": 423,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 341,
-    "fs_write": 178,
+    "none": 347,
+    "fs_write": 180,
     "unknown": 0
   },
   "ops": [
@@ -4961,6 +4961,152 @@
       "request": "`code`: str（`NF1.<payload>.<sig>`）; `app_major?`: int（默认 0）",
       "result": "`nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`）",
       "exit": "**恒 0**：valid=false 不是协议错误（无授权 ≠ 产物校验失败）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "local-model-check",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "provider_id",
+        "root"
+      ],
+      "request": "`root`, `provider_id`, `at?`",
+      "result": "`nf-local-check/1`（schema,ok=true,status=available,provider_id,mode,model,transport,version?,detail?,latency_ms,checked_at,config_digest,provider_card_id?,provider_card_digest?,check_digest）",
+      "exit": "只读零写；command 跑 `<command> <args...> --version`：缺 exe/不可执行→NF-LMP-020、超时→NF-LMP-021、非零→NF-LMP-022、无输出→NF-LMP-023；ollama_http GET `<endpoint>/api/tags`：连不上/非 2xx/坏响应→NF-LMP-024（status=unavailable, reason=ollama_unavailable）、模型未拉取→NF-LMP-025（reason=model_not_pulled）；核心自身只连 localhost，不到外网",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "local-model-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-local-run-list/1`（schema,count,runs[{run_id,provider_id,mode,model,task_id,task_digest,context_call_id,context_digest,output_digest,status,at,by,duration_ms,run_digest}],invalid[{path,run_id,code,message,fix}],list_digest）",
+      "exit": "只读；扫 `<root>/local-runs/*.json`；坏/被改/改名进 invalid 不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "local-model-run",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "call_id",
+        "confirm",
+        "provider_id",
+        "reason",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `provider_id`, `task_id`, `call_id`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-local-run/1`（schema,run_id=lr_<run_digest[:16]>,provider_id,mode,model,config_digest,provider_card_id?,provider_card_digest?,task_id,task_digest,context_call_id,context_digest,context_chars,output,output_digest,validation{valid:true,issues:[],checks[]},status=accepted,usage,network{policy:local_only,transport,core_outbound:none,external_network_used:false},at,by,reason,duration_ms,run_digest）",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-LMP-031、空 reason→NF-LMP-033 零写）：复核 V6-45 已存任务与 V6-48 manifest（缺/被改/不匹配→NF-LMP-034）→ 以精确 context_text/context_digest 组 provider request（command: stdin JSON，stdout 必须 `{\"output\":...,\"usage\"?:...}`；Ollama: POST /api/chat format=json）→ V6-45 output_schema/constraints/acceptance 与 V6-49 evaluate_attached 全过才写 `<root>/local-runs/<run_id>.json`；无效→NF-LMP-042 零写、未写 acceptance、不入稿；缺命令/超时/nonzero/坏 JSON→NF-LMP-020/021/022/023；Ollama unavailable/未拉取→NF-LMP-024/025；同 run 幂等，异内容同 run_id→NF-LMP-043",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "local-model-show",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "run_id"
+      ],
+      "request": "`root`, `run_id`",
+      "result": "`nf-local-run/1`",
+      "exit": "只读；复核 schema/run_digest/run_id/output_digest/status/validation；缺→NF-LMP-045；被改/改名/复核不过→NF-LMP-044",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "local-model-verify",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "run",
+        "run_id"
+      ],
+      "request": "`root`, `run_id?` / `run?`",
+      "result": "`nf-local-run-verify/1`（schema,ok,run_id,run_digest,recomputed_run_digest,source:stored\\",
+      "exit": "inline,issues[{code,path,message,fix}],verify_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "local-provider-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-local-provider-list/1`（schema,count,providers[],invalid[{provider_id,path,code,message,fix}],list_digest）",
+      "exit": "只读；扫 `<root>/local-providers/*.json`；坏/被改/改名/关联失效进 invalid 不静默跳过；list_digest=sha256(canonical({providers,invalid}))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "local-provider-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "config",
+        "confirm",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `config`: nf-local-provider/1, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-local-provider/1`（归一化含 args/env_allowlist/timeout_ms/network_policy/config_digest）",
+      "exit": "写 op（capability edit + consent；--confirm --reason 缺→NF-LMP-031/033 零写）：mode=command 必须 command+args（禁止 endpoint）；mode=ollama_http 必须 localhost/127.0.0.1/[::1] 的 http endpoint（禁止 command/args）；network_policy 只能 local_only；未知字段/密钥字段（api_key/token/secret 等）/远端 URL/密钥类 env_allowlist 名→NF-LMP-002；provider_card_id 指向已存 kind=local/offline=true 能力卡则核摘要（缺失/不符→NF-LMP-046）；原子写 `<root>/local-providers/<id>.json`；同 id 覆盖为新 config_digest",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "local-provider-show",
+      "documented": true,
+      "request_fields": [
+        "provider_id",
+        "root"
+      ],
+      "request": "`root`, `provider_id`",
+      "result": "`nf-local-provider/1`",
+      "exit": "只读；复核 schema/id/文件名/config_digest 与关联能力卡；缺→NF-LMP-004；被改/改名/摘要不符→NF-LMP-011；关联能力卡失效→NF-LMP-046",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -10049,7 +10195,7 @@
       ]
     }
   ],
-  "registry_digest": "6aea3a8df54fb368db438f016898a0b4a035acd89d413da4fc65267af84a6dd9",
-  "registry_version": "cap-reg-2026-12-18.2",
-  "digest": "1b5ef3bd4c2a51b88e66fbe685ba41d7253fe72d330918393e9213e2e1752f13"
+  "registry_digest": "1ce04fe8333ad33e273563ffb71e8c083c672a526d93e9ca157d10e727e1c3c7",
+  "registry_version": "cap-reg-2026-12-18.3",
+  "digest": "5681e5db05b1b729eeff65a20af199e75825066d4a78c006101eee207f22bae9"
 }

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-local-run-verify.schema.json",
+  "title": "NF 本地模型运行记录复核（nf-local-run-verify/1）",
+  "description": "V6-51：复核 nf-local-run/1（schema/run_digest/run_id/output_digest/status/validation）；ok=issues 为空；verify_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "run_id",
+    "run_digest",
+    "recomputed_run_digest",
+    "source",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-local-run-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "run_digest": {
+      "type": "string"
+    },
+    "recomputed_run_digest": {
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "stored",
+        "inline"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

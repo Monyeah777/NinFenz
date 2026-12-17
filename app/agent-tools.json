@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 555
+    "pro": 563
   },
   "daily": [
     {
@@ -4677,6 +4677,134 @@
         "draft"
       ],
       "title": "列出草稿"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "local-model-check",
+      "ops": [
+        "local-model-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "local-model-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "local-model-list",
+      "ops": [
+        "local-model-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "local-model-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "local-model-run",
+      "ops": [
+        "local-model-run"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "local-model-run"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "local-model-show",
+      "ops": [
+        "local-model-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "local-model-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "local-model-verify",
+      "ops": [
+        "local-model-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "local-model-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "local-provider-list",
+      "ops": [
+        "local-provider-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "local-provider-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "local-provider-save",
+      "ops": [
+        "local-provider-save"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "local-provider-save"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "local-provider-show",
+      "ops": [
+        "local-provider-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "local-provider-show"
     },
     {
       "default": "allow",
