@@ -5919,7 +5919,7 @@
     },
     {
       "code": "NF-CI-042",
-      "severity": "info",
+      "severity": "warn",
       "exit": 0,
       "message": "派生项 new_digest 在预演时未知（不猜）",
       "fix": "new_digest=null + new_digest_state=unknown；apply 后用 report 的 reanalysis 看剩余 affected"
@@ -5940,14 +5940,14 @@
     },
     {
       "code": "NF-CI-045",
-      "severity": "info",
+      "severity": "warn",
       "exit": 0,
       "message": "preview 未持久化：apply 不自动执行 preview-build",
       "fix": "apply 后按需 nf preview show --graph/--deck/--qaset 重新生成预览；preview 条目仅列受影响项"
     },
     {
       "code": "NF-CI-046",
-      "severity": "info",
+      "severity": "warn",
       "exit": 0,
       "message": "该依赖形态本轮未建模（如 recipe/asset 的模板/域包面）",
       "fix": "只列已建模的 order/run 输出；其他面按对应模块的引用影响（nf refs）单独查"

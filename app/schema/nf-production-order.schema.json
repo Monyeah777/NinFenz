@@ -539,9 +539,9 @@
           ]
         },
         "sample_digest": {
-          "type": [
-            "string",
-            "null"
+          "oneOf": [
+            {"$ref": "#/$defs/digest"},
+            {"type": "null"}
           ]
         },
         "source": {
