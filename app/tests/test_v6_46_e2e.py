@@ -180,7 +180,7 @@ def _make_task(core: Path, root: Path) -> dict:
 
 def test_q01_schema_fixtures_registry_docs_and_error_codes():
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 343, len(stems)
+    assert len(stems) == 347, len(stems)
     for name in CAND_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))
@@ -205,7 +205,7 @@ def test_q01_schema_fixtures_registry_docs_and_error_codes():
     assert p.returncode == 0, p.stdout + p.stderr
     reg = _load(REPO / "app" / "capability-registry.json")
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 550
+    assert len(reg["entries"]) == 554
     for op in READ_OPS:
         e = by[op]
         assert e["annotations"]["readOnlyHint"] is True and e["annotations"]["idempotentHint"] is True, op
@@ -362,7 +362,7 @@ def test_q04_multi_candidate_batch_and_diff_vs_target(core, tmp_path):
     assert (root / TARGET_REL).read_text(encoding="utf-8") == TARGET_TEXT
     lst = _ok(core, "candidate-list", {"root": str(root)})
     assert lst["count"] == 3 and len(lst["batches"]) == 1 and lst["invalid"] == []
-    assert lst["batches"][0]["counts"] == {"pending": 3, "accepted": 0, "rejected": 0, "needs_revision": 0, "discarded": 0}
+    assert lst["batches"][0]["counts"] == {"pending": 3, "accepted": 0, "rejected": 0, "needs_revision": 0, "discarded": 0, "needs_evidence": 0}
     assert lst["list_digest"] == _digest({k: v for k, v in lst.items() if k != "list_digest"})
 
 
@@ -724,7 +724,7 @@ def test_q11_discard_whole_batch_keeps_accepted_and_is_idempotent(core, tmp_path
     ver = _ok(core, "candidate-verify", {"root": str(root)})
     assert ver["ok"] is True and ver["checked"] == 4, ver["issues"]
     lst = _ok(core, "candidate-list", {"root": str(root)})
-    assert lst["batches"][0]["counts"] == {"pending": 0, "accepted": 1, "rejected": 1, "needs_revision": 0, "discarded": 2}
+    assert lst["batches"][0]["counts"] == {"pending": 0, "accepted": 1, "rejected": 1, "needs_revision": 0, "discarded": 2, "needs_evidence": 0}
     # discard 缺 reason → 031 零写
     _fail(core, "candidate-discard", {"root": str(root), "batch_id": bid, "reason": " ", "at": AT4}, "NF-CAND-031")
 
@@ -988,5 +988,5 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
     r45 = _ok(core, "slot-task-submit", {"root": str(root), "task": _task_draft(), "output": TASK_GOOD, "model": {"provider": "acme", "name": "m45"}})
     assert r45["status"] == "accepted" and r45["schema"] == "nf-slot-task-submission/1"
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 343
+    assert len(stems) == 347
     print(f"[V6-46 perf] submit p95={p95:.3f}s total30={sum(times):.2f}s; list60={list_total:.3f}s; diff p95={dp95:.3f}s; accept={accept_total:.3f}s")

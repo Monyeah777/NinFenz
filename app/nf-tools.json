@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 550,
-  "documented_count": 446,
+  "count": 554,
+  "documented_count": 450,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 363,
-    "fs_write": 187,
+    "none": 366,
+    "fs_write": 188,
     "unknown": 0
   },
   "ops": [
@@ -3416,6 +3416,92 @@
       "result": "`nf-trust-store/1`",
       "exit": "回滚/同版本换包 → 1（NF-EVD-004）",
       "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-gap-audit",
+      "documented": true,
+      "request_fields": [
+        "candidate_id",
+        "output",
+        "root",
+        "subject_id",
+        "submission_id",
+        "text"
+      ],
+      "request": "`root`, `candidate_id?` / `submission_id?` / `output?` / `text?`, `subject_id?`",
+      "result": "`nf-evidence-gap-report/1`（schema,id:egr_<16hex>,subject{kind:candidate\\",
+      "exit": "submission,id,digest,path,text_path,target_path},assertions[{id:as_N,index,text,kind:assertion\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-gap-link",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "candidate_id",
+        "claim_id",
+        "confirm",
+        "gap_id",
+        "ledger_id",
+        "output",
+        "reason",
+        "root",
+        "subject_id",
+        "submission_id",
+        "text"
+      ],
+      "request": "`root`, `candidate_id?` / `submission_id?` / `output?` / `text?`, `subject_id?`, `gap_id`, `claim_id`, `ledger_id?`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-evidence-gap-operation/1`（schema,action:link,ok:true,already,changed,confirm:true,at,by,reason,subject,gap_id,assertion_id,link_id,link_digest,link_path,link_count,added,claim_ref,report,status,gap_count,report_id,report_digest,report_path,receipt_digest）",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-EG-012 exit 3、空 reason→NF-EG-013 零写）：把 gap 显式绑定到真实 verified claim——按 claim-ledgers/<ledger_id>.json 复算 ledger_sha256、claim.status=verified、claim-evidence/<evidence_sha256>.json 存在且 sha256 相符（同 V6-26/U6 同一链）；claim 不存在/歧义/ledger 坏→NF-EG-030、非 verified→NF-EG-031、evidence 缺失/不符/ledger 被改→NF-EG-032 零写（不能伪造来源）；gap 不存在→NF-EG-020（全 supported→NF-EG-021）；写 <root>/evidence-gap-links/<kind>-<id>-<digest16>.json（link_digest=sha256(canonical({schema,subject,links})),link_id=egl_<digest[:16]>）后重检 report 返回；同 gap 同 claim 幂等 already=true；被改/串用 link→NF-EG-023",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-gap-list",
+      "documented": true,
+      "request_fields": [
+        "candidate_id",
+        "root",
+        "status",
+        "subject_id",
+        "subject_kind"
+      ],
+      "request": "`root`, `candidate_id?`, `subject_id?`, `subject_kind?`, `status?`",
+      "result": "`nf-evidence-gap-list/1`（schema,root,filter{candidate_id,subject_id,subject_kind,status},count,reports[{report_id,report_digest,subject{kind,id,digest},status,ok,summary,gap_count,path}],links[{link_id,link_digest,subject,link_count,gaps[{assertion_id,gap_id,ledger_id,claim_id}],path}],invalid[{path,code,message,fix}],list_digest）",
+      "exit": "只读：扫 <root>/evidence-gap-reports/*.json 与 <root>/evidence-gap-links/*.json 逐份复核 schema/digest/id；坏/被改/改名进 invalid 不静默跳过；可按 candidate_id/subject_id/subject_kind/status 过滤；list_digest=sha256(canonical({schema,root,filter,count,reports,links,invalid}))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-gap-show",
+      "documented": true,
+      "request_fields": [
+        "report_id",
+        "root"
+      ],
+      "request": "`root`, `report_id`",
+      "result": "`nf-evidence-gap-report/1` 全量（复核通过）",
+      "exit": "只读：读 <root>/evidence-gap-reports/<report_id>.json 并复核 schema/report_digest/id 与文件名；缺→NF-EG-004；被改/损坏/改名→NF-EG-040",
+      "side_effect": "none",
       "ends": [
         "cli",
         "android",
@@ -10664,7 +10750,7 @@
       ]
     }
   ],
-  "registry_digest": "d36df3be9e0614c6b4aae3c9444e5f269a9f8fced0762d0c393f433a31af136c",
-  "registry_version": "cap-reg-2026-12-18.5",
-  "digest": "7b46ec4a774209834936cb7872b740a9a9883a40000365b66c4320e4c592aec7"
+  "registry_digest": "0e8cdf0c31638b09699b8cba7c6f77c792088c0d1c4ff4797e8e7b8d085833af",
+  "registry_version": "cap-reg-2026-12-18.6",
+  "digest": "59bc8eab84de7beaa261200971ab93f8b5dea465f0e2e6dccaa856c78b763334"
 }

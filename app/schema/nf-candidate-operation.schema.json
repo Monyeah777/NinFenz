@@ -168,6 +168,35 @@
       "items": {
         "type": "string"
       }
+    },
+    "gap_report": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "V6-55：accept 证据缺口未补时返回的完整 nf-evidence-gap-report/1"
+    },
+    "fix": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "V6-55：needs_evidence 时的修复指引（补来源/重检/再 accept）"
+    },
+    "evidence_gap": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "V6-55：门通过时 {report_id,report_digest,report_id,summary}"
     }
   },
   "$defs": {

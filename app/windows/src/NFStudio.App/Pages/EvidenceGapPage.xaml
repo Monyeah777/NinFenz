@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.EvidenceGapPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    KeyDown="OnPageKeyDown">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="证据缺口提示（V6-55 · nf-evidence-gap-report/1）：候选接受前逐句/数字查来源 → 无来源=待证 needs_evidence（不当事实、不入已确认）→ 一键跳去补来源（claim ledger + claim-evidence 同一条链）→ 全部 supported 才可 accepted" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：证据缺口提示页面返回" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：audit/show/list 只读零写；link 是写 op 需 confirm 与 reason；无来源只列缺口不当事实" />
+
+            <TextBlock Text="1) 审计（只读：evidence-gap-audit；候选 id / 提交 id / 内联文本三选一；纯标题/分隔线/代码块不误报）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="CandidateIdBox" Width="230" PlaceholderText="candidate_id（cd_…）" TabIndex="1" KeyDown="OnCandidateKeyDown" AutomationProperties.Name="候选编号输入框：cd 开头 16 位 hex；回车直接审计，审计其 output.text" />
+                <TextBox x:Name="SubmissionIdBox" Width="210" PlaceholderText="submission_id（可省）" TabIndex="2" AutomationProperties.Name="提交编号输入框：已存 slot-task-submission id，可省；与候选二选一" />
+                <TextBox x:Name="TextInputBox" Width="260" PlaceholderText="内联文本（可省，仅只读审计）" TabIndex="3" AutomationProperties.Name="内联文本输入框：无来源句 数字 引用标记；只读审计不落盘，不当事实" />
+                <Button x:Name="AuditButton" Content="audit 审计缺口（只读）" Click="OnAudit" AccessKey="A" TabIndex="4" AutomationProperties.Name="审计证据缺口：evidence-gap-audit 产出 assertions gaps summary report_digest，不写盘" />
+            </StackPanel>
+            <TextBlock x:Name="AuditSummaryText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="审计结果显示：report_id status summary supported needs_evidence invalid_evidence gaps 无来源不是事实" />
+            <ListBox x:Name="AssertionsList" Height="130" TabIndex="5" AutomationProperties.Name="逐句审计列表：每条显示 state supported needs_evidence invalid_evidence、kind assertion 或 number、line、span、citations、正文" />
+
+            <TextBlock Text="2) 缺口列表与一键跳补来源（gaps[].fix_target：line/span/path/record_path/target_path/link_cmd/recheck_cmd；待证≠已确认）" FontWeight="Bold" TextWrapping="Wrap" />
+            <ListBox x:Name="GapsList" Height="150" TabIndex="6" SelectionChanged="OnGapSelected" AutomationProperties.Name="证据缺口列表：每项显示 gap id、reason no_source claim_missing或evidence_mismatch、line、span、句文本、fix；选中即可跳到待改句并回填 gap id" />
+            <TextBlock x:Name="JumpText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="一键跳转目标：待改句 line span path、候选批次记录路径、target 文件、claim_ledgers_dir、evidence_dir、link_cmd、recheck_cmd；只定位不改写正文" />
+            <TextBlock x:Name="GapStateText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="缺口状态与已确认状态：needs_evidence 待证不能 accepted；supported 才是已证实；confirmed 仅来自全部 supported 后 candidate accept" />
+
+            <TextBlock Text="3) 补源 link（写 op：evidence-gap-link；fs_write + capability edit + consent；需 confirm+reason；只能绑定 claim-ledgers 中 verified 且 claim-evidence 摘要相符的真实 claim）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="GapIdBox" Width="130" PlaceholderText="gap_id（gap_N）" TabIndex="7" AutomationProperties.Name="缺口编号输入框：gap_1 等；点击缺口列表自动回填" />
+                <TextBox x:Name="ClaimIdBox" Width="190" PlaceholderText="claim_id（真实 verified claim）" TabIndex="8" AutomationProperties.Name="claim 编号输入框：必须已登记 claim-ledgers 且 status 为 verified，不能伪造" />
+                <TextBox x:Name="LedgerIdBox" Width="160" PlaceholderText="ledger_id（可省）" TabIndex="9" AutomationProperties.Name="ledger 编号输入框：可省；缺省跨 claim-ledgers 搜唯一 claim；同名歧义需写全" />
+                <TextBox x:Name="ReasonBox" Width="200" PlaceholderText="link reason（必填）" TabIndex="10" AutomationProperties.Name="补源原因输入框：必填非空，空报 NF-EG-013 零写" />
+                <CheckBox x:Name="ConfirmCheck" Content="确认补源（confirm）" TabIndex="11" AutomationProperties.Name="确认补源复选框：未勾选报 NF-EG-012 零写；机器不能伪造来源" />
+                <Button x:Name="LinkButton" Content="link 绑定来源并重检（写 op）" Click="OnLink" AccessKey="L" TabIndex="12" AutomationProperties.Name="补源绑定：evidence-gap-link 写 evidence-gap-links 记录并重检；claim 或 evidence 无效则拒绝零写" />
+            </StackPanel>
+            <TextBlock x:Name="LinkResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="补源结果显示：link_id link_digest gap_count status all_supported或needs_evidence report_id receipt_digest；仍待证缺口继续列出" />
+
+            <TextBlock Text="4) 已存报告 / 清单（只读：evidence-gap-show / evidence-gap-list；可按 candidate_id 过滤；坏/被改进 invalid）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ReportIdBox" Width="220" PlaceholderText="report_id（egr_…）" TabIndex="13" AutomationProperties.Name="报告编号输入框：egr 开头 16 位 hex；审计后自动回填" />
+                <Button x:Name="ShowButton" Content="show 报告详情" Click="OnShow" AccessKey="W" TabIndex="14" AutomationProperties.Name="查看已存证据缺口报告：evidence-gap-show 复核 schema report_digest id，被改拒绝" />
+                <Button x:Name="ListButton" Content="list 已存报告/链接" Click="OnList" AccessKey="T" TabIndex="15" AutomationProperties.Name="列出已存证据缺口报告与链接：evidence-gap-list 可按候选过滤，坏或被改进 invalid" />
+                <Button x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" TabIndex="16" AutomationProperties.Name="显示证据缺口提示帮助与安全边界" />
+            </StackPanel>
+            <ListBox x:Name="ReportsList" Height="110" TabIndex="17" AutomationProperties.Name="已存报告与链接列表：report_id status gap_count subject path；链接记录 link_id link_count" />
+            <TextBlock x:Name="ReportDetailText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="报告详情与复核结果：report_digest status summary gaps 与 issues" />
+
+            <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误码与消息：失败时显示 NF-EG 错误码" />
+            <TextBlock x:Name="FailureReasonText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示错误码 原因 修复指引 path" />
+            <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.Name="帮助：无来源只列缺口不当事实；接受门 gaps 存在时 needs_evidence target 不变；link 只能绑真实 verified claim 与 claim-evidence；WinUI 构建 UI smoke 读屏器未跑" Text="证据缺口提示 = 对候选/提交正文逐句和数字查来源：无引用→needs_evidence（待证，不自动当事实），引用未知/claim 缺失/未核验→invalid_evidence，只有 claim-ledger 与 claim-evidence 实链 valid→supported；candidate accept 在 batch.evidence_gap 或正文含 [claim: 标记时以本审计为门，有 gaps→status=needs_evidence、target 不变、不写 acceptance；gap 的 fix_target 给出 line/span/path/record_path/target_path/link_cmd/recheck_cmd 可一键跳补来源；evidence-gap-link 需 confirm+reason（MCP 另需 consent+edit grant），只能绑定已登记 verified claim；未实机跑 WinUI 构建/UI smoke/读屏器，未做语义蕴含判断，sha256 不加签。" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

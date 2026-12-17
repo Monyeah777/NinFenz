@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ninfenz.dev/app/schema/nf-candidate-item.schema.json",
   "title": "NF 候选项（nf-candidate-item/1）",
-  "description": "V6-46：候选区里的一条候选。output 是 Agent 输出对象（output.text 为替换 target 的正文），diff 是相对 baseline 的 Myers 行级差异；status pending/accepted/rejected/needs_revision/discarded；revision+history 保留再改历史；item_digest=sha256(canonical(item 去掉 item_digest))。",
+  "description": "V6-46：候选区里的一条候选。output 是 Agent 输出对象（output.text 为替换 target 的正文），diff 是相对 baseline 的 Myers 行级差异；status pending/accepted/rejected/needs_revision/needs_evidence/discarded（needs_evidence=V6-55 证据缺口未补，不能 accepted）；revision+history 保留再改历史；item_digest=sha256(canonical(item 去掉 item_digest))。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -63,7 +63,8 @@
         "accepted",
         "rejected",
         "needs_revision",
-        "discarded"
+        "discarded",
+        "needs_evidence"
       ]
     },
     "output": {},
@@ -164,6 +165,16 @@
     "item_digest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence_gap": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "$defs": {
@@ -379,7 +390,8 @@
                 "rejected",
                 "revised",
                 "needs_revision",
-                "discarded"
+                "discarded",
+                "needs_evidence"
               ]
             },
             "at": {
@@ -423,7 +435,8 @@
             "accepted",
             "rejected",
             "needs_revision",
-            "discarded"
+            "discarded",
+            "needs_evidence"
           ]
         },
         "output": {},
@@ -516,7 +529,8 @@
             "accepted",
             "rejected",
             "needs_revision",
-            "discarded"
+            "discarded",
+            "needs_evidence"
           ]
         },
         "output": {},
@@ -617,6 +631,16 @@
         "item_digest": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_gap": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

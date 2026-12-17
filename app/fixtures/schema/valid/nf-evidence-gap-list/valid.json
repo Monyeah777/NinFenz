@@ -1,0 +1,56 @@
+{
+  "count": 2,
+  "filter": {
+    "candidate_id": "cd_71de6e467f4ccac3",
+    "status": null,
+    "subject_id": null,
+    "subject_kind": null
+  },
+  "invalid": [],
+  "links": [
+    {
+      "gaps": [
+        {
+          "assertion_id": "as_2",
+          "claim_id": "claim-latency",
+          "gap_id": "gap_2",
+          "ledger_id": "claims-main"
+        }
+      ],
+      "link_count": 1,
+      "link_digest": "36ecf8e8adebddab0c959b15197417383a89b733a214021406e0e0811860d804",
+      "link_id": "egl_36ecf8e8adebddab",
+      "path": "evidence-gap-links/candidate-cd_71de6e467f4ccac3-a4581c5c80ee36bd.json",
+      "subject": {
+        "digest": "a4581c5c80ee36bd2d5645cdf5bcaf49bc2edda41256c3e3fb7b6e728cb29379",
+        "id": "cd_71de6e467f4ccac3",
+        "kind": "candidate"
+      }
+    }
+  ],
+  "list_digest": "b3f6194947d909f8a63b353a74ec05538bd56bb743824e619dc200d643315bcb",
+  "reports": [
+    {
+      "gap_count": 4,
+      "ok": false,
+      "path": "evidence-gap-reports/egr_a4c5f8dbb32f3e19.json",
+      "report_digest": "a4c5f8dbb32f3e19bbc0ab6a147cfe71100408673b53e938f33820f3567c93fb",
+      "report_id": "egr_a4c5f8dbb32f3e19",
+      "status": "invalid_evidence",
+      "subject": {
+        "digest": "a4581c5c80ee36bd2d5645cdf5bcaf49bc2edda41256c3e3fb7b6e728cb29379",
+        "id": "cd_71de6e467f4ccac3",
+        "kind": "candidate"
+      },
+      "summary": {
+        "gaps": 4,
+        "invalid_evidence": 2,
+        "needs_evidence": 2,
+        "supported": 1,
+        "total": 5
+      }
+    }
+  ],
+  "root": "C:\\Users\\mon_7\\AppData\\Local\\Temp\\v655_fix_lwhhj8i4\\root",
+  "schema": "nf-evidence-gap-list/1"
+}

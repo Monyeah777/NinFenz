@@ -200,7 +200,7 @@ def test_01_schema_registry_error_codes_and_valid_fixtures(core: Path, tmp_path:
             _js(s, json.loads(d.read_text(encoding="utf-8")))
         inv = sorted((FIX / "schema" / "invalid" / s).glob("*.json"))
         assert len(inv) >= 2, s
-    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 343
+    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 347
     reg = _ok(core, "capability-registry", {})
     disk = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     assert reg["registry_digest"] == disk["registry_digest"]

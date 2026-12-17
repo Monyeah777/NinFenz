@@ -1,0 +1,21 @@
+{
+  "link_digest": "36ecf8e8adebddab0c959b15197417383a89b733a214021406e0e0811860d804",
+  "link_id": "egl_36ecf8e8adebddab",
+  "links": [
+    {
+      "assertion_id": "as_2",
+      "at": "2026-12-18T05:50:00+08:00",
+      "by": "v6-55",
+      "claim_id": "claim-latency",
+      "claim_status": "verified",
+      "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
+      "gap_id": "gap_2",
+      "ledger_id": "claims-main",
+      "ledger_path": "claim-ledgers/claims-main.json",
+      "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
+      "reason": "V6-55 fixture link",
+      "source": "bench:cost-2026"
+    }
+  ],
+  "schema": "nf-evidence-gap-link/1"
+}

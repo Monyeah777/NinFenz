@@ -1,0 +1,1 @@
+V6-55 证据缺口提示夹具：root/ 含 drafts/article.md（target）、claim-ledgers/claims-main.json（verified claim-cost / claim-latency、unverified claim-unverified）与 claim-evidence/<sha>.json；text_with_gaps.txt 含无来源句/数字、未知引用、未核验引用与纯标题/分隔线/代码块；text_all_supported.txt 两句都有真实 verified claim。

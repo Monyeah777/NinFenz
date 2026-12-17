@@ -152,6 +152,9 @@
               },
               "discarded": {
                 "type": "integer"
+              },
+              "needs_evidence": {
+                "type": "integer"
               }
             },
             "required": [

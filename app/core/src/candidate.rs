@@ -540,7 +540,7 @@ fn batch_id_of(target_path: &str, baseline_digest: &str, task_id: &Value, origin
 }
 
 fn batch_status_of(items: &[Value]) -> &'static str {
-    if items.iter().any(|it| matches!(sv(it, "status"), "pending" | "needs_revision")) { "open" } else { "closed" }
+    if items.iter().any(|it| matches!(sv(it, "status"), "pending" | "needs_revision" | "needs_evidence")) { "open" } else { "closed" }
 }
 
 fn refresh_batch(batch: &mut Value, now: &str) {
@@ -551,7 +551,7 @@ fn refresh_batch(batch: &mut Value, now: &str) {
         for it in items.iter_mut() {
             if let Some(o) = it.as_object_mut() {
                 let st = o.get("status").and_then(Value::as_str).unwrap_or("").to_string();
-                if st == "pending" || st == "needs_revision" { open = true; }
+                if st == "pending" || st == "needs_revision" || st == "needs_evidence" { open = true; }
                 o.remove("item_digest");
                 let d = dg(&Value::Object(o.clone()));
                 o.insert("item_digest".to_string(), json!(d));
@@ -695,7 +695,7 @@ fn load_batch(root: &Path, batch_id: &str) -> Result<Value, CoreError> {
     Ok(raw)
 }
 
-fn find_candidate(root: &Path, candidate_id: &str, batch_hint: Option<&str>) -> Result<(Value, usize), CoreError> {
+pub(crate) fn find_candidate(root: &Path, candidate_id: &str, batch_hint: Option<&str>) -> Result<(Value, usize), CoreError> {
     if !valid_candidate_id(candidate_id) {
         return Err(err_at("NF-CAND-001", "$.candidate_id", format!("candidate_id 非法：{candidate_id:?}（应为 cd_<16 位小写 hex>）")));
     }
@@ -878,6 +878,11 @@ pub fn candidate_submit_op(req: &Value) -> OpOutcome {
         }
         Some(_) => return Err(err_at("NF-CAND-001", "$.task_id", "task_id 必须是 string 或 null")),
     };
+    let evidence_gap_flag = match ro.get("evidence_gap") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return Err(err_at("NF-CAND-001", "$.evidence_gap", "evidence_gap 必须是 boolean（true=accept 前强制证据缺口审计；有 gaps 不得 accepted）")),
+    };
     let origin_raw = ro.get("origin").ok_or_else(|| err_at("NF-CAND-001", "$.origin", "缺必填字段 origin（来源 actor/model/provider/context_digest/input_refs）"))?;
     let origin = normalize_origin(origin_raw)?;
     let at = opt_str_trim(req, "at")?.unwrap_or_else(now_iso);
@@ -913,6 +918,7 @@ pub fn candidate_submit_op(req: &Value) -> OpOutcome {
             && sv(&ex_target, "baseline_digest") == baseline_digest
             && existing.get("task_id").cloned().unwrap_or(Value::Null) == task_id_json
             && dg(existing.get("origin").unwrap_or(&Value::Null)) == dg(&origin)
+            && existing.get("evidence_gap").and_then(Value::as_bool).unwrap_or(false) == evidence_gap_flag
             && existing_outputs_ok;
         if !same {
             return Err(err_at("NF-CAND-010", "$.batch_id", format!("batch_id {bid} 已存在但内容不同（target/task/origin/outputs/labels 不同）；候选批次不覆盖，改输出后是另一批")));
@@ -944,6 +950,9 @@ pub fn candidate_submit_op(req: &Value) -> OpOutcome {
             "status": "open",
             "batch_digest": "",
         });
+        if evidence_gap_flag {
+            if let Some(o) = b.as_object_mut() { o.insert("evidence_gap".to_string(), json!(true)); }
+        }
         refresh_batch(&mut b, &at);
         self_check(BATCH_SCHEMA_NAME, &b)?;
         write_json(&path, &b)?;
@@ -1092,6 +1101,55 @@ pub fn candidate_accept_op(req: &Value) -> OpOutcome {
     // 校验通过：构建并写接受记录 → 原子应用 target → 更新候选区
     let after_text = ev.after_text.clone().unwrap_or_default();
     let after_digest = sha_text(&after_text);
+    // V6-55 证据缺口接受门（最小接线）：batch.evidence_gap=true 或正文含 [claim: 标记 → accept 前必须审计全部 supported。
+    // 有 gaps → item.status=needs_evidence（不能 accepted）、target 不变、不写 acceptance；报告落 evidence-gap-reports/<id>.json。
+    let gap_gate = batch.get("evidence_gap").and_then(Value::as_bool).unwrap_or(false) || crate::evidence_gap::has_claim_markers(&after_text);
+    let mut evidence_gap_summary: Value = Value::Null;
+    if gap_gate {
+        let report = crate::evidence_gap::audit_candidate(&root, &candidate_id)?;
+        let gaps_empty = report.get("gaps").and_then(Value::as_array).map(|a| a.is_empty()).unwrap_or(false);
+        let rid = sv(&report, "id").to_string();
+        let rdig = sv(&report, "report_digest").to_string();
+        let report_path = crate::evidence_gap::write_report_file(&root, &report)?;
+        evidence_gap_summary = json!({"report_id": rid, "report_digest": rdig, "report_path": report_path, "status": sv(&report, "status"), "summary": report.get("summary").cloned().unwrap_or(Value::Null)});
+        if !gaps_empty {
+            let gap_issues: Vec<Value> = report.get("gaps").and_then(Value::as_array).cloned().unwrap_or_default().iter().map(|g| {
+                issue("NF-EG-010", sv(g, "path"), format!("证据缺口 @ line {}：{}（{}）", g.get("line").and_then(Value::as_u64).unwrap_or(0), sv(g, "text"), sv(g, "reason")), sv(g, "fix"))
+            }).collect();
+            if let Some(o) = item.as_object_mut() {
+                o.insert("status".to_string(), json!("needs_evidence"));
+                o.insert("evidence_gap".to_string(), evidence_gap_summary.clone());
+                o.insert("validation".to_string(), validation_json(&ev));
+                o.insert("decision".to_string(), json!({"action": "needs_evidence", "at": at, "by": by, "reason": reason}));
+                o.insert("updated_at".to_string(), json!(at));
+            }
+            let d = item_digest_of(&item);
+            if let Some(o) = item.as_object_mut() { o.insert("item_digest".to_string(), json!(d)); }
+            if let Some(arr) = batch.get_mut("items").and_then(Value::as_array_mut) { if idx < arr.len() { arr[idx] = item.clone(); } }
+            refresh_batch(&mut batch, &at);
+            self_check(BATCH_SCHEMA_NAME, &batch)?;
+            let path = root.join(CANDIDATES_DIR).join("batches").join(format!("{bid}.json"));
+            write_json(&path, &batch)?;
+            let receipt = seal_receipt(json!({
+                "schema": "nf-candidate-operation/1",
+                "action": "accept",
+                "ok": false, "already": false, "changed": true, "applied": false,
+                "at": at, "by": by, "reason": reason,
+                "batch_id": bid, "batch_digest": sv(&batch, "batch_digest"), "candidate_id": candidate_id,
+                "status": "needs_evidence",
+                "output_digest": sv(&item, "output_digest"),
+                "target": {"path": target_path, "baseline_digest": baseline_digest, "applied_digest": Value::Null},
+                "candidate": item,
+                "validation": validation_json(&ev),
+                "gap_report": report,
+                "evidence_gap": evidence_gap_summary,
+                "fix": report.get("fix").cloned().unwrap_or(Value::Null),
+                "issues": gap_issues,
+            }));
+            self_check(OPERATION_SCHEMA_NAME, &receipt)?;
+            return Ok((1, receipt));
+        }
+    }
     let task_id_v = batch.get("task_id").cloned().unwrap_or(Value::Null);
     let task_digest_v = batch.get("task_digest").cloned().unwrap_or(Value::Null);
     let origin_digest = dg(batch.get("origin").unwrap_or(&Value::Null));
@@ -1113,6 +1171,9 @@ pub fn candidate_accept_op(req: &Value) -> OpOutcome {
         "by": by,
         "reason": reason,
     });
+    if !evidence_gap_summary.is_null() {
+        if let Some(o) = acc.as_object_mut() { o.insert("evidence_gap".to_string(), evidence_gap_summary.clone()); }
+    }
     seal_acceptance(&mut acc);
     self_check(ACCEPTANCE_SCHEMA_NAME, &acc)?;
     let acc_path = root.join(CANDIDATES_DIR).join("acceptances").join(format!("{candidate_id}.json"));
@@ -1140,6 +1201,7 @@ pub fn candidate_accept_op(req: &Value) -> OpOutcome {
         o.insert("updated_at".to_string(), json!(at));
         o.insert("decision".to_string(), json!({"action": "accepted", "at": at, "by": by, "reason": reason}));
         o.insert("validation".to_string(), validation_json(&ev));
+        if !evidence_gap_summary.is_null() { o.insert("evidence_gap".to_string(), evidence_gap_summary.clone()); }
     }
     let d = item_digest_of(&item);
     if let Some(o) = item.as_object_mut() { o.insert("item_digest".to_string(), json!(d)); }
@@ -1173,6 +1235,7 @@ pub fn candidate_accept_op(req: &Value) -> OpOutcome {
         "diff": item.get("diff").cloned().unwrap_or(Value::Null),
         "candidate": item,
         "validation": validation_json(&ev),
+        "evidence_gap": evidence_gap_summary,
     }));
     self_check(OPERATION_SCHEMA_NAME, &receipt)?;
     Ok((0, receipt))
@@ -1304,6 +1367,7 @@ pub fn candidate_revise_op(req: &Value) -> OpOutcome {
             o.insert("validation".to_string(), validation_json(&ev));
             o.insert("decision".to_string(), json!({"action": "revised", "at": at, "by": by, "reason": reason}));
             o.insert("updated_at".to_string(), json!(at));
+            o.remove("evidence_gap");
         }
         new_status = "pending".to_string();
     } else {
@@ -1373,7 +1437,7 @@ pub fn candidate_discard_op(req: &Value) -> OpOutcome {
         for it in items.iter_mut() {
             let cid = sv(it, "candidate_id").to_string();
             let st = sv(it, "status").to_string();
-            if st == "pending" || st == "needs_revision" {
+            if st == "pending" || st == "needs_revision" || st == "needs_evidence" {
                 if let Some(o) = it.as_object_mut() {
                     o.insert("status".to_string(), json!("discarded"));
                     o.insert("decision".to_string(), json!({"action": "discard", "at": at, "by": by, "reason": reason}));
@@ -1585,7 +1649,7 @@ pub fn candidate_list_op(req: &Value) -> OpOutcome {
         let origin = raw.get("origin").cloned().unwrap_or(Value::Null);
         let items = raw.get("items").and_then(Value::as_array).cloned().unwrap_or_default();
         let mut counts = Map::new();
-        for st in ["pending", "accepted", "rejected", "needs_revision", "discarded"] { counts.insert(st.to_string(), json!(0)); }
+        for st in ["pending", "accepted", "rejected", "needs_revision", "needs_evidence", "discarded"] { counts.insert(st.to_string(), json!(0)); }
         let mut ids: Vec<Value> = Vec::new();
         let model_name = origin.get("model").and_then(|m| m.get("name")).cloned().unwrap_or(Value::Null);
         let provider = origin.get("provider").cloned().unwrap_or(Value::Null);

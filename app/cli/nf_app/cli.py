@@ -38,6 +38,7 @@ from .commands import (
     ai_ledger_cmd,
     task_package_cmd,
     reading_set_cmd,
+    evidence_gap_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2027,6 +2028,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("outputs", nargs="+", metavar="output.json", help="候选输出 JSON（对象，output.text 为替换目标正文的文本；至少 1 个，最多 16 个）")
     p.add_argument("--task-id", dest="task_id", help="可选：V6-45 已存槽位任务 st_<16hex>（用它复核 output_schema/constraints/acceptance）")
     p.add_argument("--label", dest="labels", action="append", help="候选标签（与输出顺序对应；可重复）")
+    p.add_argument("--evidence-gap", dest="evidence_gap", action="store_true", help="V6-55：accept 前强制证据缺口审计（nf-evidence-gap-report/1）；正文无 [claim: 标记且有 gaps 时 accept→needs_evidence、不入稿；不传且无标记的旧候选行为不变")
     p.add_argument("--actor", required=True, help="来源 actor（如 agent:v646 / human:alice）")
     p.add_argument("--model-provider", dest="model_provider", help="来源模型供应方（origin.model.provider）")
     p.add_argument("--model-name", dest="model_name", help="来源模型名（origin.model.name）")
@@ -2086,6 +2088,48 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", help="丢弃原因（非空；空→NF-CAND-031）")
     p.add_argument("--by", default="user")
     p.add_argument("--at")
+
+    # ---------------------------------------------------------------- evidence-gap (V6-55)
+    egp = sub.add_parser("evidence-gap", help="V6-55 证据缺口提示（nf-evidence-gap-report/1 · link/operation/list）：audit/show/list/link。对候选/提交正文逐句/数字审计 citations/claims：无引用→needs_evidence（不自动当事实）；引用未知/claim 未核验→invalid_evidence；source→claim→evidence 全链 valid→supported；gaps 带 path/offset/line/span + fix/fix_target 可一键跳补来源；link 把 gap 显式绑定真实 verified claim（claim-ledgers + claim-evidence 同链）后重检；candidate accept 在 evidence_gap=true 或正文含 [claim: 标记时以本审计为门，有 gaps 只能 needs_evidence（status=needs_evidence、target 不变、不入稿）")
+    _add_json_flag(egp)
+    egp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（candidates/ claim-ledgers/ claim-evidence/ evidence-gap-reports/ evidence-gap-links/）")
+    egps = egp.add_subparsers(dest="evidence_gap_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(egps, "audit", "只读零写：审计 candidate（--candidate-id）/ 已存 submission（--submission-id）/ 内联输出（--output-file 或 --text-file/--text）的 output.text → nf-evidence-gap-report/1；逐句/数字：无引用→needs_evidence/no_source；引用未知/claim 缺/未核验→invalid_evidence/claim_missing；ledger/evidence 被改或缺失→invalid_evidence/evidence_mismatch；仅 source→claim→evidence 全链 valid→supported；纯标题/分隔线/代码块不当作可断言句；gaps[].fix_target 带 line/span/path/link_cmd/recheck_cmd；同输入同 report_digest/id；有无缺口 audit 都 exit 0", evidence_gap_cmd.cmd_audit)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--candidate-id", dest="candidate_id", help="候选 id cd_<16hex>（审计其 output.text）")
+    p.add_argument("--submission-id", dest="submission_id", help="已存 slot-task-submission id（审计其 output.text）")
+    p.add_argument("--output-file", dest="output_file", help="内联输出 JSON 文件（含 text；- 为 stdin）")
+    p.add_argument("--text-file", dest="text_file", help="内联纯文本文件（- 为 stdin）")
+    p.add_argument("--text", help="内联文本字符串")
+    p.add_argument("--subject-id", dest="subject_id", help="内联对象 id（默认 inline；仅字母数字 . _ -）")
+
+    p = leaf(egps, "show", "只读：按 report_id 取回 <root>/evidence-gap-reports/<id>.json 并复核 schema/report_digest/id；缺→NF-EG-004；被改/改名→NF-EG-040", evidence_gap_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--report-id", "--report", dest="report_id", required=True, help="egr_<16hex>")
+
+    p = leaf(egps, "list", "只读：列已存证据缺口报告与 link 记录（可 --candidate-id / --subject-id / --subject-kind / --status 过滤）；坏/被改善件进 invalid 不静默跳过；list_digest 可复算", evidence_gap_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--candidate-id", dest="candidate_id", help="只看该候选的报告/链接")
+    p.add_argument("--subject-id", dest="subject_id", help="按 subject.id 过滤")
+    p.add_argument("--subject-kind", dest="subject_kind", help="candidate|submission")
+    p.add_argument("--status", help="按报告 status 过滤：all_supported|needs_evidence|invalid_evidence")
+
+    p = leaf(egps, "link", "写 op（fs_write + capability edit + consent；需 --confirm --reason）：把 gap 显式绑定到真实 verified claim（claim-ledgers/<ledger_id>.json + claim-evidence/<evidence_sha256>.json 实链校验；伪造/未知/未核验/缺 evidence→NF-EG-030/031/032 零写）；写 <root>/evidence-gap-links/<kind>-<id>-<digest16>.json 并重检 report 返回（status/gap_count/report_id 可追）；同 gap 同 claim 幂等 already=true", evidence_gap_cmd.cmd_link)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--candidate-id", dest="candidate_id", help="候选 id cd_<16hex>")
+    p.add_argument("--submission-id", dest="submission_id", help="已存 submission id")
+    p.add_argument("--output-file", dest="output_file", help="内联输出 JSON 文件（- 为 stdin）")
+    p.add_argument("--text-file", dest="text_file", help="内联纯文本文件（- 为 stdin）")
+    p.add_argument("--text", help="内联文本字符串")
+    p.add_argument("--subject-id", dest="subject_id", help="内联对象 id（默认 inline）")
+    p.add_argument("--gap-id", dest="gap_id", required=True, help="evidence-gap audit 报告的 gaps[].id（如 gap_2）")
+    p.add_argument("--claim-id", dest="claim_id", required=True, help="claim-ledgers 中已登记且 verified 的 claim id（不能用伪造/未知 id）")
+    p.add_argument("--ledger-id", dest="ledger_id", help="可选：ledger id（省略则跨 claim-ledgers/*.json 找唯一 claim）")
+    p.add_argument("--confirm", action="store_true", help="显式确认补源（缺省 NF-EG-012 exit 3 零写）")
+    p.add_argument("--reason", default="", help="补源原因（必填非空；空→NF-EG-013 零写）")
+    p.add_argument("--by", default="local", help="操作人")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
 
     # ---------------------------------------------------------------- projection (V6-30)
     # ---------------------------------------------------------------- action (V6-47)

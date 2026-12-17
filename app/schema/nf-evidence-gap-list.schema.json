@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-evidence-gap-list.schema.json",
+  "title": "NF 证据缺口报告/链接清单（nf-evidence-gap-list/1）",
+  "description": "V6-55：evidence-gap-list 扫 <root>/evidence-gap-reports/*.json 与 <root>/evidence-gap-links/*.json，逐份复核 schema/digest/id；坏/被改进 invalid 不静默跳过；可按 candidate_id/subject_id/subject_kind/status 过滤；list_digest=sha256(canonical({schema,root,filter,count,reports,links,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "filter",
+    "count",
+    "reports",
+    "links",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-evidence-gap-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "subject_id",
+        "subject_kind",
+        "status"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject_kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/report_row"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link_row"
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/invalid_row"
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "report_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_id",
+        "report_digest",
+        "subject",
+        "status",
+        "ok",
+        "summary",
+        "gap_count",
+        "path"
+      ],
+      "properties": {
+        "report_id": {
+          "type": "string"
+        },
+        "report_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "candidate",
+                "submission"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "status": {
+          "type": "string"
+        },
+        "ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "object"
+        },
+        "gap_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "link_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "link_id",
+        "link_digest",
+        "subject",
+        "link_count",
+        "gaps",
+        "path"
+      ],
+      "properties": {
+        "link_id": {
+          "type": "string"
+        },
+        "link_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "candidate",
+                "submission"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "link_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "assertion_id",
+              "gap_id",
+              "ledger_id",
+              "claim_id"
+            ],
+            "properties": {
+              "assertion_id": {
+                "type": "string"
+              },
+              "gap_id": {
+                "type": "string"
+              },
+              "ledger_id": {
+                "type": "string"
+              },
+              "claim_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "invalid_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "code",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

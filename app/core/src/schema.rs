@@ -327,6 +327,10 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-reading-set-list",
     "nf-reading-set-operation",
     "nf-reading-set-attachment",
+    "nf-evidence-gap-report",
+    "nf-evidence-gap-link",
+    "nf-evidence-gap-list",
+    "nf-evidence-gap-operation",
 ];
 
 macro_rules! embed_schemas {
@@ -661,6 +665,10 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-reading-set-list" => "../../schema/nf-reading-set-list.schema.json",
             "nf-reading-set-operation" => "../../schema/nf-reading-set-operation.schema.json",
             "nf-reading-set-attachment" => "../../schema/nf-reading-set-attachment.schema.json",
+            "nf-evidence-gap-report" => "../../schema/nf-evidence-gap-report.schema.json",
+            "nf-evidence-gap-link" => "../../schema/nf-evidence-gap-link.schema.json",
+            "nf-evidence-gap-list" => "../../schema/nf-evidence-gap-list.schema.json",
+            "nf-evidence-gap-operation" => "../../schema/nf-evidence-gap-operation.schema.json",
         )
     })
 }
@@ -1939,6 +1947,22 @@ macro_rules! lazy_schema {
         "nf-reading-set-attachment" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-set-attachment.schema.json")).expect(concat!("schema ", "nf-reading-set-attachment", " 非法 JSON"))))
+        },
+        "nf-evidence-gap-report" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-evidence-gap-report.schema.json")).expect(concat!("schema ", "nf-evidence-gap-report", " 非法 JSON"))))
+        },
+        "nf-evidence-gap-link" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-evidence-gap-link.schema.json")).expect(concat!("schema ", "nf-evidence-gap-link", " 非法 JSON"))))
+        },
+        "nf-evidence-gap-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-evidence-gap-list.schema.json")).expect(concat!("schema ", "nf-evidence-gap-list", " 非法 JSON"))))
+        },
+        "nf-evidence-gap-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-evidence-gap-operation.schema.json")).expect(concat!("schema ", "nf-evidence-gap-operation", " 非法 JSON"))))
         },
             _ => None,
         }

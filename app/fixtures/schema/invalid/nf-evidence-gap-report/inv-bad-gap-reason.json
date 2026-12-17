@@ -1,0 +1,280 @@
+{
+  "assertions": [
+    {
+      "citations": [
+        "claim-cost"
+      ],
+      "claim_refs": [
+        {
+          "claim_id": "claim-cost",
+          "claim_status": "verified",
+          "error": null,
+          "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
+          "ledger_id": "claims-main",
+          "ledger_path": "claim-ledgers/claims-main.json",
+          "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
+          "raw": "claim-cost",
+          "reason": null,
+          "source": "bench:cost-2026",
+          "valid": true,
+          "via": "citation"
+        }
+      ],
+      "gap_id": null,
+      "id": "as_1",
+      "index": 0,
+      "kind": "number",
+      "line": 3,
+      "path": "$.output.text",
+      "reason": null,
+      "span": {
+        "end": 38,
+        "line": 3,
+        "start": 10
+      },
+      "state": "supported",
+      "text": "成本下降 32% [claim:claim-cost]。"
+    },
+    {
+      "citations": [],
+      "claim_refs": [],
+      "gap_id": "gap_2",
+      "id": "as_2",
+      "index": 1,
+      "kind": "assertion",
+      "line": 4,
+      "path": "$.output.text",
+      "reason": "no_source",
+      "span": {
+        "end": 48,
+        "line": 4,
+        "start": 39
+      },
+      "state": "needs_evidence",
+      "text": "没有来源的一句话。"
+    },
+    {
+      "citations": [
+        "claim-unknown"
+      ],
+      "claim_refs": [
+        {
+          "claim_id": "claim-unknown",
+          "claim_status": null,
+          "error": "claim claim-unknown 不存在于任何 claim-ledgers/*.json（未知引用；不会当作已证实）",
+          "evidence_sha256": null,
+          "ledger_id": "",
+          "ledger_path": null,
+          "ledger_sha256": null,
+          "raw": "claim-unknown",
+          "reason": "claim_missing",
+          "source": null,
+          "valid": false,
+          "via": "citation"
+        }
+      ],
+      "gap_id": "gap_3",
+      "id": "as_3",
+      "index": 2,
+      "kind": "number",
+      "line": 5,
+      "path": "$.output.text",
+      "reason": "claim_missing",
+      "span": {
+        "end": 78,
+        "line": 5,
+        "start": 49
+      },
+      "state": "invalid_evidence",
+      "text": "增长 5 倍 [claim:claim-unknown]。"
+    },
+    {
+      "citations": [
+        "claims-main/claim-unverified"
+      ],
+      "claim_refs": [
+        {
+          "claim_id": "claim-unverified",
+          "claim_status": "unverified",
+          "error": "claim claim-unverified 状态为 unverified（需 verified；未核验/驳回的 claim 不是有效依据）",
+          "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
+          "ledger_id": "claims-main",
+          "ledger_path": "claim-ledgers/claims-main.json",
+          "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
+          "raw": "claims-main/claim-unverified",
+          "reason": "claim_missing",
+          "source": "bench:cost-2026",
+          "valid": false,
+          "via": "citation"
+        }
+      ],
+      "gap_id": "gap_4",
+      "id": "as_4",
+      "index": 3,
+      "kind": "assertion",
+      "line": 6,
+      "path": "$.output.text",
+      "reason": "claim_missing",
+      "span": {
+        "end": 122,
+        "line": 6,
+        "start": 79
+      },
+      "state": "invalid_evidence",
+      "text": "未核验的句 [claim:claims-main/claim-unverified]。"
+    },
+    {
+      "citations": [],
+      "claim_refs": [],
+      "gap_id": "gap_5",
+      "id": "as_5",
+      "index": 4,
+      "kind": "number",
+      "line": 7,
+      "path": "$.output.text",
+      "reason": "no_source",
+      "span": {
+        "end": 140,
+        "line": 7,
+        "start": 125
+      },
+      "state": "needs_evidence",
+      "text": "列表里的数字 99% 无来源。"
+    }
+  ],
+  "fix": "存在 4 处证据缺口（needs_evidence=2, invalid_evidence=2）：逐条按 gaps[].fix/fix_target 补来源或改引；全部 supported 前不得 accepted/confirmed",
+  "gaps": [
+    {
+      "assertion_id": "as_2",
+      "end_offset": 48,
+      "fix": "补来源：在缺口句末加 [claim:<claim_id>]（claim 须 verified，且 claim-ledgers/<ledger_id>.json 与 claim-evidence/<evidence_sha256>.json 实链有效），或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_2 --claim-id <claim_id> --confirm --reason <reason> 绑定真实 claim 后重检",
+      "fix_target": {
+        "claim_ledgers_dir": "claim-ledgers",
+        "evidence_dir": "claim-evidence",
+        "kind": "evidence-gap-link",
+        "line": 4,
+        "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_2 --claim-id <claim_id> --confirm --reason <reason>",
+        "offset": 39,
+        "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
+        "record_path": "candidates/batches/cb_7dc80228d3156829.json",
+        "span": {
+          "end": 48,
+          "line": 4,
+          "start": 39
+        },
+        "target_path": "drafts/article.md",
+        "text_path": "$.output.text"
+      },
+      "id": "gap_2",
+      "line": 4,
+      "offset": 39,
+      "path": "$.output.text",
+      "reason": "unsourced",
+      "text": "没有来源的一句话。"
+    },
+    {
+      "assertion_id": "as_3",
+      "end_offset": 78,
+      "fix": "修正引用：该句引用的 claim/ledger/evidence 链无效（claim_missing）；补真实 verified claim 与 claim-evidence 后重新 audit，或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_3 --claim-id <claim_id> --confirm --reason <reason> 绑定到另一条有效 claim",
+      "fix_target": {
+        "claim_ledgers_dir": "claim-ledgers",
+        "evidence_dir": "claim-evidence",
+        "kind": "evidence-gap-link",
+        "line": 5,
+        "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_3 --claim-id <claim_id> --confirm --reason <reason>",
+        "offset": 49,
+        "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
+        "record_path": "candidates/batches/cb_7dc80228d3156829.json",
+        "span": {
+          "end": 78,
+          "line": 5,
+          "start": 49
+        },
+        "target_path": "drafts/article.md",
+        "text_path": "$.output.text"
+      },
+      "id": "gap_3",
+      "line": 5,
+      "offset": 49,
+      "path": "$.output.text",
+      "reason": "claim_missing",
+      "text": "增长 5 倍 [claim:claim-unknown]。"
+    },
+    {
+      "assertion_id": "as_4",
+      "end_offset": 122,
+      "fix": "修正引用：该句引用的 claim/ledger/evidence 链无效（claim_missing）；补真实 verified claim 与 claim-evidence 后重新 audit，或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_4 --claim-id <claim_id> --confirm --reason <reason> 绑定到另一条有效 claim",
+      "fix_target": {
+        "claim_ledgers_dir": "claim-ledgers",
+        "evidence_dir": "claim-evidence",
+        "kind": "evidence-gap-link",
+        "line": 6,
+        "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_4 --claim-id <claim_id> --confirm --reason <reason>",
+        "offset": 79,
+        "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
+        "record_path": "candidates/batches/cb_7dc80228d3156829.json",
+        "span": {
+          "end": 122,
+          "line": 6,
+          "start": 79
+        },
+        "target_path": "drafts/article.md",
+        "text_path": "$.output.text"
+      },
+      "id": "gap_4",
+      "line": 6,
+      "offset": 79,
+      "path": "$.output.text",
+      "reason": "claim_missing",
+      "text": "未核验的句 [claim:claims-main/claim-unverified]。"
+    },
+    {
+      "assertion_id": "as_5",
+      "end_offset": 140,
+      "fix": "补来源：在缺口句末加 [claim:<claim_id>]（claim 须 verified，且 claim-ledgers/<ledger_id>.json 与 claim-evidence/<evidence_sha256>.json 实链有效），或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_5 --claim-id <claim_id> --confirm --reason <reason> 绑定真实 claim 后重检",
+      "fix_target": {
+        "claim_ledgers_dir": "claim-ledgers",
+        "evidence_dir": "claim-evidence",
+        "kind": "evidence-gap-link",
+        "line": 7,
+        "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_5 --claim-id <claim_id> --confirm --reason <reason>",
+        "offset": 125,
+        "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
+        "record_path": "candidates/batches/cb_7dc80228d3156829.json",
+        "span": {
+          "end": 140,
+          "line": 7,
+          "start": 125
+        },
+        "target_path": "drafts/article.md",
+        "text_path": "$.output.text"
+      },
+      "id": "gap_5",
+      "line": 7,
+      "offset": 125,
+      "path": "$.output.text",
+      "reason": "no_source",
+      "text": "列表里的数字 99% 无来源。"
+    }
+  ],
+  "id": "egr_a4c5f8dbb32f3e19",
+  "ok": false,
+  "report_digest": "a4c5f8dbb32f3e19bbc0ab6a147cfe71100408673b53e938f33820f3567c93fb",
+  "schema": "nf-evidence-gap-report/1",
+  "status": "invalid_evidence",
+  "subject": {
+    "digest": "a4581c5c80ee36bd2d5645cdf5bcaf49bc2edda41256c3e3fb7b6e728cb29379",
+    "id": "cd_71de6e467f4ccac3",
+    "kind": "candidate",
+    "path": "candidates/batches/cb_7dc80228d3156829.json",
+    "target_path": "drafts/article.md",
+    "text_path": "$.output.text"
+  },
+  "summary": {
+    "gaps": 4,
+    "invalid_evidence": 2,
+    "needs_evidence": 2,
+    "supported": 1,
+    "total": 5
+  }
+}

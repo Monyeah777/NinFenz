@@ -4089,3 +4089,83 @@ class TestReadingSetMcp(unittest.TestCase):
                 self.assertFalse(gs["allowed"]); self.assertEqual(gs["reason"], "digest_mismatch")
                 self.assertTrue(any(i["code"] == "NF-RDS-051" for i in gs["issues"]))
                 gpath.write_text(orig, encoding="utf-8")
+
+
+class TestEvidenceGapMcp(unittest.TestCase):
+    """V6-55 证据缺口提示 MCP：只读 evidence-gap-audit/show/list 免 consent 且与核心一致；
+    写 evidence-gap-link 需 params._meta.consent=true + 会话 edit grant + confirm=true + reason（缺一零写）；
+    audit 有缺口→link 真实 verified claim→重检；伪造/未核验 claim 拒绝零写。"""
+
+    def test_evidence_gap_mcp_consent_grant_and_link(self):
+        import subprocess
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        tools_now = [t["name"] for t in mcp_ops._capability_tools()]
+        for op in ("evidence-gap-audit", "evidence-gap-show", "evidence-gap-list", "evidence-gap-link"):
+            self.assertIn(op, tools_now)
+        AT = "2026-12-18T05:55:00+08:00"
+        with tempfile.TemporaryDirectory(prefix="v655-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            shutil.copytree(repo / "app" / "fixtures" / "evidence-gap" / "root", root)
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            origin = {"actor": "agent:v655", "provider": "acme", "model": {"provider": "acme", "name": "m55"}, "context_digest": "c" * 64}
+            text = (repo / "app" / "fixtures" / "evidence-gap" / "text_with_gaps.txt").read_text(encoding="utf-8")
+
+            def core_call(op, req):
+                p = subprocess.run([str(core_copy), op, "--in", "-"], input=json.dumps(req, ensure_ascii=False).encode("utf-8"),
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+                return json.loads(p.stdout.decode("utf-8"))
+
+            sub = core_call("candidate-submit", {"root": str(root), "target": "drafts/article.md", "outputs": [{"text": text}],
+                                                 "origin": origin, "at": AT, "by": "mcp", "evidence_gap": True})
+            self.assertTrue(sub["ok"], sub)
+            cid = sub["result"]["candidate_ids"][0]
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                a = _call(rt, "evidence-gap-audit", {"root": str(root), "candidate_id": cid})["result"]["structuredContent"]
+                self.assertEqual(a["schema"], "nf-evidence-gap-report/1")
+                self.assertEqual(a["status"], "invalid_evidence")
+                self.assertEqual(a["summary"]["gaps"], 4)
+                self.assertTrue(any(x["state"] == "needs_evidence" and x["reason"] == "no_source" for x in a["assertions"]))
+                self.assertTrue(all(g["fix_target"]["link_cmd"] for g in a["gaps"]))
+                rep_id = a["id"]
+                link_args = {"root": str(root), "candidate_id": cid, "gap_id": "gap_2", "claim_id": "claim-latency",
+                             "confirm": True, "reason": "mcp link", "by": "mcp", "at": "2026-12-18T05:56:00+08:00"}
+                denied = _call(rt, "evidence-gap-link", link_args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "evidence-gap-links").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "evidence-gap-link", link_args, meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                    self.assertFalse((root / "evidence-gap-links").exists())
+                noc = _call(rt, "evidence-gap-link", {**link_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-EG-012", json.dumps(noc.get("error"), ensure_ascii=False))
+                nor = _call(rt, "evidence-gap-link", {**link_args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-EG-013", json.dumps(nor.get("error"), ensure_ascii=False))
+                forged = _call(rt, "evidence-gap-link", {**link_args, "claim_id": "claim-not-exist"}, meta={"consent": True})
+                self.assertIn("NF-EG-030", json.dumps(forged.get("error"), ensure_ascii=False))
+                unv = _call(rt, "evidence-gap-link", {**link_args, "claim_id": "claim-unverified"}, meta={"consent": True})
+                self.assertIn("NF-EG-031", json.dumps(unv.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "evidence-gap-links").exists())
+                lr = _call(rt, "evidence-gap-link", link_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(lr["schema"], "nf-evidence-gap-operation/1")
+                self.assertEqual(lr["status"], "invalid_evidence")
+                self.assertEqual(lr["gap_count"], 3)
+                self.assertTrue(lr["claim_ref"]["valid"])
+                self.assertTrue((root / "evidence-gap-links").is_dir())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                li = _call(rt, "evidence-gap-list", {"root": str(root), "candidate_id": cid})["result"]["structuredContent"]
+                self.assertEqual(li["links"][0]["link_count"], 1)
+                self.assertEqual(li["count"], 1)
+                missing = _call(rt, "evidence-gap-show", {"root": str(root), "report_id": rep_id})
+                self.assertIn("NF-EG-004", json.dumps(missing.get("error"), ensure_ascii=False))

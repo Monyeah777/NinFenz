@@ -6061,6 +6061,97 @@
       "codes": [
         "NF-RDS-030"
       ]
+    },
+    "invalid/nf-evidence-gap-report/inv-bad-state.json": {
+      "schema": "nf-evidence-gap-report",
+      "violated": "assertions[].state 只允许 supported|needs_evidence|invalid_evidence（confirmed 不是审计状态）",
+      "codes": [
+        "NF-EG-060"
+      ]
+    },
+    "invalid/nf-evidence-gap-report/inv-missing-digest.json": {
+      "schema": "nf-evidence-gap-report",
+      "violated": "required 缺 report_digest",
+      "codes": [
+        "NF-EG-060"
+      ]
+    },
+    "invalid/nf-evidence-gap-report/inv-bad-gap-reason.json": {
+      "schema": "nf-evidence-gap-report",
+      "violated": "gaps[].reason 只允许 no_source|claim_missing|evidence_mismatch",
+      "codes": [
+        "NF-EG-060"
+      ]
+    },
+    "invalid/nf-evidence-gap-report/inv-extra-field.json": {
+      "schema": "nf-evidence-gap-report",
+      "violated": "additionalProperties=false 不接受 extra_field",
+      "codes": [
+        "NF-EG-060"
+      ]
+    },
+    "invalid/nf-evidence-gap-link/inv-bad-link-id.json": {
+      "schema": "nf-evidence-gap-link",
+      "violated": "link_id 必须匹配 ^egl_[0-9a-f]{16}$",
+      "codes": [
+        "NF-EG-023"
+      ]
+    },
+    "invalid/nf-evidence-gap-link/inv-missing-subject.json": {
+      "schema": "nf-evidence-gap-link",
+      "violated": "required 缺 subject",
+      "codes": [
+        "NF-EG-023"
+      ]
+    },
+    "invalid/nf-evidence-gap-link/inv-bad-claim-status.json": {
+      "schema": "nf-evidence-gap-link",
+      "violated": "links[].claim_status 必须为 verified（只有 verified claim 可被 link）",
+      "codes": [
+        "NF-EG-031"
+      ]
+    },
+    "invalid/nf-evidence-gap-operation/inv-bad-action.json": {
+      "schema": "nf-evidence-gap-operation",
+      "violated": "action 只能是 link",
+      "codes": [
+        "NF-EG-060"
+      ]
+    },
+    "invalid/nf-evidence-gap-operation/inv-missing-receipt-digest.json": {
+      "schema": "nf-evidence-gap-operation",
+      "violated": "required 缺 receipt_digest",
+      "codes": [
+        "NF-EG-060"
+      ]
+    },
+    "invalid/nf-evidence-gap-operation/inv-confirm-false.json": {
+      "schema": "nf-evidence-gap-operation",
+      "violated": "confirm 必须 const true（写 op 必须显式 confirm）",
+      "codes": [
+        "NF-EG-012"
+      ]
+    },
+    "invalid/nf-evidence-gap-list/inv-negative-count.json": {
+      "schema": "nf-evidence-gap-list",
+      "violated": "count minimum 0",
+      "codes": [
+        "NF-EG-040"
+      ]
+    },
+    "invalid/nf-evidence-gap-list/inv-missing-list-digest.json": {
+      "schema": "nf-evidence-gap-list",
+      "violated": "required 缺 list_digest",
+      "codes": [
+        "NF-EG-040"
+      ]
+    },
+    "invalid/nf-evidence-gap-list/inv-extra-field.json": {
+      "schema": "nf-evidence-gap-list",
+      "violated": "additionalProperties=false 不接受 extra_field",
+      "codes": [
+        "NF-EG-040"
+      ]
     }
   }
 }

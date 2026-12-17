@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-evidence-gap-link.schema.json",
+  "title": "NF 证据缺口补源链接（nf-evidence-gap-link/1）",
+  "description": "V6-55：evidence-gap-link 写 <root>/evidence-gap-links/<kind>-<id>-<digest16>.json；把 subject 的某个 gap（assertion_id）显式绑定到真实 verified claim（ledger_id/claim_id/ledger_sha256/evidence_sha256 实链，与 nf-claim-ledger/1 + claim-evidence/<sha256>.json 同链）；link_digest=sha256(canonical({schema,subject,links}))，link_id=egl_<digest[:16]>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "subject",
+    "links",
+    "link_digest",
+    "link_id"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-evidence-gap-link/1"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest",
+        "path",
+        "text_path",
+        "target_path"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "candidate",
+            "submission"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/link_entry"
+      }
+    },
+    "link_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "link_id": {
+      "type": "string",
+      "pattern": "^egl_[0-9a-f]{16}$"
+    }
+  },
+  "$defs": {
+    "link_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assertion_id",
+        "gap_id",
+        "ledger_id",
+        "claim_id",
+        "ledger_path",
+        "ledger_sha256",
+        "evidence_sha256",
+        "source",
+        "claim_status",
+        "at",
+        "by",
+        "reason"
+      ],
+      "properties": {
+        "assertion_id": {
+          "type": "string",
+          "pattern": "^as_[1-9][0-9]*$"
+        },
+        "gap_id": {
+          "type": "string",
+          "pattern": "^gap_[1-9][0-9]*$"
+        },
+        "ledger_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ledger_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ledger_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source": {
+          "type": "string"
+        },
+        "claim_status": {
+          "const": "verified"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

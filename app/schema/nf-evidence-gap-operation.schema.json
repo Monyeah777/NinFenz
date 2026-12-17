@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-evidence-gap-operation.schema.json",
+  "title": "NF 证据缺口补源回执（nf-evidence-gap-operation/1）",
+  "description": "V6-55：evidence-gap-link 写回执。confirm+reason 必填；claim 须实链 verified（伪造/缺失/被改→NF-EG-030/031/032 零写）；link 后重检 report 返回（gap_count/status 可追）；receipt_digest=sha256(canonical(receipt 去掉 receipt_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "changed",
+    "confirm",
+    "at",
+    "by",
+    "reason",
+    "subject",
+    "gap_id",
+    "assertion_id",
+    "link_id",
+    "link_digest",
+    "link_path",
+    "link_count",
+    "added",
+    "claim_ref",
+    "report",
+    "status",
+    "gap_count",
+    "report_id",
+    "report_digest",
+    "report_path",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-evidence-gap-operation/1"
+    },
+    "action": {
+      "const": "link"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "confirm": {
+      "const": true
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "$ref": "#/$defs/subject"
+    },
+    "gap_id": {
+      "type": "string",
+      "pattern": "^gap_[1-9][0-9]*$"
+    },
+    "assertion_id": {
+      "type": "string"
+    },
+    "link_id": {
+      "type": "string",
+      "pattern": "^egl_[0-9a-f]{16}$"
+    },
+    "link_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "link_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "link_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "added": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "claim_ref": {
+      "$ref": "#/$defs/claim_ref"
+    },
+    "report": {
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "all_supported",
+        "needs_evidence",
+        "invalid_evidence"
+      ]
+    },
+    "gap_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "report_id": {
+      "type": "string"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "report_path": {
+      "type": "string"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest",
+        "path",
+        "text_path",
+        "target_path"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "candidate",
+            "submission"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "claim_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw",
+        "via",
+        "ledger_id",
+        "claim_id",
+        "ledger_path",
+        "ledger_sha256",
+        "evidence_sha256",
+        "source",
+        "claim_status",
+        "valid",
+        "error",
+        "reason"
+      ],
+      "properties": {
+        "raw": {
+          "type": "string"
+        },
+        "via": {
+          "enum": [
+            "citation",
+            "link"
+          ]
+        },
+        "ledger_id": {
+          "type": "string"
+        },
+        "claim_id": {
+          "type": "string"
+        },
+        "ledger_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ledger_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claim_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "claim_missing",
+            "evidence_mismatch",
+            null
+          ]
+        }
+      }
+    }
+  }
+}

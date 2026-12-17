@@ -1,0 +1,2 @@
+成本下降 32% [claim:claim-cost]。
+延迟下降 18% [claim:claims-main/claim-latency]。

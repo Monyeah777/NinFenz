@@ -148,6 +148,17 @@
     "reason": {
       "type": "string",
       "minLength": 1
+    },
+    "evidence_gap": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "V6-55：本次 accept 前证据缺口报告摘要 {report_id,report_digest,summary}（仅 evidence-gap 门启用时）"
     }
   }
 }

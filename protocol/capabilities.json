@@ -58,6 +58,7 @@
     "environment-save": "edit",
     "evidence-create": "evidence",
     "evidence-freeze": "evidence",
+    "evidence-gap-link": "edit",
     "evidence-keygen": "evidence",
     "evidence-pack": "evidence",
     "export": "export",

@@ -142,7 +142,7 @@ def _missing(cand: dict) -> set:
 
 def test_01_schema_fixtures_registry_docs_and_freshness(core: Path):
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 343, len(stems)
+    assert len(stems) == 347, len(stems)
     for name in RT_SCHEMAS:
         jsonschema.Draft202012Validator.check_schema(_schema(name))
         assert list((SCHEMA_FIX / "valid" / name).glob("*.json")), f"{name} 缺正样例"

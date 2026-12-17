@@ -1,0 +1,13 @@
+# 成本分析标题
+
+成本下降 32% [claim:claim-cost]。
+没有来源的一句话。
+增长 5 倍 [claim:claim-unknown]。
+未核验的句 [claim:claims-main/claim-unverified]。
+- 列表里的数字 99% 无来源。
+
+---
+
+```
+code 123
+```

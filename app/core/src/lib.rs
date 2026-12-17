@@ -39,6 +39,7 @@ pub mod dry_run;
 pub mod edit;
 pub mod error;
 pub mod evidence;
+pub mod evidence_gap;
 pub mod ext;
 pub mod extension;
 pub mod ffi;

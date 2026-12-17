@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.5"
+VERSION = "cap-reg-2026-12-18.6"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -576,6 +576,11 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "reading-set-cites": {"required": ["root"], "anyOf": [{"required": ["reading_set", "output"]}, {"required": ["reading_set", "citations"]}, {"required": ["reading_set_id", "output"]}, {"required": ["reading_set_id", "citations"]}], "properties": {"root": {"type": "string", "minLength": 1}, "reading_set": {"type": "object"}, "reading_set_id": {"type": "string", "minLength": 1}, "output": {"type": ["object", "array", "string", "number", "boolean", "null"]}, "citations": {"type": "array"}}},
     "reading-set-save": {"required": ["root", "reading_set", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "reading_set": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
     "reading-set-attach": {"required": ["root", "task_id", "reading_set_id", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "task_id": {"type": "string", "minLength": 1}, "reading_set_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
+    # V6-55 证据缺口提示（nf-evidence-gap-report/1 · link/list/operation 4 schema）：字段按 core evidence_gap.rs handler 实读；只读 3 + 写 1。
+    "evidence-gap-audit": {"required": ["root"], "anyOf": [{"required": ["candidate_id"]}, {"required": ["submission_id"]}, {"required": ["output"]}, {"required": ["text"]}], "properties": {"root": {"type": "string", "minLength": 1}, "candidate_id": {"type": "string", "minLength": 1}, "submission_id": {"type": "string", "minLength": 1}, "output": {"type": "object"}, "text": {"type": "string"}, "subject_id": {"type": "string", "minLength": 1}}},
+    "evidence-gap-show": {"required": ["root", "report_id"], "properties": {"root": {"type": "string", "minLength": 1}, "report_id": {"type": "string", "pattern": "^egr_[0-9a-f]{16}$"}}},
+    "evidence-gap-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "candidate_id": {"type": "string", "minLength": 1}, "subject_id": {"type": "string", "minLength": 1}, "subject_kind": {"type": "string", "minLength": 1}, "status": {"type": "string", "minLength": 1}}},
+    "evidence-gap-link": {"required": ["root", "gap_id", "claim_id", "confirm", "reason"], "anyOf": [{"required": ["candidate_id"]}, {"required": ["submission_id"]}, {"required": ["output"]}, {"required": ["text"]}], "properties": {"root": {"type": "string", "minLength": 1}, "candidate_id": {"type": "string", "minLength": 1}, "submission_id": {"type": "string", "minLength": 1}, "output": {"type": "object"}, "text": {"type": "string"}, "subject_id": {"type": "string", "minLength": 1}, "gap_id": {"type": "string", "minLength": 1}, "claim_id": {"type": "string", "minLength": 1}, "ledger_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
     # V6-50 供应商能力卡 / 模型无关路由（nf-provider-capability/1 · nf-routing-request/1 · nf-route-plan/1 等 8 schema）：字段按 core provider_capability.rs handler 实读；只读 7 + 写 3。
     "provider-card-save": {"required": ["root", "card"], "properties": {"root": {"type": "string", "minLength": 1}, "card": {"type": "object"}}},
     "provider-card-show": {"required": ["root", "provider_id"], "properties": {"root": {"type": "string", "minLength": 1}, "provider_id": {"type": "string", "minLength": 1}}},

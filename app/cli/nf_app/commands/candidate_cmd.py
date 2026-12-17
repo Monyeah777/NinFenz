@@ -154,6 +154,8 @@ def cmd_submit(args) -> Outcome:
         req["labels"] = args.labels
     if getattr(args, "at", None):
         req["at"] = args.at
+    if getattr(args, "evidence_gap", False):
+        req["evidence_gap"] = True
     res = _call("candidate-submit", req)
     lines = [
         f"候选已写入候选区（target 未改动）：batch_id={res.get('batch_id')} batch_digest={res.get('batch_digest')} already={res.get('already')} changed={res.get('changed')}",
@@ -258,7 +260,25 @@ def cmd_accept(args) -> Outcome:
         req["at"] = args.at
     if getattr(args, "batch_id", None):
         req["batch_id"] = args.batch_id
-    res = _call("candidate-accept", req)
+    env = core.call("candidate-accept", req)
+    res = env.get("result") if isinstance(env, dict) else None
+    if not (isinstance(env, dict) and env.get("ok") is True):
+        if isinstance(res, dict) and res.get("status") == "needs_evidence":
+            rep = res.get("gap_report") or {}
+            lines = [
+                f"证据缺口未补：accept 被阻断为 needs_evidence（未入稿、target 不变）：candidate_id={res.get('candidate_id')} changed={res.get('changed')} applied={res.get('applied')}",
+                f"  gap_report: report_id={rep.get('id')} status={rep.get('status')} ok={rep.get('ok')} report_digest={rep.get('report_digest')} summary={json.dumps(rep.get('summary') or {}, ensure_ascii=False)}",
+            ]
+            for g in rep.get("gaps") or []:
+                t = g.get("fix_target") or {}
+                lines.append(f"  [GAP] {g.get('id')} {g.get('reason')} line={g.get('line')} span={t.get('span')} — {g.get('text')}")
+                lines.append(f"      fix: {g.get('fix')}")
+                lines.append(f"      cmd: {t.get('link_cmd')}")
+            lines.append(f"  fix: {res.get('fix')}")
+            raise AppError("NF-EG-010", message=f"证据缺口未补：accept 被阻断为 needs_evidence（{len(rep.get('gaps') or [])} 处缺口）；target 未改、未入稿", fix=res.get("fix") or "按 gap_report.gaps[].fix 补真实 claim 后重试", exit=1, result=res)
+        err = envelope_from_core(env)
+        if err is not None:
+            raise err
     lines = [
         f"候选已接受并应用到目标：candidate_id={res.get('candidate_id')} status={res.get('status')} applied={res.get('applied')} already={res.get('already')} changed={res.get('changed')}",
         f"  acceptance_id={res.get('acceptance_id')} acceptance_digest={res.get('acceptance_digest')} acceptance_path={res.get('acceptance_path')}",

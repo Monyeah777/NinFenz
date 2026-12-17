@@ -176,6 +176,10 @@
     "batch_digest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence_gap": {
+      "type": "boolean",
+      "description": "V6-55：true=accept 前强制证据缺口审计（有 gaps→needs_evidence，不入稿）；未声明且正文无 [claim: 标记的旧候选行为不变"
     }
   },
   "$defs": {
@@ -391,7 +395,8 @@
                 "rejected",
                 "revised",
                 "needs_revision",
-                "discarded"
+                "discarded",
+                "needs_evidence"
               ]
             },
             "at": {
@@ -435,7 +440,8 @@
             "accepted",
             "rejected",
             "needs_revision",
-            "discarded"
+            "discarded",
+            "needs_evidence"
           ]
         },
         "output": {},
@@ -528,7 +534,8 @@
             "accepted",
             "rejected",
             "needs_revision",
-            "discarded"
+            "discarded",
+            "needs_evidence"
           ]
         },
         "output": {},
@@ -629,6 +636,16 @@
         "item_digest": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_gap": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

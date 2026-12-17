@@ -1,0 +1,458 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-evidence-gap-report.schema.json",
+  "title": "NF 证据缺口报告（nf-evidence-gap-report/1）",
+  "description": "V6-55：对 candidate/submission 正文逐句/数字做来源审计。assertions[] 每项 state∈supported|needs_evidence|invalid_evidence（无引用→needs_evidence/no_source；引用解析失败→invalid_evidence/claim_missing|evidence_mismatch；仅 source→claim→evidence 全链 valid→supported）；gaps[] 每条带 path/offset/line/span 与 fix/fix_target（可一键跳补来源）；summary 汇总；report_digest=sha256(canonical({schema,subject,assertions,gaps,summary}))，id=egr_<digest[:16]>；at/by 不进摘要（确定性）；span/offset 为 Unicode 字符偏移 0-based，line 1-based。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "subject",
+    "assertions",
+    "gaps",
+    "summary",
+    "status",
+    "ok",
+    "fix",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-evidence-gap-report/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^egr_[0-9a-f]{16}$"
+    },
+    "subject": {
+      "$ref": "#/$defs/subject"
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assertion"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gap"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "status": {
+      "enum": [
+        "all_supported",
+        "needs_evidence",
+        "invalid_evidence"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "fix": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest",
+        "path",
+        "text_path",
+        "target_path"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "candidate",
+            "submission"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "line"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "claim_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw",
+        "via",
+        "ledger_id",
+        "claim_id",
+        "ledger_path",
+        "ledger_sha256",
+        "evidence_sha256",
+        "source",
+        "claim_status",
+        "valid",
+        "error",
+        "reason"
+      ],
+      "properties": {
+        "raw": {
+          "type": "string"
+        },
+        "via": {
+          "enum": [
+            "citation",
+            "link"
+          ]
+        },
+        "ledger_id": {
+          "type": "string"
+        },
+        "claim_id": {
+          "type": "string"
+        },
+        "ledger_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ledger_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claim_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "claim_missing",
+            "evidence_mismatch",
+            null
+          ]
+        }
+      }
+    },
+    "fix_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text_path",
+        "span",
+        "line",
+        "offset",
+        "claim_ledgers_dir",
+        "evidence_dir",
+        "target_path",
+        "record_path",
+        "link_cmd",
+        "recheck_cmd"
+      ],
+      "properties": {
+        "kind": {
+          "const": "evidence-gap-link"
+        },
+        "text_path": {
+          "type": "string"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claim_ledgers_dir": {
+          "type": "string"
+        },
+        "evidence_dir": {
+          "type": "string"
+        },
+        "target_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_path": {
+          "type": "string"
+        },
+        "link_cmd": {
+          "type": "string"
+        },
+        "recheck_cmd": {
+          "type": "string"
+        }
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "index",
+        "text",
+        "kind",
+        "path",
+        "span",
+        "line",
+        "citations",
+        "claim_refs",
+        "state",
+        "gap_id",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^as_[1-9][0-9]*$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "assertion",
+            "number"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claim_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim_ref"
+          }
+        },
+        "state": {
+          "enum": [
+            "supported",
+            "needs_evidence",
+            "invalid_evidence"
+          ]
+        },
+        "gap_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^gap_[1-9][0-9]*$"
+        },
+        "reason": {
+          "enum": [
+            "no_source",
+            "claim_missing",
+            "evidence_mismatch",
+            null
+          ]
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "assertion_id",
+        "reason",
+        "path",
+        "offset",
+        "end_offset",
+        "line",
+        "text",
+        "fix",
+        "fix_target"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gap_[1-9][0-9]*$"
+        },
+        "assertion_id": {
+          "type": "string",
+          "pattern": "^as_[1-9][0-9]*$"
+        },
+        "reason": {
+          "enum": [
+            "no_source",
+            "claim_missing",
+            "evidence_mismatch"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix_target": {
+          "$ref": "#/$defs/fix_target"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "supported",
+        "needs_evidence",
+        "invalid_evidence",
+        "gaps"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supported": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "needs_evidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_evidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gaps": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
